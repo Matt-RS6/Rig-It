@@ -19,6 +19,12 @@
 #define GAME_HOME_LINUX      ".rigit"
 #define GAME_PAK_FILENAME    "rigit.pak"
 
+// Updates: GitHub releases tagged "build-<number>". GAME_BUILD is set by the Windows build; 0 = local build, never updates.
+#define GAME_UPDATE_REPO     "Matt-RS6/Rig-It"
+#ifndef GAME_BUILD
+#   define GAME_BUILD        0
+#endif
+
 // What the 'Play' button starts
 #define GAME_START_MAP       "rigit_yard.terrn2"
 #define GAME_START_VEHICLE   "rigit_pickup.truck"

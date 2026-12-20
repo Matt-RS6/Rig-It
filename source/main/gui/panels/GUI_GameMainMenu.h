@@ -48,6 +48,7 @@ private:
 
     void             DrawMenuPanel();
     void             DrawVersionBox();
+    void             DrawUpdateBox();
     void             DrawNoticeBox();
     bool             HighlightButton(const std::string &text, ImVec2 btn_size, int index) const;
     void             HandleInputEvents();
@@ -57,6 +58,7 @@ private:
     int              m_kb_enter_index = -1; // Focus positon when enter key was pressed.
     const char*      title;
     bool             cache_updated = false;
+    bool             m_update_launched = false;
 };
 
 } // namespace GUI

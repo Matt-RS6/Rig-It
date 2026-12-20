@@ -4,6 +4,8 @@
 
 set(SOURCE_FILES
         GameBrand.h
+        GameUpdater.h
+        GameUpdater.cpp
         main.cpp
         Application.{h,cpp}
         ForwardDeclarations.h
@@ -448,6 +450,9 @@ if (ROR_USE_ANGELSCRIPT)
     target_include_directories(${BINNAME} PRIVATE ${CMAKE_SOURCE_DIR}/external/angelscript_addons)
     target_compile_definitions(${BINNAME} PRIVATE USE_ANGELSCRIPT AS_USE_NAMESPACE)
 endif ()
+
+set(RIGIT_BUILD 0 CACHE STRING "Build number for the updater (set by CI)")
+target_compile_definitions(${BINNAME} PRIVATE GAME_BUILD=${RIGIT_BUILD})
 
 if (ROR_USE_CURL)
     target_link_libraries(${BINNAME} PRIVATE CURL::libcurl)

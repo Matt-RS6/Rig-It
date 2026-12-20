@@ -3,7 +3,7 @@
 name: Windows build
 on: [push, workflow_dispatch]
 permissions:
-  contents: read
+  contents: write # to publish releases for the updater
 jobs:
   windows:
     runs-on: windows-2022
@@ -24,7 +24,7 @@ jobs:
       - name: Configure
         run: |
           conan remote add ror-conan https://git.anotherfoxguy.com/api/packages/rorbot/conan -f
-          cmake . -GNinja -DCMAKE_BUILD_TYPE=Release -Bbuild -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=cmake/conan_provider.cmake -DCMAKE_INSTALL_PREFIX=dist -DROR_CREATE_CONTENT_FOLDER=ON
+          cmake . -GNinja -DCMAKE_BUILD_TYPE=Release -Bbuild -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=cmake/conan_provider.cmake -DCMAKE_INSTALL_PREFIX=dist -DROR_CREATE_CONTENT_FOLDER=ON -DRIGIT_BUILD=${{ github.run_number }}
         shell: cmd
       - name: Build
         run: |
@@ -54,3 +54,11 @@ jobs:
         with: { name: "RigIt-Setup-build-${{ github.run_number }}", path: installer/*.exe, if-no-files-found: error }
       - uses: actions/upload-artifact@v6
         with: { name: "RigIt-portable-build-${{ github.run_number }}", path: dist }
+      - name: Publish release for the in-game updater
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $exe = Get-ChildItem installer/*.exe | Select-Object -First 1
+          gh release create "build-${{ github.run_number }}" $exe.FullName --title "Rig It build ${{ github.run_number }}" --notes "Automatic build of ${{ github.sha }}" --latest

@@ -25,6 +25,7 @@
 
 #include "GUI_GameMainMenu.h"
 #include "GameBrand.h"
+#include "GameUpdater.h"
 #include <fmt/format.h>
 
 #include "Application.h"
@@ -47,6 +48,8 @@ void GameMainMenu::Draw()
     if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
     {
         this->DrawVersionBox();
+        GameUpdater::StartCheck(); // Once; runs in the background
+        this->DrawUpdateBox();
         if (cache_updated)
         {
             this->DrawNoticeBox();
@@ -231,7 +234,9 @@ void GameMainMenu::DrawMenuPanel()
 void GameMainMenu::DrawVersionBox()
 {
     const float margin = ImGui::GetIO().DisplaySize.y / 30.f;
-    std::string game_ver   = fmt::format("{}: {}", _LC("MainMenu", "Game version"), GAME_VERSION);
+    std::string game_ver   = (GAME_BUILD > 0)
+        ? fmt::format("{}: {} (build {})", _LC("MainMenu", "Game version"), GAME_VERSION, GAME_BUILD)
+        : fmt::format("{}: {}", _LC("MainMenu", "Game version"), GAME_VERSION);
     std::string rornet_ver = fmt::format("{}: {}", _LC("MainMenu", "Net. protocol"), RORNET_VERSION);
     float text_w = std::max(
         ImGui::CalcTextSize(game_ver.c_str()).x, ImGui::CalcTextSize(rornet_ver.c_str()).x);
@@ -251,6 +256,50 @@ void GameMainMenu::DrawVersionBox()
         ImGui::Text("%s", rornet_ver.c_str());
         ImGui::End();
     }
+    ImGui::PopStyleColor(1);
+}
+
+void GameMainMenu::DrawUpdateBox()
+{
+    const GameUpdater::State state = GameUpdater::GetState();
+    if (state == GameUpdater::State::IDLE || state == GameUpdater::State::CHECKING || state == GameUpdater::State::UP_TO_DATE)
+        return;
+
+    const float margin = ImGui::GetIO().DisplaySize.y / 30.f;
+    ImGui::SetNextWindowPos(ImVec2(ImGui::GetIO().DisplaySize.x - margin, margin), ImGuiCond_Always, ImVec2(1.f, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, WINDOW_BG_COLOR);
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize |
+        ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove;
+    if (ImGui::Begin("Update box", nullptr, flags))
+    {
+        switch (state)
+        {
+        case GameUpdater::State::AVAILABLE:
+            ImGui::Text("A new version is ready (build %d)", GameUpdater::GetLatestBuild());
+            if (ImGui::Button("Update now"))
+                GameUpdater::StartDownload();
+            break;
+        case GameUpdater::State::DOWNLOADING:
+            ImGui::Text("Downloading build %d...", GameUpdater::GetLatestBuild());
+            ImGui::ProgressBar(GameUpdater::GetProgress(), ImVec2(260.f, 0.f));
+            break;
+        case GameUpdater::State::READY:
+            ImGui::Text("Installing, the game will restart...");
+            if (!m_update_launched)
+            {
+                m_update_launched = true;
+                if (GameUpdater::LaunchInstaller())
+                    App::GetGameContext()->PushMessage(Message(MSG_APP_SHUTDOWN_REQUESTED));
+            }
+            break;
+        case GameUpdater::State::FAILED:
+            ImGui::Text("%s", GameUpdater::GetError().c_str());
+            break;
+        default:
+            break;
+        }
+    }
+    ImGui::End();
     ImGui::PopStyleColor(1);
 }
 
