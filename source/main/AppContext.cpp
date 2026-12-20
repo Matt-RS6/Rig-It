@@ -560,7 +560,7 @@ bool AppContext::SetUpResourcesDir()
 bool AppContext::SetUpConfigSkeleton()
 {
     Ogre::String src_path = PathCombine(App::sys_resources_dir->getStr(), "skeleton.zip");
-    Ogre::ResourceGroupManager::getSingleton().addResourceLocation(src_path, GamePak::Contains(src_path) ? GamePak::ARCHIVE_TYPE : "Zip", "SrcRG");
+    Ogre::ResourceGroupManager::getSingleton().addResourceLocation(GamePak::Contains(src_path) ? GamePak::Normalize(src_path) : src_path, GamePak::Contains(src_path) ? GamePak::ARCHIVE_TYPE : "Zip", "SrcRG");
     Ogre::FileInfoListPtr fl = Ogre::ResourceGroupManager::getSingleton().findResourceFileInfo("SrcRG", "*", true);
     if (fl->empty())
     {

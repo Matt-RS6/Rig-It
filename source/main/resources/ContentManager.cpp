@@ -123,7 +123,7 @@ void ContentManager::AddResourcePack(ResourcePack const& resource_pack, std::str
     {
         log_msg << " (game data file)";
         LOG(log_msg.str());
-        rgm.addResourceLocation(zip_path, GamePak::ARCHIVE_TYPE, rg_name);
+        rgm.addResourceLocation(GamePak::Normalize(zip_path), GamePak::ARCHIVE_TYPE, rg_name);
     }
     else if (FileExists(zip_path))
     {

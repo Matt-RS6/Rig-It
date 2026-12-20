@@ -106,9 +106,16 @@ bool GamePak::IsMounted()
     return !g_archives.empty();
 }
 
+std::string GamePak::Normalize(std::string path)
+{
+    // Windows builds paths with backslashes; names inside the pak always use '/'
+    for (char& c : path) { if (c == '\\') c = '/'; }
+    return path;
+}
+
 bool GamePak::Contains(std::string const& archive_name)
 {
-    return g_archives.find(archive_name) != g_archives.end();
+    return g_archives.find(Normalize(archive_name)) != g_archives.end();
 }
 
 std::string GamePak::ArchiveName(std::string const& entry)

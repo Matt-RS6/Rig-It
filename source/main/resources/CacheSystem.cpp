@@ -1166,7 +1166,7 @@ void CacheSystem::ParseSingleZip(String path)
         ResourceGroupManager::getSingleton().createResourceGroup(RGN_TEMP, false);
         try
         {
-            ResourceGroupManager::getSingleton().addResourceLocation(path, GamePak::Contains(path) ? GamePak::ARCHIVE_TYPE : "Zip", RGN_TEMP);
+            ResourceGroupManager::getSingleton().addResourceLocation(GamePak::Contains(path) ? GamePak::Normalize(path) : path, GamePak::Contains(path) ? GamePak::ARCHIVE_TYPE : "Zip", RGN_TEMP);
             if (ParseKnownFiles(RGN_TEMP))
             {
                 LOG("No usable content in: '" + path + "'");

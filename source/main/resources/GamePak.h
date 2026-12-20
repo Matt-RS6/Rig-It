@@ -31,6 +31,7 @@ bool Mount(std::string const& path);
 bool IsMounted();
 
 /// Is this name an archive inside the mounted pak?
+std::string Normalize(std::string path); //!< Backslashes to '/', as used inside the pak
 bool Contains(std::string const& archive_name);
 
 /// Composes archive name, i.e. "resources/icons.zip" -> "rigit.pak/resources/icons.zip"
