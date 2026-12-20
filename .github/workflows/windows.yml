@@ -50,7 +50,7 @@ jobs:
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
           & $iscc rigit\rigit.iss
           if ($LASTEXITCODE) { exit 1 }
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with: { name: RigIt-Setup, path: installer/RigIt-Setup.exe, if-no-files-found: error }
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with: { name: RigIt-portable, path: dist }
