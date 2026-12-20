@@ -1,0 +1,17 @@
+material pickup_hidden
+{
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			depth_write off
+			lighting off
+			alpha_rejection greater 254
+			texture_unit
+			{
+				texture pickup_clear.png
+			}
+		}
+	}
+}

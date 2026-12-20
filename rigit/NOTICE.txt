@@ -1,0 +1,14 @@
+Rig It is a modified version of Rigs of Rods 2026.01 (https://www.rigsofrods.org).
+Modified since 20 December 2026.
+
+It is free software under the GNU General Public License, version 3. See LICENSE.txt.
+There is no warranty. Anyone who receives the game is entitled to its source code.
+
+Main changes from Rigs of Rods:
+- New name, icon, title screen, menu and save folder
+- All game data is loaded from a single file, rigit.pak
+- Built-in pickup truck, test yard and two-player tow rope
+
+The test yard is based on the Rigs of Rods "Simple Test Terrain Asphalt" by tdev,
+with textures by Miura and updates by CuriousMike.
+The rest of the original credits are in AUTHORS.md and the in-game Credits screen.

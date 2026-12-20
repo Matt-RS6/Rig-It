@@ -1,0 +1,24 @@
+/*
+    This source file is part of Rig It, a game based on Rigs of Rods.
+    Added 2026-12-20.
+
+    Rig It is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License version 3, as
+    published by the Free Software Foundation.
+*/
+
+/// @file
+/// @brief The game's name and starting setup, all in one place.
+/// The program name is set in source/main/CMakeLists.txt, Windows file details in icon.rc, the installer in rigit/rigit.iss.
+
+#pragma once
+
+#define GAME_NAME            "Rig It"
+#define GAME_VERSION         "0.1.0"
+#define GAME_HOME_WINDOWS    "Rig It"     // Documents\My Games\...
+#define GAME_HOME_LINUX      ".rigit"
+#define GAME_PAK_FILENAME    "rigit.pak"
+
+// What the 'Play' button starts
+#define GAME_START_MAP       "rigit_yard.terrn2"
+#define GAME_START_VEHICLE   "rigit_pickup.truck"

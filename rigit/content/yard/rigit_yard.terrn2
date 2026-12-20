@@ -1,0 +1,21 @@
+[General]
+Name = Test Yard
+GeometryConfig = rigit_yard.otc
+Water=0
+AmbientColor = 1, 1, 1
+//CaelumConfigFile = simple2.os
+StartPosition = 512 0 512
+SandStormCubeMap = tracks/skyboxcol
+Gravity = -9.81
+CategoryID = 129
+Version = 2
+GUID = 6f1b0f5e-31f1-4a0b-9d0b-52b7c8a0e0f4
+TractionMap = simple2_landuse.cfg
+
+[Authors]
+terrain = tdev
+texture = Miura
+update = CuriousMike
+
+[Objects]
+simple2.tobj=

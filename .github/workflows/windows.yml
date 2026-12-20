@@ -1,0 +1,56 @@
+# Builds Rig It for Windows and wraps it in one installer.
+# Results appear under the run's "Artifacts": RigIt-Setup (installer) and RigIt-portable (plain folder).
+name: Windows build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    env:
+      BUILD_TOOLS_PATH: C:\apps\build-tools\
+    steps:
+      - run: echo $env:BUILD_TOOLS_PATH | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - uses: actions/checkout@v6
+        with: { submodules: true }
+      - name: Install build tools
+        run: git clone https://git.anotherfoxguy.com/AnotherFoxGuy/build-tools.git %BUILD_TOOLS_PATH%
+        shell: cmd
+      - uses: actions/cache@v5
+        with:
+          key: conan-windows-${{ hashFiles('conanfile.py') }}
+          path: ~/.conan2
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: |
+          conan remote add ror-conan https://git.anotherfoxguy.com/api/packages/rorbot/conan -f
+          cmake . -GNinja -DCMAKE_BUILD_TYPE=Release -Bbuild -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=cmake/conan_provider.cmake -DCMAKE_INSTALL_PREFIX=dist -DROR_CREATE_CONTENT_FOLDER=ON
+        shell: cmd
+      - name: Build
+        run: |
+          cd build
+          ninja install
+        shell: cmd
+      - name: Pack game data into one file
+        shell: pwsh
+        run: |
+          python rigit/tools/make_pak.py dist/resources dist/rigit.pak
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist/resources, dist/content, dist/languages, dist/.itch.toml
+          Copy-Item COPYING dist/LICENSE.txt
+          Copy-Item AUTHORS.md, rigit/NOTICE.txt dist/
+          if (-not (Test-Path dist/RigIt.exe)) { throw "RigIt.exe is missing" }
+      - name: Build installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force redist | Out-Null
+          Invoke-WebRequest https://aka.ms/vs/17/release/vc_redist.x64.exe -OutFile redist/vc_redist.x64.exe
+          Invoke-WebRequest https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe -OutFile redist/dxwebsetup.exe
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc rigit\rigit.iss
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v6
+        with: { name: RigIt-Setup, path: installer/RigIt-Setup.exe, if-no-files-found: error }
+      - uses: actions/upload-artifact@v6
+        with: { name: RigIt-portable, path: dist }
