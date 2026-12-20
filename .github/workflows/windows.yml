@@ -16,7 +16,7 @@ jobs:
       - name: Install build tools
         run: git clone https://git.anotherfoxguy.com/AnotherFoxGuy/build-tools.git %BUILD_TOOLS_PATH%
         shell: cmd
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           key: conan-windows-${{ hashFiles('conanfile.py') }}
           path: ~/.conan2
