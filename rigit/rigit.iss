@@ -1,9 +1,12 @@
+#ifndef Build
+  #define Build "dev"
+#endif
 ; Rig It installer (Inno Setup 6). Run from the repo root: ISCC.exe rigit\rigit.iss
 ; Expects the finished game in dist\
 [Setup]
 AppId={{B6B3C1D4-0B0E-4B5B-9C57-7E3B5C1E6A21}
 AppName=Rig It
-AppVersion=0.1.0
+AppVersion=0.1.0 (build {#Build})
 AppPublisher=Rig It
 DefaultDirName={autopf}\Rig It
 DefaultGroupName=Rig It
@@ -11,7 +14,7 @@ UninstallDisplayIcon={app}\RigIt.exe
 LicenseFile=..\COPYING
 SetupIconFile=..\source\main\ror.ico
 OutputDir=..\installer
-OutputBaseFilename=RigIt-Setup
+OutputBaseFilename=RigIt-Setup-build-{#Build}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
