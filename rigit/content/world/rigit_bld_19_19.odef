@@ -1,43 +1,59 @@
 rigit_bld_19_19.mesh
 1, 1, 1
 beginbox
-boxcoords 20226.22, 20236.42, 337.08, 345.78, 20283.89, 20294.25
+boxcoords 20016.28, 20027.34, 339.04, 349.56, 20453.77, 20467.17
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20193.94, 20204.24, 332.96, 343.66, 20361.86, 20374.45
+boxcoords 20197.35, 20209.12, 328.69, 339.60, 20422.77, 20433.21
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20193.77, 20205.18, 330.72, 341.63, 20387.65, 20400.67
+boxcoords 20225.11, 20236.66, 326.23, 335.90, 20455.58, 20468.52
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20256.89, 20267.65, 324.83, 334.51, 20447.71, 20461.22
+boxcoords 20249.12, 20260.10, 326.76, 335.55, 20418.78, 20430.90
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20282.91, 20293.27, 324.09, 333.96, 20448.09, 20461.93
+boxcoords 20278.08, 20288.31, 324.72, 334.61, 20450.99, 20463.62
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20308.90, 20319.10, 323.39, 333.47, 20450.20, 20460.45
+boxcoords 20274.82, 20285.58, 325.84, 335.60, 20416.41, 20427.62
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20360.25, 20370.65, 321.30, 330.21, 20448.00, 20459.88
+boxcoords 20301.16, 20311.61, 324.66, 334.26, 20414.19, 20425.51
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20385.50, 20397.09, 320.58, 328.56, 20449.02, 20459.27
+boxcoords 20330.08, 20339.38, 323.15, 331.31, 20449.55, 20460.72
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20438.55, 20447.94, 318.83, 328.90, 20446.92, 20457.09
+boxcoords 20355.31, 20365.11, 322.33, 330.69, 20446.07, 20459.88
 stdfriction concrete
 endbox
 beginbox
-boxcoords 20463.45, 20475.04, 317.53, 327.26, 20445.16, 20457.99
+boxcoords 20379.83, 20389.87, 321.48, 330.84, 20448.72, 20460.02
+stdfriction concrete
+endbox
+beginbox
+boxcoords 20381.48, 20391.05, 321.76, 332.20, 20412.75, 20425.26
+stdfriction concrete
+endbox
+beginbox
+boxcoords 20406.71, 20418.68, 320.88, 329.68, 20411.62, 20424.75
+stdfriction concrete
+endbox
+beginbox
+boxcoords 20433.49, 20444.19, 319.90, 328.33, 20415.94, 20428.12
+stdfriction concrete
+endbox
+beginbox
+boxcoords 20456.41, 20466.82, 318.07, 325.47, 20453.59, 20466.07
 stdfriction concrete
 endbox
 end

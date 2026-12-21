@@ -1,7 +1,79 @@
 rigit_bld_7_20.mesh
 1, 1, 1
 beginbox
-boxcoords 7738.60, 7749.94, 641.92, 651.97, 20601.62, 20614.71
+boxcoords 7678.81, 7690.57, 680.41, 691.14, 20829.18, 20841.76
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7678.55, 7687.85, 682.43, 691.91, 20855.86, 20867.11
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7712.82, 7723.85, 681.61, 692.99, 20855.65, 20866.63
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7680.13, 7689.19, 682.21, 691.22, 20880.52, 20894.25
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7715.59, 7725.65, 682.21, 692.23, 20881.40, 20893.01
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7678.18, 7689.05, 680.60, 691.88, 20934.01, 20944.40
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7713.30, 7724.88, 680.60, 689.74, 20933.94, 20944.82
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7449.32, 7461.10, 677.03, 687.38, 20986.36, 20999.67
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7448.94, 7459.35, 679.87, 689.51, 20950.90, 20964.35
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7500.95, 7512.60, 678.20, 685.55, 20950.21, 20964.18
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7527.66, 7537.36, 675.21, 686.75, 20987.90, 20999.27
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7527.21, 7538.50, 678.26, 686.57, 20951.60, 20965.50
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7553.90, 7563.97, 678.62, 687.73, 20952.07, 20965.95
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7579.61, 7589.11, 676.64, 686.43, 20986.20, 20999.01
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7579.66, 7590.35, 678.75, 687.40, 20954.67, 20965.60
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7604.88, 7615.73, 676.17, 685.40, 20990.13, 21000.61
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7605.13, 7616.87, 678.92, 689.46, 20954.03, 20966.86
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7631.26, 7641.55, 676.01, 685.63, 20988.78, 21001.39
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7656.51, 7668.49, 675.47, 686.73, 20987.52, 21001.22
 stdfriction concrete
 endbox
 end

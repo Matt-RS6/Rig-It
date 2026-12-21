@@ -13,6 +13,7 @@ PEAK = (0.35, 0.31)        # Mount Rigby, filling the north-west of the island
 MOUNTAIN_R = 0.30          # radius of the volcano's base
 RIDGE = (0.665, 0.19, 0.17, 1500.0)   # Haldane Ridge: older, worn volcano across the gorge (u, v, radius, height)
 GORGE = [(0.505,0.06),(0.512,0.14),(0.522,0.22),(0.535,0.30),(0.55,0.37),(0.585,0.42)]   # Calder Gorge, north coast to the interior
+GORGE_SOUTH = [(0.585,0.42),(0.594,0.445),(0.592,0.475),(0.585,0.50)]   # side canyon I-75 takes out of the gorge
 PEAK_H = 3300.0            # metres above sea level
 
 CITIES = {

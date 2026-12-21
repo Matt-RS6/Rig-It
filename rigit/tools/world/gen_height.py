@@ -32,7 +32,7 @@ cone -= np.exp(-(dist*W/260)**2)*140                                     # summi
 h = cone*S(0, 3400, d_coast) + rel*(1-0.6*np.exp(-(dist/0.12)**2))      # the cone eases down over the last 3 km to the sea
 
 # Calder Gorge between the volcano and Haldane Ridge
-d_gorge = dist_to_lines([spline(GORGE, 25)])
+d_gorge = dist_to_lines([spline(GORGE, 25), spline(GORGE_SOUTH, 25)])
 wq = np.clip(d_gorge-155, 0, None)/80 + fbm(42, 30, 3)*0.25*np.clip((d_gorge-155)/200, 0, 1)
 h = np.minimum(h, np.where(d_gorge < 2500, 8.0 + np.clip(wq, 0, None)**1.7*70, 1e9))
 

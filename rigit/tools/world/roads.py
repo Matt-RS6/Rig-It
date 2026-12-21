@@ -34,14 +34,16 @@ def profile(xz, cls, step):
     dg = c['grade']*step
     for i in range(1, len(req)): req[i] = max(req[i], req[i-1]-dg)
     for i in range(len(req)-2, -1, -1): req[i] = max(req[i], req[i+1]-dg)
-    y = np.maximum(y, req)
-    # never dig more than a few metres below or float far above the ground (except bridges)
-    y = np.where(water, y, np.clip(y, g-6, g+6))
-    # grade limit
-    for _ in range(3):
-        for i in range(1, len(y)): y[i] = np.clip(y[i], y[i-1]-dg, y[i-1]+dg)
-        for i in range(len(y)-2, -1, -1): y[i] = np.clip(y[i], y[i+1]-dg, y[i+1]+dg)
-    bridge = (y - g > 2.5) | water
+    # balanced cut and fill: the grade-limited curve between the lowest cut-only and the highest
+    # fill-only profiles, leaning to cuts so roads sit in the land instead of on embankments
+    U = y.astype(np.float64).copy(); L = np.where(water, 1e9, U)      # rivers and lakes are bridged, not dug down to
+    for i in range(1, len(U)): U[i] = max(U[i], U[i-1]-dg); L[i] = min(L[i], L[i-1]+dg)
+    for i in range(len(U)-2, -1, -1): U[i] = max(U[i], U[i+1]-dg); L[i] = min(L[i], L[i+1]+dg)
+    L = np.minimum(L, U); y = np.maximum(0.8*L + 0.2*U, U - 15.0)        # cuts at most ~15 m; deeper valleys get viaducts
+    y = np.maximum(np.maximum(y, req), 0.6)                  # bridge clearance, never below sea level
+    # water crossings, and viaducts where a valley would otherwise need a tall embankment
+    bridge = water | (req > g + 2.5) | (y - g > 10)
+    bridge = bridge | np.r_[bridge[1:], False] | np.r_[False, bridge[:-1]]
     return y, bridge
 
 def split_on_water(xz, max_bridge):
@@ -94,11 +96,17 @@ def add(name, xz, cls, step, divided=False, closed=False, max_bridge=700, reqs=(
         c = CLASS[cls]
         if fixed is not None:
             y = np.interp(np.linspace(0, 1, len(part)), np.linspace(0, 1, len(fixed)), fixed); g = hsample(part)
-            br = (y - g > 2.5) | (g < 0.5)
+            # a ramp is only a bridge where it passes over another highway or water; elsewhere it sits on fill
+            near = np.zeros(len(part), bool)
+            for ln, _yy in CENTER.values():
+                dmin = np.min(np.linalg.norm(part[:, None, :] - ln[None, ::4, :], axis=2), axis=1)
+                near |= dmin < 30
+            br = ((y - g > 2.5) & near) | (g < 0.5) | (y - g > 10)
+            br = br | np.r_[br[1:], False] | np.r_[False, br[:-1]]
         else:
             y, br = profile(part, cls, step)
             y, held = apply_req(part, y, hsample(part), reqs, c['grade']*0.7)
-            br = br | ((y - hsample(part)) > 2.5)
+            br = br | (held & ((y - hsample(part)) > 2.5))      # overpasses at interchanges
         if divided: CENTER[name] = (part, y)
         lines = [offset(part, -(3+c['width']/2)), offset(part, 3+c['width']/2)[::-1]] if divided else [part]
         ys = [y, y[::-1]] if divided else [y]; brs = [br, br[::-1]] if divided else [br]
@@ -110,7 +118,7 @@ def add(name, xz, cls, step, divided=False, closed=False, max_bridge=700, reqs=(
 def centerline(name):
     pts = INTERSTATES[name]
     if name == 'I-75':
-        south = spline([p for p in pts if p[1] >= 0.46], 30)
+        south = spline([p for p in pts if p[1] >= 0.50] + GORGE_SOUTH[::-1][:-1], 30)
         gorge = offset(resample(spline(GORGE[::-1], 20), 20), 105)
         gorge = gorge[gorge[:,1] >= CITIES['Millbrook'][1]*W]
         return resample(np.vstack([south, gorge]), 25)
@@ -261,6 +269,8 @@ def grid(name, cu, cv, r_u, spacing, cls, box=None, skip_center=0.0, jitter=2.5)
             else:
                 keep = np.hypot(p[:,0]-c[0], p[:,1]-c[1]) <= R
             if skip_center: keep &= np.hypot(p[:,0]-c[0], p[:,1]-c[1]) > skip_center
+            gg = hsample(p); sl = np.abs(np.gradient(gg))/20.0
+            keep &= np.convolve(sl, np.ones(5)/5, 'same') < (0.16 if cls == 'street' else 0.12)
             idx = np.flatnonzero(keep)
             if len(idx) < 3: continue
             for rr in np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1):
@@ -291,6 +301,7 @@ for name, (cu, cv, kind, r) in CITIES.items():
                 o = k*spacing + g.normal(0, spacing*0.08); t = np.linspace(-R1, R1, int(2*R1/20)+1)
                 p_ = np.stack([c[0]+o+0*t, c[1]+t], 1) if axis == 0 else np.stack([c[0]+t, c[1]+o+0*t], 1)
                 d = np.hypot(p_[:,0]-c[0], p_[:,1]-c[1]); keep = (d > R0*0.97) & (d <= R1)
+                gg = hsample(p_); keep &= np.convolve(np.abs(np.gradient(gg))/20.0, np.ones(5)/5, 'same') < 0.16
                 idx = np.flatnonzero(keep)
                 for rr in np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1) if len(idx) else []:
                     if len(rr) < 6: continue
@@ -300,6 +311,31 @@ for name, (cu, cv, kind, r) in CITIES.items():
 
 print(len(ROADS), 'roads,', sum(len(r['xz']) for r in ROADS), 'points,', '%.0f km' % (sum(np.linalg.norm(np.diff(r['xz'],axis=0),axis=1).sum() for r in ROADS)/1000))
 json.dump({'junctions': [(k, t, o, list(map(float, p))) for k, t, o, p in JUNCTIONS], 'core': HC_CORE}, open('roadinfo.json', 'w'))
+
+# ---- level junctions: roads that touch must meet at one height (no step, no floating edge) ----
+from scipy.spatial import cKDTree
+allp = np.concatenate([r['xz'] for r in ROADS]); rid = np.concatenate([np.full(len(r['xz']), k) for k, r in enumerate(ROADS)])
+arc = np.concatenate([np.r_[0, np.cumsum(np.linalg.norm(np.diff(r['xz'], axis=0), axis=1))] for r in ROADS])
+brg = np.concatenate([r['bridge'] for r in ROADS]); tree = cKDTree(allp)
+starts = np.r_[0, np.cumsum([len(r['xz']) for r in ROADS])]
+pairs = tree.query_pairs(22.0, output_type='ndarray')
+pairs = pairs[~brg[pairs[:,0]] & ~brg[pairs[:,1]]]
+pairs = pairs[(rid[pairs[:,0]] != rid[pairs[:,1]]) | (np.abs(arc[pairs[:,0]] - arc[pairs[:,1]]) > 80)]
+Y0 = np.concatenate([r['y'] for r in ROADS]); pairs = pairs[np.abs(Y0[pairs[:,0]] - Y0[pairs[:,1]]) < 8]   # at-grade junctions only
+print(len(pairs), 'road-to-road contacts levelled')
+wt = np.concatenate([np.full(len(r['xz']), {'street':1., 'arterial':3., 'state':10., 'interstate':200., 'ramp':200.}[r['cls']]) for r in ROADS])
+for it in range(10):
+    Y = np.concatenate([r['y'] for r in ROADS]); acc = Y*wt; cnt = wt.copy()
+    np.add.at(acc, pairs[:,0], Y[pairs[:,1]]*wt[pairs[:,1]]); np.add.at(cnt, pairs[:,0], wt[pairs[:,1]])
+    np.add.at(acc, pairs[:,1], Y[pairs[:,0]]*wt[pairs[:,0]]); np.add.at(cnt, pairs[:,1], wt[pairs[:,0]])
+    Yn = acc/cnt
+    for k, r in enumerate(ROADS):
+        y = Yn[starts[k]:starts[k+1]].astype(np.float64); dg = CLASS[r['cls']]['grade']*1.6*np.r_[np.linalg.norm(np.diff(r['xz'], axis=0), axis=1), 1]
+        for i in range(1, len(y)): y[i] = np.clip(y[i], y[i-1]-dg[i-1], y[i-1]+dg[i-1])
+        for i in range(len(y)-2, -1, -1): y[i] = np.clip(y[i], y[i+1]-dg[i], y[i+1]+dg[i])
+        r['y'] = np.where(r['bridge'], r['y'], y)
+Y = np.concatenate([r['y'] for r in ROADS]); dz = np.abs(Y[pairs[:,0]] - Y[pairs[:,1]])
+print('junction height mismatch after levelling: 99%% %.2f m, max %.2f m' % (np.percentile(dz, 99), dz.max()))
 
 # ---- carve the terrain ----
 segs = []
@@ -314,9 +350,13 @@ np.save('height_roads.npy', np.fromfile('hcarve.f32', np.float32).reshape(N, N))
 np.save('roadmask.npy', np.fromfile('roadmask.u8', np.uint8).reshape(N, N))
 
 # ---- .tobj procedural roads ----
+HF = np.load('height_roads.npy'); pxs = W/(N-1)
 out = ['// Rig It world roads, generated by roads.py', '']
 for r in ROADS:
     xz, y, br = r['xz'], r['y'], r['bridge']
+    gf = HF[np.clip((xz[:,1]/pxs+.5).astype(int), 0, N-1), np.clip((xz[:,0]/pxs+.5).astype(int), 0, N-1)]
+    br = br | (y - gf > 3.0)                     # passes over another road's cutting: an overpass, not a floating slab
+    br = br | np.r_[br[1:], False] | np.r_[False, br[:-1]]
     out += ['begin_procedural_roads', '  smoothing_num_splits 0', '  collision_enabled true']
     for i in range(len(xz)):
         a = xz[min(i+1, len(xz)-1)] - xz[max(i-1, 0)]

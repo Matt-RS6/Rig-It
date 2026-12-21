@@ -22,7 +22,7 @@ int main(int c, char** v){
             float ex=x-(x0+t*dx), ez=z-(z0+t*dz); float d=sqrtf(ex*ex+ez*ez); if(d>r) continue;
             long id=(long)j*N+i; float y=y0+t*(y1-y0)-0.12f;
             if(br && orig[id] < 0.5f) continue;                 // leave the water under bridges alone
-            if(br && y-orig[id] > 4.f && d < hw) { if(d<best[id]) best[id]=d; continue; }   // high bridge: no embankment
+            if(br && y-orig[id] > 4.f && d < hw) { if(d<best[id]) best[id]=d; continue; }   // bridges (water, overpasses): no embankment
             float w = d<=hw ? 1.f : 1.f-smooth((d-hw)/bl);
             if(d<=hw) mask[id] = 1;
             if(d < best[id]){ best[id]=d; h[id] = orig[id]*(1-w) + y*w; if(d<=hw) h[id]=y; }
