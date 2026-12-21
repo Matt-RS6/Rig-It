@@ -544,6 +544,11 @@ void SurveyMap::CycleMode()
     }
 }
 
+void SurveyMap::ToggleBigMap()
+{
+    mMapMode = (mMapMode == SurveyMapMode::BIG) ? SurveyMapMode::NONE : SurveyMapMode::BIG;
+}
+
 void SurveyMap::ToggleMode()
 {
     mMapMode = (mMapMode == SurveyMapMode::NONE) ? mMapLastMode : SurveyMapMode::NONE;

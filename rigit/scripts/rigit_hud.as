@@ -77,7 +77,7 @@ void frameStep(float dt)
     }
     else if (hintTime > 0)
     {
-        drawHint("ENTER: get out");
+        drawHint("ENTER: get out    V: map (click to teleport)");
     }
 }
 
@@ -145,7 +145,7 @@ void drawFuel(EngineClass@ e, string prompt)
         if (frac < 0.15f) ImGui::TextColored(color(1, 0.35f, 0.25f, 1), e.getFuel() <= 0.f ? "Out of fuel" : "Low fuel");
         if (prompt != "") ImGui::TextColored(color(1, 0.85f, 0.3f, 1), prompt);
         if (flashTime > 0) ImGui::Text(flash);
-        if (hintTime > 0) ImGui::TextDisabled("ENTER: get out");
+        if (hintTime > 0) ImGui::TextDisabled("ENTER: get out    V: map (click to teleport)");
     }
     ImGui::End();
 }
@@ -166,6 +166,6 @@ void drawOnFoot()
     for (uint i = 0; i < all.length(); i++)
     {
         if (isCan(all[i])) continue;
-        if (all[i].getVehiclePosition().distance(me) < 6.f) { drawHint("Press ENTER to get in"); return; }
+        if (all[i].getVehiclePosition().distance(me) < 6.f) { drawHint("Press ENTER to get in    V: map"); return; }
     }
 }

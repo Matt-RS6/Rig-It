@@ -101,17 +101,17 @@ for a,b in node_links: beam(a,b,'susp')
 n=lambda *k:','.join(str(name[a]) for a in k)
 L=['Redhorn Single Cab Pickup','','globals','1500, 0, tracks/transred' if False else f'1500, 0, {PFX}hidden','','minimass','12','',
  'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 1','author chassis -1 You_and_Claude','author texture -1 You_and_Claude','',
- 'engine','1500, 4300, 400.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0','','engoption','1.0, c, 5000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08','','brakes','3200, 6000','','cameras',n('B102','B202','B103'),'']
+ 'engine','1500, 4300, 400.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0','','engoption','0.35, c, 5000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08','','brakes','3200, 6000','','cameras',n('B102','B202','B103'),'']
 L+=['nodes']+[f'{i}, {x:.3f}, {y:.3f}, {z:.3f}, {o}' for i,(x,y,z,o) in enumerate(N)]+['']
-P={'frame':'4000000, 1400, 110000, 1500000','body':'2200000, 700, 38000, 700000','front':'1800000, 700, 9000, 600000','susp':'5000000, 1500, 500000, 2000000'}
+P={'frame':'4000000, 1400, 110000, 1500000','body':'2200000, 700, 140000, 1600000','front':'1800000, 700, 45000, 900000','susp':'5000000, 1500, 1500000, 6000000'}
 L+=['beams']
 front={name[f'B0{j}{k}'] for j in(0,1) for k in range(4)}
 B['front']={b for g in('frame','body') for b in B[g] if set(b)&front}; B['frame']-=B['front']; B['body']-=B['front']
 for g in('frame','body','front','susp'): L+=[f'set_beam_defaults {P[g]}, 0.02']+[f'{a}, {b}, i' for a,b in sorted(B[g])]
 L+=['','set_beam_defaults '+P['susp'],'shocks']
-for s in 'RL': L+=[f"{n('BL'+s,'ST'+s)}, 46000, 3800, 0.22, 0.12, 1.18, i",f"{n('RI'+s,'RT'+s)}, 38000, 3400, 0.30, 0.16, 1.12, i"]
+for s in 'RL': L+=[f"{n('BL'+s,'ST'+s)}, 68000, 5400, 0.26, 0.16, 1.18, i",f"{n('RI'+s,'RT'+s)}, 58000, 4800, 0.32, 0.20, 1.12, i"]
 L+=['','hydros']+[f"{n('SAR','RKR')}, {H:.3f}, i" for H in(.29,)]+[f"{n('SAL','RKL')}, -0.290, i"]
-L+=['','set_beam_defaults 600000, 400, 300000, 1000000','set_node_defaults -1, 1.7, -1, -1','meshwheels2']
+L+=['','set_beam_defaults 900000, 500, 1500000, 4000000','set_node_defaults -1, 1.7, -1, -1','meshwheels2']
 for a,b,arm,pr,s in(('AOR','AIR','LRR',0,'r'),('AIL','AOL','LRL',0,'l'),('ROR','RIR','B301',1,'r'),('RIL','ROL','B302',1,'l')):
     L.append(f"0.390, 0.228, 0.24, 12, {n(a,b)}, 9999, 1, {pr}, {n(arm)}, 60, 400000, 1500, {s}, {PFX}rim.mesh, {PFX}tire")
 L+=['','cinecam',f"1.52, 1.42, 0.40, {n('B101','B102','B201','B202','B111','B112','B211','B212')}, 20000, 900",'']

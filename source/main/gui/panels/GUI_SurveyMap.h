@@ -58,6 +58,7 @@ public:
     bool IsHovered() const { return IsVisible() && mWindowMouseHovered; }
     void CycleMode();
     void ToggleMode();
+    void ToggleBigMap(); //!< Rig It: straight to the full map, or close it
 
 protected:
 

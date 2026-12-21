@@ -564,6 +564,15 @@ void GUIManager::UpdateInputEvents(float dt)
             {
                 this->SurveyMap.ToggleMode();
             }
+
+            // Rig It: V opens the full map (click to teleport) and closes it again
+            static bool v_was_down = false;
+            const bool v_down = !ImGui::GetIO().WantTextInput && App::GetInputEngine()->isKeyDown(OIS::KC_V);
+            if (v_down && !v_was_down)
+            {
+                this->SurveyMap.ToggleBigMap();
+            }
+            v_was_down = v_down;
         }
     }
 }
