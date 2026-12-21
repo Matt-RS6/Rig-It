@@ -1,0 +1,18 @@
+[General]
+Name = Calder County
+GeometryConfig = rigit_world.otc
+Water = 1
+WaterLine = 50.0
+AmbientColor = 1, 1, 1
+CaelumConfigFile = rigit_world.os
+StartPosition = 27980.5 64.0 17357.0
+Gravity = -9.81
+CategoryID = 129
+Version = 2
+GUID = 05e4610e-be08-5321-bb6f-14e97ce90626
+
+[Authors]
+terrain = Rig It
+
+[Objects]
+rigit_world.tobj=

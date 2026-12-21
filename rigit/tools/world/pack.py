@@ -1,0 +1,77 @@
+"""Writes the map files into rigit/content/world."""
+import numpy as np, shutil, os, glob, uuid
+from common import *
+DST = '/home/claude/rig-it/rigit/content/world/'; os.makedirs(DST, exist_ok=True)
+for f in glob.glob(DST+'*'): os.remove(f)
+OFF = 50.0          # the heightmap can't go below 0, so the whole world sits 50 m up; sea level is y = 50
+h = np.load('height_roads.npy') + OFF
+top = float(np.ceil(h.max()/10)*10)
+raw = np.clip(h/top*65535, 0, 65535).round().astype('<u2'); raw.tofile(DST+'rigit_world.raw')
+for f in glob.glob('out/*'): shutil.copy(f, DST)
+open(DST+'rigit_world.os','w').write(open('/home/claude/rig-it/rigit/content/yard/simple2.os').read().replace('simple.terrn.os','rigit_world.os'))
+road = open('roads.tobj').read()
+# roads in the .tobj are in metres above the raw world; shift them up by OFF
+lines = []
+for l in road.split('\n'):
+    p = l.strip().split(',')
+    if len(p) == 10: p[1] = ' %.2f' % (float(p[1])+OFF); l = '  '+','.join(x.strip() for x in p).replace(',', ', ')
+    lines.append(l)
+extra = open('objects.tobj').read() if os.path.exists('objects.tobj') else ''
+open(DST+'rigit_world.tobj', 'w').write('\n'.join(lines)+'\n'+extra)
+sx, sz = 27980.5, 17357.0
+open(DST+'rigit_world.terrn2', 'w').write(f"""[General]
+Name = Calder County
+GeometryConfig = rigit_world.otc
+Water = 1
+WaterLine = {OFF}
+AmbientColor = 1, 1, 1
+CaelumConfigFile = rigit_world.os
+StartPosition = {sx:.1f} {OFF+14.0:.1f} {sz:.1f}
+Gravity = -9.81
+CategoryID = 129
+Version = 2
+GUID = {uuid.uuid5(uuid.NAMESPACE_URL, 'rigit-world')}
+
+[Authors]
+terrain = Rig It
+
+[Objects]
+rigit_world.tobj=
+""")
+open(DST+'rigit_world.otc', 'w').write(f"""Pages_X=0
+Pages_Y=0
+Flat=0
+PageSize={N}
+WorldSizeX={W:.0f}
+WorldSizeZ={W:.0f}
+WorldSizeY={top:.0f}
+PageFileFormat=rigit_world-page-0-0.otc
+Heightmap.0.0.raw.size={N}
+Heightmap.0.0.raw.bpp=2
+LayerBlendMapSize=2048
+disableCaching=0
+minBatchSize=33
+maxBatchSize=65
+LightmapEnabled=0
+NormalMappingEnabled=0
+SpecularMappingEnabled=0
+ParallaxMappingEnabled=0
+GlobalColourMapEnabled=0
+ReceiveDynamicShadowsDepth=0
+CompositeMapSize=4096
+CompositeMapDistance=1500
+SkirtSize=30
+CastsDynamicShadows=0
+MaxPixelError=3
+""")
+L = [('grass',None,None),('field','a','R'),('rock','a','G'),('sand','a','B'),('snow','a','A'),('urban','b','R')]
+ws = dict(grass=14, field=24, rock=18, sand=10, snow=16, urban=12)
+page = ['rigit_world.raw', str(len(L)), '; worldSize, diffusespecular, normalheight, blendmap, blendmapmode, alpha']
+for name, bm, ch in L:
+    s = f'{ws[name]}, rigit_world_{name}_ds.png, rigit_world_{name}_nh.png'
+    if bm: s += f', rigit_world_blend_{bm}.png, {ch}, 1.0'
+    page.append(s)
+open(DST+'rigit_world-page-0-0.otc', 'w').write('\n'.join(page)+'\n')
+from PIL import Image
+Image.open('preview.png').resize((320, 320)).save(DST+'rigit_world-mini.png')
+print('packed, top', top)

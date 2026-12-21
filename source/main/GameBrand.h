@@ -26,5 +26,5 @@
 #endif
 
 // What the 'Play' button starts
-#define GAME_START_MAP       "rigit_yard.terrn2"
+#define GAME_START_MAP       "rigit_world.terrn2"
 #define GAME_START_VEHICLE   "rigit_pickup.truck"
