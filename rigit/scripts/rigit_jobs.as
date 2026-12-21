@@ -29,10 +29,10 @@ class Job
 Job job;                      // the active one
 int stage = 0;                // 1 go and load, 2 deliver
 array<Job@> board; int boardAt = -1; int boardSeed = -1;
-array<int> cargoIds; array<float> cargoHealth; array<vector3> cargoVel;
+array<int> cargoIds; array<float> cargoHealth;
 float timeLeft = 0.f, comfort = 1.f; vector3 lastVel; bool riderIn = false; Ogre::SceneNode@ rider = null; int wreckId = -1; float waitTime = 0.f;
 
-vector3 srcPoint() { return job.type == J_TAXI ? GAS_STATIONS[job.src] + vector3(7.f, 0.05f, 9.f) : job.type == J_TOW ? GAS_STATIONS[job.src] + vector3(-12.f, 0.3f, 10.f) : DEPOT_STOCK[job.src]; }
+vector3 srcPoint() { return job.type == J_TAXI ? GAS_STATIONS[job.src] + yawV(GAS_YAW[job.src], 9.5f, -11.5f) : job.type == J_TOW ? GAS_STATIONS[job.src] + yawV(GAS_YAW[job.src], -17.f, -7.f) : DEPOT_STOCK[job.src]; }
 vector3 dstPoint() { return job.first ? FARM_ZONE : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
 string srcName() { return job.type == J_TAXI || job.type == J_TOW ? stationName(job.src) + " gas station" : DEPOT_TOWN[job.src] + " depot"; }
 string dstName() { return job.first ? "Halvorsen Farm" : job.type == J_TAXI ? stationName(job.dst) + " gas station" : DEPOT_TOWN[job.dst] + " depot"; }
@@ -124,27 +124,27 @@ void offerBoards()
 
 void spawnCargo(bool inTruck)
 {
-    cargoIds.resize(0); cargoHealth.resize(0); cargoVel.resize(0);
+    cargoIds.resize(0); cargoHealth.resize(0);
     BeamClass@ t = actorById(truckId);
     for (int i = 0; i < job.count; i++)
     {
         vector3 at = DEPOT_STOCK[job.src] + yawV(DEPOT_YAW[job.src], (i / 3) * 0.9f, (i % 3) * 0.95f - 0.95f) + vector3(0, 0.05f, 0);
-        BeamClass@ a = spawnItem(job.cargo, at, DEPOT_YAW[job.src]);
+        ItemClass@ a = spawnItem(job.cargo, at, DEPOT_YAW[job.src]);
         if (@a == null) continue;
-        cargoIds.insertLast(a.getInstanceId()); cargoHealth.insertLast(1.f); cargoVel.insertLast(vector3(0, 0, 0));
-        if (inTruck && @t != null) { carryId = a.getInstanceId(); vector3 w; if (freeSlot(t, w)) a.carryTo(w, truckTurn(t)); carryId = -1; }
+        cargoIds.insertLast(a.getId()); cargoHealth.insertLast(1.f);
+        if (inTruck && @t != null) { carryId = a.getId(); vector3 w; if (freeSlot(t, a.getHalfSize().y, w)) a.carryTo(w, truckTurn(t)); carryId = -1; }
     }
 }
 vector3 yawV(float yaw, float x, float z) { float a = yaw * 0.0174533f; return vector3(x*cos(a) + z*sin(a), 0, -x*sin(a) + z*cos(a)); }
 
-int cargoInBed(BeamClass@ t) { int n = 0; for (uint i = 0; i < cargoIds.length(); i++) { BeamClass@ a = actorById(cargoIds[i]); if (@a != null && cargoIds[i] != carryId && inBed(t, a.getVehiclePosition())) n++; } return n; }
+int cargoInBed(BeamClass@ t) { int n = 0; for (uint i = 0; i < cargoIds.length(); i++) { ItemClass@ a = itemById(cargoIds[i]); if (@a != null && cargoIds[i] != carryId && inBed(t, a.getPosition())) n++; } return n; }
 int cargoInZone(BeamClass@ t)
 {
     int n = 0;
     for (uint i = 0; i < cargoIds.length(); i++)
     {
-        BeamClass@ a = actorById(cargoIds[i]); if (@a == null || cargoIds[i] == carryId) continue;
-        vector3 p = a.getVehiclePosition(); if (flat(p, dstPoint()) < 5.5f && !inBed(t, p)) n++;
+        ItemClass@ a = itemById(cargoIds[i]); if (@a == null || cargoIds[i] == carryId) continue;
+        vector3 p = a.getPosition(); if (flat(p, dstPoint()) < 5.5f && !inBed(t, p)) n++;
     }
     return n;
 }
@@ -202,31 +202,30 @@ void watchCargo(BeamClass@ t, float dt)
     vector3 tp = t.getVehiclePosition();
     for (uint i = 0; i < cargoIds.length(); i++)
     {
-        BeamClass@ a = actorById(cargoIds[i]); if (@a == null) { cargoIds.removeAt(i); cargoHealth.removeAt(i); cargoVel.removeAt(i); return; }
-        vector3 v = a.getNodeVelocity(0); float jolt = (v - cargoVel[i]).length(); cargoVel[i] = v;
-        if (cargoIds[i] == carryId || dt > 0.12f) continue;
-        float soft = 1.6f + dt * 25.f;       // ordinary driving stays below this
+        ItemClass@ a = itemById(cargoIds[i]); if (@a == null) { cargoIds.removeAt(i); cargoHealth.removeAt(i); return; }
+        float jolt = a.takeHardestHit(), soft = 1.6f;       // m/s of sudden stop; ordinary driving stays below this
+        if (cargoIds[i] == carryId) continue;
         if (jolt > soft && needsCare())
         {
             cargoHealth[i] = clamp(cargoHealth[i] - (jolt - soft) * 0.07f, 0, 1);
             if (job.type == J_BLAST && jolt > 7.f) { blast(t, a); return; }
         }
-        if (a.getVehiclePosition().distance(tp) > 90.f && flat(a.getVehiclePosition(), dstPoint()) > 30.f && flat(a.getVehiclePosition(), DEPOT_STOCK[job.src]) > 30.f)
+        if (a.getPosition().distance(tp) > 90.f && flat(a.getPosition(), dstPoint()) > 30.f && flat(a.getPosition(), DEPOT_STOCK[job.src]) > 30.f)
         {
-            bad("Lost some cargo on the road"); removeActor(cargoIds[i]); cargoIds.removeAt(i); cargoHealth.removeAt(i); cargoVel.removeAt(i); return;
+            bad("Lost some cargo on the road"); dropItem(cargoIds[i]); cargoIds.removeAt(i); cargoHealth.removeAt(i); return;
         }
     }
 }
 /// It says "handle with care" on the side for a reason
-void blast(BeamClass@ t, BeamClass@ a)
+void blast(BeamClass@ t, ItemClass@ a)
 {
     array<int> panels = {0, 1, 2, 3, 4, 5, 7};
     for (uint i = 0; i < panels.length(); i++)
     {
         int p = panels[i]; if (!partOn[p]) continue;
         partOn[p] = false;
-        BeamClass@ d = spawnItem(PT_KEY[p], fromTruck(t, PT_POS[p]) + vector3(0, 1.6f + 0.2f * i, 0), truckYaw(t), partCond[p]);
-        if (@d != null) paintItem(d, paint1, paint2, 1.f);
+        ItemClass@ d = spawnItem(PT_KEY[p], fromTruck(t, PT_POS[p]) + vector3(0, 1.6f + 0.2f * i, 0), truckYaw(t), partCond[p]);
+        if (@d != null) { paintItem(d, paint1, paint2, 1.f); d.setVelocity(t.getNodeVelocity(9) + vector3(game.rangeRandom(-5, 5), game.rangeRandom(6, 11), game.rangeRandom(-5, 5))); }
     }
     for (int i = 0; i < 4; i++) tyre[i] *= 0.5f;
     dirt = 1.f; applyTruck(t); failJob("BOOM. The panels went that way");
@@ -259,7 +258,7 @@ void tow(BeamClass@ t, float dt)
         if (flat(tp, at) < 300.f && wreckId < 0)
         {
             at.y = game.getGroundHeight(vector3(at.x, at.y + 3.f, at.z)) + 0.4f;
-            @w = game.spawnTruck("rigit_pickup.truck", at, vector3(0, 90, 0));
+            @w = game.spawnTruck("rigit_pickup.truck", at, vector3(0, GAS_YAW[job.src] + 180, 0));
             if (@w != null) { wreckId = w.getInstanceId(); actors.insertLast(w); w.setDoorsLocked(true); w.setStartBlocked(true); int c = int(game.rangeRandom(0, 11.9f)); w.setPaint(PAINT_COL[c], PAINT_COL[8], 0.8f); }
         }
         objText = "A pickup broke down at the " + srcName() + ". Go and get it."; mark(at, "Breakdown"); return;
@@ -272,8 +271,8 @@ void tow(BeamClass@ t, float dt)
 
 void clearJob()
 {
-    for (uint i = 0; i < cargoIds.length(); i++) { if (cargoIds[i] == carryId) carryId = -1; itemInfo.delete("" + cargoIds[i]); if (@actorById(cargoIds[i]) != null) removeActor(cargoIds[i]); }
-    cargoIds.resize(0); cargoHealth.resize(0); cargoVel.resize(0); dropRider();
+    for (uint i = 0; i < cargoIds.length(); i++) { if (cargoIds[i] == carryId) carryId = -1; if (@itemById(cargoIds[i]) != null) dropItem(cargoIds[i]); }
+    cargoIds.resize(0); cargoHealth.resize(0); dropRider();
     if (wreckId >= 0 && @actorById(wreckId) != null) removeActor(wreckId);
     wreckId = -1; Job none; job = none; stage = 0; unmark(); saveSoon();
 }
@@ -294,15 +293,15 @@ bool jobAction(string id)
         if (!spend(10, "the dock crew")) return true;
         for (uint i = 0; i < cargoIds.length(); i++)
         {
-            BeamClass@ a = actorById(cargoIds[i]); vector3 w; if (@a == null || inBed(t, a.getVehiclePosition())) continue;
-            carryId = cargoIds[i]; if (freeSlot(t, w)) a.carryTo(w, truckTurn(t)); carryId = -1;
+            ItemClass@ a = itemById(cargoIds[i]); vector3 w; if (@a == null || inBed(t, a.getPosition())) continue;
+            carryId = cargoIds[i]; if (freeSlot(t, a.getHalfSize().y, w)) a.carryTo(w, truckTurn(t)); carryId = -1;
         }
         return true;
     }
     if (id == "crewunload")
     {
         if (!spend(10, "the dock crew")) return true;
-        for (uint i = 0; i < cargoIds.length(); i++) { BeamClass@ a = actorById(cargoIds[i]); if (@a != null) a.carryTo(dstPoint() + yawV(DEPOT_YAW[job.dst], float(i / 3) * 0.95f - 1.f, float(i % 3) * 1.f - 1.f) + vector3(0, 0.4f, 0), yawQ(DEPOT_YAW[job.dst])); }
+        for (uint i = 0; i < cargoIds.length(); i++) { ItemClass@ a = itemById(cargoIds[i]); if (@a != null) a.carryTo(dstPoint() + yawV(DEPOT_YAW[job.dst], float(i / 3) * 0.95f - 1.f, float(i % 3) * 1.f - 1.f) + vector3(0, 0.4f, 0), yawQ(DEPOT_YAW[job.dst])); }
         return true;
     }
     return false;

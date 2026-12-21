@@ -101,7 +101,7 @@ for a,b in node_links: beam(a,b,'susp')
 n=lambda *k:','.join(str(name[a]) for a in k)
 L=['Redhorn Single Cab Pickup','','globals','1500, 0, tracks/transred' if False else f'1500, 0, {PFX}hidden','','minimass','12','',
  'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 1','author chassis -1 You_and_Claude','author texture -1 You_and_Claude','',
- 'engine','1500, 4300, 400.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0','','engoption','0.35, c, 5000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08','','brakes','3200, 6000','','cameras',n('B102','B202','B103'),'']
+ 'engine','1500, 4300, 480.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0','','engoption','0.35, c, 5000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08','','brakes','3200, 6000','','cameras',n('B102','B202','B103'),'']
 L+=['nodes']+[f'{i}, {x:.3f}, {y:.3f}, {z:.3f}, {o}' for i,(x,y,z,o) in enumerate(N)]+['']
 P={'frame':'4000000, 1400, 110000, 1500000','body':'2200000, 700, 140000, 1600000','front':'1800000, 700, 45000, 900000','susp':'5000000, 1500, 1500000, 6000000'}
 L+=['beams']

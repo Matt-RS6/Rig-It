@@ -80,6 +80,7 @@ DECLARE_RESOURCE_PACK( FLAGS,                 "flags",                "FlagsRG")
 DECLARE_RESOURCE_PACK( FONTS,                 "fonts",                "FontsRG");
 DECLARE_RESOURCE_PACK( HYDRAX,                "hydrax",               "HydraxRG");
 DECLARE_RESOURCE_PACK( ICONS,                 "icons",                "IconsRG");
+DECLARE_RESOURCE_PACK( RIGIT_ITEMS,           "rigit_items",          "RigItItemsRG");
 DECLARE_RESOURCE_PACK( MATERIALS,             "materials",            "MaterialsRG");
 DECLARE_RESOURCE_PACK( MESHES,                "meshes",               "MeshesRG");
 DECLARE_RESOURCE_PACK( MYGUI,                 "mygui",                "MyGuiRG");
@@ -451,6 +452,7 @@ void ContentManager::LoadGameplayResources()
         this->AddResourcePack(ContentManager::ResourcePack::FAMICONS);
         this->AddResourcePack(ContentManager::ResourcePack::MATERIALS);
         this->AddResourcePack(ContentManager::ResourcePack::MESHES);
+        this->AddResourcePack(ContentManager::ResourcePack::RIGIT_ITEMS);
         this->AddResourcePack(ContentManager::ResourcePack::OVERLAYS);
         this->AddResourcePack(ContentManager::ResourcePack::PARTICLES);
 

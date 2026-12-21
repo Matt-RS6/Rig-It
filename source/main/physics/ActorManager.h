@@ -26,6 +26,7 @@
 
 #include "Application.h"
 #include "CmdKeyInertia.h"
+#include "LooseItem.h"
 #include "Network.h"
 #include "RigDef_Prerequisites.h"
 #include "ScriptEvents.h"
@@ -125,6 +126,7 @@ public:
     void           RestoreSavedState(ActorPtr actor, rapidjson::Value const& j_entry);
 
     ActorPtrVec& GetActors() { return m_actors; };
+    LooseItemManager& GetLooseItems() { return m_loose_items; }
     std::vector<ActorPtr> GetLocalActors();
 
     std::pair<ActorPtr, float> GetNearestActor(Ogre::Vector3 position);
@@ -152,6 +154,7 @@ private:
     Ogre::Timer         m_net_timer;
 
     // Physics
+    LooseItemManager    m_loose_items;                    //!< Rig It: crates, cans, parts - not vehicles
     ActorPtrVec         m_actors;                         //!< Use `MSG_SIM_{SPAWN/DELETE}_ACTOR_REQUESTED`
     ActorInstanceID_t   m_actor_next_instance_id          = 1;     //!< Unique sequential ID for each Actor
     bool                m_forced_awake           = false; //!< disables sleep counters

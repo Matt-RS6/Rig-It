@@ -547,6 +547,9 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
             }
         }
 
+        if (App::rigit_story->getBool() && prev_player_actor && prev_player_actor->ar_engine)
+            prev_player_actor->setParkingBrake(true);
+
         App::GetAppContext()->GetForceFeedback().SetEnabled(false);
 
         TRIGGER_EVENT_ASYNC(SE_TRUCK_EXIT, prev_player_actor?prev_player_actor->ar_instance_id:-1);
@@ -554,6 +557,9 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
     else
     {
         // getting inside
+        if (App::rigit_story->getBool() && m_player_actor->ar_engine)
+            m_player_actor->setParkingBrake(false);
+
         App::GetOverlayWrapper()->showDashboardOverlays(
             !App::GetGuiManager()->IsGuiHidden(), m_player_actor);
 

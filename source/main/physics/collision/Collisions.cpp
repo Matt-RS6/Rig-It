@@ -20,6 +20,7 @@
 */
 
 #include "Collisions.h"
+#include "LooseItem.h"
 
 #include "Application.h"
 #include "ApproxMath.h"
@@ -1065,7 +1066,7 @@ bool Collisions::nodeCollision(node_t *node, float dt)
                             if (cbox->refined) normal = cbox->rot * normal;
 
                             // collision boxes are always out of concrete as it seems
-                            node->Forces += primitiveCollision(node, node->Velocity, node->mass, normal, dt, defaultgm);
+                            node->Forces += primitiveCollision(node, node->Velocity, node->mass, normal, dt, defaultgm, node->nd_loose_item ? min : 0.f);
                             node->nd_last_collision_gm = defaultgm;
                         }
                     }
@@ -1099,7 +1100,7 @@ bool Collisions::nodeCollision(node_t *node, float dt)
                         if (cbox->refined) normal = cbox->rot * normal;
 
                         // collision boxes are always out of concrete as it seems
-                        node->Forces += primitiveCollision(node, node->Velocity, node->mass, normal, dt, defaultgm);
+                        node->Forces += primitiveCollision(node, node->Velocity, node->mass, normal, dt, defaultgm, node->nd_loose_item ? min : 0.f);
                         node->nd_last_collision_gm = defaultgm;
                     }
                 }
@@ -1140,7 +1141,7 @@ bool Collisions::nodeCollision(node_t *node, float dt)
         // we need the normal
         // resume repere for the normal
         Vector3 normal = minctri->reverse * Vector3::UNIT_Z;
-        node->Forces += primitiveCollision(node, node->Velocity, node->mass, normal, dt, minctri->gm);
+        node->Forces += primitiveCollision(node, node->Velocity, node->mass, normal, dt, minctri->gm, node->nd_loose_item ? minctridist : 0.f);
         node->nd_last_collision_gm = minctri->gm;
     }
 
@@ -1289,6 +1290,12 @@ bool Collisions::groundCollision(node_t *node, float dt)
 
 Vector3 RoR::primitiveCollision(node_t *node, Ogre::Vector3 velocity, float mass, Ogre::Vector3 normal, float dt, ground_model_t* gm, float penetration)
 {
+    if (node->nd_loose_item)
+    {
+        LooseItemGroundContact(normal, penetration, gm->ms * gm->strength, dt);
+        return Vector3::ZERO;
+    }
+
     Vector3 force = Vector3::ZERO;
     float Vnormal = velocity.dotProduct(normal);
     float Fnormal = node->Forces.dotProduct(normal);

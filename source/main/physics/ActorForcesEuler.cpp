@@ -1663,7 +1663,9 @@ void Actor::CalcNodes()
         else if (!ar_disable_aerodyn_turbulent_drag)
         {
             // add viscous drag (turbulent model)
-            Real defdragxspeed = DEFAULT_DRAG * approx_speed;
+            // Rig It: DEFAULT_DRAG is per node, so a finely modelled car (about 285 nodes, wheels included) had the drag
+            // of a barn and topped out near 55 km/h. Ground vehicles share out a realistic total instead (0.5 * rho * Cd * A, ~1).
+            Real defdragxspeed = ((ar_driveable == TRUCK) ? std::min(DEFAULT_DRAG, 1.0f / ar_num_nodes) : DEFAULT_DRAG) * approx_speed;
             Vector3 drag = -defdragxspeed * ar_nodes[i].Velocity;
             // plus: turbulences
             Real maxtur = defdragxspeed * approx_speed * 0.005f;

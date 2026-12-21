@@ -22,7 +22,7 @@ void setupTutorial()
     dirt = 0.9f; wheelOn[1] = false; money = 120.f; hasKeys = false; tutStep = 0; odo = 88412.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
 }
-bool ownsGoodPads() { for (uint i = 0; i < actors.length(); i++) if (itemKind(actors[i]) == "pads" && info(actors[i]).cond > 0.8f) return true; return false; }
+bool ownsGoodPads() { for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "pads" && info(things[i]).cond > 0.8f) return true; return false; }
 
 void updateTutorial(float dt)
 {
@@ -59,7 +59,7 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 5)
     {
-        BeamClass@ c = carried(); bool old = @c != null && info(c).kind == "pads" && info(c).cond < 0.8f;
+        ItemClass@ c = carried(); bool old = @c != null && info(c).kind == "pads" && info(c).cond < 0.8f;
         objText = old ? "Those are scrap. Put them down with E, then order new brake pads at the parts computer." : "Order a set of brake pads at the parts computer ($45)."; mark(garagePoint(4.0f, -6.6f), "Parts computer");
         if (ownsGoodPads()) nextStep();
     }
@@ -74,7 +74,7 @@ void updateTutorial(float dt)
     {
         bool got = carriedKind() == "wheel";
         objText = got ? "Bolt the wheel on: hold E at the front left hub." : "Now the wheel. It's lying on the floor on that side of the truck.";
-        vector3 w = garagePoint(-4.2f, 4.6f); if (!got) for (uint i = 0; i < actors.length(); i++) if (itemKind(actors[i]) == "wheel") w = actors[i].getVehiclePosition();
+        vector3 w = garagePoint(-4.2f, 4.6f); if (!got) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "wheel") w = things[i].getPosition();
         mark(got ? t.getWheelCentre(1) : w, got ? "Front left hub" : "Wheel");
         if (wheelOn[1]) nextStep();
     }
@@ -86,7 +86,7 @@ void updateTutorial(float dt)
     else if (tutStep == 9)
     {
         EngineClass@ e = t.getEngine(); bool got = carriedKind() == "gascan"; vector3 w = garagePoint(-7.0f, -4.6f);
-        if (!got) for (uint i = 0; i < actors.length(); i++) if (itemKind(actors[i]) == "gascan" && flat(actors[i].getVehiclePosition(), gLift) < 14.f) w = actors[i].getVehiclePosition();
+        if (!got) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "gascan" && flat(things[i].getPosition(), gLift) < 14.f) w = things[i].getPosition();
         objText = got ? "Stand beside the bed and hold E to pour." : "The tank is dry. Grab the gas can by the workbench."; mark(got ? fromTruck(t, vector3(2.2f, 0, 1.6f)) : w, got ? "Filler" : "Gas can");
         if (@e != null && e.getFuel() > 9.5f) nextStep();
     }

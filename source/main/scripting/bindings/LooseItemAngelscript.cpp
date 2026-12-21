@@ -1,0 +1,35 @@
+/*
+    This source file is part of Rig It, a game based on Rigs of Rods.
+    License: GPL-3.0-or-later.
+*/
+
+#include "AngelScriptBindings.h"
+#include "LooseItem.h"
+
+#include <angelscript.h>
+
+using namespace AngelScript;
+using namespace RoR;
+
+void RoR::RegisterLooseItem(asIScriptEngine* engine)
+{
+    LooseItem::RegisterRefCountingObject(engine, "ItemClass");
+    LooseItemPtr::RegisterRefCountingObjectPtr(engine, "ItemClassPtr", "ItemClass");
+
+    int r;
+    r = engine->RegisterObjectMethod("ItemClass", "int getId()", asMETHOD(LooseItem, getId), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "string getKind()", asMETHOD(LooseItem, getKind), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "vector3 getPosition()", asMETHOD(LooseItem, getPosition), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "quaternion getRotation()", asMETHOD(LooseItem, getRotation), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "vector3 getVelocity()", asMETHOD(LooseItem, getVelocity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "vector3 getHalfSize()", asMETHOD(LooseItem, getHalfSize), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "float getMass()", asMETHOD(LooseItem, getMass), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "bool isRemoved()", asMETHOD(LooseItem, isRemoved), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "bool isAsleep()", asMETHOD(LooseItem, isAsleep), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "float takeHardestHit()", asMETHOD(LooseItem, takeHardestHit), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void carryTo(vector3, quaternion)", asMETHOD(LooseItem, carryTo), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void setVelocity(vector3)", asMETHOD(LooseItem, setVelocity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void wakeUp()", asMETHOD(LooseItem, wakeUp), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void setPaint(color, color, float)", asMETHOD(LooseItem, setPaint), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void setVisible(bool)", asMETHOD(LooseItem, setVisible), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+}

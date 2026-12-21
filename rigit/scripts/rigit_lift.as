@@ -20,6 +20,7 @@ void runLift(BeamClass@ l, int dir)
     l.setCommandScriptInput(CMD_UP, dir > 0 ? 1.f : 0.f); l.setCommandScriptInput(CMD_DOWN, dir < 0 ? 1.f : 0.f);
 }
 bool atControls = false;
+bool facing(vector3 p, float least) { vector3 d(p.x - pos.x, 0, p.z - pos.z); return d.length() < 0.5f || d.normalisedCopy().dotProduct(fwd) > least; }
 /// Returns true while the player is at the control box (nothing else is offered there)
 bool updateLift(float dt)
 {
@@ -42,7 +43,7 @@ bool updateLift(float dt)
     }
     bool q = inputs.isKeyDown(KC_Q); bool qEdge = q && !qDown; qDown = q;
     vector3 ctl = garagePoint(0.65f, 2.05f);
-    if (@me != null || menuId != "" || flat(ctl, pos) > 1.25f || carryId >= 0) { if (liftGoing != 0 && flat(ctl, pos) > 3.f) runLift(l, 0); return false; }
+    if (@me != null || menuId != "" || flat(ctl, pos) > 1.25f || carryId >= 0 || tool == T_SPRAY || tool == T_BRUSH || !facing(ctl, 0.2f)) { if (liftGoing != 0 && flat(ctl, pos) > 25.f) runLift(l, 0); return false; }
     atControls = true;
     if (eEdge && !eSpent) { eSpent = true; runLift(l, liftGoing > 0 ? 0 : 1); }
     if (qEdge) runLift(l, liftGoing < 0 ? 0 : -1);

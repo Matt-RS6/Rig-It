@@ -7,6 +7,7 @@
 #include "rigit_sites.as"         // garage, depots, farm (generated)
 #include "rigit_parts_data.as"    // removable parts (generated)
 #include "rigit_core.as"
+#include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
 #include "rigit_truck.as"
 #include "rigit_lift.as"
@@ -22,7 +23,7 @@ void main() {}
 void endGame()
 {
     ready = false; story = false; closeMenu(); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
-    cargoIds.resize(0); cargoHealth.resize(0); cargoVel.resize(0); @rider = null; riderIn = false; wreckId = -1;
+    cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
     console.cVarSet("rigit_story", "false");
@@ -30,7 +31,7 @@ void endGame()
 
 void begin()
 {
-    game.getLoadedTerrain(mapName);
+    game.getLoadedTerrain(mapName); defineItems(); @things = game.getAllItems(); canId.resize(0);
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
     resetTruckState();
@@ -40,7 +41,11 @@ void begin()
     sandbox = !story;
     console.cVarSet("rigit_story", story ? "true" : "false");
     if (story) startStory();
-    else if (mapName == "Rig It Test Level") { gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 9999; }
+    else if (mapName == "Rig It Test Level") 
+    {
+        gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 9999;
+        for (uint i = 0; i < ITEM_KINDS.length(); i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 7) * 2.6f, 0.05f, 484 + (i / 7) * 2.6f), 0);
+    }
     game.log("[RigIt] map " + mapName + (story ? ", story" : ", sandbox"));
 }
 
@@ -63,11 +68,11 @@ void startStory()
     if (@t == null) { game.log("[RigIt] FATAL: no pickup"); return; }
     truckId = t.getInstanceId(); actors.insertLast(t);
     setFuel(t, fuel);
-    applyTruck(t);
+    applyTruck(t); t.setParkingBrake(true);
     if (isNew)
     {
         game.setPersonPosition(G_START); game.setPersonRotation(radian(atan2(G_BENCH.z - G_START.z, G_BENCH.x - G_START.x)));
-        BeamClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) paintItem(w, paint1, paint2, 0.7f);
+        ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, paint1, paint2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
         spawnItem("gascan", G_CAN + vector3(0, 0.05f, 0), GARAGE_YAW);
     }
     else
@@ -77,7 +82,7 @@ void startStory()
         for (int i = 0; i < n; i++)
         {
             string k = "item" + i; vector3 p = db.getVector3(k + "pos");
-            BeamClass@ a = spawnItem(db.getString(k), p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
+            ItemClass@ a = spawnItem(db.getString(k), p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
             if (@a != null && PT_KEY.find(db.getString(k)) >= 0) paintItem(a, paint1, paint2, dirt);
         }
         if (job.type != J_NONE && job.cargo != "" && stage == 2) spawnCargo(true);
@@ -109,12 +114,11 @@ void save()
     db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
     int n = 0;
-    for (uint i = 0; i < actors.length() && n < 40; i++)
+    for (uint i = 0; i < things.length() && n < 60; i++)
     {
-        string k = itemKind(actors[i]); if (k == "" || cargoIds.find(actors[i].getInstanceId()) >= 0) continue;
-        vector3 p = actors[i].getVehiclePosition();
-        if (k == "gascan" && flat(p, gLift) > 60.f && (flat(p, t.getVehiclePosition()) > 6.f || nearestStation(p, 40.f) >= 0)) continue;   // the stations' own cans
-        string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, 0.2f, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(actors[i]).cond); n++;
+        string k = things[i].getKind(); if (cargoIds.find(things[i].getId()) >= 0 || isStationCan(things[i])) continue;
+        vector3 p = things[i].getPosition();
+        string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond); n++;
     }
     db.setInt("items", n);
     db.save();
@@ -137,7 +141,7 @@ void frameStep(float dt)
     now += dt;
     string map = ""; game.getLoadedTerrain(map);
     if (map == "") { if (ready) endGame(); return; }     // main menu: nothing to run
-    @actors = game.getAllTrucks();
+    @actors = game.getAllTrucks(); @things = game.getAllItems();
     if (!ready) { ready = true; begin(); return; }
     if (dt <= 0.f) return;
     if (story && tutStep < 0 && job.type == J_NONE && markLabel != "") unmark();
@@ -150,7 +154,8 @@ void frameStep(float dt)
     if (@actorById(truckId) == null) adoptTruck();
     BeamClass@ t = actorById(truckId);
 
-    BeamClass@ c = carried();
+    if (story) stationCans();
+    ItemClass@ c = carried();
     if (@c == null) carryId = -1;
     else if (@me != null) { carryId = -1; }
     else holdItem(c);
@@ -201,7 +206,7 @@ void doAction(string id, BeamClass@ t)
 {
     if (id == "drop") putDown();
     else if (id == "bed" && @t != null) loadIntoBed(t);
-    else if (id.findFirst("pick:") == 0) { BeamClass@ a = actorById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE) tool = T_NONE; pickUp(a); } }
+    else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE) tool = T_NONE; pickUp(a); } }
     else if (shopAction(id)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}
@@ -233,6 +238,6 @@ void towHome(BeamClass@ t, float dt)
     removeActor(old);
     BeamClass@ n = game.spawnTruck("rigit_pickup.truck", at, vector3(0, GARAGE_YAW, 0));
     if (@n == null) return;
-    truckId = n.getInstanceId(); actors.insertLast(n); setFuel(n, f < 3.f ? 3.f : f); applyTruck(n); lastPosOk = false;
+    truckId = n.getInstanceId(); actors.insertLast(n); setFuel(n, f < 3.f ? 3.f : f); applyTruck(n); n.setParkingBrake(true); lastPosOk = false;
     game.setPersonPosition(garagePoint(13, 4)); good("Home again. The tow driver said nothing, but you could tell");
 }

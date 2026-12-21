@@ -1394,6 +1394,13 @@ void Engine::UpdateInputEvents(float dt)
         }
     }
 
+    // Rig It: off both pedals at walking pace, hold still instead of creeping away on idle
+    if (App::io_arcade_controls->getBool() && this->getAutoMode() == SimGearboxMode::AUTO &&
+        accl < 0.02f && brake < 0.02f && fabs(m_actor->ar_avg_wheel_speed) < 2.5f)
+    {
+        m_actor->ar_brake = 0.4f;
+    }
+
     // gear management
     if (this->getAutoMode() == SimGearboxMode::AUTO)
     {

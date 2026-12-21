@@ -25,6 +25,8 @@
 
 #pragma once
 
+#include "LooseItem.h"
+
 #include "Application.h"
 
 #include <angelscript.h>
@@ -451,6 +453,14 @@ public:
      * @return `array<BeamClass@>`
      */
     AngelScript::CScriptArray* getAllTrucks();
+
+    /// @name Rig It: loose items (see LooseItem.h)
+    /// @{
+    void                       defineItem(const std::string& kind, const std::string& mesh, const Ogre::Vector3& size, int shape, float mass); //!< shape: 0 box, 1 upright cylinder, 2 wheel
+    LooseItem*                 spawnItem(const std::string& kind, const Ogre::Vector3& on_floor, float yaw_degrees);
+    void                       removeItem(int id);
+    AngelScript::CScriptArray* getAllItems();
+    /// @}
 
     /**
      * returns the current truck number. >=0 when using a truck, -1 when in person mode

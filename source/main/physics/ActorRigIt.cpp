@@ -12,6 +12,7 @@
 #include "Engine.h"
 #include "FlexBody.h"
 #include "GfxActor.h"
+#include "LooseItem.h"
 
 #include <OgreImage.h>
 #include <OgreMaterial.h>
@@ -108,32 +109,38 @@ void Actor::setPartHidden(std::string const& mesh, bool hidden)
 // The pickup and its parts are coloured by one small palette texture (4x4 swatches, 13 used, see
 // rigit/tools/export_pickup.py). Each vehicle gets its own copy with the paint swatches replaced and
 // dirt mixed into whatever faces the road.
-void Actor::setPaint(ColourValue main, ColourValue lower, float dirt)
+std::string RoR::MakePaintTexture(ColourValue main, ColourValue lower, float dirt)
 {
     static int s_counter = 0;
     static const float DIRT_SHARE[16] = { 0.85f, 1.f, 0.7f, 0.7f, 0.6f, 0.9f, 0.6f, 0.45f, 0.45f, 0.45f, 0.f, 0.4f, 1.f, 0.f, 0.f, 0.f };
     const ColourValue MUD(0.33f, 0.25f, 0.17f);
     dirt = Math::Clamp(dirt, 0.f, 1.f) * 0.85f;
 
+    Image img;
+    img.load("pickup_palette.png", ResourceGroupManager::getSingleton().findGroupContainingResource("pickup_palette.png"));
+    const int cell = (int)img.getWidth() / 4;
+    for (int c = 0; c < 16; c++)
+    {
+        const int cx = c % 4, cy = c / 4;
+        ColourValue col = (c == 0) ? main : (c == 1) ? lower : img.getColourAt(cx * cell + cell / 2, cy * cell + cell / 2, 0);
+        const float d = dirt * DIRT_SHARE[c];
+        col = col * (1.f - d) + MUD * d; col.a = 1.f;
+        for (int y = cy * cell; y < (cy + 1) * cell; y++)
+            for (int x = cx * cell; x < (cx + 1) * cell; x++)
+                img.setColourAt(col, x, y, 0);
+    }
+    const std::string name = "rigit_paint_" + TOSTRING(s_counter++);
+    TextureManager::getSingleton().loadImage(name, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME, img);
+    return name;
+}
+
+void Actor::setPaint(ColourValue main, ColourValue lower, float dirt)
+{
     MaterialPtr mat = this->getManagedMaterialInstance("pickup_palette");
     if (!mat) return;
     try
     {
-        Image img;
-        img.load("pickup_palette.png", ResourceGroupManager::getSingleton().findGroupContainingResource("pickup_palette.png"));
-        const int cell = (int)img.getWidth() / 4;
-        for (int c = 0; c < 16; c++)
-        {
-            const int cx = c % 4, cy = c / 4;
-            ColourValue col = (c == 0) ? main : (c == 1) ? lower : img.getColourAt(cx * cell + cell / 2, cy * cell + cell / 2, 0);
-            const float d = dirt * DIRT_SHARE[c];
-            col = col * (1.f - d) + MUD * d; col.a = 1.f;
-            for (int y = cy * cell; y < (cy + 1) * cell; y++)
-                for (int x = cx * cell; x < (cx + 1) * cell; x++)
-                    img.setColourAt(col, x, y, 0);
-        }
-        const std::string name = "rigit_paint_" + TOSTRING(s_counter++);
-        TextureManager::getSingleton().loadImage(name, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME, img);
+        const std::string name = MakePaintTexture(main, lower, dirt);
         for (unsigned short t = 0; t < mat->getNumTechniques(); t++)
             for (unsigned short p = 0; p < mat->getTechnique(t)->getNumPasses(); p++)
             {
@@ -183,5 +190,23 @@ void Actor::wakeUp()
 
 void Actor::setStartBlocked(bool blocked)
 {
-    if (ar_engine) ar_engine->setStartBlocked(blocked);
+    if (!ar_engine) return;
+    ar_engine->setStartBlocked(blocked);
+    // a dead vehicle is in neutral, so it can be pushed and towed; otherwise the automatic's hill hold clamps its brakes
+    if (blocked) { ar_engine->autoShiftSet(Engine::NEUTRAL); ar_brake = 0.f; }
+    else if (ar_engine->getAutoShift() == Engine::NEUTRAL) ar_engine->autoShiftSet(Engine::DRIVE);
+}
+
+void Actor::setParkingBrake(bool on)
+{
+    if (on != ar_parking_brake) this->parkingbrakeToggle();
+    if (on) ar_brake = 0.f;
+}
+
+std::string Actor::getDriveDebug()
+{
+    std::string s = "brake " + TOSTRING(ar_brake) + " pbrake " + TOSTRING((int)ar_parking_brake) + " pitch " + TOSTRING(Degree(Math::ASin(getDirection().y)).valueDegrees()) + " wheels";
+    for (int i = 0; i < ar_num_wheels; i++)
+        s += " " + TOSTRING(ar_wheels[i].wh_speed) + "/" + TOSTRING(ar_wheels[i].wh_torque) + (ar_wheels[i].wh_is_detached ? "x" : "") + "tc" + TOSTRING(ar_wheels[i].wh_tc_coef);
+    return s;
 }

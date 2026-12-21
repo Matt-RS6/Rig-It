@@ -150,6 +150,7 @@ set(SOURCE_FILES
         physics/ApproxMath.h
         physics/ActorExport.cpp
         physics/ActorRigIt.cpp
+        physics/LooseItem.{h,cpp}
         physics/ActorForcesEuler.cpp
         physics/ActorManager.{h,cpp}
         physics/ActorSlideNode.cpp
@@ -253,6 +254,7 @@ if (ROR_USE_ANGELSCRIPT)
             scripting/bindings/ImGuiAngelscript.cpp
             scripting/bindings/InputEngineAngelscript.cpp
             scripting/bindings/LocalStorageAngelscript.cpp
+            scripting/bindings/LooseItemAngelscript.cpp
             scripting/bindings/MsgQueueAngelscript.cpp
             scripting/bindings/OgreAngelscript.cpp
             scripting/bindings/ProceduralRoadAngelscript.cpp

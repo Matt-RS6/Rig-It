@@ -45,6 +45,8 @@ void RegisterConsole(AngelScript::asIScriptEngine* engine);
 /// Registers RoR::LocalStorage, defined in LocalStorageAngelscript.cpp
 void RegisterLocalStorage(AngelScript::asIScriptEngine* engine);
 
+void RegisterLooseItem(AngelScript::asIScriptEngine* engine);
+
 /// Registers RoR::GameScript, defined in GameScriptAngelscript.cpp
 void RegisterGameScript(AngelScript::asIScriptEngine* engine);
 

@@ -283,7 +283,9 @@ public:
     void              setDoorsLocked(bool locked) { m_rigit_doors_locked = locked; }
     bool              getDoorsLocked() const { return m_rigit_doors_locked; }
     void              setStartBlocked(bool blocked);
+    void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
+    std::string       getDriveDebug();                    //!< Rig It: one line for test logs
     void              rigitApplyWheels();
     float             rigitBrakes(int wheel) const { return wheel < (int)m_rigit_wheels.size() ? m_rigit_wheels[wheel].brakes : 1.f; }
     /// @}

@@ -2335,7 +2335,7 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
             flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
             flare.light->setDiffuseColour( Ogre::ColourValue(1, 1, 1));
             flare.light->setSpecularColour( Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(200, 0.9, 0, 0);
+            flare.light->setAttenuation(200, 0.9, 0.01, 0.0006);
             flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
             flare.light->setCastShadows(false);
         }
@@ -2345,7 +2345,7 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
             flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
             flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
             flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(400, 0.9, 0, 0);
+            flare.light->setAttenuation(400, 0.9, 0.004, 0.0002);
             flare.light->setSpotlightRange(Ogre::Degree(35), Ogre::Degree(45));
             flare.light->setCastShadows(false);
         }
@@ -2355,7 +2355,7 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
             flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
             flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
             flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(400, 0.9, 0, 0);
+            flare.light->setAttenuation(400, 0.9, 0.004, 0.0002);
             flare.light->setSpotlightRange(Ogre::Degree(35), Ogre::Degree(45));
             flare.light->setCastShadows(false);
         }
@@ -2367,21 +2367,21 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
             flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
             flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
             flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setAttenuation(10.0, 1.0, 0, 0);
+            flare.light->setAttenuation(8.0, 1.6, 0.5, 0.9); // Rig It: used to light up the whole street
         }
         else if (flare.fl_type == FlareType::REVERSE_LIGHT)
         {
             flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
             flare.light->setDiffuseColour(Ogre::ColourValue(1, 1, 1));
             flare.light->setSpecularColour(Ogre::ColourValue(1, 1, 1));
-            flare.light->setAttenuation(20.0, 1, 0, 0);
+            flare.light->setAttenuation(14.0, 1.4, 0.3, 0.3);
         }
         else if (flare.fl_type == FlareType::BRAKE_LIGHT)
         {
             flare.light=App::GetGfxScene()->GetSceneManager()->createLight(flare_name);
             flare.light->setDiffuseColour( Ogre::ColourValue(1.0, 0, 0));
             flare.light->setSpecularColour( Ogre::ColourValue(1.0, 0, 0));
-            flare.light->setAttenuation(10.0, 1.0, 0, 0);
+            flare.light->setAttenuation(8.0, 1.6, 0.5, 0.9); // Rig It: used to light up the whole street
         }
         else if (flare.fl_type == FlareType::BLINKER_LEFT || (flare.fl_type == FlareType::BLINKER_RIGHT))
         {

@@ -1156,6 +1156,37 @@ AngelScript::CScriptArray* GameScript::getWaypoints(int x)
     return arr;
 }
 
+void GameScript::defineItem(const std::string& kind, const std::string& mesh, const Ogre::Vector3& size, int shape, float mass)
+{
+    App::GetGameContext()->GetActorManager()->GetLooseItems().Define(kind, mesh, size, shape, mass);
+}
+
+LooseItem* GameScript::spawnItem(const std::string& kind, const Ogre::Vector3& on_floor, float yaw_degrees)
+{
+    if (!this->HaveSimTerrain(__FUNCTION__))
+        return nullptr;
+    App::GetGameContext()->GetActorManager()->SyncWithSimThread();
+    LooseItemPtr item = App::GetGameContext()->GetActorManager()->GetLooseItems().Spawn(kind, on_floor, yaw_degrees);
+    if (item != nullptr)
+        item->AddRef(); // the handle given to the script owns this one
+    return item.GetRef();
+}
+
+void GameScript::removeItem(int id)
+{
+    App::GetGameContext()->GetActorManager()->SyncWithSimThread();
+    App::GetGameContext()->GetActorManager()->GetLooseItems().Remove(id);
+}
+
+AngelScript::CScriptArray* GameScript::getAllItems()
+{
+    auto& items = App::GetGameContext()->GetActorManager()->GetLooseItems().GetItems();
+    AngelScript::CScriptArray* arr = AngelScript::CScriptArray::Create(AngelScript::asGetActiveContext()->GetEngine()->GetTypeInfoByDecl("array<ItemClass@>"), (AngelScript::asUINT)items.size());
+    for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++)
+        arr->SetValue(i, &items[i]);
+    return arr;
+}
+
 AngelScript::CScriptArray* GameScript::getAllTrucks()
 {
     ActorPtrVec& actors = App::GetGameContext()->GetActorManager()->GetActors();

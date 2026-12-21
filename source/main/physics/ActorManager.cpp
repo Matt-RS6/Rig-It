@@ -953,6 +953,8 @@ std::pair<ActorPtr, float> ActorManager::GetNearestActor(Vector3 position)
 
 void ActorManager::CleanUpSimulation() // Called after simulation finishes
 {
+    this->SyncWithSimThread();
+    m_loose_items.RemoveAll();
     while (m_actors.size() > 0)
     {
         this->DeleteActorInternal(m_actors.back()); // OK to invoke here - CleanUpSimulation() - processing `MSG_SIM_UNLOAD_TERRAIN_REQUESTED`
@@ -1118,6 +1120,9 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
 
     dt *= m_simulation_speed;
 
+    this->SyncWithSimThread();
+    m_loose_items.UpdateVisuals();
+
     dt += m_dt_remainder;
     m_physics_steps = dt / PHYSICS_DT;
     if (m_physics_steps == 0)
@@ -1131,6 +1136,7 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
     this->SyncWithSimThread();
 
     this->UpdateSleepingState(player_actor, dt);
+    m_loose_items.PrepareFrame(m_actors, dt);
 
     for (ActorPtr& actor: m_actors)
     {
@@ -1295,6 +1301,8 @@ void ActorManager::UpdatePhysicsSimulation()
             }
             App::GetThreadPool()->Parallelize(tasks);
         }
+
+        m_loose_items.Step(PHYSICS_DT);
 
         // Apply FreeForces - intentionally as a separate pass over all actors
         this->CalcFreeForces();

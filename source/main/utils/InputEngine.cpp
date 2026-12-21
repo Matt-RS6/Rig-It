@@ -160,7 +160,7 @@ InputEvent eventInfo[] = {
     {"TRUCK_TOGGLE_IMPORTCOMMANDS",   EV_TRUCK_TOGGLE_IMPORTCOMMANDS,   "Keyboard EXPL+CTRL+SHIFT+I",   _LC("InputEvent", "toggle importcommands")},
     {"TRUCK_TOGGLE_PHYSICS",          EV_TRUCK_TOGGLE_PHYSICS,          "Keyboard END",                 _LC("InputEvent", "toggle physics")},
     {"TRUCK_TOGGLE_INTER_AXLE_DIFF",  EV_TRUCK_TOGGLE_INTER_AXLE_DIFF,  "Keyboard EXPL+ALT+W",          _LC("InputEvent", "cycle between available inter axle differential modes")},
-    {"TRUCK_TOGGLE_INTER_WHEEL_DIFF", EV_TRUCK_TOGGLE_INTER_WHEEL_DIFF, "Keyboard EXPL+W",              _LC("InputEvent", "cycle between available inter wheel differential modes")},
+    {"TRUCK_TOGGLE_INTER_WHEEL_DIFF", EV_TRUCK_TOGGLE_INTER_WHEEL_DIFF, "Keyboard EXPL+CTRL+ALT+W",              _LC("InputEvent", "cycle between available inter wheel differential modes")},
     {"TRUCK_TOGGLE_TCASE_4WD_MODE",   EV_TRUCK_TOGGLE_TCASE_4WD_MODE,   "Keyboard EXPL+CTRL+W",         _LC("InputEvent", "toggle transfer case mode")},
     {"TRUCK_TOGGLE_TCASE_GEAR_RATIO", EV_TRUCK_TOGGLE_TCASE_GEAR_RATIO, "Keyboard EXPL+SHIFT+W",        _LC("InputEvent", "toggle transfer case gear ratio")},
     {"TRUCK_LEFT_MIRROR_LEFT",        EV_TRUCK_LEFT_MIRROR_LEFT,        "Keyboard EXPL+SEMICOLON",      _LC("InputEvent", "move left mirror to the left")},

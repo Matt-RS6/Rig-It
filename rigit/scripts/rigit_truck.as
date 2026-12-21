@@ -151,24 +151,24 @@ bool truckAction(BeamClass@ t, string id)
 {
     int c = id.findFirst(":"); if (c < 0) return false;
     string what = id.substr(0, c); int n = parseInt(id.substr(c + 1));
-    BeamClass@ held = carried();
+    ItemClass@ held = carried();
     vector3 hands = pos + fwd * 0.72f + vector3(0, 1.12f, 0);
     if (what == "offwheel")
     {
-        BeamClass@ a = spawnItem("wheel", hands, 0, tyre[n]); if (@a == null) return true;
-        wheelOn[n] = false; applyTruck(t); a.setPaint(paint1, paint2, dirt); carryId = a.getInstanceId(); say("Wheel off");
+        ItemClass@ a = spawnItem("wheel", hands, 0, tyre[n]); if (@a == null) return true;
+        wheelOn[n] = false; applyTruck(t); paintItem(a, paint1, paint2, dirt); carryId = a.getId(); say("Wheel off");
     }
     else if (what == "fitwheel") { tyre[n] = info(held).cond; wheelOn[n] = true; destroyCarried(); applyTruck(t); good("Wheel on, " + W_NAME[n]); }
     else if (what == "offpads")
     {
-        BeamClass@ a = spawnItem("pads", hands, 0, pads[n]); if (@a == null) return true;
-        padsOn[n] = false; applyTruck(t); carryId = a.getInstanceId(); say("Pads out. " + (pads[n] < 0.3f ? "Worn to the metal." : "Still some life in them."));
+        ItemClass@ a = spawnItem("pads", hands, 0, pads[n]); if (@a == null) return true;
+        padsOn[n] = false; applyTruck(t); carryId = a.getId(); say("Pads out. " + (pads[n] < 0.3f ? "Worn to the metal." : "Still some life in them."));
     }
     else if (what == "fitpads") { pads[n] = info(held).cond; padsOn[n] = true; destroyCarried(); applyTruck(t); good("Brake pads fitted, " + W_NAME[n]); }
     else if (what == "offpart")
     {
-        BeamClass@ a = spawnItem(PT_KEY[n], hands, 0, partCond[n]); if (@a == null) return true;
-        partOn[n] = false; applyTruck(t); paintItem(a, paint1, paint2, dirt); carryId = a.getInstanceId(); say(PT_TITLE[n] + " off");
+        ItemClass@ a = spawnItem(PT_KEY[n], hands, 0, partCond[n]); if (@a == null) return true;
+        partOn[n] = false; applyTruck(t); paintItem(a, paint1, paint2, dirt); carryId = a.getId(); say(PT_TITLE[n] + " off");
     }
     else if (what == "fitpart") { partCond[n] = info(held).cond; partOn[n] = true; destroyCarried(); applyTruck(t); good(PT_TITLE[n] + " fitted"); }
     else return false;
@@ -234,7 +234,7 @@ void fuelInTruck(BeamClass@ t, float dt)
 /// On foot with a gas can: pour it into the truck, or refill it at a pump
 void gasCan(BeamClass@ t, float dt)
 {
-    BeamClass@ c = carried(); if (@c == null || info(c).kind != "gascan") return;
+    ItemClass@ c = carried(); if (@c == null || info(c).kind != "gascan") return;
     Item@ it = info(c); float left = it.cond * 20.f;
     if (@t != null)
     {

@@ -169,6 +169,7 @@ void ScriptEngine::init()
     RegisterOgreObjects(engine);   // vector2/3, degree, radian, quaternion, color
     RegisterCacheSystem(engine);   // LoaderType, CacheEntryClass, CacheSystemClass
     RegisterLocalStorage(engine);  // LocalStorage
+    RegisterLooseItem(engine);     // ItemClass (Rig It)
     RegisterInputEngine(engine);   // InputEngineClass, inputEvents
     RegisterImGuiBindings(engine); // ImGUi::
     RegisterVehicleAi(engine);     // VehicleAIClass, aiEvents, AiValues

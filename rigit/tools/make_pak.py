@@ -33,6 +33,7 @@ def main(resources, out):
         files = folder(root)
         if files:
             parts["resources/managed_materials" + ("" if rel == "." else "_" + rel) + ".zip"] = pack(files)
+    parts["resources/rigit_items.zip"] = pack(folder(os.path.join(HERE, "items")))
     content = os.path.join(HERE, "content")
     for name in sorted(os.listdir(content)):
         parts["content/" + name + ".zip"] = pack(folder(os.path.join(content, name)))

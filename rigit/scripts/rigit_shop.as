@@ -23,7 +23,7 @@ void offerShop()
     vector3 at = garagePoint(4.0f, -6.6f), paintAt = garagePoint(-3.6f, -6.6f), wash = garagePoint(13.3f, 6.2f);
     if (flat(pos, at) < 1.5f)
     {
-        BeamClass@ c = carried();
+        ItemClass@ c = carried();
         if (@c != null) { float v = sellValue(info(c)); if (v >= 0.5f) offer("sell", "Sell the " + itemTitle(info(c).kind) + " for " + cash(v), 0.1f); }
         else offer("shop", "Order parts", 0.1f);
     }
@@ -50,7 +50,7 @@ bool shopAction(string id)
     else if (id == "brush") { tool = T_BRUSH; say("Hold E beside the truck to scrub it"); }
     else if (id == "sell")
     {
-        BeamClass@ c = carried(); if (@c == null) return true;
+        ItemClass@ c = carried(); if (@c == null) return true;
         string t = itemTitle(info(c).kind); float v = sellValue(info(c)); destroyCarried(); earn(v, "sold the " + t);
     }
     else return false;
@@ -61,8 +61,8 @@ void shopChoice(int n)
     if (menuId == "shop")
     {
         if (!spend(shopCost(uint(n)), shopName(uint(n)))) return;
-        vector3 at = garagePoint(-4.6f + (deliveries % 4) * 1.15f, 6.2f, 0.35f); deliveries++;
-        BeamClass@ a = spawnItem(SH_KIND[n], at, gYaw);
+        vector3 at = garagePoint(-4.6f + (deliveries % 4) * 1.15f, 6.2f, 0.02f); deliveries++;
+        ItemClass@ a = spawnItem(SH_KIND[n], at, gYaw);
         if (@a == null) { money += shopCost(uint(n)); bad("Out of stock"); return; }
         if (PT_KEY.find(SH_KIND[n]) >= 0) paintItem(a, color(0.35f, 0.35f, 0.36f, 1), color(0.35f, 0.35f, 0.36f, 1), 0.f);
         good(shopName(uint(n)) + " delivered to the parts rack");

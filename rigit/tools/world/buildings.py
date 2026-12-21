@@ -212,11 +212,6 @@ open(OUT+'rigit_gas_station.odef', 'w').write('\n'.join(od+['end'])+'\n')
 for i, st in enumerate(STATIONS):
     yaw = math.degrees(math.atan2(-st['dirz'], st['dirx'])) + (0 if st['side'] > 0 else 180)
     tobj.append(f"{st['x']:.2f}, {st['y']+OFF:.2f}, {st['z']:.2f}, 0, {yaw:.1f}, 0, rigit_gas_station station_{i}")
-    # two gas cans on the forecourt
-    for k in (-1, 1):
-        a = math.radians(yaw); lx, lz = 6.0*k, 2.0
-        gx = st['x'] + lx*math.cos(a) + lz*math.sin(a); gz = st['z'] - lx*math.sin(a) + lz*math.cos(a)
-        tobj.append(f"{gx:.2f}, {st['y']+OFF+0.4:.2f}, {gz:.2f}, 0, {yaw:.1f}, 0, load rigit_gascan.load")
 # ---- the garage, depots and the farm ----
 import sys; sys.path.insert(0, '/home/claude/rig-it/rigit/tools'); import build_places; build_places.build(OUT)
 for st in SITES:

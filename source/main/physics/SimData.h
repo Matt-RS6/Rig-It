@@ -289,6 +289,7 @@ struct node_t
     bool            nd_immovable:1;          //!< Attr; User-defined
     bool            nd_loaded_mass:1;        //!< User-defined attr; mass is calculated from 'globals/loaded-mass' rather than 'globals/dry-mass' - set by etiher 'set_node_defaults' (loadweight >=0) or 'nodes' (option 'l')
     bool            nd_no_ground_contact:1;  //!< User-defined attr; node ignores contact with ground
+    bool            nd_loose_item:1;         //!< Rig It: stand-in for a contact point of a loose item, see LooseItem.h
     bool            nd_override_mass:1;      //!< User defined attr; mass is user-specified rather than calculated (override the calculation)
     bool            nd_under_water:1;        //!< State; GFX hint
     bool            nd_no_mouse_grab:1;      //!< Attr; User-defined

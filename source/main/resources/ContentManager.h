@@ -56,6 +56,7 @@ public:
         static const ResourcePack FONTS;
         static const ResourcePack HYDRAX;
         static const ResourcePack ICONS;
+        static const ResourcePack RIGIT_ITEMS;
         static const ResourcePack MATERIALS;
         static const ResourcePack MESHES;
         static const ResourcePack MYGUI;
