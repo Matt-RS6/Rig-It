@@ -21,6 +21,9 @@
 
 #include "TerrainGeometryManager.h"
 
+#include <cstdio>
+#include <functional>
+
 #include "Actor.h"
 #include "Application.h"
 #include "ContentManager.h"
@@ -29,6 +32,7 @@
 #include "GUIManager.h"
 #include "GUI_LoadingWindow.h"
 #include "Terrain.h"
+#include "PlatformUtils.h"
 #include "Terrn2FileFormat.h"
 #include "ShadowManager.h"
 #include "OgreTerrainPSSMMaterialGenerator.h"
@@ -311,7 +315,41 @@ bool TerrainGeometryManager::InitTerrain(std::string otc_filename)
 
     m_spec = otc_parser.GetDefinition();
 
-    const std::string cache_filename_format = m_spec->cache_filename_base + "_OGRE_" + TOSTRING(OGRE_VERSION) + "_";
+    // Rig It: the terrain cache must change whenever the map changes. Ogre's cache is named after the
+    // .otc file only, so an updated map kept loading the old cached terrain under new roads and buildings.
+    // Fingerprint the heightmaps (FNV-1a) and put that in the cache name; remove stale caches of this map.
+    uint64_t fingerprint = 1469598103934665603ULL;
+    for (OTCPage& page : m_spec->pages)
+    {
+        fingerprint = (fingerprint ^ (uint64_t)std::hash<std::string>()(page.heightmap_filename)) * 1099511628211ULL;
+        try
+        {
+            DataStreamPtr hs = ResourceGroupManager::getSingleton().openResource(page.heightmap_filename);
+            std::vector<unsigned char> buf(1 << 20);
+            while (hs && !hs->eof())
+            {
+                size_t n = hs->read(buf.data(), buf.size());
+                if (n == 0) break;
+                for (size_t i = 0; i < n; i++) fingerprint = (fingerprint ^ buf[i]) * 1099511628211ULL;
+            }
+        }
+        catch (...) {} // a missing heightmap is reported later by the loader
+    }
+    char fp_hex[20]; snprintf(fp_hex, sizeof(fp_hex), "%016llx", (unsigned long long)fingerprint);
+    const std::string cache_filename_format = m_spec->cache_filename_base + "_" + fp_hex + "_OGRE_" + TOSTRING(OGRE_VERSION) + "_";
+    try
+    {
+        Ogre::StringVectorPtr cached = ResourceGroupManager::getSingleton().findResourceNames(RGN_CACHE, m_spec->cache_filename_base + "_*.mapbin");
+        for (const std::string& f : *cached)
+        {
+            if (f.rfind(cache_filename_format, 0) != 0)
+            {
+                std::remove(PathCombine(App::sys_cache_dir->getStr(), f).c_str());
+                RoR::LogFormat("[RoR|Terrain] Removed stale terrain cache '%s'", f.c_str());
+            }
+        }
+    }
+    catch (...) {}
 
     m_ogre_terrain_group = OGRE_NEW TerrainGroup(App::GetGfxScene()->GetSceneManager(), Ogre::Terrain::ALIGN_X_Z, m_spec->page_size, m_spec->world_size);
     m_ogre_terrain_group->setFilenameConvention(cache_filename_format, "mapbin");
