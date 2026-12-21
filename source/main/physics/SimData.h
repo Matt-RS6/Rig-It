@@ -559,6 +559,7 @@ struct command_t
     float commandValue = 0;
     float triggerInputValue = 0.f;
     float playerInputValue = 0.f;
+    float scriptInputValue = 0.f; //!< Rig It: held by scripts (e.g. lift controls) until changed
     bool trigger_cmdkeyblock_state = false;  //!< identifies blocked F-commands for triggers
     std::vector<commandbeam_t> beams;
     std::vector<int> rotators;

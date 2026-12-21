@@ -67,7 +67,7 @@ void GameMainMenu::DrawMenuPanel()
     if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
     {
         title = GAME_NAME;
-        m_num_buttons = 7;
+        m_num_buttons = 8; // incl. Rig It "Test level"
         if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "autosave.sav")))
         {
             m_num_buttons++;
@@ -122,6 +122,14 @@ void GameMainMenu::DrawMenuPanel()
                 App::diag_preset_vehicle->setStr(GAME_START_VEHICLE);
                 App::diag_preset_veh_enter->setVal(true);
                 App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
+            }
+
+            if (HighlightButton(_LC("MainMenu", "Test level"), btn_size, button_index++))
+            {
+                this->SetVisible(false);
+                App::diag_preset_vehicle->setStr(GAME_START_VEHICLE);
+                App::diag_preset_veh_enter->setVal(true);
+                App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_TEST_MAP));
             }
 
             if (HighlightButton(_LC("MainMenu", "Choose map"), btn_size, button_index++))

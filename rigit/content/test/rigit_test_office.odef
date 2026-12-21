@@ -1,0 +1,8 @@
+rigit_test_office.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -8.00, 8.00, 0.00, 28.00, -8.00, 8.00
+stdfriction concrete
+endbox
+end

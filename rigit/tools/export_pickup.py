@@ -144,7 +144,7 @@ for i in range(5):
 quad('B000','B003','B013','B010'); quad('B500','B503','B513','B510'); quad('B010','B013','B113','B110'); quad('RFFR','RFFL','RFRL','RFRR'); quad('B110','B113','RFFL','RFFR'); quad('B210','B213','RFRL','RFRR')
 for k,s in((0,'R'),(3,'L')): quad(f'B11{k}',f'B21{k}','RFR'+s,'RFF'+s)
 quad('B200','B203','B503','B500')
-tn=sorted({name[a] for t in tri for a in t}); L+=['','submesh','texcoords']+[f'{i}, 0, 0' for i in tn]+['cab']+[f'{n(*t)}, c' for t in tri]+['','end','']
+tn=sorted({name[a] for t in tri for a in t}); L+=['','submesh','texcoords']+[f'{i}, 0, 0' for i in tn]+['cab']+[f'{n(*t)}, c' for t in tri]+['','lockgroups','7, 9, 10, 17, 18','','end','']   # lockgroup 7: frame lift points (lift pads hook here)
 open(f'{OUT}/{PFX}single_cab.truck','w').write('\n'.join(L))
 open(f'{OUT}/{PFX}hidden.material','w').write(f'material {PFX}hidden\n{{\n\ttechnique\n\t{{\n\t\tpass\n\t\t{{\n\t\t\tscene_blend alpha_blend\n\t\t\tdepth_write off\n\t\t\tlighting off\n\t\t\talpha_rejection greater 254\n\t\t\ttexture_unit\n\t\t\t{{\n\t\t\t\ttexture {PFX}clear.png\n\t\t\t}}\n\t\t}}\n\t}}\n}}\n')
 print('nodes',len(N),'beams',{k:len(v) for k,v in B.items()}); iso=[k for k in name if sum(name[k] in b for g in B.values() for b in g)<4]; print('weakly held nodes:',iso)

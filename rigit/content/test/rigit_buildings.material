@@ -1,0 +1,107 @@
+material rigit_bld_office
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_bld_office.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_bld_brick
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_bld_brick.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_bld_house
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_bld_house.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_bld_warehouse
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_bld_warehouse.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_bld_roof
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_bld_roof.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_bld_dome
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.85 0.82 0.70
+      diffuse 0.85 0.82 0.70
+      texture_unit
+      {
+        texture rigit_bld_roof.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}

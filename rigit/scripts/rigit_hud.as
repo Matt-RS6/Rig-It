@@ -51,7 +51,7 @@ void frameStep(float dt)
                 if (inputs.isKeyDown(KC_E))
                 {
                     e.addFuel(PUMP_RATE * dt);
-                    refillCansNear(GAS_STATIONS[station]);
+                    refillCansNear(stationPos(station));
                     prompt = "Filling...";
                 }
             }
@@ -83,10 +83,18 @@ void frameStep(float dt)
 
 // ---------------------------------------------------------------- helpers
 
+vector3 stationPos(int i)
+{
+    if (i < int(GAS_STATIONS.length())) return GAS_STATIONS[i];
+    return EXTRA_STATIONS[i - GAS_STATIONS.length()];
+}
+
 int nearestStation(vector3 pos)
 {
     for (uint i = 0; i < GAS_STATIONS.length(); i++)
         if (GAS_STATIONS[i].distance(pos) < STATION_RANGE) return int(i);
+    for (uint i = 0; i < EXTRA_STATIONS.length(); i++)
+        if (EXTRA_STATIONS[i].distance(pos) < STATION_RANGE) return int(GAS_STATIONS.length() + i);
     return -1;
 }
 

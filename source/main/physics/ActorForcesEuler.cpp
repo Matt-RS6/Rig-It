@@ -839,7 +839,7 @@ void Actor::CalcCommands(bool doUpdate)
         {
             float oldValue = ar_command_key[i].commandValue;
 
-            ar_command_key[i].commandValue = std::max(ar_command_key[i].playerInputValue, ar_command_key[i].triggerInputValue);
+            ar_command_key[i].commandValue = std::max(std::max(ar_command_key[i].playerInputValue, ar_command_key[i].triggerInputValue), ar_command_key[i].scriptInputValue);
 
             ar_command_key[i].triggerInputValue = 0.0f;
 
@@ -1000,7 +1000,6 @@ void Actor::CalcCommands(bool doUpdate)
 
                         if (cmd_beam.cmb_engine_coupling > 0)
                             cf = crankfactor;
-
                         if (bbeam_dir > 0)
                             ar_beams[bbeam].L *= (1.0 + cmd_beam.cmb_speed * v * cf * PHYSICS_DT / ar_beams[bbeam].L);
                         else

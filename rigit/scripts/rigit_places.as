@@ -18,3 +18,8 @@ array<vector3> GAS_STATIONS = {
     vector3(17842.7, 150.8, 29509.6),  // Sandhaven
     vector3(20511.3, 106.5, 29581.6)  // Cedar Point
 };
+
+// Stations on other maps (kept out of the generated list above)
+array<vector3> EXTRA_STATIONS = {
+    vector3(560.0, 0.0, 500.0)  // test level
+};

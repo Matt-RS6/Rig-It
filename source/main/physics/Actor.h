@@ -264,6 +264,9 @@ public:
     /// @{
     // PLEASE maintain the same ordering as in 'scripting/bindings/ActorAngelscript.cpp' and 'doc/angelscript/.../BeamClass.h'
     std::string       getTruckName() { return ar_design_name; }
+    void              setCommandScriptInput(int key, float value); //!< Rig It: drive a command (hydraulic) from a script, 0..1, held until changed
+    float             getCommandValue(int key);                     //!< Rig It: current command value 0..1
+    void              setHookGroupLocked(int group, bool lock);     //!< Rig It: lock/unlock hooks of a group (e.g. lift pads)
     std::string       getTruckFileName() { return ar_filename; }
     std::string       getTruckFileResourceGroup();
     int               getTruckType() { return ar_driveable; }

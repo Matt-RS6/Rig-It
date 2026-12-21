@@ -5082,3 +5082,34 @@ bool Actor::getForcedCinecam(CineCameraID_t& cinecam_id, BitMask_t& flags)
     flags = ar_forced_cinecam_flags;
     return (ar_forced_cinecam != CINECAMERAID_INVALID);
 }
+
+// ---- Rig It: script access to commands (machines such as the 2-post lift) ----
+void Actor::setCommandScriptInput(int key, float value)
+{
+    if (key < 1 || key > MAX_COMMANDS) return;  // BEWARE: commandkeys are indexed 1-MAX_COMMANDS!
+    value = std::max(0.f, std::min(1.f, value));
+    if (value > 0.f)
+    {
+        // a slow machine (a lift rises ~7 cm/s) must not doze off while it is being driven; a zero
+        // sleep counter also wakes whatever rests on it (ActorManager's snowball activation)
+        if (ar_state == ActorState::LOCAL_SLEEPING)
+            ar_state = ActorState::LOCAL_SIMULATED;
+        ar_sleep_counter = 0.0f;
+    }
+    ar_command_key[key].scriptInputValue = value;
+}
+
+float Actor::getCommandValue(int key)
+{
+    if (key < 1 || key > MAX_COMMANDS) return 0.f;
+    return ar_command_key[key].commandValue;
+}
+
+void Actor::setHookGroupLocked(int group, bool lock)
+{
+    ActorLinkingRequest* rq = new ActorLinkingRequest();
+    rq->alr_type = lock ? ActorLinkingRequestType::HOOK_LOCK : ActorLinkingRequestType::HOOK_UNLOCK;
+    rq->alr_actor_instance_id = ar_instance_id;
+    rq->alr_hook_group = group;
+    App::GetGameContext()->PushMessage(Message(MSG_SIM_ACTOR_LINKING_REQUESTED, rq));
+}
