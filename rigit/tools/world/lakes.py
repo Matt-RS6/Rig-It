@@ -21,7 +21,7 @@ for k, lk in enumerate(L):
     x += [f'<vertex><position x="{a:.2f}" y="{b:.2f}" z="{c:.2f}"/><normal x="0" y="1" z="0"/><texcoord u="{a/12:.3f}" v="{c/12:.3f}"/></vertex>' for a, b, c in vs]
     x.append('</vertexbuffer></geometry></submesh></submeshes></mesh>')
     open(OUT+name+'.xml', 'w').write(''.join(x)); subprocess.run(['OgreXMLConverter', '-q', '-log', '/tmp/ogx.log', OUT+name+'.xml', OUT+name], check=True); os.remove(OUT+name+'.xml')
-    open(OUT+f'rigit_lake_{k}.odef', 'w').write(f'{name}\n1, 1, 1\nend\n')
+    open(OUT+f'rigit_lake_{k}.odef', 'w').write(f'{name}\n1, 1, 1\nstandard\nend\n')
     tobj.append(f'0, {OFF}, 0, 0, 0, 0, rigit_lake_{k}')
     print(lk['name'], 'water at %.1f m, %d triangles' % (lk['level'], len(fs)))
 open(OUT+'rigit_lakes.material', 'w').write("""material rigit_lake

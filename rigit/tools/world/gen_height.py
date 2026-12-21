@@ -32,9 +32,20 @@ cone -= np.exp(-(dist*W/260)**2)*140                                     # summi
 h = cone*S(0, 3400, d_coast) + rel*(1-0.6*np.exp(-(dist/0.12)**2))      # the cone eases down over the last 3 km to the sea
 
 # Calder Gorge between the volcano and Haldane Ridge
-d_gorge = dist_to_lines([spline(GORGE, 25), spline(GORGE_SOUTH, 25)])
-wq = np.clip(d_gorge-155, 0, None)/80 + fbm(42, 30, 3)*0.25*np.clip((d_gorge-155)/200, 0, 1)
-h = np.minimum(h, np.where(d_gorge < 2500, 8.0 + np.clip(wq, 0, None)**1.7*70, 1e9))
+d_main = dist_to_lines([spline(GORGE, 25)])
+wq = np.clip(d_main-155, 0, None)/80 + fbm(42, 30, 3)*0.25*np.clip((d_main-155)/200, 0, 1)
+h = np.minimum(h, np.where(d_main < 2500, 8.0 + np.clip(wq, 0, None)**1.7*70, 1e9))
+# side canyon: its floor climbs gently from the gorge floor up to the plateau (a real side valley,
+# not a dead end), so a road can follow it out at highway grade
+sc = spline(GORGE_SOUTH, 25)
+sc_s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(sc, axis=0), axis=1))]
+from scipy.spatial import cKDTree
+_t = cKDTree(sc); _d, _k = _t.query(np.stack([(u*W).ravel(), (v*W).ravel()], 1), distance_upper_bound=2500); _k = np.minimum(_k, len(sc)-1); _d = _d.reshape(u.shape); _s = sc_s[_k].reshape(u.shape)
+end_h = float(h[int(sc[-1,1]/(W/(N-1))), int(sc[-1,0]/(W/(N-1)))])
+floor = 8.0 + _s*0.052                     # meets the plateau at the interchange
+wq2 = np.clip(_d-120, 0, None)/70
+h = np.minimum(h, np.where(_d < 2000, floor + wq2**1.6*60, 1e9))
+d_gorge = np.minimum(d_main, _d)
 
 # river valley (outside the gorge) and channel
 d_river = dist_to_lines([spline(RIVER, 25), spline(SOUTH_BRANCH, 25)])

@@ -1,7 +1,12 @@
 rigit_bld_10_24.mesh
 1, 1, 1
+standard
 beginbox
-boxcoords 10244.76, 10254.84, 360.55, 371.49, 24586.02, 24596.87
+boxcoords 10974.19, 10985.90, 185.84, 196.27, 25520.64, 25531.56
+stdfriction concrete
+endbox
+beginbox
+boxcoords 11001.23, 11019.33, 188.01, 201.32, 25508.91, 25520.49
 stdfriction concrete
 endbox
 end

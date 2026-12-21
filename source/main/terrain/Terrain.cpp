@@ -161,6 +161,7 @@ bool RoR::Terrain::initialize()
     this->initShadows();
 
     loading_window->SetProgress(17, _L("Initializing Geometry Subsystem"));
+    this->LoadTunnels(); // before the terrain material is generated: it cuts the portal holes
     this->m_geometry_manager = new TerrainGeometryManager(this);
 
     loading_window->SetProgress(23, _L("Initializing Camera Subsystem"));
@@ -512,6 +513,81 @@ Ogre::Vector3 RoR::Terrain::getMaxTerrainSize()
 float RoR::Terrain::getHeightAt(float x, float z)
 {
     return m_geometry_manager->getHeightAt(x, z);
+}
+
+// ---- Rig It tunnels ----------------------------------------------------------------------------
+// <terrain>.tunnels lists tunnel bores, one straight piece per line:
+//   tunnel x0 y0 z0 x1 y1 z1 halfwidth height      (road surface at the ends, metres)
+//   hole cx cz dirx dirz halflen halfwidth ymin ymax (terrain cut-out at a portal mouth)
+std::vector<Ogre::Vector4> RoR::Terrain::s_tunnel_holes;
+Ogre::Vector3 RoR::Terrain::s_holes_origin_offset = Ogre::Vector3::ZERO;
+
+static inline int64_t TunnelCellKey(int i, int j) { return ((int64_t)i << 32) ^ (uint32_t)j; }
+static const float TUNNEL_CELL = 64.f;
+
+void RoR::Terrain::LoadTunnels()
+{
+    m_tunnels.clear(); m_tunnel_grid.clear(); s_tunnel_holes.clear();
+    std::string name = m_def->ogre_ter_conf_filename;
+    size_t dot = name.rfind('.'); if (dot != std::string::npos) name = name.substr(0, dot);
+    name += ".tunnels";
+    Ogre::DataStreamPtr ds;
+    try
+    {
+        if (!Ogre::ResourceGroupManager::getSingleton().resourceExists(this->getTerrainFileResourceGroup(), name))
+            return;
+        ds = Ogre::ResourceGroupManager::getSingleton().openResource(name, this->getTerrainFileResourceGroup());
+    }
+    catch (...) { return; }
+    while (!ds->eof())
+    {
+        std::string line = ds->getLine();
+        char kind[16] = {};
+        float v[8];
+        if (sscanf(line.c_str(), "%15s %f %f %f %f %f %f %f %f", kind, &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7]) != 9)
+            continue;
+        if (strcmp(kind, "tunnel") == 0)
+        {
+            TunnelSeg seg{ Ogre::Vector3(v[0], v[1], v[2]), Ogre::Vector3(v[3], v[4], v[5]), v[6], v[7] };
+            int idx = (int)m_tunnels.size(); m_tunnels.push_back(seg);
+            float r = seg.hw + 2.f;
+            int i0 = (int)floorf((std::min(seg.a.x, seg.b.x) - r) / TUNNEL_CELL), i1 = (int)floorf((std::max(seg.a.x, seg.b.x) + r) / TUNNEL_CELL);
+            int j0 = (int)floorf((std::min(seg.a.z, seg.b.z) - r) / TUNNEL_CELL), j1 = (int)floorf((std::max(seg.a.z, seg.b.z) + r) / TUNNEL_CELL);
+            for (int i = i0; i <= i1; i++) for (int j = j0; j <= j1; j++)
+                m_tunnel_grid[TunnelCellKey(i, j)].push_back(idx);
+        }
+        else if (strcmp(kind, "hole") == 0)
+        {
+            s_tunnel_holes.push_back(Ogre::Vector4(v[0], v[1], v[2], v[3]));
+            s_tunnel_holes.push_back(Ogre::Vector4(v[4], v[5], v[6], v[7]));
+        }
+    }
+    RoR::LogFormat("[RoR|Terrain] Rig It tunnels: %d bore pieces, %d portal holes", (int)m_tunnels.size(), (int)s_tunnel_holes.size() / 2);
+}
+
+bool RoR::Terrain::IsInTunnel(Ogre::Vector3 const& p) const
+{
+    if (m_tunnels.empty()) return false;
+    auto it = m_tunnel_grid.find(TunnelCellKey((int)floorf(p.x / TUNNEL_CELL), (int)floorf(p.z / TUNNEL_CELL)));
+    if (it == m_tunnel_grid.end()) return false;
+    for (int idx : it->second)
+    {
+        const TunnelSeg& s = m_tunnels[idx];
+        float dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, L2 = dx*dx + dz*dz + 1e-6f;
+        float t = ((p.x - s.a.x)*dx + (p.z - s.a.z)*dz) / L2;
+        if (t < 0.f || t > 1.f) continue;
+        float ex = p.x - (s.a.x + t*dx), ez = p.z - (s.a.z + t*dz);
+        if (ex*ex + ez*ez > s.hw*s.hw) continue;
+        float y = s.a.y + t*(s.b.y - s.a.y);
+        if (p.y > y - 3.f && p.y < y + s.height) return true;
+    }
+    return false;
+}
+
+float RoR::Terrain::getGroundHeightAt(Ogre::Vector3 const& p)
+{
+    if (this->IsInTunnel(p)) return -10000.f;
+    return m_geometry_manager->getHeightAt(p.x, p.z);
 }
 
 Ogre::Vector3 RoR::Terrain::GetNormalAt(float x, float y, float z)

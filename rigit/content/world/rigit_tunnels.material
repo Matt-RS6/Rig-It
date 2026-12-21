@@ -1,0 +1,43 @@
+material rigit_tunnel_wall
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.55 0.55 0.52
+      diffuse 0.70 0.70 0.66
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_world_urban_ds.png
+      }
+    }
+  }
+}
+material rigit_tunnel_portal
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.6 0.6 0.58
+      diffuse 0.8 0.8 0.76
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_world_urban_ds.png
+      }
+    }
+  }
+}
+material rigit_tunnel_light
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      cull_hardware none
+    }
+  }
+}

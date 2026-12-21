@@ -688,7 +688,7 @@ std::pair<bool, Ogre::Real> Collisions::intersectsTerrain(Ogre::Ray ray)
     for (Ogre::Real distance = Ogre::Real(0); distance <= raydir_length; distance += step_size)
     {
         Ogre::Vector3 position       = ray.getPoint(distance);
-        Ogre::Real    terrain_height = App::GetGameContext()->GetTerrain()->getHeightAt(position.x, position.z);
+        Ogre::Real    terrain_height = App::GetGameContext()->GetTerrain()->getGroundHeightAt(position);
 
         if (terrain_height > position.y)
         {
@@ -708,7 +708,7 @@ float Collisions::getSurfaceHeight(float x, float z)
 
 float Collisions::getSurfaceHeightBelow(float x, float z, float height)
 {
-    float surface_height = App::GetGameContext()->GetTerrain()->getHeightAt(x, z);
+    float surface_height = App::GetGameContext()->GetTerrain()->getGroundHeightAt(Ogre::Vector3(x, height, z));
 
     // find the correct cell
     int refx = (int)(x / (float)CELL_SIZE);
@@ -1244,7 +1244,7 @@ bool Collisions::isInside(Ogre::Vector3 pos, collision_box_t *cbox, float border
 
 bool Collisions::groundCollision(node_t *node, float dt)
 {
-    Real v = App::GetGameContext()->GetTerrain()->getHeightAt(node->AbsPosition.x, node->AbsPosition.z);
+    Real v = App::GetGameContext()->GetTerrain()->getGroundHeightAt(node->AbsPosition);
     if (v > node->AbsPosition.y)
     {
         ground_model_t* ogm = landuse ? landuse->getGroundModelAt(node->AbsPosition.x, node->AbsPosition.z) : nullptr;

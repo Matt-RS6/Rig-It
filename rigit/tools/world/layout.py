@@ -13,7 +13,7 @@ PEAK = (0.35, 0.31)        # Mount Rigby, filling the north-west of the island
 MOUNTAIN_R = 0.30          # radius of the volcano's base
 RIDGE = (0.665, 0.19, 0.17, 1500.0)   # Haldane Ridge: older, worn volcano across the gorge (u, v, radius, height)
 GORGE = [(0.505,0.06),(0.512,0.14),(0.522,0.22),(0.535,0.30),(0.55,0.37),(0.585,0.42)]   # Calder Gorge, north coast to the interior
-GORGE_SOUTH = [(0.585,0.42),(0.594,0.445),(0.592,0.475),(0.585,0.50)]   # side canyon I-75 takes out of the gorge
+GORGE_SOUTH = [(0.585,0.42),(0.605,0.438),(0.625,0.465),(0.635,0.50),(0.628,0.535),(0.605,0.556),(0.5712,0.5646)]   # Calder Valley: climbs 5% from the gorge to the I-195 interchange
 PEAK_H = 3300.0            # metres above sea level
 
 CITIES = {
@@ -85,3 +85,13 @@ INTERCHANGES = [
 
 # How each place fades out: (urban, suburbs, rural) radii as multiples of the city radius
 FADE = {"metro": (1.0, 1.8, 2.6), "capital": (0.75, 1.5, 2.2), "town": (1.0, 2.0, 3.0)}
+
+# Terrain-aware routing (roads.py + route.py): only the points a road MUST pass through.
+# The pathfinder chooses the line between them within the road's grade limit.
+JCT = {'I-75/I-195': (0.5712, 0.5646), 'I-95/I-195': (0.8343, 0.5851), 'I-95/I-80': (0.8117, 0.7006), 'I-80/I-75': (0.5201, 0.8050)}
+ROUTE_WAYPOINTS = {
+    'I-75':  [JCT['I-80/I-75'], (0.555, 0.70), JCT['I-75/I-195']],      # north of here: Calder Valley + gorge corridor
+    'I-95':  [(0.785, 0.215), (0.760, 0.330), (0.785, 0.405), (0.812, 0.440), (0.834, 0.475), (0.834, 0.530), JCT['I-95/I-195'], (0.834, 0.640), JCT['I-95/I-80'], (0.785, 0.745), (0.735, 0.780)],
+    'I-80':  [(0.245, 0.735), (0.33, 0.795), (0.42, 0.815), JCT['I-80/I-75'], (0.62, 0.785), (0.72, 0.735), JCT['I-95/I-80']],
+    'I-195': [JCT['I-95/I-195'], (0.70, 0.578), JCT['I-75/I-195'], (0.48, 0.575), (0.40, 0.595), (0.155, 0.585)],
+}

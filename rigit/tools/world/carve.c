@@ -32,7 +32,10 @@ int main(int c, char** v){
     float* h = malloc(NN*4); FILE* f = fopen(v[3],"rb"); fread(h,4,NN,f); fclose(f);
     int ns = atoi(v[5]); float* raw = malloc((long)ns*9*4); f = fopen(v[4],"rb"); fread(raw,4,(long)ns*9,f); fclose(f);
     Seg* S = malloc(sizeof(Seg)*ns);
-    for(int k=0;k<ns;k++){ float* q=raw+(long)k*9; S[k]=(Seg){q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],(int)q[8]}; }
+    int nk=0;
+    for(int k=0;k<ns;k++){ float* q=raw+(long)k*9; if((int)q[8]==2) continue;   // inside a tunnel: the mountain stays
+        S[nk++]=(Seg){q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],(int)q[8]}; }
+    ns=nk;
     float* orig = malloc(NN*4); for(long i=0;i<NN;i++) orig[i]=h[i];
     float bench = px*1.25f;                         // extra level ground beyond the road edge
     unsigned char* mask = calloc(NN,1);

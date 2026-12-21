@@ -31,7 +31,10 @@
 #include "Wavefield.h"
 
 #include <OgreVector3.h>
+#include <OgreVector4.h>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace RoR {
 
@@ -64,6 +67,11 @@ public:
     /// @{
     bool                    isFlat();
     float                   getHeightAt(float x, float z);
+    /// Ground height for something at `p`: the terrain height, unless `p` is inside a tunnel
+    /// (Rig It), where the hillside above is not ground; then a very low value, so roads and
+    /// objects inside the tunnel carry it instead.
+    float                   getGroundHeightAt(Ogre::Vector3 const& p);
+    bool                    IsInTunnel(Ogre::Vector3 const& p) const;
     Ogre::Vector3           getSpawnPos();
     Ogre::Degree            getSpawnRot();
     /// @}
@@ -112,7 +120,16 @@ public:
     bool                    HasPredefinedActors();
     /// @}
 
+    /// Terrain shader holes at tunnel portals, two float4 each: (cx, cz, dirx, dirz), (halflen, halfwidth, ymin, ymax), world space.
+    static std::vector<Ogre::Vector4> s_tunnel_holes;
+    static Ogre::Vector3 s_holes_origin_offset; ///< unused placeholder for future paging
+
 private:
+    struct TunnelSeg { Ogre::Vector3 a, b; float hw, height; };
+    void                    LoadTunnels();
+    std::vector<TunnelSeg>  m_tunnels;
+    std::unordered_map<int64_t, std::vector<int>> m_tunnel_grid; ///< 64 m cells -> segment indices
+
 
     // internal methods
     void initCamera();

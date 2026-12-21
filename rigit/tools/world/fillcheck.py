@@ -16,6 +16,7 @@ for b,r in zip(blocks,R):
     i=(a[:,2]/px+.5).astype(int); j=(a[:,0]/px+.5).astype(int)
     fill=a[:,1]-H0[i,j]; gap=a[:,1]-H[i,j]; F+=list(fill[m]); G+=list(gap[m])
     mm=m&(fill>6)
+    if (m&(fill<-100)).any(): print('DEEP CUT', r['name'], '%.0f'%fill[m].min(), a[np.argmin(np.where(m,fill,0)),[0,2]]/W)
     if mm.any(): bad[r['name']]+=int(mm.sum()); worst[r['name']]=max(worst.get(r['name'],0),float(fill[mm].max()))
 F=np.array(F);G=np.array(G)
 print('embankment over original ground: median %.2f, 95%% %.1f, 99%% %.1f, max %.1f m; >6 m: %d of %d' % (np.median(F),np.percentile(F,95),np.percentile(F,99),F.max(),(F>6).sum(),len(F)))

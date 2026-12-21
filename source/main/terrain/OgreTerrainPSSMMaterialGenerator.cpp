@@ -26,6 +26,7 @@ THE SOFTWARE.
 -----------------------------------------------------------------------------
 */
 #include "OgreTerrainPSSMMaterialGenerator.h"
+#include "Terrain.h"  // Rig It: tunnel portal holes
 
 #include <Terrain/OgreTerrain.h>
 #include <OgreMaterialManager.h>
@@ -1052,7 +1053,25 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpHeader(
 
     outStream <<
         ") : COLOR\n"
-        "{\n"
+        "{\n";
+
+    // Rig It: cut the hillside out of tunnel portal mouths (oriented boxes, object space).
+    // clip() kills the pixel when all box tests are negative, i.e. the pixel is inside the box.
+    if (tt != RENDER_COMPOSITE_MAP)
+    {
+        const std::vector<Ogre::Vector4>& holes = RoR::Terrain::s_tunnel_holes;
+        Ogre::Vector3 o = terrain->getPosition();
+        for (size_t h = 0; h + 1 < holes.size(); h += 2)
+        {
+            const Ogre::Vector4& a = holes[h]; const Ogre::Vector4& b = holes[h + 1];
+            outStream << "	{ float2 hd = position.xz - float2(" << (a.x - o.x) << ", " << (a.y - o.z) << ");\n"
+                      << "	  float hu = dot(hd, float2(" << a.z << ", " << a.w << "));\n"
+                      << "	  float hv = dot(hd, float2(" << -a.w << ", " << a.z << "));\n"
+                      << "	  clip(max(max(abs(hu) - " << b.x << ", abs(hv) - " << b.y << "), max(" << (b.z - o.y) << " - position.y, position.y - " << (b.w - o.y) << "))); }\n";
+        }
+    }
+
+    outStream <<
         "	float4 outputCol;\n"
         "	float shadow = 1.0;\n"
         "	float2 uv = uvMisc.xy;\n"

@@ -8,7 +8,7 @@ def hs(x, z):
 pts = []
 for l in open('roads.tobj'):
     p = l.strip().split(',')
-    if len(p) == 10: pts.append([float(p[0]), float(p[1]), float(p[2]), float(p[4]), float(p[6])])
+    if len(p) == 10 and p[9].strip() != 'both': pts.append([float(p[0]), float(p[1]), float(p[2]), float(p[4]), float(p[6])])
 P = np.array(pts); bad = 0; worst = 0
 for side in (-0.5, 0, 0.5):
     a = np.radians(P[:,3]); nx, nz = np.sin(a), np.cos(a)          # road's sideways direction for yaw a

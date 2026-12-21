@@ -1,59 +1,44 @@
 rigit_bld_6_24.mesh
 1, 1, 1
+standard
 beginbox
-boxcoords 7161.75, 7172.16, 86.52, 94.27, 24571.41, 24581.84
+boxcoords 7161.75, 7172.16, 36.52, 44.27, 24571.41, 24581.84
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6803.92, 6814.36, 53.48, 62.81, 24591.67, 24602.59
+boxcoords 6897.44, 6909.31, 4.84, 15.97, 24580.78, 24592.68
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6835.20, 6844.41, 53.13, 61.22, 24619.45, 24633.38
+boxcoords 6933.23, 6943.07, 5.48, 16.43, 24581.33, 24592.82
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6798.10, 6807.43, 52.11, 60.50, 24642.75, 24654.57
+boxcoords 6933.05, 6942.45, 4.84, 14.08, 24607.27, 24618.51
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6794.05, 6805.90, 51.26, 60.34, 24669.18, 24680.91
+boxcoords 6932.86, 6943.13, 4.11, 13.45, 24632.79, 24644.62
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6912.17, 6923.06, 51.87, 60.44, 24709.60, 24721.73
+boxcoords 6898.79, 6907.88, 2.95, 11.96, 24659.62, 24670.80
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6939.49, 6950.36, 51.14, 59.73, 24744.80, 24755.51
+boxcoords 6931.65, 6942.20, 3.48, 11.18, 24657.73, 24671.36
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6938.71, 6948.95, 52.17, 60.30, 24708.16, 24719.16
+boxcoords 6897.46, 6908.04, 2.11, 9.79, 24686.33, 24696.85
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6964.42, 6976.01, 52.45, 61.00, 24709.48, 24719.91
+boxcoords 6900.73, 6910.24, 1.47, 9.05, 24711.79, 24723.53
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7071.09, 7080.34, 54.00, 63.14, 24714.56, 24725.02
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7093.75, 7103.44, 52.95, 61.07, 24750.72, 24764.65
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7096.15, 7107.00, 54.32, 62.83, 24717.03, 24728.32
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7119.21, 7129.85, 53.26, 62.68, 24754.53, 24764.79
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7148.06, 7158.14, 54.95, 63.09, 24723.24, 24733.79
+boxcoords 6937.54, 6946.81, 1.47, 9.95, 24736.60, 24746.76
 stdfriction concrete
 endbox
 end

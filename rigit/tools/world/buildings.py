@@ -183,15 +183,15 @@ for (ti, tj), bl in tiles.items():
         for k, q in box_geom(b).items(): Q[k] += q
     name = f'rigit_bld_{ti}_{tj}'
     write_mesh(name+'.mesh', Q)
-    od = [name+'.mesh', '1, 1, 1']
+    od = [name+'.mesh', '1, 1, 1', 'standard']
     for x0, x1, z0, z1, y0, y1, st in bl:
-        od += ['beginbox', f'boxcoords {x0:.2f}, {x1:.2f}, {y0+OFF:.2f}, {y1+OFF:.2f}, {z0:.2f}, {z1:.2f}', 'stdfriction concrete', 'endbox']
+        od += ['beginbox', f'boxcoords {x0:.2f}, {x1:.2f}, {y0:.2f}, {y1:.2f}, {z0:.2f}, {z1:.2f}', 'stdfriction concrete', 'endbox']
     od.append('end'); open(OUT+name+'.odef', 'w').write('\n'.join(od)+'\n')
     tobj.append(f'0, {OFF}, 0, 0, 0, 0, {name}')
 # capitol
 Q = dome(cx, cz, cy-0.5); write_mesh('rigit_capitol.mesh', Q)
-open(OUT+'rigit_capitol.odef', 'w').write('\n'.join(['rigit_capitol.mesh', '1, 1, 1',
-    'beginbox', f'boxcoords {cx-70:.2f}, {cx+70:.2f}, {cy+OFF-0.5:.2f}, {cy+OFF+24:.2f}, {cz-35:.2f}, {cz+35:.2f}', 'stdfriction concrete', 'endbox', 'end'])+'\n')
+open(OUT+'rigit_capitol.odef', 'w').write('\n'.join(['rigit_capitol.mesh', '1, 1, 1', 'standard',
+    'beginbox', f'boxcoords {cx-70:.2f}, {cx+70:.2f}, {cy-0.5:.2f}, {cy+24:.2f}, {cz-35:.2f}, {cz+35:.2f}', 'stdfriction concrete', 'endbox', 'end'])+'\n')
 tobj.append(f'0, {OFF}, 0, 0, 0, 0, rigit_capitol')
 
 # gas station: built in local coords, road at local z = -24, shop behind the canopy
@@ -204,7 +204,7 @@ Q = {s: [] for s in STYLES+['roof']}
 for x0, x1, z0, z1, y0, y1, st in S_BOXES:
     for k, q in box_geom((x0, x1, z0, z1, y0-0.3, y1, st)).items(): Q[k] += q
 write_mesh('rigit_gas_station.mesh', Q)
-od = ['rigit_gas_station.mesh', '1, 1, 1']
+od = ['rigit_gas_station.mesh', '1, 1, 1', 'standard']
 for x0, x1, z0, z1, y0, y1, st in S_BOXES:
     if y0 > 1: continue                       # drive under the canopy
     od += ['beginbox', f'boxcoords {x0}, {x1}, {y0-0.3}, {y1}, {z0}, {z1}', 'stdfriction concrete', 'endbox']
