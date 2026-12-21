@@ -62,7 +62,7 @@ CompositeMapSize=4096
 CompositeMapDistance=1500
 SkirtSize=30
 CastsDynamicShadows=0
-MaxPixelError=3
+MaxPixelError=2
 """)
 L = [('grass',None,None),('field','a','R'),('rock','a','G'),('sand','a','B'),('snow','a','A'),('urban','b','R')]
 ws = dict(grass=8, field=10, rock=12, sand=8, snow=10, urban=6)

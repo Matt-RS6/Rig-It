@@ -312,6 +312,22 @@ for name, (cu, cv, kind, r) in CITIES.items():
 print(len(ROADS), 'roads,', sum(len(r['xz']) for r in ROADS), 'points,', '%.0f km' % (sum(np.linalg.norm(np.diff(r['xz'],axis=0),axis=1).sum() for r in ROADS)/1000))
 json.dump({'junctions': [(k, t, o, list(map(float, p))) for k, t, o, p in JUNCTIONS], 'core': HC_CORE}, open('roadinfo.json', 'w'))
 
+# ---- town grading: every street and avenue takes its height from one smooth graded surface,
+#      so crossings match exactly and blocks sit level with their streets (like a real city) ----
+G = cv2.GaussianBlur(np.maximum(H0, 0.6).astype(np.float32), (0, 0), 10)        # ~80 m smoothing
+def gsample(xz):
+    p = xz/px; i = np.clip(p[:,0], 0, N-1.001); j = np.clip(p[:,1], 0, N-1.001)
+    i0 = i.astype(int); j0 = j.astype(int); fi = i-i0; fj = j-j0
+    return (G[j0,i0]*(1-fi)*(1-fj)+G[j0,i0+1]*fi*(1-fj)+G[j0+1,i0]*(1-fi)*fj+G[j0+1,i0+1]*fi*fj)
+for r in ROADS:
+    if r['cls'] not in ('street', 'arterial'): continue
+    xz = r['xz']; gg = hsample(xz); yg = np.maximum(np.clip(gsample(xz), gg-2.5, gg+2.5), 0.6)   # hilly suburbs still follow the land
+    if r['bridge'].any():                       # keep bridge decks and their approach ramps
+        s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xz, axis=0), axis=1))]
+        sb = s_[r['bridge']]; near = np.min(np.abs(s_[:,None]-sb[None,:]), axis=1) < 250
+        yg = np.where(near, np.maximum(yg, r['y']), yg)
+    r['y'] = yg
+
 # ---- level junctions: roads that touch must meet at one height (no step, no floating edge) ----
 from scipy.spatial import cKDTree
 allp = np.concatenate([r['xz'] for r in ROADS]); rid = np.concatenate([np.full(len(r['xz']), k) for k, r in enumerate(ROADS)])
@@ -362,7 +378,7 @@ for r in ROADS:
         a = xz[min(i+1, len(xz)-1)] - xz[max(i-1, 0)]
         yaw = math.degrees(math.atan2(-a[1], a[0]))
         t = 'bridge' if br[i] else 'flat'
-        out.append('  %.2f, %.2f, %.2f, 0, %.2f, 0, %.1f, %.1f, %.2f, %s' % (xz[i,0], y[i]+0.05, xz[i,1], yaw, r['width'], r['bwidth'], 0.15, t))
+        out.append('  %.2f, %.2f, %.2f, 0, %.2f, 0, %.1f, %.1f, %.2f, %s' % (xz[i,0], y[i]+0.05, xz[i,1], yaw, r['width'], r['bwidth'], 0.6, t))
     out.append('end_procedural_roads')
 open('roads.tobj', 'w').write('\n'.join(out)+'\n')
 json.dump([dict(name=r['name'], cls=r['cls'], xz=r['xz'].round(1).tolist(), divided=r['divided']) for r in ROADS], open('roads.json', 'w'))

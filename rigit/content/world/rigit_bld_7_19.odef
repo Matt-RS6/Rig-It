@@ -1,15 +1,19 @@
 rigit_bld_7_19.mesh
 1, 1, 1
 beginbox
-boxcoords 8083.05, 8092.10, 519.55, 528.68, 20267.63, 20279.73
+boxcoords 7669.28, 7680.24, 568.29, 577.84, 20207.90, 20218.90
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7596.65, 7605.70, 563.23, 573.07, 20185.71, 20196.24
+boxcoords 7703.84, 7715.30, 568.43, 578.03, 20207.83, 20218.96
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7622.22, 7631.57, 565.55, 573.43, 20184.12, 20197.99
+boxcoords 8130.53, 8140.49, 514.50, 525.03, 20242.47, 20252.73
+stdfriction concrete
+endbox
+beginbox
+boxcoords 8129.71, 8141.49, 513.94, 522.23, 20266.85, 20280.35
 stdfriction concrete
 endbox
 end

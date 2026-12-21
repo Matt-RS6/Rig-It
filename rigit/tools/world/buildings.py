@@ -172,6 +172,7 @@ def dome(cx, cz, y0):
             Q['dome'].append(([(P(r0, a0, h0), (0, 1)), (P(r0, a1, h0), (1, 1)), (P(r1, a1, h1), (1, 0)), (P(r1, a0, h1), (0, 0))], n))
     return Q
 
+np.save("buildings.npy", np.array([b[:6] for b in B], np.float32))
 tiles = {}
 for b in B: tiles.setdefault((int((b[0]+b[1])/2//1024), int((b[2]+b[3])/2//1024)), []).append(b)
 cx, cz = CAPITOL[0]*W, CAPITOL[1]*W; cy, _ = ground(cx-70, cx+70, cz-35, cz+35)

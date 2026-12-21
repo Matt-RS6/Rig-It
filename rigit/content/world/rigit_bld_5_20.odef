@@ -1,7 +1,15 @@
 rigit_bld_5_20.mesh
 1, 1, 1
 beginbox
-boxcoords 5386.78, 5397.75, 236.84, 246.62, 21125.65, 21136.23
+boxcoords 5603.04, 5612.28, 266.67, 276.98, 21223.14, 21234.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 5354.05, 5365.25, 240.95, 250.90, 20532.66, 20543.86
+stdfriction concrete
+endbox
+beginbox
+boxcoords 5360.96, 5380.24, 238.65, 251.27, 20562.88, 20574.44
 stdfriction concrete
 endbox
 end

@@ -25,6 +25,10 @@ boxcoords 6152.01, 6163.26, 117.11, 126.30, 23346.63, 23360.45
 stdfriction concrete
 endbox
 beginbox
+boxcoords 6185.35, 6196.77, 133.74, 143.66, 23104.87, 23117.11
+stdfriction concrete
+endbox
+beginbox
 boxcoords 6194.02, 6204.10, 124.60, 134.65, 23172.11, 23184.46
 stdfriction concrete
 endbox
@@ -61,7 +65,15 @@ boxcoords 6190.83, 6203.33, 109.60, 119.10, 23457.43, 23470.90
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6172.60, 6183.50, 108.57, 117.89, 23490.11, 23501.26
+boxcoords 6172.60, 6183.50, 109.00, 117.89, 23490.11, 23501.26
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6190.67, 6203.34, 106.68, 115.31, 23523.01, 23535.92
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6227.37, 6238.00, 130.74, 141.44, 23096.83, 23107.14
 stdfriction concrete
 endbox
 beginbox
@@ -97,7 +109,11 @@ boxcoords 6226.49, 6236.72, 108.68, 117.60, 23448.55, 23461.86
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6258.51, 6270.08, 124.01, 133.87, 23136.48, 23150.07
+boxcoords 6212.31, 6225.67, 106.92, 116.38, 23500.06, 23511.87
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6222.84, 6236.49, 105.91, 113.73, 23521.30, 23534.76
 stdfriction concrete
 endbox
 beginbox
@@ -138,6 +154,10 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 6248.07, 6259.14, 106.07, 114.51, 23500.05, 23511.91
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6254.19, 6266.94, 105.26, 114.26, 23521.62, 23532.43
 stdfriction concrete
 endbox
 beginbox
@@ -186,6 +206,10 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 6280.64, 6294.10, 105.87, 113.61, 23483.10, 23495.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6282.47, 6295.48, 104.69, 112.34, 23525.58, 23538.01
 stdfriction concrete
 endbox
 beginbox
@@ -617,7 +641,7 @@ boxcoords 6552.43, 6564.65, 102.39, 109.49, 23487.15, 23499.92
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6538.08, 6548.12, 101.79, 108.86, 23533.62, 23546.80
+boxcoords 6538.08, 6548.12, 101.87, 108.86, 23533.62, 23546.80
 stdfriction concrete
 endbox
 beginbox
@@ -645,7 +669,7 @@ boxcoords 6581.49, 6592.83, 114.82, 124.56, 23050.58, 23062.38
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6582.19, 6595.56, 112.75, 122.68, 23085.73, 23096.75
+boxcoords 6582.19, 6595.56, 112.79, 123.00, 23085.73, 23096.75
 stdfriction concrete
 endbox
 beginbox
@@ -693,7 +717,7 @@ boxcoords 6573.95, 6586.50, 102.37, 109.79, 23491.90, 23504.24
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6582.55, 6595.01, 102.06, 109.45, 23519.91, 23530.75
+boxcoords 6582.55, 6595.01, 102.26, 109.45, 23519.91, 23530.75
 stdfriction concrete
 endbox
 beginbox
@@ -721,7 +745,7 @@ boxcoords 6623.46, 6636.35, 114.36, 123.91, 23057.63, 23069.37
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6614.56, 6626.86, 111.15, 119.47, 23123.14, 23137.01
+boxcoords 6614.56, 6626.86, 111.15, 120.61, 23123.14, 23137.01
 stdfriction concrete
 endbox
 beginbox
@@ -821,11 +845,7 @@ boxcoords 6648.81, 6660.97, 105.75, 113.99, 23353.52, 23366.65
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6640.98, 6652.45, 104.93, 112.41, 23389.62, 23402.30
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6640.25, 6652.26, 104.17, 112.71, 23423.46, 23435.84
+boxcoords 6640.25, 6652.26, 104.17, 112.86, 23423.46, 23435.84
 stdfriction concrete
 endbox
 beginbox
@@ -834,10 +854,6 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 6644.23, 6655.41, 103.11, 110.53, 23491.97, 23502.25
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6683.68, 6697.62, 130.58, 142.30, 22775.42, 22789.17
 stdfriction concrete
 endbox
 beginbox
@@ -905,7 +921,11 @@ boxcoords 6687.64, 6699.42, 103.95, 112.53, 23458.09, 23471.92
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6692.87, 6702.95, 103.11, 111.74, 23488.29, 23498.43
+boxcoords 6692.87, 6702.95, 103.23, 111.74, 23488.29, 23498.43
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6732.73, 6744.36, 135.23, 145.59, 22689.80, 22700.69
 stdfriction concrete
 endbox
 beginbox
@@ -913,7 +933,7 @@ boxcoords 6718.41, 6730.96, 132.23, 142.42, 22739.70, 22751.40
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6725.87, 6736.19, 130.40, 139.38, 22761.58, 22772.49
+boxcoords 6725.87, 6736.19, 130.95, 139.65, 22761.58, 22772.49
 stdfriction concrete
 endbox
 beginbox
@@ -973,15 +993,11 @@ boxcoords 6731.27, 6744.07, 107.23, 116.90, 23340.33, 23352.67
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6730.60, 6742.83, 105.63, 114.92, 23386.02, 23398.06
-stdfriction concrete
-endbox
-beginbox
 boxcoords 6731.21, 6742.83, 104.08, 112.14, 23458.50, 23472.24
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6718.72, 6730.19, 102.70, 110.29, 23534.95, 23545.38
+boxcoords 6718.72, 6730.19, 102.70, 110.58, 23534.95, 23545.38
 stdfriction concrete
 endbox
 beginbox
@@ -993,7 +1009,7 @@ boxcoords 6757.37, 6768.73, 136.78, 146.66, 22660.55, 22671.28
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6748.31, 6759.83, 129.48, 137.97, 22774.73, 22785.23
+boxcoords 6759.31, 6771.76, 133.90, 144.12, 22694.94, 22706.16
 stdfriction concrete
 endbox
 beginbox
@@ -1017,11 +1033,11 @@ boxcoords 6758.48, 6771.68, 119.83, 127.96, 22988.42, 22999.28
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6764.44, 6777.22, 118.46, 127.49, 23030.07, 23043.74
+boxcoords 6764.44, 6777.22, 118.46, 128.20, 23030.07, 23043.74
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6760.38, 6770.83, 116.62, 126.75, 23068.02, 23081.31
+boxcoords 6760.38, 6770.83, 116.72, 126.75, 23068.02, 23081.31
 stdfriction concrete
 endbox
 beginbox
@@ -1045,7 +1061,7 @@ boxcoords 6757.19, 6770.39, 109.97, 118.99, 23272.55, 23283.24
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6765.68, 6778.00, 108.47, 116.27, 23314.91, 23328.26
+boxcoords 6765.68, 6778.00, 108.47, 116.36, 23314.91, 23328.26
 stdfriction concrete
 endbox
 beginbox
@@ -1053,23 +1069,15 @@ boxcoords 6759.08, 6771.62, 107.32, 115.32, 23350.65, 23362.58
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6749.13, 6761.43, 105.78, 115.39, 23382.23, 23395.76
+boxcoords 6748.52, 6761.36, 104.17, 113.41, 23463.54, 23474.69
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6748.52, 6761.36, 104.00, 113.41, 23463.54, 23474.69
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6752.13, 6763.22, 102.95, 110.54, 23522.92, 23536.72
+boxcoords 6752.13, 6763.22, 102.95, 110.67, 23522.92, 23536.72
 stdfriction concrete
 endbox
 beginbox
 boxcoords 6837.65, 6848.94, 143.19, 153.49, 22554.24, 22564.98
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6820.71, 6831.91, 140.98, 151.77, 22581.12, 22594.58
 stdfriction concrete
 endbox
 beginbox
@@ -1085,7 +1093,15 @@ boxcoords 6832.17, 6845.03, 134.70, 143.01, 22694.23, 22704.82
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6819.57, 6832.22, 130.88, 140.34, 22766.34, 22776.78
+boxcoords 6832.15, 6845.15, 132.92, 141.78, 22737.42, 22751.11
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6819.57, 6832.22, 131.63, 140.34, 22766.34, 22776.78
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6837.58, 6849.82, 130.03, 140.86, 22801.60, 22814.93
 stdfriction concrete
 endbox
 beginbox
@@ -1113,7 +1129,7 @@ boxcoords 6838.23, 6855.79, 121.18, 135.78, 23012.40, 23033.63
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6826.69, 6846.81, 118.40, 135.12, 23055.63, 23081.48
+boxcoords 6826.69, 6846.81, 118.32, 135.12, 23055.63, 23081.48
 stdfriction concrete
 endbox
 beginbox
@@ -1141,15 +1157,15 @@ boxcoords 6829.47, 6841.25, 109.42, 118.47, 23317.31, 23327.88
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6823.42, 6836.41, 108.33, 117.72, 23341.41, 23351.76
+boxcoords 6823.42, 6836.41, 108.45, 117.72, 23341.41, 23351.76
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6822.74, 6835.20, 106.43, 115.89, 23375.48, 23387.72
+boxcoords 6822.74, 6835.20, 106.82, 115.89, 23375.48, 23387.72
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6831.75, 6841.90, 105.58, 113.19, 23423.54, 23434.34
+boxcoords 6831.75, 6841.90, 105.58, 113.81, 23423.54, 23434.34
 stdfriction concrete
 endbox
 beginbox
@@ -1182,6 +1198,14 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 6867.01, 6878.89, 136.39, 146.29, 22691.74, 22703.45
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6869.65, 6881.26, 133.91, 142.90, 22741.67, 22754.40
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6865.15, 6875.61, 131.05, 141.91, 22805.40, 22816.42
 stdfriction concrete
 endbox
 beginbox
@@ -1241,7 +1265,7 @@ boxcoords 6866.26, 6878.63, 108.16, 117.32, 23354.16, 23367.28
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6867.08, 6877.38, 107.27, 115.88, 23373.95, 23384.04
+boxcoords 6867.08, 6877.38, 107.37, 115.88, 23373.95, 23384.04
 stdfriction concrete
 endbox
 beginbox
@@ -1270,6 +1294,14 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 6905.32, 6918.29, 137.14, 146.73, 22708.99, 22721.64
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6895.47, 6905.50, 134.92, 145.31, 22740.75, 22753.58
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6899.67, 6919.25, 132.12, 151.70, 22809.76, 22831.59
 stdfriction concrete
 endbox
 beginbox
@@ -1329,11 +1361,7 @@ boxcoords 6901.64, 6917.70, 108.45, 121.14, 23341.78, 23367.23
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6903.10, 6921.98, 107.11, 117.60, 23383.40, 23401.06
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6902.34, 6913.93, 105.09, 113.72, 23454.18, 23465.96
+boxcoords 6902.34, 6913.93, 105.09, 114.55, 23454.18, 23465.96
 stdfriction concrete
 endbox
 beginbox
@@ -1362,6 +1390,14 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 6926.21, 6945.37, 137.82, 156.53, 22700.01, 22725.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6942.20, 6965.53, 136.77, 150.91, 22736.11, 22761.61
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6925.85, 6943.62, 132.72, 144.27, 22811.69, 22835.30
 stdfriction concrete
 endbox
 beginbox
@@ -1457,6 +1493,14 @@ boxcoords 6966.67, 6985.45, 138.86, 157.76, 22721.00, 22743.25
 stdfriction concrete
 endbox
 beginbox
+boxcoords 6979.01, 6999.45, 135.36, 154.56, 22808.36, 22824.93
+stdfriction concrete
+endbox
+beginbox
+boxcoords 6977.04, 6998.56, 134.22, 151.96, 22832.18, 22849.77
+stdfriction concrete
+endbox
+beginbox
 boxcoords 6969.05, 6985.67, 132.02, 148.00, 22866.12, 22890.58
 stdfriction concrete
 endbox
@@ -1477,7 +1521,7 @@ boxcoords 6963.18, 6984.86, 124.37, 142.83, 23030.52, 23047.44
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6975.18, 6992.17, 121.70, 138.79, 23059.93, 23080.89
+boxcoords 6975.18, 6992.17, 121.77, 138.79, 23059.93, 23080.89
 stdfriction concrete
 endbox
 beginbox
@@ -1549,7 +1593,7 @@ boxcoords 6995.37, 7020.33, 139.47, 158.99, 22738.01, 22754.96
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6997.56, 7015.96, 137.08, 158.09, 22766.22, 22789.44
+boxcoords 7014.31, 7034.62, 134.36, 154.06, 22849.26, 22870.78
 stdfriction concrete
 endbox
 beginbox
@@ -1637,7 +1681,15 @@ boxcoords 7052.34, 7070.61, 142.10, 157.12, 22722.25, 22743.42
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7034.11, 7059.22, 133.79, 148.85, 22867.20, 22891.43
+boxcoords 7048.39, 7064.43, 137.56, 151.03, 22808.03, 22826.78
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7046.60, 7063.75, 135.20, 146.32, 22841.80, 22867.71
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7034.11, 7059.22, 133.79, 148.76, 22867.20, 22891.43
 stdfriction concrete
 endbox
 beginbox
@@ -1685,10 +1737,6 @@ boxcoords 7036.17, 7056.06, 113.29, 131.80, 23303.81, 23328.96
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7045.19, 7062.23, 110.86, 128.92, 23374.97, 23397.04
-stdfriction concrete
-endbox
-beginbox
 boxcoords 7036.92, 7059.38, 109.04, 121.24, 23425.63, 23445.80
 stdfriction concrete
 endbox
@@ -1705,51 +1753,43 @@ boxcoords 7046.95, 7070.32, 105.76, 125.56, 23526.05, 23550.83
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7068.91, 7087.39, 108.05, 120.72, 23480.17, 23501.33
+boxcoords 7073.70, 7090.22, 150.97, 168.63, 22550.94, 22569.90
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7114.97, 7136.83, 152.54, 163.60, 22538.79, 22564.21
+boxcoords 7070.77, 7089.07, 138.82, 158.58, 22797.95, 22815.49
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7119.35, 7136.88, 150.70, 162.68, 22577.93, 22601.27
+boxcoords 7114.97, 7136.83, 151.48, 163.60, 22538.79, 22564.21
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7116.69, 7132.92, 148.72, 169.35, 22617.30, 22641.66
+boxcoords 7119.35, 7136.88, 149.65, 162.68, 22577.93, 22601.27
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7108.21, 7129.61, 144.44, 157.43, 22695.79, 22717.58
+boxcoords 7116.69, 7132.92, 147.74, 169.35, 22617.30, 22641.66
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7112.48, 7129.21, 142.92, 160.88, 22730.90, 22753.37
+boxcoords 7115.62, 7136.61, 134.23, 152.31, 22886.03, 22903.11
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7115.59, 7135.99, 139.94, 158.36, 22768.61, 22787.95
+boxcoords 7108.22, 7125.30, 129.37, 140.26, 22973.88, 22992.14
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7108.84, 7128.04, 130.43, 150.81, 22948.70, 22974.41
+boxcoords 7116.96, 7135.40, 125.40, 141.23, 23064.24, 23082.78
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7108.22, 7125.30, 128.64, 140.26, 22973.88, 22992.14
+boxcoords 7121.91, 7140.48, 124.04, 138.87, 23115.98, 23141.62
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7116.96, 7135.40, 124.80, 141.23, 23064.24, 23082.78
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7121.91, 7140.48, 124.04, 138.09, 23115.98, 23141.62
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7108.55, 7125.87, 121.16, 135.64, 23169.04, 23186.15
+boxcoords 7108.55, 7125.87, 121.80, 135.64, 23169.04, 23186.15
 stdfriction concrete
 endbox
 beginbox
@@ -1762,10 +1802,6 @@ stdfriction concrete
 endbox
 beginbox
 boxcoords 7120.66, 7146.32, 118.03, 135.90, 23280.16, 23297.41
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7109.60, 7126.68, 116.07, 135.57, 23299.78, 23316.31
 stdfriction concrete
 endbox
 beginbox
@@ -1797,6 +1833,14 @@ boxcoords 7153.79, 7177.29, 143.98, 161.72, 22727.62, 22751.73
 stdfriction concrete
 endbox
 beginbox
+boxcoords 7144.84, 7162.60, 139.30, 158.73, 22801.03, 22825.65
+stdfriction concrete
+endbox
+beginbox
+boxcoords 7154.98, 7171.55, 135.69, 150.76, 22872.07, 22891.13
+stdfriction concrete
+endbox
+beginbox
 boxcoords 7148.44, 7172.29, 132.13, 147.76, 22937.75, 22955.65
 stdfriction concrete
 endbox
@@ -1809,7 +1853,7 @@ boxcoords 7147.67, 7173.15, 129.01, 147.38, 23008.76, 23029.11
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7153.21, 7175.42, 126.99, 148.15, 23059.02, 23083.75
+boxcoords 7153.21, 7175.42, 127.38, 148.15, 23059.02, 23083.75
 stdfriction concrete
 endbox
 beginbox
@@ -1829,11 +1873,7 @@ boxcoords 7150.65, 7172.88, 119.35, 135.51, 23273.38, 23291.90
 stdfriction concrete
 endbox
 beginbox
-boxcoords 7149.59, 7166.76, 116.39, 135.24, 23339.98, 23362.11
-stdfriction concrete
-endbox
-beginbox
-boxcoords 7140.60, 7159.15, 114.11, 126.91, 23379.82, 23399.00
+boxcoords 7149.59, 7166.76, 116.39, 135.71, 23339.98, 23362.11
 stdfriction concrete
 endbox
 beginbox
@@ -1849,55 +1889,15 @@ boxcoords 7148.87, 7168.21, 109.04, 123.10, 23519.71, 23537.04
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6216.68, 6226.63, 127.62, 137.51, 23129.45, 23139.67
+boxcoords 6161.40, 6172.05, 135.65, 146.20, 23109.62, 23119.97
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6144.36, 6153.73, 108.14, 118.45, 23523.11, 23535.19
+boxcoords 6187.89, 6198.13, 133.74, 144.56, 23104.30, 23118.00
 stdfriction concrete
 endbox
 beginbox
-boxcoords 6146.84, 6157.66, 109.53, 119.85, 23487.79, 23498.88
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6169.89, 6179.86, 106.96, 116.80, 23525.78, 23538.60
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6172.23, 6183.75, 108.57, 118.26, 23490.93, 23503.88
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6195.18, 6206.84, 106.34, 116.19, 23527.90, 23539.54
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6199.28, 6208.30, 107.40, 116.19, 23492.53, 23505.16
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6221.89, 6232.43, 105.64, 114.41, 23530.70, 23541.52
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6223.67, 6235.16, 106.68, 115.42, 23495.18, 23507.40
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6247.56, 6258.77, 105.05, 114.92, 23531.77, 23544.76
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6249.40, 6261.04, 106.07, 114.13, 23497.40, 23510.34
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6275.11, 6284.31, 104.68, 113.19, 23532.72, 23544.23
-stdfriction concrete
-endbox
-beginbox
-boxcoords 6275.39, 6286.06, 105.43, 114.55, 23498.15, 23510.80
+boxcoords 6215.35, 6224.80, 130.81, 140.38, 23106.85, 23120.75
 stdfriction concrete
 endbox
 end
