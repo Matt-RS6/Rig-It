@@ -53,9 +53,13 @@ sand = S(4.0, 1.5, hb) * (hb > -0.5)
 sand = np.maximum(sand, (hb < 0.5).astype(np.float32))
 snow = S(1800, 2100, hb+nb*220) * S(1.2, 0.8, slope)
 urban = np.zeros((B, B), np.float32)
+# farmland rings round every place
+for name, (cu, cv, kind, r) in CITIES.items():
+    f_u, f_s, f_r = FADE[kind]; d = np.hypot(u-cu, v-cv)/r
+    field = np.maximum(field, S(f_u, f_s*1.05, d)*S(f_r*1.15, f_r*0.9, d)*S(0.35, 0.15, slope)*(0.55+0.45*S(-0.3, 0.3, nb)))
 for name, (cu, cv, kind, r) in CITIES.items():
     d = np.hypot(u-cu, v-cv)/r
-    urban = np.maximum(urban, S(1.05, 0.75, d+nb*0.08) * (0.85 if kind == 'town' else 1.0))
+    urban = np.maximum(urban, S(FADE[kind][0]*1.05, FADE[kind][0]*0.7, d+nb*0.08) * (0.85 if kind == 'town' else 1.0))
 urban *= (hb > 1.0)
 roadm = cv2.resize(np.load('roadmask.npy').astype(np.float32), (B, B), interpolation=cv2.INTER_AREA)
 urban = np.maximum(urban, np.clip(roadm*1.5, 0, 1))      # gravel/concrete under road edges hides seams

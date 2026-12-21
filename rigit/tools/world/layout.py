@@ -27,6 +27,11 @@ CITIES = {
     "Fairhaven":   (0.50,  0.83,  "town",   0.022),
     "Southport":   (0.725, 0.785, "town",   0.020),
     "Redfield":    (0.64,  0.65,  "town",   0.020),
+    # south coast
+    "Seabright":   (0.38,  0.885, "town",   0.016),
+    "Gull Bay":    (0.47,  0.900, "town",   0.017),
+    "Sandhaven":   (0.56,  0.912, "town",   0.016),
+    "Cedar Point": (0.635, 0.900, "town",   0.015),
 }
 CAPITOL = (0.235, 0.705)
 DOWNTOWN = (0.835, 0.885, 0.49, 0.545)   # u0,u1,v0,v1 of the dense grid by the shore
@@ -61,6 +66,7 @@ STATE_ROUTES = {
     "SR-14": [(0.155,0.585),(0.17,0.64),(0.205,0.675)],                                     # Elk Ridge to Westfield
     "SR-21": [(0.715,0.462),(0.74,0.47),(0.79,0.49)],                                     # river road
     "SR-30": [(0.30,0.86),(0.30,0.80),(0.33,0.76),(0.30,0.72),(0.27,0.70)],
+    "SR-52": [(0.50,0.83),(0.485,0.865),(0.47,0.90)],                                      # Fairhaven down to Gull Bay
     "SR-40": [(0.64,0.65),(0.70,0.62),(0.76,0.58),(0.815,0.56)],
     "SR-44": [(0.55,0.565),(0.60,0.61),(0.64,0.65)],                                      # I-195 to Redfield
     "SR-46": [(0.25,0.66),(0.27,0.60),(0.30,0.553)],                                      # Westfield to I-195
@@ -75,3 +81,6 @@ INTERCHANGES = [
     ("trumpet",    "I-95", "I-80"),
     ("trumpet",    "I-80", "I-75"),
 ]
+
+# How each place fades out: (urban, suburbs, rural) radii as multiples of the city radius
+FADE = {"metro": (1.0, 1.8, 2.6), "capital": (0.75, 1.5, 2.2), "town": (1.0, 2.0, 3.0)}

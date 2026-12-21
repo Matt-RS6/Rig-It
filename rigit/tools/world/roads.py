@@ -268,8 +268,8 @@ def grid(name, cu, cv, r_u, spacing, cls, box=None, skip_center=0.0, jitter=2.5)
 
 hu, hv = 0.86, 0.515
 HC_CORE = (0.80, 0.90, 0.455, 0.585)
-grid('Harbor City arterials', hu, hv, 0.14, 800, 'arterial', box=(0.74, 0.93, 0.40, 0.66))
-grid('Harbor City streets', hu, hv, 0.14, 200, 'street', box=(0.74, 0.93, 0.40, 0.66), jitter=3)
+grid('Harbor City arterials', CITIES['Harbor City'][0], CITIES['Harbor City'][1], CITIES['Harbor City'][3]*1.8, 800, 'arterial')
+grid('Harbor City streets', CITIES['Harbor City'][0], CITIES['Harbor City'][1], CITIES['Harbor City'][3], 200, 'street', jitter=3)
 grid('Harbor City core', hu, hv, 0.06, 100, 'street', box=HC_CORE, jitter=1.5)
 add('Capitol Circle', circle(CAPITOL, 0.0045, 20), 'arterial', 20)
 for a_ in range(8):
@@ -279,6 +279,24 @@ for a_ in range(8):
 grid('Westfield streets', CAPITOL[0], CAPITOL[1], 0.034, 300, 'street', skip_center=0.006*W)
 for name, (cu, cv, kind, r) in CITIES.items():
     if kind == 'town': grid(name, cu, cv, r, 160, 'street', jitter=4)
+
+# suburbs and farm roads round every place: the grid loosens and bends as it goes out
+for name, (cu, cv, kind, r) in CITIES.items():
+    f_u, f_s, f_r = FADE[kind]; c = np.array([cu, cv])*W
+    g = np.random.default_rng(abs(hash(name)) % 9999)
+    for spacing, r0, r1, label, amp in ((560 if kind == 'metro' else 420, f_u, f_s, 'suburbs', 18), (2400, f_s, f_r, 'farm roads', 60)):
+        R0, R1 = r0*r*W, r1*r*W; n = int(R1/spacing)+1
+        for axis in (0, 1):
+            for k in range(-n, n+1):
+                o = k*spacing + g.normal(0, spacing*0.08); t = np.linspace(-R1, R1, int(2*R1/20)+1)
+                p_ = np.stack([c[0]+o+0*t, c[1]+t], 1) if axis == 0 else np.stack([c[0]+t, c[1]+o+0*t], 1)
+                d = np.hypot(p_[:,0]-c[0], p_[:,1]-c[1]); keep = (d > R0*0.97) & (d <= R1)
+                idx = np.flatnonzero(keep)
+                for rr in np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1) if len(idx) else []:
+                    if len(rr) < 6: continue
+                    seg = p_[rr]
+                    if label == 'suburbs' and g.random() < 0.25: seg = seg[:len(seg)//2]      # some dead ends
+                    add(f'{name} {label}', wiggle(seg, amp, 700 if label == 'suburbs' else 2200, int(g.integers(1e6))), 'street', 20, max_bridge=120)
 
 print(len(ROADS), 'roads,', sum(len(r['xz']) for r in ROADS), 'points,', '%.0f km' % (sum(np.linalg.norm(np.diff(r['xz'],axis=0),axis=1).sum() for r in ROADS)/1000))
 json.dump({'junctions': [(k, t, o, list(map(float, p))) for k, t, o, p in JUNCTIONS], 'core': HC_CORE}, open('roadinfo.json', 'w'))

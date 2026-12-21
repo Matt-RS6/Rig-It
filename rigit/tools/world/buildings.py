@@ -5,6 +5,8 @@ from common import *
 H = np.load('height_roads.npy'); RM = np.load('roadmask.npy'); MK = np.load('masks.npy'); px = W/(N-1)
 OUT = 'out/'; OFF = 50.0
 rng = np.random.default_rng(7)
+import glob as _g
+for _f in _g.glob(OUT+'rigit_bld_*_*.*'): os.remove(_f)   # tiles from earlier layouts
 water = (H < 0.6)
 road_d = cv2.distanceTransform((RM == 0).astype(np.uint8), cv2.DIST_L2, 5)*px      # metres to nearest road surface
 water_d = cv2.distanceTransform((~water).astype(np.uint8), cv2.DIST_L2, 5)*px
@@ -58,19 +60,45 @@ def harbor_metro(u, v, r):
     return (rng.uniform(9, 12), rng.uniform(11, 15), rng.uniform(6, 8.5), 'house', 3.5)
 c0 = ((CORE[0]+CORE[1])/2, (CORE[2]+CORE[3])/2)
 zone(c0[0], c0[1], 0.075, 24, lambda u, v, r: harbor_dense(u, v, r) if in_core(u*W, v*W) else None, jitter=0.05)
-zone(CITIES['Harbor City'][0], CITIES['Harbor City'][1], CITIES['Harbor City'][3]*1.25, 26, harbor_metro, jitter=0.12)
+zone(CITIES['Harbor City'][0], CITIES['Harbor City'][1], CITIES['Harbor City'][3]*1.0, 26, harbor_metro, jitter=0.12)
 # Westfield
 def capital(u, v, r):
     if r < 0.12: return None
     if r < 0.30: return (rng.uniform(24, 40), rng.uniform(24, 40), rng.uniform(15, 32), rng.choice(['brick', 'office']), 6)
     if r < 0.55: return (rng.uniform(16, 26), rng.uniform(16, 26), rng.uniform(8, 18), 'brick', 6)
     return (rng.uniform(10, 14), rng.uniform(10, 14), rng.uniform(6, 8), 'house', 7)
-zone(CAPITOL[0], CAPITOL[1], CITIES['Westfield'][3]*1.1, 40, capital)
+zone(CAPITOL[0], CAPITOL[1], CITIES['Westfield'][3]*0.8, 36, capital)
 # towns
 for name, (cu, cv, kind, r) in CITIES.items():
     if kind != 'town': continue
-    zone(cu, cv, r*1.25, 34, lambda u, v, rr: (rng.uniform(16, 26), rng.uniform(14, 22), rng.uniform(7, 11), 'brick', 5) if rr < 0.25
+    zone(cu, cv, r*1.0, 30, lambda u, v, rr: (rng.uniform(16, 26), rng.uniform(14, 22), rng.uniform(7, 11), 'brick', 5) if rr < 0.25
          else (rng.uniform(9, 13), rng.uniform(9, 13), rng.uniform(5.5, 7.5), 'house', 6))
+# suburbs: houses along the streets, thinning out with distance; farmsteads along the farm roads
+RJ = _j.load(open('roads.json'))
+for rd in RJ:
+    nm = rd['name']
+    if not (nm.endswith(' suburbs') or nm.endswith(' farm roads')): continue
+    city = nm.rsplit(' ', 1 if nm.endswith('suburbs') else 2)[0]
+    cu, cv, kind, r = CITIES[city]; f_u, f_s, f_r = FADE[kind]
+    xz = np.array(rd['xz']); seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xz, axis=0), axis=1))]
+    farm = nm.endswith('farm roads'); step = 300 if farm else 26
+    for s_ in np.arange(15, seg[-1]-15, step):
+        k = np.searchsorted(seg, s_); k = min(max(k, 1), len(xz)-1)
+        p = xz[k-1] + (xz[k]-xz[k-1])*((s_-seg[k-1])/max(seg[k]-seg[k-1], 1e-3))
+        t = (xz[k]-xz[k-1]); t = t/np.linalg.norm(t); n = np.array([-t[1], t[0]])
+        dist = math.hypot(p[0]-cu*W, p[1]-cv*W)/(r*W)
+        for side in (1, -1):
+            if farm:
+                if rng.random() > 0.4: continue
+                q = p + n*side*45
+                try_place(q[0], q[1], rng.uniform(10, 13), rng.uniform(9, 12), rng.uniform(6, 8), 'house', 4)
+                q2 = q + t*30 + n*side*12
+                try_place(q2[0], q2[1], rng.uniform(16, 22), rng.uniform(11, 15), rng.uniform(7, 10), 'warehouse', 4)
+            else:
+                dens = np.clip(1.1 - 0.75*(dist-f_u)/(f_s-f_u), 0.25, 1.0)
+                if rng.random() > dens: continue
+                q = p + n*side*rng.uniform(16, 19)
+                try_place(q[0], q[1], rng.uniform(9, 12), rng.uniform(10, 14), rng.uniform(5.5, 8), 'house', 4)
 print(len(B), 'buildings')
 
 # ---- facade textures (original, procedural) ----

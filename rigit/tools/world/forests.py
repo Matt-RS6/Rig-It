@@ -68,7 +68,7 @@ road = (cv2.resize((RM > 0).astype(np.float32), (B, B), interpolation=cv2.INTER_
 road_d = cv2.distanceTransform((road == 0).astype(np.uint8), cv2.DIST_L2, 5)*bpx
 water_d = cv2.distanceTransform((hb > 0.8).astype(np.uint8), cv2.DIST_L2, 5)*bpx
 town = np.zeros((B, B), np.float32)
-for name, (cu, cv, kind, r) in CITIES.items(): town = np.maximum(town, S(1.25, 0.95, np.hypot(u-cu, v-cv)/r))
+for name, (cu, cv, kind, r) in CITIES.items(): town = np.maximum(town, S(FADE[kind][2]*1.05, FADE[kind][1], np.hypot(u-cu, v-cv)/r))   # farmland and suburbs stay mostly clear
 clear = S(12, 28, road_d)*S(6, 20, water_d)*(1-town)
 dm = np.hypot(u-PEAK[0], v-PEAK[1])/MOUNTAIN_R
 mountain_forest = S(0.95, 0.75, dm)*S(1750, 1500, hb)*S(0.25, 0.32, dm)    # the volcano's forested skirt
