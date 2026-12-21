@@ -78,6 +78,23 @@ add(BELTWAY[0], circle(BELTWAY[1], BELTWAY[2], 30), 'interstate', 25, divided=Tr
 # ---- state routes and Lakeshore Drive ----
 for name, pts in STATE_ROUTES.items():
     if pts: add(name, spline(pts, 25), 'state', 25)
+# SR-7: switchbacks up Mount Rigby from Pinecrest, ending at a lookout high on the cone
+def switchbacks(start_u, end_dm, grade=0.085, leg=650.0):
+    c = np.array(PEAK)*W; p = np.array(start_u)*W; pts = [p.copy()]; sign = 1
+    while True:
+        rvec = p-c; r = np.linalg.norm(rvec); dm = r/(MOUNTAIN_R*W)
+        if dm <= end_dm: break
+        slope = max(PEAK_H*1.75*max(1-dm, 0.02)**0.75/(MOUNTAIN_R*W), 0.03)
+        dr = min(leg*grade/slope, r-end_dm*MOUNTAIN_R*W)
+        ang = math.atan2(rvec[1], rvec[0]); dang = sign*math.sqrt(max(leg**2-dr**2, 1))/r
+        for t in np.linspace(0, 1, 30)[1:]:
+            rr = r-dr*t; aa = ang+dang*t; pts.append(c+rr*np.array([math.cos(aa), math.sin(aa)]))
+        p = pts[-1].copy(); sign = -sign
+        # hairpin: a tight turn on the spot
+    return np.array(pts)
+sb = switchbacks(CITIES['Pinecrest'][:2], 0.20)
+add('SR-7', sb, 'state', 20)
+
 # SR-1: coast highway round the island, a fixed distance inland
 dc = np.load('coastdist.npy'); m = cv2.GaussianBlur((dc > COAST_ROAD_INSET_M).astype(np.float32), (0,0), 25) > 0.5
 cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)

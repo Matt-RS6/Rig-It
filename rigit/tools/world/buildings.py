@@ -15,7 +15,10 @@ def ground(x0, x1, z0, z1):
     p = H[j0:j1, i0:i1]; return p.min(), p.max()
 
 B = []   # (x0, x1, z0, z1, ybase, ytop, style)
+import json
+STATIONS = json.load(open('stations.json'))
 def try_place(x, z, w, d, hgt, style, clear):
+    if any(math.hypot(x-st['x'], z-st['z']) < 55 for st in STATIONS): return False
     if at(road_d, x, z) < max(w, d)/2 + clear or at(water_d, x, z) < max(w, d)/2 + 8: return False
     lo, hi = ground(x-w/2, x+w/2, z-d/2, z+d/2)
     if hi-lo > 3.5 or lo < 0.8: return False
@@ -145,5 +148,29 @@ Q = dome(cx, cz, cy-0.5); write_mesh('rigit_capitol.mesh', Q)
 open(OUT+'rigit_capitol.odef', 'w').write('\n'.join(['rigit_capitol.mesh', '1, 1, 1',
     'beginbox', f'boxcoords {cx-70:.2f}, {cx+70:.2f}, {cy+OFF-0.5:.2f}, {cy+OFF+24:.2f}, {cz-35:.2f}, {cz+35:.2f}', 'stdfriction concrete', 'endbox', 'end'])+'\n')
 tobj.append(f'0, {OFF}, 0, 0, 0, 0, rigit_capitol')
+
+# gas station: built in local coords, road at local z = -24, shop behind the canopy
+S_BOXES = [(-9, 9, 6, 18, 0, 4.5, 'brick'),            # shop
+           (-11, 11, -9, 3, 5.2, 5.8, 'warehouse'),     # canopy
+           (-8.3, -7.7, -6.3, -5.7, 0, 5.2, 'warehouse'), (7.7, 8.3, -6.3, -5.7, 0, 5.2, 'warehouse'),
+           (-8.3, -7.7, -0.3, 0.3, 0, 5.2, 'warehouse'), (7.7, 8.3, -0.3, 0.3, 0, 5.2, 'warehouse'),
+           (-4.4, -3.6, -3.25, -2.75, 0, 1.7, 'office'), (3.6, 4.4, -3.25, -2.75, 0, 1.7, 'office')]   # pumps
+Q = {s: [] for s in STYLES+['roof']}
+for x0, x1, z0, z1, y0, y1, st in S_BOXES:
+    for k, q in box_geom((x0, x1, z0, z1, y0-0.3, y1, st)).items(): Q[k] += q
+write_mesh('rigit_gas_station.mesh', Q)
+od = ['rigit_gas_station.mesh', '1, 1, 1']
+for x0, x1, z0, z1, y0, y1, st in S_BOXES:
+    if y0 > 1: continue                       # drive under the canopy
+    od += ['beginbox', f'boxcoords {x0}, {x1}, {y0-0.3}, {y1}, {z0}, {z1}', 'stdfriction concrete', 'endbox']
+open(OUT+'rigit_gas_station.odef', 'w').write('\n'.join(od+['end'])+'\n')
+for i, st in enumerate(STATIONS):
+    yaw = math.degrees(math.atan2(-st['dirz'], st['dirx'])) + (0 if st['side'] > 0 else 180)
+    tobj.append(f"{st['x']:.2f}, {st['y']+OFF:.2f}, {st['z']:.2f}, 0, {yaw:.1f}, 0, rigit_gas_station station_{i}")
+    # two gas cans on the forecourt
+    for k in (-1, 1):
+        a = math.radians(yaw); lx, lz = 6.0*k, 2.0
+        gx = st['x'] + lx*math.cos(a) + lz*math.sin(a); gz = st['z'] - lx*math.sin(a) + lz*math.cos(a)
+        tobj.append(f"{gx:.2f}, {st['y']+OFF+0.4:.2f}, {gz:.2f}, 0, {yaw:.1f}, 0, load rigit_gascan.load")
 open('objects.tobj', 'w').write('\n'.join(tobj)+'\n')
 print(len(tiles), 'tiles')

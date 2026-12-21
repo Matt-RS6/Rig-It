@@ -21,6 +21,7 @@
 
 #include "Actor.h"
 #include "Application.h"
+#include "GameBrand.h"
 #include "AppContext.h"
 #include "CacheSystem.h"
 #include "CameraManager.h"
@@ -242,9 +243,14 @@ int main(int argc, char *argv[])
                 // errors are logged by OGRE & AngelScript
             }
         }
-        if (App::app_custom_scripts->getStr() != "")
         {
-            Ogre::StringVector script_names = Ogre::StringUtil::split(App::app_custom_scripts->getStr(), ",");
+            // Rig It: the game's own scripts first, then any the player added
+            Ogre::StringVector script_names = Ogre::StringUtil::split(GAME_SCRIPTS, ",");
+            for (Ogre::String const& name : Ogre::StringUtil::split(App::app_custom_scripts->getStr(), ","))
+            {
+                if (std::find(script_names.begin(), script_names.end(), name) == script_names.end())
+                    script_names.push_back(name);
+            }
             for (Ogre::String const& scriptname: script_names)
             {
                 LOG(fmt::format("Loading startup script '{}' (from config file)", scriptname));

@@ -402,6 +402,32 @@ void registerKeyCodeEnum(asIScriptEngine* engine)
     result = engine->RegisterEnum("keyCodes"); ROR_ASSERT(result >= 0);
 
     // Numpad
+    result = engine->RegisterEnumValue("keyCodes", "KC_A", KC_A); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_B", KC_B); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_C", KC_C); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_D", KC_D); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_E", KC_E); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_F", KC_F); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_G", KC_G); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_H", KC_H); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_I", KC_I); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_J", KC_J); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_K", KC_K); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_L", KC_L); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_M", KC_M); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_N", KC_N); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_O", KC_O); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_P", KC_P); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_Q", KC_Q); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_R", KC_R); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_S", KC_S); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_T", KC_T); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_U", KC_U); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_V", KC_V); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_W", KC_W); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_X", KC_X); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_Y", KC_Y); ROR_ASSERT(result >= 0); // Rig It: letter keys
+    result = engine->RegisterEnumValue("keyCodes", "KC_Z", KC_Z); ROR_ASSERT(result >= 0); // Rig It: letter keys
     result = engine->RegisterEnumValue("keyCodes", "KC_NUMPAD1", KC_NUMPAD1); ROR_ASSERT(result >= 0);
     result = engine->RegisterEnumValue("keyCodes", "KC_NUMPAD2", KC_NUMPAD2); ROR_ASSERT(result >= 0);
     result = engine->RegisterEnumValue("keyCodes", "KC_NUMPAD3", KC_NUMPAD3); ROR_ASSERT(result >= 0);

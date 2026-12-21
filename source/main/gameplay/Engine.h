@@ -99,6 +99,13 @@ public:
     int            getGear();
     int            getGearRange();
     bool           isRunning() { return m_engine_is_running; }
+    // Rig It: fuel (litres). Electric engines don't use it.
+    float          getFuel() const { return m_fuel; }
+    float          getFuelCapacity() const { return m_fuel_capacity; }
+    void           setFuel(float litres);
+    float          addFuel(float litres);          //!< Returns how much actually went in
+    void           setFuelCapacity(float litres);
+    float          getFuelRate() const { return m_fuel_rate; }  //!< Litres per hour right now
     bool           hasContact() { return m_contact; } //!< Ignition
     float          getCurEngineTorque() { return m_cur_engine_torque; }
     float          getInputShaftRPM() { return m_cur_wheel_revolutions * m_gear_ratios[m_cur_gear + 1]; }
@@ -205,6 +212,9 @@ private:
     bool           m_engine_has_turbo;      //!< Engine attribute
     int            m_engine_turbo_mode;     //!< Engine attribute
     bool           m_engine_is_running;     //!< Engine state
+    float          m_fuel_capacity = 60.f;  //!< Rig It: tank size, litres
+    float          m_fuel = 60.f;           //!< Rig It: litres in the tank
+    float          m_fuel_rate = 0.f;       //!< Rig It: current use, litres per hour
     char           m_engine_type;           //!< 't' = truck (default), 'c' = car ('engoption' attr #2)
     float          m_braking_torque;        //!< Engine attribute
     float          m_cur_acc;               //!< Engine

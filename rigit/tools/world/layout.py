@@ -10,7 +10,8 @@ def island_r(ang):
             - 0.035*math.exp(-((ang-0.05)/0.25)**2))      # east-facing bay for Harbor City
 
 PEAK = (0.47, 0.43)        # Mount Rigby, middle of the island
-MOUNTAIN_R = 0.23          # mountainous region around it
+MOUNTAIN_R = 0.30          # radius of the volcano's base
+PEAK_H = 3300.0            # metres above sea level
 
 CITIES = {
     # name: (u, v, kind, radius_u)
@@ -29,10 +30,9 @@ CAPITOL = (0.215, 0.60)
 DOWNTOWN = (0.835, 0.885, 0.49, 0.545)   # u0,u1,v0,v1 of the dense grid by the shore
 
 # Calder River: from Pine Lake at the mountains' east foot to the harbour
-RIVER = [(0.625,0.40),(0.66,0.43),(0.70,0.46),(0.735,0.475),(0.77,0.49),(0.80,0.505),(0.83,0.513),(0.86,0.516),(0.92,0.518)]
+RIVER = [(0.715,0.462),(0.735,0.475),(0.77,0.49),(0.80,0.505),(0.83,0.513),(0.86,0.516),(0.92,0.518)]
 SOUTH_BRANCH = [(0.80,0.505),(0.795,0.54),(0.79,0.58),(0.795,0.62),(0.805,0.65)]
 LAKES = {  # name: (u, v, ru, rv)
-    "Pine Lake":    (0.612, 0.392, 0.020, 0.013),
     "Lake Merrin":  (0.715, 0.462, 0.022, 0.014),
     "Lake Calumet": (0.808, 0.662, 0.013, 0.010),
     "Lake Ashby":   (0.30,  0.735, 0.016, 0.011),
@@ -49,11 +49,11 @@ BELTWAY = ("I-475", CAPITOL, 0.05)
 # State routes (two lanes)
 STATE_ROUTES = {
     "SR-1":  None,    # coast highway round the whole island, generated from the coastline
-    "SR-7":  [(0.42,0.27),(0.43,0.31),(0.445,0.35),(0.455,0.385),(0.465,0.415)],     # up Mount Rigby
+    "SR-7":  None,    # switchbacks up Mount Rigby, generated in roads.py
     "SR-9":  [(0.21,0.26),(0.30,0.27),(0.42,0.27),(0.52,0.235),(0.62,0.19),(0.70,0.19),(0.775,0.20)],  # northern route over the shoulder
-    "SR-21": [(0.625,0.40),(0.66,0.43),(0.70,0.45),(0.74,0.47),(0.79,0.49)],            # river road
+    "SR-21": [(0.715,0.462),(0.74,0.47),(0.79,0.49)],            # river road
     "SR-30": [(0.24,0.84),(0.28,0.79),(0.31,0.755),(0.30,0.70),(0.255,0.64)],
     "SR-40": [(0.64,0.65),(0.70,0.62),(0.76,0.58),(0.815,0.56)],
-    "SR-44": [(0.64,0.65),(0.62,0.55),(0.625,0.40),(0.60,0.30),(0.62,0.19)],            # east of the mountains
+    "SR-44": [(0.64,0.65),(0.68,0.56),(0.715,0.47),(0.70,0.36),(0.66,0.26),(0.62,0.19)],            # round the east foot
 }
 COAST_ROAD_INSET_M = 650

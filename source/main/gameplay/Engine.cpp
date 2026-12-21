@@ -446,6 +446,23 @@ void Engine::UpdateEngine(float dt, int doUpdate)
         totaltorque += m_cur_engine_torque;
     }
 
+    // Rig It: burn fuel. Power from torque and rpm, ~0.25 kg/kWh, petrol 0.74 kg/L, plus idling;
+    // sped up by 'rigit_fuel_rate' so a tank lasts a session rather than a week.
+    if (m_engine_is_running && !m_engine_is_electric)
+    {
+        const float power_kw = std::max(0.f, m_cur_engine_torque) * m_cur_engine_rpm * 0.10472f / 1000.f;
+        m_fuel_rate = (power_kw * 0.25f / 0.74f + 0.9f) * App::rigit_fuel_rate->getFloat();
+        m_fuel = std::max(0.f, m_fuel - m_fuel_rate / 3600.f * dt);
+        if (m_fuel <= 0.f)
+        {
+            this->stopEngine();
+        }
+    }
+    else
+    {
+        m_fuel_rate = 0.f;
+    }
+
     // engine stall
     if (!m_engine_is_electric)
     {
@@ -472,7 +489,7 @@ void Engine::UpdateEngine(float dt, int doUpdate)
                     totaltorque += m_engine_torque * exp(-2.7f * m_cur_engine_rpm / m_engine_idle_rpm) - m_braking_torque;
                 }
             }
-            else
+            else if (m_fuel > 0.f)
             {
                 m_engine_is_running = true;
                 SOUND_START(m_actor, SS_TRIG_ENGINE);
@@ -996,6 +1013,10 @@ void Engine::startEngine()
 {
     this->offStart();
     m_contact = true;
+    if (m_fuel <= 0.f && !m_engine_is_electric)
+    {
+        return; // Rig It: empty tank
+    }
     m_cur_engine_rpm = m_engine_idle_rpm;
     m_engine_is_running = true;
     if (m_auto_mode <= SimGearboxMode::SEMI_AUTO)
@@ -1054,6 +1075,24 @@ int Engine::getGearRange()
 void Engine::setGearRange(int v)
 {
     m_cur_gear_range = v;
+}
+
+void Engine::setFuel(float litres)
+{
+    m_fuel = Ogre::Math::Clamp(litres, 0.f, m_fuel_capacity);
+}
+
+float Engine::addFuel(float litres)
+{
+    const float before = m_fuel;
+    this->setFuel(m_fuel + litres);
+    return m_fuel - before;
+}
+
+void Engine::setFuelCapacity(float litres)
+{
+    m_fuel_capacity = std::max(1.f, litres);
+    m_fuel = std::min(m_fuel, m_fuel_capacity);
 }
 
 void Engine::stopEngine()

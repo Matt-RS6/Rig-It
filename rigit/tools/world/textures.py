@@ -46,11 +46,11 @@ def big(seed, cells):
     g = np.random.default_rng(seed); z = g.standard_normal((cells, cells)).astype(np.float32)
     return cv2.resize(z, (B, B), interpolation=cv2.INTER_CUBIC)
 nb = big(11, 40)*0.6 + big(12, 160)*0.4
-field = S(0.2, 0.7, big(13, 70)) * S(400, 120, hb) * S(0.25, 0.1, slope)                      # farm fields in the lowlands
-rock = np.maximum(S(0.45, 0.8, slope), S(500, 800, hb+nb*120))
+field = S(0.2, 0.7, big(13, 70)) * S(500, 200, hb) * S(0.25, 0.1, slope)                      # farm fields in the lowlands
+rock = np.maximum(S(0.55, 0.9, slope), S(1700, 2100, hb+nb*150))
 sand = S(4.0, 1.5, hb) * (hb > -0.5)
 sand = np.maximum(sand, (hb < 0.5).astype(np.float32))
-snow = S(1350, 1550, hb+nb*120) * S(0.9, 0.6, slope)
+snow = S(1800, 2100, hb+nb*220) * S(1.2, 0.8, slope)
 urban = np.zeros((B, B), np.float32)
 for name, (cu, cv, kind, r) in CITIES.items():
     d = np.hypot(u-cu, v-cv)/r
