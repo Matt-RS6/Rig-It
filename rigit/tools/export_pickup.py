@@ -129,9 +129,14 @@ L+=['flexbodies']
 assert set(S)==set(G),set(S)^set(G)
 for g in G: L+=[f"{n(ref,nx,ny)}, {off[0]:.6f}, {off[1]:.6f}, {off[2]:.6f}, 0, 0, 0, {PFX}{g}.mesh",'forset '+n(*S[g].split())]
 L+=['','flares']
+# A flare faces along the normal of its two edges, so mirrored sides list the edges the other way round
+def flare(ref,inner,up,x,y,t,swap):
+    L.append(f"{n(ref,up,inner)}, {y}, {x}, {t}" if swap else f"{n(ref,inner,up)}, {x}, {y}, {t}")
 for s,f,q in(('R',0,1),('L',3,2)):
-    a=lambda x,y,t:L.append(f"{n('B00'+str(f),'B00'+str(q),'B01'+str(f))}, {x}, {y}, {t}") ; a(.447,.714,'f'); a(.447,.49,'r' if s=='R' else 'l')
-    a=lambda x,y,t:L.append(f"{n('B50'+str(f),'B50'+str(q),'B51'+str(f))}, {x}, {y}, {t}"); a(.09,.80,'b'); a(.09,.60,'r' if s=='R' else 'l'); a(.09,.68,'R')
+    fr=dict(ref='B00'+str(f),inner='B00'+str(q),up='B01'+str(f),swap=(s=='L'))
+    re=dict(ref='B50'+str(f),inner='B50'+str(q),up='B51'+str(f),swap=(s=='R'))
+    flare(x=.447,y=.714,t='f',**fr); flare(x=.447,y=.49,t='r' if s=='R' else 'l',**fr)
+    flare(x=.09,y=.80,t='b',**re); flare(x=.09,y=.60,t='r' if s=='R' else 'l',**re); flare(x=.09,y=.68,t='R',**re)
 # collision shell: triangles drawn with an invisible material
 tri=[]; quad=lambda a,b,c,d:tri.extend([(a,b,c),(a,c,d)])
 for i in range(5):
