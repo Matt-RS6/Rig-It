@@ -39,18 +39,31 @@ cone -= (g1*55 + g2*22)*fade*(0.6+0.4*np.abs(fbm(32, 10, 3)))
 crater = np.exp(-(np.hypot(dx, dz)*W/260)**2); cone -= crater*140
 foot = S(0.6, 0.95, dm)*S(1.55, 1.0, dm)                  # foothill ridge belt round the base
 h = np.maximum(h, 0) + cone + foot*np.maximum(hills, 0)*1.6
+# Haldane Ridge, an older and more worn volcano across the gorge
+ru, rv, rr_, rh = RIDGE
+dr_ = np.hypot(U-ru, V-rv)/rr_
+h = h + rh*np.clip(1-dr_, 0, 1)**1.4*(0.75+0.25*(1-np.abs(fbm(41, 9, 4, 0.55))))
+# Calder Gorge: carve a deep, steep-walled canyon down to sea level between the two
+d_gorge = dist_to_lines([spline(GORGE, 25)])
+floor = 8.0
+wq = np.clip(d_gorge-155, 0, None)/80 + fbm(42, 30, 3)*0.25*np.clip((d_gorge-155)/200, 0, 1)
+wall = np.clip(wq, 0, None)**1.7*70             # near-vertical rock walls once clear of the floor
+h = np.minimum(h, np.where(d_gorge < 2500, floor + wall, 1e9))
+np.save('gorge_d.npy', d_gorge.astype(np.float32))
 # river valley cut down to sea level, lakes in their basins
-basin = np.exp(-(d_river/1200)**2); h = h*(1-0.9*basin) + 3.5*basin
+gz = dist_to_lines([spline(GORGE, 25)])
+basin = np.exp(-(d_river/1200)**2)*S(1500, 3500, gz); h = h*(1-0.9*basin) + 3.5*basin   # no wide valley inside the gorge
 low = S(2200, 0, lake_d); h = h*(1-0.92*low) + 2.0*low
 
 # cities sit on flatter ground
 k = cv2.GaussianBlur(h.astype(np.float32), (0,0), 150)
 for name,(cu_,cv_,kind,r) in CITIES.items():
-    w = S(1.4, 0.7, np.hypot(U-cu_, V-cv_)/r)
+    w = S(1.4, 0.7, np.hypot(U-cu_, V-cv_)/r)*S(150, 450, d_gorge)   # towns don't fill in the gorge
     h = h*(1-0.85*w) + np.minimum(k, 40 if kind != 'town' else 1200)*0.85*w
 
 # beaches, sea floor
-h = np.where(d_coast < 220, np.minimum(h, 1.2+d_coast*0.03), h)
+cliff = S(250, 700, h)   # high ground keeps its height to the shore
+h = np.where(d_coast < 220, np.minimum(h, (1.2+d_coast*0.03)*(1-cliff) + h*np.minimum(cliff, S(0, 160, d_coast))), h)
 h = np.maximum(h, 0.9)
 h = np.where(ocean, -2.5-np.minimum(d_sea*0.025, 45), h)
 # river channel and lakes

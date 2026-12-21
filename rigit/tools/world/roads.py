@@ -73,7 +73,15 @@ def add(name, xz, cls, step, divided=False, closed=False, max_bridge=700):
                               carve_hw=(6+c['width']+2*c['bwidth'])/2+1 if divided else c['width']/2+c['bwidth']+1, blend=c['blend'], divided=divided))
 
 # ---- interstates ----
-for name, pts in INTERSTATES.items(): add(name, spline(pts, 30), 'interstate', 25, divided=True)
+for name, pts in INTERSTATES.items():
+    if name == 'I-75':
+        # south part as drawn, then along the gorge floor 75 m east of the river, up to Millbrook
+        south = spline([p for p in pts if p[1] >= 0.46], 30)
+        gorge = offset(resample(spline(GORGE[::-1], 20), 20), 105)
+        gorge = gorge[gorge[:,1] >= CITIES['Millbrook'][1]*W]
+        add(name, resample(np.vstack([south, gorge]), 25), 'interstate', 25, divided=True)
+    else:
+        add(name, spline(pts, 30), 'interstate', 25, divided=True)
 add(BELTWAY[0], circle(BELTWAY[1], BELTWAY[2], 30), 'interstate', 25, divided=True)
 # ---- state routes and Lakeshore Drive ----
 for name, pts in STATE_ROUTES.items():
@@ -83,7 +91,7 @@ def switchbacks(start_u, end_dm, grade=0.085, leg=650.0):
     c = np.array(PEAK)*W; p = np.array(start_u)*W; pts = [p.copy()]; sign = 1
     while True:
         rvec = p-c; r = np.linalg.norm(rvec); dm = r/(MOUNTAIN_R*W)
-        if dm <= end_dm: break
+        if r - end_dm*MOUNTAIN_R*W < 5: break
         slope = max(PEAK_H*1.75*max(1-dm, 0.02)**0.75/(MOUNTAIN_R*W), 0.03)
         dr = min(leg*grade/slope, r-end_dm*MOUNTAIN_R*W)
         ang = math.atan2(rvec[1], rvec[0]); dang = sign*math.sqrt(max(leg**2-dr**2, 1))/r
@@ -92,7 +100,7 @@ def switchbacks(start_u, end_dm, grade=0.085, leg=650.0):
         p = pts[-1].copy(); sign = -sign
         # hairpin: a tight turn on the spot
     return np.array(pts)
-sb = switchbacks(CITIES['Pinecrest'][:2], 0.20)
+sb = switchbacks(CITIES['Pinecrest'][:2], 0.22)
 add('SR-7', sb, 'state', 20)
 
 # SR-1: coast highway round the island, a fixed distance inland
@@ -100,7 +108,11 @@ dc = np.load('coastdist.npy'); m = cv2.GaussianBlur((dc > COAST_ROAD_INSET_M).as
 cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 c = max(cs, key=len)[:,0,:].astype(np.float64)*px
 k = 60; cp = np.vstack([c[-k:], c, c[:k]]); cp = cv2.GaussianBlur(cp.reshape(-1,1,2), (1,0), sigmaX=1, sigmaY=12, borderType=cv2.BORDER_REPLICATE).reshape(-1,2); c = cp[k:-k]
-add('SR-1', np.vstack([c, c[:1]]), 'state', 25, max_bridge=400)
+ring = np.vstack([c, c[:1]])
+g = hsample(ring); low = g < 160                       # the coast road stops where the mountains meet the sea
+idx = np.flatnonzero(low); runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1)
+for rr in runs:
+    if len(rr) > 20: add('SR-1', ring[rr], 'state', 25, max_bridge=400)
 
 # ---- city grids ----
 def grid(name, cu, cv, r_u, spacing, cls, shape='circle', box=None, skip_center=0.0):
