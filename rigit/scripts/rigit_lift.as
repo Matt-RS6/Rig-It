@@ -1,104 +1,52 @@
-/// \title RIG IT LIFTS
-/// \brief Operates 2-post lifts from their control post: hold E to raise, Q to lower. Loaded automatically.
-/// License: GPL-3.0-or-later.
-
-#include "imgui_utils.as"
+// Rig It: 2-post lift. At the control box tap E to raise, Q to lower; tap again to stop. Included by rigit_game.as.
 #include "rigit_lift_nodes.as"   // generated node numbers (rigit/tools/export_lift.py)
 
-const float CONTROL_RANGE    = 2.6f;  // metres from the control post
 const int CMD_UP = 1, CMD_DOWN = 2;
+int liftId = -1; int liftGoing = 0; float hookTimer = 0.f; bool qDown = false;
+vector3 gLift = G_LIFT;          // where the lift stands on this map
+float gYaw = GARAGE_YAW;
 
-int driving = -1;   // instance id of the lift we are operating
-float hookTimer = 0.f;
-
-void main()
+bool isLift(BeamClass@ t) { return isKind(t, "rigit_lift"); }
+BeamClass@ theLift()
 {
+    BeamClass@ l = actorById(liftId); if (@l != null) return l;
+    for (uint i = 0; i < actors.length(); i++) if (isLift(actors[i])) { liftId = actors[i].getInstanceId(); return actors[i]; }
+    return null;
 }
-
-bool isLift(BeamClass@ t)
+float liftHeight(BeamClass@ l) { float h = l.getNodePosition(CARRIAGE_HI).y - l.getNodePosition(RAIL_BOTTOM).y - REST_GAP; return h < 0.f ? 0.f : h; }
+void runLift(BeamClass@ l, int dir)
 {
-    return t.getTruckFileName().findFirst("rigit_lift") >= 0;
+    liftGoing = dir;
+    l.setCommandScriptInput(CMD_UP, dir > 0 ? 1.f : 0.f); l.setCommandScriptInput(CMD_DOWN, dir < 0 ? 1.f : 0.f);
 }
-
-vector3 postCentre(BeamClass@ lift)
+bool atControls = false;
+/// Returns true while the player is at the control box (nothing else is offered there)
+bool updateLift(float dt)
 {
-    vector3 c(0, 0, 0);
-    for (int i = 0; i < 8; i++) c = c + lift.getNodePosition(CONTROL_POST_FIRST + i);
-    return c * (1.f / 8.f);
-}
-
-float liftHeight(BeamClass@ lift)
-{
-    return lift.getNodePosition(CARRIAGE_HI).y - lift.getNodePosition(RAIL_BOTTOM).y - REST_GAP;
-}
-
-void release(BeamClass@ lift)
-{
-    lift.setCommandScriptInput(CMD_UP, 0.f);
-    lift.setCommandScriptInput(CMD_DOWN, 0.f);
-}
-
-void frameStep(float dt)
-{
-    array<BeamClass@>@ all = game.getAllTrucks();
-    BeamClass@ me = game.getCurrentTruck();
-    vector3 pos = game.getPersonPosition();
-
-    BeamClass@ near = null;
-    if (@me == null)    // controls are on foot only
+    atControls = false;
+    BeamClass@ l = theLift(); if (@l == null) return false;
+    float h = liftHeight(l);
+    if (liftGoing != 0)
     {
-        float best = CONTROL_RANGE;
-        for (uint i = 0; i < all.length(); i++)
+        runLift(l, liftGoing);
+        hookTimer -= dt;
+        if (hookTimer <= 0.f)       // pads grab the frame on the way up, let go when the wheels are back down
         {
-            if (!isLift(all[i])) continue;
-            vector3 c = postCentre(all[i]);
-            float d = vector3(c.x - pos.x, 0, c.z - pos.z).length();
-            if (d < best) { best = d; @near = all[i]; }
+            hookTimer = 0.25f;
+            for (uint i = 0; i < actors.length(); i++)   // hooks can't see a parked vehicle that has gone to sleep
+                if (!isLift(actors[i]) && flat(actors[i].getVehiclePosition(), gLift) < 5.f) actors[i].wakeUp();
+            if (liftGoing > 0 && h < TRAVEL * 0.6f) l.setHookGroupLocked(PAD_HOOK_GROUP, true);
+            if (liftGoing < 0 && h < 0.40f) l.setHookGroupLocked(PAD_HOOK_GROUP, false);
         }
+        if ((liftGoing > 0 && h > TRAVEL - 0.015f) || (liftGoing < 0 && h < 0.012f)) runLift(l, 0);
     }
-
-    // let go of the lift we were operating once we walk away from it (or get into a vehicle)
-    if (driving >= 0 && (@near == null || near.getInstanceId() != driving))
-    {
-        for (uint i = 0; i < all.length(); i++)
-            if (all[i].getInstanceId() == driving) release(all[i]);
-        driving = -1;
-    }
-
-    if (@near == null) return;
-    driving = near.getInstanceId();
-
-    bool up = inputs.isKeyDown(KC_E);
-    bool down = inputs.isKeyDown(KC_Q) && !up;
-    near.setCommandScriptInput(CMD_UP, up ? 1.f : 0.f);
-    near.setCommandScriptInput(CMD_DOWN, down ? 1.f : 0.f);
-
-    float h = liftHeight(near);
-    if (h < 0.f) h = 0.f;
-
-    // the pads carry the vehicle by its frame lift points: while raising, keep asking the pad hooks
-    // to lock (each only catches a lift point within 15 cm, so this happens as the pads meet the frame);
-    // once its wheels are back on the floor (about 45 cm of lift left), let the vehicle go
-    hookTimer -= dt;
-    if (hookTimer <= 0.f)
-    {
-        hookTimer = 0.25f;
-        if (up && h < TRAVEL * 0.6f) near.setHookGroupLocked(PAD_HOOK_GROUP, true);
-        if (down && h < 0.45f) near.setHookGroupLocked(PAD_HOOK_GROUP, false);   // wheels are back on the floor
-    }
-    string state = up ? "RAISING" : (down ? "LOWERING" : "");
-    drawPanel("LIFT  " + formatFloat(h, "", 0, 2) + " m   " + state, "Hold E: raise    Hold Q: lower");
-}
-
-void drawPanel(string line1, string line2)
-{
-    vector2 ds = game.getDisplaySize();
-    ImGui::SetNextWindowPos(vector2(ds.x * 0.5f, ds.y - 70.f), 0, vector2(0.5f, 1.f));
-    bool open = true;
-    if (ImGui::Begin("rigit_lift_panel", open, 1|2|4|8|32|64|256))
-    {
-        ImGui::Text(line1);
-        ImGui::Text(line2);
-    }
-    ImGui::End();
+    bool q = inputs.isKeyDown(KC_Q); bool qEdge = q && !qDown; qDown = q;
+    vector3 ctl = garagePoint(0.65f, 2.05f);
+    if (@me != null || menuId != "" || flat(ctl, pos) > 1.25f || carryId >= 0) { if (liftGoing != 0 && flat(ctl, pos) > 3.f) runLift(l, 0); return false; }
+    atControls = true;
+    if (eEdge && !eSpent) { eSpent = true; runLift(l, liftGoing > 0 ? 0 : 1); }
+    if (qEdge) runLift(l, liftGoing < 0 ? 0 : -1);
+    offId = "lift"; offHold = 0; offText = liftGoing > 0 ? "Stop" : "Raise"; 
+    sideHint = "Q: " + (liftGoing < 0 ? "stop" : "lower") + "      Lift " + formatFloat(h, "", 0, 2) + " m" + (liftGoing > 0 ? "  RAISING" : liftGoing < 0 ? "  LOWERING" : "");
+    return true;
 }

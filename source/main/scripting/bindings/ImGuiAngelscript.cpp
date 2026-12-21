@@ -328,18 +328,18 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
 
     // Widgets: Text
     engine->RegisterGlobalFunction("void Text(const string&in)", asFUNCTIONPR([](const string& n) {
-        ImGui::Text(n.c_str());
+        ImGui::TextUnformatted(n.c_str());
     }, (const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void TextDisabled(const string&in)", asFUNCTIONPR([](const string& n) {
-        ImGui::TextDisabled(n.c_str());
+        ImGui::TextDisabled("%s", n.c_str());
     }, (const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void TextColored(color col, const string&in)", asFUNCTIONPR([](ColourValue c, const string& n) {
-        ImGui::TextColored(ImVec4(c.r, c.g, c.b, c.a), n.c_str());
+        ImGui::TextColored(ImVec4(c.r, c.g, c.b, c.a), "%s", n.c_str());
     }, (ColourValue, const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void TextWrapped(const string&in)", asFUNCTIONPR([](const string& n) {
-        ImGui::TextWrapped(n.c_str()); }, (const string&), void), asCALL_CDECL);
+        ImGui::TextWrapped("%s", n.c_str()); }, (const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void LabelText(const string&in, const string&in)", asFUNCTIONPR([](const string& l, const string& n) { 
-        ImGui::LabelText(l.c_str(), n.c_str()); }, (const string&, const string&), void), asCALL_CDECL);
+        ImGui::LabelText(l.c_str(), "%s", n.c_str()); }, (const string&, const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void Bullet()", asFUNCTIONPR(ImGui::Bullet, (), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void BulletText(const string&in)", asFUNCTIONPR([](const string& n) { 
         ImGui::BulletText(n.c_str()); }, (const string&), void), asCALL_CDECL);

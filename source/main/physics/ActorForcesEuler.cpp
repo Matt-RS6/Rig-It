@@ -391,7 +391,7 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
         if (ar_wheels[i].wh_braking != WheelBraking::NONE)
         {
             // footbrake
-            float abrake = ar_brake_force * ar_brake;
+            float abrake = ar_brake_force * ar_brake * this->rigitBrakes(i);
 
             // handbrake
             float hbrake = 0.0f;

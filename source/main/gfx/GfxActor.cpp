@@ -1975,10 +1975,11 @@ void RoR::GfxActor::FinishWheelUpdates()
     }
 }
 
-void RoR::GfxActor::SetWheelsVisible(bool value)
+void RoR::GfxActor::SetWheelsVisible(bool all_visible)
 {
     for (WheelGfx& w: m_wheels)
     {
+        const bool value = all_visible && !m_actor->isWheelRemoved(w.wx_wheel_id); // Rig It: removed wheels stay hidden
         if (w.wx_scenenode != nullptr)
         {
             w.wx_scenenode->setVisible(value);

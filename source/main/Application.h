@@ -637,6 +637,8 @@ extern CVar* app_disable_online_api;
 extern CVar* app_config_long_names;
 extern CVar* app_custom_scripts;
 extern CVar* rigit_fuel_rate; // Rig It: fuel use multiplier
+extern CVar* rigit_story;     // Rig It: single-player story running: sandbox tools and panels are off
+extern CVar* rigit_new_game;  // Rig It: set by the menu, the game script starts over and clears it
 extern CVar* app_recent_scripts;
 
 // Simulation

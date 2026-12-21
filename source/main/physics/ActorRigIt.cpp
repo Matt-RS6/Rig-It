@@ -1,0 +1,187 @@
+/*
+    Rig It - game-specific vehicle functions, used by the game's scripts.
+    License: GPL-3.0-or-later (part of the Rigs of Rods based engine).
+
+    Removable wheels and body parts, wear (tyre grip, brakes, shocks), paint and dirt,
+    objects carried by hand, and locked doors.
+*/
+
+#include "Actor.h"
+
+#include "Application.h"
+#include "Engine.h"
+#include "FlexBody.h"
+#include "GfxActor.h"
+
+#include <OgreImage.h>
+#include <OgreMaterial.h>
+#include <OgreTechnique.h>
+#include <OgreTextureManager.h>
+
+using namespace Ogre;
+using namespace RoR;
+
+void Actor::rigitInitWheels()
+{
+    if ((int)m_rigit_wheels.size() == ar_num_wheels) return;
+    m_rigit_wheels.resize(ar_num_wheels);
+    for (int i = 0; i < ar_num_wheels; i++)
+        m_rigit_wheels[i].friction = (ar_wheels[i].wh_num_nodes > 0) ? ar_wheels[i].wh_nodes[0]->friction_coef : 1.f;
+}
+
+bool Actor::isWheelRemoved(int wheel) const
+{
+    return wheel >= 0 && wheel < (int)m_rigit_wheels.size() && m_rigit_wheels[wheel].removed;
+}
+
+void Actor::setWheelRemoved(int wheel, bool removed)
+{
+    if (wheel < 0 || wheel >= ar_num_wheels) return;
+    this->rigitInitWheels();
+    m_rigit_wheels[wheel].removed = removed;
+    this->rigitApplyWheels();
+    if (m_gfx_actor) m_gfx_actor->SetWheelsVisible(true); // skips removed wheels
+    if (ar_state == ActorState::LOCAL_SLEEPING) ar_state = ActorState::LOCAL_SIMULATED;
+    ar_sleep_counter = 0.f;
+}
+
+void Actor::rigitApplyWheels() // also called after a reset, which knows nothing about removed parts
+{
+    for (int i = 0; i < (int)m_rigit_wheels.size(); i++)
+    {
+        const bool gone = m_rigit_wheels[i].removed;
+        wheel_t& w = ar_wheels[i];
+        w.wh_is_detached = gone;               // no drive, no brakes
+        if (gone) { w.wh_speed = 0.f; w.wh_torque = 0.f; }
+        for (int j = 0; j < w.wh_num_nodes; j++)
+        {
+            w.wh_nodes[j]->nd_no_ground_contact = gone;
+            w.wh_nodes[j]->friction_coef = m_rigit_wheels[i].friction * m_rigit_wheels[i].grip;
+        }
+        for (int j = 0; j < w.wh_num_rim_nodes; j++)
+            w.wh_rim_nodes[j]->nd_no_ground_contact = gone;
+    }
+}
+
+bool Actor::isWheelOnGround(int wheel) const
+{
+    if (wheel < 0 || wheel >= ar_num_wheels) return false;
+    const wheel_t& w = ar_wheels[wheel];
+    for (int j = 0; j < w.wh_num_nodes; j++)
+        if (w.wh_nodes[j]->nd_has_ground_contact || w.wh_nodes[j]->nd_has_mesh_contact) return true;
+    return false;
+}
+
+Vector3 Actor::getWheelCentre(int wheel) const
+{
+    if (wheel < 0 || wheel >= ar_num_wheels) return Vector3::ZERO;
+    return (ar_wheels[wheel].wh_axis_node_0->AbsPosition + ar_wheels[wheel].wh_axis_node_1->AbsPosition) * 0.5f;
+}
+
+void Actor::setWheelCondition(int wheel, float grip, float brakes)
+{
+    if (wheel < 0 || wheel >= ar_num_wheels) return;
+    this->rigitInitWheels();
+    m_rigit_wheels[wheel].grip = Math::Clamp(grip, 0.05f, 2.f);
+    m_rigit_wheels[wheel].brakes = Math::Clamp(brakes, 0.f, 2.f);
+    this->rigitApplyWheels();
+}
+
+void Actor::setShockCondition(int shock, float spring, float damping)
+{
+    if (shock < 0 || shock >= ar_num_shocks) return;
+    if (m_rigit_shocks.empty())
+        for (int i = 0; i < ar_num_shocks; i++)
+            m_rigit_shocks.push_back(std::make_pair(ar_beams[ar_shocks[i].beamid].k, ar_beams[ar_shocks[i].beamid].d));
+    ar_beams[ar_shocks[shock].beamid].k = m_rigit_shocks[shock].first  * Math::Clamp(spring, 0.02f, 3.f);
+    ar_beams[ar_shocks[shock].beamid].d = m_rigit_shocks[shock].second * Math::Clamp(damping, 0.02f, 3.f);
+}
+
+void Actor::setPartHidden(std::string const& mesh, bool hidden)
+{
+    if (!m_gfx_actor) return;
+    for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
+        if (fb->getOrigMeshName() == mesh)
+            fb->fb_camera_mode_active = hidden ? CAMERA_MODE_ALWAYS_HIDDEN : fb->fb_camera_mode_orig;
+}
+
+// The pickup and its parts are coloured by one small palette texture (4x4 swatches, 13 used, see
+// rigit/tools/export_pickup.py). Each vehicle gets its own copy with the paint swatches replaced and
+// dirt mixed into whatever faces the road.
+void Actor::setPaint(ColourValue main, ColourValue lower, float dirt)
+{
+    static int s_counter = 0;
+    static const float DIRT_SHARE[16] = { 0.85f, 1.f, 0.7f, 0.7f, 0.6f, 0.9f, 0.6f, 0.45f, 0.45f, 0.45f, 0.f, 0.4f, 1.f, 0.f, 0.f, 0.f };
+    const ColourValue MUD(0.33f, 0.25f, 0.17f);
+    dirt = Math::Clamp(dirt, 0.f, 1.f) * 0.85f;
+
+    MaterialPtr mat = this->getManagedMaterialInstance("pickup_palette");
+    if (!mat) return;
+    try
+    {
+        Image img;
+        img.load("pickup_palette.png", ResourceGroupManager::getSingleton().findGroupContainingResource("pickup_palette.png"));
+        const int cell = (int)img.getWidth() / 4;
+        for (int c = 0; c < 16; c++)
+        {
+            const int cx = c % 4, cy = c / 4;
+            ColourValue col = (c == 0) ? main : (c == 1) ? lower : img.getColourAt(cx * cell + cell / 2, cy * cell + cell / 2, 0);
+            const float d = dirt * DIRT_SHARE[c];
+            col = col * (1.f - d) + MUD * d; col.a = 1.f;
+            for (int y = cy * cell; y < (cy + 1) * cell; y++)
+                for (int x = cx * cell; x < (cx + 1) * cell; x++)
+                    img.setColourAt(col, x, y, 0);
+        }
+        const std::string name = "rigit_paint_" + TOSTRING(s_counter++);
+        TextureManager::getSingleton().loadImage(name, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME, img);
+        for (unsigned short t = 0; t < mat->getNumTechniques(); t++)
+            for (unsigned short p = 0; p < mat->getTechnique(t)->getNumPasses(); p++)
+            {
+                Pass* pass = mat->getTechnique(t)->getPass(p);
+                for (unsigned short u = 0; u < pass->getNumTextureUnitStates(); u++)
+                {
+                    TextureUnitState* tus = pass->getTextureUnitState(u);
+                    if (tus->getTextureName() == "pickup_palette.png" || (!m_rigit_paint_tex.empty() && tus->getTextureName() == m_rigit_paint_tex))
+                        tus->setTextureName(name);
+                }
+            }
+        if (!m_rigit_paint_tex.empty())
+            TextureManager::getSingleton().remove(m_rigit_paint_tex, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME);
+        m_rigit_paint_tex = name;
+    }
+    catch (Exception& e)
+    {
+        LOG("[RigIt] setPaint: " + e.getDescription());
+    }
+}
+
+// Hold the whole object rigidly at a pose, undeformed and at rest. Call every frame while it is carried.
+void Actor::carryTo(Vector3 centre, Quaternion rot)
+{
+    Vector3 mid = Vector3::ZERO;
+    for (int i = 0; i < ar_num_nodes; i++) mid += ar_nodes_spawn_offsets[i];
+    mid /= (float)ar_num_nodes;
+    for (int i = 0; i < ar_num_nodes; i++)
+    {
+        ar_nodes[i].AbsPosition = centre + rot * (ar_nodes_spawn_offsets[i] - mid);
+        ar_nodes[i].RelPosition = ar_nodes[i].AbsPosition - ar_origin;
+        ar_nodes[i].Velocity = Vector3::ZERO;
+        ar_nodes[i].Forces = Vector3::ZERO;
+    }
+    if (ar_nodes[0].RelPosition.squaredLength() > 10000.f) this->UpdatePhysicsOrigin();
+    if (ar_state == ActorState::LOCAL_SLEEPING) ar_state = ActorState::LOCAL_SIMULATED;
+    ar_sleep_counter = 0.f;
+    this->UpdateBoundingBoxes();
+    this->calculateAveragePosition();
+}
+
+void Actor::wakeUp()
+{
+    if (ar_state == ActorState::LOCAL_SLEEPING) ar_state = ActorState::LOCAL_SIMULATED;
+    ar_sleep_counter = 0.f;
+}
+
+void Actor::setStartBlocked(bool blocked)
+{
+    if (ar_engine) ar_engine->setStartBlocked(blocked);
+}

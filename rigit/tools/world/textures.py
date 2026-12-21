@@ -63,6 +63,8 @@ for name, (cu, cv, kind, r) in CITIES.items():
 urban *= (hb > 1.0)
 roadm = cv2.resize(np.load('roadmask.npy').astype(np.float32), (B, B), interpolation=cv2.INTER_AREA)
 urban = np.maximum(urban, np.clip(roadm*1.5, 0, 1))      # gravel/concrete under road edges hides seams
+import json as _js
+for _s in _js.load(open('sites.json')): urban = np.maximum(urban, S(44, 30, np.hypot(u*W-_s['x'], v*W-_s['z'])))
 # layer i (1..5) blends over the result of the layers below it
 layers = [field, rock, sand, snow, urban]
 img = lambda a: (np.clip(a, 0, 1)*255).astype(np.uint8)

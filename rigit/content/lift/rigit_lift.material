@@ -1,13 +1,47 @@
-material rigit_lift
+material rigit_lift_hidden
 {
   technique
   {
     pass
     {
-      ambient 0.45 0.36 0.05
-      diffuse 0.95 0.72 0.08
-      specular 0.3 0.3 0.3 12
-      cull_hardware none
+      colour_write off
+      depth_write off
+    }
+  }
+}
+material rigit_lift_yellow
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.95 0.74 0.08
+      diffuse 0.95 0.74 0.08
+      specular 0.25 0.25 0.25 16
+    }
+  }
+}
+material rigit_lift_dark
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.16 0.16 0.18
+      diffuse 0.16 0.16 0.18
+      specular 0.25 0.25 0.25 16
+    }
+  }
+}
+material rigit_lift_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.62 0.64 0.67
+      diffuse 0.62 0.64 0.67
+      specular 0.25 0.25 0.25 16
     }
   }
 }

@@ -1,0 +1,135 @@
+// Rig It: the opening - an inherited garage, a pickup in pieces, and the first paid job. Included by rigit_game.as.
+
+int tutStep = -1;             // -1 = finished
+const int TUT_LAST = 15;
+int REDFIELD = 9;
+Ogre::SceneNode@ keyProp = null;
+
+void nextStep() { tutStep++; if (tutStep > TUT_LAST) endTutorial(); game.log("[RigIt] tutorial step " + tutStep); saveSoon(); }
+void endTutorial()
+{
+    tutStep = -1; unmark();
+    openMenu("done", "OPEN FOR BUSINESS");
+    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTyres, brakes and shocks wear out, so keep an eye on them. Anything on the truck comes off with the wrench (R). There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.";
+    saveSoon();
+}
+void setupTutorial()
+{
+    // the truck as the late uncle left it: filthy, dry, one wheel off, front left pads gone to metal
+    resetTruckState();
+    tyre[0] = 0.55f; tyre[1] = 0.5f; tyre[2] = 0.6f; tyre[3] = 0.6f; pads[0] = 0.45f; pads[1] = 0.04f; pads[2] = 0.6f; pads[3] = 0.6f;
+    for (uint i = 0; i < partCond.length(); i++) partCond[i] = 0.7f;
+    dirt = 0.9f; wheelOn[1] = false; money = 120.f; hasKeys = false; tutStep = 0; odo = 88412.f;
+    for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
+}
+bool ownsGoodPads() { for (uint i = 0; i < actors.length(); i++) if (itemKind(actors[i]) == "pads" && info(actors[i]).cond > 0.8f) return true; return false; }
+
+void updateTutorial(float dt)
+{
+    if (tutStep < 0) return;
+    BeamClass@ t = actorById(truckId); BeamClass@ l = theLift();
+    if (@t == null) return;
+    float h = @l == null ? 0.f : liftHeight(l);
+    objTitle = "GETTING STARTED   " + (tutStep + 1) + " / " + (TUT_LAST + 1);
+    if (!hasKeys && @keyProp == null) @keyProp = spawnProp("rigit_keys.mesh", garagePoint(-8.88f, 4.6f, 1.52f), GARAGE_YAW);
+    if (tutStep == 0)
+    {
+        objText = "Walk to the workbench (WASD, mouse to look) and read the note."; mark(garagePoint(-7.6f, -1.5f), "Workbench");
+        if (flat(pos, garagePoint(-7.9f, -1.5f)) < 1.6f) offer("note", "Read the note", 0.1f);
+    }
+    else if (tutStep == 1)
+    {
+        objText = "Take the truck keys off the hook on the back wall."; mark(garagePoint(-8.0f, 4.6f), "Keys");
+        if (flat(pos, garagePoint(-8.3f, 4.6f)) < 1.5f) offer("keys", "Take the keys", 0.1f);
+    }
+    else if (tutStep == 2)
+    {
+        objText = "The pickup is missing its front left wheel, and the brake pads on that corner are shot. Raise it: stand at the yellow control box and tap E. Wait until the lift is up."; mark(garagePoint(0.65f, 2.05f), "Lift controls");
+        if (h > 0.95f) nextStep();
+    }
+    else if (tutStep == 3)
+    {
+        objText = "Take out your wrench: press R."; unmark();
+        if (tool == T_WRENCH) nextStep();
+    }
+    else if (tutStep == 4)
+    {
+        objText = "Go to the bare front left hub and hold E to pull the worn brake pads."; mark(t.getWheelCentre(1), "Front left hub");
+        if (!padsOn[1]) nextStep();
+    }
+    else if (tutStep == 5)
+    {
+        BeamClass@ c = carried(); bool old = @c != null && info(c).kind == "pads" && info(c).cond < 0.8f;
+        objText = old ? "Those are scrap. Put them down with E, then order new brake pads at the parts computer." : "Order a set of brake pads at the parts computer ($45)."; mark(garagePoint(4.0f, -6.6f), "Parts computer");
+        if (ownsGoodPads()) nextStep();
+    }
+    else if (tutStep == 6)
+    {
+        bool got = carriedKind() == "pads";
+        objText = got ? "Take the pads to the front left hub and hold E to fit them." : "Pick up the new pads from the parts rack.";
+        mark(got ? t.getWheelCentre(1) : garagePoint(-3.0f, 6.0f), got ? "Front left hub" : "New pads");
+        if (padsOn[1] && pads[1] > 0.8f) nextStep();
+    }
+    else if (tutStep == 7)
+    {
+        bool got = carriedKind() == "wheel";
+        objText = got ? "Bolt the wheel on: hold E at the front left hub." : "Now the wheel. It's lying on the floor on that side of the truck.";
+        vector3 w = garagePoint(-4.2f, 4.6f); if (!got) for (uint i = 0; i < actors.length(); i++) if (itemKind(actors[i]) == "wheel") w = actors[i].getVehiclePosition();
+        mark(got ? t.getWheelCentre(1) : w, got ? "Front left hub" : "Wheel");
+        if (wheelOn[1]) nextStep();
+    }
+    else if (tutStep == 8)
+    {
+        objText = "Set it down: tap Q at the lift controls."; mark(garagePoint(0.65f, 2.05f), "Lift controls");
+        if (h < 0.05f && liftGoing == 0) nextStep();
+    }
+    else if (tutStep == 9)
+    {
+        EngineClass@ e = t.getEngine(); bool got = carriedKind() == "gascan"; vector3 w = garagePoint(-7.0f, -4.6f);
+        if (!got) for (uint i = 0; i < actors.length(); i++) if (itemKind(actors[i]) == "gascan" && flat(actors[i].getVehiclePosition(), gLift) < 14.f) w = actors[i].getVehiclePosition();
+        objText = got ? "Stand beside the bed and hold E to pour." : "The tank is dry. Grab the gas can by the workbench."; mark(got ? fromTruck(t, vector3(2.2f, 0, 1.6f)) : w, got ? "Filler" : "Gas can");
+        if (@e != null && e.getFuel() > 9.5f) nextStep();
+    }
+    else if (tutStep == 10)
+    {
+        objText = carryId >= 0 ? "Put the can down (step back, E) and climb in: ENTER." : "Climb in: press ENTER beside the cab."; mark(fromTruck(t, vector3(0.6f, 0, 1.7f)), "Your pickup");
+        if (@me != null && me.getInstanceId() == truckId) nextStep();
+    }
+    else if (tutStep == 11)
+    {
+        objText = "W: drive and start the engine.  S: brake, then reverse.  A/D: steer.  C: camera.\nBack out of the garage and drive to the freight depot down the road."; mark(DEPOT_PARK[REDFIELD], "Redfield depot");
+        if (flat(t.getVehiclePosition(), DEPOT_PARK[REDFIELD]) < 13.f) nextStep();
+    }
+    else if (tutStep == 12)
+    {
+        objText = "Stop, get out (ENTER) and take a job from the board on the depot wall."; mark(DEPOT_BOARD[REDFIELD], "Job board");
+    }
+    // 13: the job itself writes the objective
+    else if (tutStep == 14)
+    {
+        objText = "Paid! Now fill up at the Redfield gas station. Stop under the canopy and hold E."; mark(GAS_STATIONS[nearStationOf(REDFIELD)], "Gas station");
+        EngineClass@ e = t.getEngine(); if (@e != null && nearestStation(t.getVehiclePosition()) >= 0 && e.getFuel() > 25.f) nextStep();
+        if (@e != null && e.getFuel() > 55.f) nextStep();
+    }
+    else if (tutStep == 15)
+    {
+        objText = "Head home to the garage."; mark(garagePoint(16, 0), "Home");
+        if (flat(t.getVehiclePosition(), garagePoint(12, 0)) < 16.f) nextStep();
+    }
+}
+bool tutorialAction(string id)
+{
+    if (id == "note")
+    {
+        openMenu("note", "A NOTE, IN PENCIL");
+        menuNote = "Kid,\n\nThe garage is yours now, and so is the pickup. It ran when I parked it. Then I started on the front left brakes and got distracted for about six years.\n\nWheel's on the floor. Pads you'll have to buy, I left $120 in the drawer. Gas can's by the bench, probably still good.\n\nThe depot down the road always needs a driver. Halvorsen pays on time and talks too much.\n\nDon't sell the truck.\n\n- Uncle Ray";
+        nextStep(); return true;
+    }
+    if (id == "keys")
+    {
+        hasKeys = true; if (@keyProp != null) { keyProp.setVisible(false); @keyProp = null; }
+        BeamClass@ t = actorById(truckId); if (@t != null) { t.setDoorsLocked(false); t.setStartBlocked(!canStart()); }
+        good("Truck keys. The fob is a tiny plastic trout"); nextStep(); return true;
+    }
+    return false;
+}

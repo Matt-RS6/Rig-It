@@ -57,6 +57,10 @@ bool truckNear = false;       // another truck is close enough to bother showing
 bool hidden = false;          // player closed the window; comes back at the next truck
 float scanTimer = 0.f;
 
+// Rig It: parts, crates and lifts are "trucks" to the engine too; only real vehicles can be towed
+bool canTow(BeamClass@ t) { return t.getTruckFileName().findFirst(".load") < 0 && t.getTruckFileName().findFirst("rigit_lift") < 0; }
+bool story = false, gDown = false;
+
 void main()
 {
 }
@@ -68,9 +72,14 @@ void frameStep(float dt)
     {
         scanTimer = 0.5f;
         truckNear = isTruckNear();
+        CVarClass@ sv = console.cVarFind("rigit_story"); story = @sv != null && sv.getBool();
         if (!truckNear) hidden = false;
     }
     updateRope(dt);
+    bool g = inputs.isKeyDown(KC_G) && @game.getCurrentTruck() != null;      // G: hook up as the towing truck, or unhook
+    if (g && !gDown && (truckNear || state != ROPE_IDLE)) { if (state == ROPE_IDLE) tryHook(true); else unhook("Unhooked."); }
+    gDown = g;
+    if (story) { if (state != ROPE_IDLE || truckNear) drawStoryPanel(); return; }
     if (state == ROPE_IDLE && (!truckNear || hidden)) return;
     drawWindow();
     if (!windowOpen)
@@ -88,7 +97,7 @@ bool isTruckNear()
     array<BeamClass@>@ all = game.getAllTrucks();
     for (uint i = 0; i < all.length(); i++)
     {
-        if (all[i].getInstanceId() != me.getInstanceId()
+        if (all[i].getInstanceId() != me.getInstanceId() && canTow(all[i])
             && all[i].getVehiclePosition().distance(me.getVehiclePosition()) < 20.f) return true;
     }
     return false;
@@ -170,7 +179,7 @@ void tryHook(bool iAmTowing)
     BeamClass@ other = null;
     for (uint i = 0; i < all.length(); i++)
     {
-        if (all[i].getInstanceId() == me.getInstanceId()) continue;
+        if (all[i].getInstanceId() == me.getInstanceId() || !canTow(all[i])) continue;
         float centers = all[i].getVehiclePosition().distance(me.getVehiclePosition());
         if (centers > 40.f) continue; // skip the slow node search for far trucks
         int na, nb;
@@ -465,6 +474,22 @@ void drawWindow()
     }
     ImGui::End();
 
+    if (state == ROPE_HOOKED) drawRope();
+}
+
+void drawStoryPanel()
+{
+    vector2 ds = game.getDisplaySize();
+    ImGui::SetNextWindowPos(vector2(ds.x * 0.5f, ds.y * 0.72f), 0, vector2(0.5f, 1.f));
+    bool open = true;
+    if (ImGui::Begin("rigit_tow", open, 1|2|4|8|32|64|256))
+    {
+        ImGui::SetWindowFontScale(1.2f);
+        if (state == ROPE_IDLE) ImGui::Text("G: hook up the tow rope");
+        else ImGui::Text("Tow rope " + formatFloat(tension / 1000.f, "", 0, 1) + " kN    G: unhook");
+        if (note != "") ImGui::Text(note);
+    }
+    ImGui::End();
     if (state == ROPE_HOOKED) drawRope();
 }
 

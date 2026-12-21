@@ -18,9 +18,9 @@ def ground(x0, x1, z0, z1):
 
 B = []   # (x0, x1, z0, z1, ybase, ytop, style)
 import json
-STATIONS = json.load(open('stations.json'))
+STATIONS = json.load(open('stations.json')); SITES = json.load(open('sites.json'))
 def try_place(x, z, w, d, hgt, style, clear):
-    if any(math.hypot(x-st['x'], z-st['z']) < 55 for st in STATIONS): return False
+    if any(math.hypot(x-st['x'], z-st['z']) < 55 for st in STATIONS) or any(math.hypot(x-st['x'], z-st['z']) < 58 for st in SITES): return False
     if at(road_d, x, z) < max(w, d)/2 + clear or at(water_d, x, z) < max(w, d)/2 + 8: return False
     lo, hi = ground(x-w/2, x+w/2, z-d/2, z+d/2)
     if hi-lo > 3.5 or lo < 0.8: return False
@@ -217,5 +217,11 @@ for i, st in enumerate(STATIONS):
         a = math.radians(yaw); lx, lz = 6.0*k, 2.0
         gx = st['x'] + lx*math.cos(a) + lz*math.sin(a); gz = st['z'] - lx*math.sin(a) + lz*math.cos(a)
         tobj.append(f"{gx:.2f}, {st['y']+OFF+0.4:.2f}, {gz:.2f}, 0, {yaw:.1f}, 0, load rigit_gascan.load")
+# ---- the garage, depots and the farm ----
+import sys; sys.path.insert(0, '/home/claude/rig-it/rigit/tools'); import build_places; build_places.build(OUT)
+for st in SITES:
+    o = {'garage': 'rigit_garage', 'depot': 'rigit_depot', 'farm': 'rigit_farm'}[st['kind']]
+    tobj.append(f"{st['x']:.2f}, {st['y']+OFF:.2f}, {st['z']:.2f}, 0, {st['yaw']:.2f}, 0, {o} {o}_{st['town'].replace(' ', '_')}")
+    if st['kind'] == 'garage': tobj.append(f"{st['x']:.2f}, {st['y']+OFF+0.02:.2f}, {st['z']:.2f}, 0, {st['yaw']:.2f}, 0, truck rigit_lift.truck")
 open('objects.tobj', 'w').write('\n'.join(tobj)+'\n')
 print(len(tiles), 'tiles')

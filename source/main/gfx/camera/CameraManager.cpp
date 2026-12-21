@@ -957,7 +957,21 @@ void CameraManager::CameraBehaviorOrbitUpdate()
         if (m_cct_player_actor && m_cct_player_actor->ar_state == ActorState::LOCAL_REPLAY && camDisplacement != Vector3::ZERO)
             this->GetCameraNode()->setPosition(desiredPosition);
         else
+        {
+            // Rig It: stay on this side of walls, otherwise the garage and every alley are a grey screen
+            if (App::GetGameContext()->GetTerrain()->GetCollisions() && m_cam_limit_movement)
+            {
+                const Vector3 arm = camPosition - m_cam_look_at;
+                const float len = arm.length();
+                if (len > 0.5f)
+                {
+                    const float clear = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, camPosition + arm * (0.6f / len));
+                    if (clear < 1.f)
+                        camPosition = m_cam_look_at + arm * (std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len);
+                }
+            }
             this->GetCameraNode()->setPosition(camPosition);
+        }
     }
 
     m_cam_look_at_smooth = (1.0f / (m_cam_ratio + 1.0f)) * m_cam_look_at + (m_cam_ratio / (m_cam_ratio + 1.0f)) * precedingLookAt;

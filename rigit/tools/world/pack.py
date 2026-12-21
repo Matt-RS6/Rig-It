@@ -18,7 +18,9 @@ for l in road.split('\n'):
     lines.append(l)
 extra = ''.join(open(f).read() for f in ('objects.tobj', 'forests.tobj', 'lakes.tobj', 'tunnels.tobj') if os.path.exists(f))
 open(DST+'rigit_world.tobj', 'w').write('\n'.join(lines)+'\n'+extra)
-sx, sz = 27980.5, 17357.0
+import json as _j, math as _m
+_g = _j.load(open("sites.json"))[0]; _a = _m.radians(_g["yaw"])
+sx = _g["x"]-5.6*_m.cos(_a)+2.6*_m.sin(_a); sz = _g["z"]+5.6*_m.sin(_a)+2.6*_m.cos(_a); sy = _g["y"]  # inside the garage
 open(DST+'rigit_world.terrn2', 'w').write(f"""[General]
 Name = Calder County
 GeometryConfig = rigit_world.otc
@@ -26,7 +28,7 @@ Water = 1
 WaterLine = {OFF}
 AmbientColor = 1, 1, 1
 CaelumConfigFile = rigit_world.os
-StartPosition = {sx:.1f} {OFF+14.0:.1f} {sz:.1f}
+StartPosition = {sx:.1f} {OFF+sy+0.1:.2f} {sz:.1f}
 Gravity = -9.81
 CategoryID = 129
 Version = 2

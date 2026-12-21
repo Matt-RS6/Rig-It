@@ -1,0 +1,96 @@
+rigit_garage.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -9.00, 9.00, -0.40, 0.02, -8.00, 8.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 37.00, -0.40, 0.02, -5.00, 5.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 24.00, -0.40, 0.02, -9.00, -5.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 24.00, -0.40, 0.02, 5.00, 9.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.30, -9.00, 0.00, 5.00, -8.30, 8.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, 9.00, 0.00, 5.00, -8.30, -8.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, 9.00, 0.00, 5.00, 8.00, 8.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 0.00, 5.00, -8.30, -3.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 0.00, 5.00, 3.00, 8.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, -8.15, 0.86, 0.94, -5.50, 2.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, -8.25, 0.00, 0.86, -5.40, 1.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, -8.40, 0.00, 1.15, 2.40, 3.50
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.00, 5.00, 0.72, 0.78, -8.00, -7.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.05, 3.20, 0.00, 0.72, -8.00, -7.25
+stdfriction concrete
+endbox
+beginbox
+boxcoords 4.80, 4.95, 0.00, 0.72, -8.00, -7.25
+stdfriction concrete
+endbox
+beginbox
+boxcoords -5.00, -2.20, 0.00, 1.75, -8.00, -7.50
+stdfriction concrete
+endbox
+beginbox
+boxcoords -5.20, -0.80, 0.00, 1.95, 7.30, 8.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.55, 0.75, 0.00, 1.00, 1.95, 2.15
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.45, 0.85, 1.00, 1.60, 1.90, 2.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords -2.13, -1.83, 0.00, 0.12, -1.10, -0.60
+stdfriction concrete
+endbox
+beginbox
+boxcoords -2.13, -1.83, 0.00, 0.12, 0.60, 1.10
+stdfriction concrete
+endbox
+beginbox
+boxcoords 12.90, 13.10, 0.00, 1.10, 7.00, 7.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords 13.40, 13.75, 0.00, 0.35, 6.90, 7.25
+stdfriction concrete
+endbox
+end

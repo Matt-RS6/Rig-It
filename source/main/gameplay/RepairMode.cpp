@@ -53,7 +53,7 @@ void RepairMode::UpdateInputEvents(float dt)
     }
 
     // Update LiveRepair timer
-    m_quick_repair_active = App::GetInputEngine()->getEventBoolValue(EV_COMMON_REPAIR_TRUCK);
+    m_quick_repair_active = !App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValue(EV_COMMON_REPAIR_TRUCK);
     if (m_quick_repair_active)
     {
         if (App::sim_live_repair_interval->getFloat() > 0)

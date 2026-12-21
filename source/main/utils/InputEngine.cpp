@@ -78,7 +78,7 @@ InputEvent eventInfo[] = {
     {"COMMON_CYCLE_TRUCK_LIGHTS",     EV_COMMON_CYCLE_TRUCK_LIGHTS,     "Keyboard EXPL+CTRL+N",         _LC("InputEvent", "cycle between light modes")},
     {"COMMON_TOGGLE_TRUCK_HIGH_BEAMS",EV_COMMON_TOGGLE_TRUCK_HIGH_BEAMS,"Keyboard EXPL+SHIFT+N",        _LC("InputEvent", "toggle truck high beams")},
     {"COMMON_TOGGLE_TRUCK_FOG_LIGHTS",EV_COMMON_TOGGLE_TRUCK_FOG_LIGHTS,"Keyboard EXPL+ALT+N",          _LC("InputEvent", "toggle truck fog lights")},
-    {"COMMON_TOGGLE_CUSTOM_PARTICLES",EV_COMMON_TOGGLE_CUSTOM_PARTICLES,"Keyboard G",                   _LC("InputEvent", "toggle particle cannon")},
+    {"COMMON_TOGGLE_CUSTOM_PARTICLES",EV_COMMON_TOGGLE_CUSTOM_PARTICLES,"Keyboard EXPL+CTRL+G",                   _LC("InputEvent", "toggle particle cannon")},
     {"COMMON_TOGGLE_REPLAY_MODE",     EV_COMMON_TOGGLE_REPLAY_MODE,     "Keyboard EXPL+CTRL+J",         _LC("InputEvent", "enable or disable replay mode")},
     {"COMMON_REPLAY_FORWARD",         EV_COMMON_REPLAY_FORWARD,         "Keyboard EXPL+RIGHT",          _LC("InputEvent", "more replay forward")},
     {"COMMON_REPLAY_BACKWARD",        EV_COMMON_REPLAY_BACKWARD,        "Keyboard EXPL+LEFT",           _LC("InputEvent", "more replay backward")},
@@ -123,15 +123,15 @@ InputEvent eventInfo[] = {
     {"COMMON_QUICKLOAD_10",           EV_COMMON_QUICKLOAD_10,           "Keyboard EXPL+ALT+0",          _LC("InputEvent", "load scene from slot 10")},
 
     // Truck: generic
-    {"TRUCK_ACCELERATE",              EV_TRUCK_ACCELERATE,              "Keyboard UP",                  _LC("InputEvent", "accelerate the truck")},
-    {"TRUCK_ACCELERATE_MODIFIER_25",  EV_TRUCK_ACCELERATE_MODIFIER_25,  "Keyboard ALT+UP",              _LC("InputEvent", "accelerate with 25 percent pedal input")},
-    {"TRUCK_ACCELERATE_MODIFIER_50",  EV_TRUCK_ACCELERATE_MODIFIER_50,  "Keyboard CTRL+UP",             _LC("InputEvent", "accelerate with 50 percent pedal input")},
+    {"TRUCK_ACCELERATE",              EV_TRUCK_ACCELERATE,              "Keyboard W",                  _LC("InputEvent", "accelerate the truck")},
+    {"TRUCK_ACCELERATE_MODIFIER_25",  EV_TRUCK_ACCELERATE_MODIFIER_25,  "Keyboard ALT+W",              _LC("InputEvent", "accelerate with 25 percent pedal input")},
+    {"TRUCK_ACCELERATE_MODIFIER_50",  EV_TRUCK_ACCELERATE_MODIFIER_50,  "Keyboard CTRL+W",             _LC("InputEvent", "accelerate with 50 percent pedal input")},
     {"TRUCK_BLINK_LEFT",              EV_TRUCK_BLINK_LEFT,              "Keyboard EXPL+COMMA",          _LC("InputEvent", "toggle left direction indicator (blinker)")},
     {"TRUCK_BLINK_RIGHT",             EV_TRUCK_BLINK_RIGHT,             "Keyboard EXPL+PERIOD",         _LC("InputEvent", "toggle right direction indicator (blinker)")},
     {"TRUCK_BLINK_WARN",              EV_TRUCK_BLINK_WARN,              "Keyboard EXPL+MINUS",          _LC("InputEvent", "toggle all direction indicators")},
-    {"TRUCK_BRAKE",                   EV_TRUCK_BRAKE,                   "Keyboard DOWN",                _LC("InputEvent", "brake")},
-    {"TRUCK_BRAKE_MODIFIER_25",       EV_TRUCK_BRAKE_MODIFIER_25,       "Keyboard ALT+DOWN",            _LC("InputEvent", "brake with 25 percent pedal input")},
-    {"TRUCK_BRAKE_MODIFIER_50",       EV_TRUCK_BRAKE_MODIFIER_50,       "Keyboard CTRL+DOWN",           _LC("InputEvent", "brake with 50 percent pedal input")},
+    {"TRUCK_BRAKE",                   EV_TRUCK_BRAKE,                   "Keyboard S",                _LC("InputEvent", "brake")},
+    {"TRUCK_BRAKE_MODIFIER_25",       EV_TRUCK_BRAKE_MODIFIER_25,       "Keyboard ALT+S",            _LC("InputEvent", "brake with 25 percent pedal input")},
+    {"TRUCK_BRAKE_MODIFIER_50",       EV_TRUCK_BRAKE_MODIFIER_50,       "Keyboard CTRL+S",           _LC("InputEvent", "brake with 50 percent pedal input")},
     {"TRUCK_HORN",                    EV_TRUCK_HORN,                    "Keyboard H",                   _LC("InputEvent", "truck horn")},
     {"TRUCK_LIGHTTOGGLE1",            EV_TRUCK_LIGHTTOGGLE01,           "Keyboard EXPL+CTRL+1",         _LC("InputEvent", "toggle custom light 1")},
     {"TRUCK_LIGHTTOGGLE2",            EV_TRUCK_LIGHTTOGGLE02,           "Keyboard EXPL+CTRL+2",         _LC("InputEvent", "toggle custom light 2")},
@@ -152,10 +152,10 @@ InputEvent eventInfo[] = {
     {"TRUCK_CRUISE_CONTROL_READJUST", EV_TRUCK_CRUISE_CONTROL_READJUST, "Keyboard EXPL+CTRL+SPACE",     _LC("InputEvent", "match target speed / rpm with current truck speed / rpm")},
     {"TRUCK_CRUISE_CONTROL_ACCL",     EV_TRUCK_CRUISE_CONTROL_ACCL,     "Keyboard EXPL+CTRL+R",         _LC("InputEvent", "increase target speed / rpm")},
     {"TRUCK_CRUISE_CONTROL_DECL",     EV_TRUCK_CRUISE_CONTROL_DECL,     "Keyboard EXPL+CTRL+F",         _LC("InputEvent", "decrease target speed / rpm")},
-    {"TRUCK_STARTER",                 EV_TRUCK_STARTER,                 "Keyboard S",                   _LC("InputEvent", "hold to start the engine")},
-    {"TRUCK_STEER_LEFT",              EV_TRUCK_STEER_LEFT,              "Keyboard LEFT",                _LC("InputEvent", "steer left")},
-    {"TRUCK_STEER_RIGHT",             EV_TRUCK_STEER_RIGHT,             "Keyboard RIGHT",               _LC("InputEvent", "steer right")},
-    {"TRUCK_TOGGLE_CONTACT",          EV_TRUCK_TOGGLE_CONTACT,          "Keyboard X",                   _LC("InputEvent", "toggle ignition")},
+    {"TRUCK_STARTER",                 EV_TRUCK_STARTER,                 "Keyboard EXPL+CTRL+SHIFT+X",                   _LC("InputEvent", "hold to start the engine")},
+    {"TRUCK_STEER_LEFT",              EV_TRUCK_STEER_LEFT,              "Keyboard A",                _LC("InputEvent", "steer left")},
+    {"TRUCK_STEER_RIGHT",             EV_TRUCK_STEER_RIGHT,             "Keyboard D",               _LC("InputEvent", "steer right")},
+    {"TRUCK_TOGGLE_CONTACT",          EV_TRUCK_TOGGLE_CONTACT,          "Keyboard EXPL+CTRL+X",                   _LC("InputEvent", "toggle ignition")},
     {"TRUCK_TOGGLE_FORWARDCOMMANDS",  EV_TRUCK_TOGGLE_FORWARDCOMMANDS,  "Keyboard EXPL+CTRL+SHIFT+F",   _LC("InputEvent", "toggle forwardcommands")},
     {"TRUCK_TOGGLE_IMPORTCOMMANDS",   EV_TRUCK_TOGGLE_IMPORTCOMMANDS,   "Keyboard EXPL+CTRL+SHIFT+I",   _LC("InputEvent", "toggle importcommands")},
     {"TRUCK_TOGGLE_PHYSICS",          EV_TRUCK_TOGGLE_PHYSICS,          "Keyboard END",                 _LC("InputEvent", "toggle physics")},
@@ -174,9 +174,9 @@ InputEvent eventInfo[] = {
     {"TRUCK_MANUAL_CLUTCH",           EV_TRUCK_MANUAL_CLUTCH,           "Keyboard LSHIFT",              _LC("InputEvent", "manual clutch (for manual transmission)")},
     {"TRUCK_MANUAL_CLUTCH_MODIFIER_25",EV_TRUCK_MANUAL_CLUTCH_MODIFIER_25,"Keyboard ALT+LSHIFT",        _LC("InputEvent", "manual clutch with 25 percent pedal input")},
     {"TRUCK_MANUAL_CLUTCH_MODIFIER_50",EV_TRUCK_MANUAL_CLUTCH_MODIFIER_50,"Keyboard CTRL+LSHIFT",       _LC("InputEvent", "manual clutch with 50 percent pedal input")},
-    {"TRUCK_SHIFT_DOWN",              EV_TRUCK_SHIFT_DOWN,              "Keyboard Z",                   _LC("InputEvent", "shift one gear down in manual transmission mode")},
-    {"TRUCK_SHIFT_NEUTRAL",           EV_TRUCK_SHIFT_NEUTRAL,           "Keyboard D",                   _LC("InputEvent", "shift to neutral gear in manual transmission mode")},
-    {"TRUCK_SHIFT_UP",                EV_TRUCK_SHIFT_UP,                "Keyboard A",                   _LC("InputEvent", "shift one gear up in manual transmission mode")},
+    {"TRUCK_SHIFT_DOWN",              EV_TRUCK_SHIFT_DOWN,              "Keyboard EXPL+Z",                   _LC("InputEvent", "shift one gear down in manual transmission mode")},
+    {"TRUCK_SHIFT_NEUTRAL",           EV_TRUCK_SHIFT_NEUTRAL,           "Keyboard EXPL+CTRL+Z",                   _LC("InputEvent", "shift to neutral gear in manual transmission mode")},
+    {"TRUCK_SHIFT_UP",                EV_TRUCK_SHIFT_UP,                "Keyboard EXPL+X",                   _LC("InputEvent", "shift one gear up in manual transmission mode")},
     {"TRUCK_SHIFT_GEAR_REVERSE",      EV_TRUCK_SHIFT_GEAR_REVERSE,      "",                             _LC("InputEvent", "shift directly to reverse gear")},
     {"TRUCK_SHIFT_GEAR1",             EV_TRUCK_SHIFT_GEAR01,            "",                             _LC("InputEvent", "shift directly to first gear")},
     {"TRUCK_SHIFT_GEAR2",             EV_TRUCK_SHIFT_GEAR02,            "",                             _LC("InputEvent", "shift directly to second gear")},
@@ -200,7 +200,7 @@ InputEvent eventInfo[] = {
     {"TRUCK_SHIFT_MIDRANGE",          EV_TRUCK_SHIFT_MIDRANGE,          "",                             _LC("InputEvent", "sets middle range (7-12) for H-shaft")},
     {"TRUCK_SHIFT_HIGHRANGE",         EV_TRUCK_SHIFT_HIGHRANGE,         "",                             _LC("InputEvent", "sets high range (13-18) for H-shaft")},
     {"TRUCK_CYCLE_GEAR_RANGES",       EV_TRUCK_CYCLE_GEAR_RANGES,       "",                             _LC("InputEvent", "cycle through gear ranges") },
-    {"TRUCK_SWITCH_SHIFT_MODES",      EV_TRUCK_SWITCH_SHIFT_MODES,      "Keyboard Q",                   _LC("InputEvent", "toggle between transmission modes")},
+    {"TRUCK_SWITCH_SHIFT_MODES",      EV_TRUCK_SWITCH_SHIFT_MODES,      "Keyboard EXPL+CTRL+Q",                   _LC("InputEvent", "toggle between transmission modes")},
 
     // Airplane
     {"AIRPLANE_STEER_RIGHT",          EV_AIRPLANE_STEER_RIGHT,          "Keyboard RIGHT",               _LC("InputEvent", "steer right")},
@@ -352,8 +352,8 @@ InputEvent eventInfo[] = {
     {"CAMERA_ZOOM_OUT_FAST",          EV_CAMERA_ZOOM_OUT_FAST,          "Keyboard SHIFT+NUMPAD3",       _LC("InputEvent", "zoom camera out faster")},
     {"CAMERA_FREE_MODE_FIX",          EV_CAMERA_FREE_MODE_FIX,          "Keyboard EXPL+ALT+C",          _LC("InputEvent", "fix the camera to a position")},
     {"CAMERA_FREE_MODE",              EV_CAMERA_FREE_MODE,              "Keyboard EXPL+SHIFT+C",        _LC("InputEvent", "enable / disable free camera mode")},
-    {"CAMERA_UP",                     EV_CAMERA_UP,                     "Keyboard Q",                   _LC("InputEvent", "move camera up")},
-    {"CAMERA_DOWN",                   EV_CAMERA_DOWN,                   "Keyboard Z",                   _LC("InputEvent", "move camera down")},
+    {"CAMERA_UP",                     EV_CAMERA_UP,                     "Keyboard PGUP",                   _LC("InputEvent", "move camera up")},
+    {"CAMERA_DOWN",                   EV_CAMERA_DOWN,                   "Keyboard PGDOWN",                   _LC("InputEvent", "move camera down")},
 
     // Sky
     {"SKY_DECREASE_TIME",             EV_SKY_DECREASE_TIME,             "Keyboard EXPL+SUBTRACT",       _LC("InputEvent", "decrease day-time")},
@@ -414,7 +414,7 @@ using namespace std;
 using namespace Ogre;
 using namespace OIS;
 
-const std::string InputEngine::DEFAULT_MAPFILE = "input.map";
+const std::string InputEngine::DEFAULT_MAPFILE = "rigit_keys.map";
 
 InputEngine::InputEngine() :
      free_joysticks(0)

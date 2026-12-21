@@ -102,6 +102,8 @@ public:
     // Rig It: fuel (litres). Electric engines don't use it.
     float          getFuel() const { return m_fuel; }
     float          getFuelCapacity() const { return m_fuel_capacity; }
+    void           setStartBlocked(bool v) { m_start_blocked = v; if (v && m_engine_is_running) this->stopEngine(); } //!< Rig It: no key, dead battery...
+    bool           isStartBlocked() const { return m_start_blocked; }
     void           setFuel(float litres);
     float          addFuel(float litres);          //!< Returns how much actually went in
     void           setFuelCapacity(float litres);
@@ -212,6 +214,7 @@ private:
     bool           m_engine_has_turbo;      //!< Engine attribute
     int            m_engine_turbo_mode;     //!< Engine attribute
     bool           m_engine_is_running;     //!< Engine state
+    bool           m_start_blocked = false; //!< Rig It
     float          m_fuel_capacity = 60.f;  //!< Rig It: tank size, litres
     float          m_fuel = 60.f;           //!< Rig It: litres in the tank
     float          m_fuel_rate = 0.f;       //!< Rig It: current use, litres per hour

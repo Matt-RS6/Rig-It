@@ -26,7 +26,7 @@
 #endif
 
 // Game scripts, always loaded at startup (comma separated, from the game data file)
-#define GAME_SCRIPTS         "rigit_tow_rope.as,rigit_hud.as,rigit_lift.as"
+#define GAME_SCRIPTS         "rigit_tow_rope.as,rigit_game.as"
 
 // What the 'Play' button starts
 #define GAME_START_MAP       "rigit_world.terrn2"

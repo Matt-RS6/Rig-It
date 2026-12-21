@@ -1,0 +1,260 @@
+// Rig It: shared state, saving, on-screen prompts and menus. Included by rigit_game.as.
+
+bool  story = false;          // the single-player story (world map, not multiplayer)
+bool  sandbox = false;        // the test level: everything works, nothing is saved, money is plentiful
+float money = 0.f;
+bool  hasKeys = false;
+int   truckId = -1;           // the player's own pickup
+LocalStorageClass@ db = null;
+float saveTimer = 20.f;
+
+array<BeamClass@>@ actors;    // everything in the world, refreshed once per frame
+BeamClass@ me = null;         // vehicle we sit in, or null on foot
+vector3 pos;                  // player on foot, or the vehicle
+float rot = 0.f;              // facing on foot, radians
+vector3 fwd;                  // facing on foot
+float now = 0.f;
+
+// ---------------------------------------------------------------- math
+
+vector3 cross(vector3 a, vector3 b) { return vector3(a.y*b.z - a.z*b.y, a.z*b.x - a.x*b.z, a.x*b.y - a.y*b.x); }
+float flat(vector3 a, vector3 b) { return vector3(a.x - b.x, 0, a.z - b.z).length(); }
+float clamp(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+float lerp(float a, float b, float t) { return a + (b - a) * t; }
+quaternion yawQ(float degrees_) { return quaternion(radian(degrees_ * 0.0174533f), vector3(0, 1, 0)); }
+/// A point given in the garage's own frame (x out of the door, z to the side)
+vector3 garagePoint(float x, float z, float h = 0.f)
+{
+    float a = gYaw * 0.0174533f;
+    return vector3(gLift.x + x*cos(a) + z*sin(a), gLift.y + h, gLift.z - x*sin(a) + z*cos(a));
+}
+string f0(float v) { return formatFloat(v, "", 0, 0); }
+string f1(float v) { return formatFloat(v, "", 0, 1); }
+string cash(float v) { return "$" + formatFloat(v, "", 0, 0); }
+string pct(float v) { return f0(clamp(v, 0, 1) * 100.f) + "%"; }
+
+BeamClass@ actorById(int id)
+{
+    if (id < 0) return null;
+    for (uint i = 0; i < actors.length(); i++) if (actors[i].getInstanceId() == id) return actors[i];
+    return null;
+}
+void removeActor(int id)
+{
+    game.pushMessage(MSG_SIM_DELETE_ACTOR_REQUESTED, {{"instance_id", id}});
+}
+bool isKind(BeamClass@ a, string what) { return a.getTruckFileName().findFirst(what) >= 0; }
+
+// ---------------------------------------------------------------- money and messages
+
+string flashText = ""; float flashTime = 0.f; color flashColor = color(1, 1, 1, 1);
+void say(string s, float secs = 3.5f) { flashText = s; flashTime = secs; flashColor = color(1, 1, 1, 1); game.log("[RigIt] " + s); }
+void good(string s) { say(s, 4.5f); flashColor = color(0.55f, 1, 0.55f, 1); }
+void bad(string s)  { say(s, 4.5f); flashColor = color(1, 0.55f, 0.45f, 1); }
+
+void earn(float v, string why) { money += v; good("+" + cash(v) + "  " + why); saveSoon(); }
+bool spend(float v, string what)
+{
+    if (money + 0.01f < v) { bad("You need " + cash(v) + " for " + what + ", you have " + cash(money)); return false; }
+    money -= v; saveSoon(); return true;
+}
+void saveSoon() { if (saveTimer > 1.5f) saveTimer = 1.5f; }
+
+// ---------------------------------------------------------------- interaction: one prompt at a time, E does it
+
+string offId = ""; string offText = ""; float offHold = 0.f; float offDist = 1e9f;
+string holdId = ""; float holdTime = 0.f; bool eDown = false; bool eEdge = false; bool eSpent = false;
+string sideHint = "";        // extra line under the prompt
+
+/// Offer an action for this frame; the closest one wins. hold = seconds E must be held (0 = tap).
+void offer(string id, string text, float dist, float hold = 0.f)
+{
+    if (dist < offDist) { offId = id; offText = text; offHold = hold; offDist = dist; }
+}
+void beginOffers()
+{
+    offId = ""; offText = ""; offDist = 1e9f; sideHint = "";
+    bool e = inputs.isKeyDown(KC_E);
+    eEdge = e && !eDown; eDown = e;
+    if (!e) eSpent = false;
+}
+/// Returns the id of an action that was just completed, or ""
+string takeAction(float dt)
+{
+    if (offId == "" || !eDown || eSpent) { holdTime = 0.f; holdId = ""; return ""; }
+    if (offHold <= 0.f)
+    {
+        if (!eEdge) return "";
+        eSpent = true; return offId;
+    }
+    if (holdId != offId) { if (!eEdge && holdId == "") return ""; holdId = offId; holdTime = 0.f; }
+    holdTime += dt;
+    if (holdTime < offHold) return "";
+    eSpent = true; holdTime = 0.f; holdId = "";
+    return offId;
+}
+
+// ---------------------------------------------------------------- keyboard menus
+
+string menuId = ""; string menuTitle = ""; string menuNote = "";
+array<string> menuItems, menuRight;
+int menuSel = 0;
+vector3 menuPin;
+bool menuPressed = false;    // E was pressed on a line this frame
+
+void openMenu(string id, string title)
+{
+    if (menuId != id) menuSel = 0;
+    menuId = id; menuTitle = title; menuNote = ""; menuItems.resize(0); menuRight.resize(0); menuPin = game.getPersonPosition();
+}
+void menuLine(string s, string right = "") { menuItems.insertLast(s); menuRight.insertLast(right); }
+void closeMenu() { menuId = ""; eSpent = true; }
+/// Returns the chosen line, or -1
+int runMenu()
+{
+    if (menuId == "") return -1;
+    if (@me == null) game.setPersonPosition(menuPin);
+    int n = int(menuItems.length());
+    if (n > 0 && inputs.isKeyDownValueBounce(KC_DOWN, 0.18f)) menuSel = (menuSel + 1) % n;
+    if (n > 0 && inputs.isKeyDownValueBounce(KC_UP, 0.18f)) menuSel = (menuSel + n - 1) % n;
+    if (menuSel >= n) menuSel = 0;
+    if (inputs.isKeyDownValueBounce(KC_Q, 0.3f)) { closeMenu(); return -1; }
+    drawMenu();
+    if (eEdge && !eSpent) { eSpent = true; return n > 0 ? menuSel : -2; }
+    return -1;
+}
+
+// ---------------------------------------------------------------- drawing
+
+const int WF = 1|2|4|8|32|64|256;   // no title, resize, move, scrollbar, collapse; auto resize; no saved settings
+const color C_GOLD = color(1, 0.82f, 0.32f, 1), C_DIM = color(0.72f, 0.74f, 0.78f, 1), C_GREEN = color(0.55f, 1, 0.55f, 1), C_RED = color(1, 0.45f, 0.35f, 1), C_WHITE = color(1, 1, 1, 1);
+string objTitle = "", objText = "";      // objective panel, set every frame by the tutorial or the job
+
+bool panel(string id, float px, float py, float ax, float ay, float scale = 1.25f)
+{
+    vector2 ds = game.getDisplaySize();
+    ImGui::SetNextWindowPos(vector2(ds.x * px, ds.y * py), 0, vector2(ax, ay));
+    bool open = true;
+    bool ok = ImGui::Begin(id, open, WF);
+    ImGui::SetWindowFontScale(scale * clamp(ds.y / 900.f, 0.8f, 2.2f));
+    return ok;
+}
+string barText(float t, int n = 20)
+{
+    string s = "";
+    for (int i = 0; i < n; i++) s += (i < int(t * n + 0.5f)) ? "|" : ".";
+    return "[" + s + "]";
+}
+void drawPrompt()
+{
+    if (offId == "" && flashTime <= 0.f && sideHint == "") return;
+    if (panel("rigit_prompt", 0.5f, 0.86f, 0.5f, 1.f))
+    {
+        if (flashTime > 0.f) ImGui::TextColored(flashColor, flashText);
+        if (offId != "")
+        {
+            ImGui::TextColored(C_GOLD, offHold > 0.f ? "Hold E" : "E"); ImGui::SameLine(); ImGui::Text(offText);
+            if (offHold > 0.f && holdTime > 0.f) ImGui::Text(barText(holdTime / offHold, 30));
+        }
+        if (sideHint != "") ImGui::TextColored(C_DIM, sideHint);
+    }
+    ImGui::End();
+}
+void drawTop()
+{
+    if (panel("rigit_money", 0.985f, 0.02f, 1.f, 0.f, 1.5f)) ImGui::TextColored(C_GREEN, cash(money));
+    ImGui::End();
+    if (objText == "") return;
+    if (panel("rigit_objective", 0.015f, 0.02f, 0.f, 0.f))
+    {
+        ImGui::TextColored(C_GOLD, objTitle);
+        ImGui::Text(wrap(objText, 52));
+    }
+    ImGui::End();
+}
+string wrap(string s, uint width)
+{
+    array<string>@ w = s.split(" "); string outp = ""; uint n = 0;
+    for (uint i = 0; i < w.length(); i++)
+    {
+        if (n + w[i].length() > width) { outp += "\n"; n = 0; }
+        else if (n > 0) { outp += " "; n++; }
+        outp += w[i]; n += w[i].length();
+        int nl = w[i].findLast("\n"); if (nl >= 0) n = w[i].length() - uint(nl);
+    }
+    return outp;
+}
+void drawMenu()
+{
+    if (panel("rigit_menu", 0.5f, 0.45f, 0.5f, 0.5f, 1.35f))
+    {
+        ImGui::TextColored(C_GOLD, menuTitle); ImGui::SameLine(0, 40); ImGui::TextColored(C_GREEN, cash(money));
+        ImGui::Separator();
+        if (menuNote != "") { ImGui::Text(wrap(menuNote, 60)); if (menuItems.length() > 0) ImGui::Separator(); }
+        uint wide = 0;
+        for (uint i = 0; i < menuItems.length(); i++) if (menuItems[i].length() > wide) wide = menuItems[i].length();
+        int first = menuSel > 9 ? menuSel - 9 : 0;
+        for (int i = first; i < int(menuItems.length()) && i < first + 14; i++)
+        {
+            bool s = i == menuSel;
+            ImGui::TextColored(s ? C_GOLD : C_WHITE, (s ? "> " : "  ") + menuItems[i]);
+            if (menuRight[i] != "") { ImGui::SameLine(float(wide) * 9.6f * clamp(game.getDisplaySize().y / 900.f, 0.8f, 2.2f) + 40.f); ImGui::TextColored(s ? C_GOLD : C_DIM, menuRight[i]); }
+        }
+        ImGui::Separator();
+        ImGui::TextColored(C_DIM, menuItems.length() > 0 ? "Up/Down: choose    E: select    Q: close" : "E: continue");
+    }
+    ImGui::End();
+}
+
+// ---------------------------------------------------------------- the light column over the current target
+
+Ogre::SceneNode@ markNode = null;
+bool markBroken = false;
+int markSerial = 0;
+vector3 markAt; string markLabel = "";
+/// Name and distance floating over the target; pinned to the screen edge when it's behind you
+void drawMark()
+{
+    if (markLabel == "" || menuId != "") return;
+    vector2 ds = game.getDisplaySize(); vector2 at; vector3 cam = game.getCameraPosition(), dir = game.getCameraDirection();
+    vector3 to = markAt + vector3(0, 1.6f, 0) - cam; string text = markLabel + "  " + (flat(pos, markAt) >= 1000.f ? f1(flat(pos, markAt) / 1000.f) + " km" : f0(flat(pos, markAt)) + " m");
+    bool seen = to.dotProduct(dir) > 0.f && game.getScreenPosFromWorldPos(markAt + vector3(0, 1.6f, 0), at);
+    if (!seen || at.x < ds.x * 0.06f || at.x > ds.x * 0.94f)
+    {
+        bool right = dir.x * to.z - dir.z * to.x > 0.f;
+        at = vector2(right ? ds.x * 0.93f : ds.x * 0.07f, ds.y * 0.5f); text = right ? text + " >" : "< " + text;
+    }
+    at.y = clamp(at.y, ds.y * 0.14f, ds.y * 0.74f);
+    ImGui::SetNextWindowPos(at, 0, vector2(0.5f, 1.f)); bool open = true;
+    if (ImGui::Begin("rigit_mark", open, WF | 512)) { ImGui::SetWindowFontScale(1.15f * clamp(ds.y / 900.f, 0.8f, 2.2f)); ImGui::TextColored(C_GOLD, text); }
+    ImGui::End();
+}
+void mark(vector3 at, string label)
+{
+    markAt = at; markLabel = label;
+    placeMarker(at, true);
+}
+void unmark() { markLabel = ""; placeMarker(vector3(0, -500, 0), false); }
+void placeMarker(vector3 at, bool on)
+{
+    if (markBroken) return;
+    if (@markNode == null)
+    {
+        if (!on) return;
+        @markNode = spawnProp("rigit_marker.mesh", at, 0.f);
+        if (@markNode == null) { markBroken = true; return; }
+    }
+    if (@me == null && on && flat(at, pos) < 1.2f) on = false;   // don't stand inside the column
+    markNode.setPosition(at); markNode.setVisible(on);
+}
+/// A plain mesh in the scene (no physics)
+int propSerial = 0;
+Ogre::SceneNode@ spawnProp(string mesh, vector3 at, float yawDeg)
+{
+    string n = "rigit_prop_" + formatInt(int(game.getTime() * 1000.f) % 100000000) + "_" + (propSerial++);
+    Ogre::Entity@ e = game.getSceneManager().createEntity(n, mesh);
+    if (@e == null) { game.log("[RigIt] no mesh " + mesh); return null; }
+    Ogre::SceneNode@ node = game.getSceneManager().getRootSceneNode().createChildSceneNode(n, at, yawQ(yawDeg));
+    node.attachObject(e);
+    return node;
+}

@@ -160,7 +160,7 @@ void GUIManager::DrawSimulationGui(float dt)
 {
     if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
     {
-        this->TopMenubar.Draw(dt);
+        if (!App::rigit_story->getBool()) this->TopMenubar.Draw(dt);
 
         if (this->GameMainMenu.IsVisible())
         {
@@ -195,14 +195,14 @@ void GUIManager::DrawSimGuiBuffered(GfxActor* player_gfx_actor)
 {
     this->DrawCommonGui();
 
-    if (player_gfx_actor && !this->GameMainMenu.IsVisible())
+    if (player_gfx_actor && !this->GameMainMenu.IsVisible() && !App::rigit_story->getBool())
     {
         this->VehicleInfoTPanel.Draw(player_gfx_actor);
     }
 
     if (!this->ConsoleWindow.IsVisible())
     {
-        if (!App::ui_hide_gui->getBool())
+        if (!App::ui_hide_gui->getBool() && !App::rigit_story->getBool())
         {
             this->ChatBox.Draw(); // Messages must be always visible
         }

@@ -179,6 +179,7 @@ public:
     const int GetCellSize() const { return CELL_SIZE; }
 
     std::pair<bool, Ogre::Real> intersectsTris(Ogre::Ray ray);
+    float nearestTri(Ogre::Vector3 from, Ogre::Vector3 to); //!< Rig It: how far along from..to (0..1) the first wall is; 1 = clear
 
     /**
      * Checks whether a Ray intersects the terrain. Intersection tests are only performed for the length of the direction vector of the ray.

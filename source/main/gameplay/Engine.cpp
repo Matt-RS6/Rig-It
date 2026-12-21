@@ -1013,9 +1013,9 @@ void Engine::startEngine()
 {
     this->offStart();
     m_contact = true;
-    if (m_fuel <= 0.f && !m_engine_is_electric)
+    if (m_start_blocked || (m_fuel <= 0.f && !m_engine_is_electric))
     {
-        return; // Rig It: empty tank
+        return; // Rig It: empty tank, no key or dead battery
     }
     m_cur_engine_rpm = m_engine_idle_rpm;
     m_engine_is_running = true;
@@ -1412,7 +1412,7 @@ void Engine::UpdateInputEvents(float dt)
         this->toggleContact();
     }
 
-    if (App::GetInputEngine()->getEventBoolValue(EV_TRUCK_STARTER) && this->hasContact() && !this->isRunning())
+    if (App::GetInputEngine()->getEventBoolValue(EV_TRUCK_STARTER) && !m_start_blocked && this->hasContact() && !this->isRunning())
     {
         m_starter = true;
         if (!m_engine_is_electric)

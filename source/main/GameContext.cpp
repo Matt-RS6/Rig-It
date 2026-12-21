@@ -1046,7 +1046,7 @@ void GameContext::UpdateGlobalInputEvents()
         LOG("Position: " + pos + ", " + rot);
     }
 
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TOGGLE_RESET_MODE))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TOGGLE_RESET_MODE))
     {
         App::sim_soft_reset_mode->setVal(!App::sim_soft_reset_mode->getBool());
         App::GetConsole()->putMessage(
@@ -1058,7 +1058,7 @@ void GameContext::UpdateGlobalInputEvents()
 void GameContext::UpdateSimInputEvents(float dt)
 {
     // get new vehicle
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_GET_NEW_VEHICLE))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_GET_NEW_VEHICLE))
     {
         RoR::Message m(MSG_GUI_OPEN_SELECTOR_REQUESTED);
         m.payload = reinterpret_cast<void*>(new LoaderType(LT_AllBeam));
@@ -1094,7 +1094,11 @@ void GameContext::UpdateSimInputEvents(float dt)
                 }
             }
 
-            if (mindist < 20.0)
+            if (mindist < 4.5 && nearest_actor->getDoorsLocked())
+            {
+                // Rig It: locked; the game script tells the player to find the key
+            }
+            else if (mindist < 4.5) // Rig It: you have to be at the vehicle (was 20 m)
             {
                 this->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr(nearest_actor))));
             }
@@ -1111,7 +1115,7 @@ void GameContext::UpdateSimInputEvents(float dt)
     }
 
     // enter next truck
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_NEXT_TRUCK, 0.25f))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_NEXT_TRUCK, 0.25f))
     {
         ActorPtr actor = this->FetchNextVehicleOnList();
         if (actor != this->GetPlayerActor())
@@ -1121,7 +1125,7 @@ void GameContext::UpdateSimInputEvents(float dt)
     }
 
     // enter previous truck
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_PREVIOUS_TRUCK, 0.25f))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_PREVIOUS_TRUCK, 0.25f))
     {
         ActorPtr actor = this->FetchPrevVehicleOnList();
         if (actor != this->GetPlayerActor())
@@ -1131,13 +1135,13 @@ void GameContext::UpdateSimInputEvents(float dt)
     }
 
     // respawn last truck
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_RESPAWN_LAST_TRUCK, 0.25f))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_RESPAWN_LAST_TRUCK, 0.25f))
     {
         this->RespawnLastActor();
     }
 
     // terrain editor toggle
-    if (!App::GetGameContext()->GetPlayerActor() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TOGGLE_TERRAIN_EDITOR))
+    if (!App::rigit_story->getBool() && !App::GetGameContext()->GetPlayerActor() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TOGGLE_TERRAIN_EDITOR))
     {
         App::GetGameContext()->PushMessage(MSG_EDI_ENTER_TERRN_EDITOR_REQUESTED);
     }
@@ -1331,7 +1335,7 @@ void GameContext::UpdateCommonInputEvents(float dt)
     }
 
     // remove current truck
-    if (App::GetInputEngine()->getEventBoolValue(EV_COMMON_REMOVE_CURRENT_TRUCK))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValue(EV_COMMON_REMOVE_CURRENT_TRUCK))
     {
         App::GetGameContext()->PushMessage(Message(MSG_SIM_DELETE_ACTOR_REQUESTED, static_cast<void*>(new ActorPtr(m_player_actor))));
     }
@@ -1404,7 +1408,7 @@ void GameContext::UpdateCommonInputEvents(float dt)
             m_player_actor->setCustomLightVisible(i, !m_player_actor->getCustomLightVisible(i));
     }
 
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TRUCK_REMOVE))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TRUCK_REMOVE))
     {
         App::GetGameContext()->PushMessage(Message(MSG_SIM_DELETE_ACTOR_REQUESTED, static_cast<void*>(new ActorPtr(m_player_actor))));
     }
@@ -1463,7 +1467,7 @@ void GameContext::UpdateCommonInputEvents(float dt)
         }
     }
 
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_RESCUE_TRUCK, 0.5f) &&
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_RESCUE_TRUCK, 0.5f) &&
         App::mp_state->getEnum<MpState>() != MpState::CONNECTED &&
         m_player_actor->ar_driveable != AIRPLANE)
     {
@@ -1527,7 +1531,7 @@ void GameContext::UpdateCommonInputEvents(float dt)
     }
 
     // reset truck
-    if (App::GetInputEngine()->getEventBoolValue(EV_COMMON_RESET_TRUCK))
+    if (!App::rigit_story->getBool() && App::GetInputEngine()->getEventBoolValue(EV_COMMON_RESET_TRUCK))
     {
         ActorModifyRequest* rq = new ActorModifyRequest;
         rq->amr_actor = App::GetGameContext()->GetPlayerActor()->ar_instance_id;

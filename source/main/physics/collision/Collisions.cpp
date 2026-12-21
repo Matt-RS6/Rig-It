@@ -674,6 +674,35 @@ std::pair<bool, Ogre::Real> Collisions::intersectsTris(Ogre::Ray ray)
     return std::make_pair(false, 0.0f);
 }
 
+float Collisions::nearestTri(Ogre::Vector3 from, Ogre::Vector3 to)
+{
+    const Ogre::Vector3 span = to - from;
+    const int steps = 1 + (int)(span.length() / (CELL_SIZE * 0.45f));
+    const Ogre::Ray ray(from, span);
+    float best = 1.f;
+    int lhash = -1;
+    for (int i = 0; i <= steps; i++)
+    {
+        const Ogre::Vector3 pos = from + span * ((float)i / (float)steps);
+        const int hash = hash_find((int)(pos.x / (float)CELL_SIZE), (int)(pos.z / (float)CELL_SIZE));
+        if (hash == lhash)
+            continue;
+        lhash = hash;
+        for (size_t k = 0; k < hashtable[hash].size(); k++)
+        {
+            if (!hashtable[hash][k].IsCollisionTri())
+                continue;
+            const collision_tri_t& tri = m_collision_tris[hashtable[hash][k].element_index - hash_coll_element_t::ELEMENT_TRI_BASE_INDEX];
+            if (!tri.enabled)
+                continue;
+            const auto hit = Ogre::Math::intersects(ray, tri.a, tri.b, tri.c);
+            if (hit.first && hit.second < best)
+                best = hit.second;
+        }
+    }
+    return best;
+}
+
 std::pair<bool, Ogre::Real> Collisions::intersectsTerrain(Ogre::Ray ray)
 {
     const Ogre::Real raydir_length = ray.getDirection().length();

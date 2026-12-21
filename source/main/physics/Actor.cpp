@@ -1734,6 +1734,7 @@ void Actor::SyncReset(bool reset_position)
         ar_wheels[i].wh_avg_speed = 0.0;
         ar_wheels[i].wh_is_detached = false;
     }
+    this->rigitApplyWheels(); // Rig It: wheels taken off stay off
 
     if (ar_engine)
     {

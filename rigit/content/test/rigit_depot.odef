@@ -1,0 +1,12 @@
+rigit_depot.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -4.00, 31.00, -0.40, 0.02, -11.00, 11.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -18.00, -4.00, -0.40, 6.50, -11.00, 11.00
+stdfriction concrete
+endbox
+end

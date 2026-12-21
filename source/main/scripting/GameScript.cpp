@@ -1089,6 +1089,7 @@ ActorPtr GameScript::spawnTruck(Ogre::String& truckName, Ogre::Vector3& pos, Ogr
     rq.asr_position = pos;
     rq.asr_rotation = Quaternion(Degree(rot.x), Vector3::UNIT_X) * Quaternion(Degree(rot.y), Vector3::UNIT_Y) * Quaternion(Degree(rot.z), Vector3::UNIT_Z);
     rq.asr_filename = truckName;
+    rq.asr_enter = false; // Rig It: scripts spawn parts, cargo and parked trucks; use MSG_SIM_SEAT_PLAYER_REQUESTED to get in
     return App::GetGameContext()->SpawnActor(rq);
 }
 

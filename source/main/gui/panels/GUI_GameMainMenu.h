@@ -53,7 +53,8 @@ private:
     bool             HighlightButton(const std::string &text, ImVec2 btn_size, int index) const;
     void             HandleInputEvents();
     bool             m_is_visible = false;
-    int              m_num_buttons;
+    bool             m_confirm_new_game = false; //!< Rig It
+    int m_num_buttons;
     int              m_kb_focus_index = -1; // -1 = no focus; 0+ = button index
     int              m_kb_enter_index = -1; // Focus positon when enter key was pressed.
     const char*      title;

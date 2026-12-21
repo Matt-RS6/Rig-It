@@ -267,6 +267,26 @@ public:
     void              setCommandScriptInput(int key, float value); //!< Rig It: drive a command (hydraulic) from a script, 0..1, held until changed
     float             getCommandValue(int key);                     //!< Rig It: current command value 0..1
     void              setHookGroupLocked(int group, bool lock);     //!< Rig It: lock/unlock hooks of a group (e.g. lift pads)
+
+    /// @name Rig It game functions, see ActorRigIt.cpp
+    /// @{
+    void              setWheelRemoved(int wheel, bool removed);
+    bool              isWheelRemoved(int wheel) const;
+    bool              isWheelOnGround(int wheel) const;
+    int               getWheelCount() const { return ar_num_wheels; }
+    Ogre::Vector3     getWheelCentre(int wheel) const;
+    void              setWheelCondition(int wheel, float grip, float brakes); //!< 1 = as new
+    void              setShockCondition(int shock, float spring, float damping); //!< 1 = as new
+    void              setPartHidden(std::string const& mesh, bool hidden);
+    void              setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+    void              carryTo(Ogre::Vector3 centre, Ogre::Quaternion rot);
+    void              setDoorsLocked(bool locked) { m_rigit_doors_locked = locked; }
+    bool              getDoorsLocked() const { return m_rigit_doors_locked; }
+    void              setStartBlocked(bool blocked);
+    void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
+    void              rigitApplyWheels();
+    float             rigitBrakes(int wheel) const { return wheel < (int)m_rigit_wheels.size() ? m_rigit_wheels[wheel].brakes : 1.f; }
+    /// @}
     std::string       getTruckFileName() { return ar_filename; }
     std::string       getTruckFileResourceGroup();
     int               getTruckType() { return ar_driveable; }
@@ -611,6 +631,13 @@ private:
 
     std::vector<std::shared_ptr<Task>> m_flexbody_tasks;   //!< Gfx state
     std::unique_ptr<GfxActor>          m_gfx_actor;
+
+    struct RigItWheel { bool removed = false; float grip = 1.f; float brakes = 1.f; float friction = 1.f; };
+    void              rigitInitWheels();
+    std::vector<RigItWheel>               m_rigit_wheels;            //!< Rig It: empty until first used
+    std::vector<std::pair<float, float>>  m_rigit_shocks;            //!< Rig It: spring and damping as new
+    std::string                           m_rigit_paint_tex;
+    bool                                  m_rigit_doors_locked = false;
     std::vector<SlideNode>             m_slidenodes;       //!< all the SlideNodes available on this actor
     std::vector<RailGroup*>            m_railgroups;       //!< all the available RailGroups for this actor
     std::vector<Ogre::Entity*>         m_deletion_entities;    //!< For unloading vehicle; filled at spawn.

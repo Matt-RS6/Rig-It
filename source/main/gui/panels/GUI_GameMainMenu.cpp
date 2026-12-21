@@ -68,6 +68,7 @@ void GameMainMenu::DrawMenuPanel()
     {
         title = GAME_NAME;
         m_num_buttons = 8; // incl. Rig It "Test level"
+        if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "rigit_story.asdata"))) m_num_buttons++;
         if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "autosave.sav")))
         {
             m_num_buttons++;
@@ -116,12 +117,30 @@ void GameMainMenu::DrawMenuPanel()
 
         if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
         {
-            if (HighlightButton(_LC("MainMenu", "Play"), btn_size, button_index++))
+            // Rig It: the single-player story. The game script restores or creates everything.
+            const bool has_save = FileExists(PathCombine(App::sys_savegames_dir->getStr(), "rigit_story.asdata"));
+            if (has_save && HighlightButton(_LC("MainMenu", "Continue"), btn_size, button_index++))
             {
                 this->SetVisible(false);
-                App::diag_preset_vehicle->setStr(GAME_START_VEHICLE);
-                App::diag_preset_veh_enter->setVal(true);
+                App::rigit_new_game->setVal(false);
+                App::diag_preset_vehicle->setStr("");
                 App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
+            }
+            const char* new_label = !has_save ? _LC("MainMenu", "New game") : m_confirm_new_game ? _LC("MainMenu", "Erase save, start over?") : _LC("MainMenu", "New game");
+            if (HighlightButton(new_label, btn_size, button_index++))
+            {
+                if (has_save && !m_confirm_new_game)
+                {
+                    m_confirm_new_game = true;
+                }
+                else
+                {
+                    m_confirm_new_game = false;
+                    this->SetVisible(false);
+                    App::rigit_new_game->setVal(true);
+                    App::diag_preset_vehicle->setStr("");
+                    App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
+                }
             }
 
             if (HighlightButton(_LC("MainMenu", "Test level"), btn_size, button_index++))

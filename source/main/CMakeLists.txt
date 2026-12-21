@@ -149,6 +149,7 @@ set(SOURCE_FILES
         physics/Actor.{h,cpp}
         physics/ApproxMath.h
         physics/ActorExport.cpp
+        physics/ActorRigIt.cpp
         physics/ActorForcesEuler.cpp
         physics/ActorManager.{h,cpp}
         physics/ActorSlideNode.cpp

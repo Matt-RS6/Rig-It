@@ -1,0 +1,110 @@
+material rigit_it_wood
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.62 0.45 0.26
+      diffuse 0.62 0.45 0.26
+    }
+  }
+}
+material rigit_it_slat
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.5 0.35 0.19
+      diffuse 0.5 0.35 0.19
+    }
+  }
+}
+material rigit_it_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.6 0.62 0.65
+      diffuse 0.6 0.62 0.65
+    }
+  }
+}
+material rigit_it_blue
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.12 0.28 0.6
+      diffuse 0.12 0.28 0.6
+    }
+  }
+}
+material rigit_it_red
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.78 0.12 0.1
+      diffuse 0.78 0.12 0.1
+    }
+  }
+}
+material rigit_it_yellow
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.95 0.76 0.1
+      diffuse 0.95 0.76 0.1
+    }
+  }
+}
+material rigit_it_dark
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.16 0.16 0.18
+      diffuse 0.16 0.16 0.18
+    }
+  }
+}
+material rigit_it_white
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.9 0.9 0.88
+      diffuse 0.9 0.9 0.88
+    }
+  }
+}
+material rigit_it_green
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.2 0.45 0.25
+      diffuse 0.2 0.45 0.25
+    }
+  }
+}
+material rigit_item_hidden
+{
+  technique
+  {
+    pass
+    {
+      colour_write off
+      depth_write off
+    }
+  }
+}
