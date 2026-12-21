@@ -191,6 +191,8 @@ void CameraManager::UpdateCurrentBehavior()
         if (!App::GetGameContext()->GetPlayerCharacter())
             return;
         m_cam_target_direction = -App::GetGameContext()->GetPlayerCharacter()->getRotation() - Radian(Math::HALF_PI);
+        if (m_charactercam_is_3rdperson)
+            m_cam_rot_x = Radian(0); // Rig It: always behind the player
         Ogre::Vector3 offset = (!m_charactercam_is_3rdperson) ? CHARACTERCAM_OFFSET_1ST_PERSON : CHARACTERCAM_OFFSET_3RD_PERSON;
         m_cam_look_at = App::GetGameContext()->GetPlayerCharacter()->getPosition() + offset;
 
@@ -574,7 +576,19 @@ bool CameraManager::handleMouseMoved()
             return true;
         }
 
-        return CameraManager::CameraBehaviorOrbitMouseMoved();
+        // Rig It: third person is locked behind the player; the mouse turns the player and tilts the view
+        {
+            Radian angle = App::GetGameContext()->GetPlayerCharacter()->getRotation();
+            angle += Degree(ms.X.rel * 0.13f);
+            App::GetGameContext()->GetPlayerCharacter()->setRotation(angle);
+            m_cam_rot_x = Radian(0);
+            m_cam_rot_y += Degree(ms.Y.rel * 0.13f);
+            m_cam_rot_y = Radian(Math::Clamp(m_cam_rot_y.valueRadians(), Degree(-10).valueRadians(), Degree(50).valueRadians()));
+            if (ms.Z.rel != 0)
+                m_cam_dist = Math::Clamp(m_cam_dist - ms.Z.rel * 0.004f, 2.5f, 14.0f);
+            RoR::App::GetGuiManager()->SetMouseCursorVisibility(RoR::GUIManager::MouseCursorVisibility::HIDDEN);
+            return true;
+        }
     }
     case CAMERA_BEHAVIOR_STATIC:          return CameraBehaviorStaticMouseMoved();
     case CAMERA_BEHAVIOR_VEHICLE:         return CameraBehaviorOrbitMouseMoved();
