@@ -16,7 +16,7 @@ for l in road.split('\n'):
     p = l.strip().split(',')
     if len(p) == 10: p[1] = ' %.2f' % (float(p[1])+OFF); l = '  '+','.join(x.strip() for x in p).replace(',', ', ')
     lines.append(l)
-extra = open('objects.tobj').read() if os.path.exists('objects.tobj') else ''
+extra = ''.join(open(f).read() for f in ('objects.tobj', 'forests.tobj', 'lakes.tobj') if os.path.exists(f))
 open(DST+'rigit_world.tobj', 'w').write('\n'.join(lines)+'\n'+extra)
 sx, sz = 27980.5, 17357.0
 open(DST+'rigit_world.terrn2', 'w').write(f"""[General]
@@ -53,8 +53,8 @@ disableCaching=0
 minBatchSize=33
 maxBatchSize=65
 LightmapEnabled=0
-NormalMappingEnabled=0
-SpecularMappingEnabled=0
+NormalMappingEnabled=1
+SpecularMappingEnabled=1
 ParallaxMappingEnabled=0
 GlobalColourMapEnabled=0
 ReceiveDynamicShadowsDepth=0
@@ -65,7 +65,7 @@ CastsDynamicShadows=0
 MaxPixelError=3
 """)
 L = [('grass',None,None),('field','a','R'),('rock','a','G'),('sand','a','B'),('snow','a','A'),('urban','b','R')]
-ws = dict(grass=14, field=24, rock=18, sand=10, snow=16, urban=12)
+ws = dict(grass=8, field=10, rock=12, sand=8, snow=10, urban=6)
 page = ['rigit_world.raw', str(len(L)), '; worldSize, diffusespecular, normalheight, blendmap, blendmapmode, alpha']
 for name, bm, ch in L:
     s = f'{ws[name]}, rigit_world_{name}_ds.png, rigit_world_{name}_nh.png'

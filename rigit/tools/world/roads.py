@@ -59,49 +59,183 @@ def split_on_water(xz, max_bridge):
     if len(cur) > 2: parts.append(xz[cur])
     return parts
 
-ROADS = []; STEP_OF = {}
-def add(name, xz, cls, step, divided=False, closed=False, max_bridge=700):
+
+CLASS['ramp'] = dict(width=5.6, bwidth=1.0, smooth=0, grade=0.07, clear=6.0, blend=14)
+
+def wiggle(xz, amp, wl, seed, keep=()):
+    """Bend a line a little: sums of slow waves sideways, faded out near fixed points (junctions)."""
+    if amp <= 0 or len(xz) < 4: return xz
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xz, axis=0), axis=1))]
+    g = np.random.default_rng(seed); off = np.zeros(len(xz))
+    for k in range(3):
+        L = wl*(0.55+0.9*g.random()); off += amp*(0.6**k)*np.sin(2*math.pi*s/L + g.random()*6.28)
+    off *= np.clip(s/400, 0, 1)*np.clip((s[-1]-s)/400, 0, 1)          # ends stay put
+    for p in keep:
+        d = np.linalg.norm(xz-np.array(p), axis=1); off *= np.clip((d-300)/700, 0, 1)
+    return offset(xz, off[:, None])
+
+def apply_req(xz, y, g, reqs, grade):
+    """Raise a profile to meet required heights (overpasses), ramping at the given grade."""
+    if not reqs: return y, np.zeros(len(y), bool)
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(xz, axis=0), axis=1))]; held = np.zeros(len(y), bool)
+    for (px_, pz_, yreq, span) in reqs:
+        d = np.hypot(xz[:,0]-px_, xz[:,1]-pz_); i = int(np.argmin(d))
+        if d[i] > 40: continue
+        ds = np.abs(s - s[i]); need = np.where(ds < span, yreq, yreq - grade*(ds-span))
+        y = np.maximum(y, need); held |= need > g + 0.5
+    return y, held
+
+ROADS = []; STEP_OF = {}; CENTER = {}
+def add(name, xz, cls, step, divided=False, closed=False, max_bridge=700, reqs=(), fixed=None):
     xz = resample(xz, step); STEP_OF[id(xz)] = step
-    for part in split_on_water(xz, max_bridge):
+    parts = [xz] if fixed is not None else split_on_water(xz, max_bridge)
+    for part in parts:
         STEP_OF[id(part)] = step
-        y, br = profile(part, cls, step)
         c = CLASS[cls]
+        if fixed is not None:
+            y = np.interp(np.linspace(0, 1, len(part)), np.linspace(0, 1, len(fixed)), fixed); g = hsample(part)
+            br = (y - g > 2.5) | (g < 0.5)
+        else:
+            y, br = profile(part, cls, step)
+            y, held = apply_req(part, y, hsample(part), reqs, c['grade']*0.7)
+            br = br | ((y - hsample(part)) > 2.5)
+        if divided: CENTER[name] = (part, y)
         lines = [offset(part, -(3+c['width']/2)), offset(part, 3+c['width']/2)[::-1]] if divided else [part]
         ys = [y, y[::-1]] if divided else [y]; brs = [br, br[::-1]] if divided else [br]
         for L, yy, bb in zip(lines, ys, brs):
             ROADS.append(dict(name=name, cls=cls, xz=L, y=yy, bridge=bb, width=c['width'], bwidth=c['bwidth'],
                               carve_hw=(6+c['width']+2*c['bwidth'])/2+1 if divided else c['width']/2+c['bwidth']+1, blend=c['blend'], divided=divided))
 
-# ---- interstates ----
-for name, pts in INTERSTATES.items():
+# ---- interstates (with gentle, imperfect curves) ----
+def centerline(name):
+    pts = INTERSTATES[name]
     if name == 'I-75':
-        # south part as drawn, then along the gorge floor 75 m east of the river, up to Millbrook
         south = spline([p for p in pts if p[1] >= 0.46], 30)
         gorge = offset(resample(spline(GORGE[::-1], 20), 20), 105)
         gorge = gorge[gorge[:,1] >= CITIES['Millbrook'][1]*W]
-        add(name, resample(np.vstack([south, gorge]), 25), 'interstate', 25, divided=True)
+        return resample(np.vstack([south, gorge]), 25)
+    return resample(spline(pts, 30), 25)
+
+def nearest_on(line, p):
+    d = np.linalg.norm(line-p, axis=1); i = int(np.argmin(d)); return i, d[i]
+
+def crossing(a, b):
+    """Closest approach of two polylines (point, index in a, index in b)."""
+    best = (1e18, 0, 0)
+    for i in range(0, len(a), 2):
+        j, d = nearest_on(b, a[i])
+        if d < best[0]: best = (d, i, j)
+    _, i, j = best; return (a[i]+b[j])/2, i, j
+
+CL = {n: centerline(n) for n in INTERSTATES}
+JUNCTIONS = []
+for kind, thru, other in INTERCHANGES:
+    p, i, j = crossing(CL[thru], CL[other]); JUNCTIONS.append((kind, thru, other, p))
+for n in CL:
+    keep = [p for k, t, o, p in JUNCTIONS if n in (t, o)]
+    if n != 'I-75': CL[n] = wiggle(CL[n], 70, 3200, hash(n) % 999, keep)
     else:
-        add(name, spline(pts, 30), 'interstate', 25, divided=True)
-add(BELTWAY[0], circle(BELTWAY[1], BELTWAY[2], 30), 'interstate', 25, divided=True)
-# ---- state routes and Lakeshore Drive ----
+        sv = CL[n][:,1] >= 0.46*W; CL[n] = np.vstack([wiggle(CL[n][sv], 60, 3000, 75, keep), CL[n][~sv]])
+# through roads first, then roads that bridge over them / end at them
+order = [n for n in CL if all(n != o for _, t, o, _ in JUNCTIONS)] + [o for _, t, o, _ in JUNCTIONS if o in CL]
+seen = set()
+for n in order:
+    if n in seen: continue
+    seen.add(n); reqs = []
+    for kind, thru, other, p in JUNCTIONS:
+        if other == n and thru in CENTER:
+            line, yy = CENTER[thru]; k, _ = nearest_on(line, p)
+            span = 60 if kind == 'cloverleaf' else 0
+            reqs.append((p[0], p[1], yy[k]+7.5, span))
+    if n == 'I-195' or n == 'I-80' or n == 'I-75':
+        # roads that END at a trumpet stop short of the through road; the ramps finish the job
+        for kind, thru, other, p in JUNCTIONS:
+            if kind == 'trumpet' and other == n:
+                L = CL[n]; d = np.linalg.norm(L-p, axis=1); end_near_start = d[0] < d[-1]
+                cut = d > 187
+                if end_near_start:
+                    first = np.argmax(cut); CL[n] = L[first:]
+                else:
+                    last = len(cut)-np.argmax(cut[::-1]); CL[n] = L[:last]
+    add(n, CL[n], 'interstate', 25, divided=True, reqs=reqs)
+
+# ---- interchange ramps ----
+def arc(c, r, a0, a1, n=48):
+    t = np.linspace(a0, a1, n); return np.stack([c[0]+r*np.cos(t), c[1]+r*np.sin(t)], 1)
+def ang(v): return math.atan2(v[1], v[0])
+def cross2(p, q): return p[0]*q[1]-p[1]*q[0]
+def unit(v): return v/np.linalg.norm(v)
+def height_at(name, p):
+    line, yy = CENTER[name]; k, d = nearest_on(line, p); return yy[k]
+RAMPS = 0
+for kind, thru, other, p in JUNCTIONS:
+    lt, yt = CENTER[thru]; k, _ = nearest_on(lt, p); C = lt[k]; a = unit(lt[min(k+2, len(lt)-1)]-lt[max(k-2, 0)])
+    yC = yt[k]
+    if kind == 'cloverleaf':
+        lo, yo = CENTER[other]; ko, _ = nearest_on(lo, p); b = unit(lo[min(ko+2, len(lo)-1)]-lo[max(ko-2, 0)])
+        if cross2(a, b) < 0: b = -b
+        r = 55.0
+        for sa in (1, -1):
+            for sb in (1, -1):
+                Q = C + sa*a*(7+r) + sb*b*(7+r)
+                tA = Q - sb*b*r; tB = Q - sa*a*r                     # touch points on each road's carriageway
+                a0 = ang(tA-Q); a1 = ang(tB-Q)
+                # go the long way round (270 degrees)
+                d = (a1-a0) % (2*math.pi); d = d-2*math.pi if d < math.pi else d
+                loop = arc(Q, r, a0, a0+d)
+                yB = height_at(other, tB)
+                add('cloverleaf loop', loop, 'ramp', 6, fixed=np.linspace(yC, yB, len(loop))); RAMPS += 1
+                # outer ramp from one road to the other, round the outside of the loop
+                pA = C + sa*a*200 + sb*b*7; pB = C + sb*b*200 + sa*a*7; ctl = C + sa*a*150 + sb*b*150
+                t = np.linspace(0, 1, 60)[:, None]; bez = (1-t)**2*pA + 2*(1-t)*t*ctl + t**2*pB
+                add('cloverleaf ramp', bez, 'ramp', 8, fixed=np.linspace(height_at(thru, pA), height_at(other, pB), 60)); RAMPS += 1
+    else:   # trumpet: the ending road arrives from one side of the through road
+        lo, yo = CENTER[other]; e0, e1 = lo[0], lo[-1]
+        P0 = e0 if np.linalg.norm(e0-C) < np.linalg.norm(e1-C) else e1
+        yP0 = yo[0] if P0 is e0 else yo[-1]
+        side = unit(P0-C); aa = -side                               # direction of travel towards the through road
+        m = a if cross2(side, a) > 0 else -a
+        Rr = np.linalg.norm(P0-C)-7
+        # right-hand curve onto the near carriageway
+        Q = P0 + m*Rr; t0 = ang(P0-Q); t1 = ang(C+side*7-Q + (P0-C)*0)  # end point: on the near carriageway
+        end = C + side*7 + m*Rr
+        curve = arc(Q, Rr, ang(P0-Q), ang(end-Q), 60)
+        add('trumpet ramp', np.vstack([curve, end + m*np.linspace(10, 160, 16)[:, None]]), 'ramp', 8, fixed=np.linspace(yP0, height_at(thru, end), 76)); RAMPS += 1
+        # straight on over the through road, then a 270-degree loop down onto the far carriageway
+        r = 60.0; far = C - side*(7+r)
+        bridge = np.stack([np.linspace(P0[0], far[0], 30), np.linspace(P0[1], far[1], 30)], 1)
+        Qf = far - m*r
+        loop = arc(Qf, r, ang(far-Qf), ang(far-Qf)+1.5*math.pi*(-1 if cross2(far-Qf, aa) < 0 else 1), 60)
+        tail = loop[-1] + unit(loop[-1]-loop[-2])*np.linspace(10, 160, 16)[:, None]
+        path = np.vstack([bridge, loop, tail])
+        ys = np.r_[np.linspace(yP0, yC+7.5, 30), np.linspace(yC+7.5, height_at(thru, loop[-1]), 60), np.full(16, height_at(thru, tail[-1]))]
+        add('trumpet loop', path, 'ramp', 8, fixed=ys); RAMPS += 1
+print(RAMPS, 'interchange ramps')
+
+# ---- state routes (curvier) ----
 for name, pts in STATE_ROUTES.items():
-    if pts: add(name, spline(pts, 25), 'state', 25)
-# SR-7: switchbacks up Mount Rigby from Pinecrest, ending at a lookout high on the cone
-def switchbacks(start_u, end_dm, grade=0.085, leg=650.0):
-    c = np.array(PEAK)*W; p = np.array(start_u)*W; pts = [p.copy()]; sign = 1
+    if pts: add(name, wiggle(spline(pts, 25), 45, 900, hash(name) % 999), 'state', 25)
+# SR-7: switchbacks up Mount Rigby from Pinecrest: long curving legs and tight hairpins
+def switchbacks(start_u, end_dm, grade=0.07, leg=2100.0):
+    c = np.array(PEAK)*W; p = np.array(start_u)*W; pts = [p.copy()]; sign = 1; g = np.random.default_rng(7)
     while True:
-        rvec = p-c; r = np.linalg.norm(rvec); dm = r/(MOUNTAIN_R*W)
-        if r - end_dm*MOUNTAIN_R*W < 5: break
-        slope = max(PEAK_H*1.75*max(1-dm, 0.02)**0.75/(MOUNTAIN_R*W), 0.03)
-        dr = min(leg*grade/slope, r-end_dm*MOUNTAIN_R*W)
-        ang = math.atan2(rvec[1], rvec[0]); dang = sign*math.sqrt(max(leg**2-dr**2, 1))/r
-        for t in np.linspace(0, 1, 30)[1:]:
-            rr = r-dr*t; aa = ang+dang*t; pts.append(c+rr*np.array([math.cos(aa), math.sin(aa)]))
+        rvec = p-c; r = np.linalg.norm(rvec); dm = r/(0.30*W)
+        if r - end_dm*0.30*W < 5: break
+        slope = max(PEAK_H*1.12/(0.145*W)*math.exp(-(r/(0.145*W))**1.12)*(r/(0.145*W))**0.12, 0.03)
+        L = leg*(0.75+0.5*g.random())
+        dr = min(L*grade/slope, r-end_dm*0.30*W)
+        a0 = math.atan2(rvec[1], rvec[0]); dang = sign*math.sqrt(max(L**2-dr**2, 1))/r
+        bow = 90*(0.5+g.random())*g.choice([-1, 1])
+        for t in np.linspace(0, 1, 50)[1:]:
+            rr = r-dr*t + bow*math.sin(t*math.pi); aa = a0+dang*t
+            pts.append(c+rr*np.array([math.cos(aa), math.sin(aa)]))
+        # hairpin: half circle turning back
+        hp = pts[-1]; out = unit(hp-c); tang = unit(pts[-1]-pts[-2])
+        for t in np.linspace(0, math.pi, 12)[1:]:
+            pts.append(hp + tang*14*math.sin(t) - out*14*(1-math.cos(t)))
         p = pts[-1].copy(); sign = -sign
-        # hairpin: a tight turn on the spot
     return np.array(pts)
-sb = switchbacks(CITIES['Pinecrest'][:2], 0.22)
-add('SR-7', sb, 'state', 20)
+add('SR-7', switchbacks(CITIES['Pinecrest'][:2], 0.30), 'state', 12)
 
 # SR-1: coast highway round the island, a fixed distance inland
 dc = np.load('coastdist.npy'); m = cv2.GaussianBlur((dc > COAST_ROAD_INSET_M).astype(np.float32), (0,0), 25) > 0.5
@@ -109,53 +243,49 @@ cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX
 c = max(cs, key=len)[:,0,:].astype(np.float64)*px
 k = 60; cp = np.vstack([c[-k:], c, c[:k]]); cp = cv2.GaussianBlur(cp.reshape(-1,1,2), (1,0), sigmaX=1, sigmaY=12, borderType=cv2.BORDER_REPLICATE).reshape(-1,2); c = cp[k:-k]
 ring = np.vstack([c, c[:1]])
-g = hsample(ring); low = g < 160                       # the coast road stops where the mountains meet the sea
+g = hsample(ring); low = g < 160
 idx = np.flatnonzero(low); runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1)
 for rr in runs:
     if len(rr) > 20: add('SR-1', ring[rr], 'state', 25, max_bridge=400)
 
-# ---- city grids ----
-def grid(name, cu, cv, r_u, spacing, cls, shape='circle', box=None, skip_center=0.0):
-    c = np.array([cu, cv])*W; R = r_u*W; n = int(R/spacing)+1
+# ---- city grids (streets slightly imperfect) ----
+def grid(name, cu, cv, r_u, spacing, cls, box=None, skip_center=0.0, jitter=2.5):
+    c = np.array([cu, cv])*W; R = r_u*W; n = int(R/spacing)+1; g = np.random.default_rng(hash(name) % 9999)
     for axis in (0, 1):
         for k in range(-n, n+1):
-            o = k*spacing
-            t = np.linspace(-R, R, int(2*R/20)+1)
-            p = np.stack([c[0]+o+0*t, c[1]+t], 1) if axis == 0 else np.stack([c[0]+t, c[1]+o+0*t], 1)
+            o = k*spacing + g.normal(0, jitter)
+            t = np.linspace(-R, R, int(2*R/20)+1); tilt = g.normal(0, 0.006)
+            p = np.stack([c[0]+o+t*tilt, c[1]+t], 1) if axis == 0 else np.stack([c[0]+t, c[1]+o+t*tilt], 1)
             if box is not None:
                 keep = (p[:,0] >= box[0]*W)&(p[:,0] <= box[1]*W)&(p[:,1] >= box[2]*W)&(p[:,1] <= box[3]*W)
             else:
-                keep = np.hypot(p[:,0]-c[0], p[:,1]-c[1]) <= R*(1.0 if shape=='circle' else 1.0)
+                keep = np.hypot(p[:,0]-c[0], p[:,1]-c[1]) <= R
             if skip_center: keep &= np.hypot(p[:,0]-c[0], p[:,1]-c[1]) > skip_center
-            # contiguous runs
             idx = np.flatnonzero(keep)
             if len(idx) < 3: continue
-            runs = np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1)
-            for rr in runs:
+            for rr in np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1):
                 if len(rr) >= 3: add(name, p[rr], cls, 20, max_bridge=260)
 
-# Harbor City: arterial grid across the metro, tight downtown streets
 hu, hv = 0.86, 0.515
-grid('Harbor City arterials', hu, hv, 0.14, 800, 'arterial', box=(0.74, 0.93, 0.41, 0.63))
-grid('Harbor City streets', hu, hv, 0.06, 200, 'street', box=DOWNTOWN)
-grid('Harbor City near north/south', hu, hv, 0.09, 400, 'street', box=(0.80, 0.93, 0.45, 0.59))
-# Westfield (capital): ring around the capitol, avenues radiating out, grid and suburbs
+HC_CORE = (0.80, 0.90, 0.455, 0.585)
+grid('Harbor City arterials', hu, hv, 0.14, 800, 'arterial', box=(0.74, 0.93, 0.40, 0.66))
+grid('Harbor City streets', hu, hv, 0.14, 200, 'street', box=(0.74, 0.93, 0.40, 0.66), jitter=3)
+grid('Harbor City core', hu, hv, 0.06, 100, 'street', box=HC_CORE, jitter=1.5)
 add('Capitol Circle', circle(CAPITOL, 0.0045, 20), 'arterial', 20)
-for a in range(8):
-    ang = a*math.pi/4 + math.pi/8; r0, r1 = 0.0045*W, 0.06*W
-    p = np.array([[CAPITOL[0]*W+r*math.cos(ang), CAPITOL[1]*W+r*math.sin(ang)] for r in np.linspace(r0, r1, 300)])
-    add('Westfield avenue', p, 'arterial', 20)
-grid('Westfield streets', CAPITOL[0], CAPITOL[1], 0.034, 400, 'street', skip_center=0.006*W)
-grid('Westfield suburbs', CAPITOL[0], CAPITOL[1], 0.066, 800, 'arterial', skip_center=0.036*W)
-# towns
+for a_ in range(8):
+    ang_ = a_*math.pi/4 + math.pi/8; r0, r1 = 0.0045*W, 0.055*W
+    p_ = np.array([[CAPITOL[0]*W+r*math.cos(ang_), CAPITOL[1]*W+r*math.sin(ang_)] for r in np.linspace(r0, r1, 300)])
+    add('Westfield avenue', wiggle(p_, 12, 900, a_), 'arterial', 20)
+grid('Westfield streets', CAPITOL[0], CAPITOL[1], 0.034, 300, 'street', skip_center=0.006*W)
 for name, (cu, cv, kind, r) in CITIES.items():
-    if kind == 'town': grid(name, cu, cv, r, 200, 'street')
+    if kind == 'town': grid(name, cu, cv, r, 160, 'street', jitter=4)
 
 print(len(ROADS), 'roads,', sum(len(r['xz']) for r in ROADS), 'points,', '%.0f km' % (sum(np.linalg.norm(np.diff(r['xz'],axis=0),axis=1).sum() for r in ROADS)/1000))
+json.dump({'junctions': [(k, t, o, list(map(float, p))) for k, t, o, p in JUNCTIONS], 'core': HC_CORE}, open('roadinfo.json', 'w'))
 
 # ---- carve the terrain ----
 segs = []
-order = {'street':0, 'arterial':1, 'state':2, 'interstate':3}
+order = {'street':0, 'arterial':1, 'state':2, 'interstate':3, 'ramp':4}
 for r in sorted(ROADS, key=lambda r: order[r['cls']]):
     xz, y, br = r['xz'], r['y'], r['bridge']
     for i in range(len(xz)-1):

@@ -36,12 +36,12 @@ json.dump(out, open('stations.json', 'w'), indent=1)
 print(len(out), 'gas stations:', ', '.join(s['town'] for s in out))
 
 # flatten a pad under each station
-px = W/(N-1); Hn = H.copy()
+px = W/(N-1); Hn = H.copy(); RMd = cv2.dilate(RM, np.ones((7, 7), np.uint8))
 for s in out:
     c = np.array([s['x'], s['z']]); r0, r1 = 26, 46
     i0, i1 = int((c[0]-r1)/px), int((c[0]+r1)/px)+1; j0, j1 = int((c[1]-r1)/px), int((c[1]+r1)/px)+1
     jj, ii = np.mgrid[j0:j1, i0:i1]; d = np.hypot(ii*px-c[0], jj*px-c[1])
     w = np.clip((r1-d)/(r1-r0), 0, 1); w = w*w*(3-2*w)
-    keep = RM[j0:j1, i0:i1] > 0          # don't touch road surfaces
+    keep = RMd[j0:j1, i0:i1] > 0         # don't touch road surfaces or their edges
     Hn[j0:j1, i0:i1] = np.where(keep, Hn[j0:j1, i0:i1], Hn[j0:j1, i0:i1]*(1-w) + s['y']*w)
 np.save('height_roads.npy', Hn.astype(np.float32))

@@ -14,6 +14,7 @@ def tnoise(seed, cells, octaves, gain=0.55):
     return out/np.sqrt(tot)
 
 def save_layer(name, rgb, spec, height):
+    return   # layers now come from textures_pbr.py (ambientCG)
     rgba = np.dstack([np.clip(rgb, 0, 255), np.clip(spec*255, 0, 255)]).astype(np.uint8)
     Image.fromarray(rgba, 'RGBA').save(OUT+f'rigit_world_{name}_ds.png')
     hgt = (height-height.min())/(np.ptp(height)+1e-6)

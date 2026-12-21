@@ -1,9 +1,9 @@
 rigit_world.raw
 6
 ; worldSize, diffusespecular, normalheight, blendmap, blendmapmode, alpha
-14, rigit_world_grass_ds.png, rigit_world_grass_nh.png
-24, rigit_world_field_ds.png, rigit_world_field_nh.png, rigit_world_blend_a.png, R, 1.0
-18, rigit_world_rock_ds.png, rigit_world_rock_nh.png, rigit_world_blend_a.png, G, 1.0
-10, rigit_world_sand_ds.png, rigit_world_sand_nh.png, rigit_world_blend_a.png, B, 1.0
-16, rigit_world_snow_ds.png, rigit_world_snow_nh.png, rigit_world_blend_a.png, A, 1.0
-12, rigit_world_urban_ds.png, rigit_world_urban_nh.png, rigit_world_blend_b.png, R, 1.0
+8, rigit_world_grass_ds.png, rigit_world_grass_nh.png
+10, rigit_world_field_ds.png, rigit_world_field_nh.png, rigit_world_blend_a.png, R, 1.0
+12, rigit_world_rock_ds.png, rigit_world_rock_nh.png, rigit_world_blend_a.png, G, 1.0
+8, rigit_world_sand_ds.png, rigit_world_sand_nh.png, rigit_world_blend_a.png, B, 1.0
+10, rigit_world_snow_ds.png, rigit_world_snow_nh.png, rigit_world_blend_a.png, A, 1.0
+6, rigit_world_urban_ds.png, rigit_world_urban_nh.png, rigit_world_blend_b.png, R, 1.0

@@ -42,7 +42,23 @@ def harbor(u, v, r):
     if dd < 2.2:  return (rng.uniform(22, 36), rng.uniform(22, 36), rng.uniform(14, 45), rng.choice(['brick', 'office']), 5)
     if rng.random() < 0.15: return (rng.uniform(30, 60), rng.uniform(30, 60), rng.uniform(8, 14), 'warehouse', 6)
     return (rng.uniform(10, 15), rng.uniform(10, 15), rng.uniform(6, 9), 'house', 7)
-zone(CITIES['Harbor City'][0], CITIES['Harbor City'][1], CITIES['Harbor City'][3]*1.15, 44, harbor)
+import json as _j
+CORE = _j.load(open('roadinfo.json'))['core']
+def in_core(x, z): return CORE[0]*W <= x <= CORE[1]*W and CORE[2]*W <= z <= CORE[3]*W
+def harbor_dense(u, v, r):
+    # packed lots: 4-6 m gaps between buildings read as alleys
+    dd = math.hypot(u-du[0], v-du[1])/0.03
+    if dd < 1.0:  return (rng.uniform(19, 22), rng.uniform(19, 22), rng.uniform(70, 260)*(1.2-dd*0.7), 'office', 3.0)
+    if dd < 2.4:  return (rng.uniform(17, 21), rng.uniform(17, 21), rng.uniform(18, 60), rng.choice(['brick', 'office', 'brick']), 3.0)
+    return (rng.uniform(14, 19), rng.uniform(14, 19), rng.uniform(10, 22), 'brick', 3.0)
+def harbor_metro(u, v, r):
+    if in_core(u*W, v*W): return None
+    if rng.random() < 0.12: return (rng.uniform(30, 55), rng.uniform(30, 55), rng.uniform(8, 14), 'warehouse', 4)
+    if rng.random() < 0.35: return (rng.uniform(12, 16), rng.uniform(16, 22), rng.uniform(9, 13), 'brick', 3.5)   # three-flats
+    return (rng.uniform(9, 12), rng.uniform(11, 15), rng.uniform(6, 8.5), 'house', 3.5)
+c0 = ((CORE[0]+CORE[1])/2, (CORE[2]+CORE[3])/2)
+zone(c0[0], c0[1], 0.075, 24, lambda u, v, r: harbor_dense(u, v, r) if in_core(u*W, v*W) else None, jitter=0.05)
+zone(CITIES['Harbor City'][0], CITIES['Harbor City'][1], CITIES['Harbor City'][3]*1.25, 26, harbor_metro, jitter=0.12)
 # Westfield
 def capital(u, v, r):
     if r < 0.12: return None

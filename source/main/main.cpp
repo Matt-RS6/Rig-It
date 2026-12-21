@@ -248,7 +248,7 @@ int main(int argc, char *argv[])
             Ogre::StringVector script_names = Ogre::StringUtil::split(GAME_SCRIPTS, ",");
             for (Ogre::String const& name : Ogre::StringUtil::split(App::app_custom_scripts->getStr(), ","))
             {
-                if (std::find(script_names.begin(), script_names.end(), name) == script_names.end())
+                if (!name.empty() && std::find(script_names.begin(), script_names.end(), name) == script_names.end())
                     script_names.push_back(name);
             }
             for (Ogre::String const& scriptname: script_names)

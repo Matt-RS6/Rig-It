@@ -23,13 +23,11 @@ for r in json.load(open('roads.json')):
     if r['cls']=='state': dr.line([tuple(p) for p in (np.array(r['xz'])/W*R)], fill=(245,220,120), width=3)
     elif r['cls'] in ('arterial','street'): dr.line([tuple(p) for p in (np.array(r['xz'])/W*R)], fill=(235,235,235), width=1)
 for name, pts in roads.items(): dr.line(P(spline(pts, 60)), fill=(200,40,40), width=5)
-dr.line(P(circle(BELTWAY[1], BELTWAY[2], 60)), fill=(200,40,40), width=5)
 def shield(x, y, t):
     w = 15 + 9*len(t); dr.rounded_rectangle((x-w/2, y-13, x+w/2, y+13), 6, fill=(30,60,150), outline=(255,255,255), width=2); dr.text((x, y), t, fill='white', font=f(15), anchor='mm')
 for name, pts in roads.items():
     s = spline(pts, 60); for_idx = [len(s)//3, 2*len(s)//3] if len(s) > 200 else [len(s)//2]
     for i in for_idx: x, y = s[i]/W*R; shield(x, y, name[2:])
-c = circle(BELTWAY[1], BELTWAY[2], 60); x, y = c[len(c)//8]/W*R; shield(x, y, BELTWAY[0][2:])
 for name,(cu,cv,kind,r) in CITIES.items():
     x, y = cu*R, cv*R; s = {'metro':30,'capital':26,'town':17}[kind]
     if kind == 'capital': dr.regular_polygon((x, y, 11), 5, fill=(250,210,40), outline='black')

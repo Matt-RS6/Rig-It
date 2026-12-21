@@ -28,6 +28,19 @@ int main(int c, char** v){
             if(d < best[id]){ best[id]=d; h[id] = orig[id]*(1-w) + y*w; if(d<=hw) h[id]=y; }
         }
     }
+    // pass 2: nothing may stick up through any road surface (crossings at different heights)
+    for(int k=0;k<ns;k++){
+        float* q = s + (long)k*9; float x0=q[0],z0=q[1],y0=q[2],x1=q[3],z1=q[4],y1=q[5],hw=q[6];
+        int i0=(int)floorf((fminf(x0,x1)-hw)/px), i1=(int)ceilf((fmaxf(x0,x1)+hw)/px);
+        int j0=(int)floorf((fminf(z0,z1)-hw)/px), j1=(int)ceilf((fmaxf(z0,z1)+hw)/px);
+        if(i0<0)i0=0; if(j0<0)j0=0; if(i1>N-1)i1=N-1; if(j1>N-1)j1=N-1;
+        float dx=x1-x0, dz=z1-z0, L2=dx*dx+dz*dz+1e-6f;
+        for(int j=j0;j<=j1;j++) for(int i=i0;i<=i1;i++){
+            float x=i*px, z=j*px; float t=((x-x0)*dx+(z-z0)*dz)/L2; t=t<0?0:t>1?1:t;
+            float ex=x-(x0+t*dx), ez=z-(z0+t*dz); if(ex*ex+ez*ez > (hw+px)*(hw+px)) continue;
+            long id=(long)j*N+i; float y=y0+t*(y1-y0)-0.15f; if(h[id] > y) h[id]=y;
+        }
+    }
     f=fopen(v[3],"wb"); fwrite(h,4,NN,f); fclose(f); f=fopen(v[6],"wb"); fwrite(mask,1,NN,f); fclose(f);
     return 0;
 }
