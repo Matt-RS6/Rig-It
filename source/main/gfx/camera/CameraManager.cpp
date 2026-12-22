@@ -951,6 +951,13 @@ void CameraManager::CameraBehaviorOrbitUpdate()
     Vector3 precedingLookAt = m_cam_look_at_smooth_last + camDisplacement;
     Vector3 precedingPosition = this->GetCameraNode()->getPosition() + camDisplacement;
 
+    if (camDisplacement.length() > 40.f || precedingPosition.distance(desiredPosition) > 120.f)
+    {
+        // Rig It: moved to another place altogether (a saved game was loaded), so be there at once instead of flying over
+        precedingPosition = desiredPosition;
+        precedingLookAt = m_cam_look_at;
+    }
+
     Vector3 camPosition = (1.0f / (m_cam_ratio + 1.0f)) * desiredPosition + (m_cam_ratio / (m_cam_ratio + 1.0f)) * precedingPosition;
 
     if (App::GetGameContext()->GetTerrain()->GetCollisions() && App::GetGameContext()->GetTerrain()->GetCollisions()->forcecam)

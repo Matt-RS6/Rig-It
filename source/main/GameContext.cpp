@@ -548,7 +548,11 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
         }
 
         if (App::rigit_story->getBool() && prev_player_actor && prev_player_actor->ar_engine)
+        {
             prev_player_actor->setParkingBrake(true);
+            if (prev_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
+                prev_player_actor->ar_engine->autoShiftSet(Engine::NEUTRAL); // or it creeps away against the brake
+        }
 
         App::GetAppContext()->GetForceFeedback().SetEnabled(false);
 
@@ -558,7 +562,11 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
     {
         // getting inside
         if (App::rigit_story->getBool() && m_player_actor->ar_engine)
+        {
             m_player_actor->setParkingBrake(false);
+            if (m_player_actor->ar_engine->isRunning() && m_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
+                m_player_actor->ar_engine->autoShiftSet(Engine::DRIVE);
+        }
 
         App::GetOverlayWrapper()->showDashboardOverlays(
             !App::GetGuiManager()->IsGuiHidden(), m_player_actor);
@@ -1072,10 +1080,7 @@ void GameContext::UpdateSimInputEvents(float dt)
     }
 
     // Enter/exit truck - With a toggle delay
-    static bool enter_held = false; // Rig It: holding the key gets you in once, not in and out again
-    const bool enter_now = App::GetInputEngine()->getEventBoolValue(EV_COMMON_ENTER_OR_EXIT_TRUCK), enter_pressed = enter_now && !enter_held;
-    enter_held = enter_now;
-    if (enter_pressed && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_OR_EXIT_TRUCK, 0.5f))
+    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_OR_EXIT_TRUCK, 0.5f))
     {
         if (this->GetPlayerActor() == nullptr) // no vehicle
         {

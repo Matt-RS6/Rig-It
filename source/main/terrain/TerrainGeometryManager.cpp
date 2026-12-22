@@ -436,6 +436,7 @@ void TerrainGeometryManager::updateLightMap()
 
         if (!m_spec->lightmap_enabled)
         {
+            if (getenv("RIGIT_PLAIN_GROUND")) return; // slow test machines
             // Rig It: only the picture of the land used far away needs painting in the new light
             this->UpdateMainLightPosition();
             terrain->_dirtyCompositeMapRect(Ogre::Rect(0, 0, terrain->getSize(), terrain->getSize()));

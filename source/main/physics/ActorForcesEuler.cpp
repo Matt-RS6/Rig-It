@@ -1605,7 +1605,13 @@ void Actor::CalcNodes()
     m_water_contact = false;
 
     const bool ground_vehicle = (ar_driveable == TRUCK || ar_driveable == NOT_DRIVEABLE) && ar_num_wheels > 0;
-    const Vector3 ground_drag = -m_avg_node_velocity * (0.80f * m_avg_node_velocity.length() / std::max(1.f, ar_total_mass));
+    Vector3 body_velocity = Vector3::ZERO; // from the nodes themselves: m_avg_node_velocity comes from positions, and jumps when the truck is put somewhere else
+    if (ground_vehicle)
+    {
+        for (NodeNum_t i = 0; i < ar_num_nodes; i++) body_velocity += ar_nodes[i].Velocity;
+        body_velocity /= static_cast<float>(ar_num_nodes);
+    }
+    const Vector3 ground_drag = -body_velocity * (0.80f * body_velocity.length() / std::max(1.f, ar_total_mass));
     for (NodeNum_t i = 0; i < ar_num_nodes; i++)
     {
         // COLLISION

@@ -793,6 +793,10 @@ void InputEngine::updateKeyBounces(float dt)
         //else
         // erase element?
     }
+    // Rig It: let go of keys that nobody asked about this frame, or their next press would be missed
+    for (auto& held : event_held)
+        if (held.second && !getEventBoolValue(held.first))
+            held.second = false;
 }
 
 float InputEngine::deadZone(float axisValue, float dz)

@@ -35,7 +35,7 @@ void lightsFrame(float dt)
     // the darker it is, the more a lamp does for the eye
     float dark = darkness(); if (abs(dark - lampTint) > 0.03f)
     {
-        lampTint = dark; float w = 0.45f + 0.65f * dark; color c(w, w * 0.95f, w * 0.84f, 1); game.tintLamp(lampA, c); game.tintLamp(lampB, c); game.tintLamp(lampYard, c);
+        lampTint = dark; float w = 0.42f + 0.45f * dark; color c(w, w * 0.95f, w * 0.84f, 1); game.tintLamp(lampA, c); game.tintLamp(lampB, c); game.tintLamp(lampYard, c);
     }
     game.lightPool("yard", "rigit_spot", garagePoint(11.5f, 0, 0.5f) - gx() * 11.f, gx(), 0.f, 22.f, 22.f, 22.f, yardLight ? dark * 0.6f : 0.f);
     // F on foot: flashlight

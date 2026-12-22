@@ -282,7 +282,8 @@ float reachOf(int s) { return s == S_CAB || s == S_BED ? 2.1f : s == S_ENGINE ||
 
 // the parts within reach, best first; Q steps through the ones that can be worked on
 class Near { int slot; float d; string why; }
-array<Near@> near_; int pick = -1; bool picked = false, qWas = false;
+array<Near@> near_; int favSlot = -1, pick = -1;   // favSlot: what the tutorial is asking for right now
+bool picked = false, qWas = false;
 void offerTruck(BeamClass@ t)
 {
     near_.resize(0); Rig@ r = rigOf(t); if (!hasFrame(t) || (tool != T_WRENCH && carryId < 0)) { pick = -1; return; }
@@ -295,7 +296,7 @@ void offerTruck(BeamClass@ t)
         int c = SL_REACH[s] == 2 ? cornerOf(s) : -1; vector3 at = c >= 0 ? cornerPos(r, t, c) : fromTruck(t, r.slotPos(s));
         vector3 dv = at - hand; dv.y *= 0.35f; float d = dv.length(), off_ = aimOff(at);
         if (@held != null && heavyKind(k)) { float hd = flat(held.getPosition(), at); if (hd < d) d = hd; }
-        d /= reachOf(s); if (d > 1.f) continue; d = d * 0.45f + clamp(off_, 0.f, 1.5f) * 0.55f;
+        d /= reachOf(s); if (d > 1.f) continue; d = d * 0.45f + clamp(off_, 0.f, 1.5f) * 0.55f; if (int(s) == favSlot) d *= 0.25f;
         Near n; n.slot = s; n.d = d; n.why = fit ? onProblem(r, t, s, k) : offProblem(r, t, s);
         if (off && (n.why.findFirst("wheel first") >= 0 || n.why.findFirst("pads first") >= 0)) continue;      // what hides behind a wheel stays hidden
         uint at_ = 0; while (at_ < near_.length() && (near_[at_].why == "" ? 0.f : 10.f) + near_[at_].d <= (n.why == "" ? 0.f : 10.f) + n.d) at_++;

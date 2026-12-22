@@ -1366,6 +1366,7 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpDynamic
             "			newUV = newUV / newUV.w; \n"
             // Rig It: OpenGL drivers without NVidia's own profiles know no look-up with derivatives; there the whole ground shader failed
             << (GpuProgramManager::getSingleton().isSyntaxSupported("ps_3_0") || GpuProgramManager::getSingleton().isSyntaxSupported("ps_4_0") || GpuProgramManager::getSingleton().isSyntaxSupported("fp40")
+                || getenv("RIGIT_PLAIN_GROUND") // slow test machines
                 ? "			float depth = tex2D(shadowMap, newUV.xy, 1, 1).x; \n" : "			float depth = tex2D(shadowMap, newUV.xy).x; \n") <<
             "			if (depth >= 1 || depth >= uv.z)\n"
             "				shadow += 1.0;\n"

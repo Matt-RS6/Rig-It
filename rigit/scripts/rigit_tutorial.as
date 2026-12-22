@@ -33,6 +33,7 @@ void updateTutorial(float dt)
     float h = @l == null ? 0.f : liftHeight(l);
     objTitle = "GETTING STARTED   " + (tutStep + 1) + " / " + (TUT_LAST + 1);
     if (!hasKeys && @keyProp == null) @keyProp = spawnProp("rigit_keys.mesh", garagePoint(-8.88f, 4.6f, 1.52f), GARAGE_YAW);
+    favSlot = (tutStep >= 2 && tutStep <= 4) || tutStep == 6 ? S_PADS[1] : tutStep == 7 ? S_WHEEL[1] : -1;
     if (tutStep == 0)
     {
         objText = "Walk to the workbench (WASD, mouse to look) and read the note."; mark(garagePoint(-7.6f, -1.5f), "Workbench");
@@ -50,7 +51,7 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 3)
     {
-        objText = "Take out your wrench: press R."; unmark();
+        objText = "Take out your wrench: press 1, or R."; unmark();
         if (tool == T_WRENCH) nextStep();
     }
     else if (tutStep == 4)

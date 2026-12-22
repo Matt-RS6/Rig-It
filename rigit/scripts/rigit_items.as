@@ -36,6 +36,7 @@ string lower(string s)
 {
     string o = "";
     for (uint i = 0; i < s.length(); i++) { uint8 c = s[i]; if (c >= 65 && c <= 90) c += 32; string ch = " "; ch[0] = c; o += ch; }
+    int u = o.findFirst("suv"); if (u >= 0) o = o.substr(0, u) + "SUV" + o.substr(u + 3);
     return o;
 }
 /// at = the spot on the floor under its middle
