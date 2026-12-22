@@ -247,6 +247,7 @@ void truckSpots(Host@ h, string k, ItemClass@ held, bool wrench)
         bool have = r.has(s); if (wrench ? !slotUsed(s, r) : have || !fitsSlot(k, s)) continue;
         if (wrench && !have) { bool can = true; for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) can = false; if (!can) continue; }      // nothing to bolt it to yet
         if (wrench && hiddenBehind(r, s)) continue;
+        if (wrench && below && SL_REACH[s] == 0 && !bayPart(s) && SL_ID[s].findFirst("bumper") != 0) continue;                                          // body panels, from underneath
         if (wrench && bayPart(s) && !open && (have ? eye.y > 0.85f || !stUp : true)) continue;                                                           // under a closed hood
         if (wrench && !stUp && SL_REACH[s] == 1 && coveredBy(r, s)) continue;                                                                        // under the truck, and the truck is on the floor
         addSpot(h, s, k, held); Spot@ p = spots[spots.length() - 1];
@@ -295,15 +296,16 @@ void aimSpots(BeamClass@ t)
         p.reach = p.d < ARM; p.seen = p.d < SEE - 0.6f && (p.at - cam).dotProduct(dir_) > 0.15f && game.getScreenPosFromWorldPos(p.at, p.px) && p.px.x > -60 * U && p.px.x < DS.x + 60 * U && p.px.y > -60 * U && p.px.y < DS.y + 60 * U; if (!p.seen) continue;
         p.off = (p.px - mid).length() / U;
         vector3 o = h.local(cam), d = h.turn(dir_); float a = 0.f, b = 9.f; for (int n = 0; n < 3; n++) { float on_ = n == 0 ? o.x : n == 1 ? o.y : o.z, dn = n == 0 ? d.x : n == 1 ? d.y : d.z, l_ = (n == 0 ? p.lo.x : n == 1 ? p.lo.y : p.lo.z) - 0.03f, h_ = (n == 0 ? p.hi.x : n == 1 ? p.hi.y : p.hi.z) + 0.03f; if (abs(dn) < 0.0001f) { if (on_ < l_ || on_ > h_) b = -1.f; continue; } float u = (l_ - on_) / dn, v = (h_ - on_) / dn; if (u > v) { float w = u; u = v; v = w; } if (u > a) a = u; if (v < b) b = v; }
-        if (b > a) { p.hit = true; p.score = a; if (a < first) first = a; }
+        if (b > a && (p.have || (@p.fit != null && p.fit.getId() == carryId))) { p.hit = true;      // an empty place has nothing to look at but its marker
+            p.score = a; if (a < first) first = a; }
     }
     // the marker you point at, or else the part you point at, or else whatever is close and can be worked on
     for (uint i = 0; i < spots.length(); i++)
     {
-        Spot@ p = spots[i]; if (!p.seen) continue; float sc = p.off < 58.f ? p.off : p.reach ? 230.f + p.off * 0.6f + (p.ready ? 0.f : 260.f) : 9999.f;
+        Spot@ p = spots[i]; if (!p.seen) continue; float sc = p.off < 58.f ? p.off + (first < 90.f ? clamp(((p.at - cam).length() - first) * 40.f, 0.f, 45.f) : 0.f) : p.reach ? 230.f + p.off * 0.6f + (p.ready ? 0.f : 260.f) : 9999.f;
         if (p.hit) { vector3 z = p.hi - p.lo; float v = 36.f + 60.f * pow(z.x * z.y * z.z, 0.3333f) + 120.f * (p.score - first); if (v < sc) sc = v; }
         if (sc > 9000.f) { p.score = 9999.f; continue; }
-        if (!p.reach) sc += 45.f; if (!p.ready) sc += 12.f; if (p.s == favSlot && @p.h.t != null) sc -= 90.f; if (p.id() == aimId) sc -= busy ? 9999.f : 14.f; p.score = sc;
+        if (!p.reach) sc += 45.f; if (!p.ready) sc += 12.f; if (p.s == favSlot && @p.h.t != null) sc -= 90.f; if (p.id() == aimId) sc -= busy ? 9999.f : 8.f; p.score = sc;
     }
     Spot@ best = null; for (uint i = 0; i < spots.length(); i++) if (spots[i].score < 700.f && (@best == null || spots[i].score < best.score)) @best = spots[i];
     // (test bots put their own choice here)
@@ -459,7 +461,8 @@ void drawCard(Spot@ p)
     float h = pad * 0.8f + 36.f * U; if (sub != "") h += 23.f * U; if (!empty) h += 30.f * U; if (want != "") h += 27.f * U; float nh = note == "" ? 0.f : ImGui::TextSize(F_TEXT, 19.f * U, note, in_).y; if (nh > 0.f) h += nh + 7.f * U;
     array<Need@> show; if (undone > 0) { if (aimNeeds.length() <= 7) show = aimNeeds; else for (uint i = 0; i < aimNeeds.length(); i++) if (!aimNeeds[i].done) show.insertLast(aimNeeds[i]); } if (show.length() > 9) show.resize(9); if (show.length() > 0) h += 31.f * U + show.length() * 25.f * U;
     bool act = cardOwns(), far = p.ready && !p.reach; if (act || far) h += 42.f * U; if (p.more > 0) h += 22.f * U; h += pad * 0.7f;
-    vector2 a(DS.x * 0.5f + 70.f * U, DS.y * 0.5f - h * 0.42f); if (p.px.x > DS.x * 0.5f + 34.f * U && p.px.x < a.x + 60.f * U) a.x = p.px.x + 36.f * U; if (a.x + w > DS.x - 16.f * U) a.x = DS.x - 16.f * U - w; a.y = clamp(a.y, DS.y * 0.10f, DS.y * 0.88f - h);
+    vector2 a(DS.x * 0.5f + 215.f * U, DS.y * 0.5f - h * 0.42f); if (a.x + w > DS.x - 16.f * U) a.x = DS.x - 16.f * U - w; a.y = clamp(a.y, DS.y * 0.10f, DS.y * 0.88f - h);
+    if (p.px.x < a.x - 24.f * U) { vector2 e(a.x, clamp(p.px.y, a.y + 14.f * U, a.y + h - 14.f * U)), g = e - p.px; g = p.px + g * (21.f * U / g.length()); dl.AddLine(g, e, rgb(0xffd152, 0.55f), 1.6f * U); }
     dl.AddRectFilled(a, a + vector2(w, h), rgb(0x11161a, 0.90f), 10.f * U); dl.AddRect(a, a + vector2(w, h), rgb(0xffffff, 0.14f), 10.f * U, 15, 1.4f * U);
     vector2 q = a + vector2(pad, pad * 0.7f); color wh = rgb(0xffffff), dim_ = rgb(0xb8bdc7), gd = rgb(0xffd152);
     float ts = 30.f; while (ts > 20.f && wide(F_HEAD, ts, title) > in_) ts -= 1.f; txt(F_HEAD, ts, q, wh, title); q.y += 36.f * U; if (sub != "") { txt(F_TEXT, 19, q, dim_, sub); q.y += 23.f * U; }
