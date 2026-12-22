@@ -100,7 +100,7 @@ bool putAway()
 {
     ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); if (!storable(it)) { bad("That doesn't fit in the cabinet"); return false; }
     if (stored.length() >= STORE_N) { bad("The cabinet is full"); return false; }
-    stored.insertLast(it.kind + "|" + num(it.cond) + "|" + look(it.c1, it.c2, it.dirt, it.fuel)); say(upper1(itemTitle(it.kind)) + " put away", 1.5f); destroyCarried(); saveSoon(); return true;
+    stored.insertLast(it.kind + "|" + num(it.cond) + "|" + look(it.c1, it.c2, it.dirt, it.fuel) + (it.deco == "" ? "" : "|" + it.deco)); say(upper1(itemTitle(it.kind)) + " put away", 1.5f); destroyCarried(); saveSoon(); return true;
 }
 void takeOut(int i)
 {
@@ -108,7 +108,7 @@ void takeOut(int i)
     if (h == "spray" || h == "brush") { if (f < 0) { tell("Your pockets are full", true); return; } bar_[f] = s; stored.removeAt(i); tell(storeTitle(s) + " is in pocket " + (f + 1)); play("pick", pos); saveSoon(); return; }
     if (carryId >= 0) { tell("Your hands are full", true); return; }
     ItemClass@ a = spawnItem(h, pos + fwd * 0.6f + vector3(0, 1.1f, 0), 0, parseFloat(barPart(s, 1))); if (@a == null) return;
-    if (barPart(s, 5) != "") { paintItem(a, unColor(barPart(s, 2)), unColor(barPart(s, 3)), parseFloat(barPart(s, 4))); info(a).fuel = parseFloat(barPart(s, 5)); }
+    if (barPart(s, 5) != "") { paintItem(a, unColor(barPart(s, 2)), unColor(barPart(s, 3)), parseFloat(barPart(s, 4))); info(a).fuel = parseFloat(barPart(s, 5)); lvDressItem(a, barPart(s, 6)); }
     carryId = a.getId(); pickAt = -9.f; tool = T_NONE; stored.removeAt(i); play("pick", pos); saveSoon(); closeScreen();
 }
 void runStorage(float dt)

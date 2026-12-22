@@ -28,6 +28,7 @@
 #include "rigit_shop.as"
 #include "rigit_shop_art.as"      // product pictures (generated)
 #include "rigit_computer.as"
+#include "rigit_livery.as"        // the decal shop
 #include "rigit_jobs.as"
 #include "rigit_tutorial.as"
 
@@ -52,7 +53,7 @@ void begin()
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
     console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
-    resetLights(); resetBar(); shopLight = true; yardLight = false;
+    resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
     truckId = -1; carryId = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
@@ -124,7 +125,7 @@ void startStory()
             if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece
             if (@a != null && db.exists(k + "eng")) { @info(a).eng = unpackEngine(db.getString(k + "eng")); dressItem(a); }
             if (@a == null || kindOf(kind) < 0) continue;
-            if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
+            if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } if (db.exists(k + "deco")) lvDressItem(a, lvPooled(db.getInt(k + "deco"))); }
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
             if (insideKind(kind) && !db.exists("trim")) paintItem(a, coverOf(kind, TRIM_STOCK), secondOf(kind, TRIM_STOCK), 0.f);
         }
@@ -162,15 +163,15 @@ void save()
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
     db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
-    int n = 0;
+    int n = 0; lvPool.resize(0);
     for (uint i = 0; i < things.length() && n < 60; i++)
     {
         string k = things[i].getKind(); if (cargoIds.find(things[i].getId()) >= 0 || isStationCan(things[i])) continue;
         vector3 p = things[i].getPosition();
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
-        Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); n++;
+        Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); n++;
     }
-    saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     db.save();
 }
@@ -191,6 +192,7 @@ void load()
         if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
     }
     else loadOld();
+    lvLoad(db);
     if (!db.exists("slot_seat_rear")) bodyDefaults(rig);                                    // from before seats and hatch were parts
     dyeRig(rig, db.exists("trim") ? unColor(db.getString("trim")) : TRIM_STOCK); if (db.exists("panels")) panelsFrom(rig, db.getString("panels"));
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
@@ -237,7 +239,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); if (gLift.x != 0.f) lightsFrame(dt); houseFrame(dt); if (@me == null) updateBar();
+    feet(dt); if (gLift.x != 0.f) lightsFrame(dt); houseFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
@@ -255,7 +257,7 @@ void frameStep(float dt)
     runGps(dt); panelsFrame(dt);
     if (screen != SCR_NONE && @me == null)
     {
-        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else runShop(dt); return;
+        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else runShop(dt); return;
     }
     if (menuId != "")
     {
@@ -271,7 +273,7 @@ void frameStep(float dt)
         else
         {
             aimSpots(t);
-            offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse();
+            offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse(); lvOffer();
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
             if (@t != null) { offerPanels(t); offerNap(t); }
         }
@@ -285,9 +287,9 @@ void frameStep(float dt)
     else
     {
         if (tool != T_NONE) tool = T_NONE;
-        if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt);
+        if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt); lvOffer();
         updateTutorial(dt); updateJob(dt); offerNap(me);
-        string act = takeAction(dt); if (act != "" && !napAction(act, me)) hitchAction(act, me);
+        string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act)) hitchAction(act, me);
         if (screen == SCR_NONE) { drawDash(me); drawCluster(me); }
         if (story) towHome(me, dt);
     }
@@ -312,6 +314,7 @@ void doAction(string id, BeamClass@ t)
     else if (id == "light") { game.personTouch(switchPos() + vector3(0, 1.25f, 0), 0.6f); flipLights(); }
     else if (shopAction(id)) {}
     else if (houseAction(id)) {}
+    else if (lvAction(id)) {}
     else if (panelAction(id, t)) {}
     else if (napAction(id, t)) {}
     else if (jobAction(id)) {}

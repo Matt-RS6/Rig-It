@@ -50,10 +50,11 @@ class Rig
 {
     int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
     float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
-    array<string> kind; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
+    // deco: the livery each part was given, see rigit_livery.as
+    array<string> kind, deco; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
     array<float> gap(PN_N, 0.f), gapTo(PN_N, 0.f);                                                                                              // how far hood, hatch and so on are open, 0..1; see rigit_panels.as
-    Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); wipe(); }
-    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; }
+    Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); deco.resize(NS); wipe(); }
+    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; deco[i] = ""; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; }
     bool has(int s) const { return s >= 0 && kind[s] != ""; }
     void set(int s, string k, float c = 1.f) { kind[s] = k; cond[s] = c; }
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
@@ -164,7 +165,7 @@ void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == w
 void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
-    applySprings(r, t); paintRig(r, t); pourIn(r, t); applyPanels(r, t);
+    applySprings(r, t); paintRig(r, t); lvDress(r, t); pourIn(r, t); applyPanels(r, t);
     lockDoors(r, t); blockStart(r, t);
 }
 void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id == wreckId) || startProblem(r) != ""); }

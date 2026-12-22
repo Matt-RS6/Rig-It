@@ -56,6 +56,13 @@ AngelScript::CScriptArray* VectorToScriptArray(const std::vector<T>& vec, const 
     return arr;
 }
 
+inline std::vector<float> ScriptArrayToFloats(AngelScript::CScriptArray const& arr)
+{
+    std::vector<float> out(arr.GetSize());
+    for (AngelScript::asUINT i = 0; i < arr.GetSize(); i++) out[i] = *static_cast<const float*>(arr.At(i));
+    return out;
+}
+
 template <typename T, typename U>
 AngelScript::CScriptArray* MapToScriptArray(std::map<T, U>& map, const std::string& decl)
 {

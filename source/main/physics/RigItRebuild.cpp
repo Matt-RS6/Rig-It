@@ -20,6 +20,7 @@
 #include "Application.h"
 #include "ActorManager.h"
 #include "ActorSpawner.h"
+#include "DecalSkin.h"
 #include "Engine.h"
 #include "FlexBody.h"
 #include "GameContext.h"
@@ -266,7 +267,30 @@ void Actor::setPartPaint(std::string const& mesh, ColourValue main, ColourValue 
     {
         for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
             if (fb->getEntity() && (mesh.empty() || fb->getOrigMeshName() == mesh))
+            {
                 RigItPaintEntity(fb->getEntity(), base, "v", main, lower, dirt, m_rigit_trim);
+                fb->setDecalDirt(dirt);
+            }
     }
     catch (Exception& e) { LOG("[RigIt] setPartPaint: " + e.getDescription()); }
+}
+
+void Actor::setPartDecals(std::string const& mesh, std::vector<DecalQuad> const& quads, Vector3 to_truck, float dirt)
+{
+    if (!m_gfx_actor) return;
+    try
+    {
+        for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
+            if (fb->getEntity() && fb->getOrigMeshName() == mesh) fb->setDecals(quads, to_truck, dirt);
+    }
+    catch (Exception& e) { LOG("[RigIt] setPartDecals: " + e.getDescription()); }
+}
+
+DecalHit Actor::pickPaint(Vector3 from, Vector3 dir)
+{
+    DecalHit best;
+    if (!m_gfx_actor) return best;
+    try { for (FlexBody* fb : m_gfx_actor->GetFlexbodies()) if (fb->isVisible()) fb->pickDecal(from, dir, best); }
+    catch (Exception& e) { LOG("[RigIt] pickPaint: " + e.getDescription()); }
+    return best;
 }

@@ -179,6 +179,11 @@ public:
     bool getScreenPosFromWorldPos(Ogre::Vector3 const& world_pos, Ogre::Vector2& out_screen_pos);
 
     /**
+    * Rig It: which way a point on the screen (pixels) looks, seen from the camera as it stands now
+    */
+    Ogre::Vector3 getScreenRay(Ogre::Vector2 const& at);
+
+    /**
     * Gets screen size in pixels.
     */
     Ogre::Vector2 getDisplaySize();

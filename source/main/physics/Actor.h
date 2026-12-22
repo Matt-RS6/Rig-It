@@ -44,6 +44,8 @@
 
 namespace RoR {
 
+struct DecalQuad; struct DecalHit; // Rig It: gfx/DecalSkin.h
+
 /// @addtogroup Physics
 /// @{
 
@@ -282,6 +284,8 @@ public:
     void              setShockCondition(int shock, float spring, float damping); //!< 1 = as new
     void              setPartHidden(std::string const& mesh, bool hidden);
     void              setPartPaint(std::string const& mesh, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt); //!< Rig It: colour one body part; empty name = all
+    void              setPartDecals(std::string const& mesh, std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< Rig It: see DecalSkin.h
+    DecalHit          pickPaint(Ogre::Vector3 from, Ogre::Vector3 dir);                        //!< Rig It: painted panel along a ray
     int               getNodeByName(std::string const& name);                                  //!< Rig It: -1 if this vehicle has no such node
     int               getWheelByNode(std::string const& axis_node);                            //!< Rig It: -1 if there is no wheel on that hub
     void              setSpringCondition(std::string const& a, std::string const& b, float spring, float damping); //!< Rig It: like setShockCondition(), by node names

@@ -16,7 +16,7 @@ color mix(color a, color b, float t) { return color(lerp(a.r, b.r, t), lerp(a.g,
 void openScreen(int s) { screen = s; screenTime = 0.f; pressing = dragging = false; toast = ""; closeMenu(); ImGui::SetNextWindowFocus(); }
 void closeScreen() { screen = SCR_NONE; eSpent = true; }
 /// Starts the full-screen window. The mouse stops turning the view and the keys stop driving while it is up.
-bool beginScreen(float dt)
+bool beginScreen(float dt, bool escCloses = true)
 {
     DS = game.getDisplaySize(); U = DS.y / 1080.f; if (DS.x / DS.y < 1.55f) U = DS.x / 1674.f;
     screenTime += dt; if (toastTime > 0.f) toastTime -= dt;
@@ -27,7 +27,7 @@ bool beginScreen(float dt)
     MP = ImGui::GetMousePos(); clicked = ImGui::IsMouseClicked(0); released = ImGui::IsMouseReleased(0); overUi = false;
     if (clicked) { pressing = true; dragging = false; pressAt = MP; }
     if (pressing && MP.distance(pressAt) > 6.f * U) dragging = true;
-    if (screenTime > 0.25f && ImGui::IsKeyPressed(KC_ESCAPE, false)) { closeScreen(); return false; }
+    if (escCloses && screenTime > 0.25f && ImGui::IsKeyPressed(KC_ESCAPE, false)) { closeScreen(); return false; }
     return true;
 }
 void endScreen()

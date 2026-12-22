@@ -31,10 +31,13 @@
 #include <OgreSceneNode.h>
 #include <OgreVector3.h>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace RoR {
+
+class DecalSkin; struct DecalQuad; // DecalSkin.h
 
 enum class LooseItemShape { BOX = 0, CYLINDER_Y = 1, CYLINDER_X = 2 };
 
@@ -79,6 +82,7 @@ public:
     void               setVelocity(Ogre::Vector3 v) { m_vel = v; this->wakeUp(); }
     void               wakeUp() { m_asleep = false; m_still = 0.f; }
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+    void               setDecals(std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< see DecalSkin.h
     void               setVisible(bool visible);
     void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
     void               detachAll();
@@ -115,6 +119,7 @@ private:
     Ogre::Entity*      m_entity = nullptr;
     std::vector<Ogre::Entity*> m_extra;                                     //!< see attach()
     Ogre::ColourValue  m_paint[2]; float m_dirt = -1.f;                     //!< for what gets attached later
+    std::unique_ptr<DecalSkin> m_decals;
 
     // Broad phase, rebuilt every frame
     struct NearTri { Actor* actor; int a, b, c; };

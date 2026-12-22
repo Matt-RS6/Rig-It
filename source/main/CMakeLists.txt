@@ -37,6 +37,7 @@ set(SOURCE_FILES
         gfx/ColoredTextAreaOverlayElementFactory.h
         gfx/DustPool.{h,cpp}
         gfx/EnvironmentMap.{h,cpp}
+        gfx/DecalSkin.{h,cpp}
         gfx/GfxActor.{h,cpp}
         gfx/GfxData.{h,cpp}
         gfx/GfxScene.{h,cpp}

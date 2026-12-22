@@ -356,7 +356,7 @@ void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
 {
     string k = r.kind[s], name = partName(r, s); bool heavy = heavyKind(k); vector3 at = heavy && @aim != null ? aim.h.world((aim.lo + aim.hi) * 0.5f) : pickPos;
     ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), @t != null ? truckYaw(t) : 0.f, r.cond[s]); if (@a == null) return;
-    Item@ it = info(a); paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); if (s == S_TANK && @t != null) { it.fuel = fuelIn(t); setFuel(t, 0.f); }
+    Item@ it = info(a); paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); lvDressItem(a, r.deco[s]); r.deco[s] = ""; if (s == S_TANK && @t != null) { it.fuel = fuelIn(t); setFuel(t, 0.f); }
     if (s == S_ENGINE) { Rig e; moveOver(r, e, s); @it.eng = e; dressItem(a); if (@t != null) { r.oil = r.water = 0.f; r.oilLife = 1.f; } } else r.kind[s] = "";
     if (s == S_TRANS && @t != null) { r.fluid = 0.f; it.fuel = r.clutch; }                      // the clutch goes along with it
     if (@t != null) refit(r); else { if (s == S_ENGINE) @info(stand).eng = null; dressItem(stand); }
@@ -369,7 +369,7 @@ void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
     Rig@ e = it.eng; if (s == S_ENGINE && @e == null) @e = bareEngine(k, it.cond);
     if (mount) { @info(stand).eng = e; @r = e; }
     else if (s == S_ENGINE) { moveOver(e, r, s); r.oil = r.water = 0.f; r.oilLife = 1.f; }
-    else { r.set(s, k, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; if (s == S_TRANS) { r.fluid = 0.f; r.clutch = fuel > 0.f ? fuel : 1.f; } }
+    else { r.set(s, k, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; r.deco[s] = it.deco; if (s == S_TRANS) { r.fluid = 0.f; r.clutch = fuel > 0.f ? fuel : 1.f; } }
     if (a.getId() == carryId) destroyCarried(); else dropItem(a.getId());
     if (@t != null) { BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel); } else dressItem(stand);
     play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pickPos, 0.6f); game.log("[RigIt] fit: " + k + " in " + SL_ID[s] + (@stand != null ? " on the stand" : ""));

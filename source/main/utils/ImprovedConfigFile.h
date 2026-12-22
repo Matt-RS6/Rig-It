@@ -61,22 +61,20 @@ public:
             = Ogre::ResourceGroupManager::getSingleton().createResource(
                 filename, resource_group_name, /*overwrite=*/true);
 
-        const size_t BUF_LEN = 2000;
-        char buf[BUF_LEN];
         SettingsBySection::iterator secIt;
         for (secIt = mSettingsPtr.begin(); secIt != mSettingsPtr.end(); secIt++)
         {
             if (secIt->first.size() > 0)
             {
-                int num_chars = std::snprintf(buf, BUF_LEN, "[%s]\n", secIt->first.c_str());
-                stream->write(buf, num_chars);
+                const std::string line = "[" + secIt->first + "]\n";
+                stream->write(line.c_str(), line.size());
             }
 
             SettingsMultiMap::iterator setIt;
             for (setIt = secIt->second->begin(); setIt != secIt->second->end(); setIt++)
             {
-                int num_chars = std::snprintf(buf, BUF_LEN, "%s%c%s\n", setIt->first.c_str(), separators[0], setIt->second.c_str());
-                stream->write(buf, num_chars);
+                const std::string line = setIt->first + separators[0] + setIt->second + "\n"; // Rig It: values can be longer than any fixed buffer (liveries)
+                stream->write(line.c_str(), line.size());
             }
         }
         return true;

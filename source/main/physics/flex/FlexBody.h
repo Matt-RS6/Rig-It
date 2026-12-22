@@ -33,6 +33,8 @@
 
 namespace RoR {
 
+class DecalSkin; struct DecalQuad; struct DecalHit; // Rig It: gfx/DecalSkin.h
+
 /// @addtogroup Gfx
 /// @{
 
@@ -91,6 +93,10 @@ public:
     RigItSpot     fb_hinge_a, fb_hinge_b;
     bool          fb_slide = false;                      //!< Moved by the distance between these two
     RigItSpot     fb_slide_a, fb_slide_b;
+    // Rig It: decals (gfx/DecalSkin.h). `to_truck`: from this mesh's own origin to the truck's.
+    void setDecals(std::vector<DecalQuad> const& quads, Ogre::Vector3 const& to_truck, float dirt);
+    void setDecalDirt(float dirt);
+    void pickDecal(Ogre::Vector3 const& from, Ogre::Vector3 const& dir, DecalHit& best);
 
     void computeFlexbody(); //!< Updates mesh deformation; works on CPU using local copy of vertex data.
     void updateFlexbodyVertexBuffers();
@@ -161,6 +167,9 @@ private:
     std::vector<NodeNum_t> m_forset_nodes;
     std::string m_orig_mesh_info;
     std::string m_orig_mesh_name;
+
+    std::unique_ptr<DecalSkin> m_decals; // Rig It
+    Ogre::Vector3 m_to_truck = Ogre::Vector3::ZERO;
 };
 
 /// @} // addtogroup Flex

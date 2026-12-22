@@ -18,5 +18,7 @@ After that `rebuild.sh` does the rest, `rebuild.sh street` or `rebuild.sh ground
 8. `forests.py`: trees, bushes and hedgerows; `textures.py`: what covers the ground
 9. `places.py`, `preview.py`, `mapdata.py`, `pack.py`: positions for the scripts, the in-game map, and the finished files
 
+10. `livery_site.py`: the livery shops. It changes the finished files, so run it after every `pack.py`; `../build_livery.py content/world` makes the building
+
 `tour.py` and `tour.as` drive a real truck along any road in the game and measure bumps. `diag5.py` and `draw5.py` check and draw the network.
 A save remembers where the garage stood, so moving it is fine: everything in it moves along.
