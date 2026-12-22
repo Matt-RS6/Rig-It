@@ -23,6 +23,7 @@ Item@ info(ItemClass@ a)
 string itemTitle(string kind)
 {
     if (kind == "wheel") return "wheel";
+    if (isWheel(kind)) return lower(kindTitle(kind));
     if (kind == "pads") return "brake pads";
     if (kind == "gascan") return "gas can";
     if (kind == "oil") return "jug of oil";
@@ -67,7 +68,7 @@ void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
 {
     string k = info(a).kind;
     if (heavyKind(k)) { hoistItem(a); return; }
-    float turn = k == "wheel" ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
+    float turn = isWheel(k) ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
     float t = clamp((now - pickAt) / 0.32f, 0.f, 1.f); if (ahead < 0.f && t < 1.f) at = pickFrom + (at - pickFrom) * (t * t * (3.f - 2.f * t));       // up from where it lay
     a.carryTo(at, quaternion(radian(turn), vector3(0, 1, 0)));
 }
@@ -140,7 +141,7 @@ bool onBed(BeamClass@ truck, vector3 p)
 }
 bool freeSlot(BeamClass@ truck, float halfHeight, vector3 &out where)
 {
-    Rig@ r = rigOf(truck); if (isSuv(r.kind[S_CAB])) { ItemClass@ c = carried(); return holdPlace(truck, @c == null ? vector3(0.28f, halfHeight, 0.28f) : c.getHalfSize(), carryId, where); }
+    Rig@ r = rigOf(truck); if (closedBody(r.kind[S_CAB])) { ItemClass@ c = carried(); return holdPlace(truck, @c == null ? vector3(0.28f, halfHeight, 0.28f) : c.getHalfSize(), carryId, where); }
     array<vector3> S = bedSlots(truck); float floor_ = r.bedSize().y;
     for (int layer = 0; layer < 2; layer++) for (uint s = 0; s < S.length(); s++)
     {
@@ -176,8 +177,8 @@ void offerItems()
         if (@t != null && hasFrame(t) && !heavyKind(k) && abs(t.getSpeed()) < 0.5f)
         {
             Rig@ r = rigOf(t); int in_ = holdDoor(r, t); vector3 l = toTruck(t, pos), b = r.bedSize();
-            if (in_ == 3) { if (!askPanel(t, "hatch")) in_ = 1; else sideHint = "Then the " + itemTitle(k) + " can go in"; }
-            if (in_ == 1 || in_ == 2) offer("inside", "Put the " + itemTitle(k) + (isSuv(r.kind[S_CAB]) ? " in the back" : " behind the seat"), in_ == 1 ? 0.8f : 1.1f);
+            if (in_ == 3) { if (!askPanel(t, isVan(r.kind[S_CAB]) ? "door_BR" : "hatch")) in_ = 1; else sideHint = "Then the " + itemTitle(k) + " can go in"; }
+            if (in_ == 1 || in_ == 2) offer("inside", "Put the " + itemTitle(k) + (closedBody(r.kind[S_CAB]) ? " in the back" : " behind the seat"), in_ == 1 ? 0.8f : 1.1f);
             else if (in_ == 0 && b.x > 0.f && bedSlots(t).length() > 0)
             {
                 float tail = r.tail() + (panelOpen(t, "tailgate") ? 0.42f : 0.f), front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > tail ? l.x - tail : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
@@ -204,7 +205,7 @@ void offerItems()
     if (@best != null)
     {
         Item@ it = info(best); string extra = "";
-        if (it.kind == "wheel" || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
+        if (isWheel(it.kind) || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
         if (it.kind == "oil" || it.kind == "coolant") extra = " (" + f1(it.cond * JUG) + " L)";
         if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
         offer("pick:" + best.getId(), (heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);

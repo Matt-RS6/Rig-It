@@ -71,18 +71,18 @@ def make(M):
     narrow('bench_narrow', False); narrow('bench_narrow_cloth', True)
 
     # ---- the fold-down bed: hinged on the left side, resting on the wheel well. Measured from the tail
-    M.TAIL.update(('sleeper','sleeper_legs','hatch')); a, b = -1.93, -.07; o, i = -.80, -.10; s = Soup()
-    for y in (o, i): s.beam((a,y,.905), (b,y,.905), .035, .035, m=ST)
-    for x in (a, (a+b)/2, b): s.beam((x,o,.905), (x,i,.905), .035, .035, up=(0,0,1), m=ST)
-    s.plate([(a+.01,o+.01),(b-.01,o+.01),(b-.01,i-.01),(a+.01,i-.01)], .918, .930, BK)
-    m0, m1 = .930, 1.030                                 # mattress, turned-down blanket, pillow at the front end
+    M.TAIL.update(('sleeper','sleeper_legs','hatch')); a, b = -1.93, -.07; o, i = -.72, -.02; s = Soup()                    # folded up, the mattress faces the wall
+    for y in (o, i): s.beam((a,y,.957), (b,y,.957), .035, .035, m=ST)
+    for x in (a, (a+b)/2, b): s.beam((x,o,.957), (x,i,.957), .035, .035, up=(0,0,1), m=ST)
+    s.plate([(a+.01,o+.01),(b-.01,o+.01),(b-.01,i-.01),(a+.01,i-.01)], .970, .982, BK)
+    m0, m1 = .982, 1.082                                 # mattress, turned-down blanket, pillow at the front end
     s.prism([(a+.02,m0),(a+.02,m1-.02),(a+.04,m1),(b-.04,m1),(b-.02,m1-.02),(b-.02,m0)], o+.02, i-.02, PA)
     s.prism([(a+.52,m0+.01),(a+.52,m1+.016),(b-.03,m1+.016),(b-.008,m1-.015),(b-.008,m0+.01)], o+.008, i-.008, PB)
     s.prism([(a+.50,m1),(a+.50,m1+.026),(a+.66,m1+.026),(a+.66,m1)], o+.004, i-.004, WH)
-    s.prism([(a+.06,m1),(a+.05,m1+.04),(a+.09,m1+.075),(a+.30,m1+.075),(a+.35,m1+.035),(a+.35,m1)], o+.10, i-.10, WH)
+    s.prism([(a+.06,m1),(a+.05,m1+.035),(a+.09,m1+.060),(a+.30,m1+.060),(a+.35,m1+.035),(a+.35,m1)], o+.10, i-.10, WH)
     s.to('sleeper')
     s = Soup()
-    for x in (a+.10, b-.10): s.beam((x,i-.02,.70), (x,i-.02,.89), .03, .03, up=(1,0,0), m=ST); s.box((x-.04,i-.05,.695), (x+.04,i+.01,.705), BK)
+    for x in (a+.10, b-.10): s.beam((x,i-.02,.70), (x,i-.02,.945), .03, .03, up=(1,0,0), m=ST); s.box((x-.04,i-.05,.695), (x+.04,i+.01,.705), BK)
     s.to('sleeper_legs')
 
 HX = lambda M, z: -.17*max(0, z-M.BELT)/(M.RT-M.BELT)    # the SUV's back leans forward above the belt line

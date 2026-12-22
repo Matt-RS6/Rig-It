@@ -379,6 +379,18 @@ rigit/bed_up
 	start_sound unpitched rigit_bed_up.wav
 }
 
+rigit/slide_open
+{
+	trigger_source repair
+	start_sound unpitched rigit_slide_open.wav
+}
+
+rigit/slide_shut
+{
+	trigger_source repair
+	start_sound unpitched rigit_slide_shut.wav
+}
+
 rigit/cash
 {
 	trigger_source repair

@@ -171,6 +171,7 @@ void Person::Update(Moment const& now, float dt)
         float dy = yaw - m_yaw; while (dy > Math::PI) dy -= TAU; while (dy < -Math::PI) dy += TAU; m_spin += (Clip(dy / dt, -8.f, 8.f) - m_spin) * k;
         m_was = now.pos; m_yaw = yaw;
     }
+    if (now.lying) { m_vel = V3::ZERO; m_spin = 0.f; m_step = 0.f; } // asleep: `rot` isn't a heading, and it doesn't walk
     if (sat || m_fresh) { m_from = m_rot; m_from_hip = m_hip; m_fade_len = 0.55f; m_fade = m_fresh ? 0.f : m_fade_len; m_seated = now.seated; }
     const float speed = m_vel.length(); const V3 way = speed > 0.05f ? m_vel / speed : V3::UNIT_X;
     const float run = Soft(2.7f, 4.6f, speed), going = Soft(0.05f, 0.7f, speed);

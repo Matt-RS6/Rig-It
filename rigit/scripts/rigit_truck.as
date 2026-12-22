@@ -23,9 +23,10 @@ int units(string k) { int i = kindOf(k); return i >= 0 ? KD_UNITS[i] : 0; }
 void initParts()
 {
     if (NS > 0) return;
-    NS = SL_ID.length(); initInside(); initPanels();
+    NS = SL_ID.length();
     S_CAB = slotOf("cab"); S_SEAT = slotOf("seat"); S_HOOD = slotOf("hood"); S_BED = slotOf("bed"); S_TAILGATE = slotOf("tailgate"); S_ENGINE = slotOf("engine"); S_RADIATOR = slotOf("radiator"); S_BATTERY = slotOf("battery"); S_TANK = slotOf("fuel_tank"); S_TRANS = slotOf("trans"); S_SHAFT = slotOf("driveshaft"); S_DIFF = slotOf("diff"); S_AXLE = slotOf("axle"); S_DOOR_L = slotOf("door_FL"); S_DOOR_R = slotOf("door_FR");
-    for (int i = 0; i < 4; i++) { S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
+    S_LIFT = slotOf("lift"); for (int i = 0; i < 4; i++) { S_FLARE.insertLast(slotOf("flare_" + CORNER[i])); S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
+    initInside(); initPanels();
     SL_OFFI.resize(NS); SL_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
     for (uint i = 0; i < NS; i++)
     {
@@ -38,6 +39,7 @@ void initParts()
         array<string>@ a = KD_SLOTS[i].split(" ");
         for (uint j = 0; j < a.length(); j++) KD_FIT[i].insertLast(slotOf(a[j]));
         string k = KD_ID[i]; if (k.findFirst("bed_") == 0) KD_BEDSIZE[i] = vector3(1.79f + 0.48f * KD_UNITS[i], k == "bed_tow" ? 0.93f : k == "bed_flat" || k == "bed_fifth" ? 0.96f : 0.70f, k == "bed_flat" ? 0.95f : 0.76f);
+        if (stepBed(k)) KD_BEDSIZE[i].z = 0.60f;
     }
 }
 
@@ -56,7 +58,7 @@ class Rig
     string config() const
     {
         string s = "f" + frame + "+";
-        for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; }
+        for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; if (isWheel(kind[i]) && kind[i] != "wheel") s += SL_ID[i] + "." + kind[i] + "+"; }      // which corner has which wheel
         return s;
     }
     void preset(int p)
@@ -75,6 +77,7 @@ class Rig
         {
             if (SL_ID[s].findFirst("pads") == 0) { if (a.find("brake_" + SL_ID[s].substr(5)) >= 0) set(s, "pads"); continue; }
             if (a.find(SL_ID[s]) < 0) continue;
+            if (S_WHEEL.find(s) >= 0) { set(s, "wheel"); for (uint k = 0; k < a.length(); k++) if (a[k].findFirst(SL_ID[s] + ".") == 0) set(s, a[k].substr(SL_ID[s].length() + 1)); continue; }
             for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && a.find(KD_ID[k]) >= 0 && (!behindSeat(s) || roomFor(kind[S_CAB], s).find(KD_ID[k]) >= 0)) set(s, KD_ID[k]);
         }
         dyeRig(this, trim);
@@ -82,7 +85,9 @@ class Rig
     void paintAll(color a, color b) { for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) { c1[i] = a; c2[i] = b; } }
     void dirtAll(float d) { for (uint i = 0; i < NS; i++) dirt[i] = d; }
     float tail() const { return 3.94f + 0.48f * frame; }
-    vector3 slotPos(int s) const { vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); return p; }
+    vector3 slotPos(int s) const { vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); p.y -= lift() * SL_DROP[s]; return p; }
+    float lift() const { return liftOf(kind[S_LIFT]); }
+    float rideUp() const { string w = kind[S_WHEEL[2]] != "" ? kind[S_WHEEL[2]] : kind[S_WHEEL[3]]; return lift() + wheelR(w) - TYRE_R; }      // how much higher than stock it stands: the road is this far below 0 in the truck's own frame
     vector3 bedSize() const { int k = kindOf(kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
 }
 array<Rig@> rigs;                                      // every vehicle we know the parts of
@@ -180,7 +185,7 @@ void paintRig(Rig@ r, BeamClass@ t)
     {
         sum += r.dirt[s]; if (!r.has(s) || SL_MESH[s] == "") continue;
         array<string>@ m = SL_MESH[s].split(" ");
-        for (uint i = 0; i < m.length(); i++) t.setPartPaint(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame) + ".mesh", r.c1[s], r.c2[s], r.dirt[s] * (SL_INSIDE[s] ? 0.2f : 1.f));
+        for (uint i = 0; i < m.length(); i++) t.setPartPaint(swap(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame), "~", r.has(S_LIFT) ? "_l" + units(r.kind[S_LIFT]) : "") + ".mesh", r.c1[s], r.c2[s], r.dirt[s] * (SL_INSIDE[s] ? 0.2f : 1.f));
     }
     t.setPartPaint("pickup_frame_" + r.frame + ".mesh", STOCK1, STOCK2, sum / NS); r.dirtShown = r.dirt[S_CAB];
 }
@@ -243,7 +248,7 @@ bool inGarage(vector3 p) { return flat(p, gLift) < 11.f; }
 float above(vector3 p) { return p.y - game.getGroundHeight(p); }
 bool raised(BeamClass@ t) { return above(nodeAt(t, "fr_A4Rd")) > 0.85f; }
 vector3 cornerPos(Rig@ r, BeamClass@ t, int i) { int w = wheelNo(t, i); return w >= 0 ? t.getWheelCentre(w) : t.getNodeByName(HUB_NODE[i]) >= 0 ? nodeAt(t, HUB_NODE[i]) : fromTruck(t, r.slotPos(S_WHEEL[i])); }
-bool cornerInAir(Rig@ r, BeamClass@ t, int i) { int w = wheelNo(t, i); return (w < 0 || !t.isWheelOnGround(w)) && above(cornerPos(r, t, i)) > 0.46f; }
+bool cornerInAir(Rig@ r, BeamClass@ t, int i) { int w = wheelNo(t, i); return (w < 0 || !t.isWheelOnGround(w)) && above(cornerPos(r, t, i)) > cornerClear(r, i); }
 int cornerOf(int s) { return CORNER.find(SL_ID[s].substr(SL_ID[s].length() - 2)); }
 string reachProblem(Rig@ r, BeamClass@ t, int s)
 {
@@ -259,6 +264,7 @@ string offProblem(Rig@ r, BeamClass@ t, int s)
     if (SL_INSIDE[s]) { string w = wayIn(r, t, s); if (w != "") return w; }
     string q = reachProblem(r, t, s); if (q != "") return q;
     if ((s == S_BED && loadCount(t) > 0) || (s == S_CAB && holdCount(t) > 0)) return "empty it first";
+    q = bodyOff(r, t, s); if (q != "") return q;
     if (heavyKind(r.kind[s]) && !inGarage(t.getVehiclePosition())) return "needs the garage hoist";
     EngineClass@ e = t.getEngine(); if (@e != null && e.isRunning() && r.has(S_ENGINE)) return "turn the engine off";
     return "";
@@ -269,15 +275,7 @@ string onProblem(Rig@ r, BeamClass@ t, int s, string k)
     for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) return "needs the " + lower(SL_TITLE[SL_ONI[s][i]]) + " first";
     if (behindSeat(s)) { string w = insideProblem(r, t, s, k); if (w != "") return w; } else if (s == S_SEAT) { string w = wayIn(r, t, s); if (w != "") return w; }
     for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i]) && !(SL_OFFI[s][i] == S_HOOD && s != S_ENGINE && panelOpen(t, "hood"))) return "the " + lower(SL_TITLE[SL_OFFI[s][i]]) + " is in the way";
-    if (SL_ID[s].findFirst("door_R") == 0 && !fourDoors(r.kind[S_CAB])) return "only crew cabs and four-door SUVs have rear doors";
-    if (s == S_TAILGATE && r.bedSize().y > 0.8f) return "this bed has no tailgate";
-    if ((s == S_BED || s == S_TAILGATE) && isSuv(r.kind[S_CAB])) return "the SUV body reaches the tail, there's no room for a bed";
-    if (s == S_CAB || s == S_BED)
-    {
-        string c = s == S_CAB ? k : r.kind[S_CAB], b = s == S_BED ? k : r.kind[S_BED]; int u = units(c) + units(b);
-        if (isSuv(c)) { if (b != "") return "it reaches the tail, take the bed off first"; if (u != r.frame) return "this body only fits the " + lower(FRAME_TITLE[u]) + " frame"; }
-        if (u > r.frame) return "the " + lower(FRAME_TITLE[r.frame]) + " frame is too short for " + (c != "" && b != "" ? "a " + lower(kindTitle(c)) + " and a " + lower(kindTitle(b)) : "it") + (u < 4 ? ", it takes the " + lower(FRAME_TITLE[u]) + " frame" : ", no frame is that long");
-    }
+    string q = bodyOn(r, s, k); if (q != "") return q;       // cab, bed, doors, fenders and wheels that go together
     return reachProblem(r, t, s);
 }
 float reachOf(int s) { return s == S_CAB || s == S_BED ? 2.1f : s == S_ENGINE || s == S_HOOD || s == S_SEAT || behindSeat(s) || s == S_TAILGATE || SL_ID[s].findFirst("bumper") == 0 || SL_ID[s] == "nose" || s == S_AXLE ? 1.6f : 1.2f; }
@@ -375,7 +373,7 @@ bool swapFrame(Rig@ r, int n)
 {
     int u = units(r.kind[S_CAB]) + units(r.kind[S_BED]);
     if (u > n) { bad("The " + lower(kindTitle(r.kind[S_CAB])) + " and " + lower(kindTitle(r.kind[S_BED])) + " don't fit on that frame"); return false; }
-    if (isSuv(r.kind[S_CAB]) && u != n) { bad("That SUV body only fits the " + lower(FRAME_TITLE[u]) + " frame"); return false; }
+    if (closedBody(r.kind[S_CAB]) && u != n) { bad("That " + bodyWord(r.kind[S_CAB]) + " only fits the " + lower(FRAME_TITLE[u]) + " frame"); return false; }
     r.frame = n; refit(r, "fr_"); good(FRAME_TITLE[n] + " frame under it"); saveSoon(); return true;
 }
 

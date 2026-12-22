@@ -18,7 +18,7 @@ t('rigit/crash', 'trigger_source break', 'gain_source break', 'gain_factors 0.35
 t('rigit/horn', 'trigger_source horn', 'sound unpitched rigit_horn.wav')
 t('rigit/shift', 'trigger_source shift', 'gain_source none', 'start_sound unpitched rigit_shift.wav')
 t('rigit/grind', 'trigger_source gear_slide', 'gain_source none', 'start_sound unpitched rigit_grind.wav')
-one = [f'step_{g}_{v}' for g in ('hard','dirt','grass','metal') for v in range(4)]+'jump land pick drop_light drop_can drop_metal drop_heavy drop_tyre part_off part_on can_shake door_open door_shut hood_open hood_shut gate_open gate_shut hatch_open hatch_shut bed_down bed_up cash click switch keys_up'.split()
+one = [f'step_{g}_{v}' for g in ('hard','dirt','grass','metal') for v in range(4)]+'jump land pick drop_light drop_can drop_metal drop_heavy drop_tyre part_off part_on can_shake door_open door_shut hood_open hood_shut gate_open gate_shut hatch_open hatch_shut bed_down bed_up slide_open slide_shut cash click switch keys_up'.split()
 for n in one: t(f'rigit/{n}', 'trigger_source repair', f'start_sound unpitched rigit_{n}.wav')      # started by the scripts
 for n in 'ratchet spray scrub lift_down fuel glug'.split(): t(f'rigit/{n}', 'trigger_source repair', f'sound unpitched rigit_{n}.wav')
 t('rigit/lift_up', 'trigger_source repair', 'start_sound unpitched rigit_lift_on.wav', 'sound unpitched rigit_lift_up.wav', 'stop_sound unpitched rigit_lift_off.wav')
