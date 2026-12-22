@@ -296,7 +296,7 @@ bool lvCtrl() { return ImGui::IsKeyDown(KC_LCTRL) || ImGui::IsKeyDown(KC_RCTRL);
 string lvType(string s, uint most)
 {
     if (ImGui::IsKeyPressed(KC_BACKSPACE, true) && s.length() > 0) return s.substr(0, s.length() - 1);
-    for (uint i = 0; i < LV_KEY.length() && s.length() < most; i++) if (ImGui::IsKeyPressed(LV_KEY[i], true)) { string c = LV_CHAR.substr(i, 1); if (lvShift()) c = c == "7" ? "&" : c == "1" ? "!" : c == "3" ? "#" : c; if (c != " " || s != "") s += c; }
+    for (uint i = 0; i < LV_KEY.length() && s.length() < most; i++) if (ImGui::IsKeyPressed(LV_KEY[i], false)) { string c = LV_CHAR.substr(i, 1); if (lvShift()) c = c == "7" ? "&" : c == "1" ? "!" : c == "3" ? "#" : c; if (c != " " || s != "") s += c; }
     return s;
 }
 bool lvField(int id, vector2 a, vector2 s, string v, string empty)                                 // click to type; the text itself is kept by the caller
@@ -604,44 +604,3 @@ array<string> LV_BOOK = {
     "Halvorsen Farm", "1,1;lg_farm,0,3260,930,960,0,370,100,1,f2efe6,f4c81f;pin2,0,1830,755,970,0,26,2000,1,f2efe6,f4c81f|1f5a36,f2efe6",
     "Calder Towing", "1,1;lg_tow,0,3300,935,960,0,370,100,1,16181b,f4c81f;hazard,0,1830,770,970,0,80,500,1,16181b,f4c81f;chevrons,2,0,-100,1110,-900,300,100,0,16181b,16181b|f4c81f,16181b",
     "Merrin Cab", "1,1;check_band,0,1830,1080,960,0,110,205,1,16181b,f2efe6;lg_cab,0,3260,860,960,0,320,100,1,16181b,16181b;text,0,1290,870,970,0,190,100,5,16181b,1,CAB;text,2,0,1500,1790,0,260,100,0,16181b,1,CAB|f4a01f,f4a01f"};
-
-// ---- test steps (only in test builds, see livt.sh) ----
-array<string> LT = {"bay:0&wear:Number seven&cam:1.2,1.1,2.0,1.29,0.95,0.97","cam:-2.6,2.2,0.9,0.4,1.1,0","fall:13,0,60","cam:-1.2,1.9,4.6,1.4,0.8,0","cam:0.2,2.2,-4.6,1.4,0.8,0","cam:-3.4,2.8,1.6,0.6,0.8,0","cam:-0.9,1.7,1.6,0.3,1,0.4"}; int ltN = -1; int ltShop = 0; bool ltF9 = false, ltCam = false, ltWorld = false; vector3 ltEye, ltAt; dictionary ltKeep;
-array<float> ltNums(string s) { array<string>@ f = s.split(","); array<float> o; for (uint i = 0; i < f.length(); i++) o.insertLast(parseFloat(f[i])); return o; }
-void ltStep(float dt)
-{
-    BeamClass@ t = actorById(truckId);
-    if (ltCam && (@t != null || ltWorld) && screen == SCR_NONE) { vector3 e = ltWorld ? ltEye : fromTruck(t, ltEye), z = (e - (ltWorld ? ltAt : fromTruck(t, ltAt))).normalisedCopy(), x = cross(vector3(0,1,0), z).normalisedCopy(); game.setCameraPosition(e); game.setCameraOrientation(quaternion(x, cross(z, x), z)); }
-    bool k = inputs.isKeyDown(KC_F9), go = k && !ltF9; ltF9 = k; if (!go) return; ltN++; if (ltN >= int(LT.length())) { game.log("[RigItTest] END"); return; }
-    array<string>@ all = LT[ltN].split("&");
-    for (uint i = 0; i < all.length(); i++)
-    {
-        string s = all[i]; int c = s.findFirst(":"); string w = c < 0 ? s : s.substr(0, c), v = c < 0 ? "" : s.substr(c + 1); @t = actorById(truckId);
-        if (w == "bay") { if (@t != null) removeActor(truckId); Rig r; r.preset(int(parseInt(v))); @rig = r; BeamClass@ b = spawnRigAt(rig, lvPoint(0, vector3(-rig.tail() * 0.5f + 0.2f, 0, 0)), lvYaw[0]); truckId = rig.id; setFuel(b, 40); b.setParkingBrake(true); game.setPersonPosition(lvPoint(0, vector3(3, 0, 5))); }
-        else if (w == "fall") { array<string> keep = rig.deco; removeActor(truckId); array<float> f = ltNums(v); BeamClass@ b = spawnRigAt(rig, lvPoint(0, vector3(30, f[0], 0)), f[1]); truckId = rig.id; b.setParkingBrake(true); if (f.length() > 2) b.carryTo(lvPoint(0, vector3(30, f[0], 0)), quaternion(radian(f[2] * 0.0174533f), vector3(0.25f, 0.1f, 1).normalisedCopy())); }
-        else if (w == "wear") { int q = LV_BOOK.find(v); if (q >= 0) v = LV_BOOK[q + 1]; int e = v.findLast("|"); if (e >= 0) { array<string>@ f = v.substr(e + 1).split(","); if (f.length() > 1) rig.paintAll(lvUnhex(f[0]), lvUnhex(f[1])); v = v.substr(0, e); } v = lvPack(lvRefit(v, rig.frame), rig.frame); for (uint q2 = 0; q2 < NS; q2++) if (rig.has(q2) && lvPanel(q2)) rig.deco[q2] = v; applyRig(rig, t); }
-        else if (w == "paint") { array<float> f = ltNums(v); rig.paintAll(PAINT_COL[int(f[0])], PAINT_COL[int(f[1])]); paintRig(rig, t); }
-        else if (w == "dirt") { rig.dirtAll(parseFloat(v)); paintRig(rig, t); }
-        else if (w == "cam") { array<float> f = ltNums(v); ltEye = vector3(f[0], f[1], f[2]); ltAt = vector3(f[3], f[4], f[5]); ltCam = true; ltWorld = false; }
-        else if (w == "free") ltCam = false;
-        else if (w == "off") { truckAction(t, "off:" + slotOf(v)); ItemClass@ a = carried(); game.log("[RigItTest] off " + v + ", wears " + (@a == null ? -1 : int(info(a).deco.length()))); }
-        else if (w == "put") { ItemClass@ a = carried(); carryId = -1; array<float> f = ltNums(v); if (@a != null) a.carryTo(fromTruck(t, vector3(f[0], f[1], f[2])), truckTurn(t)); }
-        else if (w == "fit") { for (uint q = 0; q < things.length(); q++) if (fitsSlot(info(things[q]).kind, slotOf(v))) { carryId = things[q].getId(); truckAction(t, "fit:" + slotOf(v)); break; } }
-        else if (w == "refit") refit(rig, "zz");
-        else if (w == "open") { BeamClass@ b = lvInBay(0); if (@b == null) game.log("[RigItTest] nothing in the bay"); else lvOpen(0, b); ltCam = false; }
-        else if (w == "say") { game.log("[RigItTest] " + (screen == SCR_LIVERY ? lvState() : rig.deco[S_CAB])); }
-        else if (w == "me") { array<float> f = ltNums(v); vector3 p = lvPoint(0, vector3(f[0], 0, f[1])), l = lvPoint(0, vector3(f[2], 0, f[3])) - p; game.setPersonPosition(p); game.setPersonRotation(radian(atan2(l.z, l.x))); }
-        else if (w == "hit") { array<float> f = ltNums(v); int m = 0; for (int q = 0; q < t.getNodeCount(); q++) { vector3 l = toTruck(t, t.getNodePosition(q)); if (l.distance(vector3(f[0], f[1], f[2])) < f[3]) m++; } game.log("[RigItTest] nodes near: " + m); }
-        else if (w == "save") { LocalStorageClass o("rigit_lt", "game", "Savegames"); lvPool.resize(0); int n = 0; for (uint q = 0; q < things.length(); q++) { o.setString("it" + n, things[q].getKind()); o.setInt("it" + n + "d", lvPoolAt(info(things[q]).deco)); n++; } lvSave(o); o.save(); game.log("[RigItTest] saved, " + lvPool.length() + " liveries, " + n + " items"); }
-        else if (w == "load") { LocalStorageClass o("rigit_lt", "game", "Savegames"); for (uint q = 0; q < NS; q++) rig.deco[q] = ""; lvLoad(o); applyRig(rig, t); game.log("[RigItTest] loaded, door " + rig.deco[S_DOOR_L].length() + ", cab " + rig.deco[S_CAB].length()); }
-        else if (w == "game") { tutStep = -1; money = 500; hasKeys = true; save(); game.log("[RigItTest] game saved, liveries " + lvPool.length()); }
-        else if (w == "go") { array<float> f = ltNums(v); game.setPersonPosition(vector3(f[0], game.getGroundHeight(vector3(f[0], 3000, f[1])), f[1])); }
-        else if (w == "shop") ltShop = int(parseInt(v));
-        else if (w == "map") { openMap(); mC = v2(lvShop[0]); mS = zoomTo = 0.25f; }
-        else if (w == "hour") game.setHour(parseFloat(v));
-        else if (w == "wcam") { array<float> f = ltNums(v); ltEye = lvPoint(ltShop, vector3(f[0], f[1], f[2])); ltAt = lvPoint(ltShop, vector3(f[3], f[4], f[5])); ltWorld = true; ltCam = true; }
-        else if (w == "drive") { game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", truckId}}); ltCam = false; }
-        else if (w == "swing") { array<string>@ f = v.split(","); t.setPartHidden(f[0], false); }
-        game.log("[RigItTest] step " + ltN + " " + s.substr(0, 60));
-    }
-}
