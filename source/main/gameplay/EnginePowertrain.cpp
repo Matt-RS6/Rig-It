@@ -160,7 +160,7 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     const float speed = m_actor->ar_avg_wheel_speed;
     if (simple)
     {
-        const bool backwards = p.spec.manual ? p.gear() < 0 : p.selector == Powertrain::REVERSE;
+        const bool backwards = p.spec.manual ? p.wantedGear() < 0 : p.selector == Powertrain::REVERSE;
         if (backwards) std::swap(accl, brake);
 
         // S brings it to a stop and it stays there, brakes held for you; S again backs up. W always means forward.

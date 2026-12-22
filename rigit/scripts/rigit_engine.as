@@ -146,6 +146,7 @@ void drawCluster(BeamClass@ t)
     for (int i = 0; i <= 12; i++) { vector2 d = dir(-120 + 20 * i); bool big = i % 2 == 0; dl.AddLine(c + d * (R - (big ? 17.f : 11.f) * U), c + d * (R - 2.f * U), rgb(0xffffff, big ? 0.9f : 0.45f), (big ? 2.6f : 1.6f) * U); if (big) txtMid(F_BOLD, 18, c + d * (R - 31.f * U), i * 500 >= red ? rgb(0xff7a66) : rgb(0xffffff, 0.85f), "" + i / 2); }
     vector2 nd = dir(-120 + 240 * clamp(rpm / top, 0, 1.02f)); dl.AddLine(c + nd * 46.f * U, c + nd * (R - 9.f * U), rgb(0xffb03a), 4.f * U);
     txtMid(F_HEAD, 50, c + vector2(0, -8) * U, C_WHITE, f0(imperial() ? v * 2.23694f : v * 3.6f)); txtMid(F_BOLD, 14, c + vector2(0, 22) * U, rgb(0xffffff, 0.55f), imperial() ? "mph" : "km/h");
+    if (on && t.getParkingBrake()) txtMid(F_BOLD, 15, c + vector2(0, -44) * U, C_RED, "BRAKE");
     // the lever
     float gy = c.y + 60.f * U;
     if (e.isManual())

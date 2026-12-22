@@ -309,6 +309,7 @@ void menuChoice(int n)
 }
 void walkHints(BeamClass@ t)
 {
+    if (@t != null) lockDoors(rigOf(t), t);
     if (offId != "" || sideHint != "" || @t == null) return;
     float d = flat(pos, fromTruck(t, vector3(1.3f, 0, 0)));
     Rig@ r = rigOf(t);
