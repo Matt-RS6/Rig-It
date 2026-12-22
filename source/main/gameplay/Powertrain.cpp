@@ -32,11 +32,19 @@ void Powertrain::Setup(const PowertrainSpec& s)
     spec = s;
     const float w = s.converter_stall_rpm / RPM;
     m_conv_k = s.curve(s.converter_stall_rpm) / (w * w); // the pump takes all the engine has at that speed
-    oil = s.oil_capacity; coolant = s.coolant_capacity;
+    oil = s.oil_capacity; coolant = s.coolant_capacity; fluid = s.fluid_capacity;
     selector = s.manual ? NEUTRAL : PARK;
 }
 
 float Powertrain::rpm() const { return w_engine * RPM; }
+float Powertrain::turboSpeed() const { return spec.boost_share > 0.f ? 0.22f * clampf(w_engine * RPM / spec.max_rpm, 0.f, 1.f) + 0.78f * std::sqrt(std::max(0.f, boost)) : 0.f; }
+
+float Powertrain::IdleTarget() const
+{
+    const float high = (spec.cold_idle_rpm - spec.idle_rpm) * (1.f - ramp(t_block, 55.f, 80.f));
+    const bool in_gear = spec.manual ? m_want_gear != 0 : selector != PARK && selector != NEUTRAL;
+    return spec.idle_rpm + (in_gear ? 0.28f : 1.f) * high;
+}
 
 // ---------------------------------------------------------------- one step of everything
 
@@ -46,7 +54,8 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
 
     const float now = this->rpm();
     const float cold = ramp(t_oil, 70.f, 0.f);           // 1 = freezing cold
-    const float idle = spec.idle_rpm * (1.f + 0.35f * ramp(t_block, 60.f, 10.f)); // fast idle until it's warm
+    if (running) idle_now = approach(idle_now, this->IdleTarget(), dt * 900.f); else idle_now = this->IdleTarget();
+    const float idle = idle_now;
     const float full = spec.curve(now);
 
     // the idle governor: gives whatever it takes to hold idle, within reason
@@ -54,7 +63,7 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
     {
         const float err = (idle - now) / idle;
         m_idle_i = clampf(m_idle_i + err * dt * 0.9f, 0.f, 0.32f);
-        if (now > idle * 1.6f) m_idle_i = std::min(m_idle_i, 0.10f);
+        if (now > idle * 1.4f) m_idle_i = std::min(m_idle_i, 0.10f);
         const float hold = now < idle * 1.25f ? clampf(m_idle_i + 1.1f * err, 0.f, 0.48f) : 0.f;
         mixture = std::max(in.throttle, hold);
     }
@@ -63,14 +72,23 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
     float torque = 0.f;                                  // on the crank, besides what the transmission takes
     engine_torque = 0.f;
     // friction and pumping: more with revs, with a closed throttle, with cold oil, and a lot more with none
-    const float drag = spec.friction * (0.12f + 0.88f * now / spec.max_rpm * (1.f - 0.75f * mixture)) * (1.f + 1.2f * cold) + m_starved * spec.peak_torque * 0.9f;
+    const float pumping = spec.diesel ? 0.50f : 1.f - 0.75f * mixture; // a diesel has nothing to suck against, so it hardly holds back
+    const float drag = spec.friction * (0.12f + 0.88f * now / spec.max_rpm * pumping) * (1.f + 1.2f * cold) + m_starved * spec.peak_torque * 0.9f;
     torque -= drag * clampf(now / 60.f, -1.f, 1.f);
+
+    // turbo: the harder it works and the faster it turns, the more exhaust there is to spin it, and that takes a moment
+    if (spec.boost_share > 0.f)
+    {
+        const float flow = running ? ramp(now, spec.boost_rpm * 0.5f, spec.boost_rpm) : 0.f;
+        const float want = flow * clampf(1.25f * mixture - 0.12f, 0.f, 1.f);
+        boost += (want - boost) * clampf(dt / (want > boost ? spec.boost_lag * (1.5f - flow) : 0.45f), 0.f, 1.f);
+    }
 
     if (running && in.contact)
     {
         const float sick = (1.f - 0.45f * ramp(t_block, 122.f, 140.f)) * (0.75f + 0.25f * ramp(engine_health, 0.f, 0.5f)); // pinging hot, or worn out
         const float limiter = 1.f - ramp(now, spec.max_rpm * 1.06f, spec.max_rpm * 1.12f);
-        engine_torque = full * mixture * sick * limiter;
+        engine_torque = full * mixture * sick * limiter * (1.f - spec.boost_share * (1.f - boost));
         torque += engine_torque;
     }
     if (in.contact && in.starter && !running && m_starved < 0.5f) // a geared motor: strong, and out of breath at 230 rpm
@@ -81,15 +99,20 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
     // it catches once it has turned over for a moment, whether the starter or the road is turning it
     if (!running && in.contact && in.may_run && m_starved < 0.5f && now > 140.f) m_crank_t += dt; else m_crank_t = std::max(0.f, m_crank_t - 3.f * dt);
     m_grace = running ? m_grace - dt : 1.2f;
+    // a cold diesel wants its glow plugs hot first; without them it cranks and cranks
+    const float chill = ramp(t_block, 50.f, 0.f);
+    if (spec.diesel) glow = in.contact && !running && chill > 0.f ? std::min(1.f, glow + dt / (1.5f + 5.f * chill)) : std::max(0.f, glow - dt / 15.f);
+    m_glowing = spec.diesel && in.contact && !running && chill > 0.f && glow < 0.98f;
+    const float crank = spec.diesel ? 0.65f + chill * (0.7f + 4.5f * (1.f - glow)) + 1.0f * (1.f - engine_health) : 0.55f + 0.6f * cold + 0.8f * (1.f - engine_health);
     if (running && ((now < spec.stall_rpm && m_grace < 0.f) || now < 60.f || !in.contact || !in.may_run))
     {
         running = false;
         if (in.contact && in.may_run) m_events |= EV_STALLED;
     }
-    else if (!running && m_crank_t > (in.starter ? 0.55f + 0.6f * cold + 0.8f * (1.f - engine_health) : 0.3f))
+    else if (!running && m_crank_t > (in.starter ? crank : 0.3f))
     {
         running = true; m_crank_t = 0.f; m_grace = 1.2f;
-        m_idle_i = 0.32f;
+        m_idle_i = 0.24f;
         m_events |= EV_STARTED;
     }
 
@@ -130,14 +153,14 @@ void Powertrain::Converter(float wp, float wt, float& pump, float& turbine) cons
 float Powertrain::UpshiftRpm(int g, float a) const   // engine speed in gear g at which the next one takes over
 {
     static const float LIGHT[] = {1.75f, 1.95f, 2.35f, 2.35f, 2.35f};
-    const float lo = spec.idle_rpm * LIGHT[std::min(g - 1, 4)], hi = spec.max_rpm * 0.93f;
+    const float lo = spec.light_rpm * LIGHT[std::min(g - 1, 4)], hi = spec.max_rpm * 0.93f;
     return lerpf(lo, hi, std::pow(a, 1.6f));
 }
 
 float Powertrain::DownshiftRpm(int g, float a) const // engine speed it would have in gear g, below which it drops back to g
 {
     static const float LIGHT[] = {1.20f, 1.25f, 1.70f, 1.70f, 1.70f};
-    const float lo = spec.idle_rpm * LIGHT[std::min(g - 1, 4)], hi = spec.max_rpm * 0.80f;
+    const float lo = spec.light_rpm * LIGHT[std::min(g - 1, 4)], hi = spec.max_rpm * 0.80f;
     return lerpf(lo, hi, std::pow(a, 2.4f));
 }
 
@@ -227,19 +250,22 @@ void Powertrain::StepAutomatic(const PowertrainInput& in, float dt)
 
     float tp, tt;
     this->Converter(w_engine, w_input, tp, tt);
+    // it runs on its fluid: with half of it gone the pump draws air, with none nothing turns the wheels
+    const float primed = ramp(fluid, 0.12f * spec.fluid_capacity, 0.60f * spec.fluid_capacity);
+    tp *= primed; tt *= primed;
 
     // the converter clutch: third gear and up, warm, steady, not straining
     const bool may_lock = m_gear >= 3 && m_shift_t < 0.f && m_since_shift > 1.2f && t_oil > 35.f && m_pedal < 0.70f && in.brake < 0.05f
-        && w_input * RPM > spec.idle_rpm * 1.55f && running;
+        && w_input * RPM > spec.light_rpm * 1.55f && running;
     lockup = approach(lockup, may_lock ? 1.f : 0.f, dt / (may_lock ? 0.7f : 0.12f));
-    const float lock_cap = lockup * lockup * spec.peak_torque * 1.1f;
+    const float lock_cap = lockup * lockup * spec.peak_torque * 1.1f * primed;
     const float tl = lock_cap > 0.f ? m_lock.Step(w_engine - w_input, lock_cap, lock_cap, 1500.f, 5.f, dt) : (m_lock.Reset(), 0.f);
 
     load_torque = tp + tl;
     const float into = tt + tl;
 
     // gear clutches
-    const float strong = spec.peak_torque * spec.converter_ratio * 1.5f * (0.25f + 0.75f * ramp(trans_health, 0.f, 0.35f)) * (1.f - 0.6f * ramp(t_trans, 140.f, 170.f));
+    const float strong = spec.peak_torque * spec.converter_ratio * 1.5f * (0.25f + 0.75f * ramp(trans_health, 0.f, 0.35f)) * (1.f - 0.6f * ramp(t_trans, 140.f, 170.f)) * primed * primed;
     float tg = 0.f, out = 0.f;
     if (m_gear == 0)
     {
@@ -319,14 +345,15 @@ void Powertrain::StepManual(const PowertrainInput& in, float dt)
         if (m_want_gear > 1 && std::fabs(in.wheel_w) < 1.5f && m_shift_t < 0.f) this->ShiftTo(1);
         const bool changing = m_gear != m_want_gear;
         const float in_gear = m_gear ? in.wheel_w * Ratio(m_gear) * RPM : 0.f;
+        const float low = std::max(spec.light_rpm, idle_now);
         float want = 0.f;
         if (changing || m_gear == 0) want = 1.f;
-        else if (in_gear < spec.idle_rpm * 1.15f) // pulling away or stopping: slip it at the bite point, more grip as the revs come up
+        else if (in_gear < low * 1.15f) // pulling away or stopping: slip it at the bite point, more grip as the revs come up
         {
-            const float launch = spec.idle_rpm * (1.15f + 0.9f * in.throttle);
-            want = in.throttle < 0.03f ? 1.f : lerpf(0.80f, 0.26f, ramp(w_engine * RPM, spec.idle_rpm * 1.0f, launch));
+            const float launch = low * (1.15f + 0.9f * in.throttle);
+            want = in.throttle < 0.03f ? 1.f : lerpf(0.80f, 0.26f, ramp(w_engine * RPM, low, launch));
         }
-        m_auto_pedal = approach(m_auto_pedal, want, dt / (want > m_auto_pedal ? 0.10f : in_gear < spec.idle_rpm * 1.15f ? 0.35f : 0.28f));
+        m_auto_pedal = approach(m_auto_pedal, want, dt / (want > m_auto_pedal ? 0.10f : in_gear < low * 1.15f ? 0.35f : 0.28f));
         pedal = m_auto_pedal;
         if (changing && m_auto_pedal > 0.95f && m_gear != 0) { m_gear = 0; m_gearbox.Reset(); }
     }
@@ -371,11 +398,12 @@ void Powertrain::StepManual(const PowertrainInput& in, float dt)
     }
     const int g = m_gear ? m_gear : m_want_gear;
     const float out = g ? tg * Ratio(g) : 0.f;
-    m_wheel_torque = out * (out * in.wheel_w > 0.f ? 0.96f : 1.f);
+    const float dry = ramp(fluid, 0.60f * spec.fluid_capacity, 0.12f * spec.fluid_capacity); // metal on metal: it drives, but not for long
+    m_wheel_torque = out * (out * in.wheel_w > 0.f ? 0.96f - 0.22f * dry : 1.f);
     m_engagement = bite;
 
     m_clutch_kj += std::fabs(tc * slip) * dt * 0.001f;
-    m_slip_kj += (0.04f * std::fabs(out * in.wheel_w) + 0.03f * w_input * w_input * 0.3f) * dt * 0.001f;
+    m_slip_kj += ((0.04f + 0.10f * dry) * std::fabs(out * in.wheel_w) + 0.03f * w_input * w_input * 0.3f) * dt * 0.001f;
 }
 
 // ---------------------------------------------------------------- heat, oil and what they do to the metal
@@ -391,7 +419,7 @@ void Powertrain::StepHeat(const PowertrainInput& in, float dt)
 
     // Coolant takes about as much heat as the crank gets, plus most of the friction. The metal and water store it;
     // it warms up a bit over twice as fast as the real thing.
-    heat_kw = running ? 0.85f * shaft_kw + 0.6f * fric_kw + 5.f * size * now / 1000.f : 0.f;
+    heat_kw = running ? 0.85f * shaft_kw * (1.f + 0.12f * boost) + 0.6f * fric_kw + 5.f * size * now / 1000.f : 0.f;
     const float store = (70.f + 70.f * size) * (0.6f + 0.4f * level) * 0.42f;
     thermostat += (ramp(t_block, 86.f, 96.f) - thermostat) * clampf(dt / 2.f, 0.f, 1.f);
     fan += ((running ? ramp(t_block, 92.f, 102.f) * clampf(now / 2500.f, 0.25f, 1.f) : 0.f) - fan) * clampf(dt / 1.5f, 0.f, 1.f);
@@ -438,6 +466,7 @@ void Powertrain::StepHeat(const PowertrainInput& in, float dt)
         m_events |= EV_BOILED;
     }
     t_block = std::min(t_block, 230.f);
+    wear_trans += dt * ramp(fluid, 0.60f * spec.fluid_capacity, 0.12f * spec.fluid_capacity) * std::fabs(w_input) / 260.f * (spec.manual ? 0.0028f : m_gear != 0 ? 0.0018f : 0.0004f);
     if (!spec.manual) wear_trans += dt * ramp(t_trans, 135.f, 175.f) * 0.004f;
     wear_clutch += clutch_kw * dt * 1.6e-5f * (1.f + 12.f * ramp(t_clutch, 220.f, 420.f));
 }

@@ -13,6 +13,8 @@
 #include "rigit_items.as"
 #include "rigit_truck.as"
 #include "rigit_body.as"         // what goes together with what
+#include "rigit_motor.as"
+#include "rigit_wrench.as"        // markers, what blocks what, engines off the truck
 #include "rigit_engine.as"
 #include "rigit_sound.as"
 #include "rigit_lights.as"
@@ -36,7 +38,7 @@ void endGame()
 {
     ready = false; story = false; closeMenu(); screen = SCR_NONE; mapReady = false; hasWay = false; @wayNode = null; routeP.resize(0); console.cVarSet("rigit_screen", "false"); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
     cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
-    rigs.resize(0); @rig = Rig(); near_.resize(0); @chainTop = null; @chainLow = null;
+    rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
     console.cVarSet("rigit_story", "false");
@@ -106,7 +108,7 @@ void startStory()
     if (isNew)
     {
         game.setPersonPosition(G_START); game.setPersonRotation(radian(atan2(G_BENCH.z - G_START.z, G_BENCH.x - G_START.x)));
-        ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
+        ItemClass@ st = spawnItem("engine_stand", garagePoint(-5.3f, 1.3f, 0.02f), GARAGE_YAW + 180.f); ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
         spawnItem("gascan", G_CAN + vector3(0, 0.05f, 0), GARAGE_YAW);
     }
     else
@@ -117,6 +119,8 @@ void startStory()
         {
             string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k));
             ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
+            if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece
+            if (@a != null && db.exists(k + "eng")) { @info(a).eng = unpackEngine(db.getString(k + "eng")); dressItem(a); }
             if (@a == null || kindOf(kind) < 0) continue;
             if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
@@ -149,7 +153,7 @@ void save()
     bool onLift = flat(t.getVehiclePosition(), gLift) < 6.f;
     db.setVector3("truckPos", onLift ? garagePoint(-1.42f, 0) : fromTruck(t, vector3(0, -rig.rideUp(), 0))); db.setFloat("truckYaw", onLift ? GARAGE_YAW : truckYaw(t));
     db.setFloat("fuel", fuelIn(t)); EngineClass@ en = t.getEngine();
-    db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
+    db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("transFluid", rig.fluid); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
     if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
     db.setVector3("playerPos", @me == null ? pos : fromTruck(t, vector3(1.3f, 0, 1.6f)));
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
@@ -161,7 +165,7 @@ void save()
         string k = things[i].getKind(); if (cargoIds.find(things[i].getId()) >= 0 || isStationCan(things[i])) continue;
         vector3 p = things[i].getPosition();
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
-        Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); n++;
+        Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); n++;
     }
     saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
@@ -181,9 +185,11 @@ void load()
             array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
+        if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
     }
     else loadOld();
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
+    rig.fluid = db.exists("transFluid") ? db.getFloat("transFluid") : -1.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = db.getInt("rep" + i);
     job.type = db.getInt("jobType"); job.src = db.getInt("jobSrc"); job.dst = db.getInt("jobDst"); job.count = db.getInt("jobCount"); job.cargo = db.getString("jobCargo"); if (job.cargo == "none") job.cargo = "";
     job.pay = db.getFloat("jobPay"); job.limit = db.getFloat("jobLimit"); timeLeft = db.getFloat("jobLeft"); job.first = db.getBool("jobFirst"); stage = db.getInt("jobStage");
@@ -209,7 +215,7 @@ void loadOld()
 float frameTime = 0.f; bool wasStill = false; bool vDown = false, screenWas = false;
 void frameStep(float dt)
 {
-    now += dt; frameTime = dt < 0.1f ? dt : 0.1f; near_.resize(0);
+    now += dt; frameTime = dt < 0.1f ? dt : 0.1f;
     string map = ""; game.getLoadedTerrain(map);
     if (map == "") { if (ready) endGame(); return; }     // main menu: nothing to run
     @actors = game.getAllTrucks(); @things = game.getAllItems();
@@ -254,10 +260,11 @@ void frameStep(float dt)
     bool controls = updateLift(dt);
     if (@me == null)
     {
-        if (@t != null) updateTool(t);
-        if (!controls)
+        if (@t != null) updateTool(t); leanIn(t);
+        if (controls) { if (spots.length() > 0) forgetSpots(); }
+        else
         {
-            if (@t != null) offerTruck(t);
+            aimSpots(t);
             offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse();
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
         }
@@ -266,7 +273,7 @@ void frameStep(float dt)
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
         if (act != "") { doAction(act, t); @t = workTruck(); }
-        walkHints(t); drawNear(); drawBar(); drawDip();
+        walkHints(t); drawSpots(); drawBar(); drawDip();
     }
     else
     {
@@ -293,14 +300,14 @@ void doAction(string id, BeamClass@ t)
 {
     if (id == "drop") putDown();
     else if (id == "bed" && @t != null) loadIntoBed(t);
-    else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE) tool = T_NONE; pickFrom = a.getPosition(); pickAt = now; game.personTouch(inReach(pickFrom), 0.42f); pickUp(a); } }
+    else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE && tool != T_WRENCH) tool = T_NONE; pickFrom = a.getPosition(); pickAt = now; game.personTouch(inReach(pickFrom), 0.42f); pickUp(a); } }
     else if (id == "light") { game.personTouch(switchPos() + vector3(0, 1.25f, 0), 0.6f); flipLights(); }
     else if (shopAction(id)) {}
     else if (houseAction(id)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}
     else if (engineAction(id, t)) {}
-    else if (@t != null) truckAction(t, id);
+    else wrenchAction(t, id);
 }
 void menuChoice(int n)
 {
@@ -314,7 +321,8 @@ void walkHints(BeamClass@ t)
     if (offId != "" || sideHint != "" || @t == null) return;
     float d = flat(pos, fromTruck(t, vector3(1.3f, 0, 0)));
     Rig@ r = rigOf(t);
-    if (d < 2.6f) sideHint = !r.has(S_CAB) ? (tool == T_WRENCH ? "No cab on it" : "No cab on it    R: wrench") : !r.has(S_SEAT) ? (tool == T_WRENCH ? "No seat to sit on" : "No seat to sit on    R: wrench") : !hasKeys ? "Locked. The keys must be around here somewhere" : upOnLift(t) ? "Lower the lift to get in    R: wrench" : tool == T_WRENCH ? "Wrench out    R: put it away" : "ENTER: get in    R: wrench    M: map";
+    if (tool == T_WRENCH) { if (@aim == null && d < 2.6f) sideHint = raised(t) || !inGarage(pos) ? "R: put the wrench away" : "Raise the truck to get at what's under it    R: put the wrench away"; return; }
+    if (d < 2.6f) sideHint = !r.has(S_CAB) ? "No cab on it    R: wrench" : !r.has(S_SEAT) ? "No seat to sit on    R: wrench" : !hasKeys ? "Locked. The keys must be around here somewhere" : upOnLift(t) ? "Lower the lift to get in    R: wrench" : "ENTER: get in    R: wrench    M: map";
 }
 /// Hold Backspace: a tow back to the garage, truck set upright
 void towHome(BeamClass@ t, float dt)

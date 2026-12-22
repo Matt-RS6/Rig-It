@@ -1,0 +1,192 @@
+"""The engines, part by part: bare long block, cylinder head(s), intake, exhaust manifold(s), starter.
+
+Five families: i4, v6, v8 burn gas, d4 and d6 are diesels. A V engine's heads and manifolds are one part, both sides together.
+The turbo diesels (d4t, d6t) have a stiffer block and a manifold that carries the turbo and its pipes; everything else is shared.
+Called by model.py. Same axes: x to the back, y to the right, z up. The gearbox bolts on at x = .36, every manifold
+ends at the exhaust pipe's flange (.64, .24, .36), the starter sits low on the left.
+"""
+from model import *
+
+def fan(s, x, z, n, r, x1):
+    """fan, its hub and the shaft back to x1"""
+    s.tube([(x-.012,0,z),(x1,0,z)], .028, 8, BK)
+    for i in range(n):
+        t = i*2*math.pi/n+.3; d = V((0,math.cos(t),math.sin(t))); o = V((x,0,z)); s.beam(o+d*.02, o+d*r, .075, .006, up=(1,.45*math.sin(t),-.45*math.cos(t)), m=BK)
+def belt(s, x, *runs):
+    for (y0, z0), (y1, z1) in runs: s.beam((x,y0,z0), (x,y1,z1), .022, .008, up=(0,z1-z0,-(y1-y0)), m=RB)
+def flywheel(s, b): s.tube([(b+.012,0,.60),(b+.035,0,.60)], .165, 12, ST)
+def xprism(s, outline, x0, x1, m):
+    """(y, z) outline pulled along x"""
+    n = len(outline); return s.add([(x0,y,z) for y, z in outline]+[(x1,y,z) for y, z in outline], [tuple(range(n)), tuple(range(2*n-1,n-1,-1))]+[(i,n+i,n+(i+1)%n,(i+1)%n) for i in range(n)], m)
+
+# ---------------------------------------------------------------- four in a row
+def inline4():
+    p = 'engine_i4'; a, b = -.20, .32; X = [a+.075+i*.125 for i in range(4)]; s = Soup()
+    s.box((a,-.125,.52), (b,.125,.735), AL); s.box((a-.012,-.135,.52), (b+.012,.135,.545), AL)                                                # block, rail
+    for x in X: s.tube([(x,0,.73),(x,0,.737)], .047, 12, BK)                                                                                   # bores, seen when the head is off
+    s.prism([(a+.02,.52),(b-.02,.52),(b-.03,.375),(b-.24,.375),(b-.30,.44),(a+.03,.44)], -.105, .105, BK)                                       # oil pan
+    s.tube([(b-.06,-.12,.60),(b-.06,-.18,.70)], .035, 8, BK); s.tube([(b-.06,-.18,.70),(b-.06,-.195,.735)], .045, 8, RD)                        # distributor
+    s.tube([(a+.12,.12,.60),(a+.12,.215,.585)], .045, 8, RD)                                                                                    # oil filter
+    s.box((a-.045,-.10,.50), (a,.10,.735), AL); s.tube([(a-.045,0,.755),(a+.004,0,.755)], .066, 10, AL)                                         # timing cover, water pump
+    s.tube([(a-.085,0,.56),(a-.045,0,.56)], .075, 10, FR); s.tube([(a-.085,0,.755),(a-.045,0,.755)], .058, 10, FR)
+    s.tube([(a-.085,-.185,.70),(a-.06,-.185,.70)], .034, 8, FR); s.tube([(a-.055,-.185,.70),(a+.09,-.185,.70)], .062, 8, AL); s.beam((a-.02,-.10,.66), (a-.02,-.185,.70), .04, .03, up=(1,0,0), m=ST)
+    belt(s, a-.07, ((.066,.545),(.058,.76)), ((-.04,.80),(-.20,.734)), ((-.045,.50),(-.212,.675))); fan(s, a-.14, .755, 5, .185, a-.085); flywheel(s, b)
+    for sd in (-1, 1): s.box((0,sd*.125,.56), (.12,sd*.40,.585), FR); s.box((.02,sd*.12,.545), (.10,sd*.19,.64), FR)
+    s.to(p, smooth=True)
+    s = Soup(); s.box((a+.005,-.115,.735), (b-.005,.115,.84), ST); s.box((a+.02,-.085,.84), (b-.02,.085,.895), ER); s.box((a+.035,-.065,.895), (b-.035,.065,.912), ER)      # head, valve cover, plug leads
+    s.tube([(a+.10,0,.91),(a+.10,0,.935)], .026, 8, BK)
+    for x in X: s.tube([(b-.06,-.19,.735),(lerp(x,b-.06,.4),-.155,.90),(x,-.07,.925),(x,-.05,.905)], .007, 4, BK)
+    s.to('head_i4', smooth=True)
+    s = Soup()                                                                                                                                 # log, carburettor, air cleaner
+    for x in X: s.tube([(x,-.115,.79),(x,-.19,.80)], .022, 6, AL)
+    s.box((a+.05,-.25,.77), (b-.04,-.185,.84), AL); s.box((a+.19,-.27,.84), (a+.33,-.17,.92), ST); s.tube([(a+.26,-.20,.92),(a+.26,-.20,.94)], .06, 8, BK); s.tube([(a+.26,-.18,.94),(a+.26,-.18,1.01)], .155, 12, BK); s.tube([(a+.26,-.18,1.01),(a+.26,-.18,1.022)], .135, 12, CH)
+    s.to('intake_i4', smooth=True)
+    s = Soup()                                                                                                                                 # four runners into one pipe
+    for x in X: s.tube([(x,.115,.79),(x+.01,.175,.785),(x+.03,.20,.73)], .024, 6, ST)
+    s.beam((a+.07,.205,.72), (b+.0,.205,.70), .06, .07, m=ST); s.tube([(b-.08,.21,.70),(b+.06,.235,.60),(.55,.24,.42),(.64,.24,.36)], .028, 6, ST)
+    s.to('manifold_i4', smooth=True)
+
+def turbo(s, c, ax, out, r=.070):
+    """turbine, bearing housing and compressor on one shaft along ax (compressor at the far end), each housing with its snail"""
+    c, ax, out = V(c), V(ax), V(out)
+    s.tube([c-ax*.085,c-ax*.080,c-ax*.030,c-ax*.025], [r*.75,r,r,r*.75], 12, ST); s.tube([c-ax*.03,c+ax*.02], r*.5, 8, FR); s.tube([c+ax*.015,c+ax*.02,c+ax*.072,c+ax*.078], [r*.8,r*1.06,r*1.06,r*.7], 12, AL)
+    s.tube([c+ax*.075,c+ax*.105], r*.56, 10, AL); s.tube([c+ax*.105,c+ax*.112,c+ax*.180,c+ax*.186], [r*.6,r*.78,r*.62,r*.45], 10, BK)            # inlet with a cone filter on it
+    q = c+ax*.046+out*(r*.55); s.beam(q, q+out*.050, .054, .054, up=ax, m=AL)
+def diesel4():
+    a, b = -.22, .32; X = [a+.085+i*.127 for i in range(4)]
+    for p in ('engine_d4', 'engine_d4t'):
+        t = p.endswith('t'); s = Soup()
+        s.box((a,-.140,.52), (b,.140,.755), ST); s.box((a-.012,-.142,.505), (b+.012,.142,.545), ST)                                             # block with ribs: it has to take twice the pressure
+        for i in range(5):
+            x = a+.022+i*.127
+            for sd in (-1, 1): s.box((x-.011,sd*.138,.545), (x+.011,sd*.152,.740), ST)
+        for x in X: s.tube([(x,0,.75),(x,0,.757)], .047, 12, BK)
+        s.prism([(a+.02,.505),(b-.02,.505),(b-.03,.365),(b-.26,.365),(b-.32,.43),(a+.03,.43)], -.115, .115, BK)
+        s.box((a-.045,-.12,.49), (a,.12,.745), AL); s.tube([(a-.045,0,.765),(a+.004,0,.765)], .066, 10, AL); s.tube([(a-.045,-.185,.630),(a,-.185,.630)], .055, 10, AL)      # timing case with the pump's gear beside it
+        s.box((a-.045,-.185,.585), (a,-.10,.675), AL)
+        s.tube([(a-.085,0,.56),(a-.045,0,.56)], .085, 10, FR); s.tube([(a-.085,0,.765),(a-.045,0,.765)], .058, 10, FR)
+        s.tube([(a-.085,.20,.72),(a-.06,.20,.72)], .034, 8, FR); s.tube([(a-.055,.20,.72),(a+.055,.20,.72)], .058, 8, AL); s.beam((a-.02,.11,.68), (a-.02,.20,.72), .04, .03, up=(1,0,0), m=ST)
+        belt(s, a-.07, ((-.074,.545),(-.058,.77)), ((.04,.81),(.214,.754)), ((.055,.495),(.228,.700))); fan(s, a-.13, .765, 6, .185, a-.085); flywheel(s, b)
+        # injection pump, driven off the front, one outlet per cylinder; fuel filter behind it
+        s.tube([(a,-.185,.630),(a+.115,-.185,.630)], .020, 8, ST); s.box((a+.110,-.232,.592), (a+.300,-.145,.672), AL); s.box((a+.300,-.240,.582), (a+.355,-.145,.690), AL); s.box((a+.125,-.220,.672), (a+.285,-.156,.684), FR)
+        for i in range(4): s.tube([(a+.145+i*.040,-.188,.684),(a+.145+i*.040,-.188,.704)], .011, 6, CH)
+        s.tube([(b-.065,-.200,.625),(b-.065,-.200,.715)], .036, 8, WH); s.box((b-.105,-.235,.715), (b-.025,-.135,.735), ST)
+        s.tube([(a+.20,.14,.60),(a+.20,.235,.585)], .048, 8, WH)
+        if t: s.tube([(.135,.14,.66),(.135,.20,.665),(.135,.225,.72)], .012, 6, ST); s.box((a+.03,.135,.545), (b-.03,.160,.575), ST)               # oil return from the turbo, girdle
+        for sd in (-1, 1): s.box((0,sd*.14,.56), (.12,sd*.40,.585), FR); s.box((.02,sd*.135,.545), (.10,sd*.20,.64), FR)
+        s.to(p, smooth=True)
+    s = Soup(); s.box((a+.005,-.128,.755), (b-.005,.128,.862), AL); s.box((a+.02,-.080,.862), (b-.02,.080,.925), YE)                            # head, tall cover with ribs across it, injectors down one side
+    for i in range(6): x = lerp(a+.055, b-.055, i/5); s.box((x-.007,-.074,.925), (x+.007,.074,.934), YE)
+    s.tube([(a+.105,0,.925),(a+.105,0,.955)], .028, 8, BK)
+    for i, x in enumerate(X):
+        s.tube([(x,-.104,.862),(x,-.104,.892)], .012, 6, CH); q = x+.062 if i < 3 else x-.050; u = a+.145+i*.040
+        s.tube([(u,-.188,.700),(u,-.182,.735),(q,-.160,.775),(q,-.160,.872),(x,-.120,.905),(x,-.104,.890)], .0065, 4, CH)
+    s.to('head_d4', smooth=True)
+    s = Soup()
+    for x in X: s.beam((x,-.124,.815), (x,-.200,.825), .050, .042, m=AL)
+    s.box((a+.05,-.268,.785), (b-.03,-.195,.862), AL); s.tube([(a+.05,-.231,.824),(a+.025,-.231,.824)], .031, 8, AL); s.tube([(a+.025,-.231,.824),(a+.018,-.231,.824)], .038, 8, ST)
+    s.to('intake_d4', smooth=True)
+    s = Soup(); z = .945; s.tube([(a+.11,-.232,z),(a+.375,-.232,z)], .070, 12, BK)                                                             # air filter for the ones without a turbo: a canister over the log
+    for x in (a+.15, a+.335): s.tube([(x-.008,-.232,z),(x+.008,-.232,z)], .073, 12, CH)
+    s.tube([(a+.11,-.232,z),(a+.045,-.232,z),(a-.010,-.232,z-.020),(a-.025,-.231,z-.065),(a-.010,-.231,.832),(a+.018,-.231,.824)], .030, 8, RB)
+    s.box((a+.22,-.250,.862), (a+.26,-.214,.880), ST); s.to('airfilter_d4', smooth=True)
+    def runners(s):
+        for x in X: s.tube([(x,.124,.815),(x+.01,.185,.808),(x+.02,.212,.758)], .026, 6, ST)
+        s.beam((a+.075,.215,.745), (b-.02,.215,.735), .066, .074, m=ST)
+    s = Soup(); runners(s); s.tube([(b-.09,.218,.735),(b+.06,.245,.62),(.55,.243,.42),(.64,.24,.36)], .031, 8, ST); s.to('manifold_d4', smooth=True)
+    s = Soup(); runners(s); c = V((.105,.262,.905)); s.box((.135,.225,.770), (.195,.290,.850), ST); turbo(s, c, (-1,0,0), (0,.0,1), .074)
+    s.tube([c+V((.080,0,0)),c+V((.110,0,0)),(.265,.275,.860),(.325,.280,.735),(.43,.272,.55),(.55,.246,.42),(.64,.24,.36)], .032, 8, ST)          # down to the exhaust
+    s.tube([c+V((-.046,0,.075)),c+V((-.046,-.010,.105)),(.045,.200,1.030),(-.02,.110,1.030),(-.12,.0,1.028),(-.20,-.110,1.015),(-.245,-.205,.960),(-.250,-.231,.880),(-.230,-.231,.832),(a+.018,-.231,.824)], .027, 8, AL)      # boost over the top to the intake
+    s.to('manifold_d4t', smooth=True)
+
+# ---------------------------------------------------------------- V engines, ninety degrees
+class Vee:
+    """Cross-section of a V: `up` measures along a bank from the crank, `off` across it to the outside. sd = -1 left, 1 right"""
+    def __init__(v, x0, x1, n, deck, head, cover, wide, crank=.585):
+        v.x0, v.x1, v.n, v.deck, v.top, v.lid, v.w, v.c = x0, x1, n, deck, deck+head, deck+head+cover, wide, crank; k = (x1-x0)/n
+        v.X = {sd: [x0+k*(i+.5)+sd*.008 for i in range(n)] for sd in (-1, 1)}; v.k = k
+    def at(v, sd, up, off): k = math.sqrt(.5); return sd*(up+off)*k, v.c+(up-off)*k
+    def p(v, x, sd, up, off): return V((x, *v.at(sd, up, off)))
+    def bank(v, s, sd, x0, x1, up0, up1, w0, w1, m): xprism(s, [v.at(sd, up0, w0), v.at(sd, up1, w1), v.at(sd, up1, -w1), v.at(sd, up0, -w0)], x0, x1, m)
+def vee_block(s, v, m, ribs, pan, front, sump):
+    d, w = v.deck, v.w-.005; o = [(-.130,.50),(.130,.50),(.148,.60)]+[v.at(1,d,w),v.at(1,d,-w),(.045,v.c+.155)]; o += [(-.045,v.c+.155),v.at(-1,d,-w),v.at(-1,d,w),(-.148,.60)]
+    xprism(s, o, v.x0, v.x1, m); s.box((v.x0-.008,-.140,.50), (v.x1+.010,.140,.528), m)
+    for sd in (-1, 1):
+        for x in v.X[sd]: s.tube([v.p(x,sd,d-.003,0),v.p(x,sd,d+.002,0)], min(.052, v.k*.42), 12, BK)
+        if ribs:
+            for i in range(v.n+1): x = lerp(v.x0+.02, v.x1-.02, i/v.n); s.beam((x,sd*.140,.53), v.p(x,sd,d-.012,w-.004), .022, .030, up=(1,0,0), m=m)
+        s.box((0,sd*.13,.555), (.12,sd*.40,.585), FR)
+    s.prism([(v.x0+.02,.50),(v.x1-.02,.50),(v.x1-.03,sump),(v.x1-.25,sump),(v.x1-.31,.43),(v.x0+.03,.43)], -.112, .112, BK)
+    # timing cover, water pump, pulleys, alternator, belts, fan
+    f = v.x0; zc, zp = .575, .770; xprism(s, [(-.11,.49),(.11,.49),(.125,.66),(.075,.80),(-.075,.80),(-.125,.66)], f-.035, f, AL); s.tube([(f-.050,0,zp),(f,0,zp)], .068, 10, AL)
+    s.tube([(f-.090,0,zc),(f-.035,0,zc)], .085, 12, FR); s.tube([(f-.090,0,zp),(f-.050,0,zp)], .066, 12, FR); s.tube([(f-.090,.205,.820),(f-.062,.205,.820)], .034, 8, FR); s.tube([(f-.060,.205,.820),(f+.002,.205,.820)], .058, 10, AL)
+    s.beam((f-.020,.09,.72), (f-.020,.205,.820), .035, .030, up=(1,0,0), m=ST)
+    belt(s, f-.075, ((-.085,.580),(-.066,.766)), ((.085,.570),(.066,.774)), ((.012,.835),(.196,.853)), ((.050,.727),(.226,.793))); fan(s, front, zp, 6, .185, f-.090); flywheel(s, v.x1-.01)
+def vee_heads(p, v, m, cover, cap, leads=None, pump=None):
+    s = Soup()
+    for sd in (-1, 1):
+        x0, x1 = v.x0+.006, v.x1-.006; v.bank(s, sd, x0, x1, v.deck, v.top, v.w, v.w, m); v.bank(s, sd, x0+.012, x1-.012, v.top, v.lid, v.w*.74, v.w*.60, cover)
+        if sd == 1: s.tube([v.p(x0+.065,sd,v.lid-.004,0),v.p(x0+.065,sd,v.lid+.026,0)], .026, 8, cap)
+        if leads:                                                                     # from the distributor over the covers to the plugs
+            for i, x in enumerate(v.X[sd]):
+                q = v.p(x, sd, v.lid+.014, .0); s.tube([V(leads)+V((0,sd*.028,.0)), v.p(lerp(x,leads[0],.55), sd, v.lid+.012, -v.w*.55), v.p(x+.02, sd, v.lid+.012, v.w*.35), v.p(x+.02, sd, v.top+.004, v.w*.86)], .0065, 4, BK)
+        if pump:                                                                      # steel lines from the injection pump, all to the inside edge
+            for i, x in enumerate(v.X[sd]):
+                e = v.p(x, sd, v.top, -v.w*.86); e1 = v.p(x, sd, v.top+.030, -v.w*.86); s.tube([e,e1], .012, 6, CH); o = V(pump)+V((0,sd*(.036+.005*i),.022-.018*i)); y = .108+.016*(v.n-1-i)
+                s.tube([o,o+V((.022,0,0)),(pump[0]+.045,sd*y,.905),(x-.03,sd*y,.928),e1+V((0,0,.008)),e1-V((0,0,.004))], .0065, 4, CH)
+    s.to(p, smooth=True)
+def vee_logs(s, v, r, up):
+    """exhaust ports down the outside of each bank, gathered in a cast log"""
+    for sd in (-1, 1):
+        for x in v.X[sd]: s.tube([v.p(x,sd,up,v.w-.004),v.p(x+.006,sd,up-.004,v.w+.050)], r*.86, 6, ST)
+        s.beam(v.p(v.x0+.035,sd,up-.004,v.w+.048), v.p(v.x1-.012,sd,up-.004,v.w+.048), .056, .056, up=(0,sd*.707,.707), m=ST)
+def vee_pipes(s, v, r, up):
+    """both logs down to one pipe; the left one crosses under the gearbox"""
+    for sd in (-1, 1):
+        e = v.p(v.x1-.030, sd, up-.006, v.w+.050); s.tube([e,e+V((.045,sd*.002,-.012)),(.43,sd*.305,.545),(.56,sd*(.246 if sd > 0 else .215),.405 if sd > 0 else .365)]+([(.64,.24,.36)] if sd > 0 else [(.600,-.04,.335),(.625,.13,.337),(.64,.225,.352)]), r, 8, ST)
+
+def gas_v(f, v, cover, air):
+    p = 'engine_'+f; s = Soup(); vee_block(s, v, AL, False, None, v.x0-.13 if f == 'v8' else v.x0-.16, .375)
+    s.tube([(v.x1-.055,0,.73),(v.x1-.055,0,.895)], .028, 8, FR); cap = (v.x1-.055,0,.935); s.tube([(v.x1-.055,0,.895),cap], [.050,.042], 10, RD)                   # distributor at the back of the valley
+    s.tube([(v.x0+.09,.12,.545),(v.x0+.09,.215,.525)], .045, 8, RD); s.to(p, smooth=True)
+    vee_heads('head_'+f, v, AL if f == 'v8' else ST, cover, BK, leads=cap)
+    s = Soup(); x0, x1 = v.x0+.02, v.x1-.115; xprism(s, [(-.078,.775),(.078,.775),(.112,.815),(.085,.872),(-.085,.872),(-.112,.815)], x0, x1, AL)                    # intake in the valley, carburettor, air cleaner
+    for sd in (-1, 1):
+        for x in v.X[sd]: xx = min(x, x1-.026); s.beam((xx,sd*.060,.848), v.p(x,sd,lerp(v.deck,v.top,.55),-v.w+.006), .046, .040, m=AL)
+    c = (x0+x1)/2+.01; s.box((c-.060,-.062,.872), (c+.060,.062,.935), ST); s.tube([(c,0,.935),(c,0,.955)], .070, 10, BK); s.tube([(c,0,.955),(c,0,1.018)], air, 16, BK); s.tube([(c,0,1.018),(c,0,1.030)], air-.018, 16, CH if f == 'v8' else ER); s.tube([(c,0,1.030),(c,0,1.042)], .014, 6, CH)
+    s.to('intake_'+f, smooth=True)
+    s = Soup(); up = lerp(v.deck,v.top,.48); vee_logs(s, v, .028, up); vee_pipes(s, v, .028, up); s.to('manifold_'+f, smooth=True)
+
+def diesel_v():
+    v = Vee(-.17, .33, 3, .250, .105, .062, .088); pump = (v.x0+.095,0,.850)
+    for p in ('engine_d6', 'engine_d6t'):
+        t = p.endswith('t'); s = Soup(); vee_block(s, v, ST, True, None, v.x0-.14, .365)
+        s.tube([(v.x0,0,.850),(v.x0+.085,0,.850)], .058, 12, AL); s.tube([(v.x0+.085,0,.850),pump], [.050,.044], 10, FR); s.box((v.x0+.02,-.045,.74), (v.x0+.08,.045,.82), AL); s.box((v.x0-.035,-.062,.79), (v.x0,.062,.900), AL)     # injection pump in the front of the valley
+        s.tube([(v.x0+.09,.12,.545),(v.x0+.09,.225,.520)], .048, 8, WH); s.tube([(v.x0+.09,-.175,.500),(v.x0+.09,-.175,.590)], .036, 8, WH); s.box((v.x0+.05,-.215,.590), (v.x0+.13,-.130,.608), ST)                          # oil filter, fuel filter
+        if t: s.tube([(.325,.03,.73),(.345,.035,.80),(.335,.02,.86)], .012, 6, ST); [s.box((v.x0+.03,sd*.135,.530), (.140,sd*.158,.560), ST) for sd in (-1, 1)]
+        s.to(p, smooth=True)
+    vee_heads('head_d6', v, AL, YE, BK, pump=pump)
+    s = Soup(); x0, x1 = .030, .250; xprism(s, [(-.070,.830),(.070,.830),(.086,.850),(.086,.898),(.064,.922),(-.064,.922),(-.086,.898),(-.086,.850)], x0, x1, AL)
+    for sd in (-1, 1):
+        for x in v.X[sd]: xx = min(max(x, x0+.027), x1-.027); s.beam((xx,sd*.070,.866), v.p(x,sd,v.deck+.046,-v.w+.006), .050, .042, m=AL)
+    s.box((x0+.03,-.045,.790), (x1-.03,.045,.832), AL); s.tube([(x0,0,.882),(x0-.022,0,.882)], .031, 8, AL); s.tube([(x0-.022,0,.882),(x0-.029,0,.882)], .038, 8, ST); s.to('intake_d6', smooth=True)
+    s = Soup(); z = .992; s.tube([(.055,0,z),(.290,0,z)], .066, 12, BK)                                                                       # air filter without a turbo
+    for x in (.085, .250): s.tube([(x-.008,0,z),(x+.008,0,z)], .069, 12, CH)
+    s.box((.15,-.02,.922), (.19,.02,.940), ST); s.tube([(.055,0,z),(.008,0,z),(-.033,0,z-.020),(-.044,0,z-.062),(-.030,0,.890),(x0-.029,0,.882)], .029, 8, RB); s.to('airfilter_d6', smooth=True)
+    up = v.deck+.048; s = Soup(); vee_logs(s, v, .029, up); vee_pipes(s, v, .030, up); s.to('manifold_d6', smooth=True)
+    s = Soup(); vee_logs(s, v, .029, up); c = V((.335,.010,.965))                                                                              # turbo behind the intake, fed from both sides round the back of the heads
+    turbo(s, c, (0,-1,0), (-.6,0,.8), .078)
+    for sd in (-1, 1):
+        e = v.p(v.x1-.030, sd, up-.006, v.w+.050); s.tube([e,e+V((.050,-sd*.010,.004)),(.395,sd*.235,.785),(.400,sd*.120 if sd > 0 else -.075,.850),(.372,.060,.900)], .029, 8, ST)
+    s.tube([c+V((0,.080,0)),c+V((.002,.110,0)),(.395,.190,.955),(.470,.262,.880),(.505,.290,.720),(.520,.272,.530),(.575,.246,.410),(.64,.24,.36)], .033, 8, ST)
+    q = c+V((0,-.046,0))+V((-.6,0,.8))*.082; s.tube([q,q+V((-.040,.004,.018)),(.180,-.020,1.040),(.070,-.004,1.034),(-.005,0,1.008),(-.044,0,.955),(-.036,0,.900),(x0-.029,0,.882)], .027, 8, AL); s.to('manifold_d6t', smooth=True)
+
+def starter():
+    """one motor for all of them: the bellhousing is the same"""
+    s = Soup(); y, z = -.186, .507; s.tube([(.155,y,z),(.160,y,z),(.292,y,z)], [.034,.042,.042], 12, FR); s.tube([(.292,y,z),(.325,y,z),(.356,y,z)], [.042,.036,.026], 12, AL); s.tube([(.185,y,z),(.200,y,z)], .0435, 12, ST)
+    s.tube([(.205,y-.040,z+.040),(.300,y-.040,z+.040)], .023, 10, ST); s.tube([(.195,y-.040,z+.040),(.205,y-.040,z+.040)], .015, 8, BK); s.tube([(.188,y-.040,z+.046),(.196,y-.040,z+.046)], .006, 6, CH)
+    s.box((.342,y-.062,z-.030), (.357,y+.010,z+.062), AL); s.to('starter', smooth=True)
+
+def build():
+    inline4(); diesel4(); starter()
+    gas_v('v6', Vee(-.14, .33, 3, .235, .095, .055, .080), ER, .140); gas_v('v8', Vee(-.26, .33, 4, .235, .095, .055, .080), CH, .172); diesel_v()

@@ -39,43 +39,43 @@ pickup_palette flexmesh_standard pickup_palette.png - -
 pickup_glass flexmesh_transparent pickup_glass.png - -
 pickup_tire mesh_standard pickup_tire.png -
 
-section -1 Standard=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Standard=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Short_bed=f0+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Short_bed=f0+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Extended_cab=f2+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Extended_cab=f2+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Crew_cab_short_bed=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Crew_cab_short_bed=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Crew_cab_long_bed=f3+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Crew_cab_long_bed=f3+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Extra_long_bed=f2+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Extra_long_bed=f2+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Flatbed=f1+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Flatbed=f1+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d4t+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4t+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Tow_truck=f1+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Tow_truck=f1+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Fifth_wheel=f3+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Fifth_wheel=f3+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_d6t+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6t+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_two_door=f0+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_two_door=f0+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_four_door=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_four_door=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_long=f3+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_long=f3+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
 section -1 Bare_frame=f1
 end_section
-section -1 Step_side=f0+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Step_side=f0+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Step_side_long=f1+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Step_side_long=f1+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Panel_van=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_panel+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_vanp+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Panel_van=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_panel+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_vanp+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Passenger_van=f3+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_passx+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_van+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Passenger_van=f3+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_passx+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_van+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Lifted=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+lift+lift_4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel_33+wheel_FL+wheel_FL.wheel_33+wheel_FR+wheel_FR.wheel_33+wheel_RL+wheel_RL.wheel_33+wheel_RR+wheel_RR.wheel_33
+section -1 Lifted=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_4+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel_33+wheel_FL+wheel_FL.wheel_33+wheel_FR+wheel_FR.wheel_33+wheel_RL+wheel_RL.wheel_33+wheel_RR+wheel_RR.wheel_33
 end_section
-section -1 Wide_and_tall=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+flare_FL+flare_FR+flare_RL+flare_RR+flare_front+flare_rear+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+lift+lift_6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel_35+wheel_FL+wheel_FL.wheel_35+wheel_FR+wheel_FR.wheel_35+wheel_RL+wheel_RL.wheel_35+wheel_RR+wheel_RR.wheel_35
+section -1 Wide_and_tall=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+flare_FL+flare_FR+flare_RL+flare_RR+flare_front+flare_rear+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_6+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel_35+wheel_FL+wheel_FL.wheel_35+wheel_FR+wheel_FR.wheel_35+wheel_RL+wheel_RL.wheel_35+wheel_RR+wheel_RR.wheel_35
 end_section
 
 section -1 f0
@@ -8326,6 +8326,230 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engin
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 engine_v6&f0
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 39.0
+en_FR, -0.150, 0.560, -0.220, lc, 39.0
+en_RL, 0.300, 0.560, 0.220, lc, 39.0
+en_RR, 0.300, 0.560, -0.220, lc, 39.0
+en_T, 0.060, 0.900, 0.000, lc, 39.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6&f1
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 39.0
+en_FR, -0.150, 0.560, -0.220, lc, 39.0
+en_RL, 0.300, 0.560, 0.220, lc, 39.0
+en_RR, 0.300, 0.560, -0.220, lc, 39.0
+en_T, 0.060, 0.900, 0.000, lc, 39.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6&f2
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 39.0
+en_FR, -0.150, 0.560, -0.220, lc, 39.0
+en_RL, 0.300, 0.560, 0.220, lc, 39.0
+en_RR, 0.300, 0.560, -0.220, lc, 39.0
+en_T, 0.060, 0.900, 0.000, lc, 39.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6&f3
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 39.0
+en_FR, -0.150, 0.560, -0.220, lc, 39.0
+en_RL, 0.300, 0.560, 0.220, lc, 39.0
+en_RR, 0.300, 0.560, -0.220, lc, 39.0
+en_T, 0.060, 0.900, 0.000, lc, 39.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 engine_v8&f0
 nodes2
 en_FL, -0.150, 0.560, 0.220, lc, 50.0
@@ -8547,6 +8771,1022 @@ en_T, fr_A1Lu, i
 en_T, fr_A1Ld, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v8.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4&f0
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 43.0
+en_FR, -0.150, 0.560, -0.220, lc, 43.0
+en_RL, 0.300, 0.560, 0.220, lc, 43.0
+en_RR, 0.300, 0.560, -0.220, lc, 43.0
+en_T, 0.060, 0.900, 0.000, lc, 43.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4&f1
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 43.0
+en_FR, -0.150, 0.560, -0.220, lc, 43.0
+en_RL, 0.300, 0.560, 0.220, lc, 43.0
+en_RR, 0.300, 0.560, -0.220, lc, 43.0
+en_T, 0.060, 0.900, 0.000, lc, 43.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4&f2
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 43.0
+en_FR, -0.150, 0.560, -0.220, lc, 43.0
+en_RL, 0.300, 0.560, 0.220, lc, 43.0
+en_RR, 0.300, 0.560, -0.220, lc, 43.0
+en_T, 0.060, 0.900, 0.000, lc, 43.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4&f3
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 43.0
+en_FR, -0.150, 0.560, -0.220, lc, 43.0
+en_RL, 0.300, 0.560, 0.220, lc, 43.0
+en_RR, 0.300, 0.560, -0.220, lc, 43.0
+en_T, 0.060, 0.900, 0.000, lc, 43.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4t&f0
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 46.6
+en_FR, -0.150, 0.560, -0.220, lc, 46.6
+en_RL, 0.300, 0.560, 0.220, lc, 46.6
+en_RR, 0.300, 0.560, -0.220, lc, 46.6
+en_T, 0.060, 0.900, 0.000, lc, 46.6
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4t&f1
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 46.6
+en_FR, -0.150, 0.560, -0.220, lc, 46.6
+en_RL, 0.300, 0.560, 0.220, lc, 46.6
+en_RR, 0.300, 0.560, -0.220, lc, 46.6
+en_T, 0.060, 0.900, 0.000, lc, 46.6
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4t&f2
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 46.6
+en_FR, -0.150, 0.560, -0.220, lc, 46.6
+en_RL, 0.300, 0.560, 0.220, lc, 46.6
+en_RR, 0.300, 0.560, -0.220, lc, 46.6
+en_T, 0.060, 0.900, 0.000, lc, 46.6
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d4t&f3
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 46.6
+en_FR, -0.150, 0.560, -0.220, lc, 46.6
+en_RL, 0.300, 0.560, 0.220, lc, 46.6
+en_RR, 0.300, 0.560, -0.220, lc, 46.6
+en_T, 0.060, 0.900, 0.000, lc, 46.6
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d4t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6&f0
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 60.0
+en_FR, -0.150, 0.560, -0.220, lc, 60.0
+en_RL, 0.300, 0.560, 0.220, lc, 60.0
+en_RR, 0.300, 0.560, -0.220, lc, 60.0
+en_T, 0.060, 0.900, 0.000, lc, 60.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6&f1
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 60.0
+en_FR, -0.150, 0.560, -0.220, lc, 60.0
+en_RL, 0.300, 0.560, 0.220, lc, 60.0
+en_RR, 0.300, 0.560, -0.220, lc, 60.0
+en_T, 0.060, 0.900, 0.000, lc, 60.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6&f2
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 60.0
+en_FR, -0.150, 0.560, -0.220, lc, 60.0
+en_RL, 0.300, 0.560, 0.220, lc, 60.0
+en_RR, 0.300, 0.560, -0.220, lc, 60.0
+en_T, 0.060, 0.900, 0.000, lc, 60.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6&f3
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 60.0
+en_FR, -0.150, 0.560, -0.220, lc, 60.0
+en_RL, 0.300, 0.560, 0.220, lc, 60.0
+en_RR, 0.300, 0.560, -0.220, lc, 60.0
+en_T, 0.060, 0.900, 0.000, lc, 60.0
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6t&f0
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 64.4
+en_FR, -0.150, 0.560, -0.220, lc, 64.4
+en_RL, 0.300, 0.560, 0.220, lc, 64.4
+en_RR, 0.300, 0.560, -0.220, lc, 64.4
+en_T, 0.060, 0.900, 0.000, lc, 64.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6t&f1
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 64.4
+en_FR, -0.150, 0.560, -0.220, lc, 64.4
+en_RL, 0.300, 0.560, 0.220, lc, 64.4
+en_RR, 0.300, 0.560, -0.220, lc, 64.4
+en_T, 0.060, 0.900, 0.000, lc, 64.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6t&f2
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 64.4
+en_FR, -0.150, 0.560, -0.220, lc, 64.4
+en_RL, 0.300, 0.560, 0.220, lc, 64.4
+en_RR, 0.300, 0.560, -0.220, lc, 64.4
+en_T, 0.060, 0.900, 0.000, lc, 64.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_d6t&f3
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 64.4
+en_FR, -0.150, 0.560, -0.220, lc, 64.4
+en_RL, 0.300, 0.560, 0.220, lc, 64.4
+en_RR, 0.300, 0.560, -0.220, lc, 64.4
+en_T, 0.060, 0.900, 0.000, lc, 64.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_d6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_i4&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_i4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_i4&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_i4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_i4&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_i4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_v6&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v6&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_v6&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_v8&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_v8.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v8&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v8.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_v8&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_v8.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_d4&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d4&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d4&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_d6&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d6&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d6&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d4t&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d4t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d6t&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 starter&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_starter.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d4&engine&!manifold_d4t
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d6&engine&!manifold_d6t
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d6.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
@@ -45064,7 +46304,7 @@ end_section
 
 section -1 engine_i4&!trans_m5
 engoption
-0.18, a, 2050, 2.1, 4.7, 10.0, 350, 780, 0.12, 0.06
+0.18, a, 2050, 2.1, 4.7, 10.0, 350, 700, 0.12, 0.06, 52.4, 0, 1500
 end_section
 
 section -1 engine_i4&diff_273&trans_m5
@@ -45089,7 +46329,7 @@ end_section
 
 section -1 engine_i4&trans_m5
 engoption
-0.20, m, 0, 0, 4.7, 10.0, 350, 780, 0.12, 0.06
+0.20, m, 0, 0, 4.7, 10.0, 350, 700, 0.12, 0.06, 52.4, 0, 1500
 end_section
 
 section -1 engine_i4
@@ -45106,56 +46346,188 @@ torquecurve
 4500, 0.82
 5000, 0.68
 5500, 0.50
+soundsources
+en_T, rigit/starter_i4
+en_T, rigit/i4_turn
+end_section
+
+section -1 engine_i4&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/i4_on
+end_section
+
+section -1 engine_i4&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/i4_off
+end_section
+
+section -1 engine_i4&!exhaust
+soundsources
+en_T, rigit/i4_open
+end_section
+
+section -1 engine_i4&!exhaust
+soundsources
+en_T, rigit/i4_off
+end_section
+
+section -1 engine_i4&exhaust&!manifold
+soundsources
+en_T, rigit/i4_open
+end_section
+
+section -1 engine_i4&exhaust&!manifold
+soundsources
+en_T, rigit/i4_off
+end_section
+
+section -1 engine_v6&diff_273&!trans_m5
+engine
+1180, 4800, 350.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6&diff_342&!trans_m5
+engine
+1180, 4800, 350.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6&diff_410&!trans_m5
+engine
+1180, 4800, 350.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6&!diff&!trans_m5
+engine
+1180, 4800, 350.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6&!trans_m5
+engoption
+0.24, a, 1900, 2.0, 5.2, 12.5, 330, 700, 0.12, 0.06, 66, 0, 1500
+end_section
+
+section -1 engine_v6&diff_273&trans_m5
+engine
+1180, 4800, 350.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6&diff_342&trans_m5
+engine
+1180, 4800, 350.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6&diff_410&trans_m5
+engine
+1180, 4800, 350.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6&!diff&trans_m5
+engine
+1180, 4800, 350.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6&trans_m5
+engoption
+0.26, m, 0, 0, 5.2, 12.5, 330, 700, 0.12, 0.06, 66, 0, 1500
+end_section
+
+section -1 engine_v6
+torquecurve
+0, 0.56
+500, 0.72
+1000, 0.85
+1500, 0.93
+2000, 0.98
+2500, 1.00
+3000, 0.99
+3500, 0.95
+4000, 0.88
+4500, 0.77
+5000, 0.62
+5500, 0.45
+soundsources
+en_T, rigit/starter_v6
+en_T, rigit/v6_turn
+end_section
+
+section -1 engine_v6&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/v6_on
+end_section
+
+section -1 engine_v6&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/v6_off
+end_section
+
+section -1 engine_v6&!exhaust
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_v6&!exhaust
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_v6&exhaust&!manifold
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_v6&exhaust&!manifold
+soundsources
+en_T, rigit/v6_off
 end_section
 
 section -1 engine_v8&diff_273&!trans_m5
 engine
-1150, 4500, 455.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 455.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&diff_342&!trans_m5
 engine
-1150, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&diff_410&!trans_m5
 engine
-1150, 4500, 455.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 455.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&!diff&!trans_m5
 engine
-1150, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&!trans_m5
 engoption
-0.30, a, 1750, 1.9, 5.7, 15.0, 320, 680, 0.14, 0.07
+0.3, a, 1750, 1.9, 5.7, 15.0, 320, 700, 0.12, 0.06, 91, 0, 1500
 end_section
 
 section -1 engine_v8&diff_273&trans_m5
 engine
-1150, 4500, 455.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 455.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&diff_342&trans_m5
 engine
-1150, 4500, 455.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 455.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&diff_410&trans_m5
 engine
-1150, 4500, 455.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 455.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&!diff&trans_m5
 engine
-1150, 4500, 455.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 455.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&trans_m5
 engoption
-0.32, m, 0, 0, 5.7, 15.0, 320, 680, 0.14, 0.07
+0.32, m, 0, 0, 5.7, 15.0, 320, 700, 0.12, 0.06, 91, 0, 1500
 end_section
 
 section -1 engine_v8
@@ -45172,44 +46544,17 @@ torquecurve
 4500, 0.67
 5000, 0.52
 5500, 0.36
-end_section
-
-section -1 engine_i4
-soundsources
-en_T, rigit/starter_i4
-end_section
-
-section -1 engine_i4&exhaust
-soundsources
-fr_A5Rd, rigit/i4_on
-end_section
-
-section -1 engine_i4&exhaust
-soundsources
-fr_A5Rd, rigit/i4_off
-end_section
-
-section -1 engine_i4&!exhaust
-soundsources
-en_T, rigit/i4_open
-end_section
-
-section -1 engine_i4&!exhaust
-soundsources
-en_T, rigit/i4_off
-end_section
-
-section -1 engine_v8
 soundsources
 en_T, rigit/starter_v8
+en_T, rigit/v8_turn
 end_section
 
-section -1 engine_v8&exhaust
+section -1 engine_v8&exhaust&manifold
 soundsources
 fr_A5Rd, rigit/v8_on
 end_section
 
-section -1 engine_v8&exhaust
+section -1 engine_v8&exhaust&manifold
 soundsources
 fr_A5Rd, rigit/v8_off
 end_section
@@ -45222,6 +46567,440 @@ end_section
 section -1 engine_v8&!exhaust
 soundsources
 en_T, rigit/v8_off
+end_section
+
+section -1 engine_v8&exhaust&!manifold
+soundsources
+en_T, rigit/v8_open
+end_section
+
+section -1 engine_v8&exhaust&!manifold
+soundsources
+en_T, rigit/v8_off
+end_section
+
+section -1 engine_d4&diff_273&!trans_m5
+engine
+1120, 3900, 232.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4&diff_342&!trans_m5
+engine
+1120, 3900, 232.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4&diff_410&!trans_m5
+engine
+1120, 3900, 232.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4&!diff&!trans_m5
+engine
+1120, 3900, 232.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4&!trans_m5
+engoption
+0.3, a, 1700, 2.2, 6.6, 11.5, 380, 700, 0.12, 0.06, 46, 1, 1500
+end_section
+
+section -1 engine_d4&diff_273&trans_m5
+engine
+1120, 3900, 232.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4&diff_342&trans_m5
+engine
+1120, 3900, 232.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4&diff_410&trans_m5
+engine
+1120, 3900, 232.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4&!diff&trans_m5
+engine
+1120, 3900, 232.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4&trans_m5
+engoption
+0.32, m, 0, 0, 6.6, 11.5, 380, 700, 0.12, 0.06, 46, 1, 1500
+end_section
+
+section -1 engine_d4
+torquecurve
+0, 0.62
+500, 0.84
+1000, 0.95
+1500, 1.00
+2000, 0.99
+2500, 0.95
+3000, 0.89
+3500, 0.80
+4000, 0.62
+4500, 0.30
+5000, 0.00
+5500, 0.00
+soundsources
+en_T, rigit/starter_d4
+en_T, rigit/d4_turn
+en_T, rigit/d4_clatter
+end_section
+
+section -1 engine_d4&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d4_on
+end_section
+
+section -1 engine_d4&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d4_off
+end_section
+
+section -1 engine_d4&!exhaust
+soundsources
+en_T, rigit/d4_open
+end_section
+
+section -1 engine_d4&!exhaust
+soundsources
+en_T, rigit/d4_off
+end_section
+
+section -1 engine_d4&exhaust&!manifold
+soundsources
+en_T, rigit/d4_open
+end_section
+
+section -1 engine_d4&exhaust&!manifold
+soundsources
+en_T, rigit/d4_off
+end_section
+
+section -1 engine_d4t&diff_273&!trans_m5
+engine
+1060, 3900, 430.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4t&diff_342&!trans_m5
+engine
+1060, 3900, 430.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4t&diff_410&!trans_m5
+engine
+1060, 3900, 430.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4t&!diff&!trans_m5
+engine
+1060, 3900, 430.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d4t&!trans_m5
+engoption
+0.32, a, 1750, 2.0, 7.0, 13.0, 380, 700, 0.12, 0.06, 50, 1, 1500
+end_section
+
+section -1 engine_d4t&diff_273&trans_m5
+engine
+1060, 3900, 430.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4t&diff_342&trans_m5
+engine
+1060, 3900, 430.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4t&diff_410&trans_m5
+engine
+1060, 3900, 430.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4t&!diff&trans_m5
+engine
+1060, 3900, 430.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d4t&trans_m5
+engoption
+0.34, m, 0, 0, 7.0, 13.0, 380, 700, 0.12, 0.06, 50, 1, 1500
+end_section
+
+section -1 engine_d4t
+torquecurve
+0, 0.42
+500, 0.62
+1000, 0.84
+1500, 1.00
+2000, 1.00
+2500, 0.96
+3000, 0.89
+3500, 0.79
+4000, 0.60
+4500, 0.28
+5000, 0.00
+5500, 0.00
+soundsources
+en_T, rigit/starter_d4t
+en_T, rigit/d4t_turn
+en_T, rigit/d4_clatter
+end_section
+
+section -1 engine_d4t&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d4t_on
+end_section
+
+section -1 engine_d4t&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d4t_off
+end_section
+
+section -1 engine_d4t&!exhaust
+soundsources
+en_T, rigit/d4t_open
+end_section
+
+section -1 engine_d4t&!exhaust
+soundsources
+en_T, rigit/d4t_off
+end_section
+
+section -1 engine_d4t&exhaust&!manifold
+soundsources
+en_T, rigit/d4t_open
+end_section
+
+section -1 engine_d4t&exhaust&!manifold
+soundsources
+en_T, rigit/d4t_off
+end_section
+
+section -1 engine_d4t&manifold
+engturbo
+3, 1.1, 1, 0.46, 1500
+soundsources
+en_T, rigit/d4t_whistle
+end_section
+
+section -1 engine_d4t&!manifold
+engturbo
+3, 1, 1, 0.46, 99999
+end_section
+
+section -1 engine_d6&diff_273&!trans_m5
+engine
+1040, 3800, 372.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6&diff_342&!trans_m5
+engine
+1040, 3800, 372.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6&diff_410&!trans_m5
+engine
+1040, 3800, 372.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6&!diff&!trans_m5
+engine
+1040, 3800, 372.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6&!trans_m5
+engoption
+0.42, a, 1600, 2.0, 8.6, 16.5, 360, 700, 0.12, 0.06, 70, 1, 1500
+end_section
+
+section -1 engine_d6&diff_273&trans_m5
+engine
+1040, 3800, 372.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6&diff_342&trans_m5
+engine
+1040, 3800, 372.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6&diff_410&trans_m5
+engine
+1040, 3800, 372.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6&!diff&trans_m5
+engine
+1040, 3800, 372.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6&trans_m5
+engoption
+0.44, m, 0, 0, 8.6, 16.5, 360, 700, 0.12, 0.06, 70, 1, 1500
+end_section
+
+section -1 engine_d6
+torquecurve
+0, 0.62
+500, 0.85
+1000, 0.96
+1500, 1.00
+2000, 0.99
+2500, 0.94
+3000, 0.87
+3500, 0.76
+4000, 0.56
+4500, 0.25
+5000, 0.00
+5500, 0.00
+soundsources
+en_T, rigit/starter_d6
+en_T, rigit/d6_turn
+en_T, rigit/d6_clatter
+end_section
+
+section -1 engine_d6&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d6_on
+end_section
+
+section -1 engine_d6&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d6_off
+end_section
+
+section -1 engine_d6&!exhaust
+soundsources
+en_T, rigit/d6_open
+end_section
+
+section -1 engine_d6&!exhaust
+soundsources
+en_T, rigit/d6_off
+end_section
+
+section -1 engine_d6&exhaust&!manifold
+soundsources
+en_T, rigit/d6_open
+end_section
+
+section -1 engine_d6&exhaust&!manifold
+soundsources
+en_T, rigit/d6_off
+end_section
+
+section -1 engine_d6t&diff_273&!trans_m5
+engine
+1000, 3700, 640.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6t&diff_342&!trans_m5
+engine
+1000, 3700, 640.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6t&diff_410&!trans_m5
+engine
+1000, 3700, 640.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6t&!diff&!trans_m5
+engine
+1000, 3700, 640.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_d6t&!trans_m5
+engoption
+0.46, a, 1650, 1.9, 9.2, 18.5, 360, 700, 0.12, 0.06, 76, 1, 1500
+end_section
+
+section -1 engine_d6t&diff_273&trans_m5
+engine
+1000, 3700, 640.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6t&diff_342&trans_m5
+engine
+1000, 3700, 640.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6t&diff_410&trans_m5
+engine
+1000, 3700, 640.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6t&!diff&trans_m5
+engine
+1000, 3700, 640.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_d6t&trans_m5
+engoption
+0.48, m, 0, 0, 9.2, 18.5, 360, 700, 0.12, 0.06, 76, 1, 1500
+end_section
+
+section -1 engine_d6t
+torquecurve
+0, 0.42
+500, 0.62
+1000, 0.85
+1500, 1.00
+2000, 1.00
+2500, 0.95
+3000, 0.87
+3500, 0.75
+4000, 0.52
+4500, 0.22
+5000, 0.00
+5500, 0.00
+soundsources
+en_T, rigit/starter_d6t
+en_T, rigit/d6t_turn
+en_T, rigit/d6_clatter
+end_section
+
+section -1 engine_d6t&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d6t_on
+end_section
+
+section -1 engine_d6t&exhaust&manifold
+soundsources
+fr_A5Rd, rigit/d6t_off
+end_section
+
+section -1 engine_d6t&!exhaust
+soundsources
+en_T, rigit/d6t_open
+end_section
+
+section -1 engine_d6t&!exhaust
+soundsources
+en_T, rigit/d6t_off
+end_section
+
+section -1 engine_d6t&exhaust&!manifold
+soundsources
+en_T, rigit/d6t_open
+end_section
+
+section -1 engine_d6t&exhaust&!manifold
+soundsources
+en_T, rigit/d6t_off
+end_section
+
+section -1 engine_d6t&manifold
+engturbo
+3, 1.3, 1, 0.46, 1450
+soundsources
+en_T, rigit/d6t_whistle
+end_section
+
+section -1 engine_d6t&!manifold
+engturbo
+3, 1, 1, 0.46, 99999
 end_section
 
 section -1 !engine

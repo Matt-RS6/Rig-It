@@ -16,11 +16,14 @@ def put(part, at=(0,0,0), n=None, turn=0, axis='Z', about=None):
     if turn: a = V(about) if about else V((0,0,0)); M = Matrix.Translation(d) @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(turn), 4, axis) @ Matrix.Translation(-a)
     for o in P[part]:
         c = o.copy(); c.matrix_world = M; S.collection.objects.link(c)
+def dress(f):
+    """everything on an engine: f = i4, v6, v8, d4, d4t, d6, d6t"""
+    b = f.rstrip('t'); return ['engine_'+f, 'head_'+b, 'intake_'+b, 'manifold_'+f, 'starter']+(['airfilter_'+f] if f in ('d4','d6') else [])
 CHASSIS = ['engine_i4','trans','radiator','battery','fuel_tank','axle','diff']+[a+s for a in ('arm_low_','arm_up_','knuckle_','tierod_','coil_','brake_F','brake_R','leaf_','shock_') for s in 'LR']
 def chassis(n, at=(0,0,0), skip=(), engine='engine_i4', wheels=True):
     for p in ['frame_%d' % n, 'driveshaft_%d' % n, 'exhaust_%d' % n]+CHASSIS:
-        p = engine if p == 'engine_i4' else p
-        if p not in skip: put(p, at, n)
+        for q in dress(engine[7:]) if p == 'engine_i4' else [p]:
+            if q not in skip and p not in skip: put(q, at, n)
     if wheels:
         for x in (0, AX(n)):
             put('wheel', V(at)+V((x,.845,R))); put('wheel', V(at)+V((x,-.845,R)), turn=180)
@@ -55,8 +58,16 @@ elif what == 'badge2':
     truck(1,'single','long'); shot(out, (6.9,1.9,1.7), (3.6,.1,.8), 60)
 elif what == 'under':
     chassis(1); shot(out, (6.6,4.6,2.6), (1.9,0,.4), 46)
-elif what == 'engine':
-    put('engine_i4'); put('engine_i4', (0,1.5,0), turn=180); put('engine_v8', (1.4,0,0)); shot(out, (-1.6,-2.6,1.9), (.75,.55,.62), 50)
+elif what == 'engine':                                # all of them, or  engine <f,f..> <side: front, left, right, back, top>
+    fs = sys.argv[3].split(',') if len(sys.argv) > 3 else ['i4','v6','v8','d4','d4t','d6','d6t']; sd = sys.argv[4] if len(sys.argv) > 4 else 'front'
+    for i, f in enumerate(fs): [put(p, (0, i*1.15, 0) if sd in ('front','back') else (i*1.35, 0, 0)) for p in dress(f)]
+    m_ = (len(fs)-1)/2; W = max(1.5, 1.2*len(fs)); d = dict(front=(-2.4,-1.9,1.5), back=(2.6,1.7,1.4), left=(-.5,-2.8,1.3), right=(.5,2.8,1.1), top=(.02,0,4))[sd]; t = V((.05, m_*1.15, .72)) if sd in ('front','back') else V((m_*1.35+.05, 0, .72))
+    if sd in ('front','back'): d = (d[0]*2.2, d[1]*.5, d[2]*1.6)
+    shot(out, t+V(d), t, 50, W*1.02, size=(1500, max(420, int(1500/len(fs)*1.05)) if len(fs) > 1 else 1100))
+elif what == 'baylook':                               # baylook <f> <view>: engine in the truck, sheet metal off
+    f = sys.argv[3]; vw = sys.argv[4]; truck(1,'single','long',skip=('hood','fender_L','fender_R','door_FL','nose','bumper_front') if vw != 'over' else ('hood',), engine='engine_'+f)
+    P_ = dict(left=((-1.6,-2.4,1.7),(.15,0,.68)), right=((-1.5,2.4,1.6),(.15,0,.68)), over=((-1.7,-1.0,2.6),(.05,0,.8)), low=((.9,2.2,.12),(.35,0,.5)), side=((.1,-6,.8),(.1,0,.75)), front=((-6,0,.8),(.1,0,.75)))[vw]
+    shot(out, *P_, 50, size=(1100,800)) if vw not in ('side','front') else shot(out, *P_, 50, 1.9, size=(1100,800))
 elif what == 'range':
     truck(0,'single','short',(0,0,0)); truck(1,'single','long',(0,3.2,0), engine='engine_v8'); truck(1,'ext','short',(0,6.4,0)); truck(2,'crew','short',(0,9.6,0)); truck(3,'crew','long',(0,12.8,0)); truck(2,'ext','long',(0,16,0))
     shot(out, (-10.5,-9.5,6.4), (3.6,7.2,.4), 42, size=(1300,760))

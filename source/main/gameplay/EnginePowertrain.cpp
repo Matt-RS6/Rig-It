@@ -18,7 +18,7 @@ using namespace RoR;
 
 static const float W2RPM = 9.5492966f;
 
-void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant)
+void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant, bool diesel, float coldidle)
 {
     m_engine_type = manual ? 'm' : 'a';
     m_engine_has_air = m_engine_has_turbo = m_engine_is_electric = false;
@@ -29,14 +29,18 @@ void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float c
     s.peak_torque = m_engine_torque;
     s.friction = -m_braking_torque;
     s.idle_rpm = m_engine_idle_rpm; s.stall_rpm = m_engine_stall_rpm; s.max_rpm = m_engine_max_rpm;
+    s.light_rpm = m_engine_shiftup_rpm / 1.6f; // first number of section 'engine'
+    s.diesel = diesel;
+    s.cold_idle_rpm = coldidle > 0.f ? std::max(coldidle, s.idle_rpm) : s.idle_rpm;
     s.ratios = m_gear_ratios;
     if (a3 > 500.f) s.converter_stall_rpm = a3;
     if (a4 > 1.f) s.converter_ratio = a4;
     if (oil > 0.f) s.oil_capacity = oil;
     if (coolant > 0.f) s.coolant_capacity = coolant;
+    s.fluid_capacity = manual ? 2.6f : 4.6f;
     s.curve = [this](float rpm) { return m_engine_torque * (m_torque_curve ? m_torque_curve->getEngineTorque(rpm) : 1.f); };
     m_power->spec = s; // the torque curve isn't read yet: Setup() waits for the first step
-    m_power->oil = s.oil_capacity; m_power->coolant = s.coolant_capacity;
+    m_power->oil = s.oil_capacity; m_power->coolant = s.coolant_capacity; m_power->fluid = s.fluid_capacity;
     m_power->selector = manual ? Powertrain::NEUTRAL : Powertrain::PARK;
     this->setAutoMode(m_auto_mode);
 }
@@ -47,7 +51,7 @@ void Engine::PowertrainReady()
     m_power_ready = true;
     Powertrain keep = *m_power;
     m_power->Setup(keep.spec);
-    m_power->oil = keep.oil; m_power->coolant = keep.coolant; m_power->selector = keep.selector;
+    m_power->oil = keep.oil; m_power->coolant = keep.coolant; m_power->fluid = keep.fluid; m_power->selector = keep.selector;
 }
 
 /// Which modes make sense: an automatic is always automatic; a manual's clutch is worked by the computer or by the player.
@@ -95,7 +99,7 @@ void Engine::StepPowertrain(float dt, int doUpdate)
     if (p.running)
     {
         const float power_kw = std::max(0.f, p.engine_torque) * p.w_engine / 1000.f;
-        m_fuel_rate = (power_kw * 0.25f / 0.74f + 0.5f) * App::rigit_fuel_rate->getFloat();
+        m_fuel_rate = (p.spec.diesel ? power_kw * 0.215f / 0.84f + 0.3f : power_kw * 0.25f / 0.74f + 0.5f) * App::rigit_fuel_rate->getFloat();
         m_fuel = std::max(0.f, m_fuel - m_fuel_rate / 3600.f * dt);
     }
 
@@ -119,6 +123,7 @@ void Engine::StepPowertrain(float dt, int doUpdate)
     if (doUpdate)
     {
         SOUND_MODULATE(m_actor, SS_MOD_INJECTOR, p.mixture);
+        if (p.spec.boost_share > 0.f) SOUND_MODULATE(m_actor, SS_MOD_TURBO, 100.f * p.turboSpeed());
     }
 }
 
@@ -146,7 +151,7 @@ void Engine::takeOverPowertrain(Engine& old)
     const bool same_engine = std::fabs(o.spec.oil_capacity - p.spec.oil_capacity) < 0.01f;
     if (same_engine) { p.oil = o.oil; p.coolant = o.coolant; p.t_block = o.t_block; p.t_oil = o.t_oil; p.oil_pressure = o.oil_pressure; }
     p.radiator = o.radiator; p.engine_health = o.engine_health;
-    if (o.spec.manual == p.spec.manual) { p.t_trans = o.t_trans; p.t_clutch = o.t_clutch; p.trans_health = o.trans_health; p.clutch_health = o.clutch_health; }
+    if (o.spec.manual == p.spec.manual) { p.t_trans = o.t_trans; p.t_clutch = o.t_clutch; p.trans_health = o.trans_health; p.clutch_health = o.clutch_health; p.fluid = o.fluid; }
 }
 
 /// Pedals and levers for the player's vehicle. Returns the pedal positions actually used.
@@ -242,6 +247,7 @@ float Engine::takeWearTransmission() { if (!m_power) return 0.f; float w = m_pow
 float Engine::takeWearClutch() { if (!m_power) return 0.f; float w = m_power->wear_clutch; m_power->wear_clutch = 0.f; return w; }
 int   Engine::takeDriveEvents() { int e = m_power_events; m_power_events = 0; return e; }
 float Engine::addOil(float litres) { if (!m_power) return 0.f; const float was = m_power->oil; m_power->oil = Math::Clamp(was + litres, 0.f, m_power->spec.oil_capacity * 1.3f); return m_power->oil - was; }
+float Engine::addTransFluid(float litres) { if (!m_power) return 0.f; const float was = m_power->fluid; m_power->fluid = Math::Clamp(was + litres, 0.f, m_power->spec.fluid_capacity); return m_power->fluid - was; }
 float Engine::addCoolant(float litres)
 {
     if (!m_power) return 0.f;

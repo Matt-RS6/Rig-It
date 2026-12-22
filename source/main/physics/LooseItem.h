@@ -80,6 +80,8 @@ public:
     void               wakeUp() { m_asleep = false; m_still = 0.f; }
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
     void               setVisible(bool visible);
+    void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
+    void               detachAll();
 
     void               GroundContact(Ogre::Vector3 const& r, Ogre::Vector3 const& n, float depth, float grip, float dt); //!< internal
 
@@ -111,6 +113,8 @@ private:
     bool               m_removed = false;
     Ogre::SceneNode*   m_node = nullptr;
     Ogre::Entity*      m_entity = nullptr;
+    std::vector<Ogre::Entity*> m_extra;                                     //!< see attach()
+    Ogre::ColourValue  m_paint[2]; float m_dirt = -1.f;                     //!< for what gets attached later
 
     // Broad phase, rebuilt every frame
     struct NearTri { Actor* actor; int a, b, c; };

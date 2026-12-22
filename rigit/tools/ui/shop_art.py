@@ -73,7 +73,7 @@ def clear(objs):
 
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 340, 226, 6
-PLAIN = ('gascan', 'oil', 'coolant', 'clutch_kit')                       # items that aren't truck parts
+PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand')                       # items that aren't truck parts
 ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3']; SHEET = 2048 if len(ids) <= 54 else 4096
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
@@ -93,12 +93,12 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
 # ---------------------------------------------------------------- the truck from the side, part by part
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4)]+['exhaust_%d' % n for n in range(4)]+[
-    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', 'engine_i4', 'engine_v8', 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', *WHEELS, 'seat',
+    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', *[k['id'] for k in KINDS if k['slots'][0] in ('engine','head','intake','manifold','starter')], 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', *WHEELS, 'seat',
     *[l+q for l in LIFTS for q in ('_f', '_r')], *['cab_'+v for v in VANS], *['bed_'+b for b in STEPSIDE], 'tailgate_step', 'door_FL_van', 'door_RR_van', 'door_BL_van', 'flare_FL', 'flare_RL',
     'cab_single', 'cab_ext', 'cab_crew', 'cab_suv2', 'cab_suv4', 'cab_suvx', 'bed_short', 'bed_long', 'bed_xlong', 'bed_flat', 'bed_tow', 'bed_fifth', 'tailgate', 'nose', 'hood', 'fender_L', 'bumper_front', 'bumper_rear', 'door_FL', 'door_RL']
 tiles = []
 for n in names:
-    ms = {'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar']}.get(n, [n])
+    ms = {'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar'], 'bed_fifth': ['bed_fifth', 'fifth_plate'], 'intake_d4': ['intake_d4', 'airfilter_d4'], 'intake_d6': ['intake_d6', 'airfilter_d6']}.get(n, [n])
     if n in WHEELS: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
     else: os_ = [load(os.path.join(PK, 'pickup_%s.mesh' % m), True) for m in ms]
     im, x0, y0 = shoot(os_, (0, -1, 0), None, ppm=PPM); clear(os_)
