@@ -255,6 +255,19 @@ enum class AeroEngineType : int
 // --------------------------------
 // Soft body physics
 
+/// Rig It: a place on a vehicle, held between three of its nodes (see RigItPanels.cpp)
+struct RigItSpot
+{
+    int n[3] = { 0, 0, 0 }; Ogre::Vector3 at = Ogre::Vector3::ZERO;
+    template <class F> Ogre::Vector3 Where(F node_pos) const
+    {
+        const Ogre::Vector3 o = node_pos(n[0]), a = node_pos(n[1]) - o, b = node_pos(n[2]) - o;
+        return o + a * at.x + b * at.y + a.crossProduct(b).normalisedCopy() * at.z;
+    }
+};
+/// Rig It: a flat, solid piece of a vehicle that only loose items (and with `floor` the player's feet) feel
+struct RigItWall { std::string id; RigItSpot p[4]; bool floor = false; };
+
 /// Physics: A vertex in the softbody structure
 struct node_t
 {

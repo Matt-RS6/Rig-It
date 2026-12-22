@@ -225,16 +225,17 @@ ActorPtr GameContext::RigItRebuild(ActorPtr old, std::string const& config, std:
 // ------------------------------------------------------------------ paint, part by part
 
 /// One material per colour and dirt level, shared by every part (on a vehicle or lying about) that looks like that.
-MaterialPtr RoR::RigItPaintMaterial(MaterialPtr const& base, std::string const& family, ColourValue main, ColourValue lower, float dirt)
+MaterialPtr RoR::RigItPaintMaterial(MaterialPtr const& base, std::string const& family, ColourValue main, ColourValue lower, float dirt, ColourValue trim)
 {
     auto q = [](float v) { return (int)(Math::Clamp(v, 0.f, 1.f) * 63.f + 0.5f); };
     char key[96];
     snprintf(key, sizeof(key), "rigit_paint_%s_%02x%02x%02x_%02x%02x%02x_%02x", family.c_str(), q(main.r), q(main.g), q(main.b), q(lower.r), q(lower.g), q(lower.b), (int)(Math::Clamp(dirt, 0.f, 1.f) * 20.f + 0.5f));
+    if (trim.r >= 0.f) snprintf(key + strlen(key), sizeof(key) - strlen(key), "_%02x%02x%02x", q(trim.r), q(trim.g), q(trim.b));
     const std::string& rg = ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME;
     MaterialPtr mat = MaterialManager::getSingleton().getByName(key, rg);
     if (mat) return mat;
     const std::string tex = std::string(key).substr(0, 12) + std::string(key).substr(12 + family.size()) + "_tex";
-    if (!TextureManager::getSingleton().getByName(tex, rg)) MakePaintTexture(tex, main, lower, dirt);
+    if (!TextureManager::getSingleton().getByName(tex, rg)) MakePaintTexture(tex, main, lower, dirt, trim);
     mat = base->clone(key, true, rg);
     for (unsigned short t = 0; t < mat->getNumTechniques(); t++)
         for (unsigned short p = 0; p < mat->getTechnique(t)->getNumPasses(); p++)
@@ -246,14 +247,14 @@ MaterialPtr RoR::RigItPaintMaterial(MaterialPtr const& base, std::string const& 
     return mat;
 }
 
-void RoR::RigItPaintEntity(Entity* ent, MaterialPtr const& base, std::string const& family, ColourValue main, ColourValue lower, float dirt)
+void RoR::RigItPaintEntity(Entity* ent, MaterialPtr const& base, std::string const& family, ColourValue main, ColourValue lower, float dirt, ColourValue trim)
 {
     if (!ent || !base) return;
     for (size_t i = 0; i < ent->getNumSubEntities(); i++)
     {
         const std::string& now = ent->getSubEntity(i)->getMaterialName();
         if (now == base->getName() || now.compare(0, 12, "rigit_paint_") == 0)
-            ent->getSubEntity(i)->setMaterial(RigItPaintMaterial(base, family, main, lower, dirt));
+            ent->getSubEntity(i)->setMaterial(RigItPaintMaterial(base, family, main, lower, dirt, trim));
     }
 }
 
@@ -265,7 +266,7 @@ void Actor::setPartPaint(std::string const& mesh, ColourValue main, ColourValue 
     {
         for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
             if (fb->getEntity() && (mesh.empty() || fb->getOrigMeshName() == mesh))
-                RigItPaintEntity(fb->getEntity(), base, "v", main, lower, dirt);
+                RigItPaintEntity(fb->getEntity(), base, "v", main, lower, dirt, m_rigit_trim);
     }
     catch (Exception& e) { LOG("[RigIt] setPartPaint: " + e.getDescription()); }
 }

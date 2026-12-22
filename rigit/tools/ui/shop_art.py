@@ -83,14 +83,16 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
         o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN else 'rigit_item_%s.mesh') % k))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
-        if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear'): d = (-1.5, -.8, .7)
+        if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)
+        if k == 'hatch': d = (1.4, -.9, .6)
+        if k == 'sleeper': d = (.9, 1.3, 1.0)
         im, _, _ = shoot([o], d, (CW, CH), .07, least=0 if k in GROUP.values() or k in ('bed_tow', 'bed_flat', 'bed_fifth') else least.get(fam(k), 0)); least.update({fam(k): shoot.s} if k in GROUP.values() else {}); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = lift(im); clear([o]); print(k, flush=True)
     cv2.imwrite(os.path.join(UI, 'rigit_ui_parts.png'), A); bpy.data.objects.remove(g)
 
 # ---------------------------------------------------------------- the truck from the side, part by part
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4)]+['exhaust_%d' % n for n in range(4)]+[
-    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', *[k['id'] for k in KINDS if k['slots'][0] in ('engine','head','intake','manifold','starter')], 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', 'wheel', 'seat',
+    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', *[k['id'] for k in KINDS if k['slots'][0] in ('engine','head','intake','manifold','starter')], 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', 'wheel', 'seat', *[k['id'] for k in KINDS if k['slots'][0] in ('seat','seat_rear','sleeper') and k['id'] != 'seat'], 'hatch',
     'cab_single', 'cab_ext', 'cab_crew', 'cab_suv2', 'cab_suv4', 'cab_suvx', 'bed_short', 'bed_long', 'bed_xlong', 'bed_flat', 'bed_tow', 'bed_fifth', 'tailgate', 'nose', 'hood', 'fender_L', 'bumper_front', 'bumper_rear', 'door_FL', 'door_RL']
 tiles = []
 for n in names:

@@ -2,7 +2,7 @@
 
 const int BAR_N = 8; const float POCKET_KG = 4.f;
 array<string> bar_(BAR_N);                 // "" or wrench, light, brush, spray|colour|used, <part>|condition
-array<bool> barWas(BAR_N); int sprayAt = -1;
+array<bool> barWas(BAR_N); int sprayAt = -1, sprayNo = 0;
 void resetBar() { bar_.resize(0); bar_.resize(BAR_N); bar_[0] = "wrench"; bar_[1] = "light"; sprayAt = -1; }
 string barHead(string s) { int i = s.findFirst("|"); return i < 0 ? s : s.substr(0, i); }
 string barPart(string s, int n) { array<string>@ f = s.split("|"); return n < int(f.length()) ? f[n] : ""; }
@@ -14,7 +14,7 @@ void updateBar()
 {
     int keys = 0;
     for (int i = 0; i < BAR_N; i++) { bool d = inputs.isKeyDown(keyCodes(KC_1 + i)); bool edge = d && !barWas[i]; barWas[i] = d; if (edge && menuId == "" && screen == SCR_NONE) useBar(i); }
-    if (sprayAt >= 0 && tool != T_SPRAY) { if (barHead(bar_[sprayAt]) == "spray") bar_[sprayAt] = sprayed >= 1.f ? "" : "spray|" + PAINT_NAME.find(sprayName) + "|" + num(sprayed); sprayAt = -1; }
+    if (sprayAt >= 0 && tool != T_SPRAY) { if (barHead(bar_[sprayAt]) == "spray") bar_[sprayAt] = sprayed >= 1.f ? "" : "spray|" + sprayNo + "|" + num(sprayed); sprayAt = -1; }
 }
 void useBar(int i)
 {
@@ -33,8 +33,8 @@ void useBar(int i)
     else if (h == "spray")
     {
         if (tool == T_SPRAY && sprayAt == i) { tool = T_NONE; return; }
-        tool = T_NONE; updateBar(); int n = parseInt(barPart(bar_[i], 1)); if (n < 0 || n >= int(PAINT_NAME.length())) n = 0;
-        sprayColor = PAINT_COL[n]; sprayName = PAINT_NAME[n]; sprayFrom.resize(0); sprayed = parseFloat(barPart(bar_[i], 2)); tool = T_SPRAY; sprayAt = i; play("can_shake", pos, 0.8f);
+        tool = T_NONE; updateBar(); int n = parseInt(barPart(bar_[i], 1)); if (n < 0) n = 0;
+        sprayNo = n; sprayDye = n >= DYE; sprayColor = canColor(n); sprayName = canName(n); sprayFrom.resize(0); sprayed = parseFloat(barPart(bar_[i], 2)); tool = T_SPRAY; sprayAt = i; play("can_shake", pos, 0.8f);
     }
     else
     {
@@ -43,7 +43,7 @@ void useBar(int i)
     }
 }
 /// A new spray can goes in the first free pocket and into your hand
-void pocketSpray(int n) { int i = barFree(); if (i < 0) i = BAR_N - 1; bar_[i] = "spray|" + n + "|0"; useBar(i); say("Hold E beside the truck and walk round it"); saveSoon(); }
+void pocketSpray(int n) { int i = barFree(); if (i < 0) i = BAR_N - 1; bar_[i] = "spray|" + n + "|0"; useBar(i); say(n >= DYE ? "Open a door and hold E beside it" : "Hold E beside the truck and walk round it"); saveSoon(); }
 
 // ---------------------------------------------------------------- drawing
 
@@ -86,7 +86,7 @@ void drawBar()
         vector2 p = a + vector2(i * (s + gap), 0); string h = barHead(bar_[i]); bool on = (h == "wrench" && tool == T_WRENCH) || (h == "light" && torchOn) || (h == "brush" && tool == T_BRUSH) || (tool == T_SPRAY && sprayAt == i);
         dl.AddRectFilled(p, p + vector2(s, s), rgb(0x11161a, h == "" ? 0.45f : 0.72f), 7 * U); dl.AddRect(p, p + vector2(s, s), on ? color(1, 0.82f, 0.32f, 1) : color(1, 1, 1, h == "" ? 0.12f : 0.25f), 7 * U, 15, on ? 3 * U : 1.5f * U);
         vector2 m = p + vector2(s, s) * 0.5f;
-        if (h == "spray") sprayCan(m, 44.f, PAINT_COL[clamp(parseInt(barPart(bar_[i], 1)), 0, 99) < PAINT_COL.length() ? parseInt(barPart(bar_[i], 1)) : 0]);
+        if (h == "spray") sprayCan(m, 44.f, canColor(parseInt(barPart(bar_[i], 1))));
         else if (kindOf(h) >= 0) artPic(h, p - vector2(s, s) * 0.08f, vector2(s, s) * 1.16f);
         else if (h != "") toolPic(h, m, s * 0.86f);
         dl.AddTextSized(F_BOLD, 17 * U, p + vector2(6, 3) * U, color(1, 1, 1, h == "" ? 0.35f : 0.8f), "" + (i + 1));

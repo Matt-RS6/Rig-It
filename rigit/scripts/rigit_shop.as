@@ -1,6 +1,6 @@
 // Rig It: the parts computer, the paint shelf, the wash bucket. Included by rigit_game.as.
 
-array<string> SUPPLY = {"pads", "wheel", "gascan", "oil", "coolant", "atf", "clutch_kit", "engine_stand"}; array<int> SUPPLY_COST = {45, 140, 40, 18, 14, 22, 190, 160};
+array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "engine_stand"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 160};
 
 array<string> PAINT_NAME = {"Barn red", "Signal orange", "Mustard", "Forest green", "Sky blue", "Midnight blue", "Plum", "Chocolate", "Bone white", "Gunmetal", "Black", "Seafoam"};
 array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), color(.84f,.62f,.10f,1), color(.09f,.30f,.15f,1), color(.30f,.55f,.78f,1), color(.07f,.12f,.32f,1),
@@ -60,11 +60,11 @@ void offerShop()
     }
 }
 /// What a frame has room for, in words
-string room(int n) { return n == 0 ? "single cab with a short bed, or a two-door SUV" : n == 1 ? "single cab with a long bed, or extended with a short one" : n == 2 ? "crew cab with a short bed, extended with a long one, or a four-door SUV" : "crew cab with a long bed, extended with an extra long one, or the long SUV"; }
+string room(int n) { return n == 0 ? "single cab with a short bed, or a two-door SUV" : n == 1 ? "single cab with a long bed, or extended with a short one" : n == 2 ? "crew cab with a short bed, extended with a long one, a four-door SUV or a van" : "crew cab with a long bed, extended with an extra long one, the long SUV or a long van"; }
 string fitNote(uint k)
 {
-    bool cab = KD_FIT[k][0] == S_CAB; if (!cab && isSuv(rig.kind[S_CAB])) return "  (your SUV body leaves no room for a bed)";
-    if (cab && isSuv(KD_ID[k])) return KD_UNITS[k] != rig.frame ? "  (needs the " + lower(FRAME_TITLE[KD_UNITS[k]]) + " frame)" : rig.has(S_BED) ? "  (the bed has to come off first)" : "";
+    bool cab = KD_FIT[k][0] == S_CAB; if (!cab && closedBody(rig.kind[S_CAB])) return "  (your " + bodyWord(rig.kind[S_CAB]) + " takes the whole frame)";
+    if (cab && closedBody(KD_ID[k])) return KD_UNITS[k] != rig.frame ? "  (needs the " + lower(FRAME_TITLE[KD_UNITS[k]]) + " frame)" : rig.has(S_BED) ? "  (the bed has to come off first)" : "";
     int other = KD_FIT[k][0] == S_CAB ? units(rig.kind[S_BED]) : units(rig.kind[S_CAB]); int u = KD_UNITS[k] + other;
     return u <= rig.frame ? "" : u < 4 ? "  (needs the " + lower(FRAME_TITLE[u]) + " frame)" : "  (too much for any frame with your " + (KD_FIT[k][0] == S_CAB ? "bed" : "cab") + ")";
 }
@@ -102,7 +102,8 @@ bool deliver(string k, bool primer = true)
     else at = garagePoint(-3.4f, 5.6f, 0.02f);
     ItemClass@ a = spawnItem(k, at, gYaw); if (@a == null) { bad("Out of stock"); return false; }
     if (!onFloor(k)) toShelf(a);
-    if (kindOf(k) >= 0) paintItem(a, k == "wheel" ? STOCK1 : PRIMER, k == "wheel" ? STOCK2 : PRIMER, 0.f);
+    if (insideKind(k)) paintItem(a, coverOf(k, rig.trim), secondOf(k, rig.trim), 0.f);                   // new seats come in your truck's color
+    else if (kindOf(k) >= 0) paintItem(a, isWheel(k) ? STOCK1 : PRIMER, isWheel(k) ? STOCK2 : PRIMER, 0.f);
     return true;
 }
 void takeSpray(int n) { pocketSpray(n); }

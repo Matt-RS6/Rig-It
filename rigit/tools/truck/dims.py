@@ -10,7 +10,13 @@ R = .39                                      # tyre radius
 FRAMES = ['Short', 'Standard', 'Long', 'Extended']
 CABS = {'single': 0, 'ext': 1, 'crew': 2}
 SUVS = {'suv2': 0, 'suv4': 2, 'suvx': 3}         # closed bodies, each made for one frame
-BEDS = {'short': 0, 'long': 1, 'xlong': 2, 'flat': 1, 'tow': 1, 'fifth': 1}
+VANS = {'van_panel': 2, 'van_panelx': 3, 'van_pass': 2, 'van_passx': 3}      # the same, taller, with a flat floor
+BEDS = {'short': 0, 'long': 1, 'xlong': 2, 'flat': 1, 'tow': 1, 'fifth': 1, 'step_short': 0, 'step_long': 1, 'step_xlong': 2}
+PICKUP = ('short', 'long', 'xlong'); STEPSIDE = ('step_short', 'step_long', 'step_xlong')
+LIFTS = {'lift_2': .0508, 'lift_4': .1016, 'lift_6': .1524}      # the axles hang this much lower; frame and body keep their coordinates, the road is further down
+LIFT = [('!lift', 0., '')]+[(k, v, '_l'+k[-1]) for k, v in LIFTS.items()]      # condition in the truck file, drop, ending of the mesh names
+Y_HUB = .725                                 # inner face of every wheel; wider ones grow outwards
+WHEELS = {'wheel': (.39, .24), 'wheel_wide': (.39, .318), 'wheel_33': (.419, .25), 'wheel_35': (.4445, .318)}      # tyre radius, width
 XD = .71                                     # firewall
 def XR(n): return 3.94 + STEP*n              # tail of the bed
 def AX(n): return XR(n) - 1.08               # rear axle

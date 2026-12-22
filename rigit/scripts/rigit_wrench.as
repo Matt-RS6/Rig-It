@@ -19,7 +19,7 @@ void initWrench()
 }
 bool bayPart(int s) { return SL_OFFI[s].find(F_HOOD) >= 0 && SL_ID[s] != "nose"; }
 /// Hood off, or standing open
-bool bayOpen(Rig@ r, BeamClass@ t) { return !r.has(S_HOOD); }
+bool bayOpen(Rig@ r, BeamClass@ t) { return !r.has(S_HOOD) || panelOpen(t, "hood"); }
 float fluidCap(Rig@ r, int f) { if (f == F_TRANS) return r.kind[S_TRANS] == "trans_m5" ? 2.6f : 4.6f; BeamClass@ t = actorById(r.id); EngineClass@ e = null; if (@t != null) @e = t.getEngine(); return @e == null || !e.hasPowertrain() ? 5.f : f == F_OIL ? e.getOilCapacity() : e.getCoolantCapacity(); }
 float fluidIn(Rig@ r, int f)
 {
@@ -182,9 +182,11 @@ void boxOf(Rig@ r, int s, string k, vector3 &out lo, vector3 &out hi)
         if (S_WHEEL.find(s) < 0) m.z -= (c % 2 == 0 ? -1.f : 1.f) * (S_PADS.find(s) >= 0 ? 0.02f : 0.10f); lo = m - w; hi = m + w; return;
     }
     int i = kindOf(k); lo = KD_LO[i]; hi = lo + KD_SIZE[i];
-    if (KD_FIT[i].length() > 1 && SL_ID[s].substr(SL_ID[s].length() - 2) == "_R") { float a = -hi.z; hi.z = -lo.z; lo.z = a; }
+    if (behindSeat(s)) { vector3 d = placeOf(r.kind[S_CAB], s); lo += d; hi += d; }                // the same seat stands somewhere else in each body
+    string side = SL_ID[s].substr(SL_ID[s].length() - 2); if (KD_FIT[i].length() > 1 && (side == "_R" || side == "FR" || side == "RR")) { float a = -hi.z; hi.z = -lo.z; lo.z = a; }
     if (SL_TAIL[s]) { lo.x += r.tail(); hi.x += r.tail(); }
     if (SL_ID[s] == "driveshaft" || SL_ID[s] == "exhaust") hi.x += 0.48f * (r.frame - 1);
+    float down = r.lift() * SL_DROP[s]; lo.y -= down; hi.y -= down;
 }
 float slide(float want, float lo, float hi, float keep) { float m = (lo + hi) * 0.5f, w = (hi - lo) * 0.5f * keep; return clamp(want, m - w, m + w); }
 float beyond(float v, float lo, float hi) { return v < lo ? lo - v : v > hi ? v - hi : 0.f; }
@@ -246,7 +248,7 @@ bool hiddenBehind(Rig@ r, int s)
     for (uint i = 0; i < SL_OFFI[s].length(); i++) { int n = SL_OFFI[s][i]; if (n < 1000 && r.has(n) && (S_WHEEL.find(n) >= 0 || S_PADS.find(n) >= 0)) return true; }
     if (S_PADS.find(s) >= 0 && r.has(S_WHEEL[S_PADS.find(s)])) return true; return false;
 }
-bool coveredBy(Rig@ r, int s) { float x = r.slotPos(s).x; return x < 0.6f ? r.has(S_HOOD) || r.has(S_ENGINE) : x < 2.2f ? r.has(S_CAB) : r.has(S_BED) || isSuv(r.kind[S_CAB]); }
+bool coveredBy(Rig@ r, int s) { float x = r.slotPos(s).x; return x < 0.6f ? r.has(S_HOOD) || r.has(S_ENGINE) : x < 2.2f ? r.has(S_CAB) : r.has(S_BED) || closedBody(r.kind[S_CAB]); }
 /// Drain plugs: on the oil pan, the radiator's bottom tank and the transmission pan
 void drainSpot(Host@ h, int f)
 {

@@ -14,6 +14,9 @@
 #include "rigit_truck.as"
 #include "rigit_motor.as"
 #include "rigit_wrench.as"        // markers, what blocks what, engines off the truck
+#include "rigit_panels.as"         // hood, tailgate, hatch, doors
+#include "rigit_inside.as"         // seats, cargo behind them, the bed in the back
+#include "rigit_body.as"         // what goes together with what
 #include "rigit_engine.as"
 #include "rigit_sound.as"
 #include "rigit_lights.as"
@@ -61,7 +64,7 @@ void begin()
     {
         gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999;
         for (uint i = 0; i < ITEM_KINDS.length(); i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
-        for (uint p = 0; p < PRESET_NAME.length(); p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + p * 3.6f, 0, 440), 90); }
+        for (uint p = 0; p < PRESET_NAME.length(); p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + (p % 13) * 3.6f, 0, p < 13 ? 440 : 425), 90); }
         BeamClass@ tr = game.spawnRig("rigit_trailer.truck", vector3(575, 0, 440), 0, ""); if (@tr != null) tr.setParkingBrake(true);
         BeamClass@ t = spawnRigAt(rig, garagePoint(-1.42f, 0), gYaw); if (@t != null) { truckId = rig.id; setFuel(t, 40); }
     }
@@ -123,6 +126,7 @@ void startStory()
             if (@a == null || kindOf(kind) < 0) continue;
             if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
+            if (insideKind(kind) && !db.exists("trim")) paintItem(a, coverOf(kind, TRIM_STOCK), secondOf(kind, TRIM_STOCK), 0.f);
         }
         if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER) spawnCargo(true);
         if (job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER) stage = 1;
@@ -146,11 +150,11 @@ string newName(string k)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setFloat("odo", rig.odo);
+    db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setFloat("odo", rig.odo); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     bool onLift = flat(t.getVehiclePosition(), gLift) < 6.f;
-    db.setVector3("truckPos", onLift ? garagePoint(-1.42f, 0) : fromTruck(t, vector3(0, 0, 0))); db.setFloat("truckYaw", onLift ? GARAGE_YAW : truckYaw(t));
+    db.setVector3("truckPos", onLift ? garagePoint(-1.42f, 0) : fromTruck(t, vector3(0, -rig.rideUp(), 0))); db.setFloat("truckYaw", onLift ? GARAGE_YAW : truckYaw(t));
     db.setFloat("fuel", fuelIn(t)); EngineClass@ en = t.getEngine();
     db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("transFluid", rig.fluid); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
     if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
@@ -181,12 +185,14 @@ void load()
         rig.wipe(); rig.frame = db.getInt("frame");
         for (uint i = 0; i < NS; i++)
         {
-            array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
+            if (!db.exists("slot_" + SL_ID[i])) continue; array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
         if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
     }
     else loadOld();
+    if (!db.exists("slot_seat_rear")) bodyDefaults(rig);                                    // from before seats and hatch were parts
+    dyeRig(rig, db.exists("trim") ? unColor(db.getString("trim")) : TRIM_STOCK); if (db.exists("panels")) panelsFrom(rig, db.getString("panels"));
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
     rig.fluid = db.exists("transFluid") ? db.getFloat("transFluid") : -1.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = db.getInt("rep" + i);
@@ -245,7 +251,8 @@ void frameStep(float dt)
     else holdItem(c);
     personFrame(dt);
 
-    runGps(dt);
+    if (runNap(dt)) return;
+    runGps(dt); panelsFrame(dt);
     if (screen != SCR_NONE && @me == null)
     {
         updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else runShop(dt); return;
@@ -266,6 +273,7 @@ void frameStep(float dt)
             aimSpots(t);
             offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse();
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
+            if (@t != null) { offerPanels(t); offerNap(t); }
         }
         updateTutorial(dt); updateJob(dt);
         gasCan(t, dt); serviceEngine(t, dt);
@@ -278,8 +286,8 @@ void frameStep(float dt)
     {
         if (tool != T_NONE) tool = T_NONE;
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt);
-        updateTutorial(dt); updateJob(dt);
-        string act = takeAction(dt); if (act != "") hitchAction(act, me);
+        updateTutorial(dt); updateJob(dt); offerNap(me);
+        string act = takeAction(dt); if (act != "" && !napAction(act, me)) hitchAction(act, me);
         if (screen == SCR_NONE) { drawDash(me); drawCluster(me); }
         if (story) towHome(me, dt);
     }
@@ -299,10 +307,13 @@ void doAction(string id, BeamClass@ t)
 {
     if (id == "drop") putDown();
     else if (id == "bed" && @t != null) loadIntoBed(t);
+    else if (id == "inside" && @t != null) loadInside(t);
     else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE && tool != T_WRENCH) tool = T_NONE; pickFrom = a.getPosition(); pickAt = now; game.personTouch(inReach(pickFrom), 0.42f); pickUp(a); } }
     else if (id == "light") { game.personTouch(switchPos() + vector3(0, 1.25f, 0), 0.6f); flipLights(); }
     else if (shopAction(id)) {}
     else if (houseAction(id)) {}
+    else if (panelAction(id, t)) {}
+    else if (napAction(id, t)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}
     else if (engineAction(id, t)) {}
@@ -317,7 +328,7 @@ void menuChoice(int n)
 void walkHints(BeamClass@ t)
 {
     if (@t != null) lockDoors(rigOf(t), t);
-    if (offId != "" || sideHint != "" || @t == null) return;
+    if ((offId != "" && offId.findFirst("panel:") != 0) || sideHint != "" || @t == null) return;
     float d = flat(pos, fromTruck(t, vector3(1.3f, 0, 0)));
     Rig@ r = rigOf(t);
     if (tool == T_WRENCH) { if (@aim == null && d < 2.6f) sideHint = raised(t) || !inGarage(pos) ? "R: put the wrench away" : "Raise the truck to get at what's under it    R: put the wrench away"; return; }

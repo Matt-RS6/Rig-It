@@ -73,6 +73,7 @@ void serviceEngine(BeamClass@ t, float dt)
         if (!bay) return; Item@ it = info(c); f += 1000; bool oil = f == F_OIL; string what = lower(F_TITLE[f - 1000]); float left = it.cond * JUG, have = fluidIn(r, f), cap = fluidCap(r, f);
         if (!r.has(f == F_TRANS ? S_TRANS : S_ENGINE)) { sideHint = f == F_TRANS ? "There's no transmission to put it in" : "There's no engine to put it in"; return; }
         if (runs) { sideHint = "Turn the engine off first"; return; }
+        if (!raised(t) && askPanel(t, "hood")) { sideHint = "The " + (oil ? "oil" : what) + " goes in under the hood"; return; }
         if (f == F_WATER && !r.has(S_RADIATOR)) { sideHint = "It would run straight out: there's no radiator"; return; }
         if (f == F_WATER && e.getCoolantTemp() > 101.f) { sideHint = "Too hot to open, " + temp(e.getCoolantTemp()) + ". Let it cool"; return; }
         if (have >= cap - 0.04f) { sideHint = "The " + what + " is full"; return; }
@@ -94,7 +95,7 @@ void serviceEngine(BeamClass@ t, float dt)
         offer("clutchkit", "Fit the clutch kit (clutch at " + pct(r.clutch) + ")", 0.05f, 4.f); return;
     }
     if (k != "") return;
-    if (tool == T_NONE && !raised(t) && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and fluids", 0.75f);
+    if (tool == T_NONE && !raised(t) && panelClear(t, "hood") && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and fluids", 0.75f);
 }
 bool engineAction(string id, BeamClass@ t)
 {
