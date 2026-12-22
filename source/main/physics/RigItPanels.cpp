@@ -51,6 +51,16 @@ void Actor::setPanel(std::string const& mesh, Vector3 hinge_a, Vector3 hinge_b, 
     }
 }
 
+void Actor::slidePanel(std::string const& mesh, Vector3 at, Vector3 move)
+{
+    if (!m_gfx_actor) return;
+    for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
+    {
+        if (fb->getOrigMeshName() != mesh) continue;
+        fb->fb_slide = move.squaredLength() > 1e-7f; if (fb->fb_slide) { fb->fb_slide_a = this->rigitSpot(at); fb->fb_slide_b = this->rigitSpot(at + move); }
+    }
+}
+
 bool Actor::swingDoor(std::string const& mesh, float angle) { return m_gfx_actor && m_gfx_actor->SwingPanel(mesh, angle); }
 
 void Actor::setWall(std::string const& id, Vector3 a, Vector3 b, Vector3 c, Vector3 d, bool floor)

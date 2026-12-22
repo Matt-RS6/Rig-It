@@ -142,6 +142,23 @@ def truck():
     N = int(1.6*SR); t = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(480, 2100, 1)); fm = filt(r.normal(0, 1, N), lp(14, 1)); fm = np.cumsum(fm-fm.mean()); fm = fm/np.std(fm)*2.4; s = sum(g*np.sin(2*np.pi*round(f*1.6)*t/1.6+k*fm) for f, g, k in ((612,1.,1.),(925,.7,1.4),(1310,.4,1.9))); save('rigit_skid', x/np.std(x)*.75+s*.8, rms=.2)
     a = np.zeros(int(1.3*SR)); M = ((92,.08,1.2),(263,.12,1),(591,.10,.7),(1217,.08,.5),(2330,.05,.35)); at(a, click(r, 1, 1.2, M, 1., (200, 6000), .05), 0); [at(a, click(r, r.uniform(.1, .4), .3, ((r.uniform(1500, 5200),.03,1),), .4, (2000, 9000), .01), w) for w in np.sort(r.uniform(.05, .9, 16))]; save('rigit_crash', a, .85)
     N = int(1.*SR); t = np.arange(N)/SR; s = sum(g*np.sin(2*np.pi*f*k*t+k) for f in (415, 523) for k, g in ((1,.5),(2,1),(3,.9),(4,.55),(5,.4),(6,.25),(8,.12))); s = np.tanh(s*.6); save('rigit_horn', filt(s, bp(350, 4200, 1)), rms=.2)
+def panels():
+    """hood, tailgate, hatch, fold-down bed: a latch, then sheet metal, gas struts or springs"""
+    latch = lambda r, g=1.: click(r, g, .12, ((1180,.010,1),(2650,.006,.7),(540,.014,.6)), .5)
+    def hiss(r, sec, lo, hi, g): q = np.arange(int(sec*SR))/SR; x = filt(r.normal(0, 1, len(q)), bp(lo, hi, 1)); return g*x/np.std(x)*np.sin(np.pi*q/sec)**.7
+    def creak(r, sec, f0, f1, g): q = np.arange(int(sec*SR))/SR; f = np.linspace(f0, f1, len(q))*(1+.03*np.sin(2*np.pi*9*q)); p = 2*np.pi*np.cumsum(f)/SR; return g*sum(np.sin(p*k)/k for k in (1, 2, 3, 5))*np.sin(np.pi*q/sec)**2
+    THIN = ((118,.09,1.1),(236,.12,.9),(417,.11,.6),(765,.08,.4),(1530,.05,.2)); GATE = ((92,.10,1.2),(204,.14,1),(388,.16,.8),(910,.11,.5),(1840,.07,.3))
+    r = seed('hoodo'); a = np.zeros(int(.95*SR)); at(a, latch(r), 0); at(a, click(r, .35, .3, THIN, .2), .05); at(a, creak(r, .5, 310, 390, .05), .15); at(a, latch(r, .4), .82); save('rigit_hood_open', a, .45)
+    r = seed('hoods'); a = np.zeros(int(.9*SR)); at(a, click(r, 1, .8, THIN, .6, (250, 3500), .012), 0); at(a, latch(r, .5), .03); at(a, click(r, .3, .5, THIN, .2), .10); save('rigit_hood_shut', a, .7)
+    r = seed('gateo'); a = np.zeros(int(1.3*SR)); at(a, latch(r), 0); at(a, creak(r, .4, 240, 200, .05), .08); at(a, click(r, .9, .8, GATE, .6, (250, 4000), .012), .50); at(a, click(r, .35, .5, GATE, .3), .60)
+    for k in range(5): at(a, click(r, r.uniform(.08, .2), .08, ((2900,.006,1),(4300,.004,.6)), .3, (2500, 9000), .002), .52+k*.045+r.uniform(0, .02))
+    save('rigit_gate_open', a, .62)
+    r = seed('gates'); a = np.zeros(int(.9*SR)); at(a, click(r, 1, .7, GATE, .7, (250, 4000), .010), 0); at(a, latch(r, .8), .025); save('rigit_gate_shut', a, .7)
+    r = seed('hatcho'); a = np.zeros(int(1.2*SR)); at(a, latch(r), 0); at(a, click(r, .3, .3, THIN, .2), .04); at(a, hiss(r, .95, 1400, 6000, .05), .10); at(a, click(r, .25, .2, ((150,.03,1),(330,.02,.5)), .2), 1.0); save('rigit_hatch_open', a, .4)
+    r = seed('hatchs'); a = np.zeros(int(.9*SR)); at(a, click(r, 1, .6, ((84,.07,1.3),(171,.07,1),(342,.06,.5),(720,.04,.3)), .7, (250, 3200), .014), 0); at(a, latch(r, .6), .03); save('rigit_hatch_shut', a, .7)
+    SOFT = ((96,.05,1),(188,.05,.7),(520,.03,.3))
+    r = seed('bedd'); a = np.zeros(int(1.0*SR)); at(a, latch(r, .5), 0); at(a, creak(r, .45, 420, 330, .06), .12); at(a, click(r, .8, .4, SOFT, .4, (200, 1500), .03), .62); at(a, creak(r, .22, 700, 560, .03), .70); save('rigit_bed_down', a, .45)
+    r = seed('bedu'); a = np.zeros(int(1.0*SR)); at(a, creak(r, .5, 330, 440, .06), .0); at(a, click(r, .6, .3, SOFT, .4, (200, 1500), .03), .62); at(a, latch(r, .6), .68); save('rigit_bed_up', a, .45)
 def misc():
     r = seed('cash'); a = np.zeros(int(1.*SR)); at(a, click(r, .6, .3, ((310,.03,1),(840,.02,.7)), .6), 0); [at(a, click(r, g, .8, ((2093,.22,1),(4190,.12,.5),(6270,.07,.25)), .1), w) for w, g in ((.12,1),(.21,.7))]; save('rigit_cash', a, .36)
     r = seed('ui'); save('rigit_click', click(r, 1, .06, ((1700,.004,1),(3400,.002,.5)), .3, (2000, 8000), .001), .22)
@@ -156,4 +173,4 @@ def misc():
     a = np.zeros(int(.4*SR)); [at(a, click(r, g, .3, ((f,.06,1),(f*1.51,.04,.6),(f*2.24,.03,.3)), .1, (3000, 9000), .002), w) for w, f, g in ((0,3900,1),(.05,4700,.7),(.09,4200,.8),(.16,5100,.5),(.22,4400,.3))]; save('rigit_keys_up', a, .3)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('engines', 'steps', 'items', 'tools', 'lift', 'truck', 'misc'): g[f]()
+    for f in sys.argv[1:] or ('engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc'): g[f]()

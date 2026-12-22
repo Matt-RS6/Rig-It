@@ -53,7 +53,7 @@ string insideProblem(Rig@ r, BeamClass@ t, int s, string k)
 
 // ---------------------------------------------------------------- cargo behind the seats
 
-float seatEnd(Rig@ r, int s) { int k = kindOf(r.kind[S_CAB]); if (k < 0) return 3.02f; array<string> a = wordsFor(KD_SEATEND[k], SL_ID[s]); return a.length() > 0 ? parseFloat(a[0]) : 3.02f; }
+float seatEnd(Rig@ r, int s) { int k = kindOf(r.kind[S_CAB]); if (k < 0) return 3.02f; array<string> a = wordsFor(KD_SEATEND[k], SL_ID[s]); return a.length() > 0 ? float(parseFloat(a[0])) : 3.02f; }
 /// Where the room for cargo begins: behind the last seat that is in
 float holdFront(Rig@ r) { float x = 2.05f; if (r.has(S_SEAT2)) x = seatEnd(r, S_SEAT2); if (r.has(S_SEAT3)) x = seatEnd(r, S_SEAT3); return x; }
 array<Floor@>@ floorsOf(Rig@ r) { int k = kindOf(r.kind[S_CAB]); if (k < 0) { array<Floor@> none; return none; } return KD_FLOOR[k]; }

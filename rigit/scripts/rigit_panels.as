@@ -87,9 +87,9 @@ void panelsFrame(float dt)
 {
     for (uint i = 0; i < actors.length(); i++)
     {
-        BeamClass@ t = actors[i]; if (!hasFrame(t)) continue; Rig@ r = rigOf(t); bool any = false;
-        for (int p = 0; p < PN_N; p++) if (r.gap[p] > 0.f || r.gapTo[p] > 0.f) any = true;
-        if (!any) continue;
+        BeamClass@ t = actors[i]; if (!hasFrame(t)) continue; Rig@ r = rigOf(t); bool some = false;
+        for (int p = 0; p < PN_N; p++) if (r.gap[p] > 0.f || r.gapTo[p] > 0.f) some = true;
+        if (!some) continue;
         float v = t.getSpeed();
         for (int p = 0; p < PN_N; p++)
         {
