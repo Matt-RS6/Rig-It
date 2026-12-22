@@ -449,13 +449,13 @@ tx_0RI, tl_s0R, 85000, 4500, 0.24, 0.12, 1.035, i
 tx_0LI, tl_s0L, 85000, 4500, 0.24, 0.12, 1.035, i
 tx_1RI, tl_s1R, 85000, 4500, 0.24, 0.12, 1.035, i
 tx_1LI, tl_s1L, 85000, 4500, 0.24, 0.12, 1.035, i
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.5, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, tx_0RO, tx_0RI, 9999, 1, 0, tl_r2R, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
-0.390, 0.228, 0.24, 16, tx_0LI, tx_0LO, 9999, 1, 0, tl_r2L, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
-0.390, 0.228, 0.24, 16, tx_1RO, tx_1RI, 9999, 1, 0, tl_r2R, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
-0.390, 0.228, 0.24, 16, tx_1LI, tx_1LO, 9999, 1, 0, tl_r2L, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, tx_0RO, tx_0RI, 9999, 1, 0, tl_r2R, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, tx_0LI, tx_0LO, 9999, 1, 0, tl_r2L, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, tx_1RO, tx_1RI, 9999, 1, 0, tl_r2R, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, tx_1LI, tx_1LO, 9999, 1, 0, tl_r2L, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 set_beam_defaults 1600000, 4000, 4000000, 6000000, 0.02
 commands2

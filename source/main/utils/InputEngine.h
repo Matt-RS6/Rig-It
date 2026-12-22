@@ -591,6 +591,7 @@ protected:
     std::map<int, std::vector<event_trigger_t>> events;
     std::map<int, float> event_values_simulated;
     std::map<int, float> event_times;
+    std::map<int, bool> event_held; //!< Rig It: was the key down when last asked?
     std::map<int, bool> event_states_supressed;
     std::string m_loaded_configs[MAX_JOYSTICKS];
     bool loadMapping(Ogre::String fileName, int deviceID);

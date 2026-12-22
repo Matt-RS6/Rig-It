@@ -474,6 +474,8 @@ void drawDash(BeamClass@ t)
             else if (!e.hasContact() && !e.isRunning()) w = "V: turn the key";
             else if (!e.isRunning()) w = "Ignition on. Hold F to start";
             if (w != "") ImGui::TextColored(C_GOLD, w);
+            else if (t.isCruising()) ImGui::TextColored(C_GREEN, "Cruise control " + speedText(t.getCruiseSpeed()) + "   Space or brake: off");
+            else if (t.getSpeed() > 13.f) ImGui::TextColored(C_DIM, "Space: hold this speed");
         }
     }
     endPanel();

@@ -218,6 +218,8 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void setHookGroupLocked(int, bool)", asMETHOD(Actor,setHookGroupLocked), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setWheelRemoved(int, bool)", asMETHOD(Actor,setWheelRemoved), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isWheelRemoved(int)", asMETHOD(Actor,isWheelRemoved), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isCruising()", asMETHOD(Actor,isCruising), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getCruiseSpeed()", asMETHOD(Actor,getCruiseSpeed), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isWheelOnGround(int)", asMETHOD(Actor,isWheelOnGround), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelCount()", asMETHOD(Actor,getWheelCount), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "vector3 getWheelCentre(int)", asMETHOD(Actor,getWheelCentre), asCALL_THISCALL); ROR_ASSERT(result>=0);

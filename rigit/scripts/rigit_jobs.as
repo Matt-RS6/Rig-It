@@ -104,7 +104,7 @@ void openBoard(int depot)
     for (uint i = 0; i < board.length(); i++)
     {
         Job@ j = board[i]; Job keep = job; job = j; string to = dstName(); job = keep;
-        menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + " to " + to + (bedMissing(j.type) == "" ? "" : "  (" + bedMissing(j.type) + ")"), f1(j.km) + " km   " + cash(j.pay));
+        menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + " to " + to + (bedMissing(j.type) == "" ? "" : "  (" + bedMissing(j.type) + ")"), kmText(j.km * 1000.f) + "   " + cash(j.pay));
     }
     if (tutStep < 0 && jobsDone() < 3) menuLine("(Recovery work opens after 3 jobs)", "");
     else if (tutStep < 0 && jobsDone() < 6) menuLine("(Hazard work opens after 6 jobs)", "");
@@ -194,7 +194,7 @@ void updateJob(float dt)
     int down = cargoInZone(t); int left = int(cargoIds.length());
     if (left == 0) { failJob("The cargo is gone"); return; }
     mark(dstPoint(), dstName());
-    if (d > 30.f) { objText = "Deliver to " + dstName() + ", " + f1(d / 1000.f) + " km as the crow flies." + (needsCare() ? "\nCargo condition " + pct(cargoShape()) + ". Easy on the bumps." : ""); }
+    if (d > 30.f) { objText = "Deliver to " + dstName() + ", " + kmText(d) + " as the crow flies." + (needsCare() ? "\nCargo condition " + pct(cargoShape()) + ". Easy on the bumps." : ""); }
     else objText = "Unload inside the yellow box: " + down + " of " + left + " down.";
     if (d < 14.f && @me == null && carryId < 0 && !job.first && down < left && flat(pos, tp) < 6.f && offId == "") offer("crewunload", "Have the dock crew unload it, $10", 3.f, 1.5f);
     if (down >= left)

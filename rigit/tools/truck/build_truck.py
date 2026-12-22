@@ -13,8 +13,10 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'cont
 
 #            stiffness, damping, bends at (N), breaks at (N)
 G = dict(chord=(1.0e7, 1200, 2.2e5, 2.5e6), frame=(3.6e6, 800, 1.6e5, 1.8e6), mount=(1.1e6, 450, 1.2e5, 1.5e6), body=(1.8e6, 600, 9.0e4, 1.2e6), panel=(5.0e5, 150, 2.6e4, 6.0e5),
-         susp=(5.0e6, 1000, 1.5e6, 6.0e6), light=(8.0e5, 250, 6.0e4, 8.0e5), wheel=(9.0e5, 500, 1.5e6, 4.0e6))
-WHEEL_K, WHEEL_D = 400000, 600                           # tyre spokes, 32 of them end on each axle node
+         susp=(5.0e6, 1000, 1.5e6, 6.0e6), light=(8.0e5, 250, 6.0e4, 8.0e5), wheel=(7.0e5, 40, 1.5e6, 4.0e6))
+T_ = lambda k, d: type(d)(os.environ.get('RIG_'+k, d))      # to try numbers from the shell
+WHEEL_K, WHEEL_D, RAYS, WHEEL_KG = T_('WK', 400000), T_('WD', 80), T_('RAYS', 16), T_('WM', 30)      # tyre spokes, 32 of them end on each axle node; the tread is light, or it wastes half the engine hitting the road
+if 'RIG_RIM' in os.environ: G['wheel'] = (float(os.environ['RIG_RIM']), T_('RIMD', 500), 1.5e6, 4.0e6)
 SIDE = (('R', -1), ('L', 1))
 
 class Section:
@@ -123,7 +125,7 @@ for n in range(4):
     s.mesh(P, 'susp'); s.body('axle', P, XR(n))
     for sd in 'RL':
         s.beam(f'ax_{sd}I', f"fr_{F['far']}{sd}d", 'susp'); s.beam('ax_DT', f"fr_{F['back']}{sd}u", 'susp')
-        s.line('shocks', f'ax_{sd}I, fr_RT{sd}, 100, 20, 0.24, 0.26, 1.0, i')          # bump stop and droop limit
+        s.line('stops', f'ax_{sd}I, fr_RT{sd}, 100, 20, 0.24, 0.26, 1.0, i')          # bump stop and droop limit
         s.contact.append(f'ax_{sd}O')
         section(f'leaf_{sd}&f{n}').body('leaf_'+sd, [f'fr_{k}{sd}{v}' for k in (F['back'],'B1','B2') for v in 'ud']+[f'ax_{sd}I', f'ax_{sd}U', 'ax_DT'], XR(n))
         section(f'shock_{sd}&f{n}').body('shock_'+sd, [f'fr_RT{sd}', f'fr_B1{sd}u', f'fr_B1{sd}d', f'ax_{sd}I', f'ax_{sd}U', 'ax_DT', 'ax_DB'], XR(n))
@@ -133,18 +135,18 @@ for n in range(4):
     fr = [f'fr_{k}{sd}{v}' for k, _ in F['st'] for sd in 'RL' for v in 'ud']
     section(f'exhaust&f{n}').body('exhaust_%d' % n, fr); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
     for sd, a, b, lr in (('R','O','I','r'),('L','I','O','l')):
-        w = section(f'wheel_R{sd}&f{n}'); w.line('wheels', f"0.390, 0.228, 0.24, 16, ax_{sd}{a}, ax_{sd}{b}, 9999, 1, 1, fr_{F['back']}{sd}d, 60, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire"); w.grip = 1.65
+        w = section(f'wheel_R{sd}&f{n}'); w.line('wheels', f"0.390, 0.228, 0.24, {RAYS}, ax_{sd}{a}, ax_{sd}{b}, 9999, 1, 1, fr_{F['back']}{sd}d, {WHEEL_KG}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire"); w.grip = 1.65
 for sd, g in SIDE:
     s = section('hub_'+sd); H = {}
     for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70)): H[f'h{sd}_{k}'] = (x, y, z*g)
     for k, p in H.items(): s.node(k, *p, 14 if k[-2:] in ('AI','AO') else 9)
     s.mesh(H, 'susp')
     for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
-    s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('shocks', f'h{sd}_BL, fr_ST{sd}, 100, 20, 0.14, 0.14, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
+    s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, 0.14, 0.14, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
     s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL']); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU']); s.body('knuckle_'+sd, H); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'])
     section('coil_'+sd).body('coil_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']); section('brake_F'+sd).body('brake_F'+sd, H)
     a, b, lr = ('AO','AI','r') if sd == 'R' else ('AI','AO','l')
-    w = section('wheel_F'+sd); w.line('wheels', f'0.390, 0.228, 0.24, 16, h{sd}_{a}, h{sd}_{b}, 9999, 1, 0, fr_LR{sd}, 60, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire'); w.grip = 1.3
+    w = section('wheel_F'+sd); w.line('wheels', f'0.390, 0.228, 0.24, {RAYS}, h{sd}_{a}, h{sd}_{b}, 9999, 1, 0, fr_LR{sd}, {WHEEL_KG}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire'); w.grip = 1.3
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
@@ -272,26 +274,28 @@ for s in SEC:
 
 nominal, kg, cx = weigh(config(1, stock())); wb = AX(1); un_f = sum(v[3] for k, v in nominal.items() if k[:2] in ('hR','hL')); un_r = sum(v[3] for k, v in nominal.items() if k[:3] == 'ax_')
 front = kg*(1-cx/wb)-un_f+20; rear = kg*cx/wb-un_r+20                   # sprung weight on each axle, a little fuel and driver on top
-KF, KR = 92000, 60000
+KF, KR = T_('KF', 80000), T_('KR', 54000)
 pf = 1+front/2*9.81*1.52/(KF*.69); pr = 1+rear/2*9.81*1.08/(KR*.604)
 for sd in 'RL':
-    next(s for s in SEC if s.cond == 'coil_'+sd).line('shocks', f'h{sd}_BL, fr_ST{sd}, {KF}, 6200, 0.60, 0.60, {pf:.3f}, i')
+    next(s for s in SEC if s.cond == 'coil_'+sd).line('shocks', f'h{sd}_BL, fr_ST{sd}, {KF}, {T_('DF', 6000)}, 0.60, 0.60, {pf:.3f}, i')
     for b, k in (('tow', 110000), ('fifth', 120000)): section(f'bed_{b}&axle').line('shocks', f'ax_{sd}I, fr_RT{sd}, {k}, 2500, 0.80, 0.80, 1.0, i')      # helper springs, they carry nothing until it's loaded
     section('leaf_'+sd).line('shocks', f'ax_{sd}I, fr_RT{sd}, {KR}, 700, 0.80, 0.80, {pr:.3f}, i'); section('shock_'+sd).line('shocks', f'ax_{sd}U, fr_RT{sd}, 200, 4600, 0.90, 0.90, 1.0, i')
 
 # ---------------------------------------------------------------- engines and gearing
-GEARS = '2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0'
-ENG = {'engine_i4': ('1200, 4700, 345.0', '0.22, c, 3600, 0.30, 0.5, 0.2, 350, 750, 0.12, 0.06'), 'engine_v8': ('1300, 4500, 560.0', '0.35, c, 6000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08')}
+GEARS = '2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0'         # a four-speed automatic with a long top gear for the highway
+ENG = {'engine_i4': ('1250, 4800, 262.0', '0.16, c, 3600, 0.35, 0.45, 0.25, 350, 780, 0.12, 0.06'), 'engine_v8': ('1150, 4500, 455.0', '0.26, c, 6000, 0.35, 0.50, 0.25, 320, 680, 0.14, 0.07')}
+CURVE = {'engine_i4': (.55,.68,.80,.88,.94,.98,1.,.98,.92,.82,.68,.50), 'engine_v8': (.60,.78,.90,.97,1.,.99,.96,.90,.80,.67,.52,.36)}      # share of full torque every 500 rpm: they pull from low down and run out of breath up top
 for e, (line, opt) in ENG.items():
     for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {GEARS}')
     s = section(f'{e}&!diff'); s.line('engine', f'{line}, 3.42, {GEARS}'); section(e).line('engoption', opt)
+    s = section(e); [s.line('torquecurve', f'{k*500}, {q:.2f}') for k, q in enumerate(CURVE[e])]
 for e, k in (('engine_i4', 'i4'), ('engine_v8', 'v8')):   # with the exhaust off it's a different animal
     section(e).line('soundsources', f'en_T, rigit/starter_{k}'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_on'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_off')
     section(e+'&!exhaust').line('soundsources', f'en_T, rigit/{k}_open'); section(e+'&!exhaust').line('soundsources', f'en_T, rigit/{k}_off')
 section('!engine').line('engine', f'1500, 4300, 50.0, 3.42, {GEARS}')
 
 # ---------------------------------------------------------------- write
-BLOCKS = {'wheels': 'meshwheels2'}
+BLOCKS = {'wheels': 'meshwheels2', 'stops': 'shocks'}
 FLEXREF = ('fr_A3Rd, fr_A4Rd, fr_A3Ld', .90, .55, .305)          # nodes meshes hang on, and where those are
 def write(s):
     o = []
@@ -302,6 +306,7 @@ def write(s):
             b = [k for k, v in s.beams.items() if v == g]
             if b: q = G[g]; o += [f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, 0.02']+[f'{x}, {y}, i' for x, y in b]
     for k, L in s.raw.items():
+        if k == 'stops': o.append('set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02')          # rubber, not steel: running out of travel is a thump, not a bang
         if k in ('shocks','hydros','commands2'): q = G['susp'] if k != 'commands2' else (1.6e6, 4000, 4e6, 6e6); o.append(f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, 0.02')
         if k == 'wheels': q = G['wheel']; o += [f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}', f'set_node_defaults -1, {s.grip}, -1, -1']
         o += [BLOCKS.get(k, k)]+L
@@ -360,7 +365,7 @@ def trailer():
             s.beam(f'tx_{a}{sd}I', f'tl_r2{sd}', 'susp'); s.beam(f'tx_{a}T', f'tl_e2{sd}', 'susp')
             s.line('shocks', f'tx_{a}{sd}I, tl_s{a}{sd}, 85000, 4500, 0.24, 0.12, 1.035, i')
             o = (f'tx_{a}{sd}O, tx_{a}{sd}I', 'r') if sd == 'R' else (f'tx_{a}{sd}I, tx_{a}{sd}O', 'l')
-            s.line('wheels', f'0.390, 0.228, 0.24, 16, {o[0]}, 9999, 1, 0, tl_r2{sd}, 60, {WHEEL_K}, {WHEEL_D}, {o[1]}, {PFX}rim.mesh, {PFX}tire')
+            s.line('wheels', f'0.390, 0.228, 0.24, {RAYS}, {o[0]}, 9999, 1, 0, tl_r2{sd}, {WHEEL_KG}, {WHEEL_K}, {WHEEL_D}, {o[1]}, {PFX}rim.mesh, {PFX}tire')
     s.grip = 1.5
     for sd, g in SIDE:                                     # landing legs swing up behind the bulkhead (keys 1 up, 2 down)
         s.node('tl_f'+sd, 2.4, .02, .62*g, 24); s.beam('tl_f'+sd, 'tl_r0'+sd, 'susp'); s.beam('tl_f'+sd, 'tl_h'+sd, 'susp')

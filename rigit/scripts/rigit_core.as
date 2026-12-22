@@ -217,7 +217,7 @@ vector3 markAt; string markLabel = "";
 void drawTag(string id, vector3 at3, string label, color c)
 {
     vector2 ds = game.getDisplaySize(); vector2 at; vector3 cam = game.getCameraPosition(), dir = game.getCameraDirection();
-    vector3 to = at3 + vector3(0, 1.6f, 0) - cam; float d = flat(pos, at3); string text = label + "  " + (d >= 1000.f ? f1(d / 1000.f) + " km" : f0(d) + " m");
+    vector3 to = at3 + vector3(0, 1.6f, 0) - cam; float d = flat(pos, at3); string text = label + "  " + kmText(d);
     bool seen = to.dotProduct(dir) > 0.f && game.getScreenPosFromWorldPos(at3 + vector3(0, 1.6f, 0), at);
     if (!seen || at.x < ds.x * 0.06f || at.x > ds.x * 0.94f)
     {
@@ -259,3 +259,9 @@ Ogre::SceneNode@ spawnProp(string mesh, vector3 at, float yawDeg)
     node.attachObject(e);
     return node;
 }
+
+// ---------------------------------------------------------------- miles or kilometres, as set in the game's options
+bool imperial() { CVarClass@ c = console.cVarFind("gfx_speedo_imperial"); return @c != null && c.getBool(); }
+string kmText(float m) { if (!imperial()) return m >= 1000.f ? f1(m / 1000.f) + " km" : f0(m) + " m"; return m >= 160.f ? f1(m / 1609.344f) + " mi" : f0(int(m * 0.32808f) * 10) + " ft"; }
+string speedText(float ms) { return imperial() ? f0(ms * 2.23694f) + " mph" : f0(ms * 3.6f) + " km/h"; }
+string odoText(float km) { return imperial() ? f0(km / 1.609344f) + " mi" : f0(km) + " km"; }

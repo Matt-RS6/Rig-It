@@ -737,39 +737,27 @@ void Engine::UpdateEngine(float dt, int doUpdate)
             else if (m_cur_gear < (m_autoselect == TWO ? std::min(2, m_num_gears) : m_num_gears) &&
                 avgBrake200 < 0.2f && acc < std::min(avgAcc200 + 0.1f, 1.0f) && m_cur_engine_rpm > avgRPM200 - m_full_rpm_range / 20.0f)
             {
-                if (avgAcc200 < 0.6f && avgAcc200 > 0.4f && m_cur_engine_rpm > m_engine_shiftup_rpm + m_one_third_rpm_range && m_cur_engine_rpm < m_engine_max_rpm - m_one_third_rpm_range)
+                // Rig It: off full throttle, take the next gear as soon as it can carry the load with something in hand.
+                // (The original had fixed bands of throttle and rpm with holes in between, and sat in second at 60 mph.)
+                const float next_rpm = m_cur_wheel_revolutions * m_gear_ratios[newGear + 2];
+                const float needed = avgAcc50 * getEnginePower(m_cur_engine_rpm) * m_gear_ratios[newGear + 1];
+                if (avgAcc50 < 0.75f && next_rpm > m_engine_shiftup_rpm + m_one_third_rpm_range * (0.15f + 0.6f * avgAcc50) &&
+                    getEnginePower(next_rpm) * m_gear_ratios[newGear + 2] * 0.95f > needed)
                 {
-                    if (m_cur_wheel_revolutions * m_gear_ratios[newGear + 2] > m_engine_shiftup_rpm + m_one_third_rpm_range)
-                    {
-                        newGear++;
-                    }
-                }
-                else if (avgAcc200 < 0.4f && avgAcc200 > 0.2f && m_cur_engine_rpm > m_engine_shiftup_rpm + m_one_third_rpm_range)
-                {
-                    if (m_cur_wheel_revolutions * m_gear_ratios[newGear + 2] > m_engine_shiftup_rpm + m_one_third_rpm_range / 2.0f)
-                    {
-                        newGear++;
-                    }
-                }
-                else if (avgAcc200 < 0.2f && m_cur_engine_rpm > m_engine_shiftup_rpm + m_one_third_rpm_range / 2.0f && m_cur_engine_rpm < m_engine_shiftup_rpm + m_half_rpm_range)
-                {
-                    if (m_cur_wheel_revolutions * m_gear_ratios[newGear + 2] > m_engine_shiftup_rpm + m_one_third_rpm_range / 2.0f)
-                    {
-                        newGear++;
-                    }
+                    newGear++;
                 }
 
                 if (newGear > m_cur_gear)
                 {
                     m_upshift_delay_counter++;
-                    if (m_upshift_delay_counter <= 100 * m_shift_behaviour)
+                    if (m_upshift_delay_counter <= 10 + 25 * m_shift_behaviour) // Rig It: was up to 100 frames
                     {
                         newGear = m_cur_gear;
                     }
                 }
                 else
                 {
-                    m_upshift_delay_counter = 0;
+                    m_upshift_delay_counter = std::max(0, m_upshift_delay_counter - 2);
                 }
             }
 

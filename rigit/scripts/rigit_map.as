@@ -153,7 +153,7 @@ void runGps(float dt)
     routeOff = bd > 45.f ? routeOff + dt : 0.f; if (routeOff > 1.2f && routeWait <= 0.f) { routeOff = 0.f; routeWait = 3.f; findRoute(p, to); }
 }
 float routeMinutes() { float s = 0.f; for (int i = routeAt; i < int(routeP.length()) - 1; i++) s += routeP[i].distance(routeP[i+1]) / (routeS[i+1] < 5.f ? 5.f : routeS[i+1]); return s / 60.f; }
-string kmText(float m) { return m >= 1000.f ? f1(m / 1000.f) + " km" : f0(m) + " m"; }
+
 
 // ---------------------------------------------------------------- drawing
 

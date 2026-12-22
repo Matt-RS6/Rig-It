@@ -1604,6 +1604,8 @@ void Actor::CalcNodes()
     const float gravity = App::GetGameContext()->GetTerrain()->getGravity();
     m_water_contact = false;
 
+    const bool ground_vehicle = (ar_driveable == TRUCK || ar_driveable == NOT_DRIVEABLE) && ar_num_wheels > 0;
+    const Vector3 ground_drag = -m_avg_node_velocity * (0.80f * m_avg_node_velocity.length() / std::max(1.f, ar_total_mass));
     for (NodeNum_t i = 0; i < ar_num_nodes; i++)
     {
         // COLLISION
@@ -1660,12 +1662,16 @@ void Actor::CalcNodes()
             // aerodynamics on steroids!
             ar_nodes[i].Forces += ar_fusedrag;
         }
+        else if (ground_vehicle)
+        {
+            // Rig It: drag of the body as a whole, 0.5 * rho * Cd * A * v^2, spread by weight. The standard model works per
+            // node: it charges a finely modelled car for every node and its spinning wheels, whose tops do twice the speed, twice over.
+            ar_nodes[i].Forces += ground_drag * ar_nodes[i].mass;
+        }
         else if (!ar_disable_aerodyn_turbulent_drag)
         {
             // add viscous drag (turbulent model)
-            // Rig It: DEFAULT_DRAG is per node, so a finely modelled car (about 285 nodes, wheels included) had the drag
-            // of a barn and topped out near 55 km/h. Ground vehicles share out a realistic total instead (0.5 * rho * Cd * A, ~1).
-            Real defdragxspeed = ((ar_driveable == TRUCK) ? std::min(DEFAULT_DRAG, 1.0f / ar_num_nodes) : DEFAULT_DRAG) * approx_speed;
+            Real defdragxspeed = DEFAULT_DRAG * approx_speed;
             Vector3 drag = -defdragxspeed * ar_nodes[i].Velocity;
             // plus: turbulences
             Real maxtur = defdragxspeed * approx_speed * 0.005f;

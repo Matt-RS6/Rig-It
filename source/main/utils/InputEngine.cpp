@@ -768,15 +768,15 @@ bool InputEngine::getEventBoolValue(int eventID)
 
 bool InputEngine::getEventBoolValueBounce(int eventID, float time)
 {
-    if (event_times[eventID] > 0)
+    // Rig It: once per press. The original fired again every fraction of a second for as long as the key was down,
+    // so a slow finger switched things on and straight off again.
+    const bool down = getEventBoolValue(eventID);
+    const bool was_down = event_held[eventID];
+    event_held[eventID] = down;
+    if (!down || was_down || event_times[eventID] > 0)
         return false;
-    else
-    {
-        bool res = getEventBoolValue(eventID);
-        if (res)
-            event_times[eventID] = time;
-        return res;
-    }
+    event_times[eventID] = time;
+    return true;
 }
 
 float InputEngine::getEventBounceTime(int eventID)

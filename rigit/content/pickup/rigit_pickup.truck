@@ -1922,7 +1922,7 @@ ax_RI, fr_A4Rd, i
 ax_DT, fr_A5Ru, i
 ax_LI, fr_A4Ld, i
 ax_DT, fr_A5Lu, i
-set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 ax_RI, fr_RTR, 100, 20, 0.24, 0.26, 1.0, i
 ax_LI, fr_RTL, 100, 20, 0.24, 0.26, 1.0, i
@@ -1995,18 +1995,18 @@ forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_
 end_section
 
 section -1 wheel_RR&f0
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_A5Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_A5Rd, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RL&f0
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_A5Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_A5Ld, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -2073,7 +2073,7 @@ ax_RI, fr_A5Rd, i
 ax_DT, fr_B0Ru, i
 ax_LI, fr_A5Ld, i
 ax_DT, fr_B0Lu, i
-set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 ax_RI, fr_RTR, 100, 20, 0.24, 0.26, 1.0, i
 ax_LI, fr_RTL, 100, 20, 0.24, 0.26, 1.0, i
@@ -2146,18 +2146,18 @@ forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_
 end_section
 
 section -1 wheel_RR&f1
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RL&f1
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -2224,7 +2224,7 @@ ax_RI, fr_M0Rd, i
 ax_DT, fr_B0Ru, i
 ax_LI, fr_M0Ld, i
 ax_DT, fr_B0Lu, i
-set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 ax_RI, fr_RTR, 100, 20, 0.24, 0.26, 1.0, i
 ax_LI, fr_RTL, 100, 20, 0.24, 0.26, 1.0, i
@@ -2297,18 +2297,18 @@ forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_
 end_section
 
 section -1 wheel_RR&f2
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RL&f2
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -2375,7 +2375,7 @@ ax_RI, fr_M1Rd, i
 ax_DT, fr_B0Ru, i
 ax_LI, fr_M1Ld, i
 ax_DT, fr_B0Lu, i
-set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 ax_RI, fr_RTR, 100, 20, 0.24, 0.26, 1.0, i
 ax_LI, fr_RTL, 100, 20, 0.24, 0.26, 1.0, i
@@ -2448,18 +2448,18 @@ forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_
 end_section
 
 section -1 wheel_RR&f3
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RL&f3
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.65, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -2489,7 +2489,7 @@ fr_URR, hR_BU, i
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 hydros
 hR_SA, fr_RKR, 0.290, i
-set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 hR_BL, fr_STR, 100, 20, 0.14, 0.14, 1.0, i
 contacters
@@ -2512,7 +2512,7 @@ end_section
 section -1 coil_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 92000, 6200, 0.60, 0.60, 1.099, i
+hR_BL, fr_STR, 80000, 6000, 0.60, 0.60, 1.114, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_R.mesh
 forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR
@@ -2525,10 +2525,10 @@ forset names hR_BL hR_BU hR_AI hR_AO hR_SA
 end_section
 
 section -1 wheel_FR
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.3, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, hR_AO, hR_AI, 9999, 1, 0, fr_LRR, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, hR_AO, hR_AI, 9999, 1, 0, fr_LRR, 30, 400000, 80, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -2558,7 +2558,7 @@ fr_URL, hL_BU, i
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 hydros
 hL_SA, fr_RKL, -0.290, i
-set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 hL_BL, fr_STL, 100, 20, 0.14, 0.14, 1.0, i
 contacters
@@ -2581,7 +2581,7 @@ end_section
 section -1 coil_L
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 92000, 6200, 0.60, 0.60, 1.099, i
+hL_BL, fr_STL, 80000, 6000, 0.60, 0.60, 1.114, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_L.mesh
 forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL
@@ -2594,10 +2594,10 @@ forset names hL_BL hL_BU hL_AI hL_AO hL_SA
 end_section
 
 section -1 wheel_FL
-set_beam_defaults 900000, 500, 1500000, 4000000
+set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.3, -1, -1
 meshwheels2
-0.390, 0.228, 0.24, 16, hL_AI, hL_AO, 9999, 1, 0, fr_LRL, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
+0.390, 0.228, 0.24, 16, hL_AI, hL_AO, 9999, 1, 0, fr_LRL, 30, 400000, 80, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -15124,7 +15124,7 @@ end_section
 section -1 leaf_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 60000, 700, 0.80, 0.80, 1.095, i
+ax_RI, fr_RTR, 54000, 700, 0.80, 0.80, 1.105, i
 end_section
 
 section -1 shock_R
@@ -15148,7 +15148,7 @@ end_section
 section -1 leaf_L
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LI, fr_RTL, 60000, 700, 0.80, 0.80, 1.095, i
+ax_LI, fr_RTL, 54000, 700, 0.80, 0.80, 1.105, i
 end_section
 
 section -1 shock_L
@@ -15159,52 +15159,84 @@ end_section
 
 section -1 engine_i4&diff_273
 engine
-1200, 4700, 345.0, 2.73, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1250, 4800, 262.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&diff_342
 engine
-1200, 4700, 345.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1250, 4800, 262.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&diff_410
 engine
-1200, 4700, 345.0, 4.10, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1250, 4800, 262.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&!diff
 engine
-1200, 4700, 345.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1250, 4800, 262.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4
 engoption
-0.22, c, 3600, 0.30, 0.5, 0.2, 350, 750, 0.12, 0.06
+0.16, c, 3600, 0.35, 0.45, 0.25, 350, 780, 0.12, 0.06
+end_section
+
+section -1 engine_i4
+torquecurve
+0, 0.55
+500, 0.68
+1000, 0.80
+1500, 0.88
+2000, 0.94
+2500, 0.98
+3000, 1.00
+3500, 0.98
+4000, 0.92
+4500, 0.82
+5000, 0.68
+5500, 0.50
 end_section
 
 section -1 engine_v8&diff_273
 engine
-1300, 4500, 560.0, 2.73, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1150, 4500, 455.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&diff_342
 engine
-1300, 4500, 560.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1150, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&diff_410
 engine
-1300, 4500, 560.0, 4.10, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1150, 4500, 455.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&!diff
 engine
-1300, 4500, 560.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1150, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8
 engoption
-0.35, c, 6000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08
+0.26, c, 6000, 0.35, 0.50, 0.25, 320, 680, 0.14, 0.07
+end_section
+
+section -1 engine_v8
+torquecurve
+0, 0.60
+500, 0.78
+1000, 0.90
+1500, 0.97
+2000, 1.00
+2500, 0.99
+3000, 0.96
+3500, 0.90
+4000, 0.80
+4500, 0.67
+5000, 0.52
+5500, 0.36
 end_section
 
 section -1 engine_i4
@@ -15259,7 +15291,7 @@ end_section
 
 section -1 !engine
 engine
-1500, 4300, 50.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1500, 4300, 50.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 end

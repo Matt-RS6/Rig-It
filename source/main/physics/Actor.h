@@ -274,6 +274,8 @@ public:
     void              setWheelRemoved(int wheel, bool removed);
     bool              isWheelRemoved(int wheel) const;
     bool              isWheelOnGround(int wheel) const;
+    bool              isCruising() const { return cc_mode; }             //!< Rig It: cruise control on?
+    float             getCruiseSpeed() const { return cc_target_speed; } //!< Rig It: m/s
     int               getWheelCount() const { return ar_num_wheels; }
     Ogre::Vector3     getWheelCentre(int wheel) const;
     void              setWheelCondition(int wheel, float grip, float brakes); //!< 1 = as new
