@@ -87,8 +87,8 @@ void buyFrame(int n)
 
 void artPic(string k, vector2 a, vector2 size)           // a product picture, as big as fits
 {
-    int i = ART.find(k); if (i < 0) return; float s = size.x / ART_W; if (size.y / ART_H < s) s = size.y / ART_H; vector2 d(ART_W * s, ART_H * s), p = a + (size - d) * 0.5f; vector2 u((i % ART_COLS) * ART_W / 2048.f, (i / ART_COLS) * ART_H / 2048.f);
-    dl.AddImage(texParts, p, p + d, u, u + vector2(ART_W, ART_H) / 2048.f, color(1, 1, 1, 1));
+    int i = ART.find(k); if (i < 0) return; float s = size.x / ART_W; if (size.y / ART_H < s) s = size.y / ART_H; vector2 d(ART_W * s, ART_H * s), p = a + (size - d) * 0.5f; vector2 u((i % ART_COLS) * ART_W / 2048.f, (i / ART_COLS) * ART_H / ART_SHEET);
+    dl.AddImage(texParts, p, p + d, u, u + vector2(ART_W / 2048.f, ART_H / ART_SHEET), color(1, 1, 1, 1));
 }
 void sprayCan(vector2 c, float h, color col)
 {

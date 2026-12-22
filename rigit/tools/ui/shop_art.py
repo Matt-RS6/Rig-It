@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, '..', 
 sys.path.insert(0, os.path.join(HERE, '..', 'truck'))
 from catalogue import KINDS
 from model_tail import TAIL
+from dims import WHEELS, LIFTS, VANS, STEPSIDE
 TMP = tempfile.mkdtemp()
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene
 S.render.engine = 'CYCLES'; S.cycles.samples = 24; S.cycles.use_denoising = True; S.cycles.max_bounces = 3; S.render.film_transparent = True; S.view_settings.view_transform = 'Standard'; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_mode = 'RGBA'
@@ -73,29 +74,32 @@ def clear(objs):
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 340, 226, 6
 PLAIN = ('gascan', 'oil', 'coolant', 'clutch_kit')                       # items that aren't truck parts
-ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3']
+ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3']; SHEET = 2048 if len(ids) <= 54 else 4096
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
-    A = np.zeros((2048, 2048, 4), np.uint8)
-    fam = lambda k: 'cab_suv' if k.startswith('cab_suv') else k[:4]
-    GROUP = {'cab_suv': 'cab_suvx', 'cab_': 'cab_crew', 'bed_': 'bed_xlong', 'fram': 'frame_3'}; least = {}      # cabs, beds and frames are shown to the same scale
+    A = np.zeros((SHEET, 2048, 4), np.uint8)
+    fam = lambda k: k[:7] if k.startswith(('cab_suv', 'cab_van')) else k[:4]
+    GROUP = {'cab_suv': 'cab_suvx', 'cab_van': 'cab_van_passx', 'whee': 'wheel_35', 'lift': 'lift_6', 'cab_': 'cab_crew', 'bed_': 'bed_xlong', 'fram': 'frame_3'}; least = {}      # cabs, beds and frames are shown to the same scale
     for i, k in sorted(enumerate(ids), key=lambda t: t[1] not in GROUP.values()):
         o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN else 'rigit_item_%s.mesh') % k))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
         if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear'): d = (-1.5, -.8, .7)
+        if k.startswith('door_B') or k == 'tailgate_step': d = (1.5, -.9, .7)                      # their good side faces back
+        if k.startswith('door_RR_van'): d = (.8, 1.35, .7)
         im, _, _ = shoot([o], d, (CW, CH), .07, least=0 if k in GROUP.values() or k in ('bed_tow', 'bed_flat', 'bed_fifth') else least.get(fam(k), 0)); least.update({fam(k): shoot.s} if k in GROUP.values() else {}); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = lift(im); clear([o]); print(k, flush=True)
     cv2.imwrite(os.path.join(UI, 'rigit_ui_parts.png'), A); bpy.data.objects.remove(g)
 
 # ---------------------------------------------------------------- the truck from the side, part by part
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4)]+['exhaust_%d' % n for n in range(4)]+[
-    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', 'engine_i4', 'engine_v8', 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', 'wheel', 'seat',
+    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', 'engine_i4', 'engine_v8', 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', *WHEELS, 'seat',
+    *[l+q for l in LIFTS for q in ('_f', '_r')], *['cab_'+v for v in VANS], *['bed_'+b for b in STEPSIDE], 'tailgate_step', 'door_FL_van', 'door_RR_van', 'door_BL_van', 'flare_FL', 'flare_RL',
     'cab_single', 'cab_ext', 'cab_crew', 'cab_suv2', 'cab_suv4', 'cab_suvx', 'bed_short', 'bed_long', 'bed_xlong', 'bed_flat', 'bed_tow', 'bed_fifth', 'tailgate', 'nose', 'hood', 'fender_L', 'bumper_front', 'bumper_rear', 'door_FL', 'door_RL']
 tiles = []
 for n in names:
     ms = {'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar']}.get(n, [n])
-    if n == 'wheel': os_ = [load(os.path.join(IT, 'rigit_item_wheel.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
+    if n in WHEELS: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
     else: os_ = [load(os.path.join(PK, 'pickup_%s.mesh' % m), True) for m in ms]
     im, x0, y0 = shoot(os_, (0, -1, 0), None, ppm=PPM); clear(os_)
     a = im[..., 3]; e = cv2.subtract(a, cv2.erode(a, np.ones((3, 3), np.uint8))).astype(np.float32)[..., None]/255; im[..., :3] = (im[..., :3]*(1-.6*e)).astype(np.uint8)      # a darker rim so parts read apart
@@ -109,7 +113,7 @@ for n, im, x0, y0 in sorted(tiles, key=lambda t: -t[1].shape[0]):
 AH = math.ceil((y+rowh)/128)*128; cv2.imwrite(os.path.join(UI, 'rigit_ui_layers.png'), B[:AH])
 q = lambda L: '{'+', '.join('"%s"' % v for v in L)+'}'
 open(os.path.join(R, 'scripts', 'rigit_shop_art.as'), 'w').write(f'''// Generated by rigit/tools/ui/shop_art.py: where the pictures are on their sheets.
-const float ART_W = {CW}, ART_H = {CH}; const int ART_COLS = {COLS}; const float ART_PPM = {PPM}, LAY_W = {AW}, LAY_H = {AH};
+const float ART_W = {CW}, ART_H = {CH}, ART_SHEET = {SHEET}; const int ART_COLS = {COLS}; const float ART_PPM = {PPM}, LAY_W = {AW}, LAY_H = {AH};
 array<string> ART = {q(ids)};
 array<string> LAY = {q(out)};
 // x, y, width, height on the sheet (pixels); left and bottom edge on the truck (metres, from the tail for parts that sit there); 1 = from the tail

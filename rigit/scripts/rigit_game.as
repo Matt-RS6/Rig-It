@@ -59,8 +59,8 @@ void begin()
     else if (mapName == "Rig It Test Level") 
     {
         gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999;
-        for (uint i = 0; i < ITEM_KINDS.length(); i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
-        for (uint p = 0; p < PRESET_NAME.length(); p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + (p % 13) * 3.6f, 0, p < 13 ? 440 : 425), 90); }
+        for (uint i = 0; i < 0; i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
+        for (uint p = 0; p < 0; p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + (p % 13) * 3.6f, 0, p < 13 ? 440 : 425), 90); }
         BeamClass@ tr = game.spawnRig("rigit_trailer.truck", vector3(575, 0, 440), 0, ""); if (@tr != null) tr.setParkingBrake(true);
         BeamClass@ t = spawnRigAt(rig, garagePoint(-1.42f, 0), gYaw); if (@t != null) { truckId = rig.id; setFuel(t, 40); }
     }
