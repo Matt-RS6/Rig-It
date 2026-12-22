@@ -71,9 +71,12 @@ void offer(string id, string text, float dist, float hold = 0.f)
 {
     if (dist < offDist) { offId = id; offText = text; offHold = hold; offDist = dist; }
 }
+/// What a quick tap of E does while holding it would do something else
+string tapId = "", tapText = "";
+void offerTap(string id, string text) { tapId = id; tapText = text; }
 void beginOffers()
 {
-    offId = ""; offText = ""; offDist = 1e9f; sideHint = "";
+    tapId = ""; offId = ""; offText = ""; offDist = 1e9f; sideHint = "";
     bool e = inputs.isKeyDown(KC_E);
     eEdge = e && !eDown; eDown = e;
     if (!e) eSpent = false;
@@ -81,6 +84,7 @@ void beginOffers()
 /// Returns the id of an action that was just completed, or ""
 string takeAction(float dt)
 {
+    if (!eDown && tapId != "" && holdId == offId && offId != "" && holdTime > 0.f && holdTime < 0.3f) { holdTime = 0.f; holdId = ""; return tapId; }
     if (offId == "" || !eDown || eSpent) { holdTime = 0.f; holdId = ""; return ""; }
     if (offHold <= 0.f)
     {
@@ -156,6 +160,7 @@ void drawPrompt()
         {
             ImGui::TextColored(C_GOLD, offHold > 0.f ? "Hold E" : "E"); ImGui::SameLine(); ImGui::Text(offText);
             if (offHold > 0.f && holdTime > 0.f) ImGui::Text(barText(holdTime / offHold, 30));
+            else if (tapId != "") { ImGui::TextColored(C_GOLD, "Tap E"); ImGui::SameLine(); ImGui::Text(tapText); }
         }
         if (sideHint != "") ImGui::TextColored(C_DIM, sideHint);
     }

@@ -19,7 +19,7 @@ void initComputer()
     stores.insertLast(Store("Torque Barn", "Engines, gearboxes and axles", "torquebarn.com/solide/u1500", rgb(0xefb52a), rgb(0x1d1d1f), rgb(0x3a3012), c, "engine_v8"));
     stores.insertLast(Store("Hollis Chassis", "Frames, suspension and brakes", "hollischassis.com/u1500", rgb(0x24496b), w, rgb(0xd0e0ee), d, "coil"));
     stores.insertLast(Store("Corner Supply", "Wheels, brake pads and fuel", "cornersupply.com", rgb(0xcf5a26), w, rgb(0xfbe2d6), e, "wheel"));
-    stores.insertLast(Store("Color Shack", "Spray paint, one can does the body", "colorshack.com/cans", rgb(0x54307a), w, rgb(0xe4d8f0), f, ""));
+    stores.insertLast(Store("Color Shack", "Spray paint for the body, dye for the inside", "colorshack.com/cans", rgb(0x54307a), w, rgb(0xe4d8f0), f, ""));
     stores.insertLast(Store("My U1500", "What is on your truck, and what it needs", "garage/my-truck", rgb(0x1f3a44), w, rgb(0xcfdde2), g, "truck"));
 }
 void openComputer() { initComputer(); openScreen(SCR_SHOP); goSite(-1); }
@@ -37,18 +37,21 @@ int lying(string k) { int n = 0; for (uint i = 0; i < things.length(); i++) if (
 bool slotUsed(int s)                                     // does this truck have the place at all?
 {
     if (SL_ID[s].findFirst("door_R") == 0) return fourDoors(rig.kind[S_CAB]);
+    if (behindSeat(s)) return roomFor(rig.kind[S_CAB], s).length() > 0;
     if ((s == S_BED || s == S_TAILGATE) && isSuv(rig.kind[S_CAB])) return false;
     if (s == S_TAILGATE) return !rig.has(S_BED) || rig.bedSize().y < 0.8f; return true;
 }
 string wantFor(int s)                                    // what to put back in an empty or worn place
 {
-    if (rig.has(s)) return rig.kind[s]; for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && (s != S_DIFF || KD_ID[k] == "diff_342") && (s != S_BED || units(rig.kind[S_CAB]) + KD_UNITS[k] == rig.frame || rig.frame == 3)) return KD_ID[k];
+    if (rig.has(s)) return rig.kind[s]; if (behindSeat(s)) { array<string> a = roomFor(rig.kind[S_CAB], s); for (uint i = 0; i < a.length(); i++) if (a[i] != "-") return a[i]; }
+    for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && (s != S_DIFF || KD_ID[k] == "diff_342") && (s != S_BED || units(rig.kind[S_CAB]) + KD_UNITS[k] == rig.frame || rig.frame == 3)) return KD_ID[k];
     for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0) return KD_ID[k]; return "";
 }
 const color S_OK = rgb(0x2f8f5b), S_WARN = rgb(0xb8740c), S_BAD = rgb(0xc03a26), S_DIM = rgb(0x6b747c);
 void fitState(string k, string &out t, color &out c)
 {
     int i = kindOf(k); if (i < 0) { t = lying(k) > 0 ? "You have " + lying(k) + " at the garage" : "Fits any truck"; c = S_DIM; return; }
+    if (behindSeat(KD_FIT[i][0])) { insideState(k, t, c); return; }
     int miss = 0, on = 0, used = 0, first = -1; float worst = 1.f;
     for (uint n = 0; n < KD_FIT[i].length(); n++) { int s = KD_FIT[i][n]; if (first < 0) first = s; if (!slotUsed(s)) continue; used++; if (!rig.has(s)) miss++; else if (rig.kind[s] == k) { on++; if (rig.cond[s] < worst) worst = rig.cond[s]; } }
     int have = lying(k); string spare = have > 0 ? ", " + have + " waiting in the garage" : "";
@@ -58,10 +61,18 @@ void fitState(string k, string &out t, color &out c)
     if (on > 0) { t = "On your truck, " + (on > 1 ? "worst at " : "") + pct(worst) + spare; c = worst < 0.25f ? S_BAD : worst < 0.5f ? S_WARN : S_OK; return; }
     t = "Fits. You have the " + lower(kindTitle(rig.kind[first])); c = S_OK;
 }
+/// Rear seats, the bed, the hatch: which bodies they are for, and whether they are in
+void insideState(string k, string &out t, color &out c)
+{
+    int have = lying(k), at = -1, on = -1; for (uint n = 0; n < KD_FIT[kindOf(k)].length(); n++) { int s = KD_FIT[kindOf(k)][n]; if (roomFor(rig.kind[S_CAB], s).find(k) >= 0) at = s; if (rig.kind[s] == k) on = s; } string spare = have > 0 ? ", " + have + " waiting in the garage" : "";
+    if (on >= 0) { t = "In your truck, " + pct(rig.cond[on]) + spare; c = S_OK; return; }
+    if (at < 0) { t = (KD_FIT[kindOf(k)][0] == S_HATCH ? "For SUV bodies" : KD_FIT[kindOf(k)][0] == S_SLEEPER ? "Needs an SUV body" : "Doesn't fit your " + lower(kindTitle(rig.kind[S_CAB]))) + spare; c = S_DIM; return; }
+    t = (rig.has(at) ? "Fits. You have the " + lower(kindTitle(rig.kind[at])) : at == S_SLEEPER && (rig.has(S_SEAT2) || rig.has(S_SEAT3)) ? "Fits with the rear seats out" : "Fits, that place is empty") + spare; c = S_OK;
+}
 array<int> needs;                                        // empty or worn places, worst first
 void findNeeds()
 {
-    needs.resize(0); for (int pass = 0; pass < 3; pass++) for (uint s = 0; s < NS; s++) { if (!slotUsed(s)) continue; float c = rig.has(s) ? rig.cond[s] : -1.f; if (pass == 0 ? c < 0.f : pass == 1 ? c >= 0.f && c < 0.25f : c >= 0.25f && c < 0.45f) needs.insertLast(s); }
+    needs.resize(0); for (int pass = 0; pass < 3; pass++) for (uint s = 0; s < NS; s++) { if (!slotUsed(s) || (optional(s) && !rig.has(s))) continue; float c = rig.has(s) ? rig.cond[s] : -1.f; if (pass == 0 ? c < 0.f : pass == 1 ? c >= 0.f && c < 0.25f : c >= 0.25f && c < 0.45f) needs.insertLast(s); }
 }
 
 // ---------------------------------------------------------------- buying
@@ -208,7 +219,21 @@ void paintPage(vector2 o, vector2 ps)
         txt(F_BOLD, 22, a + vector2(16, 182) * U, rgb(0x1f272c), PAINT_NAME[i]); txt(F_HEAD, 34, a + vector2(16 * U, z.y - 52 * U), rgb(0x1f272c), cash(PAINT_COST)); vector2 b(92 * U, 42 * U);
         if (button(a + z - b - vector2(14, 13) * U, b, "Buy", stores[site].bg, w)) { if (money + 0.01f < PAINT_COST) tell("That's " + cash(PAINT_COST) + ". You have " + cash(money), true); else { money -= PAINT_COST; saveSoon(); takeSpray(i); closeScreen(); } }
     }
-    pageH = 8 * U + 2 * (z.y + gap) + 50 * U; txt(F_TEXT, 21, vector2(o.x + m, o.y + 2 * (z.y + gap) + 16 * U), rgb(0x5c666e), "You walk away with the can in your hand. Hold E beside the truck and walk round it. Dirt shows through, so wash it first.");
+    float y1 = dyeCards(o + vector2(m, 2 * (z.y + gap) + 60 * U), ps.x - 2 * m) - o.y; pageH = y1 + 20 * U; txt(F_TEXT, 21, vector2(o.x + m, o.y + 2 * (z.y + gap) + 16 * U), rgb(0x5c666e), "You walk away with the can in your hand. Hold E beside the truck and walk round it. Dirt shows through, so wash it first.");
+}
+
+/// Below the paint: dye for seats, door panels and carpet. Returns where it ends
+float dyeCards(vector2 o, float width)
+{
+    int cols = 8; float gap = 14 * U; vector2 z((width - (cols - 1) * gap) / cols, 252 * U); color w(1, 1, 1, 1); o.y += 14 * U;
+    txt(F_HEAD, 36, o, rgb(0x1f272c), "Interior dye"); txtRight(F_TEXT, 20, o + vector2(width, 12 * U), rgb(0x5c666e), "One can does seats, door panels and carpet. Open a door and hold E beside it."); o.y += 54 * U;
+    for (uint i = 0; i < DYE_NAME.length(); i++)
+    {
+        vector2 a(o.x + i * (z.x + gap), o.y); if (!shown(a, z.y)) continue; fillBox(a + vector2(0, 3) * U, z, color(0, 0, 0, 0.10f), 9); fillBox(a, z, w, 9); fillBox(a, vector2(z.x, 136 * U), rgb(0xe9e7e0), 9, 3); sprayCan(a + vector2(z.x * 0.5f, 68 * U), 112, DYE_COL[i]);
+        txt(F_BOLD, 19, a + vector2(12, 146) * U, rgb(0x1f272c), DYE_NAME[i]); txt(F_HEAD, 28, a + vector2(12 * U, z.y - 46 * U), rgb(0x1f272c), cash(DYE_COST)); vector2 b(66 * U, 38 * U);
+        if (button(a + z - b - vector2(10, 11) * U, b, "Buy", stores[site].bg, w)) { if (money + 0.01f < DYE_COST) tell("That's " + cash(DYE_COST) + ". You have " + cash(money), true); else { money -= DYE_COST; saveSoon(); takeSpray(DYE + i); closeScreen(); } }
+    }
+    return o.y + z.y;
 }
 
 // ---------------------------------------------------------------- My U1500: the truck itself, part by part
@@ -219,7 +244,7 @@ void initPieces()
 {
     array<string> L = {"frame", "", "", "0", "exhaust", "exhaust", "", "0", "driveshaft", "driveshaft", "", "0", "fuel_tank", "fuel_tank", "", "0", "axle", "axle", "", "0", "diff", "diff", "", "0", "leaf_L", "leaf_L", "leaf_R", "0", "shock_L", "shock_L", "shock_R", "0", "trans", "trans", "", "0",
         "@", "engine", "", "0", "radiator", "radiator", "", "0", "battery", "battery", "", "0", "hub", "hub_L", "hub_R", "0", "coil_L", "coil_L", "coil_R", "0", "brake_FL", "brake_FL", "brake_FR", "0", "brake_RL", "brake_RL", "brake_RR", "0",
-        "seat", "seat", "", "1", "@", "cab", "", "1", "@", "bed", "", "1", "tailgate", "tailgate", "", "1", "nose", "nose", "", "1", "hood", "hood", "", "1", "fender_L", "fender_L", "fender_R", "1", "bumper_front", "bumper_front", "", "1", "bumper_rear", "bumper_rear", "", "1",
+        "@", "seat", "", "1", "@", "seat_rear", "", "1", "@", "seat_third", "", "1", "@", "sleeper", "", "1", "@", "cab", "", "1", "hatch", "hatch", "", "1", "@", "bed", "", "1", "tailgate", "tailgate", "", "1", "nose", "nose", "", "1", "hood", "hood", "", "1", "fender_L", "fender_L", "fender_R", "1", "bumper_front", "bumper_front", "", "1", "bumper_rear", "bumper_rear", "", "1",
         "door_FL", "door_FL", "door_FR", "1", "door_RL", "door_RL", "door_RR", "1", "wheel", "wheel_FL", "wheel_FR", "0", "wheel", "wheel_RL", "wheel_RR", "0"};
     for (uint i = 0; i < L.length(); i += 4) pieces.insertLast(Piece(L[i], L[i+1], L[i+2], L[i+3] == "1"));
 }
@@ -233,9 +258,9 @@ void truckPage(vector2 o, vector2 ps)
     int best = -1; float bestArea = 1e18f; array<vector2> pa(pieces.length()), pb(pieces.length()); array<int> li(pieces.length(), -1); array<bool> gone(pieces.length(), false);
     for (uint i = 0; i < pieces.length(); i++)
     {
-        Piece@ p = pieces[i]; if (p.s >= 0 && !slotUsed(p.s)) continue; gone[i] = p.s >= 0 && !rig.has(p.s); string k = p.lay;
+        Piece@ p = pieces[i]; if (p.s >= 0 && (!slotUsed(p.s) || (optional(p.s) && !rig.has(p.s)))) continue; gone[i] = p.s >= 0 && !rig.has(p.s); string k = p.lay;
         if (k == "@") k = rig.has(p.s) ? rig.kind[p.s] : wantFor(p.s); else if (k == "frame" || k == "exhaust" || k == "driveshaft") k += "_" + rig.frame; int j = LAY.find(k); if (j < 0) continue; li[i] = j; j *= 7;
-        float x = LAYR[j+4] + (LAYR[j+6] > 0.5f ? rig.tail() : 0.f), y = LAYR[j+5]; if (p.lay == "wheel") { x += p.s == S_WHEEL[1] || p.s == S_WHEEL[0] ? 0.f : rig.tail() - 1.08f; y += 0.39f; }
+        float x = LAYR[j+4] + (LAYR[j+6] > 0.5f ? rig.tail() : 0.f), y = LAYR[j+5]; if (p.lay == "wheel") { x += p.s == S_WHEEL[1] || p.s == S_WHEEL[0] ? 0.f : rig.tail() - 1.08f; y += 0.39f; } else if (k.findFirst("bench_narrow") == 0) { x += seatEnd(rig, p.s) - 0.73f; y += 0.70f; }
         pa[i] = vector2(org.x + x * P, org.y - y * P - LAYR[j+3] / ART_PPM * P); pb[i] = pa[i] + vector2(LAYR[j+2], LAYR[j+3]) / ART_PPM * P;
         if (p.s >= 0 && p.body != xray && over(pa[i], pb[i] - pa[i])) { float ar = (pb[i].x - pa[i].x) * (pb[i].y - pa[i].y); if (ar < bestArea) { bestArea = ar; best = i; } }
         if (p.s >= 0 && !xray && p.lay == "wheel" && over(pa[i], pb[i] - pa[i])) { best = i; bestArea = 0.f; }
@@ -269,8 +294,8 @@ void truckPage(vector2 o, vector2 ps)
             int g = col[c][gi]; txt(F_HEAD, 27, p, rgb(0x1f3a44), GROUPS[g]); p.y += 33 * U; dl.AddLine(p, p + vector2(cw, 0), rgb(0xc9c5b8), 1.5f * U); p.y += 4 * U;
             for (uint i = 0; i < NS; i++)
             {
-                if (SL_GROUP[i] != g || !slotUsed(i)) continue; vector2 z(cw, 28 * U); bool on = rig.has(i); float v = on ? rig.cond[i] : -1.f; if (over(p, z)) fillBox(p, z, rgb(0xe3e0d5), 4);
-                txt(F_TEXT, 19, p + vector2(6, 3) * U, rgb(0x2a3338), (i == uint(S_CAB) || i == uint(S_BED) || i == uint(S_ENGINE) || i == uint(S_DIFF)) && on ? kindTitle(rig.kind[i]) : SL_TITLE[i]);
+                if (SL_GROUP[i] != g || !slotUsed(i) || (optional(i) && !rig.has(i))) continue; vector2 z(cw, 28 * U); bool on = rig.has(i); float v = on ? rig.cond[i] : -1.f; if (over(p, z)) fillBox(p, z, rgb(0xe3e0d5), 4);
+                txt(F_TEXT, 19, p + vector2(6, 3) * U, rgb(0x2a3338), (i == uint(S_CAB) || SL_INSIDE[i] || i == uint(S_BED) || i == uint(S_ENGINE) || i == uint(S_DIFF)) && on ? kindTitle(rig.kind[i]) : SL_TITLE[i]);
                 string t = on ? pct(v) : lying(wantFor(i)) > 0 ? "in the garage" : "missing"; txtRight(F_BOLD, 19, p + vector2(cw - 6 * U, 3 * U), v < 0.f ? (lying(wantFor(i)) > 0 ? S_OK : S_BAD) : v < 0.25f ? S_BAD : v < 0.5f ? S_WARN : S_OK, t); if (hit(p, z)) goPart(wantFor(i)); p.y += z.y;
             }
             p.y += 12 * U;

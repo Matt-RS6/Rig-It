@@ -23,7 +23,7 @@ int units(string k) { int i = kindOf(k); return i >= 0 ? KD_UNITS[i] : 0; }
 void initParts()
 {
     if (NS > 0) return;
-    NS = SL_ID.length();
+    NS = SL_ID.length(); initInside(); initPanels();
     S_CAB = slotOf("cab"); S_SEAT = slotOf("seat"); S_HOOD = slotOf("hood"); S_BED = slotOf("bed"); S_TAILGATE = slotOf("tailgate"); S_ENGINE = slotOf("engine"); S_RADIATOR = slotOf("radiator"); S_BATTERY = slotOf("battery"); S_TANK = slotOf("fuel_tank"); S_TRANS = slotOf("trans"); S_SHAFT = slotOf("driveshaft"); S_DIFF = slotOf("diff"); S_AXLE = slotOf("axle"); S_DOOR_L = slotOf("door_FL"); S_DOOR_R = slotOf("door_FR");
     for (int i = 0; i < 4; i++) { S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
     SL_OFFI.resize(NS); SL_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
@@ -38,7 +38,6 @@ void initParts()
         array<string>@ a = KD_SLOTS[i].split(" ");
         for (uint j = 0; j < a.length(); j++) KD_FIT[i].insertLast(slotOf(a[j]));
         string k = KD_ID[i]; if (k.findFirst("bed_") == 0) KD_BEDSIZE[i] = vector3(1.79f + 0.48f * KD_UNITS[i], k == "bed_tow" ? 0.93f : k == "bed_flat" || k == "bed_fifth" ? 0.96f : 0.70f, k == "bed_flat" ? 0.95f : 0.76f);
-        if (isSuv(k)) KD_BEDSIZE[i] = vector3(k == "cab_suv4" ? 1.55f : 0.90f, 0.70f, 0.58f);          // the load floor behind the seats
     }
 }
 
@@ -47,9 +46,10 @@ class Rig
 {
     int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
     float oil = -1.f, oilLife = 1.f, water = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres, 0..1 of its life, and temperatures; see rigit_engine.as
-    array<string> kind; array<float> cond, dirt; array<color> c1, c2;
+    array<string> kind; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
+    array<float> gap(PN_N, 0.f), gapTo(PN_N, 0.f);                                                                                              // how far hood, hatch and so on are open, 0..1; see rigit_panels.as
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); wipe(); }
-    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; } }
+    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; }
     bool has(int s) const { return s >= 0 && kind[s] != ""; }
     void set(int s, string k, float c = 1.f) { kind[s] = k; cond[s] = c; }
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
@@ -63,6 +63,7 @@ class Rig
     {
         wipe(); frame = PRESET_FRAME[p]; array<string>@ a = PRESET_PARTS[p].split(" ");
         for (uint i = 0; i < a.length(); i++) { int e = a[i].findFirst("="); if (e > 0) set(slotOf(a[i].substr(0, e)), a[i].substr(e + 1)); }
+        dyeRig(this, trim);
     }
     /// The other way round: a vehicle that was already in the world
     void read(string cfg)
@@ -74,14 +75,15 @@ class Rig
         {
             if (SL_ID[s].findFirst("pads") == 0) { if (a.find("brake_" + SL_ID[s].substr(5)) >= 0) set(s, "pads"); continue; }
             if (a.find(SL_ID[s]) < 0) continue;
-            for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && a.find(KD_ID[k]) >= 0) set(s, KD_ID[k]);
+            for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && a.find(KD_ID[k]) >= 0 && (!behindSeat(s) || roomFor(kind[S_CAB], s).find(KD_ID[k]) >= 0)) set(s, KD_ID[k]);
         }
+        dyeRig(this, trim);
     }
-    void paintAll(color a, color b) { for (uint i = 0; i < NS; i++) { c1[i] = a; c2[i] = b; } }
+    void paintAll(color a, color b) { for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) { c1[i] = a; c2[i] = b; } }
     void dirtAll(float d) { for (uint i = 0; i < NS; i++) dirt[i] = d; }
     float tail() const { return 3.94f + 0.48f * frame; }
     vector3 slotPos(int s) const { vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); return p; }
-    vector3 bedSize() const { int k = kindOf(isSuv(kind[S_CAB]) ? kind[S_CAB] : kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
+    vector3 bedSize() const { int k = kindOf(kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
 }
 array<Rig@> rigs;                                      // every vehicle we know the parts of
 Rig@ rig = null;                                       // the player's own
@@ -153,7 +155,7 @@ void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == w
 void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
-    applySprings(r, t); paintRig(r, t); pourIn(r, t);
+    applySprings(r, t); paintRig(r, t); pourIn(r, t); applyPanels(r, t);
     bool ghost = @r != @rig && r.id == wreckId;
     lockDoors(r, t); t.setStartBlocked(ghost || startProblem(r) != "");
 }
@@ -173,12 +175,12 @@ void applySprings(Rig@ r, BeamClass@ t)
 }
 void paintRig(Rig@ r, BeamClass@ t)
 {
-    float sum = 0;
+    float sum = 0; t.setTrim(r.trim);
     for (uint s = 0; s < NS; s++)
     {
         sum += r.dirt[s]; if (!r.has(s) || SL_MESH[s] == "") continue;
         array<string>@ m = SL_MESH[s].split(" ");
-        for (uint i = 0; i < m.length(); i++) t.setPartPaint(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame) + ".mesh", r.c1[s], r.c2[s], r.dirt[s]);
+        for (uint i = 0; i < m.length(); i++) t.setPartPaint(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame) + ".mesh", r.c1[s], r.c2[s], r.dirt[s] * (SL_INSIDE[s] ? 0.2f : 1.f));
     }
     t.setPartPaint("pickup_frame_" + r.frame + ".mesh", STOCK1, STOCK2, sum / NS); r.dirtShown = r.dirt[S_CAB];
 }
@@ -252,11 +254,11 @@ string reachProblem(Rig@ r, BeamClass@ t, int s)
 /// Why this part can't come off right now, "" if it can
 string offProblem(Rig@ r, BeamClass@ t, int s)
 {
-    for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return lower(SL_TITLE[SL_OFFI[s][i]]) + " first";
+    for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i]) && !(SL_OFFI[s][i] == S_HOOD && s != S_ENGINE && panelOpen(t, "hood"))) return lower(SL_TITLE[SL_OFFI[s][i]]) + " first";      // small things come out under an open hood
     if (@coupled(t) != null || @pulledBy(t) != null) return "unhook it first";
-    if (s == S_SEAT && r.has(S_DOOR_L) && r.has(S_DOOR_R)) return "take a door off first";
+    if (SL_INSIDE[s]) { string w = wayIn(r, t, s); if (w != "") return w; }
     string q = reachProblem(r, t, s); if (q != "") return q;
-    if (s == S_BED && loadCount(t) > 0) return "empty it first";
+    if ((s == S_BED && loadCount(t) > 0) || (s == S_CAB && holdCount(t) > 0)) return "empty it first";
     if (heavyKind(r.kind[s]) && !inGarage(t.getVehiclePosition())) return "needs the garage hoist";
     EngineClass@ e = t.getEngine(); if (@e != null && e.isRunning() && r.has(S_ENGINE)) return "turn the engine off";
     return "";
@@ -265,7 +267,8 @@ string offProblem(Rig@ r, BeamClass@ t, int s)
 string onProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
     for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) return "needs the " + lower(SL_TITLE[SL_ONI[s][i]]) + " first";
-    for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return "the " + lower(SL_TITLE[SL_OFFI[s][i]]) + " is in the way";
+    if (behindSeat(s)) { string w = insideProblem(r, t, s, k); if (w != "") return w; } else if (s == S_SEAT) { string w = wayIn(r, t, s); if (w != "") return w; }
+    for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i]) && !(SL_OFFI[s][i] == S_HOOD && s != S_ENGINE && panelOpen(t, "hood"))) return "the " + lower(SL_TITLE[SL_OFFI[s][i]]) + " is in the way";
     if (SL_ID[s].findFirst("door_R") == 0 && !fourDoors(r.kind[S_CAB])) return "only crew cabs and four-door SUVs have rear doors";
     if (s == S_TAILGATE && r.bedSize().y > 0.8f) return "this bed has no tailgate";
     if ((s == S_BED || s == S_TAILGATE) && isSuv(r.kind[S_CAB])) return "the SUV body reaches the tail, there's no room for a bed";
@@ -277,7 +280,7 @@ string onProblem(Rig@ r, BeamClass@ t, int s, string k)
     }
     return reachProblem(r, t, s);
 }
-float reachOf(int s) { return s == S_CAB || s == S_BED ? 2.1f : s == S_ENGINE || s == S_HOOD || s == S_SEAT || s == S_TAILGATE || SL_ID[s].findFirst("bumper") == 0 || SL_ID[s] == "nose" || s == S_AXLE ? 1.6f : 1.2f; }
+float reachOf(int s) { return s == S_CAB || s == S_BED ? 2.1f : s == S_ENGINE || s == S_HOOD || s == S_SEAT || behindSeat(s) || s == S_TAILGATE || SL_ID[s].findFirst("bumper") == 0 || SL_ID[s] == "nose" || s == S_AXLE ? 1.6f : 1.2f; }
 
 // the parts within reach, best first; Q steps through the ones that can be worked on
 class Near { int slot; float d; string why; }
@@ -310,7 +313,7 @@ void offerTruck(BeamClass@ t)
     pick = near_[now_].slot; if (pick < 0) return;
     float kg = KD_KG[kindOf(k == "" ? r.kind[pick] : k)], hold = 1.6f + (kg > 60 ? 2.f : kg / 30.f); string cnd = pct(r.cond[pick]);
     if (k == "") offer("off:" + pick, "Take off the " + partName(r, pick) + " (" + cnd + ")", 0.2f, hold);
-    else offer("fit:" + pick, "Fit the " + itemTitle(k) + (KD_FIT[kindOf(k)].length() > 1 ? ", " + sideName(pick) : ""), 0.1f, hold);
+    else offer("fit:" + pick, "Fit the " + itemTitle(k) + (sideName(pick) != "" && KD_FIT[kindOf(k)].length() > 1 ? ", " + sideName(pick) : ""), 0.1f, hold);
 }
 string sideName(int s) { int c = cornerOf(s); if (c >= 0) return W_NAME[c]; string e = SL_ID[s].substr(SL_ID[s].length() - 2); return e == "_L" ? "left" : e == "_R" ? "right" : ""; }
 string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 || KD_FIT[kindOf(r.kind[s])][0] != s ? lower(SL_TITLE[s]) : lower(kindTitle(r.kind[s])); }
@@ -351,7 +354,7 @@ bool truckAction(BeamClass@ t, string id)
         ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), truckYaw(t), r.cond[s]); if (@a == null) return true;
         paintItem(a, r.c1[s], r.c2[s], r.dirt[s]);
         if (s == S_TANK) { info(a).fuel = fuelIn(t); setFuel(t, 0.f); }
-        r.kind[s] = ""; refit(r); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f);
+        r.kind[s] = ""; if (panelNo(SL_ID[s]) >= 0) r.gap[panelNo(SL_ID[s])] = r.gapTo[panelNo(SL_ID[s])] = 0.f; refit(r); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f);
         carryId = a.getId(); if (heavy) { hoistAt = at; hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else say(name == "" ? "Off" : upper1(name) + " off");
     }
     else if (what == "fit")
@@ -383,6 +386,7 @@ void workOnBody(BeamClass@ t, float dt)
 {
     if (tool != T_SPRAY && tool != T_BRUSH) return;
     Rig@ r = rigOf(t);
+    if (tool == T_SPRAY && sprayDye && besideTruck(t)) { dyeInside(t, dt); return; }
     if (!besideTruck(t)) { sideHint = tool == T_SPRAY ? "Walk up to the truck to spray it    R: put the can away" : "Bring the brush to the truck    R: put it back"; return; }
     if (tool == T_SPRAY)
     {
@@ -394,7 +398,7 @@ void workOnBody(BeamClass@ t, float dt)
         if (sprayStep > 0.25f || sprayed >= 1.f)
         {
             sprayStep = 0.f; float s = clamp(sprayed, 0, 1);
-            for (uint i = 0; i < NS; i++) r.c1[i] = color(lerp(sprayFrom[i].r, sprayColor.r, s), lerp(sprayFrom[i].g, sprayColor.g, s), lerp(sprayFrom[i].b, sprayColor.b, s), 1);
+            for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) r.c1[i] = color(lerp(sprayFrom[i].r, sprayColor.r, s), lerp(sprayFrom[i].g, sprayColor.g, s), lerp(sprayFrom[i].b, sprayColor.b, s), 1);
             paintRig(r, t);
         }
         if (sprayed >= 1.f) { tool = T_NONE; good("Fresh " + lower(sprayName) + " paint"); eSpent = true; saveSoon(); }

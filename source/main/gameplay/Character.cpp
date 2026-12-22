@@ -178,7 +178,7 @@ void Character::updateBoarding(float dt)
     }
     case BOARD_OPEN:
     {
-        const float open = WIDE * ease((t - 0.30f) / 0.70f); gfx->SwingPanel(DOOR, open); m_character_rotation = Radian(facing); m_character_position = spot; m_prev_position = spot;
+        const float open = std::max(gfx->PanelSwing(DOOR), WIDE * ease((t - 0.30f) / 0.70f)); gfx->SwingPanel(DOOR, open); /* it may be open already */ m_character_rotation = Radian(facing); m_character_position = spot; m_prev_position = spot;
         if (person && t < 0.85f) { const Vector3 h = edge(open, 0.96f); person->Reach(Person::GRIP_REACH, h, h, false, true); }
         if (over) { App::GetGameContext()->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr(m_board_actor)))); next(BOARD_IN, 0.50f); }
         break;
@@ -241,8 +241,14 @@ void Character::update(float dt)
             {
                 if (actor->ar_bounding_box.contains(position))
                 {
+                    for (RigItWall const& w : actor->rigitWalls()) if (w.floor) // Rig It
+                    {
+                        Vector3 q[4]; for (int k = 0; k < 4; k++) q[k] = w.p[k].Where([&](int n) { return actor->ar_nodes[n].AbsPosition; });
+                        for (int k = 1; k < 3; k++) { auto up = Math::intersects(Ray(position, Vector3::UNIT_Y), q[0], q[k], q[k + 1]); if (up.first && up.second < 1.8f) depth = std::max(depth, up.second); }
+                    }
                     for (int i = 0; i < actor->ar_num_collcabs; i++)
                     {
+                        if (actor->rigitMuted(i)) continue;
                         int tmpv = actor->ar_collcabs[i] * 3;
                         Vector3 a = actor->ar_nodes[actor->ar_cabs[tmpv + 0]].AbsPosition;
                         Vector3 b = actor->ar_nodes[actor->ar_cabs[tmpv + 1]].AbsPosition;
@@ -668,7 +674,8 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
     Person::Moment now; bool show = true;
     xc_person->SetLook(xc_character->getLook());
     ActorPtr actor = xc_simbuf.simbuf_actor_coupling;
-    if (actor != nullptr)
+    if (xc_character->m_lying) { now.pos = xc_character->m_lie_pos; now.rot = xc_character->m_lie_rot; now.lying = true; }
+    else if (actor != nullptr)
     {
         GfxActor* gfx = actor->GetGfxActor(); show = gfx->HasDriverSeatProp() && gfx->GetSimDataBuffer().simbuf_actor_state != ActorState::NETWORKED_HIDDEN;
         if (show)

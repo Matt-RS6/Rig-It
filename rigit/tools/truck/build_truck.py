@@ -31,7 +31,7 @@ class Section:
                 if math.dist(at(a), at(b)) <= reach if at else True: s.beam(a, b, g)
     def quad(s, a, b, c, d): s.tris += [(a, b, c), (a, c, d)]
     def line(s, block, text): s.raw.setdefault(block, []).append(text)
-    def body(s, mesh, nodes, dx=0.): s.flex.append((mesh, list(nodes), dx))
+    def body(s, mesh, nodes, dx=0., dz=0.): s.flex.append((mesh, list(nodes), (dx, dz)))
 
 SEC = []
 def section(cond): s = Section(cond); SEC.append(s); return s
@@ -227,7 +227,15 @@ for c, f in SUVS.items():
     for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=1.95, meshes=('cab_'+c,), shape=shape): pass
 CN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01']+['cb_TF'+sd, 'cb_TR'+sd]
 for sd in 'RL': section('door_F'+sd).body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
-section('seat').body('seat', [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL'])
+CB = [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL']
+for k in KINDS:                                            # seats, bed and hatch hang in the cage of the cab
+    if 'seat' in k['slots']: section('seat&'+('!seat_cloth&!seat_bucket&!seat_bucket_cloth' if k['id'] == 'seat' else k['id'])).body(k['id'], CB)
+for c, room in ROOM.items():
+    f = SUVS.get(c[4:]); wide = CB if f is None else CB+[f'cb_{a}{sd}' for a in ('TR','TW') for sd in 'RL']
+    for sl, ks in room.items():
+        for k in ks.replace('-', '').split():
+            dx, dz = PLACE.get((c, sl), (0, 0))
+            for m in ([k, 'sleeper_legs'] if k == 'sleeper' else [k]): section(f'{c}&{sl}&{k}' if k != sl else f'{c}&{sl}').body(m, wide, XR(f) if m in ('hatch','sleeper','sleeper_legs') else dx, dz)
 
 # ---------------------------------------------------------------- beds, measured from the tail
 for b in ('short','long','xlong'):
@@ -350,9 +358,9 @@ def write(s):
         if k == 'wheels': o.append('set_node_defaults -1, -1, -1, -1')
     if s.contact: o += ['contacters']+s.contact
     if s.lock: o += ['lockgroups']+[f'{g}, '+', '.join(v) for g, v in s.lock.items()]
-    for m, ns, dx in s.flex:
+    for m, ns, (dx, dz) in s.flex:
         # placed on the front of the frame, which every length shares; 'fr_A3Rd' is (0.90, 0.305, -0.44)
-        o += ['flexbodies', f'{FLEXREF[0]}, {(dx-FLEXREF[1])/FLEXREF[2]:.6f}, 0.500000, {-FLEXREF[3]:.6f}, 0, 0, 0, {PFX}{m}.mesh', 'forset names '+' '.join(ns)]
+        o += ['flexbodies', f'{FLEXREF[0]}, {(dx-FLEXREF[1])/FLEXREF[2]:.6f}, 0.500000, {dz-FLEXREF[3]:.6f}, 0, 0, 0, {PFX}{m}.mesh', 'forset names '+' '.join(ns)]
     if s.tris:
         tn = sorted({a for t in s.tris for a in t}); o += ['submesh','texcoords']+[f'{a}, 0, 0' for a in tn]+['cab']+[f'{a}, {b}, {c}, c' for a, b, c in s.tris]
     return o

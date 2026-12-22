@@ -101,7 +101,8 @@ bool deliver(string k, bool primer = true)
     else at = garagePoint(-3.4f, 5.6f, 0.02f);
     ItemClass@ a = spawnItem(k, at, gYaw); if (@a == null) { bad("Out of stock"); return false; }
     if (!heavyKind(k)) toShelf(a);
-    if (kindOf(k) >= 0) paintItem(a, k == "wheel" ? STOCK1 : PRIMER, k == "wheel" ? STOCK2 : PRIMER, 0.f);
+    if (insideKind(k)) paintItem(a, coverOf(k, rig.trim), secondOf(k, rig.trim), 0.f);                   // new seats come in your truck's color
+    else if (kindOf(k) >= 0) paintItem(a, k == "wheel" ? STOCK1 : PRIMER, k == "wheel" ? STOCK2 : PRIMER, 0.f);
     return true;
 }
 void takeSpray(int n) { pocketSpray(n); }

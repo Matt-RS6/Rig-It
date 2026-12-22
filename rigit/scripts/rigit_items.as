@@ -123,21 +123,28 @@ array<vector3> bedSlots(BeamClass@ truck)
 {
     array<vector3> o; Rig@ r = rigOf(truck); vector3 b = r.bedSize(); string k = r.kind[S_BED];
     if (b.x <= 0.f || k == "bed_tow" || k == "bed_fifth") return o;
+    bool gate = panelOpen(truck, "tailgate");
     int rows = int((b.x - 0.1f) / 0.71f);
     for (int i = 0; i < rows; i++) for (int j = 0; j < (k == "bed_flat" ? 3 : 2); j++) o.insertLast(vector3(r.tail() - 0.45f - 0.71f * i, 0, k == "bed_flat" ? 0.62f * (j - 1) : 0.62f * j - 0.31f));
+    if (gate) for (int j = 0; j < 2; j++) o.insertLast(vector3(r.tail() + 0.24f, 0, 0.62f * j - 0.31f));                        // an open tailgate is that much more floor
     return o;
 }
-bool inBed(BeamClass@ truck, vector3 p)
+/// On the truck: in the bed, or inside behind the seats
+bool inBed(BeamClass@ truck, vector3 p) { return hasFrame(truck) && (onBed(truck, p) || inHold(rigOf(truck), toTruck(truck, p))); }
+bool onBed(BeamClass@ truck, vector3 p)
 {
     if (!hasFrame(truck)) return false;
     Rig@ r = rigOf(truck); vector3 b = r.bedSize(), l = toTruck(truck, p); if (b.x <= 0.f) return false;
+    if (panelOpen(truck, "tailgate") && l.x > r.tail() && l.x < r.tail() + 0.5f && abs(l.z) < 0.85f && l.y > b.y - 0.1f && l.y < b.y + 1.5f) return true;
     return l.x > r.tail() - b.x - 0.05f && l.x < r.tail() + 0.08f && abs(l.z) < b.z + 0.05f && l.y > b.y - 0.1f && l.y < b.y + 1.5f;
 }
 bool freeSlot(BeamClass@ truck, float halfHeight, vector3 &out where)
 {
-    array<vector3> S = bedSlots(truck); float floor_ = rigOf(truck).bedSize().y;
-    for (int layer = 0; layer < (isSuv(rigOf(truck).kind[S_CAB]) ? 1 : 2); layer++) for (uint s = 0; s < S.length(); s++)
+    Rig@ r = rigOf(truck); if (isSuv(r.kind[S_CAB])) { ItemClass@ c = carried(); return holdPlace(truck, @c == null ? vector3(0.28f, halfHeight, 0.28f) : c.getHalfSize(), carryId, where); }
+    array<vector3> S = bedSlots(truck); float floor_ = r.bedSize().y;
+    for (int layer = 0; layer < 2; layer++) for (uint s = 0; s < S.length(); s++)
     {
+        if (layer > 0 && S[s].x > r.tail()) continue;                                                                         // one layer on the tailgate
         vector3 w = fromTruck(truck, S[s] + vector3(0, floor_ + halfHeight + 0.02f + layer * 0.52f, 0)); bool taken = false;
         for (uint i = 0; i < things.length(); i++)
             if (things[i].getId() != carryId && things[i].getPosition().distance(w) < 0.42f) taken = true;
@@ -151,12 +158,12 @@ int bedCount(BeamClass@ truck, string kind)
     for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == kind && inBed(truck, things[i].getPosition())) n++;
     return n;
 }
-int loadCount(BeamClass@ truck) { int n = 0; for (uint i = 0; i < things.length(); i++) if (things[i].getId() != carryId && inBed(truck, things[i].getPosition())) n++; return n; }
+int loadCount(BeamClass@ truck) { int n = 0; for (uint i = 0; i < things.length(); i++) if (things[i].getId() != carryId && onBed(truck, things[i].getPosition())) n++; return n; }
 void loadIntoBed(BeamClass@ truck)
 {
     ItemClass@ c = carried(); vector3 w;
     if (@c == null) return;
-    if (!freeSlot(truck, c.getHalfSize().y, w)) { bad(isSuv(rigOf(truck).kind[S_CAB]) ? "It's full to the roof" : "The bed is full"); return; }
+    if (!freeSlot(truck, c.getHalfSize().y, w)) { bad("The bed is full"); return; }
     c.carryTo(w, truckTurn(truck)); carryId = -1; play(dropSound(info(c).kind), w, 0.8f); play("step_metal_1", w, 0.6f); say("Loaded the " + itemTitle(info(c).kind));
 }
 
@@ -166,11 +173,16 @@ void offerItems()
     if (@c != null)
     {
         string k = info(c).kind;
-        if (@t != null && !heavyKind(k) && bedSlots(t).length() > 0)
+        if (@t != null && hasFrame(t) && !heavyKind(k) && abs(t.getSpeed()) < 0.5f)
         {
-            Rig@ r = rigOf(t); vector3 l = toTruck(t, pos), b = r.bedSize(); float front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > r.tail() ? l.x - r.tail() : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
-            bool suv = isSuv(r.kind[S_CAB]); if (suv && l.x < r.tail()) dx = 9.f;                                     // loaded through the tailgate
-            if (sqrt(dx*dx + dz*dz) < (suv ? 1.3f : 1.0f)) offer("bed", "Put the " + itemTitle(k) + (suv ? " in the back" : " in the bed"), 1.2f);
+            Rig@ r = rigOf(t); int in_ = holdDoor(r, t); vector3 l = toTruck(t, pos), b = r.bedSize();
+            if (in_ == 3) { if (!askPanel(t, "hatch")) in_ = 1; else sideHint = "Then the " + itemTitle(k) + " can go in"; }
+            if (in_ == 1 || in_ == 2) offer("inside", "Put the " + itemTitle(k) + (isSuv(r.kind[S_CAB]) ? " in the back" : " behind the seat"), in_ == 1 ? 0.8f : 1.1f);
+            else if (in_ == 0 && b.x > 0.f && bedSlots(t).length() > 0)
+            {
+                float tail = r.tail() + (panelOpen(t, "tailgate") ? 0.42f : 0.f), front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > tail ? l.x - tail : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
+                if (sqrt(dx*dx + dz*dz) < 1.0f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
+            }
         }
         offer("drop", "Put down the " + itemTitle(k), 5.f);
         return;
@@ -181,7 +193,11 @@ void offerItems()
     {
         vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
         float dist = d.length() - (big > 0.f ? big : 0.f);
-        if (@t != null && inBed(t, p)) dist -= 0.3f;     // reach over the side
+        if (@t != null && inBed(t, p))
+        {
+            dist -= 0.3f;     // reach over the side
+            Rig@ r = rigOf(t); vector3 l = toTruck(t, p); if (inHold(r, l)) { int at = holdDoor(r, t); if (!canReach(r, t, l)) continue; if (at == 1) dist = 0.3f + 0.25f * (r.tail() - l.x); }      // inside: lean in and pull it out
+        }
         if (dist > REACH) continue; dist = dist * 0.35f + aimOff(p) * 0.8f;                                                    // what the crosshair is on wins
         if (dist < bd) { bd = dist; @best = things[i]; }
     }

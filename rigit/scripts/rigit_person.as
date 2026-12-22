@@ -70,7 +70,7 @@ void personFrame(float dt)
         BeamClass@ t = workTruck(); bool door = @t == null || !hasFrame(t) || rigOf(t).has(S_DOOR_L);
         if (door && (b == 2 || b == 5)) play("door_open", pos + vector3(0, 1, 0), 0.8f);
         if (door && (boardWas == 4 || boardWas == 7)) play("door_shut", pos + vector3(0, 1, 0), 0.8f);
-        boardWas = b;
+        boardingDoor(t, b); boardWas = b;
     }
     // lamps nearby
     float dark = darkness(), want = 0.03f * dark; if (inHouse(pos)) want = houseLight ? 0.06f + 0.42f * dark : 0.f; else if (inGarage(pos)) want = shopLight ? 0.05f + 0.40f * dark : 0.f; else if (yardLight && flat(pos, garagePoint(18.f, 0)) < 13.f) want = 0.22f * dark; if (torchOn) want += 0.05f * dark;

@@ -86,6 +86,10 @@ public:
     float         fb_swing = 0.f;                        //!< Radians, positive = open
     Ogre::Vector3 fb_swing_ahead = Ogre::Vector3::UNIT_X, fb_swing_up = Ogre::Vector3::UNIT_Y; //!< The vehicle's directions, kept fresh by GfxActor
 
+    // Rig It: hood, tailgate, hatch and so on. Turned about any line.
+    float         fb_hinge = 0.f;                        //!< Radians about the line from spot A to spot B, right-handed
+    RigItSpot     fb_hinge_a, fb_hinge_b;
+
     void computeFlexbody(); //!< Updates mesh deformation; works on CPU using local copy of vertex data.
     void updateFlexbodyVertexBuffers();
 

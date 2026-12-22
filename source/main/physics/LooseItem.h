@@ -117,6 +117,8 @@ private:
     struct NearNode { Actor* actor; int n; };
     std::vector<NearTri>  m_tris;
     std::vector<NearNode> m_nodes;
+    struct NearWall { Actor* actor; RigItSpot p[3]; };
+    std::vector<NearWall> m_walls;                                          //!< see Actor::setWall()
     bool               m_near_ground = true;
     bool               m_on_vehicle = false;                                //!< resting on one that is awake: keep weighing on it
 };
@@ -153,9 +155,9 @@ private:
 /// Called by primitiveCollision() for a loose item's stand-in node
 void LooseItemGroundContact(Ogre::Vector3 const& normal, float penetration, float grip, float dt);
 
-/// Palette texture with new paint and dirt mixed in
-void MakePaintTexture(std::string const& name, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
-Ogre::MaterialPtr RigItPaintMaterial(Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
-void RigItPaintEntity(Ogre::Entity* ent, Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+/// Palette texture with new paint and dirt mixed in; trim = the interior swatch, below zero leaves it
+void MakePaintTexture(std::string const& name, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt, Ogre::ColourValue trim = Ogre::ColourValue(-1.f, -1.f, -1.f));
+Ogre::MaterialPtr RigItPaintMaterial(Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt, Ogre::ColourValue trim = Ogre::ColourValue(-1.f, -1.f, -1.f));
+void RigItPaintEntity(Ogre::Entity* ent, Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt, Ogre::ColourValue trim = Ogre::ColourValue(-1.f, -1.f, -1.f));
 
 } // namespace RoR

@@ -43,11 +43,11 @@ section -1 Standard=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brak
 end_section
 section -1 Short_bed=f0+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Extended_cab=f2+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Extended_cab=f2+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+seat_jump+seat_rear+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Crew_cab_short_bed=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Crew_cab_short_bed=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Crew_cab_long_bed=f3+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Crew_cab_long_bed=f3+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
 section -1 Extra_long_bed=f2+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
@@ -55,13 +55,13 @@ section -1 Flatbed=f1+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake
 end_section
 section -1 Tow_truck=f1+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Fifth_wheel=f3+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Fifth_wheel=f3+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_two_door=f0+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_two_door=f0+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hatch+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+seat_rear+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_four_door=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_four_door=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_long=f3+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_long=f3+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
 section -1 Bare_frame=f1
 end_section
@@ -14962,10 +14962,166 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_
 forset names cb_F0L cb_F1L cb_R0L cb_R1L cb_TFL cb_TRL cb_M0L cb_M1L
 end_section
 
-section -1 seat
+section -1 seat&!seat_cloth&!seat_bucket&!seat_bucket_cloth
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 seat&seat_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 seat&seat_bucket
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_bucket.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 seat&seat_bucket_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_bucket_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 cab_ext&seat_rear&seat_jump
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_jump.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 cab_crew&seat_rear&rear_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 cab_crew&seat_rear&rear_bench_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 cab_crew&seat_rear&rear_captain
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_captain.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 cab_suv2&hatch
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_hatch.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv2&seat_rear&bench_narrow
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 2.472727, 0.500000, 0.395000, 0, 0, 0, pickup_bench_narrow.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv2&seat_rear&bench_narrow_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 2.472727, 0.500000, 0.395000, 0, 0, 0, pickup_bench_narrow_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv2&sleeper
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_sleeper.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv2&sleeper
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_sleeper_legs.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv4&hatch
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_hatch.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv4&seat_rear&rear_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv4&seat_rear&rear_bench_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv4&seat_rear&rear_captain
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_captain.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv4&sleeper
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_sleeper.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suv4&sleeper
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_sleeper_legs.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&hatch
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_hatch.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&seat_rear&rear_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&seat_rear&rear_bench_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&seat_rear&rear_captain
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_captain.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&seat_third&bench_narrow
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.127273, 0.500000, 0.395000, 0, 0, 0, pickup_bench_narrow.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&seat_third&bench_narrow_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.127273, 0.500000, 0.395000, 0, 0, 0, pickup_bench_narrow_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&sleeper
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_sleeper.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&sleeper
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_sleeper_legs.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 
 section -1 bed_short&f0

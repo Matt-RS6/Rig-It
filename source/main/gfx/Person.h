@@ -28,7 +28,7 @@ public:
     struct Moment
     {
         Ogre::Vector3 pos = Ogre::Vector3::ZERO; Ogre::Quaternion rot = Ogre::Quaternion::IDENTITY; //!< The feet; or, when seated, the hips
-        bool  seated = false, inside_view = false;
+        bool  seated = false, inside_view = false, lying = false;
         float air = 0.f, look = 0.f;                        //!< Seconds off the ground; how far up the eyes point (radians)
         bool  wheel = false; Ogre::Vector3 wheel_pos, wheel_face, wheel_up; float wheel_radius = 0.2f, wheel_turn = 0.f, gas = 0.f, brake = 0.f;
     };

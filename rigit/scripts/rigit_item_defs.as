@@ -4,15 +4,26 @@ void defineItems()
     game.defineItem("cab_single", "rigit_item_cab_single.mesh", vector3(1.580, 1.410, 1.970), 0, 300);
     game.defineItem("cab_ext", "rigit_item_cab_ext.mesh", vector3(2.060, 1.410, 1.970), 0, 360);
     game.defineItem("cab_crew", "rigit_item_cab_crew.mesh", vector3(2.540, 1.410, 1.970), 0, 430);
-    game.defineItem("cab_suv2", "rigit_item_cab_suv2.mesh", vector3(3.414, 1.475, 1.970), 0, 430);
-    game.defineItem("cab_suv4", "rigit_item_cab_suv4.mesh", vector3(4.374, 1.475, 1.970), 0, 560);
-    game.defineItem("cab_suvx", "rigit_item_cab_suvx.mesh", vector3(4.854, 1.475, 1.970), 0, 640);
-    game.defineItem("seat", "rigit_item_seat.mesh", vector3(0.694, 0.822, 1.600), 0, 24);
+    game.defineItem("cab_suv2", "rigit_item_cab_suv2.mesh", vector3(3.410, 1.475, 1.970), 0, 430);
+    game.defineItem("cab_suv4", "rigit_item_cab_suv4.mesh", vector3(4.370, 1.475, 1.970), 0, 560);
+    game.defineItem("cab_suvx", "rigit_item_cab_suvx.mesh", vector3(4.850, 1.475, 1.970), 0, 640);
+    game.defineItem("seat", "rigit_item_seat.mesh", vector3(0.750, 0.795, 1.560), 0, 24);
+    game.defineItem("seat_cloth", "rigit_item_seat_cloth.mesh", vector3(0.750, 1.030, 1.560), 0, 27);
+    game.defineItem("seat_bucket", "rigit_item_seat_bucket.mesh", vector3(0.750, 1.060, 1.386), 0, 34);
+    game.defineItem("seat_bucket_cloth", "rigit_item_seat_bucket_cloth.mesh", vector3(0.750, 1.060, 1.386), 0, 36);
+    game.defineItem("rear_bench", "rigit_item_rear_bench.mesh", vector3(0.751, 0.795, 1.560), 0, 26);
+    game.defineItem("rear_bench_cloth", "rigit_item_rear_bench_cloth.mesh", vector3(0.751, 1.030, 1.560), 0, 29);
+    game.defineItem("rear_captain", "rigit_item_rear_captain.mesh", vector3(0.751, 1.060, 1.470), 0, 38);
+    game.defineItem("bench_narrow", "rigit_item_bench_narrow.mesh", vector3(0.750, 0.705, 1.080), 0, 19);
+    game.defineItem("bench_narrow_cloth", "rigit_item_bench_narrow_cloth.mesh", vector3(0.750, 0.940, 1.080), 0, 21);
+    game.defineItem("seat_jump", "rigit_item_seat_jump.mesh", vector3(0.750, 0.650, 1.500), 0, 14);
+    game.defineItem("sleeper", "rigit_item_sleeper.mesh", vector3(1.895, 0.410, 0.735), 0, 32);
     game.defineItem("door_FL", "rigit_item_door_FL.mesh", vector3(1.160, 1.245, 0.461), 0, 28);
     game.defineItem("door_FR", "rigit_item_door_FR.mesh", vector3(1.160, 1.245, 0.461), 0, 28);
     game.defineItem("door_RL", "rigit_item_door_RL.mesh", vector3(0.960, 1.245, 0.246), 0, 28);
     game.defineItem("door_RR", "rigit_item_door_RR.mesh", vector3(0.960, 1.245, 0.246), 0, 28);
-    game.defineItem("hood", "rigit_item_hood.mesh", vector3(1.311, 0.118, 1.896), 0, 22);
+    game.defineItem("hatch", "rigit_item_hatch.mesh", vector3(0.212, 0.997, 1.592), 0, 36);
+    game.defineItem("hood", "rigit_item_hood.mesh", vector3(1.311, 0.123, 1.896), 0, 22);
     game.defineItem("nose", "rigit_item_nose.mesh", vector3(0.200, 0.625, 1.910), 0, 20);
     game.defineItem("fender_L", "rigit_item_fender_L.mesh", vector3(1.470, 0.682, 0.409), 0, 14);
     game.defineItem("fender_R", "rigit_item_fender_R.mesh", vector3(1.470, 0.682, 0.409), 0, 14);
@@ -56,4 +67,4 @@ void defineItems()
     game.defineItem("clutch_kit", "rigit_clutch_kit.mesh", vector3(0.340, 0.112, 0.340), 0, 9);
     game.defineItem("gascan", "rigit_gascan.mesh", vector3(0.180, 0.470, 0.350), 0, 17);
 }
-array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "seat", "door_FL", "door_FR", "door_RL", "door_RR", "hood", "nose", "fender_L", "fender_R", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "tailgate", "engine_i4", "engine_v8", "radiator", "battery", "exhaust", "fuel_tank", "trans", "trans_m5", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "brake_front", "brake_rear", "wheel", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "oil", "coolant", "clutch_kit", "gascan"};
+array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "seat", "seat_cloth", "seat_bucket", "seat_bucket_cloth", "rear_bench", "rear_bench_cloth", "rear_captain", "bench_narrow", "bench_narrow_cloth", "seat_jump", "sleeper", "door_FL", "door_FR", "door_RL", "door_RR", "hatch", "hood", "nose", "fender_L", "fender_R", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "tailgate", "engine_i4", "engine_v8", "radiator", "battery", "exhaust", "fuel_tank", "trans", "trans_m5", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "brake_front", "brake_rear", "wheel", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "oil", "coolant", "clutch_kit", "gascan"};

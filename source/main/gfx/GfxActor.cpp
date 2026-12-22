@@ -2140,6 +2140,13 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
     out_rot = rot;
 }
 
+float RoR::GfxActor::PanelSwing(std::string const& mesh)
+{
+    for (FlexBody* fb : m_flexbodies)
+        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) return fb->fb_swing;
+    return 0.f;
+}
+
 bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
 {
     bool found = false;

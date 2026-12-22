@@ -669,6 +669,12 @@ void FlexBody::computeFlexbody()
         const Quaternion turn(Radian(fb_swing * out), fb_swing_up); // the back edge goes outwards
         for (int i=0; i<(int)m_vertex_count; i++) { m_dst_pos[i] = hinge + turn * (m_dst_pos[i] - hinge); m_dst_normals[i] = turn * m_dst_normals[i]; }
     }
+    if (std::abs(fb_hinge) > 0.0005f)
+    {
+        auto at = [nodes](int n) { return nodes[n].AbsPosition; };
+        const Vector3 a = fb_hinge_a.Where(at), b = fb_hinge_b.Where(at), hinge = a - m_flexit_center; const Quaternion turn(Radian(fb_hinge), (b - a).normalisedCopy());
+        for (int i=0; i<(int)m_vertex_count; i++) { m_dst_pos[i] = hinge + turn * (m_dst_pos[i] - hinge); m_dst_normals[i] = turn * m_dst_normals[i]; }
+    }
 }
 
 void FlexBody::updateFlexbodyVertexBuffers()

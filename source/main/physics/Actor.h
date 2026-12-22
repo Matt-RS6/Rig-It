@@ -296,6 +296,15 @@ public:
     void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
+    void              setPanel(std::string const& mesh, Ogre::Vector3 hinge_a, Ogre::Vector3 hinge_b, float angle); //!< Rig It: draws a body part turned about a line, truck coordinates; see RigItPanels.cpp
+    bool              swingDoor(std::string const& mesh, float angle);                        //!< Rig It: a side door, hinged at its front edge
+    void              setWall(std::string const& id, Ogre::Vector3 a, Ogre::Vector3 b, Ogre::Vector3 c, Ogre::Vector3 d, bool floor); //!< Rig It: four corners in truck coordinates that hold loose items
+    void              removeWall(std::string const& id);                                      //!< Rig It: empty = all of them
+    void              muteCabs(std::string const& nodes, bool mute);                          //!< Rig It: collision triangles between these nodes let loose items through
+    void              setTrim(Ogre::ColourValue c) { m_rigit_trim = c; }                      //!< Rig It: interior colour for the next setPartPaint()
+    RigItSpot         rigitSpot(Ogre::Vector3 const& local);
+    bool              rigitMuted(int collcab) const { return collcab < (int)m_rigit_muted.size() && m_rigit_muted[collcab]; }
+    std::vector<RigItWall> const& rigitWalls() const { return m_rigit_walls; }
     void              rigitApplyWheels();
     float             rigitBrakes(int wheel) const { return wheel < (int)m_rigit_wheels.size() ? m_rigit_wheels[wheel].brakes : 1.f; }
     /// @}
@@ -650,6 +659,9 @@ private:
     std::vector<std::pair<float, float>>  m_rigit_shocks;            //!< Rig It: spring and damping as new
     std::map<std::string, int> m_rigit_node_index;              //!< Rig It: node names
     bool                                  m_rigit_doors_locked = false;
+    std::vector<RigItWall>                m_rigit_walls;             //!< Rig It: see setWall()
+    std::vector<char>                     m_rigit_muted;             //!< Rig It: by collcab, see muteCabs()
+    Ogre::ColourValue                     m_rigit_trim = Ogre::ColourValue(-1.f, -1.f, -1.f);
     std::vector<SlideNode>             m_slidenodes;       //!< all the SlideNodes available on this actor
     std::vector<RailGroup*>            m_railgroups;       //!< all the available RailGroups for this actor
     std::vector<Ogre::Entity*>         m_deletion_entities;    //!< For unloading vehicle; filled at spawn.
