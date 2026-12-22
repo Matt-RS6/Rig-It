@@ -296,3 +296,22 @@ material rigit_marker
     }
   }
 }
+
+material rigit_marker_way
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+      texture_unit
+      {
+        colour_op_ex source1 src_manual src_current 0.25 0.55 1.0
+        alpha_op_ex source1 src_manual src_current 0.35
+      }
+    }
+  }
+}

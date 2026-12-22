@@ -108,7 +108,7 @@ void openMenu(string id, string title)
     menuId = id; menuTitle = title; menuNote = ""; menuItems.resize(0); menuRight.resize(0); menuPin = game.getPersonPosition();
 }
 void menuLine(string s, string right = "") { menuItems.insertLast(s); menuRight.insertLast(right); }
-void closeMenu() { menuId = ""; eSpent = true; }
+void closeMenu() { if (menuId != "") eSpent = true; menuId = ""; }
 /// Returns the chosen line, or -1
 int runMenu()
 {
@@ -134,11 +134,13 @@ bool panel(string id, float px, float py, float ax, float ay, float scale = 1.25
 {
     vector2 ds = game.getDisplaySize();
     ImGui::SetNextWindowPos(vector2(ds.x * px, ds.y * py), 0, vector2(ax, ay));
-    bool open = true;
+    bool open = true; ImGui::PushFont(1);
     bool ok = ImGui::Begin(id, open, WF);
-    ImGui::SetWindowFontScale(scale * clamp(ds.y / 900.f, 0.8f, 2.2f));
+    ImGui::SetWindowFontScale(panelPx(scale) / 30.f);
     return ok;
 }
+void endPanel() { ImGui::End(); ImGui::PopFont(); }
+float panelPx(float scale) { return 18.5f * scale * clamp(game.getDisplaySize().y / 900.f, 0.8f, 2.6f); }
 string barText(float t, int n = 20)
 {
     string s = "";
@@ -158,19 +160,19 @@ void drawPrompt()
         }
         if (sideHint != "") ImGui::TextColored(C_DIM, sideHint);
     }
-    ImGui::End();
+    endPanel();
 }
 void drawTop()
 {
     if (panel("rigit_money", 0.985f, 0.02f, 1.f, 0.f, 1.5f)) ImGui::TextColored(C_GREEN, cash(money));
-    ImGui::End();
+    endPanel();
     if (objText == "") return;
     if (panel("rigit_objective", 0.015f, 0.02f, 0.f, 0.f))
     {
         ImGui::TextColored(C_GOLD, objTitle);
         ImGui::Text(wrap(objText, 52));
     }
-    ImGui::End();
+    endPanel();
 }
 string wrap(string s, uint width)
 {
@@ -191,19 +193,19 @@ void drawMenu()
         ImGui::TextColored(C_GOLD, menuTitle); ImGui::SameLine(0, 40); ImGui::TextColored(C_GREEN, cash(money));
         ImGui::Separator();
         if (menuNote != "") { ImGui::Text(wrap(menuNote, 60)); if (menuItems.length() > 0) ImGui::Separator(); }
-        uint wide = 0;
-        for (uint i = 0; i < menuItems.length(); i++) if (menuItems[i].length() > wide) wide = menuItems[i].length();
+        float wideAt = 0.f;
+        for (uint i = 0; i < menuItems.length(); i++) { float w = ImGui::TextSize(1, panelPx(1.35f), "> " + menuItems[i]).x; if (w > wideAt) wideAt = w; }
         int first = menuSel > 9 ? menuSel - 9 : 0;
         for (int i = first; i < int(menuItems.length()) && i < first + 14; i++)
         {
             bool s = i == menuSel;
             ImGui::TextColored(s ? C_GOLD : C_WHITE, (s ? "> " : "  ") + menuItems[i]);
-            if (menuRight[i] != "") { ImGui::SameLine(float(wide) * 9.6f * clamp(game.getDisplaySize().y / 900.f, 0.8f, 2.2f) + 40.f); ImGui::TextColored(s ? C_GOLD : C_DIM, menuRight[i]); }
+            if (menuRight[i] != "") { ImGui::SameLine(wideAt + panelPx(2.4f)); ImGui::TextColored(s ? C_GOLD : C_DIM, menuRight[i]); }
         }
         ImGui::Separator();
         ImGui::TextColored(C_DIM, menuItems.length() > 0 ? "Up/Down: choose    E: select    Q: close" : "E: continue");
     }
-    ImGui::End();
+    endPanel();
 }
 
 // ---------------------------------------------------------------- the light column over the current target
@@ -212,23 +214,23 @@ Ogre::SceneNode@ markNode = null;
 bool markBroken = false;
 int markSerial = 0;
 vector3 markAt; string markLabel = "";
-/// Name and distance floating over the target; pinned to the screen edge when it's behind you
-void drawMark()
+/// Name and distance floating over a place; pinned to the screen edge when it's behind you
+void drawTag(string id, vector3 at3, string label, color c)
 {
-    if (markLabel == "" || menuId != "") return;
     vector2 ds = game.getDisplaySize(); vector2 at; vector3 cam = game.getCameraPosition(), dir = game.getCameraDirection();
-    vector3 to = markAt + vector3(0, 1.6f, 0) - cam; string text = markLabel + "  " + (flat(pos, markAt) >= 1000.f ? f1(flat(pos, markAt) / 1000.f) + " km" : f0(flat(pos, markAt)) + " m");
-    bool seen = to.dotProduct(dir) > 0.f && game.getScreenPosFromWorldPos(markAt + vector3(0, 1.6f, 0), at);
+    vector3 to = at3 + vector3(0, 1.6f, 0) - cam; float d = flat(pos, at3); string text = label + "  " + (d >= 1000.f ? f1(d / 1000.f) + " km" : f0(d) + " m");
+    bool seen = to.dotProduct(dir) > 0.f && game.getScreenPosFromWorldPos(at3 + vector3(0, 1.6f, 0), at);
     if (!seen || at.x < ds.x * 0.06f || at.x > ds.x * 0.94f)
     {
         bool right = dir.x * to.z - dir.z * to.x > 0.f;
         at = vector2(right ? ds.x * 0.93f : ds.x * 0.07f, ds.y * 0.5f); text = right ? text + " >" : "< " + text;
     }
-    at.y = clamp(at.y, ds.y * 0.14f, ds.y * 0.74f);
-    ImGui::SetNextWindowPos(at, 0, vector2(0.5f, 1.f)); bool open = true;
-    if (ImGui::Begin("rigit_mark", open, WF | 512)) { ImGui::SetWindowFontScale(1.15f * clamp(ds.y / 900.f, 0.8f, 2.2f)); ImGui::TextColored(C_GOLD, text); }
-    ImGui::End();
+    at.y = clamp(at.y, ds.y * 0.14f, ds.y * 0.62f);
+    ImGui::SetNextWindowPos(at, 0, vector2(0.5f, 1.f)); bool open = true; ImGui::PushFont(1);
+    if (ImGui::Begin(id, open, WF | 512)) { ImGui::SetWindowFontScale(panelPx(1.15f) / 30.f); ImGui::TextColored(c, text); }
+    endPanel();
 }
+void drawMark() { if (menuId != "") return; if (markLabel != "") drawTag("rigit_mark", markAt, markLabel, C_GOLD); if (hasWay) drawTag("rigit_way", wayPoint(), "Waypoint", color(0.55f, 0.75f, 1, 1)); }
 void mark(vector3 at, string label)
 {
     markAt = at; markLabel = label;
@@ -244,7 +246,7 @@ void placeMarker(vector3 at, bool on)
         @markNode = spawnProp("rigit_marker.mesh", at, 0.f);
         if (@markNode == null) { markBroken = true; return; }
     }
-    if (@me == null && on && flat(at, pos) < 1.2f) on = false;   // don't stand inside the column
+    if (on && flat(at, pos) < (@me == null ? 1.2f : 14.f)) on = false;   // no column in your face
     markNode.setPosition(at); markNode.setVisible(on);
 }
 /// A plain mesh in the scene (no physics)

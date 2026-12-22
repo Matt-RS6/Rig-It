@@ -31,6 +31,9 @@
 #include <angelscript.h>
 #include <Ogre.h>
 #include <string>
+#include <vector>
+#include <cfloat>
+#include <cmath>
 
 using namespace AngelScript;
 using namespace Ogre;
@@ -48,6 +51,23 @@ float ImGuiPlotLinesScriptValueGetterFunc(void* data, int index)
     {
         return *static_cast<float*>(value_raw);
     }
+}
+
+// Rig It helpers
+static ImFont* RigItFont(int i) { ImVector<ImFont*>& f = ImGui::GetIO().Fonts->Fonts; return f[i >= 0 && i < f.Size ? i : 0]; }
+static ImU32 RigItColor(Ogre::ColourValue const& c) { return ImColor(c.r, c.g, c.b, c.a); }
+/// A run of map points (metres) as one line on the screen: (point - origin) * scale + offset. Points closer than a pixel are skipped.
+static void RigItAddPath(ImDrawList* dl, CScriptArray const& pts, int first, int count, Ogre::Vector2 const& origin, float scale, Ogre::Vector2 const& offset, Ogre::ColourValue const& col, float thickness)
+{
+    static std::vector<ImVec2> buf; buf.clear();
+    if (first < 0 || first + count > (int)pts.GetSize()) return;
+    for (int i = first; i < first + count; i++)
+    {
+        const Ogre::Vector2& w = *static_cast<const Ogre::Vector2*>(pts.At(i));
+        const ImVec2 p((w.x - origin.x) * scale + offset.x, (w.y - origin.y) * scale + offset.y);
+        if (buf.empty() || i == first + count - 1 || std::abs(p.x - buf.back().x) + std::abs(p.y - buf.back().y) > 1.5f) buf.push_back(p);
+    }
+    if (buf.size() > 1) dl->AddPolyline(buf.data(), (int)buf.size(), RigItColor(col), false, thickness);
 }
 
 void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
@@ -195,8 +215,21 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
     engine->RegisterObjectMethod("ImDrawList", "void AddCircleFilled(const vector2&in center, float radius, const color&in col, int num_segments = 12)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& center, float radius, Ogre::ColourValue const& col, int num_segments) { drawlist->AddCircleFilled(ImVec2(center.x, center.y), radius, ImColor(col.r, col.g, col.b, col.a), num_segments); }, (ImDrawList*, Ogre::Vector2 const&, float, Ogre::ColourValue const&, int), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddText(const vector2&in pos, const color&in col, const string&in text)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text) { drawlist->AddText(ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str()); }, (ImDrawList * drawlist, Ogre::Vector2 const&, Ogre::ColourValue const&, std::string const&), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddImage(const Ogre::TexturePtr&in tex, const vector2&in p_min, const vector2&in p_max, const vector2&in uv_min, const vector2&in uv_max, const color&in col)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::TexturePtr const& tex, Ogre::Vector2 const& p_min, Ogre::Vector2 const& p_max, Ogre::Vector2 const& uv_min, Ogre::Vector2 const& uv_max, Ogre::ColourValue const& col) { drawlist->AddImage((ImTextureID)tex->getHandle(), ImVec2(p_min.x, p_min.y), ImVec2(p_max.x, p_max.y), ImVec2(uv_min.x, uv_min.y), ImVec2(uv_max.x, uv_max.y), ImColor(col.r, col.g, col.b, col.a)); }, (ImDrawList*, Ogre::TexturePtr const&, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::ColourValue const&), void), asCALL_CDECL_OBJFIRST);
+    // Rig It: what the map and the shop computer are drawn with. Fonts: 0 = engine default, 1 = text, 2 = bold, 3 = condensed headings.
+    engine->RegisterObjectMethod("ImDrawList", "void AddTextSized(int font, float size, const vector2&in pos, const color&in col, const string&in text, float wrap_width = 0.f)", asFUNCTIONPR([](ImDrawList* dl, int font, float size, Vector2 const& pos, ColourValue const& col, std::string const& text, float wrap) { dl->AddText(RigItFont(font), size, ImVec2(pos.x, pos.y), RigItColor(col), text.c_str(), nullptr, wrap); }, (ImDrawList*, int, float, Vector2 const&, ColourValue const&, std::string const&, float), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void AddPolyline(const array<vector2>&in points, const color&in col, bool closed, float thickness)", asFUNCTIONPR([](ImDrawList* dl, CScriptArray const& pts, ColourValue const& col, bool closed, float thickness) { if (pts.GetSize() > 1) dl->AddPolyline((const ImVec2*)pts.At(0), (int)pts.GetSize(), RigItColor(col), closed, thickness); }, (ImDrawList*, CScriptArray const&, ColourValue const&, bool, float), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void AddConvexPolyFilled(const array<vector2>&in points, const color&in col)", asFUNCTIONPR([](ImDrawList* dl, CScriptArray const& pts, ColourValue const& col) { if (pts.GetSize() > 2) dl->AddConvexPolyFilled((const ImVec2*)pts.At(0), (int)pts.GetSize(), RigItColor(col)); }, (ImDrawList*, CScriptArray const&, ColourValue const&), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void AddRectGradient(const vector2&in p_min, const vector2&in p_max, const color&in top, const color&in bottom)", asFUNCTIONPR([](ImDrawList* dl, Vector2 const& a, Vector2 const& b, ColourValue const& t, ColourValue const& m) { dl->AddRectFilledMultiColor(ImVec2(a.x, a.y), ImVec2(b.x, b.y), RigItColor(t), RigItColor(t), RigItColor(m), RigItColor(m)); }, (ImDrawList*, Vector2 const&, Vector2 const&, ColourValue const&, ColourValue const&), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void PushClipRect(const vector2&in p_min, const vector2&in p_max, bool intersect = true)", asFUNCTIONPR([](ImDrawList* dl, Vector2 const& a, Vector2 const& b, bool i) { dl->PushClipRect(ImVec2(a.x, a.y), ImVec2(b.x, b.y), i); }, (ImDrawList*, Vector2 const&, Vector2 const&, bool), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void PopClipRect()", asFUNCTIONPR([](ImDrawList* dl) { dl->PopClipRect(); }, (ImDrawList*), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void AddPath(const array<vector2>&in world, int first, int count, const vector2&in origin, float scale, const vector2&in offset, const color&in col, float thickness)", asFUNCTIONPR(RigItAddPath, (ImDrawList*, CScriptArray const&, int, int, Vector2 const&, float, Vector2 const&, ColourValue const&, float), void), asCALL_CDECL_OBJFIRST);
+
     // FUNCTIONS (namespace ImGui)
     engine->SetDefaultNamespace("ImGui");
+    engine->RegisterGlobalFunction("void PushFont(int)", asFUNCTIONPR([](int f) { ImGui::PushFont(RigItFont(f)); }, (int), void), asCALL_CDECL);
+    engine->RegisterGlobalFunction("void PopFont()", asFUNCTIONPR([]() { ImGui::PopFont(); }, (), void), asCALL_CDECL);
+    engine->RegisterGlobalFunction("vector2 TextSize(int font, float size, const string&in text, float wrap_width = 0.f)", asFUNCTIONPR([](int f, float size, std::string const& t, float wrap) { ImVec2 v = RigItFont(f)->CalcTextSizeA(size, FLT_MAX, wrap, t.c_str()); return Vector2(v.x, v.y); }, (int, float, std::string const&, float), Vector2), asCALL_CDECL);
+    engine->RegisterGlobalFunction("float GetMouseWheel()", asFUNCTIONPR([]() { return ImGui::GetIO().MouseWheel; }, (), float), asCALL_CDECL);
     
     // > Windows
     engine->RegisterGlobalFunction("bool Begin(const string&in, bool&inout, int=0)", asFUNCTIONPR([](const string& name, bool& opened, int flags) { return ImGui::Begin(name.c_str(), &opened, flags); }, (const string&, bool&, int), bool), asCALL_CDECL);

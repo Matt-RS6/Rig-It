@@ -79,6 +79,9 @@ void OgreImGui::Init()
     // Load font
     m_imgui_overlay->addFont("rigsofrods/fonts/Roboto-Medium",
         ContentManager::ResourcePack::FONTS.resource_group_name);
+    // Rig It: 1 = text, 2 = bold, 3 = condensed for headings and signs. Large, so they stay sharp at any screen size.
+    for (const char* name : { "rigit/Text", "rigit/Bold", "rigit/Head" })
+        m_imgui_overlay->addFont(name, ContentManager::ResourcePack::FONTS.resource_group_name);
 
     // Start rendering
     m_imgui_overlay->setZOrder(300);
@@ -98,21 +101,27 @@ void OgreImGui::InjectMouseMoved( const OIS::MouseEvent &arg )
 
 void OgreImGui::SetMouseButtonState( OIS::MouseButtonID id, bool down )
 {
-    ImGuiIO& io = ImGui::GetIO();
     if (id >= 0 && id < 5)
     {
-        io.MouseDown[id] = down;
+        m_mouse_down[id] = down;
+        m_mouse_latch[id] = m_mouse_latch[id] || down; // Rig It: a click shorter than one frame still counts
+    }
+}
+
+void OgreImGui::ApplyMouseButtons()
+{
+    ImGuiIO& io = ImGui::GetIO();
+    for (int i = 0; i < 5; i++)
+    {
+        io.MouseDown[i] = m_mouse_down[i] || m_mouse_latch[i];
+        m_mouse_latch[i] = false;
     }
 }
 
 void OgreImGui::ResetAllMouseButtons()
 {
-    ImGuiIO& io = ImGui::GetIO();
-    io.MouseDown[0] = false;
-    io.MouseDown[1] = false;
-    io.MouseDown[2] = false;
-    io.MouseDown[3] = false;
-    io.MouseDown[4] = false;
+    for (int i = 0; i < 5; i++)
+        m_mouse_down[i] = m_mouse_latch[i] = ImGui::GetIO().MouseDown[i] = false;
 }
 
 void OgreImGui::InjectKeyPressed( const OIS::KeyEvent &arg )

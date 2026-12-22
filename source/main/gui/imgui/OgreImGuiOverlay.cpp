@@ -67,7 +67,8 @@ void ImGuiOverlay::ImGUIRenderable::createMaterial()
 
     TextureUnitState* mTexUnit = mPass->createTextureUnitState();
     mTexUnit->setTexture(mFontTex);
-    mTexUnit->setTextureFiltering(TFO_NONE);
+    mTexUnit->setTextureFiltering(TFO_TRILINEAR); // Rig It: smooth scaling of text and pictures (was TFO_NONE)
+    mTexUnit->setTextureAddressingMode(TextureUnitState::TAM_CLAMP);
 
     mMaterial->load();
     mMaterial->setLightingEnabled(false);

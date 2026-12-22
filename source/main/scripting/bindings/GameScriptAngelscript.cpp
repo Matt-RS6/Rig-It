@@ -22,6 +22,7 @@
 #include "AngelScriptBindings.h"
 #include "GameScript.h"
 #include "ScriptEngine.h"
+#include "ScriptUtils.h"
 
 #include <angelscript.h>
 
@@ -95,6 +96,27 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "bool pushMessage(MsgType, dictionary@)", asMETHOD(GameScript, pushMessage), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool checkResourceExists(const string &in, const string &in)", asMETHOD(GameScript, checkResourceExists), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool deleteResource(const string &in, const string &in)", asMETHOD(GameScript, deleteResource), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    // Rig It: a plain list of numbers from a resource file, for data too big for script string handling (the map)
+    result = engine->RegisterObjectMethod("GameScriptClass", "array<float>@ loadNumbers(const string &in file, const string &in resource_group)", asFUNCTIONPR([](GameScript*, std::string const& file, std::string const& group) -> CScriptArray*
+    {
+        std::vector<float> out;
+        try
+        {
+            Ogre::DataStreamPtr stream = Ogre::ResourceGroupManager::getSingleton().openResource(file, group);
+            std::vector<char> buf(stream->size() + 1, 0);
+            stream->read(buf.data(), stream->size());
+            for (const char* c = buf.data(); *c; )
+            {
+                if ((*c < '0' || *c > '9') && *c != '-') { c++; continue; }
+                const bool neg = *c == '-'; if (neg) c++;
+                double v = 0; while (*c >= '0' && *c <= '9') v = v * 10 + (*c++ - '0');
+                if (*c == '.') { double f = 0.1; for (c++; *c >= '0' && *c <= '9'; f *= 0.1) v += f * (*c++ - '0'); }
+                out.push_back(float(neg ? -v : v));
+            }
+        }
+        catch (...) { App::GetScriptEngine()->forwardExceptionAsScriptEvent("GameScript::loadNumbers()"); }
+        return RoR::VectorToScriptArray(out, "float");
+    }, (GameScript*, std::string const&, std::string const&), CScriptArray*), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string loadTextResourceAsString(const string &in, const string &in)", asMETHOD(GameScript, loadTextResourceAsString), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool createTextResourceFromString(const string &in, const string &in, const string &in, bool=false)", asMETHOD(GameScript, createTextResourceFromString), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "Ogre::SceneManager@ getSceneManager()", asMETHOD(GameScript, getSceneManager), asCALL_THISCALL); ROR_ASSERT(result >= 0);

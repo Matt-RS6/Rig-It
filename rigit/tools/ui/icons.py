@@ -1,0 +1,41 @@
+"""Road shields and map badges as one picture, 128 px cells:  python3 icons.py <rigit/items folder>"""
+import sys, math, cairocffi as C
+S = 128; COLS, ROWS = 8, 2
+srf = C.ImageSurface(C.FORMAT_ARGB32, COLS*S, ROWS*S); c = C.Context(srf)
+WHITE, INK, GOLD, BLUE, RED = (1,1,1), (.11,.13,.15), (.96,.74,.22), (.16,.45,.93), (.80,.18,.16)
+def cell(i, j=0): c.identity_matrix(); c.reset_clip(); c.translate(i*S, j*S); c.new_path()
+def rr(x, y, w, h, r):
+    c.new_sub_path(); c.arc(x+w-r, y+r, r, -math.pi/2, 0); c.arc(x+w-r, y+h-r, r, 0, math.pi/2); c.arc(x+r, y+h-r, r, math.pi/2, math.pi); c.arc(x+r, y+r, r, math.pi, 1.5*math.pi); c.close_path()
+def shield(w):                                   # interstate shape: crown on top, point at the bottom
+    m = w/2; c.new_path(); c.move_to(m, 12); c.curve_to(m-w*.14, 24, w*.24, 20, w*.17, 10); c.curve_to(w*.12, 22, 7, 28, 7, 58); c.curve_to(7, 90, m-w*.22, 104, m, 120)
+    c.curve_to(m+w*.22, 104, w-7, 90, w-7, 58); c.curve_to(w-7, 28, w*.88, 22, w*.83, 10); c.curve_to(w*.76, 20, m+w*.14, 24, m, 12); c.close_path()
+def interstate(w):
+    shield(w); c.set_source_rgb(*INK); c.set_line_width(9); c.set_line_join(C.LINE_JOIN_ROUND); c.stroke_preserve(); c.set_source_rgb(.10,.25,.60); c.fill_preserve(); c.save(); c.clip()
+    c.rectangle(0, 0, w, 38); c.set_source_rgb(*RED); c.fill(); c.rectangle(0, 38, w, 5); c.set_source_rgb(*WHITE); c.fill(); c.restore(); shield(w); c.set_source_rgb(*WHITE); c.set_line_width(4.5); c.stroke()
+cell(0); interstate(128); cell(1); interstate(172)          # cells 0 and 1-2 (172 wide)
+cell(3); rr(10, 14, 108, 100, 30); c.set_source_rgb(*INK); c.fill(); rr(16, 20, 96, 88, 25); c.set_source_rgb(*WHITE); c.fill()       # state route, one or two digits
+def badge(bg, i, j=0, pin=False):
+    cell(i, j)
+    if pin: c.move_to(64, 126); c.line_to(44, 100); c.line_to(84, 100); c.close_path(); c.set_source_rgb(*INK); c.fill()
+    c.arc(64, 60, 54, 0, 7); c.set_source_rgba(*INK, 1); c.fill(); c.arc(64, 60, 47, 0, 7); c.set_source_rgb(*bg); c.fill(); c.set_source_rgb(*WHITE); c.set_line_cap(C.LINE_CAP_ROUND); c.set_line_join(C.LINE_JOIN_ROUND)
+badge((.30,.35,.40), 4)                                     # gas pump
+rr(38, 32, 34, 56, 5); c.fill(); c.rectangle(44, 39, 22, 15); c.set_source_rgb(.30,.35,.40); c.fill(); c.set_source_rgb(*WHITE); c.rectangle(33, 86, 44, 6); c.fill()
+c.set_line_width(6); c.move_to(72, 60); c.line_to(80, 60); c.line_to(80, 76); c.curve_to(80, 86, 93, 86, 93, 76); c.line_to(93, 50); c.line_to(82, 38); c.stroke()
+badge((.55,.38,.18), 5)                                     # depot: a crate
+rr(34, 36, 60, 50, 4); c.fill(); c.set_source_rgb(.55,.38,.18); c.set_line_width(5); c.rectangle(41, 43, 46, 36); c.stroke(); c.move_to(41, 43); c.line_to(87, 79); c.stroke()
+badge((.75,.22,.16), 6)                                     # garage: a wrench
+c.save(); c.translate(64, 60); c.rotate(math.radians(45)); rr(-7, -14, 14, 48, 6); c.fill(); c.arc(0, -22, 18, 0, 7); c.fill(); c.set_source_rgb(.75,.22,.16); c.rectangle(-7, -44, 14, 24); c.fill(); c.restore()
+badge((.18,.50,.36), 7)                                     # your truck, from the side
+c.new_path()
+for k, p in enumerate([(26, 74), (26, 58), (44, 55), (54, 40), (72, 40), (74, 56), (102, 56), (102, 74)]): (c.line_to if k else c.move_to)(*p)
+c.close_path(); c.fill(); c.set_source_rgb(*INK)
+for x in (43, 85): c.arc(x, 75, 10, 0, 7); c.fill()
+c.set_source_rgb(*WHITE)
+for x in (43, 85): c.arc(x, 75, 4, 0, 7); c.fill()
+badge(GOLD, 0, 1, True); c.set_source_rgb(*INK); rr(57, 30, 14, 38, 6); c.fill(); c.arc(64, 82, 8, 0, 7); c.fill()       # job target
+badge(BLUE, 1, 1, True); c.arc(64, 60, 19, 0, 7); c.fill()                                                                 # waypoint
+badge((.45,.60,.28), 2, 1)                                  # farm: a barn
+c.new_path()
+for k, p in enumerate([(36, 86), (36, 56), (46, 40), (64, 32), (82, 40), (92, 56), (92, 86)]): (c.line_to if k else c.move_to)(*p)
+c.close_path(); c.fill(); c.set_source_rgb(.45,.60,.28); c.rectangle(54, 64, 20, 22); c.fill()
+srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')

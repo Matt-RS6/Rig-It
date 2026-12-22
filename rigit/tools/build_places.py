@@ -69,6 +69,7 @@ def materials(out):
         sign(os.path.join(out, f'rigit_sign_{n}.png'), t, bg, fg)
         M.append(f'material rigit_sign_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient 1 1 1\n      diffuse 1 1 1\n      emissive 0.15 0.15 0.15\n      texture_unit\n      {{\n        texture rigit_sign_{n}.png\n      }}\n    }}\n  }}\n}}\n')
     M.append('material rigit_marker\n{\n  technique\n  {\n    pass\n    {\n      lighting off\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n      texture_unit\n      {\n        colour_op_ex source1 src_manual src_current 1.0 0.80 0.25\n        alpha_op_ex source1 src_manual src_current 0.35\n      }\n    }\n  }\n}\n')
+    M.append('material rigit_marker_way\n{\n  technique\n  {\n    pass\n    {\n      lighting off\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n      texture_unit\n      {\n        colour_op_ex source1 src_manual src_current 0.25 0.55 1.0\n        alpha_op_ex source1 src_manual src_current 0.35\n      }\n    }\n  }\n}\n')
     open(os.path.join(out, 'rigit_places.material'), 'w').write('\n'.join(M))
 
 def build(out):
@@ -148,6 +149,9 @@ def build(out):
     m = Mesh(); m.box('rigit_marker', -0.35, 0.35, 0, 60, -0.35, 0.35)
     for a in ((-1.6, 1.6, -1.6, -1.45), (-1.6, 1.6, 1.45, 1.6), (-1.6, -1.45, -1.6, 1.6), (1.45, 1.6, -1.6, 1.6)): m.box('rigit_marker', a[0], a[1], 0.05, 0.12, a[2], a[3])
     m.write(os.path.join(out, 'rigit_marker.mesh'))
+    m = Mesh(); m.box('rigit_marker_way', -0.35, 0.35, 0, 60, -0.35, 0.35)
+    for a in ((-1.6, 1.6, -1.6, -1.45), (-1.6, 1.6, 1.45, 1.6), (-1.6, -1.45, -1.6, 1.6), (1.45, 1.6, -1.6, 1.6)): m.box('rigit_marker_way', a[0], a[1], 0.05, 0.12, a[2], a[3])
+    m.write(os.path.join(out, 'rigit_marker_way.mesh'))
     m = Mesh(); m.box(P('steel'), -0.01, 0.01, -0.16, 0, -0.01, 0.01); m.box(P('steel'), -0.01, 0.01, -0.13, -0.02, 0.03, 0.05); m.box(P('yellow'), -0.02, 0.02, -0.24, -0.14, -0.04, 0.03); m.write(os.path.join(out, 'rigit_keys.mesh'))
     m = Mesh()                                                     # 2.4 m of hoist chain, stands on what it carries
     for i in range(24): y = i*0.1; w, d = (0.022, 0.008) if i % 2 else (0.008, 0.022); m.box(P('steel'), -w, w, y, y+0.115, -d, d)

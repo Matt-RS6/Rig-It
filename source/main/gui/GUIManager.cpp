@@ -333,6 +333,8 @@ void GUIManager::NewImGuiFrame(float dt)
     io.KeyAlt = kb->isKeyDown(OIS::KC_LMENU);
     io.KeySuper = false;
 
+    m_imgui.ApplyMouseButtons();
+
     // Call IMGUI
     Ogre::FrameEvent ev;
     ev.timeSinceLastFrame = dt;
@@ -551,28 +553,6 @@ void GUIManager::UpdateInputEvents(float dt)
             this->SimPerfStats.SetVisible(!this->SimPerfStats.IsVisible());
         }
 
-        if (App::GetCameraManager()->GetCurrentBehavior() != CameraManager::CAMERA_BEHAVIOR_FREE)
-        {
-            // EV_SURVEY_MAP_CYCLE
-            if (App::GetInputEngine()->getEventBoolValueBounce(EV_SURVEY_MAP_CYCLE))
-            {
-                this->SurveyMap.CycleMode();
-            }
-
-            // EV_SURVEY_MAP_TOGGLE
-            if (App::GetInputEngine()->getEventBoolValueBounce(EV_SURVEY_MAP_TOGGLE))
-            {
-                this->SurveyMap.ToggleMode();
-            }
-
-            // Rig It: V opens the full map (click to teleport) and closes it again
-            static bool v_was_down = false;
-            const bool v_down = !ImGui::GetIO().WantTextInput && App::GetInputEngine()->isKeyDown(OIS::KC_V);
-            if (v_down && !v_was_down)
-            {
-                this->SurveyMap.ToggleBigMap();
-            }
-            v_was_down = v_down;
-        }
+        // Rig It: the map is drawn by the game script (rigit_map.as); the engine's teleporting survey map is not used
     }
 }

@@ -1,0 +1,28 @@
+// Rig It: Barlow by Jeremy Tribby, SIL Open Font License 1.1 (see Barlow-LICENSE.txt)
+
+font rigit/Text
+{
+	type 		truetype
+	source 		Barlow-Medium.ttf
+	size 		30
+	resolution 	96
+	code_points	32-255
+}
+
+font rigit/Bold
+{
+	type 		truetype
+	source 		Barlow-Bold.ttf
+	size 		30
+	resolution 	96
+	code_points	32-255
+}
+
+font rigit/Head
+{
+	type 		truetype
+	source 		BarlowCondensed-SemiBold.ttf
+	size 		56
+	resolution 	96
+	code_points	32-255
+}

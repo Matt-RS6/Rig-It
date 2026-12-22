@@ -325,7 +325,7 @@ void drawNear()
             ImGui::TextColored(n.slot == pick ? C_GOLD : n.why == "" ? C_WHITE : C_DIM, (n.slot == pick ? "> " : "  ") + name + (n.why == "" ? "" : ": " + n.why));
         }
     }
-    ImGui::End();
+    endPanel();
 }
 /// The vehicle you are standing at: your own, or on the test level any of them
 BeamClass@ workTruck()
@@ -471,5 +471,5 @@ void drawDash(BeamClass@ t)
             if (w != "") ImGui::TextColored(C_GOLD, w);
         }
     }
-    ImGui::End();
+    endPanel();
 }

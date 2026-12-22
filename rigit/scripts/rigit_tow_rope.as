@@ -79,6 +79,7 @@ void frameStep(float dt)
     bool g = inputs.isKeyDown(KC_G) && @game.getCurrentTruck() != null;      // G: hook up as the towing truck, or unhook
     if (g && !gDown && (truckNear || state != ROPE_IDLE)) { if (state == ROPE_IDLE) tryHook(true); else unhook("Unhooked."); }
     gDown = g;
+    CVarClass@ sc = console.cVarFind("rigit_screen"); if (@sc != null && sc.getBool()) return;      // the map or the computer is open
     if (story) { if (state != ROPE_IDLE || truckNear) drawStoryPanel(); return; }
     if (state == ROPE_IDLE && (!truckNear || hidden)) return;
     drawWindow();
@@ -93,7 +94,7 @@ void frameStep(float dt)
 bool isTruckNear()
 {
     BeamClass@ me = game.getCurrentTruck();
-    if (@me == null) return false;
+    if (@me == null || me.getHookedActor(-6) >= 0 || me.getHookedActor(-7) >= 0) return false;      // tow bar or fifth wheel already has something
     array<BeamClass@>@ all = game.getAllTrucks();
     for (uint i = 0; i < all.length(); i++)
     {

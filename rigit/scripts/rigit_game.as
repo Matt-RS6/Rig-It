@@ -7,6 +7,8 @@
 #include "rigit_sites.as"         // garage, depots, farm (generated)
 #include "rigit_parts_data.as"    // removable parts (generated)
 #include "rigit_core.as"
+#include "rigit_ui.as"            // full-screen screens
+#include "rigit_map.as"
 #include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
 #include "rigit_truck.as"
@@ -23,7 +25,7 @@ void main() {}
 /// The map is gone (back to the main menu): forget everything that lived on it, so the next start is clean
 void endGame()
 {
-    ready = false; story = false; closeMenu(); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
+    ready = false; story = false; closeMenu(); screen = SCR_NONE; mapReady = false; hasWay = false; @wayNode = null; routeP.resize(0); console.cVarSet("rigit_screen", "false"); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
     cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
     rigs.resize(0); @rig = Rig(); near_.resize(0); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
@@ -36,11 +38,12 @@ void begin()
     game.getLoadedTerrain(mapName); defineItems(); @things = game.getAllItems(); canId.resize(0);
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
-    initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
+    console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
     truckId = -1; carryId = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
-    sandbox = !story;
+    sandbox = !story; screen = SCR_NONE; @wayNode = null; plP.resize(0); mapReady = false; hasWay = false;
+    if (mapName == "Calder County") { if (!story) { gLift = G_LIFT; gYaw = GARAGE_YAW; } initMap(); }
     console.cVarSet("rigit_story", story ? "true" : "false");
     if (story) startStory();
     else if (mapName == "Rig It Test Level") 
@@ -128,12 +131,14 @@ void save()
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); n++;
     }
     db.setInt("items", n);
+    db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     db.save();
 }
 void load()
 {
     money = db.getFloat("money"); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     odo = rig.odo = db.getFloat("odo");
+    if (db.exists("way")) { vector3 w = db.getVector3("way"); hasWay = w.x > 0.f; way = v2(w); }
     if (db.getInt("version") >= 2)
     {
         rig.wipe(); rig.frame = db.getInt("frame");
@@ -166,7 +171,7 @@ void loadOld()
 
 // ---------------------------------------------------------------- every frame
 
-float frameTime = 0.f; int satIn = -1;
+float frameTime = 0.f; int satIn = -1; bool vDown = false, screenWas = false;
 void frameStep(float dt)
 {
     now += dt; frameTime = dt < 0.1f ? dt : 0.1f; near_.resize(0);
@@ -182,6 +187,9 @@ void frameStep(float dt)
     if (flashTime > 0) flashTime -= dt;
     objTitle = ""; objText = "";
     beginOffers();
+    bool v = inputs.isKeyDown(KC_V); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
+    if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
+    if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
     BeamClass@ t = @me == null ? workTruck() : actorById(truckId);
     // stepping out turns the engine off
@@ -194,6 +202,11 @@ void frameStep(float dt)
     else if (@me != null) { carryId = -1; }
     else holdItem(c);
 
+    runGps(dt);
+    if (screen != SCR_NONE && @me == null)
+    {
+        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); return;
+    }
     if (menuId != "")
     {
         updateLift(dt);
@@ -223,10 +236,10 @@ void frameStep(float dt)
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt);
         updateTutorial(dt); updateJob(dt);
         string act = takeAction(dt); if (act != "") hitchAction(act, me);
-        drawDash(me);
+        if (screen == SCR_NONE) drawDash(me);
         if (story) towHome(me, dt);
     }
-    drawTop(); drawMark(); drawPrompt();
+    if (screen == SCR_MAP) runMap(dt); else { drawTop(); drawMark(); drawPrompt(); drawMini(); }
     if (story) { saveTimer -= dt; if (saveTimer <= 0.f) { saveTimer = 20.f; save(); } }
 }
 /// Sandbox: whatever pickup is around becomes the one you can work on
