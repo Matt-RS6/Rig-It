@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Makes every Rig It sound from scratch (nothing is recorded or copied) and writes rigit/sounds/*.wav.
+Engines are built the way they make noise: one pressure pulse per firing, through the exhaust pipe and muffler, plus
+intake, valve train and fan. TARGET is the balance between deep and high tones each one should end up with."""
+import os, sys, math, wave, zlib
+import numpy as np
+SR = 44100; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sounds')
+OCT = np.array([31.5*2**k for k in range(9)])
+def seed(name): return np.random.default_rng(zlib.crc32(name.encode()))
+def save(name, a, peak=.89, rms=None):
+    a = np.asarray(a, float); a = a-a.mean()
+    if rms: a = a*rms/np.sqrt((a**2).mean()); a = np.tanh(a*1.05)/1.05 if abs(a).max() > .95 else a
+    else: a = a*peak/max(1e-9, abs(a).max())
+    w = wave.open(os.path.join(OUT, name+'.wav'), 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+    w.writeframes((np.clip(a, -1, 1)*32767).astype('<i2').tobytes()); w.close()
+def filt(a, H):                                           # circular, so a loop stays a loop
+    f = np.fft.rfftfreq(len(a), 1/SR); return np.fft.irfft(np.fft.rfft(a)*H(f), len(a))
+lp = lambda fc, n=2: (lambda f: 1/np.sqrt(1+(f/fc)**(2*n)))
+hp = lambda fc, n=2: (lambda f: 1/np.sqrt(1+(fc/np.maximum(f, 1e-3))**(2*n)))
+def bp(lo, hi, n=2): return lambda f: lp(hi, n)(f)*hp(lo, n)(f)
+def peak(fc, q, gain): return lambda f: 1+gain/(1+(q*(f/fc-fc/np.maximum(f, 1e-3)))**2)
+def balance(a, target, amount=.8):
+    """nudge each octave towards the wanted level"""
+    A = np.fft.rfft(a); f = np.fft.rfftfreq(len(a), 1/SR); P = abs(A)**2; have = np.array([P[(f > c/1.414) & (f <= c*1.414)].sum()+1e-12 for c in OCT]); have = 10*np.log10(have/have.sum())
+    t = np.array(target, float); t -= 10*np.log10((10**(t/10)).sum()); d = np.clip(t-have, -30, 30)*amount
+    g = np.interp(np.log2(np.maximum(f, 1)), np.log2(OCT), d); return np.fft.irfft(A*10**(g/20), len(a))
+
+# ---------------------------------------------------------------- engines
+def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2):
+    r = seed(name); cyc = 120/rpm; n = max(4, round(sec/cyc)); N = int(round(n*cyc*SR)); T = N/SR/n; t = np.arange(N)/SR
+    if kind == 'i4': fire = [(k*180, k % 4, 0) for k in range(4)]
+    else: fire = [(k*90, c, (c-1) % 2) for k, c in enumerate((1,8,4,3,6,5,7,2))]          # each bank fires unevenly: the V8 burble
+    trim = 1+r.normal(0, .05 if load else .09, 9); bank = [np.zeros(N), np.zeros(N)]; intake = np.zeros(N); gate = np.zeros(N); tick = np.zeros(N)
+    wob = .05 if rpm > 1500 else .16                       # no two firings are alike, least of all at idle
+    for c in range(n):
+        for deg, cyl, b in fire:
+            a = trim[cyl]*(1+r.normal(0, wob))*(1 if load else .8); t0 = (c+(deg+r.normal(0, 1.2))/720)*T; tau = .0011+.045*T*(.8 if load else 1.15)
+            k = np.arange(int(tau*9*SR)); x = k/SR/tau; p = x*np.exp(1-x)-.32*np.exp(-((x-4)/1.6)**2); i = (int(t0*SR)+k) % N
+            bank[b][i] += a*p; gate[i] += a*np.exp(-x)*(x > .1)
+            t1 = t0+T*(.27 if kind == 'i4' else .25); k = np.arange(int(T*.22*SR)); x = k/len(k); intake[(int(t1*SR)+k) % N] += -np.sin(np.pi*x)**2*(1+r.normal(0, .06))
+            for q, g in ((0,1.),(.24,.7),(.5,.8),(.73,.6)):          # valves and lifters tapping
+                k = np.arange(150); i = int((t0+q*T+r.normal(0, .0002))*SR); tick[(i+k) % N] += g*trim[cyl]*r.normal(1, .25)*np.exp(-k/22)*np.sin(k*(.52+.09*cyl/8))
+    pipe = lambda L, loss: (lambda f: 1/abs(1+loss*np.exp(-(f/900)**1.2)*np.exp(-2j*np.pi*f*2*L/520)))
+    A = filt(bank[0], pipe(3.1, .55)); B = filt(bank[1], pipe(3.9, .55)) if kind == 'v8' else 0
+    ex = A+B; gas = filt(r.normal(0, 1, N), bp(180, 2600, 1))*filt(gate, lp(400, 1))
+    ex = ex/np.std(ex); gas = gas/np.std(gas)
+    if muffled: ex = filt(ex, lp(420 if load else 330, 1)); ex = filt(ex, peak(95, 2.2, .9)); ex = filt(ex, peak(260, 3, .7)); g = .16
+    else: ex = np.tanh(ex*1.5); ex = filt(ex, lp(2300, 1)); g = .4
+    iv = filt(intake, bp(90, 700, 1)); iv = filt(iv, peak(320, 3, 1.5)); hiss = filt(r.normal(0, 1, N), bp(900, 5000, 1))*(1+.6*np.clip(-intake, 0, 1))
+    fan = filt(r.normal(0, 1, N), bp(250, 1800, 1)); ph = 2*np.pi*round(rpm/60*.95*7*N/SR)*t/(N/SR); fan = fan*(1+.35*np.sin(ph))
+    s = ex/np.std(ex)+g*gas*(1.3 if load else .7)+(.55 if load else .18)*iv/np.std(iv)+(.10 if load else .05)*hiss/np.std(hiss)+.09*tick/np.std(tick)+.05*(rpm/3000)**1.2*fan/np.std(fan)
+    save(name, balance(s, target), rms=rms)
+def env(rpm, kind, load, muffled):
+    """octave levels: a hump round the firing note, a plateau a dozen dB down, then falling away"""
+    f0 = rpm/30 if kind == 'i4' else rpm/15; o = []
+    main = f0*(1.6 if kind == 'i4' else .85) if rpm > 1000 else max(f0*1.4, 78)
+    for c in OCT:
+        x = np.log2(c/main); y = -1-9*x*x if x < 0 else -1-min(6.5*x*x, 12+1.2*x)
+        if x < 0: y = max(y, -1+14*x if load else -1+11*x)
+        if c >= 500: y = min(y, -11-(4 if not load else 0)-(3 if kind == 'v8' else 0)-(6 if rpm < 1200 else 0)-1.5*np.log2(c/500))
+        if c > 2000: y -= (6 if load else 8)*np.log2(c/2000)
+        if not muffled and c >= 250: y += min(8, 4+2*np.log2(c/250))
+        o.append(y)
+    return o
+I4 = (750, 1500, 2500, 3500, 4700); V8 = (650, 1300, 2200, 3200, 4500)
+def engines():
+    for kind, pts in (('i4', I4), ('v8', V8)):
+        for rpm in pts:
+            for load in (1, 0): engine(f'rigit_{kind}_{"on" if load else "off"}_{rpm}', kind, rpm, load, env(rpm, kind, load, True), .30 if load else .24)
+            engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False)
+    for kind in ('i4', 'v8'): starter(kind)
+def starter(kind):
+    """solenoid clunk, then the starter motor pulling the engine over each compression"""
+    r = seed('st'+kind); rate = 6.4 if kind == 'i4' else 11.5; n = 8; N = int(n/rate*SR); t = np.arange(N)/SR; lab = np.sin(2*np.pi*rate*t); slow = 1-.18*lab
+    ph = 2*np.pi*np.cumsum(slow)/slow.sum()                                           # one turn over the loop
+    m = sum(a*np.sin(round(f*N/SR)*ph+p) for f, a, p in ((158,1,0),(316,.7,1),(474,.45,2),(1264,.35,.4),(1422,.3,1.4),(2528,.16,2.2)))
+    grind = filt(r.normal(0, 1, N), bp(700, 4200, 1)); grind *= (.55+.45*np.sin(round(1264*N/SR)*ph))/np.std(grind)
+    thump = np.zeros(N)
+    for k in range(n): i = int((k+.28)/rate*SR); q = np.arange(int(.09*SR)); thump[(i+q) % N] += np.exp(-q/SR/.022)*np.sin(2*np.pi*(62+20*np.exp(-q/SR/.02))*q/SR)
+    s = (m*.5+grind*.42)*(1+.42*lab)+2.1*thump; save('rigit_starter_'+kind, s, rms=.2)
+    a = click(r, 1., .16, ((410,.02,1),(880,.012,.7),(2300,.006,.6)), .5); q = np.arange(int(.1*SR))/SR; w = np.sin(2*np.pi*(90*q+600*q*q))*np.exp(-((q-.07)/.03)**2)*.5; a[:len(w)] += w[:len(a)]; save('rigit_starter_%s_in' % kind, a, .6)
+    k = np.arange(int(.35*SR))/SR; w = np.sin(2*np.pi*(158*k-140*k*k))*np.exp(-k/.09)+.5*np.sin(2*np.pi*(1200*k-1200*k*k))*np.exp(-k/.07); save('rigit_starter_%s_out' % kind, w+.25*r.normal(0, 1, len(k))*np.exp(-k/.03), .35)
+
+# ---------------------------------------------------------------- things being hit, dropped, turned
+def click(r, amp, sec, modes, noise, nb=(800, 7000), nt=.004):
+    t = np.arange(int(sec*SR))/SR; a = np.zeros(len(t))
+    for f, d, g in modes: a += g*np.sin(2*np.pi*f*r.normal(1, .01)*t+r.uniform(0, .6))*np.exp(-t/d)
+    x = r.normal(0, 1, len(t)); x = filt(x, bp(*nb, 1)); a += noise*x/np.std(x)*np.exp(-t/nt); a *= np.minimum(1, t/.0006); return amp*a*np.minimum(1, (sec-t)/.01)
+def at(buf, a, when):
+    i = int(when*SR); e = min(len(buf), i+len(a)); buf[i:e] += a[:e-i]; return buf
+def steps():
+    for v in range(4):
+        r = seed('step%d' % v); L = .30; t = np.arange(int(L*SR))/SR
+        def foot(low, lowd, heel, scuffband, scuff, sd, grain=0):
+            a = np.zeros(len(t)); at(a, click(r, heel, .1, ((low, lowd, 1.), (low*2.3, lowd*.5, .45)), .30, (300, 3500), .006), 0.); at(a, click(r, heel*.45, .1, ((low*1.35, lowd*.8, .8),), .30, (500, 4500), .008), .085+r.uniform(-.01, .02))
+            x = filt(r.normal(0, 1, len(t)), bp(*scuffband, 1)); x /= np.std(x)
+            if grain:                                      # gravel and grass: lots of tiny separate crunches
+                g = np.zeros(len(t)); i = (r.beta(1.6, 3.2, grain)*len(t)*.85).astype(int); g[i] = r.exponential(1, grain); g = filt(g, lambda f: 1/(1+(f/160)**2)); x *= g/g.max()*2.6
+            return a+scuff*x*np.exp(-((t-.05)/sd)**2)
+        save(f'rigit_step_hard_{v}', foot(118, .016, 1., (900, 5200), .06, .06), .5)
+        save(f'rigit_step_dirt_{v}', foot(82, .022, .7, (500, 5600), .30, .09, 46), .5)
+        save(f'rigit_step_grass_{v}', foot(70, .024, .45, (1500, 8200), .24, .11, 90), .42)
+        save(f'rigit_step_metal_{v}', foot(190, .05, .8, (900, 6000), .04, .05)+click(r, .35, L, ((431,.12,1),(1187,.07,.5),(2310,.04,.3)), 0), .5)
+    r = seed('jump'); t = np.arange(int(.32*SR))/SR; x = filt(r.normal(0, 1, len(t)), bp(500, 3800, 1)); save('rigit_jump', x/np.std(x)*.18*np.exp(-((t-.10)/.07)**2)+click(r, .5, .32, ((95,.02,1),), .5, (700, 5000), .014), .34)
+    r = seed('land'); a = np.zeros(int(.4*SR)); at(a, click(r, 1., .25, ((72,.045,1.),(130,.03,.6)), .4, (200, 2600), .018), 0); at(a, click(r, .7, .25, ((84,.04,1.),(160,.02,.5)), .4, (300, 3600), .02), .028); save('rigit_land', a, .7)
+def items():
+    r = seed('pick'); t = np.arange(int(.24*SR))/SR; x = filt(r.normal(0, 1, len(t)), bp(1200, 6500, 1)); a = x/np.std(x)*.16*(np.exp(-((t-.05)/.03)**2)+.7*np.exp(-((t-.14)/.04)**2)); a += click(r, .35, .24, ((620,.012,1),(1450,.008,.6)), .3); save('rigit_pick', a, .36)
+    r = seed('light'); a = np.zeros(int(.35*SR)); at(a, click(r, 1, .2, ((240,.018,1),(610,.012,.7),(1320,.008,.4)), .5), 0); at(a, click(r, .4, .2, ((260,.015,1),(660,.012,.7)), .4), .075); save('rigit_drop_light', a, .45)
+    r = seed('can'); a = np.zeros(int(.7*SR)); at(a, click(r, 1, .6, ((143,.06,1),(390,.10,.8),(742,.07,.5),(1290,.05,.35),(2140,.03,.2)), .5), 0); at(a, click(r, .45, .4, ((150,.05,1),(402,.09,.8),(760,.06,.5)), .4), .10)
+    q = np.arange(int(.5*SR))/SR; w = np.sin(2*np.pi*(5*q))*np.exp(-q/.2); x = filt(r.normal(0, 1, len(q)), bp(300, 1500, 1)); at(a, .10*x/np.std(x)*np.abs(w), .15); save('rigit_drop_can', a, .5)
+    r = seed('metal'); a = np.zeros(int(.8*SR)); M = ((187,.07,1),(512,.14,.7),(1021,.12,.55),(1733,.09,.4),(2870,.06,.25)); at(a, click(r, 1, .7, M, .7), 0); at(a, click(r, .5, .5, M, .5), .09); at(a, click(r, .25, .4, M, .4), .16); save('rigit_drop_metal', a, .55)
+    r = seed('heavy'); a = np.zeros(int(1.*SR)); M = ((58,.09,1.2),(121,.10,1),(337,.16,.5),(803,.12,.3),(1490,.07,.18)); at(a, click(r, 1, .9, M, .6, (200, 3500), .012), 0); at(a, click(r, .5, .6, M, .4, (200, 3500), .012), .11); save('rigit_drop_heavy', a, .8)
+    r = seed('tyre'); a = np.zeros(int(.8*SR)); M = ((66,.07,1.),(104,.06,.8),(188,.04,.5)); [at(a, click(r, g, .3, M, .25, (200, 1800), .012), w) for w, g in ((0,1),(.21,.5),(.36,.26),(.46,.13))]; save('rigit_drop_tyre', a, .7)
+def tools():
+    r = seed('ratchet'); L = 1.2; a = np.zeros(int(L*SR))                                  # back and forth: a click train, then the pull
+    for s in range(3):
+        for k in range(9): at(a, click(r, .8+.2*r.random(), .05, ((2900,.0035,1),(4600,.002,.7),(1500,.004,.4)), .6, (2000, 9000), .0015), s*.4+k*.021+r.normal(0, .001))
+        q = np.arange(int(.15*SR))/SR; x = filt(r.normal(0, 1, len(q)), bp(400, 1900, 1)); at(a, .10*x/np.std(x)*np.sin(np.pi*q/.15), s*.4+.22)
+    save('rigit_ratchet', a, .42)
+    r = seed('off'); a = np.zeros(int(.9*SR)); M = ((232,.05,1),(640,.09,.7),(1370,.07,.5),(2510,.04,.3)); at(a, click(r, .5, .2, ((1900,.01,1),(3400,.006,.6)), .5), 0); at(a, click(r, 1, .7, M, .6), .10); at(a, click(r, .3, .3, ((3100,.03,1),(4700,.02,.6)), .1), .30); at(a, click(r, .22, .3, ((3150,.03,1),(4650,.02,.6)), .1), .38); save('rigit_part_off', a, .6)
+    r = seed('on'); a = np.zeros(int(.8*SR)); M = ((150,.05,1.1),(420,.06,.7),(980,.05,.4)); at(a, click(r, 1, .5, M, .5), 0); [at(a, click(r, .5, .1, ((2700,.006,1),(4300,.003,.7),(1250,.006,.5)), .5), .22+k*.055) for k in range(4)]; at(a, click(r, .8, .2, ((900,.012,1),(1900,.008,.7)), .5), .47); save('rigit_part_on', a, .6)
+    r = seed('spray'); N = int(1.2*SR); x = filt(r.normal(0, 1, N), bp(2600, 9500, 1)); save('rigit_spray', x*(1+.12*np.sin(2*np.pi*20*np.arange(N)/N)), rms=.12)
+    r = seed('scrub'); N = int(.8*SR); t = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(900, 5200, 1)); save('rigit_scrub', x*(.08+np.abs(np.sin(2*np.pi*2.5*t))**1.5), rms=.10)
+    r = seed('rattle'); a = np.zeros(int(.7*SR)); [at(a, click(r, r.uniform(.5, 1), .06, ((3300,.006,1),(5200,.004,.7)), .3, (3000, 9000), .002), w) for w in np.sort(r.uniform(0, .6, 12))]; save('rigit_can_shake', a, .35)
+def lift():
+    """electric motor and gear pump: hum at the mains, the pump whining over it"""
+    r = seed('lift'); N = int(2.*SR); t = np.arange(N)/SR; vib = 1+.01*np.sin(2*np.pi*3*t); base = 2*np.pi*t
+    m = sum(a*np.sin(base*f+p+.4*np.sin(base*3)) for f, a, p in ((60,.7,0),(120,1.,1),(180,.35,2),(240,.4,.3),(29,.3,0),(406,.5,1),(812,.55,2),(1218,.28,.5),(1624,.2,1),(2436,.08,2)))
+    x = filt(r.normal(0, 1, N), bp(300, 3200, 1)); s = m*vib+.75*x/np.std(x)*(1+.3*np.sin(base*29)); save('rigit_lift_up', s, rms=.17)
+    q = np.arange(int(.45*SR))/SR; u = np.minimum(1, q/.3)**.7; ph = 2*np.pi*np.cumsum(u)/SR; a = sum(g*np.sin(ph*f) for f, g in ((60,.7),(120,1.),(406,.5),(812,.5),(1624,.2)))*u; a += click(r, 3., .45, ((520,.02,1),(1700,.008,.7)), .6); save('rigit_lift_on', a*np.minimum(1, (.45-q)/.06), .5)
+    q = np.arange(int(.8*SR))/SR; u = np.exp(-q/.28); ph = 2*np.pi*np.cumsum(u)/SR; a = sum(g*np.sin(ph*f) for f, g in ((120,1.),(406,.5),(812,.5),(1624,.2)))*u; a += at(np.zeros(len(q)), click(r, 2.4, .6, ((96,.07,1.2),(310,.12,.8),(870,.08,.5)), .6), .08); save('rigit_lift_off', a, .5)
+    x = filt(r.normal(0, 1, N), bp(600, 5200, 1)); y = filt(r.normal(0, 1, N), bp(80, 320, 1)); save('rigit_lift_down', x/np.std(x)+.7*y/np.std(y)*(1+.4*np.sin(base*7))+.18*np.sin(base*233), rms=.10)
+def truck():
+    r = seed('key'); a = np.zeros(int(1.9*SR)); at(a, click(r, 1, .1, ((1450,.008,1),(3200,.005,.8),(620,.01,.5)), .7), 0); at(a, click(r, .5, .1, ((2100,.005,1),(900,.008,.6)), .5), .09)     # key, relay, then the fuel pump primes
+    q = np.arange(int(1.6*SR))/SR; e = np.minimum(1, q/.05)*np.minimum(1, (1.6-q)/.10); x = filt(r.normal(0, 1, len(q)), bp(250, 1500, 1)); at(a, e*(.055*np.sin(2*np.pi*287*q)+.04*np.sin(2*np.pi*574*q+1)+.02*np.sin(2*np.pi*1148*q)+.03*x/np.std(x)), .16); save('rigit_key_on', a, .45)
+    a = np.zeros(int(.25*SR)); at(a, click(r, 1, .1, ((1250,.008,1),(2900,.005,.8),(560,.01,.5)), .7), 0); at(a, click(r, .5, .1, ((760,.01,1),), .4), .06); save('rigit_key_off', a, .4)
+    a = np.zeros(int(.55*SR)); at(a, click(r, .7, .2, ((980,.014,1),(2200,.008,.7),(410,.02,.6)), .5), 0); x = filt(r.normal(0, 1, int(.3*SR)), bp(300, 1400, 2)); q = np.arange(len(x))/SR; at(a, .12*x/np.std(x)*np.sin(np.pi*q/.3)**2, .10); save('rigit_door_open', a, .5)
+    a = np.zeros(int(.7*SR)); at(a, click(r, 1, .5, ((74,.05,1.3),(148,.05,1),(311,.05,.5),(690,.03,.3)), .7, (250, 3000), .014), 0); at(a, click(r, .5, .2, ((1150,.012,1),(2500,.008,.6)), .4), .035); save('rigit_door_shut', a, .75)
+    a = np.zeros(int(.3*SR)); at(a, click(r, 1, .2, ((165,.02,1),(420,.018,.6),(1100,.01,.3)), .4, (300, 3000), .008), 0); at(a, click(r, .6, .2, ((140,.02,1),(360,.018,.6)), .3, (300, 3000), .008), .07); save('rigit_shift', a, .4)
+    N = int(3.*SR); t = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(60, 900, 1)); h = filt(r.normal(0, 1, N), bp(700, 1900, 1)); tread = np.sin(2*np.pi*round(410*3)*t/3)*(1+.5*np.sin(2*np.pi*4*t/3)); save('rigit_tyres', x/np.std(x)+.5*h/np.std(h)+.05*tread, rms=.22)
+    x = filt(r.normal(0, 1, N), bp(260, 1500, 1)); g = filt(r.normal(0, 1, N), lp(1.6, 2)); g = 1+.25*g/np.std(g); save('rigit_wind', x/np.std(x)*g, rms=.22)
+    N = int(1.6*SR); t = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(480, 2100, 1)); fm = filt(r.normal(0, 1, N), lp(14, 1)); fm = np.cumsum(fm-fm.mean()); fm = fm/np.std(fm)*2.4; s = sum(g*np.sin(2*np.pi*round(f*1.6)*t/1.6+k*fm) for f, g, k in ((612,1.,1.),(925,.7,1.4),(1310,.4,1.9))); save('rigit_skid', x/np.std(x)*.75+s*.8, rms=.2)
+    a = np.zeros(int(1.3*SR)); M = ((92,.08,1.2),(263,.12,1),(591,.10,.7),(1217,.08,.5),(2330,.05,.35)); at(a, click(r, 1, 1.2, M, 1., (200, 6000), .05), 0); [at(a, click(r, r.uniform(.1, .4), .3, ((r.uniform(1500, 5200),.03,1),), .4, (2000, 9000), .01), w) for w in np.sort(r.uniform(.05, .9, 16))]; save('rigit_crash', a, .85)
+    N = int(1.*SR); t = np.arange(N)/SR; s = sum(g*np.sin(2*np.pi*f*k*t+k) for f in (415, 523) for k, g in ((1,.5),(2,1),(3,.9),(4,.55),(5,.4),(6,.25),(8,.12))); s = np.tanh(s*.6); save('rigit_horn', filt(s, bp(350, 4200, 1)), rms=.2)
+def misc():
+    r = seed('cash'); a = np.zeros(int(1.*SR)); at(a, click(r, .6, .3, ((310,.03,1),(840,.02,.7)), .6), 0); [at(a, click(r, g, .8, ((2093,.22,1),(4190,.12,.5),(6270,.07,.25)), .1), w) for w, g in ((.12,1),(.21,.7))]; save('rigit_cash', a, .36)
+    r = seed('ui'); save('rigit_click', click(r, 1, .06, ((1700,.004,1),(3400,.002,.5)), .3, (2000, 8000), .001), .22)
+    r = seed('switch'); a = np.zeros(int(.12*SR)); at(a, click(r, 1, .1, ((1100,.005,1),(2600,.003,.7),(400,.01,.5)), .6), 0); at(a, click(r, .5, .05, ((1500,.004,1),), .4), .022); save('rigit_switch', a, .4)
+    r = seed('pump'); N = int(1.*SR); t = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(300, 2400, 1)); save('rigit_fuel', .6*np.sin(2*np.pi*98*t)+.5*np.sin(2*np.pi*196*t+1)+.25*np.sin(2*np.pi*588*t)+.8*x/np.std(x)*(1+.4*np.sin(2*np.pi*14*t)), rms=.11)
+    a = np.zeros(int(.4*SR)); [at(a, click(r, g, .3, ((f,.06,1),(f*1.51,.04,.6),(f*2.24,.03,.3)), .1, (3000, 9000), .002), w) for w, f, g in ((0,3900,1),(.05,4700,.7),(.09,4200,.8),(.16,5100,.5),(.22,4400,.3))]; save('rigit_keys_up', a, .3)
+if __name__ == '__main__':
+    os.makedirs(OUT, exist_ok=True); g = globals()
+    for f in sys.argv[1:] or ('engines', 'steps', 'items', 'tools', 'lift', 'truck', 'misc'): g[f]()

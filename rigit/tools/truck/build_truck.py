@@ -285,6 +285,9 @@ ENG = {'engine_i4': ('1200, 4700, 345.0', '0.22, c, 3600, 0.30, 0.5, 0.2, 350, 7
 for e, (line, opt) in ENG.items():
     for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {GEARS}')
     s = section(f'{e}&!diff'); s.line('engine', f'{line}, 3.42, {GEARS}'); section(e).line('engoption', opt)
+for e, k in (('engine_i4', 'i4'), ('engine_v8', 'v8')):   # with the exhaust off it's a different animal
+    section(e).line('soundsources', f'en_T, rigit/starter_{k}'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_on'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_off')
+    section(e+'&!exhaust').line('soundsources', f'en_T, rigit/{k}_open'); section(e+'&!exhaust').line('soundsources', f'en_T, rigit/{k}_off')
 section('!engine').line('engine', f'1500, 4300, 50.0, 3.42, {GEARS}')
 
 # ---------------------------------------------------------------- write
@@ -313,7 +316,7 @@ def write(s):
     return o
 def main():
     L = ['Solide U1500','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','', 'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 2','author chassis -1 Rig_It','author texture -1 Rig_It','',
-         'brakes','3200, 6000','','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+         'brakes','3200, 6000','','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
     for name, n, ch in PRESETS: L += [f'section -1 {name}={config(n, stock(**ch))}','end_section']
     for s in SEC: L += ['', f'section -1 {s.cond}']+write(s)+['end_section']
     open(os.path.join(OUT, 'rigit_pickup.truck'), 'w').write('\n'.join(L+['','end','']))

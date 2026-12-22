@@ -21,6 +21,10 @@ def main(resources, out):
     for f in os.listdir(resources):
         if f.endswith(".zip") and f not in ("managed_materials.zip", "wallpapers.zip", "scripts.zip"):
             parts["resources/" + f] = open(os.path.join(resources, f), "rb").read()
+    with zipfile.ZipFile(os.path.join(resources, "sounds.zip")) as z:
+        sounds = {n: z.read(n) for n in z.namelist() if not n.endswith("/") and "jet" not in n and "prop" not in n and "chatter" not in n and "GPWS" not in n}
+    sounds.update(folder(os.path.join(HERE, "sounds")))  # made by tools/sounds.py and make_soundscript.py
+    parts["resources/sounds.zip"] = pack(sounds)
     parts["resources/wallpapers.zip"] = pack(folder(os.path.join(HERE, "wallpapers")))
     with zipfile.ZipFile(os.path.join(resources, "scripts.zip")) as z:
         scripts = {n: z.read(n) for n in z.namelist() if not n.endswith("/")}

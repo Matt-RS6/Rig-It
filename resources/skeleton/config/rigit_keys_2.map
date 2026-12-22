@@ -192,8 +192,8 @@ COMMON_TOGGLE_MAT_DEBUG        Keyboard             EXPL+CTRL+SHIFT+ALT+F
 COMMON_TOGGLE_RENDER_MODE      None
 COMMON_TOGGLE_REPLAY_MODE      Keyboard             CTRL+J 
 COMMON_TOGGLE_PHYSICS          Keyboard             EXPL+J 
-COMMON_TOGGLE_STATS            Keyboard             EXPL+F 
-COMMON_TOGGLE_TRUCK_BEACONS    Keyboard             M 
+COMMON_TOGGLE_STATS            Keyboard             EXPL+CTRL+ALT+S 
+COMMON_TOGGLE_TRUCK_BEACONS    Keyboard             EXPL+B 
 COMMON_TOGGLE_TRUCK_LOW_BEAMS     Keyboard             EXPL+N 
 COMMON_TRUCK_INFO              Keyboard             EXPL+T 
 COMMON_TRUCK_DESCRIPTION       Keyboard             EXPL+CTRL+T 
@@ -253,13 +253,13 @@ TRUCK_TRAILER_PARKING_BRAKE    Keyboard             EXPL+CTRL+P
 TRUCK_SHIFT_DOWN               Keyboard             EXPL+Z 
 TRUCK_SHIFT_NEUTRAL            Keyboard             EXPL+CTRL+Z 
 TRUCK_SHIFT_UP                 Keyboard             EXPL+X 
-TRUCK_STARTER                  Keyboard             EXPL+CTRL+SHIFT+X 
+TRUCK_STARTER                  Keyboard             EXPL+F 
 TRUCK_STEER_LEFT               Keyboard             A 
 TRUCK_STEER_LEFT               Keyboard             LEFT 
 TRUCK_STEER_RIGHT              Keyboard             D 
 TRUCK_STEER_RIGHT              Keyboard             RIGHT 
 TRUCK_SWITCH_SHIFT_MODES       Keyboard             EXPL+CTRL+Q 
-TRUCK_TOGGLE_CONTACT           Keyboard             EXPL+CTRL+X 
+TRUCK_TOGGLE_CONTACT           Keyboard             EXPL+V 
 TRUCK_TOGGLE_FORWARDCOMMANDS   Keyboard             EXPL+CTRL+SHIFT+F 
 TRUCK_TOGGLE_IMPORTCOMMANDS    Keyboard             EXPL+CTRL+SHIFT+I 
 TRUCK_TOGGLE_INTER_AXLE_DIFF   Keyboard             EXPL+CTRL+W 

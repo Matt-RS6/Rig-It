@@ -52,7 +52,7 @@ void say(string s, float secs = 3.5f) { flashText = s; flashTime = secs; flashCo
 void good(string s) { say(s, 4.5f); flashColor = color(0.55f, 1, 0.55f, 1); }
 void bad(string s)  { say(s, 4.5f); flashColor = color(1, 0.55f, 0.45f, 1); }
 
-void earn(float v, string why) { money += v; good("+" + cash(v) + "  " + why); saveSoon(); }
+void earn(float v, string why) { money += v; good("+" + cash(v) + "  " + why); play("cash"); saveSoon(); }
 bool spend(float v, string what)
 {
     if (money + 0.01f < v) { bad("You need " + cash(v) + " for " + what + ", you have " + cash(money)); return false; }
@@ -88,7 +88,7 @@ string takeAction(float dt)
         eSpent = true; return offId;
     }
     if (holdId != offId) { if (!eEdge && holdId == "") return ""; holdId = offId; holdTime = 0.f; }
-    holdTime += dt;
+    holdTime += dt; if (holdId.findFirst("off:") == 0 || holdId.findFirst("fit:") == 0) playLoop("ratchet", pos + fwd * 0.8f, 0.8f);
     if (holdTime < offHold) return "";
     eSpent = true; holdTime = 0.f; holdId = "";
     return offId;

@@ -44,7 +44,7 @@ void tell(string s, bool wrong = false) { toast = s; toastBad = wrong; toastTime
 
 bool over(vector2 a, vector2 size) { return MP.x >= a.x && MP.y >= a.y && MP.x < a.x + size.x && MP.y < a.y + size.y; }
 /// A click that started and ended on this rectangle
-bool hit(vector2 a, vector2 size) { bool h = over(a, size); if (h) overUi = true; return h && released && !dragging && pressAt.x >= a.x && pressAt.y >= a.y && pressAt.x < a.x + size.x && pressAt.y < a.y + size.y; }
+bool hit(vector2 a, vector2 size) { bool h = over(a, size); if (h) overUi = true; bool z = h && released && !dragging && pressAt.x >= a.x && pressAt.y >= a.y && pressAt.x < a.x + size.x && pressAt.y < a.y + size.y; if (z) play("click"); return z; }
 void fillBox(vector2 a, vector2 size, color c, float r = 0.f, int corners = 15) { dl.AddRectFilled(a, a + size, c, r * U, corners); }
 void edgeBox(vector2 a, vector2 size, color c, float r = 0.f, float w = 1.f) { dl.AddRect(a, a + size, c, r * U, 15, w * U); }
 float txt(int font, float size, vector2 p, color c, string s, float wrapAt = 0.f) { dl.AddTextSized(font, size * U, p, c, s, wrapAt); return ImGui::TextSize(font, size * U, s, wrapAt).y; }

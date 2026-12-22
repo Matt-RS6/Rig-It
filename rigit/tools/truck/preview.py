@@ -45,6 +45,10 @@ def shot(path, p, t, f=50, ortho=0, size=(1100,620)):
 out, what = sys.argv[1], sys.argv[2]
 if what == 'chassis':
     chassis(1); shot(out, (-3.4,-4.3,2.9), (1.7,0,.35), 46)
+elif what == 'badge':
+    truck(1,'single','long'); shot(out, (-2.6,-2.5,1.4), (.05,-.45,.85), 60)
+elif what == 'badge2':
+    truck(1,'single','long'); shot(out, (6.9,1.9,1.7), (3.6,.1,.8), 60)
 elif what == 'under':
     chassis(1); shot(out, (6.6,4.6,2.6), (1.9,0,.4), 46)
 elif what == 'engine':

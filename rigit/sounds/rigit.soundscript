@@ -1,0 +1,387 @@
+// Written by rigit/tools/make_soundscript.py
+
+rigit/i4_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.10 0.80
+	sound 750.0 rigit_i4_on_750.wav
+	sound 1500.0 rigit_i4_on_1500.wav
+	sound 2500.0 rigit_i4_on_2500.wav
+	sound 3500.0 rigit_i4_on_3500.wav
+	sound 4700.0 rigit_i4_on_4700.wav
+}
+
+rigit/i4_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.50 -0.35
+	sound 750.0 rigit_i4_off_750.wav
+	sound 1500.0 rigit_i4_off_1500.wav
+	sound 2500.0 rigit_i4_off_2500.wav
+	sound 3500.0 rigit_i4_off_3500.wav
+	sound 4700.0 rigit_i4_off_4700.wav
+}
+
+rigit/i4_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.75 0.60
+	sound 750.0 rigit_i4_open_750.wav
+	sound 1500.0 rigit_i4_open_1500.wav
+	sound 2500.0 rigit_i4_open_2500.wav
+	sound 3500.0 rigit_i4_open_3500.wav
+	sound 4700.0 rigit_i4_open_4700.wav
+}
+
+rigit/starter_i4
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_i4_in.wav
+	sound unpitched rigit_starter_i4.wav
+	stop_sound unpitched rigit_starter_i4_out.wav
+}
+
+rigit/v8_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.10 0.80
+	sound 650.0 rigit_v8_on_650.wav
+	sound 1300.0 rigit_v8_on_1300.wav
+	sound 2200.0 rigit_v8_on_2200.wav
+	sound 3200.0 rigit_v8_on_3200.wav
+	sound 4500.0 rigit_v8_on_4500.wav
+}
+
+rigit/v8_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.50 -0.35
+	sound 650.0 rigit_v8_off_650.wav
+	sound 1300.0 rigit_v8_off_1300.wav
+	sound 2200.0 rigit_v8_off_2200.wav
+	sound 3200.0 rigit_v8_off_3200.wav
+	sound 4500.0 rigit_v8_off_4500.wav
+}
+
+rigit/v8_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.75 0.60
+	sound 650.0 rigit_v8_open_650.wav
+	sound 1300.0 rigit_v8_open_1300.wav
+	sound 2200.0 rigit_v8_open_2200.wav
+	sound 3200.0 rigit_v8_open_3200.wav
+	sound 4500.0 rigit_v8_open_4500.wav
+}
+
+rigit/starter_v8
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_v8_in.wav
+	sound unpitched rigit_starter_v8.wav
+	stop_sound unpitched rigit_starter_v8_out.wav
+}
+
+rigit/key
+{
+	trigger_source ignition
+	start_sound unpitched rigit_key_on.wav
+	stop_sound unpitched rigit_key_off.wav
+}
+
+rigit/tyres
+{
+	trigger_source always_on
+	pitch_source wheel_speed_kmph
+	pitch_factors 34 0.42
+	gain_source wheel_speed_kmph
+	gain_factors 0 0.0036
+	sound 60 rigit_tyres.wav
+}
+
+rigit/wind
+{
+	trigger_source always_on
+	pitch_source air_speed_knots
+	pitch_factors 36 0.45
+	gain_source air_speed_knots
+	gain_factors 0 0 0.000085
+	sound 60 rigit_wind.wav
+}
+
+rigit/skid
+{
+	trigger_source screetch
+	gain_source screetch
+	gain_factors 0 0.55
+	sound unpitched rigit_skid.wav
+}
+
+rigit/crash
+{
+	trigger_source break
+	gain_source break
+	gain_factors 0.35 0.002
+	start_sound unpitched rigit_crash.wav
+}
+
+rigit/horn
+{
+	trigger_source horn
+	sound unpitched rigit_horn.wav
+}
+
+rigit/shift
+{
+	trigger_source shift
+	gain_source none
+	start_sound unpitched rigit_shift.wav
+}
+
+rigit/step_hard_0
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_hard_0.wav
+}
+
+rigit/step_hard_1
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_hard_1.wav
+}
+
+rigit/step_hard_2
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_hard_2.wav
+}
+
+rigit/step_hard_3
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_hard_3.wav
+}
+
+rigit/step_dirt_0
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_dirt_0.wav
+}
+
+rigit/step_dirt_1
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_dirt_1.wav
+}
+
+rigit/step_dirt_2
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_dirt_2.wav
+}
+
+rigit/step_dirt_3
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_dirt_3.wav
+}
+
+rigit/step_grass_0
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_grass_0.wav
+}
+
+rigit/step_grass_1
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_grass_1.wav
+}
+
+rigit/step_grass_2
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_grass_2.wav
+}
+
+rigit/step_grass_3
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_grass_3.wav
+}
+
+rigit/step_metal_0
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_metal_0.wav
+}
+
+rigit/step_metal_1
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_metal_1.wav
+}
+
+rigit/step_metal_2
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_metal_2.wav
+}
+
+rigit/step_metal_3
+{
+	trigger_source repair
+	start_sound unpitched rigit_step_metal_3.wav
+}
+
+rigit/jump
+{
+	trigger_source repair
+	start_sound unpitched rigit_jump.wav
+}
+
+rigit/land
+{
+	trigger_source repair
+	start_sound unpitched rigit_land.wav
+}
+
+rigit/pick
+{
+	trigger_source repair
+	start_sound unpitched rigit_pick.wav
+}
+
+rigit/drop_light
+{
+	trigger_source repair
+	start_sound unpitched rigit_drop_light.wav
+}
+
+rigit/drop_can
+{
+	trigger_source repair
+	start_sound unpitched rigit_drop_can.wav
+}
+
+rigit/drop_metal
+{
+	trigger_source repair
+	start_sound unpitched rigit_drop_metal.wav
+}
+
+rigit/drop_heavy
+{
+	trigger_source repair
+	start_sound unpitched rigit_drop_heavy.wav
+}
+
+rigit/drop_tyre
+{
+	trigger_source repair
+	start_sound unpitched rigit_drop_tyre.wav
+}
+
+rigit/part_off
+{
+	trigger_source repair
+	start_sound unpitched rigit_part_off.wav
+}
+
+rigit/part_on
+{
+	trigger_source repair
+	start_sound unpitched rigit_part_on.wav
+}
+
+rigit/can_shake
+{
+	trigger_source repair
+	start_sound unpitched rigit_can_shake.wav
+}
+
+rigit/door_open
+{
+	trigger_source repair
+	start_sound unpitched rigit_door_open.wav
+}
+
+rigit/door_shut
+{
+	trigger_source repair
+	start_sound unpitched rigit_door_shut.wav
+}
+
+rigit/cash
+{
+	trigger_source repair
+	start_sound unpitched rigit_cash.wav
+}
+
+rigit/click
+{
+	trigger_source repair
+	start_sound unpitched rigit_click.wav
+}
+
+rigit/switch
+{
+	trigger_source repair
+	start_sound unpitched rigit_switch.wav
+}
+
+rigit/keys_up
+{
+	trigger_source repair
+	start_sound unpitched rigit_keys_up.wav
+}
+
+rigit/ratchet
+{
+	trigger_source repair
+	sound unpitched rigit_ratchet.wav
+}
+
+rigit/spray
+{
+	trigger_source repair
+	sound unpitched rigit_spray.wav
+}
+
+rigit/scrub
+{
+	trigger_source repair
+	sound unpitched rigit_scrub.wav
+}
+
+rigit/lift_down
+{
+	trigger_source repair
+	sound unpitched rigit_lift_down.wav
+}
+
+rigit/fuel
+{
+	trigger_source repair
+	sound unpitched rigit_fuel.wav
+}
+
+rigit/lift_up
+{
+	trigger_source repair
+	start_sound unpitched rigit_lift_on.wav
+	sound unpitched rigit_lift_up.wav
+	stop_sound unpitched rigit_lift_off.wav
+}

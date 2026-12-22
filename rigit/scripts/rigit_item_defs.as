@@ -10,9 +10,9 @@ void defineItems()
     game.defineItem("door_RL", "rigit_item_door_RL.mesh", vector3(0.960, 1.245, 0.246), 0, 28);
     game.defineItem("door_RR", "rigit_item_door_RR.mesh", vector3(0.960, 1.245, 0.246), 0, 28);
     game.defineItem("hood", "rigit_item_hood.mesh", vector3(1.311, 0.118, 1.896), 0, 22);
-    game.defineItem("nose", "rigit_item_nose.mesh", vector3(0.180, 0.625, 1.910), 0, 20);
-    game.defineItem("fender_L", "rigit_item_fender_L.mesh", vector3(1.470, 0.682, 0.405), 0, 14);
-    game.defineItem("fender_R", "rigit_item_fender_R.mesh", vector3(1.470, 0.682, 0.405), 0, 14);
+    game.defineItem("nose", "rigit_item_nose.mesh", vector3(0.200, 0.625, 1.910), 0, 20);
+    game.defineItem("fender_L", "rigit_item_fender_L.mesh", vector3(1.470, 0.682, 0.409), 0, 14);
+    game.defineItem("fender_R", "rigit_item_fender_R.mesh", vector3(1.470, 0.682, 0.409), 0, 14);
     game.defineItem("bumper_front", "rigit_item_bumper_front.mesh", vector3(0.235, 0.200, 1.970), 0, 20);
     game.defineItem("bumper_rear", "rigit_item_bumper_rear.mesh", vector3(0.242, 0.180, 1.970), 0, 20);
     game.defineItem("bed_short", "rigit_item_bed_short.mesh", vector3(1.810, 0.680, 1.970), 0, 150);

@@ -78,7 +78,7 @@ for r in redo:
         H0 = G; gs = hsample(r['xz']); H0 = H0s; yg = np.maximum(np.clip(gs, g0-2.5, g0+2.5), .6)
         if bb.any(): q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(r['xz'], axis=0), axis=1))]; near = np.abs(q[:, None]-q[bb][None]).min(1) < 250; yg = np.where(near, np.maximum(yg, yy), yg)
         yy = yg
-    far = np.clip((both.query(r['xz'])[0]-520)/320, 0, 1); yy = far*r['was']+(1-far)*yy; bb = np.where(far >= 1, r['wasbr'], bb); r['far'] = far      # away from the change nothing moves
+    far = np.clip((both.query(r['xz'])[0]-520)/320, 0, 1); far = far*0 if (np.abs(r['was']-yy)[far > 0] > 2.5).any() else far; yy = far*r['was']+(1-far)*yy; bb = np.where(far >= 1, r['wasbr'], bb); r['far'] = far      # away from the change nothing moves
     r['y'], r['bridge'], r['tunnel'] = yy.astype(float), bb, np.zeros(len(yy), bool)
 ROADS = keep+redo
 
@@ -134,9 +134,17 @@ for it in range(12):
     Yv = Yn
 for k, r in enumerate(ROADS):
     if 'was' in r: r['y'] = Yv[st[k]:st[k+1]]
-dz = np.abs(Yv[pairs[:, 0]]-Yv[pairs[:, 1]]); print('junctions: %d contacts, 99%% within %.2f m, worst %.2f m' % (len(dz), np.percentile(dz, 99), dz.max()))
+out = []; lost = 0                                    # hillside streets too steep to follow the ground just end there
+for r in ROADS:
+    if 'was' not in r or r['cls'] != 'street': out.append(r); continue
+    ok = (np.abs(r['y']-hsample(r['xz'])) < 4.5) | r['bridge']; lost += int((~ok).sum()); idx = np.flatnonzero(ok)
+    for run in (np.split(idx, np.flatnonzero(np.diff(idx) > 1)+1) if len(idx) else []):
+        if len(run) >= 4: out.append({k: (v[run] if isinstance(v, np.ndarray) else v) for k, v in r.items()})
+print('hillside street points dropped:', lost)
+dz = np.abs(Yv[pairs[:, 0]]-Yv[pairs[:, 1]]); print('junctions before that: %d contacts, 99%% within %.2f m, worst %.2f m' % (len(dz), np.percentile(dz, 99), dz.max()))
 for q in np.argsort(-dz)[:400:40]: a_, b_ = pairs[q]; print('   %.1f m: %s / %s at %s' % (dz[q], ROADS[rid[a_]]['name'], ROADS[rid[b_]]['name'], allp[a_].round()))
 
+ROADS = out
 # ------------------------------------------------------------------ the ground: carve the old and the new network, take over only the difference
 def carve(R, tag):
     order = {'street': 0, 'arterial': 1, 'state': 2, 'interstate': 3, 'ramp': 4}; S_ = []
@@ -156,7 +164,7 @@ np.save('height_roads.npy', HF); np.save('roadmask.npy', MF)
 
 # ------------------------------------------------------------------ files
 def block(r):
-    if r['text']: return r['text']
+    if r.get('text'): return r['text']
     p, yy = r['xz'], r['y']; gf = HF[np.clip((p[:, 1]/8+.5).astype(int), 0, N-1), np.clip((p[:, 0]/8+.5).astype(int), 0, N-1)]; bb = (r['bridge'] | (yy-gf > 3.0)) & ~r['tunnel']; bb = bb | np.r_[bb[1:], False] | np.r_[False, bb[:-1]]; o = ['begin_procedural_roads', '  smoothing_num_splits 0', '  collision_enabled true']
     for i in range(len(p)):
         a_ = p[min(i+1, len(p)-1)]-p[max(i-1, 0)]; o.append('  %.2f, %.2f, %.2f, 0, %.2f, 0, %.1f, %.1f, %.2f, %s' % (p[i, 0], yy[i]+.05, p[i, 1], math.degrees(math.atan2(-a_[1], a_[0])), r['width'], r['bwidth'], .6, 'bridge' if bb[i] else 'flat'))

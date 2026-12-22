@@ -76,6 +76,7 @@ public:
         REASON_VLCT
     };
 
+    friend class SoundScriptManager;
 private:
     void computeAudibility(Ogre::Vector3 pos);
 

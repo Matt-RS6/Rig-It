@@ -108,6 +108,23 @@ def tub(s, cx, sd, yi, m, wide=0):
 def row(x, z, k=1): return [(x, f*hw(x, z), z+r*k) for f, r in zip(F, RISE)]
 def strip(s, A, B, m=PA): n = len(A); s.add(A+B, [(i,i+1,n+i+1,n+i) for i in range(n-1)], m)
 SIDES = ((-1,'L'),(1,'R'))
+# raised letters, drawn as strokes: a cell is 1 high, .62 wide
+GLYPH = {'C': [(.70,.70),(.70,.84),(.54,1),(.16,1),(0,.84),(0,.16),(.16,0),(.54,0),(.70,.16),(.70,.30)], 'U': [(0,1),(0,.16),(.14,0),(.46,0),(.60,.16),(.60,1)], '1': [(.08,.78),(.30,1),(.30,0)],
+         '5': [(.58,1),(.03,1),(.03,.56),(.44,.56),(.58,.42),(.58,.14),(.44,0),(.0,0)], '0': [(.14,0),(0,.16),(0,.84),(.14,1),(.46,1),(.60,.84),(.60,.16),(.46,0),(.14,0)]}
+def letters(s, text, at, u, n, h, stroke, depth, m=CH, gap=.30, v=(0,0,1)):
+    """text centred on `at`, reading along u, standing out along n"""
+    u, n, v, at = V(u), V(n), V(v), V(at); w = [max(x for x, _ in GLYPH[c]) for c in text]; x0 = -(sum(w)+gap*(len(text)-1))/2; k = stroke/2
+    for c, cw in zip(text, w):
+        P = [V((x, y)) for x, y in GLYPH[c]]; shut = P[0] == P[-1]; P = P[:-1] if shut else P; N = len(P); L, R_ = [], []
+        for i, p in enumerate(P):
+            a = (p-P[i-1]).normalized() if i or shut else None; b = (P[(i+1) % N]-p).normalized() if i < N-1 or shut else None; a = a or b; b = b or a
+            q = V((-(a+b).y, (a+b).x)).normalized(); q = q*(k/max(.35, q.dot(V((-a.y, a.x))))); L.append(p+q); R_.append(p-q)
+        def w3(p, d): return at+u*((x0+p.x)*h)+v*((p.y-.5)*h)+n*d
+        for i in range(N if shut else N-1):
+            j = (i+1) % N; A = [w3(q, d) for d in (-.004, depth) for q in (L[i], L[j], R_[j], R_[i])]
+            s.add(A, [(4,5,6,7),(0,1,5,4),(2,3,7,6)]+([] if shut or i else [(3,0,4,7)])+([] if shut or i < N-2 else [(1,2,6,5)]), m)
+        x0 += cw+gap
+    return s
 def quad(s, a, b, c, d, m): s.add([a,b,c,d], [(0,1,2,3)], m)
 
 # ---------------------------------------------------------------- front sheet metal
@@ -117,6 +134,7 @@ def front():
         f = Soup(); side(colsx(XF, XD, 0, (-.1, XH)), lower(0), hood_z, sd, f); f.to(p, solid=.012, face_dir=(0,sd,0))
         f = Soup(); tub(f, 0, sd, .58, BK); f.to(p, solid=.006)
         f = Soup(); f.box((-.66, sd*.945-.012, .80), (-.54, sd*.945+.02, .85), AM); f.box((-.70, sd*.86, 1.0), (.60, sd*.885, 1.03), BK); f.to(p)
+        f = Soup(); letters(f, 'U1500', (.545, sd*(hw(.545,.90)+.001), .902), (-sd,0,0), (0,sd,0), .060, .185, .006, gap=.36); f.to(p)
         for x0, x1, z0, z1, a0, a1, m in ((XF-.015,XF+.03,.865,1.03,.56,.86,LM), (XF-.015,XF+.03,.775,.845,.56,.86,AM)):
             f = Soup(); f.box((x0, sd*a0, z0), (x1, sd*a1, z1), m); f.to('nose')
     h = Soup()
@@ -128,6 +146,7 @@ def front():
     s = Soup(); s.box((XF-.012,-.53,.775), (XF+.03,.53,1.03), BK)
     for z in (.80,.845,.8905,.936,.981): s.box((XF-.026,-.53,z), (XF-.012,.53,z+.02), CH)
     s.box((XF-.030,-.014,.775), (XF-.012,.014,1.03), CH)
+    s.box((XF-.038,-.075,.822), (XF-.012,.075,.984), BK); letters(s, 'C', (XF-.038,0,.903), (0,-1,0), (-1,0,0), .118, .21, .012)
     for sd in (-1, 1): s.box((-.66,sd*.50,.52), (-.61,sd*.54,1.04), BK)          # radiator support
     s.box((-.66,-.54,1.02), (-.61,.54,1.05), BK); s.box((-.66,-.54,.50), (-.61,.54,.53), BK); s.to('nose')
 
@@ -241,7 +260,7 @@ def pickup_bed(part, L):
     for x in (a+.12, -.25): s.box((x-.04,-.78,.60), (x+.04,.78,.669), FR)
     s.to(part)
 def tailgate():
-    TAIL.add('tailgate'); s = Soup(); s.box((-.05,-.80,.685), (0,.80,BELT)); s.box((0,-.66,.79), (.008,.66,1.05), PB); s.box((0,-.10,1.075), (.016,.10,1.12), CH); s.to('tailgate')
+    TAIL.add('tailgate'); s = Soup(); s.box((-.05,-.80,.685), (0,.80,BELT)); s.box((0,-.66,.79), (.008,.66,1.05), PB); s.box((0,-.10,1.075), (.016,.10,1.12), CH); letters(s, 'C', (.008,0,.92), (0,1,0), (1,0,0), .150, .21, .012); s.to('tailgate')
 
 DECK = .96
 def deck_under(s, a, top):

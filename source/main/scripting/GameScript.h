@@ -399,6 +399,11 @@ public:
     /// @{
 
     Ogre::Vector3 getPersonPosition();
+
+    /// Rig It: seconds since the feet last touched something, 0 = standing
+    float getPersonAirTime();
+    /// Rig It: how many times the player has jumped so far
+    int getPersonJumps();
     
     /**
      * sets the character position

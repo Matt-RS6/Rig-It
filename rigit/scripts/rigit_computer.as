@@ -69,6 +69,7 @@ void buyPart(string k)
 {
     float c = kindCost(k); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; saveSoon(); if (!deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
+    play("cash");
     tell(kindName(k) + (heavyKind(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
 }
 void buyFrame(int n)
@@ -77,7 +78,7 @@ void buyFrame(int n)
     if (@t == null || flat(t.getVehiclePosition(), gLift) > 8.f) { tell("Bring the truck into the garage first", true); return; }
     if (units(rig.kind[S_CAB]) + units(rig.kind[S_BED]) > n) { tell("Your " + lower(kindTitle(rig.kind[S_CAB])) + " and " + lower(kindTitle(rig.kind[S_BED])) + " don't fit on it", true); return; }
     if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
-    money -= c; saveSoon(); swapFrame(rig, n); tell(FRAME_TITLE[n] + " frame fitted, everything back on it"); flashTime = 0.f;
+    money -= c; play("cash"); saveSoon(); swapFrame(rig, n); tell(FRAME_TITLE[n] + " frame fitted, everything back on it"); flashTime = 0.f;
 }
 
 // ---------------------------------------------------------------- the screen

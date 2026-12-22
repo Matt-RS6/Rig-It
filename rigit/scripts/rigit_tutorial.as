@@ -99,7 +99,7 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 11)
     {
-        objText = "W: drive and start the engine.  S: brake, then reverse.  A/D: steer.  C: camera.\nBack out of the garage and drive to the freight depot. The blue line on the small map shows the way."; mark(DEPOT_PARK[REDFIELD], "Redfield depot");
+        objText = "V turns the key, hold F until the engine catches. Then W: drive.  S: brake, then reverse.  A/D: steer.  C: camera.\nBack out of the garage and drive to the freight depot. The blue line on the small map shows the way."; mark(DEPOT_PARK[REDFIELD], "Redfield depot");
         if (flat(t.getVehiclePosition(), DEPOT_PARK[REDFIELD]) < 13.f) nextStep();
     }
     else if (tutStep == 12)
@@ -129,7 +129,7 @@ bool tutorialAction(string id)
     }
     if (id == "keys")
     {
-        hasKeys = true; if (@keyProp != null) { keyProp.setVisible(false); @keyProp = null; }
+        hasKeys = true; play("keys_up"); if (@keyProp != null) { keyProp.setVisible(false); @keyProp = null; }
         BeamClass@ t = actorById(truckId); if (@t != null) { applyRig(rig, t); }
         good("Truck keys. The fob is a tiny plastic trout"); nextStep(); return true;
     }

@@ -50,7 +50,7 @@ void Console::cVarSetupBuiltins()
     App::sim_state               = this->cVarCreate("sim_state",               "",                                          CVAR_TYPE_INT,     "0"/*(int)SimState::OFF*/);
     App::sim_terrain_name        = this->cVarCreate("sim_terrain_name",        "",                           0);
     App::sim_terrain_gui_name    = this->cVarCreate("sim_terrain_gui_name",    "",                           0);
-    App::sim_spawn_running       = this->cVarCreate("sim_spawn_running",       "Engines spawn running",      CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "true");
+    App::sim_spawn_running       = this->cVarCreate("sim_spawn_running",       "Engines spawn running",      CVAR_TYPE_BOOL,                   "false");
     App::sim_replay_enabled      = this->cVarCreate("sim_replay_enabled",      "Replay mode",                CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
     App::sim_replay_length       = this->cVarCreate("sim_replay_length",       "Replay length",              CVAR_ARCHIVE | CVAR_TYPE_INT,     "200");
     App::sim_replay_stepping     = this->cVarCreate("sim_replay_stepping",     "Replay Steps per second",    CVAR_ARCHIVE | CVAR_TYPE_INT,     "1000");

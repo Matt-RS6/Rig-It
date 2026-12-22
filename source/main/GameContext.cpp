@@ -1072,7 +1072,10 @@ void GameContext::UpdateSimInputEvents(float dt)
     }
 
     // Enter/exit truck - With a toggle delay
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_OR_EXIT_TRUCK, 0.5f))
+    static bool enter_held = false; // Rig It: holding the key gets you in once, not in and out again
+    const bool enter_now = App::GetInputEngine()->getEventBoolValue(EV_COMMON_ENTER_OR_EXIT_TRUCK), enter_pressed = enter_now && !enter_held;
+    enter_held = enter_now;
+    if (enter_pressed && App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_OR_EXIT_TRUCK, 0.5f))
     {
         if (this->GetPlayerActor() == nullptr) // no vehicle
         {

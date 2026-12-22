@@ -307,6 +307,19 @@ void SoundScriptManager::modulate(int actor_id, int mod, float value, int linkTy
 
 void SoundScriptManager::update(float dt)
 {
+    static const bool tell = getenv("RIGIT_SOUND_LOG") != nullptr; static float wait = 0.f; // Rig It: what is playing, once a second
+    if (tell && (wait += dt) > 1.f)
+    {
+        wait = 0.f; Ogre::String line;
+        for (auto& i : instances)
+            for (int k = -1; i && k < i->templ->free_sound; k++)
+            {
+                const SoundPtr& q = k < 0 ? i->start_sound : i->sounds[k];
+                if (q && q->should_play)
+                    line += " " + i->templ->name + "[" + TOSTRING(k) + "]#" + TOSTRING(i->actor_id) + " g" + TOSTRING(q->gain) + " p" + TOSTRING(q->pitch) + " a" + TOSTRING(q->audibility) + " h" + TOSTRING(q->hardware_index) + ";";
+            }
+        LOG("[SND]" + line);
+    }
     if (App::sim_state->getEnum<SimState>() == SimState::RUNNING ||
         App::sim_state->getEnum<SimState>() == SimState::EDITOR_MODE)
     {
@@ -401,6 +414,12 @@ SoundScriptInstancePtr SoundScriptManager::createInstance(Ogre::String templaten
         free_pitches[templ->pitch_source]++;
     }
 
+    // Rig It: until the first reading comes in, sound as if it were zero (a parked truck has no wind noise)
+    if (templ->pitch_source != SS_MOD_NONE)
+        inst->setPitch(templ->pitch_offset);
+    if (templ->gain_source != SS_MOD_NONE)
+        inst->setGain(std::max(0.f, templ->gain_offset));
+
     // SoundTrigger: SS_TRIG_ALWAYSON
     if (templ->trigger_source == SS_TRIG_ALWAYSON)
     {
@@ -432,7 +451,7 @@ void SoundScriptManager::removeInstance(const SoundScriptInstancePtr& ssi)
     }
 
     int pitchesPos = -1;
-    for (int i = 0; i < free_gains[ssi->templ->pitch_source]; i++)
+    for (int i = 0; i < free_pitches[ssi->templ->pitch_source]; i++)
     {
         if (pitches[ssi->templ->pitch_source + i * SS_MAX_MOD] == ssi)
         {

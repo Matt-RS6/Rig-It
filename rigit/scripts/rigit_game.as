@@ -12,6 +12,7 @@
 #include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
 #include "rigit_truck.as"
+#include "rigit_sound.as"
 #include "rigit_lift.as"
 #include "rigit_tow.as"
 #include "rigit_shop.as"
@@ -181,7 +182,8 @@ void frameStep(float dt)
     if (map == "") { if (ready) endGame(); return; }     // main menu: nothing to run
     @actors = game.getAllTrucks(); @things = game.getAllItems();
     if (!ready) { ready = true; begin(); return; }
-    if (dt <= 0.f) return;
+    if (dt <= 0.f) { soundFrame(true); return; }
+    soundFrame();
     if (story && tutStep < 0 && job.type == J_NONE && markLabel != "") unmark();
     @me = game.getCurrentTruck();
     if (@me == null) { pos = game.getPersonPosition(); rot = game.getPersonRotation().valueRadians(); fwd = vector3(cos(rot), 0, sin(rot)); }
@@ -189,14 +191,14 @@ void frameStep(float dt)
     if (flashTime > 0) flashTime -= dt;
     objTitle = ""; objText = "";
     beginOffers();
-    bool v = inputs.isKeyDown(KC_V); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
+    bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
+    feet(dt);
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
     BeamClass@ t = @me == null ? workTruck() : actorById(truckId);
-    // stepping out turns the engine off
-    if (@me != null) satIn = me.getInstanceId();
-    else if (satIn >= 0) { BeamClass@ was = actorById(satIn); satIn = -1; if (@was != null) { EngineClass@ e = was.getEngine(); if (@e != null && e.isRunning()) e.switchOff(); } }
+    if (@me != null) { if (satIn != me.getInstanceId()) { satIn = me.getInstanceId(); play("door_open", pos, 0.8f); later("door_shut", 0.55f, pos, 0.8f); } }
+    else if (satIn >= 0) { satIn = -1; play("door_open", pos, 0.8f); later("door_shut", 0.6f, pos, 0.8f); }     // the key stays where you left it
 
     if (story) stationCans();
     ItemClass@ c = carried();
@@ -274,7 +276,7 @@ void walkHints(BeamClass@ t)
     if (offId != "" || sideHint != "" || @t == null) return;
     float d = flat(pos, fromTruck(t, vector3(1.3f, 0, 0)));
     Rig@ r = rigOf(t);
-    if (d < 2.6f) sideHint = !r.has(S_CAB) ? (tool == T_WRENCH ? "No cab on it" : "No cab on it    R: wrench") : !r.has(S_SEAT) ? (tool == T_WRENCH ? "No seat to sit on" : "No seat to sit on    R: wrench") : !hasKeys ? "Locked. The keys must be around here somewhere" : tool == T_WRENCH ? "Wrench out    R: put it away" : "ENTER: get in    R: wrench    V: map";
+    if (d < 2.6f) sideHint = !r.has(S_CAB) ? (tool == T_WRENCH ? "No cab on it" : "No cab on it    R: wrench") : !r.has(S_SEAT) ? (tool == T_WRENCH ? "No seat to sit on" : "No seat to sit on    R: wrench") : !hasKeys ? "Locked. The keys must be around here somewhere" : tool == T_WRENCH ? "Wrench out    R: put it away" : "ENTER: get in    R: wrench    M: map";
 }
 /// Hold Backspace: a tow back to the garage, truck set upright
 void towHome(BeamClass@ t, float dt)

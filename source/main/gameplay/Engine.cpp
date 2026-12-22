@@ -486,13 +486,19 @@ void Engine::UpdateEngine(float dt, int doUpdate)
             {
                 if (m_starter)
                 {
-                    totaltorque += m_engine_torque * exp(-2.7f * m_cur_engine_rpm / m_engine_idle_rpm) - m_braking_torque;
+                    // Rig It: the starter turns it over for the better part of a second before it catches
+                    totaltorque += 0.5f * m_engine_torque * exp(-1.6f * m_cur_engine_rpm / m_engine_idle_rpm) - m_braking_torque;
                 }
             }
-            else if (m_fuel > 0.f)
+            else if (m_fuel > 0.f && !m_start_blocked)
             {
                 m_engine_is_running = true;
                 SOUND_START(m_actor, SS_TRIG_ENGINE);
+                if (m_auto_mode == SimGearboxMode::AUTO && m_autoselect == NEUTRAL) // ready to pull away
+                {
+                    m_autoselect = DRIVE;
+                    m_cur_gear = 1;
+                }
             }
         }
     }
@@ -998,6 +1004,10 @@ float Engine::getCrankFactor()
 
 void Engine::toggleContact()
 {
+    if (!m_contact && m_start_blocked)
+    {
+        return; // Rig It: no key to turn, or nothing behind it
+    }
     m_contact = !m_contact;
     if (m_contact)
     {
@@ -1006,6 +1016,8 @@ void Engine::toggleContact()
     else
     {
         SOUND_STOP(m_actor, SS_TRIG_IGNITION);
+        SOUND_STOP(m_actor, SS_TRIG_STARTER);
+        this->stopEngine(); // no spark, it dies at once and the gearbox drags it down
     }
 }
 
@@ -1109,7 +1121,7 @@ void Engine::switchOff()
 {
     const bool blocked = m_start_blocked;
     this->offStart();
-    m_contact = true; m_start_blocked = blocked;
+    m_start_blocked = blocked;
     SOUND_STOP(m_actor, SS_TRIG_ENGINE);
     SOUND_STOP(m_actor, SS_TRIG_IGNITION);
 }
@@ -1357,12 +1369,6 @@ void Engine::UpdateInputEvents(float dt)
     }
     else
     {
-        // start engine
-        if (this->hasContact() && !this->isRunning() && (accl > 0 || brake > 0))
-        {
-            this->startEngine();
-        }
-
         // arcade controls: hey - people wanted it x| ... <- and it's convenient
         if (this->getGear() >= 0)
         {
@@ -1431,10 +1437,13 @@ void Engine::UpdateInputEvents(float dt)
         }
     }
 
-    if (App::GetInputEngine()->getEventBoolValueBounce(EV_TRUCK_TOGGLE_CONTACT))
+    // Rig It: one turn of the key per press, however long it's held
+    const bool key_pressed = App::GetInputEngine()->getEventBoolValue(EV_TRUCK_TOGGLE_CONTACT);
+    if (key_pressed && !m_key_pressed)
     {
         this->toggleContact();
     }
+    m_key_pressed = key_pressed;
 
     if (App::GetInputEngine()->getEventBoolValue(EV_TRUCK_STARTER) && !m_start_blocked && this->hasContact() && !this->isRunning())
     {

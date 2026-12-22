@@ -346,7 +346,7 @@ bool truckAction(BeamClass@ t, string id)
         ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), truckYaw(t), r.cond[s]); if (@a == null) return true;
         paintItem(a, r.c1[s], r.c2[s], r.dirt[s]);
         if (s == S_TANK) { info(a).fuel = fuelIn(t); setFuel(t, 0.f); }
-        r.kind[s] = ""; refit(r); game.log("[RigIt] off: " + k);
+        r.kind[s] = ""; refit(r); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f);
         carryId = a.getId(); if (heavy) { hoistAt = at; hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else say(name == "" ? "Off" : upper1(name) + " off");
     }
     else if (what == "fit")
@@ -354,6 +354,7 @@ bool truckAction(BeamClass@ t, string id)
         ItemClass@ held = carried(); if (@held == null) return true;
         Item@ it = info(held); r.set(s, it.kind, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; float fuel = it.fuel; string k = it.kind;
         destroyCarried(); BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel);
+        play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pos + fwd * 1.2f, 0.6f);
         game.log("[RigIt] fit: " + k + " in " + SL_ID[s]); good(upper1(partName(r, s)) + " fitted"); picked = false;
     }
     else return false;
@@ -381,6 +382,7 @@ void workOnBody(BeamClass@ t, float dt)
     {
         offId = "spray"; offText = "Spray " + lower(sprayName) + "  " + barText(sprayed); offHold = 0; sideHint = "R: put the can away";
         if (!eDown) return;
+        playLoop("spray", pos + fwd);
         if (sprayed <= 0.f || sprayFrom.length() != NS) sprayFrom = r.c1;
         sprayed += dt / 9.f; sprayStep += dt;
         if (sprayStep > 0.25f || sprayed >= 1.f)
@@ -396,6 +398,7 @@ void workOnBody(BeamClass@ t, float dt)
         float most = 0; for (uint i = 0; i < NS; i++) if (r.dirt[i] > most) most = r.dirt[i];
         offId = "scrub"; offText = "Scrub the dirt off  " + barText(1.f - most); offHold = 0; sideHint = "R: put the brush back";
         if (!eDown) return;
+        playLoop("scrub", pos + fwd);
         for (uint i = 0; i < NS; i++) r.dirt[i] = clamp(r.dirt[i] - dt / 10.f, 0, 1);
         sprayStep += dt; if (sprayStep > 0.25f || most - dt / 10.f <= 0.f) { sprayStep = 0.f; paintRig(r, t); }
         if (most - dt / 10.f <= 0.f) { tool = T_NONE; good("Clean enough to eat off. Please don't."); eSpent = true; saveSoon(); }
@@ -424,6 +427,7 @@ void fuelInTruck(BeamClass@ t, float dt)
     if (e.getFuel() >= e.getFuelCapacity() - 0.05f) { sideHint = "Tank full"; return; }
     offId = "fuel"; offHold = 0; offText = "Hold to fill up, $" + formatFloat(FUEL_PRICE, "", 0, 2) + "/L   " + f1(e.getFuel()) + " L";
     if (!eDown) return;
+    playLoop("fuel", fromTruck(t, vector3(2.9f, 0.8f, 1.f)));
     float put = PUMP_RATE * dt;
     if (!payFuel(put)) { bad("Out of money"); eSpent = true; return; }
     e.addFuel(put);
@@ -457,7 +461,7 @@ void drawDash(BeamClass@ t)
     {
         float f = e.getFuel() / e.getFuelCapacity();
         ImGui::TextColored(f < 0.15f ? C_RED : C_WHITE, "Fuel " + barText(f) + " " + f0(e.getFuel()) + " L");
-        ImGui::SameLine(0, 24); ImGui::TextColored(C_DIM, "ENTER: get out   V: map");
+        ImGui::SameLine(0, 24); ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   M: map");
         if (hasFrame(t))
         {
             Rig@ r = rigOf(t); string w = "", p = startProblem(r);
@@ -467,7 +471,8 @@ void drawDash(BeamClass@ t)
             if (r.heat > 0.4f) w = "Engine hot  " + barText(r.heat);
             if (e.getFuel() <= 0.f) w = "Out of gas";
             else if (p != "") w = p;
-            else if (!e.isRunning()) w = "Press W to start the engine";
+            else if (!e.hasContact() && !e.isRunning()) w = "V: turn the key";
+            else if (!e.isRunning()) w = "Ignition on. Hold F to start";
             if (w != "") ImGui::TextColored(C_GOLD, w);
         }
     }

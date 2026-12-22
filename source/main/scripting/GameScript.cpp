@@ -133,6 +133,18 @@ Vector3 GameScript::getPersonPosition()
     return result;
 }
 
+float GameScript::getPersonAirTime()
+{
+    Character* c = App::GetGameContext()->GetPlayerCharacter();
+    return c ? c->getAirTime() : 0.f;
+}
+
+int GameScript::getPersonJumps()
+{
+    Character* c = App::GetGameContext()->GetPlayerCharacter();
+    return c ? c->getJumps() : 0;
+}
+
 void GameScript::movePerson(const Vector3& vec)
 {
     if (!this->HavePlayerAvatar(__FUNCTION__))

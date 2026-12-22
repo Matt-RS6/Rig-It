@@ -139,6 +139,8 @@ void Character::update(float dt)
 
         Vector3 position = m_character_position; //ASYNCSCENE OLD m_character_scenenode->getPosition();
 
+        m_air_time += dt; // Rig It: back to zero whenever the feet touch something
+
         // gravity force is always on
         position.y += m_character_v_speed * dt;
         m_character_v_speed += dt * -9.8f;
@@ -152,6 +154,7 @@ void Character::update(float dt)
         if (depth > 0.0f)
         {
             m_can_jump = true;
+            if (m_character_v_speed < 1.f) m_air_time = 0.f;
             m_character_v_speed = std::max(0.0f, m_character_v_speed);
             position.y += std::min(depth, 2.0f * dt);
         }
@@ -180,6 +183,7 @@ void Character::update(float dt)
             if (depth > 0.0f)
             {
                 m_can_jump = true;
+                if (m_character_v_speed < 1.f) m_air_time = 0.f;
                 m_character_v_speed = std::max(0.0f, m_character_v_speed);
                 position.y += std::min(depth, 0.05f);
             }
@@ -212,6 +216,7 @@ void Character::update(float dt)
         if (position.y < pheight)
         {
             position.y = pheight;
+            if (m_character_v_speed < 1.f) m_air_time = 0.f;
             m_character_v_speed = 0.0f;
             m_can_jump = true;
         }
@@ -241,8 +246,10 @@ void Character::update(float dt)
         {
             if (RoR::App::GetInputEngine()->getEventBoolValue(EV_CHARACTER_JUMP))
             {
-                m_character_v_speed = 2.0f;
+                m_character_v_speed = 3.6f; // Rig It: a real jump, about 65 cm
                 m_can_jump = false;
+                m_air_time = 0.2f;
+                m_jumps++;
             }
         }
 

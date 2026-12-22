@@ -1,4 +1,4 @@
-// Rig It: the map (V), the small one in the corner, the waypoint and the way there. Data and picture made by tools/world/mapdata.py.
+// Rig It: the map (M), the small one in the corner, the waypoint and the way there. Data and picture made by tools/world/mapdata.py.
 
 const float WORLD = 32768.f;
 const int C_INTER = 0, C_STATE = 1, C_ART = 2, C_STREET = 3, C_RAMP = 4;
@@ -301,7 +301,7 @@ void runMap(float dt)
     mapPanel(panelA, panelS);
     // scale bar and keys along the bottom
     fillBox(vector2(0, DS.y - 50 * U), vector2(DS.x, 50 * U), rgb(0x1b2025, 0.94f)); float x = 28 * U, y = DS.y - 38 * U; color dim = rgb(0xa9b2ba);
-    array<string> K = {"Click", "Right click", "Wheel", "Drag", "V or Esc"}, D = {"set a waypoint", "clear it", "zoom", "move", "close"};
+    array<string> K = {"Click", "Right click", "Wheel", "Drag", "M or Esc"}, D = {"set a waypoint", "clear it", "zoom", "move", "close"};
     for (uint i = 0; i < K.length(); i++) { txt(F_BOLD, 21, vector2(x, y), rgb(0xf5bd3a), K[i]); x += wide(F_BOLD, 21, K[i]) + 9 * U; txt(F_TEXT, 21, vector2(x, y), dim, D[i]); x += wide(F_TEXT, 21, D[i]) + 34 * U; }
     float m = 100.f; while (m * vS < 90.f * U) m *= m == 200.f || m == 2000.f ? 2.5f : 2.f; float w = m * vS; vector2 e(DS.x - 28 * U, DS.y - 18 * U);
     dl.AddLine(e, e - vector2(w, 0), color(1, 1, 1, 1), 3 * U); dl.AddLine(e, e - vector2(0, 9 * U), color(1, 1, 1, 1), 3 * U); dl.AddLine(e - vector2(w, 0), e - vector2(w, 9 * U), color(1, 1, 1, 1), 3 * U);
@@ -309,7 +309,7 @@ void runMap(float dt)
 
     if (released && !dragging && !overUi && !onPanel && screenTime > 0.2f) { if (snap >= 0) setWay(plP[snap]); else setWay(fromMap(MP)); }
     if (ImGui::IsMouseClicked(1) && !onPanel) clearWay();
-    if (screenTime > 0.25f && ImGui::IsKeyPressed(KC_V, false)) closeScreen();
+    if (screenTime > 0.25f && ImGui::IsKeyPressed(KC_M, false)) closeScreen();
     endScreen();
 }
 void mapPanel(vector2 a, vector2 s)

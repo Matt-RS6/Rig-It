@@ -282,7 +282,6 @@ void GameSettings::DrawGameplaySettings()
 
     //DrawGCheckbox(App::gfx_flexbody_cache,     "Enable flexbody cache");
 
-    DrawGCheckbox(App::sim_spawn_running, _LC("GameSettings", "Engines spawn running"));
 
     DrawGCheckbox(App::sim_replay_enabled, _LC("GameSettings", "Replay mode"));
     if (App::sim_replay_enabled->getBool())

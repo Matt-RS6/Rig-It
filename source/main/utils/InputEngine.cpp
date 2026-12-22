@@ -73,7 +73,7 @@ InputEvent eventInfo[] = {
     {"COMMON_RESET_TRUCK",            EV_COMMON_RESET_TRUCK,            "Keyboard I",                   _LC("InputEvent", "reset truck to original starting position")},
     {"COMMON_TOGGLE_RESET_MODE",      EV_COMMON_TOGGLE_RESET_MODE,      "Keyboard EXPL+APOSTROPHE",     _LC("InputEvent", "toggle reset mode")},
     {"COMMON_SECURE_LOAD",            EV_COMMON_SECURE_LOAD,            "Keyboard O",                   _LC("InputEvent", "tie a load to the truck")},
-    {"COMMON_TOGGLE_TRUCK_BEACONS",   EV_COMMON_TOGGLE_TRUCK_BEACONS,   "Keyboard M",                   _LC("InputEvent", "toggle truck beacons")},
+    {"COMMON_TOGGLE_TRUCK_BEACONS",   EV_COMMON_TOGGLE_TRUCK_BEACONS,   "Keyboard EXPL+B",                   _LC("InputEvent", "toggle truck beacons")},
     {"COMMON_TOGGLE_TRUCK_LOW_BEAMS", EV_COMMON_TOGGLE_TRUCK_LOW_BEAMS, "Keyboard EXPL+N",              _LC("InputEvent", "toggle truck low beams")},
     {"COMMON_CYCLE_TRUCK_LIGHTS",     EV_COMMON_CYCLE_TRUCK_LIGHTS,     "Keyboard EXPL+CTRL+N",         _LC("InputEvent", "cycle between light modes")},
     {"COMMON_TOGGLE_TRUCK_HIGH_BEAMS",EV_COMMON_TOGGLE_TRUCK_HIGH_BEAMS,"Keyboard EXPL+SHIFT+N",        _LC("InputEvent", "toggle truck high beams")},
@@ -97,7 +97,7 @@ InputEvent eventInfo[] = {
     {"COMMON_TRUCK_DESCRIPTION",      EV_COMMON_TRUCK_DESCRIPTION,      "Keyboard EXPL+CTRL+T",         _LC("InputEvent", "toggle truck description")},
     {"COMMON_NETCHATDISPLAY",         EV_COMMON_NETCHATDISPLAY,         "Keyboard EXPL+SHIFT+U",        _LC("InputEvent", "display or hide net chat")},
     {"COMMON_NETCHATMODE",            EV_COMMON_NETCHATMODE,            "Keyboard EXPL+CTRL+U",         _LC("InputEvent", "toggle between net chat display modes")},
-    {"COMMON_TOGGLE_STATS",           EV_COMMON_TOGGLE_STATS,           "Keyboard EXPL+F",              _LC("InputEvent", "toggle Ogre statistics (FPS etc.)")},
+    {"COMMON_TOGGLE_STATS",           EV_COMMON_TOGGLE_STATS,           "Keyboard EXPL+CTRL+ALT+S",              _LC("InputEvent", "toggle Ogre statistics (FPS etc.)")},
 
     // Common: savegames
     {"COMMON_QUICKSAVE_01",           EV_COMMON_QUICKSAVE_01,           "Keyboard EXPL+ALT+CTRL+1",     _LC("InputEvent", "save scene in slot 01")},
@@ -152,10 +152,10 @@ InputEvent eventInfo[] = {
     {"TRUCK_CRUISE_CONTROL_READJUST", EV_TRUCK_CRUISE_CONTROL_READJUST, "Keyboard EXPL+CTRL+SPACE",     _LC("InputEvent", "match target speed / rpm with current truck speed / rpm")},
     {"TRUCK_CRUISE_CONTROL_ACCL",     EV_TRUCK_CRUISE_CONTROL_ACCL,     "Keyboard EXPL+CTRL+R",         _LC("InputEvent", "increase target speed / rpm")},
     {"TRUCK_CRUISE_CONTROL_DECL",     EV_TRUCK_CRUISE_CONTROL_DECL,     "Keyboard EXPL+CTRL+F",         _LC("InputEvent", "decrease target speed / rpm")},
-    {"TRUCK_STARTER",                 EV_TRUCK_STARTER,                 "Keyboard EXPL+CTRL+SHIFT+X",                   _LC("InputEvent", "hold to start the engine")},
+    {"TRUCK_STARTER",                 EV_TRUCK_STARTER,                 "Keyboard EXPL+F",                   _LC("InputEvent", "hold to start the engine")},
     {"TRUCK_STEER_LEFT",              EV_TRUCK_STEER_LEFT,              "Keyboard A",                _LC("InputEvent", "steer left")},
     {"TRUCK_STEER_RIGHT",             EV_TRUCK_STEER_RIGHT,             "Keyboard D",               _LC("InputEvent", "steer right")},
-    {"TRUCK_TOGGLE_CONTACT",          EV_TRUCK_TOGGLE_CONTACT,          "Keyboard EXPL+CTRL+X",                   _LC("InputEvent", "toggle ignition")},
+    {"TRUCK_TOGGLE_CONTACT",          EV_TRUCK_TOGGLE_CONTACT,          "Keyboard EXPL+V",                   _LC("InputEvent", "toggle ignition")},
     {"TRUCK_TOGGLE_FORWARDCOMMANDS",  EV_TRUCK_TOGGLE_FORWARDCOMMANDS,  "Keyboard EXPL+CTRL+SHIFT+F",   _LC("InputEvent", "toggle forwardcommands")},
     {"TRUCK_TOGGLE_IMPORTCOMMANDS",   EV_TRUCK_TOGGLE_IMPORTCOMMANDS,   "Keyboard EXPL+CTRL+SHIFT+I",   _LC("InputEvent", "toggle importcommands")},
     {"TRUCK_TOGGLE_PHYSICS",          EV_TRUCK_TOGGLE_PHYSICS,          "Keyboard END",                 _LC("InputEvent", "toggle physics")},
@@ -414,7 +414,7 @@ using namespace std;
 using namespace Ogre;
 using namespace OIS;
 
-const std::string InputEngine::DEFAULT_MAPFILE = "rigit_keys.map";
+const std::string InputEngine::DEFAULT_MAPFILE = "rigit_keys_2.map";
 
 InputEngine::InputEngine() :
      free_joysticks(0)

@@ -409,6 +409,20 @@ void SoundManager::Update(const float dt)
     m_listener_is_underwater = (water != nullptr ? water->IsUnderWater(m_listener_position) : false);
 
     this->UpdateGlobalDopplerFactor();
+    // Rig It: a sound that has played to its end gives its place back, or footsteps would crowd out the engine
+    for (int i = 0; i < hardware_sources_num; i++)
+    {
+        const int k = hardware_sources_map[i];
+        if (k < 0 || audio_sources[k]->loop)
+            continue;
+        ALint state = 0;
+        alGetSourcei(hardware_sources[i], AL_SOURCE_STATE, &state);
+        if (state != AL_PLAYING)
+        {
+            audio_sources[k]->should_play = false;
+            this->retire(k);
+        }
+    }
     this->recomputeAllSources();
     this->UpdateAlListener();
     this->UpdateListenerEnvironment();

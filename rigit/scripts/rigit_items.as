@@ -57,7 +57,7 @@ string carriedKind() { ItemClass@ c = carried(); return @c == null ? "" : info(c
 bool isCargo(string k) { return k.findFirst("crate") == 0 || k == "drum"; }
 
 // ---- in your hands, or on the garage's chain hoist when it is too heavy for that ----
-vector3 hoistAt; float hoistYaw = 0.f; Ogre::SceneNode@ chainTop = null; Ogre::SceneNode@ chainLow = null;
+vector3 hoistAt, hoistWas; float hoistYaw = 0.f; Ogre::SceneNode@ chainTop = null; Ogre::SceneNode@ chainLow = null;
 const float ROOF = 4.9f;
 void holdItem(ItemClass@ a, float ahead = 0.72f, float up = 1.12f)
 {
@@ -71,6 +71,7 @@ float reachAhead(ItemClass@ a) { vector3 h = a.getHalfSize(); return 0.7f + (h.x
 void hoistItem(ItemClass@ a)
 {
     if (!inGarage(pos)) { say("The hoist stays in the garage"); putDown(); return; }
+    if (flat(hoistWas, hoistAt) + abs(hoistWas.y - hoistAt.y) > 0.25f * frameTime) playLoop("ratchet", vector3(hoistAt.x, gLift.y + ROOF, hoistAt.z), 0.25f); hoistWas = hoistAt;
     BeamClass@ t = workTruck(); vector3 h = a.getHalfSize(), want = pos + fwd * reachAhead(a); float floor_ = gLift.y;
     bool over = @t != null && flat(t.getVehiclePosition(), want) < 3.6f; float clear = 0.35f;
     if (over) clear = nodeAt(t, "fr_A4Rd").y - floor_ + (info(a).kind.findFirst("cab") == 0 || info(a).kind.findFirst("bed") == 0 ? 0.35f : 0.75f);
@@ -95,7 +96,7 @@ void pickUp(ItemClass@ a)
         if (!inGarage(a.getPosition())) { bad("Too heavy to carry. It takes the garage hoist"); return; }
         hoistAt = a.getPosition(); vector3 x = a.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; say("On the hoist");
     }
-    carryId = a.getId();
+    carryId = a.getId(); play("pick", pos); play(dropSound(info(a).kind), a.getPosition(), 0.22f);
 }
 void putDown()
 {
@@ -105,8 +106,9 @@ void putDown()
     {
         BeamClass@ t = workTruck();
         if (@t != null) { vector3 l = toTruck(t, c.getPosition()); float w = h.x < h.z ? h.z : h.x; if (abs(l.z) < 1.05f + h.z && l.x > -1.1f - h.x && l.x < rigOf(t).tail() + 0.3f + h.x) { bad("Swing it clear of the truck first"); return; } }
-        carryId = -1; c.carryTo(vector3(hoistAt.x, gLift.y + h.y + 0.02f, hoistAt.z), yawQ(hoistYaw)); hideChain(); return;
+        carryId = -1; c.carryTo(vector3(hoistAt.x, gLift.y + h.y + 0.02f, hoistAt.z), yawQ(hoistYaw)); hideChain(); play(dropSound(info(c).kind), c.getPosition()); return;
     }
+    play(dropSound(info(c).kind), pos, 0.6f);
     carryId = -1; holdItem(c, 0.62f + (h.x > h.z ? h.x : h.z), h.y + 0.12f);
 }
 void destroyCarried() { if (carryId >= 0) dropItem(carryId); carryId = -1; hideChain(); }
@@ -150,7 +152,7 @@ void loadIntoBed(BeamClass@ truck)
     ItemClass@ c = carried(); vector3 w;
     if (@c == null) return;
     if (!freeSlot(truck, c.getHalfSize().y, w)) { bad("The bed is full"); return; }
-    c.carryTo(w, truckTurn(truck)); carryId = -1; say("Loaded the " + itemTitle(info(c).kind));
+    c.carryTo(w, truckTurn(truck)); carryId = -1; play(dropSound(info(c).kind), w, 0.8f); play("step_metal_1", w, 0.6f); say("Loaded the " + itemTitle(info(c).kind));
 }
 
 void offerItems()

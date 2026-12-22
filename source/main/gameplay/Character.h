@@ -56,6 +56,8 @@ public:
     Ogre::Vector3  getPosition();
     void           setPosition(Ogre::Vector3 position);
     void           setRotation(Ogre::Radian rotation);
+    float          getAirTime() const                   { return m_air_time; } //!< Rig It: 0 = standing
+    int            getJumps() const                     { return m_jumps; }    //!< Rig It: how often it has jumped so far
     void           move(Ogre::Vector3 offset);
     void           update(float dt);
     void           updateCharacterRotation();
@@ -80,6 +82,8 @@ private:
     int              m_stream_id;
     int              m_source_id;
     bool             m_can_jump;
+    float            m_air_time = 0.f;
+    int              m_jumps = 0;
     bool             m_is_remote;
     std::string      m_anim_name;
     float            m_anim_time;

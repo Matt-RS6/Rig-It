@@ -16,6 +16,19 @@ author texture -1 Rig_It
 brakes
 3200, 6000
 
+disabledefaultsounds
+
+soundsources
+fr_A3Ru, rigit/key
+fr_A3Rd, rigit/tyres
+fr_A3Ru, rigit/wind
+fr_A3Rd, rigit/skid
+fr_A1Rd, rigit/crash
+fr_A1Ru, rigit/horn
+fr_A3Rd, rigit/shift
+fr_A3Ru, tracks/default_creak
+fr_A3Ru, tracks/default_turn_signal
+
 cameras
 fr_A3Rd, fr_A4Rd, fr_A3Ld
 
@@ -15192,6 +15205,56 @@ end_section
 section -1 engine_v8
 engoption
 0.35, c, 6000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08
+end_section
+
+section -1 engine_i4
+soundsources
+en_T, rigit/starter_i4
+end_section
+
+section -1 engine_i4&exhaust
+soundsources
+fr_A5Rd, rigit/i4_on
+end_section
+
+section -1 engine_i4&exhaust
+soundsources
+fr_A5Rd, rigit/i4_off
+end_section
+
+section -1 engine_i4&!exhaust
+soundsources
+en_T, rigit/i4_open
+end_section
+
+section -1 engine_i4&!exhaust
+soundsources
+en_T, rigit/i4_off
+end_section
+
+section -1 engine_v8
+soundsources
+en_T, rigit/starter_v8
+end_section
+
+section -1 engine_v8&exhaust
+soundsources
+fr_A5Rd, rigit/v8_on
+end_section
+
+section -1 engine_v8&exhaust
+soundsources
+fr_A5Rd, rigit/v8_off
+end_section
+
+section -1 engine_v8&!exhaust
+soundsources
+en_T, rigit/v8_open
+end_section
+
+section -1 engine_v8&!exhaust
+soundsources
+en_T, rigit/v8_off
 end_section
 
 section -1 !engine

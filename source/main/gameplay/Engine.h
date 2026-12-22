@@ -217,6 +217,7 @@ private:
     int            m_engine_turbo_mode;     //!< Engine attribute
     bool           m_engine_is_running;     //!< Engine state
     bool           m_start_blocked = false; //!< Rig It
+    bool           m_key_pressed = false;   //!< Rig It
     float          m_fuel_capacity = 60.f;  //!< Rig It: tank size, litres
     float          m_fuel = 60.f;           //!< Rig It: litres in the tank
     float          m_fuel_rate = 0.f;       //!< Rig It: current use, litres per hour
