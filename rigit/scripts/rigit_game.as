@@ -110,7 +110,7 @@ void startStory()
     if (isNew)
     {
         game.setPersonPosition(G_START); game.setPersonRotation(radian(atan2(G_BENCH.z - G_START.z, G_BENCH.x - G_START.x)));
-        ItemClass@ st = spawnItem("engine_stand", garagePoint(-5.3f, 1.3f, 0.02f), GARAGE_YAW + 180.f); ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
+        ItemClass@ st = spawnItem("engine_stand", garagePoint(-6.3f, 5.3f, 0.02f), GARAGE_YAW + 180.f); ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
         spawnItem("gascan", G_CAN + vector3(0, 0.05f, 0), GARAGE_YAW);
     }
     else

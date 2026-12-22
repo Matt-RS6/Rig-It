@@ -270,10 +270,11 @@ void aimSpots(BeamClass@ t)
     @aim = null; if (spots.length() == 0) { aimId = ""; return; }
     DS = game.getDisplaySize(); U = DS.y / 1080.f; vector3 cam = game.getCameraPosition(), dir_ = game.getCameraDirection(), hand = pos + fwd * 0.45f + vector3(0, 1.05f, 0); vector2 mid = DS * 0.5f; string k = carriedKind(); bool lift_ = k != "" && heavyKind(k);
     for (uint i = 0; i < hosts.length(); i++) hosts[i].place();
+    vector3 eyes = pos + fwd * 0.5f + vector3(-fwd.z, 0, fwd.x) * 0.55f + vector3(0, 1.2f, 0);                       // past the right shoulder: that is where you look
     float first = 99.f;
     for (uint i = 0; i < spots.length(); i++)
     {
-        Spot@ p = spots[i]; Host@ h = p.h; vector3 me_ = h.local(pos + vector3(0, 1.2f, 0)), ha = h.local(hand); p.under = -1; p.more = 0; p.hit = false; p.off = p.score = 9999.f;
+        Spot@ p = spots[i]; Host@ h = p.h; vector3 me_ = h.local(eyes), ha = h.local(hand); p.under = -1; p.more = 0; p.hit = false; p.off = p.score = 9999.f;
         // wide parts keep their marker on your side
         vector3 c = (p.lo + p.hi) * 0.5f, z = p.hi - p.lo; if (z.x > 1.f) c.x = slide(me_.x, p.lo.x, p.hi.x, 0.6f); if (z.z > 0.42f && abs(c.z) < 0.15f) c.z = slide(me_.z * 3.f, p.lo.z, p.hi.z, p.s == S_ENGINE ? 0.1f : 0.62f); p.lp = c; p.at = h.world(c);
         vector3 q(beyond(ha.x, p.lo.x, p.hi.x), beyond(ha.y, p.lo.y, p.hi.y) * 0.35f, beyond(ha.z, p.lo.z, p.hi.z)); p.d = q.length();
