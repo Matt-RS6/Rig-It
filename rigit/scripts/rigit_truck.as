@@ -304,7 +304,7 @@ void offerTruck(BeamClass@ t)
     pick = near_[now_].slot; if (pick < 0) return;
     float kg = KD_KG[kindOf(k == "" ? r.kind[pick] : k)], hold = 1.6f + (kg > 60 ? 2.f : kg / 30.f); string cnd = pct(r.cond[pick]);
     if (k == "") offer("off:" + pick, "Take off the " + partName(r, pick) + " (" + cnd + ")", 0.2f, hold);
-    else offer("fit:" + pick, "Fit the " + lower(kindTitle(k)) + (KD_FIT[kindOf(k)].length() > 1 ? ", " + sideName(pick) : ""), 0.1f, hold);
+    else offer("fit:" + pick, "Fit the " + itemTitle(k) + (KD_FIT[kindOf(k)].length() > 1 ? ", " + sideName(pick) : ""), 0.1f, hold);
 }
 string sideName(int s) { int c = cornerOf(s); if (c >= 0) return W_NAME[c]; string e = SL_ID[s].substr(SL_ID[s].length() - 2); return e == "_L" ? "left" : e == "_R" ? "right" : ""; }
 string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 || KD_FIT[kindOf(r.kind[s])][0] != s ? lower(SL_TITLE[s]) : lower(kindTitle(r.kind[s])); }

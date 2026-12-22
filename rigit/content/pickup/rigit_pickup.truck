@@ -1806,12 +1806,14 @@ section -1 axle&f0
 nodes2
 ax_RI, 2.860, 0.390, -0.725, l, 14.0
 ax_RO, 2.860, 0.390, -0.965, l, 14.0
-ax_RU, 2.860, 0.600, -0.600, lc, 10.0
+ax_RU, 2.860, 0.600, -0.600, lc, 8.0
 ax_LI, 2.860, 0.390, 0.725, l, 14.0
 ax_LO, 2.860, 0.390, 0.965, l, 14.0
-ax_LU, 2.860, 0.600, 0.600, lc, 10.0
-ax_DT, 2.860, 0.620, 0.000, lc, 10.0
-ax_DB, 2.640, 0.390, 0.000, l, 10.0
+ax_LU, 2.860, 0.600, 0.600, lc, 8.0
+ax_RP, 2.520, 0.440, -0.600, lc, 8.0
+ax_LP, 2.520, 0.440, 0.600, lc, 8.0
+ax_DT, 2.860, 0.620, 0.000, lc, 9.8
+ax_DB, 2.640, 0.390, 0.000, l, 8.0
 beams
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 ax_RI, ax_RO, i
@@ -1819,28 +1821,45 @@ ax_RI, ax_RU, i
 ax_RI, ax_LI, i
 ax_RI, ax_LO, i
 ax_RI, ax_LU, i
+ax_RI, ax_RP, i
+ax_RI, ax_LP, i
 ax_RI, ax_DT, i
 ax_RI, ax_DB, i
 ax_RO, ax_RU, i
 ax_RO, ax_LI, i
 ax_RO, ax_LO, i
 ax_RO, ax_LU, i
+ax_RO, ax_RP, i
+ax_RO, ax_LP, i
 ax_RO, ax_DT, i
 ax_RO, ax_DB, i
 ax_RU, ax_LI, i
 ax_RU, ax_LO, i
 ax_RU, ax_LU, i
+ax_RU, ax_RP, i
+ax_RU, ax_LP, i
 ax_RU, ax_DT, i
 ax_RU, ax_DB, i
 ax_LI, ax_LO, i
 ax_LI, ax_LU, i
+ax_LI, ax_RP, i
+ax_LI, ax_LP, i
 ax_LI, ax_DT, i
 ax_LI, ax_DB, i
 ax_LO, ax_LU, i
+ax_LO, ax_RP, i
+ax_LO, ax_LP, i
 ax_LO, ax_DT, i
 ax_LO, ax_DB, i
+ax_LU, ax_RP, i
+ax_LU, ax_LP, i
 ax_LU, ax_DT, i
 ax_LU, ax_DB, i
+ax_RP, ax_LP, i
+ax_RP, ax_DT, i
+ax_RP, ax_DB, i
+ax_LP, ax_DT, i
+ax_LP, ax_DB, i
 ax_DT, ax_DB, i
 ax_RI, fr_A4Rd, i
 ax_DT, fr_A5Ru, i
@@ -1855,7 +1874,7 @@ ax_RO
 ax_LO
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_axle.mesh
-forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_DT ax_DB
+forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_RP ax_LP ax_DT ax_DB
 end_section
 
 section -1 leaf_R&f0
@@ -1920,7 +1939,7 @@ end_section
 
 section -1 wheel_RR&f0
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_A5Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -1928,7 +1947,7 @@ end_section
 
 section -1 wheel_RL&f0
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_A5Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -1938,12 +1957,14 @@ section -1 axle&f1
 nodes2
 ax_RI, 3.340, 0.390, -0.725, l, 14.0
 ax_RO, 3.340, 0.390, -0.965, l, 14.0
-ax_RU, 3.340, 0.600, -0.600, lc, 10.0
+ax_RU, 3.340, 0.600, -0.600, lc, 8.0
 ax_LI, 3.340, 0.390, 0.725, l, 14.0
 ax_LO, 3.340, 0.390, 0.965, l, 14.0
-ax_LU, 3.340, 0.600, 0.600, lc, 10.0
-ax_DT, 3.340, 0.620, 0.000, lc, 10.0
-ax_DB, 3.120, 0.390, 0.000, l, 10.0
+ax_LU, 3.340, 0.600, 0.600, lc, 8.0
+ax_RP, 3.000, 0.440, -0.600, lc, 8.0
+ax_LP, 3.000, 0.440, 0.600, lc, 8.0
+ax_DT, 3.340, 0.620, 0.000, lc, 9.8
+ax_DB, 3.120, 0.390, 0.000, l, 8.0
 beams
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 ax_RI, ax_RO, i
@@ -1951,28 +1972,45 @@ ax_RI, ax_RU, i
 ax_RI, ax_LI, i
 ax_RI, ax_LO, i
 ax_RI, ax_LU, i
+ax_RI, ax_RP, i
+ax_RI, ax_LP, i
 ax_RI, ax_DT, i
 ax_RI, ax_DB, i
 ax_RO, ax_RU, i
 ax_RO, ax_LI, i
 ax_RO, ax_LO, i
 ax_RO, ax_LU, i
+ax_RO, ax_RP, i
+ax_RO, ax_LP, i
 ax_RO, ax_DT, i
 ax_RO, ax_DB, i
 ax_RU, ax_LI, i
 ax_RU, ax_LO, i
 ax_RU, ax_LU, i
+ax_RU, ax_RP, i
+ax_RU, ax_LP, i
 ax_RU, ax_DT, i
 ax_RU, ax_DB, i
 ax_LI, ax_LO, i
 ax_LI, ax_LU, i
+ax_LI, ax_RP, i
+ax_LI, ax_LP, i
 ax_LI, ax_DT, i
 ax_LI, ax_DB, i
 ax_LO, ax_LU, i
+ax_LO, ax_RP, i
+ax_LO, ax_LP, i
 ax_LO, ax_DT, i
 ax_LO, ax_DB, i
+ax_LU, ax_RP, i
+ax_LU, ax_LP, i
 ax_LU, ax_DT, i
 ax_LU, ax_DB, i
+ax_RP, ax_LP, i
+ax_RP, ax_DT, i
+ax_RP, ax_DB, i
+ax_LP, ax_DT, i
+ax_LP, ax_DB, i
 ax_DT, ax_DB, i
 ax_RI, fr_A5Rd, i
 ax_DT, fr_B0Ru, i
@@ -1987,7 +2025,7 @@ ax_RO
 ax_LO
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_axle.mesh
-forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_DT ax_DB
+forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_RP ax_LP ax_DT ax_DB
 end_section
 
 section -1 leaf_R&f1
@@ -2052,7 +2090,7 @@ end_section
 
 section -1 wheel_RR&f1
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2060,7 +2098,7 @@ end_section
 
 section -1 wheel_RL&f1
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2070,12 +2108,14 @@ section -1 axle&f2
 nodes2
 ax_RI, 3.820, 0.390, -0.725, l, 14.0
 ax_RO, 3.820, 0.390, -0.965, l, 14.0
-ax_RU, 3.820, 0.600, -0.600, lc, 10.0
+ax_RU, 3.820, 0.600, -0.600, lc, 8.0
 ax_LI, 3.820, 0.390, 0.725, l, 14.0
 ax_LO, 3.820, 0.390, 0.965, l, 14.0
-ax_LU, 3.820, 0.600, 0.600, lc, 10.0
-ax_DT, 3.820, 0.620, 0.000, lc, 10.0
-ax_DB, 3.600, 0.390, 0.000, l, 10.0
+ax_LU, 3.820, 0.600, 0.600, lc, 8.0
+ax_RP, 3.480, 0.440, -0.600, lc, 8.0
+ax_LP, 3.480, 0.440, 0.600, lc, 8.0
+ax_DT, 3.820, 0.620, 0.000, lc, 9.8
+ax_DB, 3.600, 0.390, 0.000, l, 8.0
 beams
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 ax_RI, ax_RO, i
@@ -2083,28 +2123,45 @@ ax_RI, ax_RU, i
 ax_RI, ax_LI, i
 ax_RI, ax_LO, i
 ax_RI, ax_LU, i
+ax_RI, ax_RP, i
+ax_RI, ax_LP, i
 ax_RI, ax_DT, i
 ax_RI, ax_DB, i
 ax_RO, ax_RU, i
 ax_RO, ax_LI, i
 ax_RO, ax_LO, i
 ax_RO, ax_LU, i
+ax_RO, ax_RP, i
+ax_RO, ax_LP, i
 ax_RO, ax_DT, i
 ax_RO, ax_DB, i
 ax_RU, ax_LI, i
 ax_RU, ax_LO, i
 ax_RU, ax_LU, i
+ax_RU, ax_RP, i
+ax_RU, ax_LP, i
 ax_RU, ax_DT, i
 ax_RU, ax_DB, i
 ax_LI, ax_LO, i
 ax_LI, ax_LU, i
+ax_LI, ax_RP, i
+ax_LI, ax_LP, i
 ax_LI, ax_DT, i
 ax_LI, ax_DB, i
 ax_LO, ax_LU, i
+ax_LO, ax_RP, i
+ax_LO, ax_LP, i
 ax_LO, ax_DT, i
 ax_LO, ax_DB, i
+ax_LU, ax_RP, i
+ax_LU, ax_LP, i
 ax_LU, ax_DT, i
 ax_LU, ax_DB, i
+ax_RP, ax_LP, i
+ax_RP, ax_DT, i
+ax_RP, ax_DB, i
+ax_LP, ax_DT, i
+ax_LP, ax_DB, i
 ax_DT, ax_DB, i
 ax_RI, fr_M0Rd, i
 ax_DT, fr_B0Ru, i
@@ -2119,7 +2176,7 @@ ax_RO
 ax_LO
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_axle.mesh
-forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_DT ax_DB
+forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_RP ax_LP ax_DT ax_DB
 end_section
 
 section -1 leaf_R&f2
@@ -2184,7 +2241,7 @@ end_section
 
 section -1 wheel_RR&f2
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2192,7 +2249,7 @@ end_section
 
 section -1 wheel_RL&f2
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2202,12 +2259,14 @@ section -1 axle&f3
 nodes2
 ax_RI, 4.300, 0.390, -0.725, l, 14.0
 ax_RO, 4.300, 0.390, -0.965, l, 14.0
-ax_RU, 4.300, 0.600, -0.600, lc, 10.0
+ax_RU, 4.300, 0.600, -0.600, lc, 8.0
 ax_LI, 4.300, 0.390, 0.725, l, 14.0
 ax_LO, 4.300, 0.390, 0.965, l, 14.0
-ax_LU, 4.300, 0.600, 0.600, lc, 10.0
-ax_DT, 4.300, 0.620, 0.000, lc, 10.0
-ax_DB, 4.080, 0.390, 0.000, l, 10.0
+ax_LU, 4.300, 0.600, 0.600, lc, 8.0
+ax_RP, 3.960, 0.440, -0.600, lc, 8.0
+ax_LP, 3.960, 0.440, 0.600, lc, 8.0
+ax_DT, 4.300, 0.620, 0.000, lc, 9.8
+ax_DB, 4.080, 0.390, 0.000, l, 8.0
 beams
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 ax_RI, ax_RO, i
@@ -2215,28 +2274,45 @@ ax_RI, ax_RU, i
 ax_RI, ax_LI, i
 ax_RI, ax_LO, i
 ax_RI, ax_LU, i
+ax_RI, ax_RP, i
+ax_RI, ax_LP, i
 ax_RI, ax_DT, i
 ax_RI, ax_DB, i
 ax_RO, ax_RU, i
 ax_RO, ax_LI, i
 ax_RO, ax_LO, i
 ax_RO, ax_LU, i
+ax_RO, ax_RP, i
+ax_RO, ax_LP, i
 ax_RO, ax_DT, i
 ax_RO, ax_DB, i
 ax_RU, ax_LI, i
 ax_RU, ax_LO, i
 ax_RU, ax_LU, i
+ax_RU, ax_RP, i
+ax_RU, ax_LP, i
 ax_RU, ax_DT, i
 ax_RU, ax_DB, i
 ax_LI, ax_LO, i
 ax_LI, ax_LU, i
+ax_LI, ax_RP, i
+ax_LI, ax_LP, i
 ax_LI, ax_DT, i
 ax_LI, ax_DB, i
 ax_LO, ax_LU, i
+ax_LO, ax_RP, i
+ax_LO, ax_LP, i
 ax_LO, ax_DT, i
 ax_LO, ax_DB, i
+ax_LU, ax_RP, i
+ax_LU, ax_LP, i
 ax_LU, ax_DT, i
 ax_LU, ax_DB, i
+ax_RP, ax_LP, i
+ax_RP, ax_DT, i
+ax_RP, ax_DB, i
+ax_LP, ax_DT, i
+ax_LP, ax_DB, i
 ax_DT, ax_DB, i
 ax_RI, fr_M1Rd, i
 ax_DT, fr_B0Ru, i
@@ -2251,7 +2327,7 @@ ax_RO
 ax_LO
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_axle.mesh
-forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_DT ax_DB
+forset names ax_RI ax_RO ax_RU ax_LI ax_LO ax_LU ax_RP ax_LP ax_DT ax_DB
 end_section
 
 section -1 leaf_R&f3
@@ -2316,7 +2392,7 @@ end_section
 
 section -1 wheel_RR&f3
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_RO, ax_RI, 9999, 1, 1, fr_B0Rd, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2324,7 +2400,7 @@ end_section
 
 section -1 wheel_RL&f3
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 2.2, -1, -1
+set_node_defaults -1, 1.65, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, ax_LI, ax_LO, 9999, 1, 1, fr_B0Ld, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2379,7 +2455,7 @@ end_section
 section -1 coil_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 92000, 6200, 0.60, 0.60, 1.097, i
+hR_BL, fr_STR, 92000, 6200, 0.60, 0.60, 1.098, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_R.mesh
 forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR
@@ -2393,7 +2469,7 @@ end_section
 
 section -1 wheel_FR
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 1.6, -1, -1
+set_node_defaults -1, 1.3, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, hR_AO, hR_AI, 9999, 1, 0, fr_LRR, 60, 400000, 600, r, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -2448,7 +2524,7 @@ end_section
 section -1 coil_L
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 92000, 6200, 0.60, 0.60, 1.097, i
+hL_BL, fr_STL, 92000, 6200, 0.60, 0.60, 1.098, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_L.mesh
 forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL
@@ -2462,7 +2538,7 @@ end_section
 
 section -1 wheel_FL
 set_beam_defaults 900000, 500, 1500000, 4000000
-set_node_defaults -1, 1.6, -1, -1
+set_node_defaults -1, 1.3, -1, -1
 meshwheels2
 0.390, 0.228, 0.24, 16, hL_AI, hL_AO, 9999, 1, 0, fr_LRL, 60, 400000, 600, l, pickup_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
@@ -14946,22 +15022,22 @@ end_section
 
 section -1 engine_i4&diff_273
 engine
-1200, 4700, 330.0, 2.73, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1200, 4700, 345.0, 2.73, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
 end_section
 
 section -1 engine_i4&diff_342
 engine
-1200, 4700, 330.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1200, 4700, 345.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
 end_section
 
 section -1 engine_i4&diff_410
 engine
-1200, 4700, 330.0, 4.10, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1200, 4700, 345.0, 4.10, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
 end_section
 
 section -1 engine_i4&!diff
 engine
-1200, 4700, 330.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
+1200, 4700, 345.0, 3.42, 2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0
 end_section
 
 section -1 engine_i4

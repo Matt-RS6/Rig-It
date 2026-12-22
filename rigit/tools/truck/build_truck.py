@@ -113,8 +113,9 @@ def part(token, nodes, kg, inner=None, reach=99, tail=False, near=2, g='mount', 
 for n in range(4):
     s = section(f'axle&f{n}'); x = AX(n); F = FR[n]; P = {}
     for sd, g in SIDE: P[f'ax_{sd}I'] = (x,.39,.725*g); P[f'ax_{sd}O'] = (x,.39,.965*g); P[f'ax_{sd}U'] = (x,.60,.60*g)
+    for sd, g in SIDE: P[f'ax_{sd}P'] = (x-.34,.44,.60*g)             # keeps the wheel ends from bending fore and aft
     P['ax_DT'] = (x,.62,0); P['ax_DB'] = (x-.22,.39,0)
-    for k, p in P.items(): s.node(k, *p, 14 if k[-1] in 'IO' else 10, 'c' if k in ('ax_DT','ax_RU','ax_LU') else '')
+    for k, p in P.items(): s.node(k, *p, 14 if k[-1] in 'IO' else 8, 'c' if k in ('ax_DT','ax_RU','ax_LU','ax_RP','ax_LP') else '')
     s.mesh(P, 'susp'); s.body('axle', P, XR(n))
     for sd in 'RL':
         s.beam(f'ax_{sd}I', f"fr_{F['far']}{sd}d", 'susp'); s.beam('ax_DT', f"fr_{F['back']}{sd}u", 'susp')
@@ -128,7 +129,7 @@ for n in range(4):
     fr = [f'fr_{k}{sd}{v}' for k, _ in F['st'] for sd in 'RL' for v in 'ud']
     section(f'exhaust&f{n}').body('exhaust_%d' % n, fr); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
     for sd, a, b, lr in (('R','O','I','r'),('L','I','O','l')):
-        w = section(f'wheel_R{sd}&f{n}'); w.line('wheels', f"0.390, 0.228, 0.24, 16, ax_{sd}{a}, ax_{sd}{b}, 9999, 1, 1, fr_{F['back']}{sd}d, 60, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire"); w.grip = 2.2
+        w = section(f'wheel_R{sd}&f{n}'); w.line('wheels', f"0.390, 0.228, 0.24, 16, ax_{sd}{a}, ax_{sd}{b}, 9999, 1, 1, fr_{F['back']}{sd}d, 60, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire"); w.grip = 1.65
 for sd, g in SIDE:
     s = section('hub_'+sd); H = {}
     for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70)): H[f'h{sd}_{k}'] = (x, y, z*g)
@@ -139,7 +140,7 @@ for sd, g in SIDE:
     s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL']); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU']); s.body('knuckle_'+sd, H); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'])
     section('coil_'+sd).body('coil_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']); section('brake_F'+sd).body('brake_F'+sd, H)
     a, b, lr = ('AO','AI','r') if sd == 'R' else ('AI','AO','l')
-    w = section('wheel_F'+sd); w.line('wheels', f'0.390, 0.228, 0.24, 16, h{sd}_{a}, h{sd}_{b}, 9999, 1, 0, fr_LR{sd}, 60, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire'); w.grip = 1.6
+    w = section('wheel_F'+sd); w.line('wheels', f'0.390, 0.228, 0.24, 16, h{sd}_{a}, h{sd}_{b}, 9999, 1, 0, fr_LR{sd}, 60, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire'); w.grip = 1.3
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
@@ -268,7 +269,7 @@ for sd in 'RL':
 
 # ---------------------------------------------------------------- engines and gearing
 GEARS = '2.90, 0.0, 2.48, 1.48, 1.00, 0.75, -1.0'
-ENG = {'engine_i4': ('1200, 4700, 330.0', '0.22, c, 3600, 0.30, 0.5, 0.2, 350, 750, 0.12, 0.06'), 'engine_v8': ('1300, 4500, 560.0', '0.35, c, 6000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08')}
+ENG = {'engine_i4': ('1200, 4700, 345.0', '0.22, c, 3600, 0.30, 0.5, 0.2, 350, 750, 0.12, 0.06'), 'engine_v8': ('1300, 4500, 560.0', '0.35, c, 6000, 0.35, 0.6, 0.2, 350, 700, 0.15, 0.08')}
 for e, (line, opt) in ENG.items():
     for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {GEARS}')
     s = section(f'{e}&!diff'); s.line('engine', f'{line}, 3.42, {GEARS}'); section(e).line('engoption', opt)

@@ -40,7 +40,7 @@ void openGroup(int g)
     if (g == -2) { for (uint i = 0; i < SUPPLY.length(); i++) { shopRows.insertLast(i); menuLine(kindName(SUPPLY[i]), cash(SUPPLY_COST[i])); } return; }
     if (g == int(GROUPS.length()))
     {
-        menuNote = "The crew lifts everything off, swaps the rails and puts it back. A longer frame takes a bigger cab or a longer bed: " + room(rig.frame) + " on yours.";
+        menuNote = "The crew lifts everything off, swaps the rails and puts it all back. A longer frame has room for a bigger cab or a longer bed.";
         for (int n = 0; n < 4; n++) { shopRows.insertLast(n); menuLine(FRAME_TITLE[n] + ": " + room(n), n == rig.frame ? "fitted" : cash(frameCost(n))); }
         return;
     }
