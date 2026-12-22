@@ -26,24 +26,29 @@ def balance(a, target, amount=.8):
     g = np.interp(np.log2(np.maximum(f, 1)), np.log2(OCT), d); return np.fft.irfft(A*10**(g/20), len(a))
 
 # ---------------------------------------------------------------- engines
+# i4, v8: gas. v6: gas, a bang every 120 degrees from alternate sides. d4, d6: diesels. t on the end: turbo, which swallows most of the bark
 def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2):
+    turbo = kind.endswith('t'); kind = kind.rstrip('t'); diesel = kind[0] == 'd'; four = kind[1] == '4'
     r = seed(name); cyc = 120/rpm; n = max(4, round(sec/cyc)); N = int(round(n*cyc*SR)); T = N/SR/n; t = np.arange(N)/SR
-    if kind == 'i4': fire = [(k*180, k % 4, 0) for k in range(4)]
+    if four: fire = [(k*180, k % 4, 0) for k in range(4)]
+    elif kind in ('v6', 'd6'): fire = [(k*120, c, k % 2) for k, c in enumerate((1,6,5,4,3,2))]
     else: fire = [(k*90, c, (c-1) % 2) for k, c in enumerate((1,8,4,3,6,5,7,2))]          # each bank fires unevenly: the V8 burble
     trim = 1+r.normal(0, .05 if load else .09, 9); bank = [np.zeros(N), np.zeros(N)]; intake = np.zeros(N); gate = np.zeros(N); tick = np.zeros(N)
     wob = .05 if rpm > 1500 else .16                       # no two firings are alike, least of all at idle
+    if diesel: wob *= .6                                   # full air every time, so they are even, and hard
     for c in range(n):
         for deg, cyl, b in fire:
-            a = trim[cyl]*(1+r.normal(0, wob))*(1 if load else .8); t0 = (c+(deg+r.normal(0, 1.2))/720)*T; tau = .0011+.045*T*(.8 if load else 1.15)
+            a = trim[cyl]*(1+r.normal(0, wob))*(1 if load else .8); t0 = (c+(deg+r.normal(0, 1.2))/720)*T; tau = .0011+.045*T*(.8 if load else 1.15)*(.72 if diesel else 1)
             k = np.arange(int(tau*9*SR)); x = k/SR/tau; p = x*np.exp(1-x)-.32*np.exp(-((x-4)/1.6)**2); i = (int(t0*SR)+k) % N
             bank[b][i] += a*p; gate[i] += a*np.exp(-x)*(x > .1)
-            t1 = t0+T*(.27 if kind == 'i4' else .25); k = np.arange(int(T*.22*SR)); x = k/len(k); intake[(int(t1*SR)+k) % N] += -np.sin(np.pi*x)**2*(1+r.normal(0, .06))
+            t1 = t0+T*(.27 if four else .25); k = np.arange(int(T*.22*SR)); x = k/len(k); intake[(int(t1*SR)+k) % N] += -np.sin(np.pi*x)**2*(1+r.normal(0, .06))
             for q, g in ((0,1.),(.24,.7),(.5,.8),(.73,.6)):          # valves and lifters tapping
                 k = np.arange(150); i = int((t0+q*T+r.normal(0, .0002))*SR); tick[(i+k) % N] += g*trim[cyl]*r.normal(1, .25)*np.exp(-k/22)*np.sin(k*(.52+.09*cyl/8))
     pipe = lambda L, loss: (lambda f: 1/abs(1+loss*np.exp(-(f/900)**1.2)*np.exp(-2j*np.pi*f*2*L/520)))
-    A = filt(bank[0], pipe(3.1, .55)); B = filt(bank[1], pipe(3.9, .55)) if kind == 'v8' else 0
+    A = filt(bank[0], pipe(3.1, .55)); B = filt(bank[1], pipe(3.9, .55)) if kind == 'v8' else filt(bank[1], pipe(*((3.6, .50) if kind == 'v6' else (3.2, .54)))) if not four else 0
     ex = A+B; gas = filt(r.normal(0, 1, N), bp(180, 2600, 1))*filt(gate, lp(400, 1))
     ex = ex/np.std(ex); gas = gas/np.std(gas)
+    if turbo: ex = filt(ex, lp(170, 1)); ex = ex/np.std(ex); gas = filt(gas, bp(300, 1800, 1)); gas = gas/np.std(gas)*1.9     # the turbine smooths the pulses into a rush
     if muffled: ex = filt(ex, lp(420 if load else 330, 1)); ex = filt(ex, peak(95, 2.2, .9)); ex = filt(ex, peak(260, 3, .7)); g = .16
     else: ex = np.tanh(ex*1.5); ex = filt(ex, lp(2300, 1)); g = .4
     iv = filt(intake, bp(90, 700, 1)); iv = filt(iv, peak(320, 3, 1.5)); hiss = filt(r.normal(0, 1, N), bp(900, 5000, 1))*(1+.6*np.clip(-intake, 0, 1))
@@ -52,34 +57,78 @@ def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2):
     save(name, balance(s, target), rms=rms)
 def env(rpm, kind, load, muffled):
     """octave levels: a hump round the firing note, a plateau a dozen dB down, then falling away"""
-    f0 = rpm/30 if kind == 'i4' else rpm/15; o = []
-    main = f0*(1.6 if kind == 'i4' else .85) if rpm > 1000 else max(f0*1.4, 78)
+    turbo = kind.endswith('t'); kind = kind.rstrip('t'); f0 = rpm/{'4': 30, '6': 20, '8': 15}[kind[1]]; o = []
+    main = f0*dict(i4=1.6, v6=1.15, v8=.85, d4=1.25, d6=.95)[kind] if rpm > 1000 else max(f0*1.4, 78 if kind[0] != 'd' else 66)
     for c in OCT:
         x = np.log2(c/main); y = -1-9*x*x if x < 0 else -1-min(6.5*x*x, 12+1.2*x)
         if x < 0: y = max(y, -1+14*x if load else -1+11*x)
-        if c >= 500: y = min(y, -11-(4 if not load else 0)-(3 if kind == 'v8' else 0)-(6 if rpm < 1200 else 0)-1.5*np.log2(c/500))
+        if c >= 500: y = min(y, -11-(4 if not load else 0)-dict(v8=3, v6=1.5, d6=1).get(kind, 0)-(2 if turbo and c < 1000 else 0)-(6 if rpm < 1200 else 0)-1.5*np.log2(c/500))
         if c > 2000: y -= (6 if load else 8)*np.log2(c/2000)
         if not muffled and c >= 250: y += min(8, 4+2*np.log2(c/250))
         o.append(y)
     return o
-I4 = (750, 1500, 2500, 3500, 4700); V8 = (650, 1300, 2200, 3200, 4500)
+I4 = (750, 1500, 2500, 3500, 4700); V8 = (650, 1300, 2200, 3200, 4500); V6 = (700, 1400, 2400, 3400, 4700); D4 = (700, 1400, 2200, 3000, 3900); D6 = (700, 1300, 2100, 2900, 3700)
+CLATTER = (700, 1500, 2500, 3800)
+def clatter(name, kind, rpm, rms, sec=1.8):
+    """What makes a diesel a diesel: the fuel goes off all at once and the whole block rings, plus the injection pump ticking along"""
+    r = seed(name); cyc = 120/rpm; n = max(4, round(sec/cyc)); N = int(round(n*cyc*SR)); T = N/SR/n; cyls = int(kind[1]); a = np.zeros(N); x = r.normal(0, 1, 4096); x = filt(x, bp(900, 6500, 1)); x /= np.std(x)
+    M = [(m*(1 if cyls == 4 else .86), d, g) for m, d, g in ((620,.0060,.55),(1180,.0050,.9),(1730,.0042,1.),(2480,.0034,.75),(3350,.0026,.5),(4700,.0018,.25))]; own = [[1+r.normal(0, .05) for _ in M] for _ in range(cyls)]; loud = 1+r.normal(0, .16, cyls)
+    L = int(.036*SR); q = np.arange(L)/SR
+    for c in range(n):
+        for k in range(cyls):
+            i = int((c*T+(k+r.normal(0, .006))/cyls*T)*SR); g = loud[k]*r.normal(1, .12); p = sum(w*np.sin(2*np.pi*f*o*q+j)*np.exp(-q/d) for j, ((f, d, w), o) in enumerate(zip(M, own[k]))); s = int(r.integers(0, 4096-L)); p = p+.55*x[s:s+L]*np.exp(-q/.0028)
+            a[(i+np.arange(L)) % N] += g*p*np.minimum(1, q/.0002); j = int(i+.42*T/cyls*SR); a[(j+np.arange(L)) % N] += .16*g*p                     # knock, then the valve gear
+    save(name, a, rms=rms)
+def whistle(name, freq, rms, sec=1.6):
+    """compressor wheel: a clean high note with a little beat in it, riding on rushing air"""
+    r = seed(name); N = int(sec*SR); t = np.arange(N)/SR; k = lambda f: round(f*sec)/sec; f = k(freq); m = .35*np.sin(2*np.pi*k(5)*t)+.2*np.sin(2*np.pi*k(11)*t+1)
+    s = np.sin(2*np.pi*f*t+m)*(1+.12*np.sin(2*np.pi*k(7)*t))+.22*np.sin(2*np.pi*2*f*t+2*m)+.10*np.sin(2*np.pi*k(freq*.5)*t+m); x = filt(r.normal(0, 1, N), bp(freq*.35, freq*1.4, 1)); save(name, s+.85*x/np.std(x), rms=rms)
+def turn(kind):
+    """the moment it catches, and the last few turns after the key is off"""
+    base = kind.rstrip('t'); diesel = base[0] == 'd'; cyls = int(base[1]); r = seed('turn'+kind); N = int((1.1 if diesel else .8)*SR); a = np.zeros(N); ph = 0.; t = 0.; q = np.arange(int(.12*SR))/SR
+    def bang(buf, at_, g, clat):
+        p = np.exp(-q/.020)*np.sin(2*np.pi*(dict(i4=92, v6=80, v8=70, d4=74, d6=64)[base]+45*np.exp(-q/.012))*q); at(buf, g*p, at_)
+        if clat: at(buf, clat*click(r, 1, .05, ((1180,.005,.9),(1730,.004,1.),(2480,.003,.7),(640,.006,.6)), .6, (900, 6500), .003), at_)
+    rate = 200/60*cyls/2; k = 0
+    while t < (.75 if diesel else .5):                     # fires unevenly at first, then it pulls itself up to speed
+        bang(a, t, (.55+.45*min(1, k/4))*r.uniform(.6, 1.1)*math.exp(-max(0, t-.35)/.18), (.75 if diesel else .10)*r.uniform(.6, 1.)*math.exp(-max(0, t-.35)/.20)); t += 1/rate; rate = min(rate*(1.16 if diesel else 1.28), 1100/60*cyls/2); k += 1
+    x = filt(r.normal(0, 1, N), bp(200, 1800, 1)); e = np.arange(N)/SR; a += .16*x/np.std(x)*np.exp(-((e-.25)/.16)**2); save(f'rigit_{kind}_catch', np.tanh(a/np.std(a)*.55)*np.minimum(1, (N/SR-e)/.1), .80)
+    N = int((1.5 if kind.endswith('t') else 1.15 if diesel else .8)*SR); a = np.zeros(N); t = .02; rate = 700/60*cyls/2; g = 1.                            # running down: slower and slower, a diesel shakes to a stop
+    while t < N/SR-.15 and rate > cyls*.5: bang(a, t, g*r.uniform(.75, 1.), (.32 if diesel else .05)*g); t += 1/rate; rate *= .80 if diesel else .84; g *= .86
+    e = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(250, 1300, 1)); a += .10*x/np.std(x)*np.exp(-e/.16)
+    if kind.endswith('t'): f = (3300 if cyls == 4 else 2600)*np.exp(-e/.55); w = np.sin(2*np.pi*np.cumsum(f)/SR); y = filt(r.normal(0, 1, N), bp(700, 3800, 1)); a += (.10*w+.07*y/np.std(y))*np.exp(-e/.5)*np.minimum(1, e/.05)          # the turbo coasting down
+    save(f'rigit_{kind}_stop', np.tanh(a/np.std(a)*.55)*np.minimum(1, (N/SR-e)/.12), .62)
 def engines():
     for kind, pts in (('i4', I4), ('v8', V8)):
         for rpm in pts:
             for load in (1, 0): engine(f'rigit_{kind}_{"on" if load else "off"}_{rpm}', kind, rpm, load, env(rpm, kind, load, True), .30 if load else .24)
             engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False)
     for kind in ('i4', 'v8'): starter(kind)
+    more_engines()
+def more_engines():
+    for kind, pts in (('v6', V6), ('d4', D4), ('d6', D6)):
+        for rpm in pts:
+            for load in (1, 0): engine(f'rigit_{kind}_{"on" if load else "off"}_{rpm}', kind, rpm, load, env(rpm, kind, load, True), .30 if load else .24, sec=1.7)
+            engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False, sec=1.7)
+            if kind != 'v6': engine(f'rigit_{kind}t_on_{rpm}', kind+'t', rpm, 1, env(rpm, kind+'t', 1, True), .28, sec=1.7)
+        starter(kind)
+    for kind in ('d4', 'd6'):
+        for rpm in CLATTER: clatter(f'rigit_{kind}_clatter_{rpm}', kind, rpm, .20)
+    for kind, f in (('d4t', 5200), ('d6t', 4100)):
+        for v in (45, 90): whistle(f'rigit_{kind}_whistle_{v}', f*v/100, .16)
+    for kind in ('i4', 'v6', 'v8', 'd4', 'd4t', 'd6', 'd6t'): turn(kind)
 def starter(kind):
     """solenoid clunk, then the starter motor pulling the engine over each compression"""
-    r = seed('st'+kind); rate = 6.4 if kind == 'i4' else 11.5; n = 8; N = int(n/rate*SR); t = np.arange(N)/SR; lab = np.sin(2*np.pi*rate*t); slow = 1-.18*lab
+    diesel = kind[0] == 'd'; deep = .80 if diesel else 1.; heavy = .30 if diesel else .18
+    r = seed('st'+kind); rate = dict(i4=6.4, v6=9.2, v8=11.5, d4=5.4, d6=7.8)[kind]; n = 8; N = int(n/rate*SR); t = np.arange(N)/SR; lab = np.sin(2*np.pi*rate*t); slow = 1-heavy*lab
     ph = 2*np.pi*np.cumsum(slow)/slow.sum()                                           # one turn over the loop
-    m = sum(a*np.sin(round(f*N/SR)*ph+p) for f, a, p in ((158,1,0),(316,.7,1),(474,.45,2),(1264,.35,.4),(1422,.3,1.4),(2528,.16,2.2)))
-    grind = filt(r.normal(0, 1, N), bp(700, 4200, 1)); grind *= (.55+.45*np.sin(round(1264*N/SR)*ph))/np.std(grind)
+    m = sum(a*np.sin(round(f*deep*N/SR)*ph+p) for f, a, p in ((158,1,0),(316,.7,1),(474,.45,2),(1264,.35,.4),(1422,.3,1.4),(2528,.16,2.2)))
+    grind = filt(r.normal(0, 1, N), bp(700, 4200, 1)); grind *= (.55+.45*np.sin(round(1264*deep*N/SR)*ph))/np.std(grind)
     thump = np.zeros(N)
     for k in range(n): i = int((k+.28)/rate*SR); q = np.arange(int(.09*SR)); thump[(i+q) % N] += np.exp(-q/SR/.022)*np.sin(2*np.pi*(62+20*np.exp(-q/SR/.02))*q/SR)
-    s = (m*.5+grind*.42)*(1+.42*lab)+2.1*thump; save('rigit_starter_'+kind, s, rms=.2)
+    s = (m*.5+grind*.42)*(1+(.62 if diesel else .42)*lab)+(3.0 if diesel else 2.1)*thump; save('rigit_starter_'+kind, s, rms=.2)
     a = click(r, 1., .16, ((410,.02,1),(880,.012,.7),(2300,.006,.6)), .5); q = np.arange(int(.1*SR))/SR; w = np.sin(2*np.pi*(90*q+600*q*q))*np.exp(-((q-.07)/.03)**2)*.5; a[:len(w)] += w[:len(a)]; save('rigit_starter_%s_in' % kind, a, .6)
-    k = np.arange(int(.35*SR))/SR; w = np.sin(2*np.pi*(158*k-140*k*k))*np.exp(-k/.09)+.5*np.sin(2*np.pi*(1200*k-1200*k*k))*np.exp(-k/.07); save('rigit_starter_%s_out' % kind, w+.25*r.normal(0, 1, len(k))*np.exp(-k/.03), .35)
+    k = np.arange(int(.35*SR))/SR; w = np.sin(2*np.pi*(158*deep*k-140*k*k))*np.exp(-k/.09)+.5*np.sin(2*np.pi*(1200*k-1200*k*k))*np.exp(-k/.07); save('rigit_starter_%s_out' % kind, w+.25*r.normal(0, 1, len(k))*np.exp(-k/.03), .35)
 
 # ---------------------------------------------------------------- things being hit, dropped, turned
 def click(r, amp, sec, modes, noise, nb=(800, 7000), nt=.004):

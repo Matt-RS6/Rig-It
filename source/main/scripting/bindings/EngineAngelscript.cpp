@@ -101,10 +101,16 @@ void RoR::RegisterEngine(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("EngineClass", "float getOilCapacity()", asMETHOD(Engine, getOilCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getCoolant()", asMETHOD(Engine, getCoolant), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getCoolantCapacity()", asMETHOD(Engine, getCoolantCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getBoost()", asMETHOD(Engine, getBoost), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getIdleNow()", asMETHOD(Engine, getIdleNow), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "bool isGlowing()", asMETHOD(Engine, isGlowing), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getLockup()", asMETHOD(Engine, getLockup), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getTurbineRPM()", asMETHOD(Engine, getTurbineRPM), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addOil(float)", asMETHOD(Engine, addOil), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addCoolant(float)", asMETHOD(Engine, addCoolant), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float addTransFluid(float)", asMETHOD(Engine, addTransFluid), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getTransFluid()", asMETHOD(Engine, getTransFluid), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getTransFluidCapacity()", asMETHOD(Engine, getTransFluidCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "void setTemperatures(float coolant, float oil, float trans)", asMETHOD(Engine, setTemperatures), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "void setHealth(float engine, float trans, float clutch, float radiator)", asMETHOD(Engine, setHealth), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float takeWearEngine()", asMETHOD(Engine, takeWearEngine), asCALL_THISCALL); ROR_ASSERT(r >= 0);

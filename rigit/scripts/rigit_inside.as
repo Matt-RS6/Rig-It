@@ -37,6 +37,12 @@ string wayIn(Rig@ r, BeamClass@ t, int s)
     return back ? "" : van ? "open a back door first" : "open the hatch first";
 }
 /// Why this seat, bed or hatch can't go in here, "" if it can
+/// Where the seat in slot s stands in this body, next to where its model has it
+vector3 placeOf(string cab, int s)
+{
+    int i = kindOf(cab); if (i < 0 || KD_PLACE[i] == "") return vector3(0, 0, 0); array<string>@ a = KD_PLACE[i].split("; ");
+    for (uint n = 0; n < a.length(); n++) { array<string>@ f = a[n].split(" "); if (f[0] == SL_ID[s]) return vector3(parseFloat(f[1]), parseFloat(f[2]), 0); } return vector3(0, 0, 0);
+}
 string insideProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
     array<string> a = roomFor(r.kind[S_CAB], s);

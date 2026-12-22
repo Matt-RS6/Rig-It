@@ -93,7 +93,7 @@ void randomLook()
 // ---------------------------------------------------------------- storage: whatever isn't too big, "kind|condition|look" or a spray can as it is in a pocket
 
 const int STORE_N = 32; const float STORE_KG = 40.f; array<string> stored;
-bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "clutch_kit" : KD_KG[k] <= STORE_KG; }
+bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" : KD_KG[k] <= STORE_KG; }
 string storeTitle(string s) { string h = barHead(s); return h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : upper1(itemTitle(h)); }
 string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" ? "" : h == "gascan" ? f0(parseFloat(barPart(s, 1)) * 20.f) + " L in it" : pct(parseFloat(barPart(s, 1))); }
 bool putAway()

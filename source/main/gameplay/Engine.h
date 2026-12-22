@@ -51,7 +51,7 @@ public:
     ~Engine();
 
 
-    void           SetEngineOptions(float einertia, char etype, float eclutch, float ctime, float stime, float pstime, float irpm, float srpm, float maximix, float minimix, float ebraking);
+    void           SetEngineOptions(float einertia, char etype, float eclutch, float ctime, float stime, float pstime, float irpm, float srpm, float maximix, float minimix, float ebraking, bool diesel = false, float coldidle = -1.f);
     void           SetTurboOptions(int type, float tinertiaFactor, int nturbos, float param1, float param2, float param3, float param4, float param5, float param6, float param7, float param8, float param9, float param10, float param11);
     
     /// @name Definition; keyword 'engine'
@@ -207,10 +207,16 @@ public:
     float          getOilCapacity() const { return m_power ? m_power->spec.oil_capacity : 0.f; }
     float          getCoolant() const { return m_power ? m_power->coolant : 0.f; }
     float          getCoolantCapacity() const { return m_power ? m_power->spec.coolant_capacity : 0.f; }
+    float          getBoost() const { return m_power ? m_power->boost : 0.f; }                 //!< turbo, 0..1
+    float          getIdleNow() const { return m_power ? m_power->idle_now : m_engine_idle_rpm; } //!< what it is idling at now: high while cold
+    bool           isGlowing() const { return m_power && m_power->glowing(); }                 //!< a cold diesel waiting for its glow plugs
     float          getLockup() const { return m_power ? m_power->lockup : 0.f; }
     float          getTurbineRPM() const { return m_power ? m_power->w_input * 9.5492966f : 0.f; }
     float          addOil(float litres);
     float          addCoolant(float litres);
+    float          addTransFluid(float litres);
+    float          getTransFluid() const { return m_power ? m_power->fluid : 0.f; }
+    float          getTransFluidCapacity() const { return m_power ? m_power->spec.fluid_capacity : 0.f; }
     void           setTemperatures(float coolant, float oil, float trans);
     void           setHealth(float engine, float trans, float clutch, float radiator); //!< 0..1 each; radiator 0 = taken out
     float          takeWearEngine();        //!< wear since the last call
@@ -224,7 +230,7 @@ public:
 
 private:
 
-    void           SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant);
+    void           SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant, bool diesel, float coldidle);
     void           PowertrainReady();
     void           StepPowertrain(float dt, int doUpdate);
     void           SelectPowertrain(int mode);

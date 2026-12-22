@@ -84,6 +84,8 @@ public:
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
     void               setDecals(std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< see DecalSkin.h
     void               setVisible(bool visible);
+    void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
+    void               detachAll();
 
     void               GroundContact(Ogre::Vector3 const& r, Ogre::Vector3 const& n, float depth, float grip, float dt); //!< internal
 
@@ -115,6 +117,8 @@ private:
     bool               m_removed = false;
     Ogre::SceneNode*   m_node = nullptr;
     Ogre::Entity*      m_entity = nullptr;
+    std::vector<Ogre::Entity*> m_extra;                                     //!< see attach()
+    Ogre::ColourValue  m_paint[2]; float m_dirt = -1.f;                     //!< for what gets attached later
     std::unique_ptr<DecalSkin> m_decals;
 
     // Broad phase, rebuilt every frame

@@ -5561,7 +5561,9 @@ void ActorSpawner::ProcessEngoption(RigDef::Engoption & def)
         def.stall_rpm,
         def.max_idle_mixture,
         def.min_idle_mixture,
-        def.braking_torque
+        def.braking_torque,
+        def.diesel,
+        def.cold_idle_rpm
     );
 };
 

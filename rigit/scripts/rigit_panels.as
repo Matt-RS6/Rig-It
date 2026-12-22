@@ -161,7 +161,7 @@ void offerPanels(BeamClass@ t)
     }
     if (tool == T_WRENCH)                                                              // the wrench takes parts off when you hold E; a tap works the hinge
     {
-        int p = pick >= 0 && offId == "off:" + pick ? panelNo(SL_ID[pick]) : -1; if (p >= 0 && p != PN_BED && panelReach(r, p, l)) offerTap("panel:" + p, panelText(r, p));
+        int p = @aim != null && aim.h.t is t && aim.s < 1000 && offId != "" && offId == askId ? panelNo(SL_ID[aim.s]) : -1; if (p >= 0 && p != PN_BED && panelReach(r, p, l)) offerTap("panel:" + p, panelText(r, p));
         else if (best >= 0 && offId == "") offer("panel:" + best, panelText(r, best), bd);
         return;
     }

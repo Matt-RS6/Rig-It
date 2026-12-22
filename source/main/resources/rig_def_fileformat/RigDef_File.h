@@ -698,6 +698,8 @@ struct Engoption
     float max_idle_mixture = -1.f;
     float min_idle_mixture = -1.f;
     float braking_torque = -1.f;
+    bool diesel = false;           //!< Rig It: glow plugs, hardly any engine braking (types 'a' and 'm')
+    float cold_idle_rpm = -1.f;    //!< Rig It: until the coolant has warmed up
 };
  
 struct Engturbo
