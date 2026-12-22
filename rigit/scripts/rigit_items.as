@@ -1,6 +1,6 @@
 // Rig It: loose objects - parts, crates, cans - picking up, carrying, loading into the bed.
 
-class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; }
+class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; Rig@ eng; }      // eng: an engine and what is bolted to it, or the engine on a stand
 dictionary itemInfo;          // instance id -> Item
 int carryId = -1;
 const float REACH = 1.35f;
@@ -28,6 +28,8 @@ string itemTitle(string kind)
     if (kind == "oil") return "jug of oil";
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
+    if (kind == "atf") return "jug of transmission fluid";
+    if (kind == "engine_stand") return "engine stand";
     if (kind == "crate") return "supply crate";
     if (kind == "crate_fragile") return "fragile crate";
     if (kind == "crate_heavy") return "machine parts";
@@ -47,7 +49,7 @@ ItemClass@ spawnItem(string kind, vector3 at, float yawDeg, float cond = 1.f)
 {
     ItemClass@ a = game.spawnItem(kind, at, yawDeg);
     if (@a == null) { game.log("[RigIt] could not spawn " + kind); return null; }
-    Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it);
+    Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it); if (isEngine(kind)) { @it.eng = wholeEngine(kind, cond); dressItem(a); }
     @things = game.getAllItems();
     return a;
 }
@@ -67,6 +69,7 @@ void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
 {
     string k = info(a).kind;
     if (heavyKind(k)) { hoistItem(a); return; }
+    if (k == "engine_stand") { rollStand(a); return; }
     float turn = k == "wheel" ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
     float t = clamp((now - pickAt) / 0.32f, 0.f, 1.f); if (ahead < 0.f && t < 1.f) at = pickFrom + (at - pickFrom) * (t * t * (3.f - 2.f * t));       // up from where it lay
     a.carryTo(at, quaternion(radian(turn), vector3(0, 1, 0)));
@@ -80,6 +83,7 @@ void hoistItem(ItemClass@ a)
     BeamClass@ t = workTruck(); vector3 h = a.getHalfSize(), want = pos + fwd * reachAhead(a); float floor_ = gLift.y;
     bool over = @t != null && flat(t.getVehiclePosition(), want) < 3.6f; float clear = 0.35f;
     if (over) clear = nodeAt(t, "fr_A4Rd").y - floor_ + (info(a).kind.findFirst("cab") == 0 || info(a).kind.findFirst("bed") == 0 ? 0.35f : 0.75f);
+    float onto = overStand(a); if (onto > 0.f) clear = onto - h.y;                          // up to where the stand holds it
     want.y = floor_ + clear + h.y; if (want.y + h.y > floor_ + ROOF - 0.3f) want.y = floor_ + ROOF - 0.3f - h.y;
     float up = clamp(want.y - hoistAt.y, -frameTime * 1.1f, frameTime * 1.1f); hoistAt.y += up;
     vector3 d(want.x - hoistAt.x, 0, want.z - hoistAt.z); float go = frameTime * (abs(want.y - hoistAt.y) > 0.25f ? 0.25f : 2.6f), len = d.length();
@@ -89,7 +93,7 @@ void hoistItem(ItemClass@ a)
     if (@chainTop == null) { @chainTop = spawnProp("rigit_chain.mesh", hoistAt, 0); @chainLow = spawnProp("rigit_chain.mesh", hoistAt, 0); }
     if (@chainTop == null || @chainLow == null) return;
     // two lengths of chain, one hung from the roof, one standing on the load, overlapping in between
-    float top = floor_ + ROOF, load = hoistAt.y + h.y;
+    float top = floor_ + ROOF, load = hoistAt.y + h.y + topOver(info(a).eng);
     chainTop.setPosition(vector3(hoistAt.x, top - 2.4f, hoistAt.z)); chainLow.setPosition(vector3(hoistAt.x, load, hoistAt.z));
     chainTop.setVisible(true); chainLow.setVisible(load + 2.4f < top);
 }
@@ -101,12 +105,13 @@ void pickUp(ItemClass@ a)
         if (!inGarage(a.getPosition())) { bad("Too heavy to carry. It takes the garage hoist"); return; }
         hoistAt = a.getPosition(); vector3 x = a.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; say("On the hoist");
     }
+    if (isStand(a)) { vector3 x = a.getRotation() * vector3(1, 0, 0); standYaw = atan2(-x.z, x.x) * 57.29578f; }
     carryId = a.getId(); play("pick", pos); play(dropSound(info(a).kind), a.getPosition(), 0.22f);
 }
 void putDown()
 {
     ItemClass@ c = carried(); if (@c == null) { carryId = -1; return; }
-    vector3 h = c.getHalfSize();
+    vector3 h = c.getHalfSize(); if (isStand(c)) { carryId = -1; play("drop_metal", c.getPosition(), 0.3f); return; }
     if (heavyKind(info(c).kind))
     {
         BeamClass@ t = workTruck();
@@ -166,13 +171,13 @@ void offerItems()
     if (@c != null)
     {
         string k = info(c).kind;
-        if (@t != null && !heavyKind(k) && bedSlots(t).length() > 0)
+        if (@t != null && !onFloor(k) && bedSlots(t).length() > 0)
         {
             Rig@ r = rigOf(t); vector3 l = toTruck(t, pos), b = r.bedSize(); float front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > r.tail() ? l.x - r.tail() : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
             bool suv = isSuv(r.kind[S_CAB]); if (suv && l.x < r.tail()) dx = 9.f;                                     // loaded through the tailgate
             if (sqrt(dx*dx + dz*dz) < (suv ? 1.3f : 1.0f)) offer("bed", "Put the " + itemTitle(k) + (suv ? " in the back" : " in the bed"), 1.2f);
         }
-        offer("drop", "Put down the " + itemTitle(k), 5.f);
+        offer("drop", k == "engine_stand" ? "Leave the engine stand here" : "Put down the " + itemTitle(k), 5.f);
         return;
     }
     vector3 hand = pos + fwd * 0.7f + vector3(0, 0.5f, 0);
@@ -189,9 +194,10 @@ void offerItems()
     {
         Item@ it = info(best); string extra = "";
         if (it.kind == "wheel" || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
-        if (it.kind == "oil" || it.kind == "coolant") extra = " (" + f1(it.cond * JUG) + " L)";
+        if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + f1(it.cond * JUG) + " L)";
         if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
-        offer("pick:" + best.getId(), (heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
+        if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on the engine stand to take parts off it";
+        offer("pick:" + best.getId(), (it.kind == "engine_stand" ? "Push the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
     }
 }
 

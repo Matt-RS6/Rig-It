@@ -32,7 +32,7 @@ void Powertrain::Setup(const PowertrainSpec& s)
     spec = s;
     const float w = s.converter_stall_rpm / RPM;
     m_conv_k = s.curve(s.converter_stall_rpm) / (w * w); // the pump takes all the engine has at that speed
-    oil = s.oil_capacity; coolant = s.coolant_capacity;
+    oil = s.oil_capacity; coolant = s.coolant_capacity; fluid = s.fluid_capacity;
     selector = s.manual ? NEUTRAL : PARK;
 }
 
@@ -227,19 +227,22 @@ void Powertrain::StepAutomatic(const PowertrainInput& in, float dt)
 
     float tp, tt;
     this->Converter(w_engine, w_input, tp, tt);
+    // it runs on its fluid: with half of it gone the pump draws air, with none nothing turns the wheels
+    const float primed = ramp(fluid, 0.12f * spec.fluid_capacity, 0.60f * spec.fluid_capacity);
+    tp *= primed; tt *= primed;
 
     // the converter clutch: third gear and up, warm, steady, not straining
     const bool may_lock = m_gear >= 3 && m_shift_t < 0.f && m_since_shift > 1.2f && t_oil > 35.f && m_pedal < 0.70f && in.brake < 0.05f
         && w_input * RPM > spec.idle_rpm * 1.55f && running;
     lockup = approach(lockup, may_lock ? 1.f : 0.f, dt / (may_lock ? 0.7f : 0.12f));
-    const float lock_cap = lockup * lockup * spec.peak_torque * 1.1f;
+    const float lock_cap = lockup * lockup * spec.peak_torque * 1.1f * primed;
     const float tl = lock_cap > 0.f ? m_lock.Step(w_engine - w_input, lock_cap, lock_cap, 1500.f, 5.f, dt) : (m_lock.Reset(), 0.f);
 
     load_torque = tp + tl;
     const float into = tt + tl;
 
     // gear clutches
-    const float strong = spec.peak_torque * spec.converter_ratio * 1.5f * (0.25f + 0.75f * ramp(trans_health, 0.f, 0.35f)) * (1.f - 0.6f * ramp(t_trans, 140.f, 170.f));
+    const float strong = spec.peak_torque * spec.converter_ratio * 1.5f * (0.25f + 0.75f * ramp(trans_health, 0.f, 0.35f)) * (1.f - 0.6f * ramp(t_trans, 140.f, 170.f)) * primed * primed;
     float tg = 0.f, out = 0.f;
     if (m_gear == 0)
     {
@@ -371,11 +374,12 @@ void Powertrain::StepManual(const PowertrainInput& in, float dt)
     }
     const int g = m_gear ? m_gear : m_want_gear;
     const float out = g ? tg * Ratio(g) : 0.f;
-    m_wheel_torque = out * (out * in.wheel_w > 0.f ? 0.96f : 1.f);
+    const float dry = ramp(fluid, 0.60f * spec.fluid_capacity, 0.12f * spec.fluid_capacity); // metal on metal: it drives, but not for long
+    m_wheel_torque = out * (out * in.wheel_w > 0.f ? 0.96f - 0.22f * dry : 1.f);
     m_engagement = bite;
 
     m_clutch_kj += std::fabs(tc * slip) * dt * 0.001f;
-    m_slip_kj += (0.04f * std::fabs(out * in.wheel_w) + 0.03f * w_input * w_input * 0.3f) * dt * 0.001f;
+    m_slip_kj += ((0.04f + 0.10f * dry) * std::fabs(out * in.wheel_w) + 0.03f * w_input * w_input * 0.3f) * dt * 0.001f;
 }
 
 // ---------------------------------------------------------------- heat, oil and what they do to the metal
@@ -438,6 +442,7 @@ void Powertrain::StepHeat(const PowertrainInput& in, float dt)
         m_events |= EV_BOILED;
     }
     t_block = std::min(t_block, 230.f);
+    wear_trans += dt * ramp(fluid, 0.60f * spec.fluid_capacity, 0.12f * spec.fluid_capacity) * std::fabs(w_input) / 260.f * (spec.manual ? 0.0028f : m_gear != 0 ? 0.0018f : 0.0004f);
     if (!spec.manual) wear_trans += dt * ramp(t_trans, 135.f, 175.f) * 0.004f;
     wear_clutch += clutch_kw * dt * 1.6e-5f * (1.f + 12.f * ramp(t_clutch, 220.f, 420.f));
 }

@@ -33,6 +33,7 @@ struct PowertrainSpec
     float converter_stall_rpm = 2000.f; //!< where full throttle settles with the wheels held
     float converter_ratio = 2.0f;       //!< how much it multiplies torque from a standstill
     float oil_capacity = 4.7f, coolant_capacity = 10.f;
+    float fluid_capacity = 4.6f; //!< transmission
     std::function<float(float)> curve;  //!< full-throttle torque at an rpm
 };
 
@@ -82,6 +83,7 @@ public:
 
     // --- fluids, heat and health; the game keeps these between sessions
     float oil = 4.7f, coolant = 10.f;          //!< litres
+    float fluid = 4.6f;                        //!< litres, in the transmission
     float t_block = 20.f, t_oil = 20.f, t_trans = 20.f, t_clutch = 20.f;
     float oil_pressure = 0.f;                  //!< kPa
     float radiator = 1.f;       //!< 0 = none, 1 = new

@@ -123,6 +123,7 @@ void LooseItem::CreateVisual()
 
 void LooseItem::DestroyVisual()
 {
+    this->detachAll();
     if (m_entity) { SceneManager* sm = m_entity->_getManager(); m_entity->detachFromParent(); sm->destroyEntity(m_entity); m_entity = nullptr; }
     if (m_node) { SceneManager* sm = m_node->getCreator(); m_node->removeAndDestroyAllChildren(); sm->destroySceneNode(m_node); m_node = nullptr; }
 }
@@ -132,8 +133,35 @@ void LooseItem::setVisible(bool visible) { if (m_node) m_node->setVisible(visibl
 void LooseItem::setPaint(ColourValue main, ColourValue lower, float dirt)
 {
     if (!m_entity) return;
-    try { RigItPaintEntity(m_entity, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", main, lower, dirt); }
+    m_paint[0] = main; m_paint[1] = lower; m_dirt = dirt;
+    try
+    {
+        MaterialPtr base = MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG);
+        RigItPaintEntity(m_entity, base, "i", main, lower, dirt);
+        for (Entity* e : m_extra) RigItPaintEntity(e, base, "i", main, lower, dirt);
+    }
     catch (Exception& e) { LOG("[RigIt] item paint: " + e.getDescription()); }
+}
+
+void LooseItem::attach(std::string const& mesh, Vector3 at)
+{
+    if (!m_entity || !m_node) return;
+    try
+    {
+        SceneManager* sm = m_entity->_getManager(); static int serial = 0;
+        Entity* e = sm->createEntity("rigit_loose_" + TOSTRING(m_id) + "_x" + TOSTRING(serial++), mesh, ITEM_RG);
+        e->setRenderingDistance(300.f);
+        static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at)->attachObject(e);
+        m_extra.push_back(e);
+        if (m_dirt >= 0.f) RigItPaintEntity(e, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", m_paint[0], m_paint[1], m_dirt);
+    }
+    catch (Exception& e) { LOG("[RigIt] item '" + m_kind + "' + '" + mesh + "': " + e.getDescription()); }
+}
+
+void LooseItem::detachAll()
+{
+    for (Entity* e : m_extra) { SceneNode* n = e->getParentSceneNode(); SceneManager* sm = e->_getManager(); e->detachFromParent(); sm->destroyEntity(e); if (n) sm->destroySceneNode(n); }
+    m_extra.clear();
 }
 
 // ------------------------------------------------------------------ the set of items

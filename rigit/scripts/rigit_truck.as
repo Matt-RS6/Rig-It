@@ -8,7 +8,7 @@ array<string> CORNER = {"FR", "FL", "RR", "RL"}, W_NAME = {"front right", "front
 int slotOf(string id) { return SL_ID.find(id); }
 int S_CAB = -1, S_SEAT = -1, S_HOOD = -1, S_BED = -1, S_TAILGATE = -1, S_ENGINE = -1, S_RADIATOR = -1, S_BATTERY = -1, S_TANK = -1, S_TRANS = -1, S_SHAFT = -1, S_DIFF = -1, S_AXLE = -1, S_DOOR_L = -1, S_DOOR_R = -1;
 array<int> S_WHEEL, S_BRAKE, S_PADS;                  // by corner, CORNER order
-array<array<int>> SL_OFFI, SL_ONI, KD_FIT;            // the name lists as numbers
+array<array<int>> SL_OFFI, SL_ONI, KD_FIT;            // the name lists as numbers; 1000 and up are fluids, see rigit_wrench.as
 array<vector3> KD_BEDSIZE;                            // length, floor height, half width of the load floor
 const color STOCK1(0.74f, 0.10f, 0.10f, 1), STOCK2(0.81f, 0.81f, 0.80f, 1), PRIMER(0.35f, 0.35f, 0.36f, 1);
 
@@ -30,7 +30,7 @@ void initParts()
     for (uint i = 0; i < NS; i++)
     {
         array<string>@ a = SL_OFF[i].split(" "), b = SL_ON[i].split(" ");
-        for (uint j = 0; j < a.length(); j++) if (a[j] != "") SL_OFFI[i].insertLast(slotOf(a[j]));
+        for (uint j = 0; j < a.length(); j++) if (a[j] != "") SL_OFFI[i].insertLast(F_KEY.find(a[j]) >= 0 ? 1000 + F_KEY.find(a[j]) : slotOf(a[j]));
         for (uint j = 0; j < b.length(); j++) if (b[j] != "") SL_ONI[i].insertLast(slotOf(b[j]));
     }
     for (uint i = 0; i < KD_ID.length(); i++)
@@ -40,13 +40,14 @@ void initParts()
         string k = KD_ID[i]; if (k.findFirst("bed_") == 0) KD_BEDSIZE[i] = vector3(1.79f + 0.48f * KD_UNITS[i], k == "bed_tow" ? 0.93f : k == "bed_flat" || k == "bed_fifth" ? 0.96f : 0.70f, k == "bed_flat" ? 0.95f : 0.76f);
         if (isSuv(k)) KD_BEDSIZE[i] = vector3(k == "cab_suv4" ? 1.55f : 0.90f, 0.70f, 0.58f);          // the load floor behind the seats
     }
+    initWrench();
 }
 
 /// One vehicle: its frame length and what is bolted to it
 class Rig
 {
     int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
-    float oil = -1.f, oilLife = 1.f, water = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres, 0..1 of its life, and temperatures; see rigit_engine.as
+    float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
     array<string> kind; array<float> cond, dirt; array<color> c1, c2;
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); wipe(); }
     void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; } }
@@ -144,6 +145,7 @@ string startProblem(Rig@ r)
     if (!r.has(S_SHAFT)) return "No driveshaft";
     if (!r.has(S_AXLE) || !r.has(S_DIFF)) return "No differential";
     if (seized(r)) return "The engine has seized, it needs replacing";
+    if (fluidIn(r, F_OIL) < 0.4f) return "No oil in the engine";
     return "";
 }
 int wheelNo(BeamClass@ t, int i) { return t.getWheelByNode(HUB_NODE[i]); }
@@ -154,9 +156,9 @@ void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
     applySprings(r, t); paintRig(r, t); pourIn(r, t);
-    bool ghost = @r != @rig && r.id == wreckId;
-    lockDoors(r, t); t.setStartBlocked(ghost || startProblem(r) != "");
+    lockDoors(r, t); blockStart(r, t);
 }
+void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id == wreckId) || startProblem(r) != ""); }
 void applyWheel(Rig@ r, BeamClass@ t, int i)
 {
     int w = wheelNo(t, i); if (w < 0) return;
@@ -230,7 +232,7 @@ void updateTool(BeamClass@ t)
     {
         if (tool != T_NONE) { if (tool == T_SPRAY) say("Put the spray can away"); tool = T_NONE; }
         else if (carryId >= 0) say("Put that down first");
-        else { tool = T_WRENCH; play("step_metal_2", pos, 0.25f); if (story && tutStep >= 0) say("Wrench out. Look at a part, Q picks between them. R puts it away", 4.f); }
+        else { tool = T_WRENCH; play("step_metal_2", pos, 0.25f); if (story && tutStep >= 0) say("Wrench out. Every part in reach has a marker, look at one. R puts it away", 4.5f); }
     }
     rDown = r;
 }
@@ -243,29 +245,17 @@ bool raised(BeamClass@ t) { return above(nodeAt(t, "fr_A4Rd")) > 0.85f; }
 vector3 cornerPos(Rig@ r, BeamClass@ t, int i) { int w = wheelNo(t, i); return w >= 0 ? t.getWheelCentre(w) : t.getNodeByName(HUB_NODE[i]) >= 0 ? nodeAt(t, HUB_NODE[i]) : fromTruck(t, r.slotPos(S_WHEEL[i])); }
 bool cornerInAir(Rig@ r, BeamClass@ t, int i) { int w = wheelNo(t, i); return (w < 0 || !t.isWheelOnGround(w)) && above(cornerPos(r, t, i)) > 0.46f; }
 int cornerOf(int s) { return CORNER.find(SL_ID[s].substr(SL_ID[s].length() - 2)); }
-string reachProblem(Rig@ r, BeamClass@ t, int s)
-{
-    if (SL_REACH[s] == 1 && !raised(t)) return "raise the truck first";
-    if (SL_REACH[s] == 2 && !cornerInAir(r, t, cornerOf(s))) return "raise the truck first";
-    return "";
-}
-/// Why this part can't come off right now, "" if it can
+// What must be off, drained or raised first is a table (see allClear() in rigit_wrench.as). These two are for what doesn't fit in one.
+/// Anything else that keeps this part from coming off, "" if nothing does
 string offProblem(Rig@ r, BeamClass@ t, int s)
 {
-    for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return lower(SL_TITLE[SL_OFFI[s][i]]) + " first";
-    if (@coupled(t) != null || @pulledBy(t) != null) return "unhook it first";
-    if (s == S_SEAT && r.has(S_DOOR_L) && r.has(S_DOOR_R)) return "take a door off first";
-    string q = reachProblem(r, t, s); if (q != "") return q;
-    if (s == S_BED && loadCount(t) > 0) return "empty it first";
-    if (heavyKind(r.kind[s]) && !inGarage(t.getVehiclePosition())) return "needs the garage hoist";
-    EngineClass@ e = t.getEngine(); if (@e != null && e.isRunning() && r.has(S_ENGINE)) return "turn the engine off";
+    if (s == S_SEAT && r.has(S_DOOR_L) && r.has(S_DOOR_R)) return "take a front door off";
+    if (s == S_BED && loadCount(t) > 0) return "empty the bed";
     return "";
 }
-/// Why this part can't go on here, "" if it can
+/// Anything else that keeps part k from going on here, "" if nothing does
 string onProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
-    for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) return "needs the " + lower(SL_TITLE[SL_ONI[s][i]]) + " first";
-    for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return "the " + lower(SL_TITLE[SL_OFFI[s][i]]) + " is in the way";
     if (SL_ID[s].findFirst("door_R") == 0 && !fourDoors(r.kind[S_CAB])) return "only crew cabs and four-door SUVs have rear doors";
     if (s == S_TAILGATE && r.bedSize().y > 0.8f) return "this bed has no tailgate";
     if ((s == S_BED || s == S_TAILGATE) && isSuv(r.kind[S_CAB])) return "the SUV body reaches the tail, there's no room for a bed";
@@ -275,63 +265,10 @@ string onProblem(Rig@ r, BeamClass@ t, int s, string k)
         if (isSuv(c)) { if (b != "") return "it reaches the tail, take the bed off first"; if (u != r.frame) return "this body only fits the " + lower(FRAME_TITLE[u]) + " frame"; }
         if (u > r.frame) return "the " + lower(FRAME_TITLE[r.frame]) + " frame is too short for " + (c != "" && b != "" ? "a " + lower(kindTitle(c)) + " and a " + lower(kindTitle(b)) : "it") + (u < 4 ? ", it takes the " + lower(FRAME_TITLE[u]) + " frame" : ", no frame is that long");
     }
-    return reachProblem(r, t, s);
-}
-float reachOf(int s) { return s == S_CAB || s == S_BED ? 2.1f : s == S_ENGINE || s == S_HOOD || s == S_SEAT || s == S_TAILGATE || SL_ID[s].findFirst("bumper") == 0 || SL_ID[s] == "nose" || s == S_AXLE ? 1.6f : 1.2f; }
-
-// the parts within reach, best first; Q steps through the ones that can be worked on
-class Near { int slot; float d; string why; }
-array<Near@> near_; int favSlot = -1, pick = -1;   // favSlot: what the tutorial is asking for right now
-bool picked = false, qWas = false;
-void offerTruck(BeamClass@ t)
-{
-    near_.resize(0); Rig@ r = rigOf(t); if (!hasFrame(t) || (tool != T_WRENCH && carryId < 0)) { pick = -1; return; }
-    vector3 hand = pos + fwd * 0.6f + vector3(0, 0.95f, 0); string k = carriedKind(); ItemClass@ held = carried();
-    if (@held != null && kindOf(k) < 0) return;
-    for (uint s = 0; s < NS; s++)
-    {
-        bool fit = k != "" && !r.has(s) && fitsSlot(k, s), off = k == "" && tool == T_WRENCH && r.has(s);
-        if (!fit && !off) continue;
-        int c = SL_REACH[s] == 2 ? cornerOf(s) : -1; vector3 at = c >= 0 ? cornerPos(r, t, c) : fromTruck(t, r.slotPos(s));
-        vector3 dv = at - hand; dv.y *= 0.35f; float d = dv.length(), off_ = aimOff(at);
-        if (@held != null && heavyKind(k)) { float hd = flat(held.getPosition(), at); if (hd < d) d = hd; }
-        d /= reachOf(s); if (d > 1.f) continue; d = d * 0.45f + clamp(off_, 0.f, 1.5f) * 0.55f; if (int(s) == favSlot) d *= 0.25f;
-        Near n; n.slot = s; n.d = d; n.why = fit ? onProblem(r, t, s, k) : offProblem(r, t, s);
-        if (off && (n.why.findFirst("wheel first") >= 0 || n.why.findFirst("pads first") >= 0)) continue;      // what hides behind a wheel stays hidden
-        uint at_ = 0; while (at_ < near_.length() && (near_[at_].why == "" ? 0.f : 10.f) + near_[at_].d <= (n.why == "" ? 0.f : 10.f) + n.d) at_++;
-        near_.insertAt(at_, @n);
-    }
-    uint ready = 0; int now_ = -1;
-    for (uint i = 0; i < near_.length(); i++) if (near_[i].why == "") { ready++; if (near_[i].slot == pick) now_ = i; }
-    bool q = inputs.isKeyDown(KC_Q), edge = q && !qWas; qWas = q;
-    if (ready == 0) { pick = -1; picked = false; if (near_.length() > 0) sideHint = (k == "" ? SL_TITLE[near_[0].slot] : kindTitle(k)) + ": " + near_[0].why; return; }
-    if (edge && ready > 1) { now_ = (now_ + 1) % int(ready); picked = true; }
-    else if (now_ < 0 || !picked) { if (now_ < 0) picked = false; if (holdTime <= 0.f || now_ < 0) now_ = 0; }
-    pick = near_[now_].slot; if (pick < 0) return;
-    float kg = KD_KG[kindOf(k == "" ? r.kind[pick] : k)], hold = 1.6f + (kg > 60 ? 2.f : kg / 30.f); string cnd = pct(r.cond[pick]);
-    if (k == "") offer("off:" + pick, "Take off the " + partName(r, pick) + " (" + cnd + ")", 0.2f, hold);
-    else offer("fit:" + pick, "Fit the " + itemTitle(k) + (KD_FIT[kindOf(k)].length() > 1 ? ", " + sideName(pick) : ""), 0.1f, hold);
+    return "";
 }
 string sideName(int s) { int c = cornerOf(s); if (c >= 0) return W_NAME[c]; string e = SL_ID[s].substr(SL_ID[s].length() - 2); return e == "_L" ? "left" : e == "_R" ? "right" : ""; }
 string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 || KD_FIT[kindOf(r.kind[s])][0] != s ? lower(SL_TITLE[s]) : lower(kindTitle(r.kind[s])); }
-/// The list of parts at hand, next to the prompt
-void drawNear()
-{
-    if (near_.length() < 2 || menuId != "" || @me != null) return;
-    if (panel("rigit_near", 0.985f, 0.5f, 1.f, 0.5f, 1.1f))
-    {
-        Rig@ r = rigOf(workTruck());
-        ImGui::TextColored(C_DIM, "WITHIN REACH      Q: next");
-        int shut = 0;
-        for (uint i = 0; i < near_.length() && i < 12; i++)
-        {
-            if (near_[i].why != "" && ++shut > 4) break;
-            Near@ n = near_[i]; string name = r.has(n.slot) ? partName(r, n.slot) : lower(SL_TITLE[n.slot]);
-            ImGui::TextColored(n.slot == pick ? C_GOLD : n.why == "" ? C_WHITE : C_DIM, (n.slot == pick ? "> " : "  ") + name + (n.why == "" ? "" : ": " + n.why));
-        }
-    }
-    endPanel();
-}
 /// The vehicle you are standing at: your own, or on the test level any of them
 BeamClass@ workTruck()
 {
@@ -341,30 +278,6 @@ BeamClass@ workTruck()
     return t;
 }
 
-bool truckAction(BeamClass@ t, string id)
-{
-    int c = id.findFirst(":"); if (c < 0) return false;
-    string what = id.substr(0, c); int s = parseInt(id.substr(c + 1)); Rig@ r = rigOf(t);
-    if (what == "off")
-    {
-        string k = r.kind[s], name = partName(r, s); bool heavy = heavyKind(k); vector3 at = fromTruck(t, r.slotPos(s));
-        ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), truckYaw(t), r.cond[s]); if (@a == null) return true;
-        paintItem(a, r.c1[s], r.c2[s], r.dirt[s]);
-        if (s == S_TANK) { info(a).fuel = fuelIn(t); setFuel(t, 0.f); }
-        r.kind[s] = ""; refit(r); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f);
-        carryId = a.getId(); if (heavy) { hoistAt = at; hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else say(name == "" ? "Off" : upper1(name) + " off");
-    }
-    else if (what == "fit")
-    {
-        ItemClass@ held = carried(); if (@held == null) return true;
-        Item@ it = info(held); r.set(s, it.kind, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; float fuel = it.fuel; string k = it.kind;
-        destroyCarried(); BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel);
-        play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pos + fwd * 1.2f, 0.6f);
-        game.log("[RigIt] fit: " + k + " in " + SL_ID[s]); good(upper1(partName(r, s)) + " fitted"); picked = false;
-    }
-    else return false;
-    saveSoon(); return true;
-}
 string upper1(string s) { if (s.length() == 0) return s; string c = s.substr(0, 1); uint8 b = c[0]; if (b >= 97 && b <= 122) b -= 32; c[0] = b; return c + s.substr(1); }
 
 /// Shop work: new rails under the same truck
@@ -475,6 +388,7 @@ void drawDash(BeamClass@ t)
             string hot = engineWarning(r, e); if (hot != "") w = hot;
             if (e.getFuel() <= 0.f) w = "Out of gas";
             else if (p != "") w = p;
+            else if (!e.isRunning() && dryWarning(r) != "") w = dryWarning(r);
             else if (!e.hasContact() && !e.isRunning()) w = "V: turn the key";
             else if (!e.isRunning()) w = "Ignition on. Hold F to start";
             if (w == "" && e.isRunning() && !e.isManual() && int(e.getAutoShift()) == -1) { w = "In park. W: drive   S: reverse"; }

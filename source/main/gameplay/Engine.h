@@ -211,6 +211,9 @@ public:
     float          getTurbineRPM() const { return m_power ? m_power->w_input * 9.5492966f : 0.f; }
     float          addOil(float litres);
     float          addCoolant(float litres);
+    float          addTransFluid(float litres);
+    float          getTransFluid() const { return m_power ? m_power->fluid : 0.f; }
+    float          getTransFluidCapacity() const { return m_power ? m_power->spec.fluid_capacity : 0.f; }
     void           setTemperatures(float coolant, float oil, float trans);
     void           setHealth(float engine, float trans, float clutch, float radiator); //!< 0..1 each; radiator 0 = taken out
     float          takeWearEngine();        //!< wear since the last call
