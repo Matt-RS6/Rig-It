@@ -1,7 +1,8 @@
 // Bench for source/main/gameplay/Powertrain: one truck on a straight road, no game needed.
 //   g++ -O2 -I../../../source/main/gameplay sim.cpp ../../../source/main/gameplay/Powertrain.cpp -o /tmp/dt
 //   python3 ../truck/build_truck.py engines > /tmp/engines.txt && /tmp/dt [test] [engine]
-// Prints acceleration, shift points, creep, hill, heat, cold start and clutch behaviour. Tests: sum wot part cruise heat cold oil stall man clutch
+// Prints acceleration, shift points, creep, hill, heat, cold start and clutch behaviour. Tests: sum engage wot part cruise heat cold oil stall man clutch
+//   /tmp/dt load <engine> <kg> <axle> <tire radius> <grade>    a heavy or tall one: from a standstill, up a hill, and how hot it gets
 #include "Powertrain.h"
 #include <cmath>
 #include <cstdio>
@@ -25,15 +26,16 @@ struct Car
     Powertrain p; double v = 0, x = 0, ww = 0, t = 0, mass = 1810, grade = 0; float R = 0.372f; PowertrainInput in; double jerk = 0, acc = 0, peak_jerk = 0; bool log = false; const char* name = "";
     float throttle = 0; bool ease = true;
     /// The same numbers as in rigit/tools/truck/build_truck.py, read from the truck file it writes
-    void Make(int e, bool manual, double m = 0)
+    void Make(int e, bool manual, double m = 0, float D = 3.42f, float tire = .39f)
     {
-        const Data& d = DATA[e]; const float D = 3.42f;
+        R = tire * .954f; // squashed under the weight
+        const Data& d = DATA[e];
         PowertrainSpec s; s.manual = manual; s.inertia = d.J + (manual ? .02f : 0.f); s.peak_torque = d.Nm; s.friction = d.drag; s.idle_rpm = 700; s.cold_idle_rpm = 1500; s.stall_rpm = d.die; s.max_rpm = d.red; s.light_rpm = d.shift / 1.6f;
         s.diesel = d.diesel; s.boost_share = d.boost; s.boost_lag = d.lag; s.boost_rpm = d.full;
         if (manual) s.ratios = {-3.35f*D, 0, 3.83f*D, 2.33f*D, 1.44f*D, 1.f*D, .79f*D}; else s.ratios = {-2.6f*D, 0, 3.06f*D, 1.63f*D, 1.f*D, .7f*D};
         s.converter_stall_rpm = d.stall; s.converter_ratio = d.ratio; s.oil_capacity = d.oil; s.coolant_capacity = d.water;
         s.curve = [&d](float r) { float q = std::max(0.f, r / 500.f); int i = std::min(10, (int)q); float f = std::min(1.f, q - i); return d.Nm * (d.C[i] + (d.C[i+1] - d.C[i]) * f); };
-        p.Setup(s); mass = m ? m : 1675 + d.kg; in.wheel_inertia = 6;
+        p.Setup(s); mass = m ? m : 1675 + d.kg; in.wheel_inertia = 6 * std::pow(tire / .39f, 4.f);
     }
     void Step(double dt = 0.0005)
     {
@@ -55,7 +57,14 @@ struct Car
 int main(int argc, char** argv)
 {
     std::string only = argc > 1 && strcmp(argv[1], "all") ? argv[1] : "", which = argc > 2 ? argv[2] : ""; Read("/tmp/engines.txt");
-    for (int v8 = 0; v8 < (int)DATA.size(); v8++)
+    if (only == "load" && argc > 6) for (int e = 0; e < (int)DATA.size(); e++) if (DATA[e].name == which) for (double g : {0., atof(argv[6]) / 100})
+    {
+        Car c; c.Make(e, 0, atof(argv[3]), atof(argv[4]), atof(argv[5])); c.Start(); c.Warm(); c.p.Select(Powertrain::DRIVE); c.Run(1); c.grade = g; c.throttle = 1; double t0 = c.t, t30 = 0, t60 = 0; int shifts = 0;
+        for (int i = 0; i < 480000; i++) { c.Step(); if (c.p.takeEvents() & 4) shifts++; double m = c.v * 2.237; if (!t30 && m > 30) t30 = c.t - t0; if (!t60 && m > 60) t60 = c.t - t0; }
+        printf("%s %s kg axle %s tire %s, grade %.0f%%: 0-30 %.1f 0-60 %.1f, after 4 min %.0f mph in gear %d at %.0f rpm, %d shifts, water %.0f oil %.0f trans %.0f C\n", which.c_str(), argv[3], argv[4], argv[5], g * 100, t30, t60, c.v * 2.237, c.p.gear(), c.p.rpm(), shifts, c.p.t_block, c.p.t_oil, c.p.t_trans);
+        if (g == 0) { Car q; q.Make(e, 0, atof(argv[3]), atof(argv[4]), atof(argv[5])); q.Start(); q.Warm(); q.p.Select(Powertrain::DRIVE); for (double mph : {35., 45., 55., 65.}) { q.Hold(mph, 40); printf("  holds %.0f: gear %d %4.0f rpm throttle %.2f lock %.0f\n", mph, q.p.gear(), q.p.rpm(), q.in.throttle, q.p.lockup); } }
+    }
+    for (int v8 = 0; v8 < (int)DATA.size() && only != "load"; v8++)
     {
         const char* E = DATA[v8].name.c_str(); if (which != "" && which != E) continue;
         if (only.empty() || only == "sum") { Car c; c.Make(v8, 0); c.Start(); c.Warm(); c.Run(3); double idle = c.p.rpm(); float kpa = c.p.oil_pressure; c.p.Select(Powertrain::DRIVE); c.Run(8); double creep = c.v * 2.237; c.in.brake = 1; c.Run(3); double inD = c.p.rpm(); c.throttle = 1; c.Run(3); double st = c.p.rpm(); c.throttle = 0; c.Run(2); c.in.brake = 0; double t0 = c.t, t30 = 0, t60 = 0; c.throttle = 1; for (int i = 0; i < 160000; i++) { c.Step(); double m = c.v * 2.237; if (!t30 && m > 30) t30 = c.t - t0; if (!t60 && m > 60) t60 = c.t - t0; } double top = c.v * 2.237; int tg = c.p.gear();
@@ -71,7 +80,7 @@ int main(int argc, char** argv)
         if (only.empty() || only == "oil") { Car c; c.Make(v8, 0); c.Start(); c.Warm(); c.p.Select(Powertrain::DRIVE); for (float o : {1.f, .5f, .3f, .2f, .0f}) { c.p.oil = c.p.spec.oil_capacity * o; c.p.wear_engine = 0; c.Hold(50, 40); printf("  oil %3.0f%%: %.0f kPa at %.0f rpm, wear per minute %.3f, running %d\n", o * 100, c.p.oil_pressure, c.p.rpm(), c.p.wear_engine * 1.5, c.p.running); } }
         if (only.empty() || only == "stall") { Car c; c.Make(v8, 0); c.Start(); c.Warm(); c.p.Select(Powertrain::DRIVE); c.in.brake = 1; c.throttle = 1; printf("%s brake stand:\n", E); c.Run(20, 4); }
     }
-    for (int v8 = 0; v8 < (int)DATA.size(); v8++)
+    for (int v8 = 0; v8 < (int)DATA.size() && only != "load"; v8++)
     {
         const char* E = DATA[v8].name.c_str(); if (which != "" && which != E) continue;
         if (only.empty() || only == "man") { Car c; c.Make(v8, 1); c.Start(); c.Warm(); c.p.SetAutoClutch(true); c.log = true; printf("%s manual, computer works the clutch, floored:\n", E); c.p.ShiftTo(1); c.Run(1); c.Line(); double t0 = c.t, t30 = 0, t60 = 0, tq = 0; c.throttle = 1; for (int i = 0; i < 40000; i++) { if (c.p.gear() > 0 && c.p.gear() < 5 && !c.p.shifting() && c.t > tq && c.p.rpm() > c.p.spec.max_rpm * .95) { c.p.ShiftTo(c.p.gear() + 1); tq = c.t + 1; } c.throttle = c.p.shifting() ? 0 : 1; c.Step(); int e = c.p.takeEvents(); if (e & 4) printf("  -> gear %d at %.1f mph, %.0f rpm t %.2f\n", c.p.gear(), c.v * 2.237, c.p.rpm(), c.t - t0); if (e & 8) printf("  grind\n"); if (e & 2) printf("  stall\n"); if (i % 2000 == 0 && i < 12000) c.Line(); double m = c.v * 2.237; if (!t30 && m > 30) t30 = c.t - t0; if (!t60 && m > 60) t60 = c.t - t0; } printf("  0-30 %.1f 0-60 %.1f clutch %.0f C\n", t30, t60, c.p.t_clutch); c.throttle = 0; c.in.brake = .5; c.Run(12, 3); }
