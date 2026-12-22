@@ -229,6 +229,7 @@ void lvOpen(int i, BeamClass@ t)
     lvAt = i; lvTruck = t.getInstanceId(); @lvRig = rigOf(t); lvTex = loadTex("rigit_decals.dds"); lvWasDeco = lvRig.deco; lvWas1 = lvRig.c1; lvWas2 = lvRig.c2; lvC1 = lvRig.c1[S_CAB]; lvC2 = lvRig.c2[S_CAB]; lvPaint = false;
     lv = lvRefit(lvMain(lvRig), lvRig.frame); lvUndo.resize(0); lvSel = -1; lvHeld = false; lvGrip = lvAsk = lvTyping = 0; lvScroll = lvScrollTo = 0.f; lvLast = lvFirst = lvState(); lvLoadDesigns(); lvCountBare();
     lvTurnTo = 0.55f; lvTurn = 1.0f; lvTilt = lvTiltTo = 0.20f; lvDist = 7.f; lvDistTo = 5.7f; lvAim = 0.f; lvFocus = lvMiddle();
+    for (int p = 0; p < PN_N; p++) if (p != PN_BED) movePanel(lvRig, t, p, false);                 // they shut the hood and the doors for you
     t.setParkingBrake(true); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
     openScreen(SCR_LIVERY); lvDirty = true; play("click"); game.log("[RigIt] livery shop " + i + ", " + lv.length() + " decals on");
 }
