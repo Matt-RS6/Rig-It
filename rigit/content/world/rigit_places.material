@@ -388,6 +388,320 @@ material rigit_gi_skin
   }
 }
 
+material rigit_pl_siding
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.78 0.72 0.58
+      diffuse 0.78 0.72 0.58
+      emissive 0.078 0.072 0.058
+    }
+  }
+}
+
+material rigit_gi_siding
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.429 0.396 0.319
+      diffuse 0.195 0.180 0.145
+      emissive 0.078 0.072 0.058
+    }
+  }
+}
+
+material rigit_pl_shingle
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.33 0.27 0.25
+      diffuse 0.33 0.27 0.25
+      emissive 0.033 0.027 0.025
+    }
+  }
+}
+
+material rigit_gi_shingle
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.182 0.149 0.138
+      diffuse 0.083 0.068 0.062
+      emissive 0.033 0.027 0.025
+    }
+  }
+}
+
+material rigit_hi_cream
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.516 0.474 0.396
+      diffuse 0.215 0.198 0.165
+      emissive 0.086 0.079 0.066
+    }
+  }
+}
+
+material rigit_hi_oak
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.300 0.204 0.120
+      diffuse 0.125 0.085 0.050
+      emissive 0.050 0.034 0.020
+    }
+  }
+}
+
+material rigit_hi_carpet
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.252 0.198 0.180
+      diffuse 0.105 0.083 0.075
+      emissive 0.042 0.033 0.030
+    }
+  }
+}
+
+material rigit_hi_tile
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.444 0.462 0.462
+      diffuse 0.185 0.193 0.193
+      emissive 0.074 0.077 0.077
+    }
+  }
+}
+
+material rigit_hi_sofa
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.144 0.216 0.252
+      diffuse 0.060 0.090 0.105
+      emissive 0.024 0.036 0.042
+    }
+  }
+}
+
+material rigit_hi_sheet
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.516 0.510 0.480
+      diffuse 0.215 0.212 0.200
+      emissive 0.086 0.085 0.080
+    }
+  }
+}
+
+material rigit_hi_quilt
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.348 0.132 0.108
+      diffuse 0.145 0.055 0.045
+      emissive 0.058 0.022 0.018
+    }
+  }
+}
+
+material rigit_hi_white
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.528 0.528 0.516
+      diffuse 0.220 0.220 0.215
+      emissive 0.088 0.088 0.086
+    }
+  }
+}
+
+material rigit_hi_dark
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.096 0.096 0.108
+      diffuse 0.040 0.040 0.045
+      emissive 0.016 0.016 0.018
+    }
+  }
+}
+
+material rigit_hi_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.372 0.384 0.402
+      diffuse 0.155 0.160 0.168
+      emissive 0.062 0.064 0.067
+    }
+  }
+}
+
+material rigit_hi_mirror
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.348 0.408 0.444
+      diffuse 0.145 0.170 0.185
+      emissive 0.058 0.068 0.074
+    }
+  }
+}
+
+material rigit_hi_plant
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.120 0.264 0.120
+      diffuse 0.050 0.110 0.050
+      emissive 0.020 0.044 0.020
+    }
+  }
+}
+
+material rigit_hi_rug
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.348 0.192 0.120
+      diffuse 0.145 0.080 0.050
+      emissive 0.058 0.032 0.020
+    }
+  }
+}
+
+material rigit_hi_door
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.264 0.174 0.102
+      diffuse 0.110 0.072 0.043
+      emissive 0.044 0.029 0.017
+    }
+  }
+}
+
+material rigit_hi_ceil
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.540 0.528 0.498
+      diffuse 0.225 0.220 0.207
+      emissive 0.090 0.088 0.083
+    }
+  }
+}
+
+material rigit_hi_counter
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.204 0.192 0.186
+      diffuse 0.085 0.080 0.077
+      emissive 0.034 0.032 0.031
+    }
+  }
+}
+
+material rigit_hi_book1
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.330 0.096 0.084
+      diffuse 0.138 0.040 0.035
+      emissive 0.055 0.016 0.014
+    }
+  }
+}
+
+material rigit_hi_book2
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.108 0.180 0.288
+      diffuse 0.045 0.075 0.120
+      emissive 0.018 0.030 0.048
+    }
+  }
+}
+
+material rigit_hi_book3
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.432 0.360 0.168
+      diffuse 0.180 0.150 0.070
+      emissive 0.072 0.060 0.028
+    }
+  }
+}
+
+material rigit_pl_pane
+{
+  technique
+  {
+    pass
+    {
+      ambient .55 .65 .72 .22
+      diffuse .55 .65 .72 .22
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+    }
+  }
+}
+
 material rigit_gi_lamp
 {
   technique
@@ -402,6 +716,19 @@ material rigit_gi_lamp
 }
 
 material rigit_yard_lamp
+{
+  technique
+  {
+    pass
+    {
+      ambient .6 .6 .58
+      diffuse 1 1 .96
+      emissive .1 .1 .1
+    }
+  }
+}
+
+material rigit_hi_lamp
 {
   technique
   {

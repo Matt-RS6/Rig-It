@@ -199,7 +199,10 @@ void CameraManager::UpdateCurrentBehavior()
         if (m_charactercam_is_3rdperson)
         {
             const float turn = App::GetGameContext()->GetPlayerCharacter()->getRotation().valueRadians();
-            m_cam_look_at += CHARACTERCAM_SHOULDER * Ogre::Vector3(-std::sin(turn), 0.f, std::cos(turn));
+            const Ogre::Vector3 right(-std::sin(turn), 0.f, std::cos(turn)); float room = 1.f; // less of it with a wall at your side
+            if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->GetCollisions())
+                room = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, m_cam_look_at + right * (CHARACTERCAM_SHOULDER + 0.25f));
+            m_cam_look_at += right * (room < 1.f ? std::max(0.f, room * (CHARACTERCAM_SHOULDER + 0.25f) - 0.25f) : CHARACTERCAM_SHOULDER);
         }
 
         CameraManager::CameraBehaviorOrbitUpdate();
@@ -978,7 +981,12 @@ void CameraManager::CameraBehaviorOrbitUpdate()
                 const float len = arm.length();
                 if (len > 0.5f)
                 {
-                    const float clear = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, camPosition + arm * (0.6f / len));
+                    float clear = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, camPosition + arm * (0.6f / len));
+                    if (m_current_behavior == CAMERA_BEHAVIOR_CHARACTER) // the view has some width: door posts and corners count too
+                    {
+                        const Vector3 aside = arm.crossProduct(Vector3::UNIT_Y).normalisedCopy() * 0.22f;
+                        for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, camPosition + aside * (float)i + arm * (0.6f / len)));
+                    }
                     if (clear < 1.f)
                         camPosition = m_cam_look_at + arm * (std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len);
                 }

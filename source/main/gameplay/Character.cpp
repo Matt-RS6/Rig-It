@@ -688,6 +688,7 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
         {
             now.air = xc_character->getAirTime();
             const Ogre::Vector3 eye = App::GetCameraManager()->GetCameraNode()->getOrientation() * Ogre::Vector3::NEGATIVE_UNIT_Z; now.look = std::asin(Ogre::Math::Clamp(eye.y, -1.f, 1.f)) + 0.17f;
+            now.inside_view = App::GetCameraManager()->GetCameraNode()->getPosition().distance(now.pos + Ogre::Vector3(0.f, 1.68f, 0.f)) < 0.42f; // through its own eyes, or squeezed against a wall
         }
     }
     xc_person->SetVisible(show);

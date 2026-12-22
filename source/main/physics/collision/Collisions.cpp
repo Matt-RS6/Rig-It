@@ -675,6 +675,33 @@ std::pair<bool, Ogre::Real> Collisions::intersectsTris(Ogre::Ray ray)
     return std::make_pair(false, 0.0f);
 }
 
+/// Where the line from..to enters a solid box (0..1); 1 = it doesn't, or starts inside
+static float EnterBox(Ogre::Vector3 a, Ogre::Vector3 b, collision_box_t const& box)
+{
+    if (box.virt || !box.enabled) return 1.f;
+    Ogre::Vector3 lo = box.lo, hi = box.hi;
+    if (std::max(a.x, b.x) < lo.x || std::min(a.x, b.x) > hi.x || std::max(a.y, b.y) < lo.y || std::min(a.y, b.y) > hi.y || std::max(a.z, b.z) < lo.z || std::min(a.z, b.z) > hi.z) return 1.f;
+    if (box.refined || box.selfrotated)
+    {
+        for (Ogre::Vector3* p : {&a, &b})
+        {
+            *p -= box.center;
+            if (box.refined) *p = box.unrot * *p;
+            if (box.selfrotated) *p = box.selfunrot * (*p - box.selfcenter) + box.selfcenter;
+        }
+        lo = box.relo; hi = box.rehi;
+    }
+    float enter = 0.f, leave = 1.f; bool inside = true;
+    for (int i = 0; i < 3; i++)
+    {
+        const float d = b[i] - a[i]; if (a[i] < lo[i] || a[i] > hi[i]) inside = false;
+        if (std::abs(d) < 1e-6f) { if (a[i] < lo[i] || a[i] > hi[i]) return 1.f; continue; }
+        float t0 = (lo[i] - a[i]) / d, t1 = (hi[i] - a[i]) / d; if (t0 > t1) std::swap(t0, t1);
+        enter = std::max(enter, t0); leave = std::min(leave, t1); if (enter > leave) return 1.f;
+    }
+    return inside ? 1.f : enter;
+}
+
 float Collisions::nearestTri(Ogre::Vector3 from, Ogre::Vector3 to)
 {
     const Ogre::Vector3 span = to - from;
@@ -692,7 +719,10 @@ float Collisions::nearestTri(Ogre::Vector3 from, Ogre::Vector3 to)
         for (size_t k = 0; k < hashtable[hash].size(); k++)
         {
             if (!hashtable[hash][k].IsCollisionTri())
+            {
+                if (hashtable[hash][k].IsCollisionBox()) best = std::min(best, EnterBox(from, to, m_collision_boxes[hashtable[hash][k].element_index]));
                 continue;
+            }
             const collision_tri_t& tri = m_collision_tris[hashtable[hash][k].element_index - hash_coll_element_t::ELEMENT_TRI_BASE_INDEX];
             if (!tri.enabled)
                 continue;

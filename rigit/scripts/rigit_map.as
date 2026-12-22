@@ -332,7 +332,7 @@ void mapPanel(vector2 a, vector2 s)
 float miniS = 0.f;
 void drawMini()
 {
-    if (!mapReady || (@me == null && flat(pos, gLift) < 15.f)) return;
+    if (!mapReady || (@me == null && (flat(pos, gLift) < 15.f || inHouse(pos)))) return;
     DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vA = vector2(26 * U, DS.y - 26 * U - side); vB = vA + vector2(side * 1.18f, side); vM = (vA + vB) * 0.5f; vC = v2(pos);
     float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.62f : clamp(0.42f - v * 0.0095f, 0.16f, 0.42f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;

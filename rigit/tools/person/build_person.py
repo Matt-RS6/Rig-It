@@ -103,14 +103,14 @@ def oval(c, u, v, ru, rv, n=12, e=2.5, turn=.5):
 X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 
 # ---------------------------------------------------------------- shapes of the body: (height, middle x, half depth, half width)
-TYPES = {'m': dict(sh=1., wa=1., hi=1., li=1., bust=0., jaw=1.), 'f': dict(sh=.90, wa=.84, hi=1.03, li=.87, bust=.030, jaw=.90)}
+TYPES = {'m': dict(sh=1., wa=1., hi=1., li=1., bust=0., jaw=1.), 'f': dict(sh=.95, wa=.84, hi=1.03, li=.87, bust=.030, jaw=.90)}
 def torso(t, y):
     T = TYPES[t]; K = [(.80, -.006, .108, .152*T['hi']), (.90, -.010, .116, .166*T['hi']), (.98, -.006, .106, .156*(T['hi']+T['wa'])/2), (1.08, 0, .094*(.5+T['wa']/2), .144*T['wa']), (1.19, .004, .104, .158*(T['wa']+T['sh'])/2), (1.30, .006+T['bust']*.5, .116+T['bust']*.62, .172*T['sh']),
         (1.385, 0, .104, .180*T['sh']), (1.435, -.006, .086, .164*T['sh']), (1.468, -.008, .070, .112*T['sh']), (1.497, -.004, .058, .062), (1.53, 0, .053, .053)]
     k = [q[0] for q in K]; return tuple(np.interp(y, k, [q[i] for q in K]) for i in (1, 2, 3))
 def ring(t, y, off=0., n=12, e=2.6, fx=0.): cx, d, w = torso(t, y); return oval(V(cx+fx, y, 0), X, Z, d+off, w+off, n, e)
 def armring(t, d, off, n=8, e=2.3, flat=1.):
-    r = np.interp(d, [-.06, .0, .06, .17, .25, UP, .36, .47, UP+FO], [.030, .053, .058, .052, .044, .041, .044, .036, .029])*TYPES[t]['li']**.8+off
+    r = np.interp(d, [-.06, .0, .06, .17, .25, UP, .36, .47, UP+FO], [.030, .053, .058, .052, .044, .041, .044, .036, .029])*TYPES[t]['li']**1.1+off
     c = SH*V(1, 1, 1)+AD*d; s = np.cross(AD, X); return oval(c, X, s, r*1.02, r*flat, n, e)
 def legring(t, y, off, n=8, e=2.4):
     f = [.088, .28, .36, .46, .50, .56, .70, .84, .93, .99]; li = TYPES[t]['li']**.5
@@ -176,22 +176,22 @@ def tee(t): return top(t, .014, .175, .885)
 def tank(t): return top(t, .011, 0, .90, 1.462, neck=.004)
 def longsleeve(t): p = top(t, .014, .515, .885, cuff=.002); return p
 def flannel(t):
-    p = top(t, .019, .515, .865, 1.497, mats=lambda k, i: 'c2' if k in (2, 4, 6) else None, neck=.006); front(p, t, 'c2', .87, 1.46, (0, .013), .020, steps=6)
+    p = top(t, .019, .515, .865, 1.497, mats=lambda k, i: 'c2' if k in (2, 4, 6) else None, neck=.006); front(p, t, 'c2', .87, 1.46, (0, .013), .0240, steps=12)
     p.loft('c1', [ring(t, 1.492, .026, fx=-.004), ring(t, 1.530, .012, fx=-.006), ring(t, 1.485, .012)], w_body)
-    for y in (.95, 1.06, 1.17, 1.28, 1.39): front(p, t, 'white', y-.005, y+.005, (0, .005), .0225, steps=1)
-    front(p, t, 'c1', 1.27, 1.35, (.075, .032), .023, steps=1)
+    for y in (.95, 1.06, 1.17, 1.28, 1.39): front(p, t, 'white', y-.005, y+.005, (0, .005), .0262, steps=1)
+    front(p, t, 'c1', 1.27, 1.35, (.075, .032), .0258, steps=2)
     p.both(lambda: [p.loft('c2', [armring(t, d, .0195), armring(t, d+.03, .0195)], w_arm, auto=True) for d in (.09, .20, .36, .455)]); return p
 def workshirt(t):
-    p = top(t, .017, .19, .875, 1.497, neck=.006); front(p, t, 'c1', .88, 1.46, (0, .013), .019, steps=6); p.loft('c1', [ring(t, 1.485, .012), ring(t, 1.528, .012, fx=-.006), ring(t, 1.492, .025, fx=-.004)], w_body)
-    for y in (.95, 1.06, 1.17, 1.28, 1.39): front(p, t, 'dark', y-.005, y+.005, (0, .005), .021, steps=1)
-    front(p, t, 'c2', 1.325, 1.355, (.078, .034), .0205, steps=1); front(p, t, 'c1', 1.27, 1.35, (-.075, .032), .0215, steps=1); return p
+    p = top(t, .017, .19, .875, 1.497, neck=.006); front(p, t, 'c1', .88, 1.46, (0, .013), .0220, steps=12); p.loft('c1', [ring(t, 1.485, .012), ring(t, 1.528, .012, fx=-.006), ring(t, 1.492, .025, fx=-.004)], w_body)
+    for y in (.95, 1.06, 1.17, 1.28, 1.39): front(p, t, 'dark', y-.005, y+.005, (0, .005), .0242, steps=1)
+    front(p, t, 'c2', 1.325, 1.355, (.078, .034), .0235, steps=1); front(p, t, 'c1', 1.27, 1.35, (-.075, .032), .0235, steps=2); return p
 def hoodie(t):
     p = top(t, .026, .525, .875, 1.492, cuff=-.004, neck=.010); bandring(p, t, 'c2', .868, .915, .0285); p.both(lambda: p.loft('c2', [armring(t, .488, .021), armring(t, .53, .021)], w_arm, auto=True))
     front(p, t, 'c1', .935, 1.07, (0, .085), .036, steps=2); [front(p, t, 'white', 1.33, 1.44, (z, .003), .030, steps=2) for z in (.022, -.022)]
     p.loft('c1', [ring(t, 1.470, .030), oval(V(-.030, 1.508, 0), X, Z, .095, .098, 12, 2.4), oval(V(-.058, 1.500, 0), X, Z, .098, .092, 12, 2.4), oval(V(-.070, 1.455, 0), X, Z, .080, .080, 12, 2.4), oval(V(-.060, 1.405, 0), X, Z, .055, .055, 12, 2.4)], w_torso); return p
 def jacket(t):
     p = top(t, .030, .520, .86, 1.497, cuff=.002, neck=.012); bandring(p, t, 'c2', .853, .895, .032); p.both(lambda: p.loft('c2', [armring(t, .492, .0265), armring(t, .524, .0265)], w_arm, auto=True))
-    p.loft('c2', [ring(t, 1.500, .034, fx=-.005), ring(t, 1.545, .014, fx=-.008), ring(t, 1.484, .020)], w_body); front(p, t, 'metal', .86, 1.47, (0, .006), .0315, steps=6)
+    p.loft('c2', [ring(t, 1.500, .034, fx=-.005), ring(t, 1.545, .014, fx=-.008), ring(t, 1.484, .020)], w_body); front(p, t, 'metal', .86, 1.47, (0, .006), 0.0340, steps=12)
     [front(p, t, 'c2', .96, 1.06, (z, .006), .0315, steps=1) for z in (.10, -.10)]; front(p, t, 'c2', 1.31, 1.34, (.08, .034), .0318, steps=1); return p
 def denim(t):
     p = top(t, .025, .515, .93, 1.497, cuff=.002, neck=.012, mats=lambda k, i: None); bandring(p, t, 'c1', .925, .965, .029); p.loft('c1', [ring(t, 1.494, .036, fx=-.004), ring(t, 1.538, .014, fx=-.008), ring(t, 1.484, .018)], w_body)
@@ -200,9 +200,9 @@ def hivis(t):
     p = top(t, .030, 0, .87, 1.462, neck=.004); q = tee(t); p.q += [(('white' if m == 'c1' else m), P, w) for m, P, w in q.q]
     for y in (.96, 1.10): bandring(p, t, 'reflect', y, y+.048, .0325)
     for z in (.095, -.095): front(p, t, 'reflect', 1.15, 1.43, (z, .022), .033, steps=4)
-    front(p, t, 'metal', .87, 1.44, (0, .006), .0315, steps=6); return p
+    front(p, t, 'metal', .87, 1.44, (0, .006), 0.0340, steps=12); return p
 def coverall(t):
-    p = top(t, .022, .515, .90, 1.497, neck=.008); p.loft('c1', [ring(t, 1.494, .030, fx=-.004), ring(t, 1.532, .012, fx=-.006), ring(t, 1.485, .014)], w_body); front(p, t, 'metal', .93, 1.47, (0, .005), .0235, steps=6)
+    p = top(t, .022, .515, .90, 1.497, neck=.008); p.loft('c1', [ring(t, 1.494, .030, fx=-.004), ring(t, 1.532, .012, fx=-.006), ring(t, 1.485, .014)], w_body); front(p, t, 'metal', .93, 1.47, (0, .005), 0.0260, steps=12)
     front(p, t, 'c2', 1.33, 1.36, (.078, .034), .0238, steps=1); q = pants(t, .020, .115, 'c1'); p.q += q.q; bandring(p, t, 'c1', .945, .985, .026); return p
 
 def pants(t, off, cuff, mat='c1', cargo=False, belt=True, turn=False):
@@ -210,7 +210,7 @@ def pants(t, off, cuff, mat='c1', cargo=False, belt=True, turn=False):
     ys = [cuff]+[y for y in (.18, .28, .38, .455, .50, .545, .64, .75, .85) if y > cuff+.03]+[.925]
     def leg():
         p.loft(mat, [legring(t, cuff+.004, off-.010)]+[legring(t, y, off+(.017*ss(.42, .16, y))) for y in ys], w_leg)
-        if turn: p.loft('c2', [legring(t, cuff-.002, off+.018), legring(t, cuff+.04, off+.016), legring(t, cuff+.041, off)], w_leg)
+        if turn: p.loft('c2', [legring(t, cuff-.002, off+.027), legring(t, cuff+.045, off+.026), legring(t, cuff+.041, off)], w_leg)
         if cargo: p.box(mat, V(-.050, .56, .150*TYPES[t]['li']**.5+off*.4), V(.055, .71, .176*TYPES[t]['li']**.5+off*.4), w_leg); p.box('c2', V(-.053, .69, .152*TYPES[t]['li']**.5+off*.4), V(.058, .715, .180*TYPES[t]['li']**.5+off*.4), w_leg)
     p.both(leg)
     # the seat closes the gap between the legs
