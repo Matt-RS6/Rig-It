@@ -3676,7 +3676,7 @@ end_section
 section -1 shock_R&f0&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l2.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_A5Ru
 end_section
 
 section -1 brake_RR&f0&lift_2
@@ -3694,7 +3694,7 @@ end_section
 section -1 shock_L&f0&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l2.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_A5Lu
 end_section
 
 section -1 brake_RL&f0&lift_2
@@ -3802,7 +3802,7 @@ end_section
 section -1 shock_R&f0&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l4.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_A5Ru
 end_section
 
 section -1 brake_RR&f0&lift_4
@@ -3820,7 +3820,7 @@ end_section
 section -1 shock_L&f0&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l4.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_A5Lu
 end_section
 
 section -1 brake_RL&f0&lift_4
@@ -3928,7 +3928,7 @@ end_section
 section -1 shock_R&f0&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l6.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_A5Ru
 end_section
 
 section -1 brake_RR&f0&lift_6
@@ -3946,7 +3946,7 @@ end_section
 section -1 shock_L&f0&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l6.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_A5Lu
 end_section
 
 section -1 brake_RL&f0&lift_6
@@ -4613,7 +4613,7 @@ end_section
 section -1 shock_R&f1&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l2.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f1&lift_2
@@ -4631,7 +4631,7 @@ end_section
 section -1 shock_L&f1&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l2.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f1&lift_2
@@ -4739,7 +4739,7 @@ end_section
 section -1 shock_R&f1&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l4.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f1&lift_4
@@ -4757,7 +4757,7 @@ end_section
 section -1 shock_L&f1&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l4.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f1&lift_4
@@ -4865,7 +4865,7 @@ end_section
 section -1 shock_R&f1&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l6.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f1&lift_6
@@ -4883,7 +4883,7 @@ end_section
 section -1 shock_L&f1&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l6.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f1&lift_6
@@ -5550,7 +5550,7 @@ end_section
 section -1 shock_R&f2&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l2.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f2&lift_2
@@ -5568,7 +5568,7 @@ end_section
 section -1 shock_L&f2&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l2.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f2&lift_2
@@ -5676,7 +5676,7 @@ end_section
 section -1 shock_R&f2&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l4.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f2&lift_4
@@ -5694,7 +5694,7 @@ end_section
 section -1 shock_L&f2&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l4.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f2&lift_4
@@ -5802,7 +5802,7 @@ end_section
 section -1 shock_R&f2&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l6.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f2&lift_6
@@ -5820,7 +5820,7 @@ end_section
 section -1 shock_L&f2&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l6.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f2&lift_6
@@ -6487,7 +6487,7 @@ end_section
 section -1 shock_R&f3&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l2.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f3&lift_2
@@ -6505,7 +6505,7 @@ end_section
 section -1 shock_L&f3&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l2.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f3&lift_2
@@ -6613,7 +6613,7 @@ end_section
 section -1 shock_R&f3&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l4.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f3&lift_4
@@ -6631,7 +6631,7 @@ end_section
 section -1 shock_L&f3&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l4.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f3&lift_4
@@ -6739,7 +6739,7 @@ end_section
 section -1 shock_R&f3&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_shock_R_l6.mesh
-forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB
+forset names fr_RTR fr_B1Ru fr_B1Rd ax_RI ax_RU ax_DT ax_DB ax_RP fr_B2Ru fr_B0Ru
 end_section
 
 section -1 brake_RR&f3&lift_6
@@ -6757,7 +6757,7 @@ end_section
 section -1 shock_L&f3&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_shock_L_l6.mesh
-forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB
+forset names fr_RTL fr_B1Lu fr_B1Ld ax_LI ax_LU ax_DT ax_DB ax_LP fr_B2Lu fr_B0Lu
 end_section
 
 section -1 brake_RL&f3&lift_6
@@ -7321,7 +7321,7 @@ end_section
 section -1 coil_R&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_R_l2.mesh
-forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR
+forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR fr_URR fr_A1Ru fr_A2Ru
 end_section
 
 section -1 brake_FR&lift_2
@@ -7379,7 +7379,7 @@ end_section
 section -1 coil_R&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_R_l4.mesh
-forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR
+forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR fr_URR fr_A1Ru fr_A2Ru
 end_section
 
 section -1 brake_FR&lift_4
@@ -7437,7 +7437,7 @@ end_section
 section -1 coil_R&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_R_l6.mesh
-forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR
+forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR fr_URR fr_A1Ru fr_A2Ru
 end_section
 
 section -1 brake_FR&lift_6
@@ -7765,7 +7765,7 @@ end_section
 section -1 coil_L&lift_2
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_L_l2.mesh
-forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL
+forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL fr_URL fr_A1Lu fr_A2Lu
 end_section
 
 section -1 brake_FL&lift_2
@@ -7823,7 +7823,7 @@ end_section
 section -1 coil_L&lift_4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_L_l4.mesh
-forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL
+forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL fr_URL fr_A1Lu fr_A2Lu
 end_section
 
 section -1 brake_FL&lift_4
@@ -7881,7 +7881,7 @@ end_section
 section -1 coil_L&lift_6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_L_l6.mesh
-forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL
+forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL fr_URL fr_A1Lu fr_A2Lu
 end_section
 
 section -1 brake_FL&lift_6
@@ -32139,7 +32139,7 @@ end_section
 section -1 flare_FR
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_flare_FR.mesh
-forset names fR_F0 fR_F1 fR_R0 fR_R1 fR_T
+forset names fR_F0 fR_F1 fR_R0 fR_R1 fR_T fr_STR fr_A1Ru fr_A2Ru
 end_section
 
 section -1 flare_RR&cab_suv2
@@ -32187,7 +32187,7 @@ end_section
 section -1 flare_FL
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_flare_FL.mesh
-forset names fL_F0 fL_F1 fL_R0 fL_R1 fL_T
+forset names fL_F0 fL_F1 fL_R0 fL_R1 fL_T fr_STL fr_A1Lu fr_A2Lu
 end_section
 
 section -1 flare_RL&cab_suv2
