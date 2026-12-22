@@ -82,7 +82,7 @@ void lvLetters(array<float>@ o, Decal@ d, int face, float ca, float cb, float ux
     for (uint i = 0; i < d.text.length(); i++)
     {
         int g = GL_CHARS.findFirst(d.text.substr(i, 1)); if (g < 0) { x += LV_SPACE; continue; } g += d.font * n;
-        lvQuad(o, face, ca, cb, ux, uy, vx, vy, x / w + dx / w, GL_Y[g*2] + dy, (x + GL_W[g]) / w + dx / w, GL_Y[g*2+1] + dy, lean, GL_UV, g * 4, c, lo, hi); x += GL_W[g] + GL_GAP[d.font];
+        lvQuad(o, face, ca, cb, ux, uy, vx, vy, (x - GL_EDGE + dx) / w, GL_Y[g*2] + dy, (x + GL_W[g] + GL_EDGE + dx) / w, GL_Y[g*2+1] + dy, lean, GL_UV, g * 4, c, lo, hi); x += GL_W[g] + GL_GAP[d.font];
     }
 }
 void lvStick(array<float>@ o, Decal@ d, int face, float a, float b, float turn, bool flip)
@@ -320,7 +320,7 @@ void lvThumb(Decal@ d, vector2 a, vector2 s)
             float x = 0.f; vector2 by = pass == 1 ? vector2(0, 0) : d.edge == 2 ? vector2(0.07f, 0.07f) * k : vector2(cos(e * 0.785398f), sin(e * 0.785398f)) * 0.055f * k;
             for (uint i = 0; i < d.text.length(); i++)
             {
-                int g = GL_CHARS.findFirst(d.text.substr(i, 1)); if (g < 0) { x += LV_SPACE; continue; } g += d.font * n; vector2 p = o + vector2(x, 1.f - GL_Y[g*2+1]) * k + by; dl.AddImage(lvTex, p, p + vector2(GL_W[g], GL_Y[g*2+1] - GL_Y[g*2]) * k, vector2(GL_UV[g*4], GL_UV[g*4+1]), vector2(GL_UV[g*4+2], GL_UV[g*4+3]), d.col[1 - pass]); x += GL_W[g] + GL_GAP[d.font];
+                int g = GL_CHARS.findFirst(d.text.substr(i, 1)); if (g < 0) { x += LV_SPACE; continue; } g += d.font * n; vector2 p = o + vector2(x - GL_EDGE, 1.f - GL_Y[g*2+1]) * k + by; dl.AddImage(lvTex, p, p + vector2(GL_W[g] + 2.f * GL_EDGE, GL_Y[g*2+1] - GL_Y[g*2]) * k, vector2(GL_UV[g*4], GL_UV[g*4+1]), vector2(GL_UV[g*4+2], GL_UV[g*4+3]), d.col[1 - pass]); x += GL_W[g] + GL_GAP[d.font];
             }
         }
         return;
@@ -512,7 +512,7 @@ void lvBody(vector2 p, float wd)
 float lvListY = 0.f;
 void lvLayers(vector2 a, vector2 s)
 {
-    color w(1,1,1,1); fillBox(a, s, LV_INK); float m = 16 * U, wd = s.x - 2 * m; txt(F_HEAD, 34, a + vector2(16, 10) * U, w, "On the truck"); txtRight(F_TEXT, 19, a + vector2(s.x - m, 24 * U), LV_DIM, lv.length() + " of " + LV_MAX); vector2 p = a + vector2(m, 56 * U); int n = lv.length(); bool some = lvSel >= 0; float rowH = 46 * U, room = some ? 5 * rowH : s.y - 56 * U - LVB * U - 60 * U;
+    color w(1,1,1,1); fillBox(a, s, LV_INK); float m = 16 * U, wd = s.x - 2 * m; txt(F_HEAD, 34, a + vector2(16, 10) * U, w, "On the truck"); txtRight(F_TEXT, 19, a + vector2(s.x - m, 24 * U), LV_DIM, lv.length() + " of " + LV_MAX); vector2 p = a + vector2(m, 56 * U); int n = lv.length(); bool some = lvSel >= 0; float rowH = 46 * U, room = some ? (n < 1 ? 1 : n > 8 ? 8 : n) * rowH : s.y - 56 * U - LVB * U - 60 * U;
     float wh = ImGui::GetMouseWheel(); if (wh != 0.f && over(p, vector2(wd, room))) lvListY -= wh * rowH; float most = n * rowH - room; lvListY = clamp(lvListY, 0.f, most > 0.f ? most : 0.f);
     if (n == 0) txt(F_TEXT, 20, p + vector2(0, 8 * U), LV_DIM, "Nothing yet. What is higher in this list lies on top.", wd);
     dl.PushClipRect(p, p + vector2(wd, room), true);

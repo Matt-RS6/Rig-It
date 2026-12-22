@@ -26,7 +26,7 @@ static const char* DECAL_RG = "RigItItemsRG";
 static const Vector3 FACE_A[DECAL_FACES] = { Vector3(1,0,0), Vector3(-1,0,0), Vector3(0,0,1), Vector3(0,0,1), Vector3(0,0,-1) };  // to the right as you look at it
 static const Vector3 FACE_B[DECAL_FACES] = { Vector3(0,1,0), Vector3(0,1,0), Vector3(1,0,0), Vector3(0,1,0), Vector3(0,1,0) };     // up
 static const Vector3 FACE_N[DECAL_FACES] = { Vector3(0,0,1), Vector3(0,0,-1), Vector3(0,1,0), Vector3(-1,0,0), Vector3(1,0,0) };   // towards you
-static const float   LEAN = 0.34f;   // panels turned away further than 70 degrees don't take a decal from this side
+static const float   LEAN[DECAL_FACES] = { 0.34f, 0.34f, 0.7f, 0.34f, 0.34f }; // panels turned away further than 70 degrees don't take a decal from this side; from above 45, so a stripe on the hood doesn't run up the windshield posts
 static const float   LIFT = 0.0012f; // film thickness, metres
 
 // ------------------------------------------------------------------ the painted part of a mesh
@@ -128,7 +128,7 @@ void PaintPanel::FindVisible(std::vector<int> const& all)
         static const float SPOT[7][3] = { {.34f,.33f,.33f}, {.7f,.15f,.15f}, {.15f,.7f,.15f}, {.15f,.15f,.7f}, {.46f,.46f,.08f}, {.46f,.08f,.46f}, {.08f,.46f,.46f} };
         for (Tri& t : tris)
         {
-            if (t.normal.dotProduct(FACE_N[f]) < LEAN) continue;
+            if (t.normal.dotProduct(FACE_N[f]) < LEAN[f]) continue;
             for (int s = 0; s < 7; s++)
             {
                 const Vector3 p = q[t.v[0]] * SPOT[s][0] + q[t.v[1]] * SPOT[s][1] + q[t.v[2]] * SPOT[s][2];
@@ -277,7 +277,7 @@ void RoR::PickPanel(PaintPanel const& panel, Vector3 const* pos, Vector3 const& 
         if (det < 1e-9f) continue; // edge on, or seen from behind
         const Vector3 s = o - a, q = s.crossProduct(e1); const float u = s.dotProduct(h) / det, v = dir.dotProduct(q) / det, d = e2.dotProduct(q) / det;
         if (u < 0.f || v < 0.f || u + v > 1.f || d < 0.f || d >= best.distance) continue;
-        int face = -1; float most = LEAN;
+        int face = -1; float most = 0.f;
         for (int f = 0; f < DECAL_FACES; f++) if ((t.seen & (1 << f)) && t.normal.dotProduct(FACE_N[f]) > most) { most = t.normal.dotProduct(FACE_N[f]); face = f; }
         if (face < 0) continue;
         best.distance = d; best.face = face; best.normal = t.normal;

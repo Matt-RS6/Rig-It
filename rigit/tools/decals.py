@@ -260,15 +260,17 @@ DECALS = [
  ('racing','Racing stripes',S,racing,.62,(W,),0,64), ('racing3','Edged racing stripes',S,racing3,.62,(W,R_),0,96), ('rally','Rally stripe',S,rally,.42,(K,O),0,96), ('sweep','Blade',S,sweep,.44,(N_,B,0x62b0c8),0,300),
  ('fadebars','Fading bars',S,fadebars,.46,(R_,O),0,256), ('slabs','Broken band',S,slabs,.24,(B,0x62b0c8),0,192), ('hockey','Hockey stick',S,hockey,.42,(K,SV),0,288), ('zigzag','Jolt',S,zigzag,.34,(0x1f8f8a,0x7a3f98),0,256), ('ribbon','Ribbon',S,ribbon,.34,(R_,Y),0,256), ('slope','Wedge',S,wedge,.42,(K,),0,160),
  ('band','Plain band',BANDS,solid,.26,(W,),0,16), ('band_pin','Band with pinstripes',BANDS,band_pin,.30,(W,W),0,96), ('band_step','Stepped band',BANDS,band_step,.42,(SV,R_),0,224),
- ('flames','Hot rod flames',F_,flames,.62,(O,R_,Y),0,420), ('flame_low','Low flames',F_,flame_low,.34,(Y,R_),0,256), ('flame_line','Flame outline',F_,flame_line,.40,(W,),0,320),
+ ('flames','Hot rod flames',F_,flames,.62,(O,R_,Y),0,390), ('flame_low','Low flames',F_,flame_low,.34,(Y,R_),0,256), ('flame_line','Flame outline',F_,flame_line,.40,(W,),0,320),
  ('pin1','Pinstripe',P_,pin1,.012,(W,),0,16), ('pin2','Double pinstripe',P_,pin2,.030,(W,Y),0,48), ('pin_scroll','Scroll end',P_,pin_scroll,.16,(Y,W),0,224),
  ('disc','Disc',T_,disc_,.40,(W,),1,224), ('race_disc','Number disc',T_,race_disc,.46,(W,K),1,256), ('ring','Ring',T_,ring,.40,(W,),1,224), ('square','Square',T_,square,.40,(W,),1,16), ('soft_square','Rounded square',T_,soft_square,.40,(W,),1,160), ('triangle','Triangle',T_,triangle,.36,(Y,),1,160), ('diamond','Diamond',T_,diamond,.40,(Y,),1,160),
  ('star','Star',T_,star5,.40,(W,),1,224), ('star_line','Edged star',T_,star_line,.40,(W,B),1,224), ('star_nautical','Compass star',T_,star_nautical,.40,(W,B),1,224), ('burst','Burst',T_,burst,.44,(Y,R_),1,256), ('star_trail','Shooting star',T_,star_trail,.26,(W,B),0,224), ('arrow','Arrow',T_,arrow,.24,(W,),0,192), ('chevrons','Chevrons',T_,chevrons,.24,(R_,W),0,160),
  ('bolt','Lightning',T_,bolt,.44,(Y,K),0,256), ('heart','Heart',T_,heart,.32,(R_,),1,192), ('shield','Shield',T_,shield,.46,(B,W),1,256), ('checkers','Checkers',T_,lambda: checkers(16, 3),.24,(K,W),1,96), ('check_band','Checker band',T_,lambda: checkers(48, 2),.10,(K,W),1,64), ('check_fade','Fading checkers',T_,check_fade,.34,(K,),0,256), ('hazard','Hazard stripes',T_,hazard,.14,(K,Y),1,96),
  ('mountain','Mountain lake',H_,mountain,.62,(0x274a5e,0xe8893a,0xdce7ea),1,384), ('pines','Pine woods',H_,pines,.30,(0x1c3a2a,),1,224), ('waves','Waves',H_,waves,.22,(0x2f7fa8,N_),0,192), ('mud1','Mud splash',H_,lambda: mud(5, True),.50,(TN,),0,320), ('mud2','Mud spray',H_,lambda: mud(12, False),.36,(TN,),0,256), ('mud_side','Muddy sills',H_,mud_side,.36,(TN,),0,192),
- ('lg_freight','Rigby Freight Lines',L_,lg_freight,.34,(R_,W),1,256), ('lg_timber','Haldane Timber',L_,lg_timber,.48,(W,GR),1,360), ('lg_cab','Merrin Cab Co.',L_,lg_cab,.34,(K,Y),1,256), ('lg_farm','Halvorsen Farm',L_,lg_farm,.44,(W,Y),1,330), ('lg_tow','Calder Towing',L_,lg_tow,.46,(Y,K),1,340), ('lg_garage','Redfield Garage',L_,lg_garage,.40,(W,O),1,300), ('lg_fish','Gull Bay Fish',L_,lg_fish,.32,(W,0x62b0c8),1,256)]
+ ('lg_freight','Rigby Freight Lines',L_,lg_freight,.34,(R_,W),1,256), ('lg_timber','Haldane Timber',L_,lg_timber,.48,(W,GR),1,330), ('lg_cab','Merrin Cab Co.',L_,lg_cab,.34,(K,Y),1,256), ('lg_farm','Halvorsen Farm',L_,lg_farm,.44,(W,Y),1,330), ('lg_tow','Calder Towing',L_,lg_tow,.46,(Y,K),1,340), ('lg_garage','Redfield Garage',L_,lg_garage,.40,(W,O),1,300), ('lg_fish','Gull Bay Fish',L_,lg_fish,.32,(W,0x62b0c8),1,256)]
+EVEN = ('band', 'band_pin', 'racing', 'racing3', 'rally', 'pin1', 'pin2')     # the same all along: a narrow cell will do, and the ends are cut by the panel mesh
+EDGE = 3                                                                       # empty pixels around a picture, so its outline is as soft at the rim as anywhere else
 GROUPS = [S, BANDS, F_, P_, T_, H_, L_]
-GLYPH_PX = 160
+GLYPH_PX = 150
 
 # ------------------------------------------------------------------ onto the sheet
 def rings(g):
@@ -300,16 +302,16 @@ def main():
     cells = []                                     # (geometry, box, pixel width, height, keep edges)
     layers, first, count, size = [], [], [], []
     for id_, name, grp, fn, hm, cols, reads, px in DECALS:
-        w, h, L = fn(); first.append(len(layers)); size.append((w, h)); k = px/h; n = 0
+        w, h, L = fn(); first.append(len(layers)); size.append((w, h)); even = id_ in EVEN; k = (384 if even else max(px, 64))/h; n = 0; mu = 0 if even else EDGE/k; mv = EDGE/k
         for role, g in L:
             g = g.intersection(box(0, 0, w, h)) if g is not None else g
             if g.is_empty: continue
-            x0, y0, x1, y1 = g.bounds; pw, ph = max(4, math.ceil((x1-x0)*k)), max(4, math.ceil((y1-y0)*k))
+            x0, y0, x1, y1 = g.bounds; x0 -= mu; x1 += mu; y0 -= mv; y1 += mv; pw, ph = 8 if even else math.ceil((x1-x0)*k), math.ceil((y1-y0)*k)
             layers.append((role, (x0/w, y0/h, x1/w, y1/h), len(cells))); cells.append((g, (x0, y0, x1, y1), pw, ph)); n += 1
         count.append(n)
     glyphs = []
     for f in range(3):
-        for ch in CHARS: g, w = glyph(ch, f); x0, y0, x1, y1 = g.bounds; glyphs.append((w, y0, y1, len(cells))); cells.append((g, (x0, y0, x1, y1), max(4, math.ceil((x1-x0)*GLYPH_PX)), max(4, math.ceil((y1-y0)*GLYPH_PX))))
+        for ch in CHARS: g, w = glyph(ch, f); x0, y0, x1, y1 = g.bounds; m = EDGE/GLYPH_PX; x0 -= m; y0 -= m; x1 += m; y1 += m; glyphs.append((w, y0, y1, len(cells))); cells.append((g, (x0, y0, x1, y1), max(4, math.ceil((x1-x0)*GLYPH_PX)), max(4, math.ceil((y1-y0)*GLYPH_PX))))
     # shelves, tallest first
     order = sorted(range(len(cells)), key=lambda i: (-cells[i][3], -cells[i][2])); shelves = []; at = {}; used = PAD      # each one: [top, height, next free x]
     for i in order:
@@ -325,10 +327,10 @@ def main():
     q = lambda v: '{'+', '.join('"%s"' % s for s in v)+'}'; f_ = lambda v: '{'+', '.join('%.5gf' % s if '.' in '%.5g' % s or 'e' in '%.5g' % s else '%.5g' % s for s in v)+'}'; n_ = lambda v: '{'+', '.join(str(int(s)) for s in v)+'}'
     D = DECALS; O_ = ['// Generated by rigit/tools/decals.py: the decals of the livery shop and where they are on the sheet rigit_decals.dds.', '// DK_: the decals. DL_: their layers, drawn in order: which of the colors, where in the decal (left, bottom, right, top), where on the sheet (left, top, right, bottom). GL_: letters, by font.']
     O_ += ['array<string> DK_ID = '+q(d[0] for d in D)+';', 'array<string> DK_TITLE = '+q(d[1] for d in D)+';', 'array<string> DK_GROUPS = '+q(GROUPS)+';', 'array<int> DK_GROUP = '+n_(GROUPS.index(d[2]) for d in D)+';']
-    O_ += ['array<float> DK_H = '+f_(d[4] for d in D)+', DK_ASPECT = '+f_(w/h*(6 if d[0] in ('band', 'band_pin', 'racing', 'racing3', 'rally', 'pin1', 'pin2') else 1) for d, (w, h) in zip(D, size))+';      // height in meters, width as a multiple of it']
+    O_ += ['array<float> DK_H = '+f_(d[4] for d in D)+', DK_ASPECT = '+f_(w/h*(6 if d[0] in EVEN else 1) for d, (w, h) in zip(D, size))+';      // height in meters, width as a multiple of it']
     O_ += ['array<bool> DK_READS = {'+', '.join('true' if d[6] else 'false' for d in D)+'};      // the copy on the other side is not turned around', 'array<int> DK_COLORS = '+n_(len(d[5]) for d in D)+', DK_COL = '+n_(d[5][i] if i < len(d[5]) else 0 for d in D for i in range(3))+';']
     O_ += ['array<int> DL_FIRST = '+n_(first)+', DL_COUNT = '+n_(count)+', DL_ROLE = '+n_(l[0] for l in layers)+';', 'array<float> DL_BOX = '+f_(v for l in layers for v in l[1])+';', 'array<float> DL_UV = '+f_(v for l in layers for v in uv(l[2]))+';']
-    O_ += ['const string GL_CHARS = "'+CHARS+'"; array<string> GL_FONT = '+q(FONTS)+'; array<float> GL_GAP = '+f_(GAP)+';', 'array<float> GL_W = '+f_(g[0] for g in glyphs)+';', 'array<float> GL_Y = '+f_(v for g in glyphs for v in g[1:3])+';', 'array<float> GL_UV = '+f_(v for g in glyphs for v in uv(g[3]))+';']
+    O_ += ['const float GL_EDGE = %.5ff;      // rim around a letter in its cell' % (EDGE/GLYPH_PX), 'const string GL_CHARS = "'+CHARS+'"; array<string> GL_FONT = '+q(FONTS)+'; array<float> GL_GAP = '+f_(GAP)+';', 'array<float> GL_W = '+f_(g[0] for g in glyphs)+';', 'array<float> GL_Y = '+f_(v for g in glyphs for v in g[1:3])+';', 'array<float> GL_UV = '+f_(v for g in glyphs for v in uv(g[3]))+';']
     open(os.path.join(ROOT, 'scripts', 'rigit_decal_defs.as'), 'w').write('\n'.join(O_)+'\n')
     if len(sys.argv) > 1:                          # a contact sheet to look at
         cw, ch_ = 330, 170; cols = 6; rows = (len(D)+cols-1)//cols; im = np.zeros((rows*ch_+330, cols*cw, 3), np.float32); im[:] = (120, 128, 134)
