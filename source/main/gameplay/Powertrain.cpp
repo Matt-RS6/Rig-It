@@ -62,9 +62,10 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
     if (running)
     {
         const float err = (idle - now) / idle;
-        m_idle_i = clampf(m_idle_i + err * dt * 0.9f, 0.f, 0.32f);
+        const float rich = 1.f / (1.f - spec.boost_share * (1.f - boost)); // a turbo engine without boost needs a bigger shot
+        m_idle_i = clampf(m_idle_i + err * dt * 0.9f, 0.f, 0.32f * rich);
         if (now > idle * 1.4f) m_idle_i = std::min(m_idle_i, 0.10f);
-        const float hold = now < idle * 1.25f ? clampf(m_idle_i + 1.1f * err, 0.f, 0.48f) : 0.f;
+        const float hold = now < idle * 1.25f ? clampf(m_idle_i + 1.1f * err, 0.f, std::min(0.8f, 0.48f * rich)) : 0.f;
         mixture = std::max(in.throttle, hold);
     }
     else { mixture = 0.f; m_idle_i = 0.10f; }
@@ -275,7 +276,7 @@ void Powertrain::StepAutomatic(const PowertrainInput& in, float dt)
     }
     else
     {
-        m_engage = std::min(1.f, m_engage + dt / 0.45f); // the soft thump of going into gear
+        m_engage = std::min(1.f, m_engage + dt / (0.45f + (m_engage < 0.6f ? 1.4f * ramp(w_engine * RPM, 850.f, 1500.f) * (1.f - m_pedal) : 0.f))); // the soft thump of going into gear, softer still from a high cold idle
         float cap = strong * m_engage * m_engage, back = cap, scale = 1.f;
         if (m_gear == 1 && selector == DRIVE) back = std::min(cap, 12.f); // first gear in D freewheels
         if (m_shift_t >= 0.f)
