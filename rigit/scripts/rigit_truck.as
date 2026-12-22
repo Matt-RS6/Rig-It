@@ -25,6 +25,7 @@ void initParts()
     if (NS > 0) return;
     NS = SL_ID.length();
     S_CAB = slotOf("cab"); S_SEAT = slotOf("seat"); S_HOOD = slotOf("hood"); S_BED = slotOf("bed"); S_TAILGATE = slotOf("tailgate"); S_ENGINE = slotOf("engine"); S_RADIATOR = slotOf("radiator"); S_BATTERY = slotOf("battery"); S_TANK = slotOf("fuel_tank"); S_TRANS = slotOf("trans"); S_SHAFT = slotOf("driveshaft"); S_DIFF = slotOf("diff"); S_AXLE = slotOf("axle"); S_DOOR_L = slotOf("door_FL"); S_DOOR_R = slotOf("door_FR");
+    initMotor();
     for (int i = 0; i < 4; i++) { S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
     SL_OFFI.resize(NS); SL_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
     for (uint i = 0; i < NS; i++)
@@ -138,6 +139,7 @@ string startProblem(Rig@ r)
 {
     if (@r == @rig && !hasKeys) return "No key";
     if (!r.has(S_ENGINE)) return "No engine";
+    string m = motorProblem(r); if (m != "") return m;
     if (!r.has(S_BATTERY)) return "No battery";
     if (!r.has(S_TANK)) return "No fuel tank";
     if (!r.has(S_TRANS)) return "No transmission";
@@ -267,6 +269,7 @@ string onProblem(Rig@ r, BeamClass@ t, int s, string k)
     for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) return "needs the " + lower(SL_TITLE[SL_ONI[s][i]]) + " first";
     for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return "the " + lower(SL_TITLE[SL_OFFI[s][i]]) + " is in the way";
     if (SL_ID[s].findFirst("door_R") == 0 && !fourDoors(r.kind[S_CAB])) return "only crew cabs and four-door SUVs have rear doors";
+    if (!suitsMotor(r.kind[S_ENGINE], k)) return "it doesn't fit the " + lower(kindTitle(r.kind[S_ENGINE]));
     if (s == S_TAILGATE && r.bedSize().y > 0.8f) return "this bed has no tailgate";
     if ((s == S_BED || s == S_TAILGATE) && isSuv(r.kind[S_CAB])) return "the SUV body reaches the tail, there's no room for a bed";
     if (s == S_CAB || s == S_BED)
@@ -476,7 +479,7 @@ void drawDash(BeamClass@ t)
             if (e.getFuel() <= 0.f) w = "Out of gas";
             else if (p != "") w = p;
             else if (!e.hasContact() && !e.isRunning()) w = "V: turn the key";
-            else if (!e.isRunning()) w = "Ignition on. Hold F to start";
+            else if (!e.isRunning()) w = e.isGlowing() ? "Glow plugs warming up. Wait, then hold F" : "Ignition on. Hold F to start";
             if (w == "" && e.isRunning() && !e.isManual() && int(e.getAutoShift()) == -1) { w = "In park. W: drive   S: reverse"; }
             if (w != "") ImGui::TextColored(hot != "" ? C_RED : C_GOLD, w);
             else if (t.isCruising()) ImGui::TextColored(C_GREEN, "Cruise control " + speedText(t.getCruiseSpeed()) + "   Space or brake: off");

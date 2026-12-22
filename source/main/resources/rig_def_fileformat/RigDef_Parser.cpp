@@ -1441,6 +1441,8 @@ void Parser::ParseEngoption()
     if (m_num_args > 8) { engoption.max_idle_mixture = this->GetArgFloat(8); }
     if (m_num_args > 9) { engoption.min_idle_mixture = this->GetArgFloat(9); }
     if (m_num_args > 10){ engoption.braking_torque   = this->GetArgFloat(10);}
+    if (m_num_args > 11){ engoption.diesel           = this->GetArgFloat(11) > 0.f; }
+    if (m_num_args > 12){ engoption.cold_idle_rpm    = this->GetArgFloat(12);}
 
     m_current_module->engoption.push_back(engoption);
     this->FlushPendingDocComment(m_current_module->engoption.size(), RigDef::Keyword::ENGOPTION);

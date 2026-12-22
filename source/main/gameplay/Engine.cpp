@@ -127,6 +127,11 @@ Engine::~Engine()
 
 void Engine::SetTurboOptions(int type, float tinertiaFactor, int nturbos, float param1, float param2, float param3, float param4, float param5, float param6, float param7, float param8, float param9, float param10, float param11)
 {
+    if (m_power) // Rig It: "3, seconds to spool, 1, share of the torque that is boost, rpm with full boost"
+    {
+        if (type == 3) { m_power->spec.boost_lag = std::max(0.1f, tinertiaFactor); m_power->spec.boost_share = Math::Clamp(param1, 0.f, 0.9f); m_power->spec.boost_rpm = std::max(500.f, param2); }
+        return;
+    }
     m_engine_has_turbo = true;
     m_engine_turbo_mode = NEW;
 
@@ -193,7 +198,7 @@ void Engine::SetTurboOptions(int type, float tinertiaFactor, int nturbos, float 
     }
 }
 
-void Engine::SetEngineOptions(float einertia, char etype, float eclutch, float ctime, float stime, float pstime, float irpm, float srpm, float maximix, float minimix, float ebraking)
+void Engine::SetEngineOptions(float einertia, char etype, float eclutch, float ctime, float stime, float pstime, float irpm, float srpm, float maximix, float minimix, float ebraking, bool diesel, float coldidle)
 {
     m_engine_inertia = einertia;
     m_engine_type = etype;
@@ -225,7 +230,7 @@ void Engine::SetEngineOptions(float einertia, char etype, float eclutch, float c
     if (etype == 'a' || etype == 'm') // Rig It: torque converter or friction clutch, heat, oil. Attributes 3-6 mean something else here.
     {
         m_shift_time = 0.5f; m_post_shift_time = 0.2f; m_clutch_time = 0.2f; m_clutch_force = 5000.f;
-        this->SetupPowertrain(etype == 'm', eclutch, ctime, stime, pstime);
+        this->SetupPowertrain(etype == 'm', eclutch, ctime, stime, pstime, diesel, coldidle);
     }
     else if (etype == 'c')
     {

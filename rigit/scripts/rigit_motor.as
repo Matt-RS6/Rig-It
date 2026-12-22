@@ -1,0 +1,44 @@
+// Rig It: engine families. The engine itself is a bare long block; head, intake, exhaust manifold and starter are parts of their own.
+// engine_i4, v6, v8 burn gas, d4 and d6 are diesels, t = turbo. A turbo block takes the plain head and intake but its own manifold,
+// the one with the turbo on it. Included by rigit_game.as.
+
+int S_HEAD = -1, S_INTAKE = -1, S_MANIFOLD = -1, S_STARTER = -1;
+void initMotor() { S_HEAD = slotOf("head"); S_INTAKE = slotOf("intake"); S_MANIFOLD = slotOf("manifold"); S_STARTER = slotOf("starter"); }
+
+/// "engine_d4t" -> "d4t", "head_v6" -> "v6"
+string motorOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i + 1); }
+bool isDiesel(string k) { string f = motorOf(k); return k.findFirst("engine_") == 0 && f.findFirst("d") == 0; }
+bool isTurbo(string k) { string f = motorOf(k); return f.length() == 3 && f.substr(2) == "t"; }
+/// Is this one of the places on the engine itself?
+bool onMotor(int s) { return s >= 0 && (s == S_HEAD || s == S_INTAKE || s == S_MANIFOLD || s == S_STARTER); }
+/// The part that belongs in such a place on this engine
+string motorPart(string engine, int s)
+{
+    if (s == S_STARTER) return "starter"; if (engine == "" || !onMotor(s)) return "";
+    string f = motorOf(engine); if (s != S_MANIFOLD && isTurbo(engine)) f = f.substr(0, 2); return SL_ID[s] + "_" + f;
+}
+/// Does this head, intake or manifold go on this engine? Anything that isn't one fits as far as the engine is concerned
+bool suitsMotor(string engine, string k)
+{
+    int i = kindOf(k); if (i < 0 || engine == "") return true; int s = KD_FIT[i][0]; return !onMotor(s) || motorPart(engine, s) == k;
+}
+/// Put everything on a bare engine, as worn, painted and dirty as the block: for trucks from before these were separate parts
+void dressMotor(Rig@ r)
+{
+    if (!r.has(S_ENGINE)) return; array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER};
+    for (uint i = 0; i < S.length(); i++) { int s = S[i]; if (s < 0 || r.has(s)) continue; r.set(s, motorPart(r.kind[S_ENGINE], s), r.cond[S_ENGINE]); r.c1[s] = r.c1[S_ENGINE]; r.c2[s] = r.c2[S_ENGINE]; r.dirt[s] = r.dirt[S_ENGINE]; }
+}
+/// The same for an engine lying in the garage: its parts go on the rack
+void dressLoose(string engine, float cond)
+{
+    array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER};
+    for (uint i = 0; i < S.length(); i++) { ItemClass@ a = spawnItem(motorPart(engine, S[i]), garagePoint(-3.4f, 5.6f, 0.02f), gYaw, cond); if (@a != null) toShelf(a); }
+}
+/// What keeps the engine itself from starting, "" if nothing. Without its exhaust manifold it runs, and everybody knows it
+string motorProblem(Rig@ r)
+{
+    if (!r.has(S_HEAD)) return motorOf(r.kind[S_ENGINE]).findFirst("v") == 0 || motorOf(r.kind[S_ENGINE]).findFirst("d6") == 0 ? "No cylinder heads" : "No cylinder head";
+    if (!r.has(S_INTAKE)) return "No intake manifold";
+    if (!r.has(S_STARTER)) return "No starter motor";
+    return "";
+}

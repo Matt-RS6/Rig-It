@@ -21,7 +21,7 @@ void pourIn(Rig@ r, BeamClass@ t)
 }
 void healthOf(Rig@ r, EngineClass@ e)
 {
-    e.setHealth(r.cond[S_ENGINE], r.cond[S_TRANS], r.clutch, r.has(S_RADIATOR) ? 0.30f + 0.70f * r.cond[S_RADIATOR] : 0.f);
+    e.setHealth(r.cond[S_ENGINE] * (r.has(S_HEAD) ? 0.75f + 0.25f * r.cond[S_HEAD] : 1.f), r.cond[S_TRANS], r.clutch, r.has(S_RADIATOR) ? 0.30f + 0.70f * r.cond[S_RADIATOR] : 0.f);
 }
 bool seized(Rig@ r) { return r.has(S_ENGINE) && r.cond[S_ENGINE] < 0.045f; }
 
@@ -32,12 +32,13 @@ void engineFrame(Rig@ r, BeamClass@ t, float dt)
     EngineClass@ e = t.getEngine(); if (@e == null || !e.hasPowertrain() || !r.has(S_ENGINE)) return;
     r.oil = e.getOil(); r.water = e.getCoolant();
     float w = e.takeWearEngine(), g = e.takeWearTransmission(), c = e.takeWearClutch();
-    if (w > 0.f) r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - w, 0.03f, 1.f);
+    if (w > 0.f) { r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - w, 0.03f, 1.f); if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - w * 0.7f, 0.05f, 1.f); }
     if (g > 0.f && r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - g, 0.05f, 1.f);
     if (c > 0.f) r.clutch = clamp(r.clutch - c, 0.02f, 1.f);
     if (e.isRunning() && r.has(S_RADIATOR) && r.cond[S_RADIATOR] < 0.35f && e.getCoolantTemp() > 85.f) e.addCoolant(-dt * 0.004f * (0.35f - r.cond[S_RADIATOR]) / 0.35f);      // an old radiator weeps
     healthOf(r, e);
-    int ev = e.takeDriveEvents(); if (@me == null || me.getInstanceId() != t.getInstanceId()) return;
+    int ev = e.takeDriveEvents(); if ((ev & 1) != 0 && r.has(S_STARTER)) r.cond[S_STARTER] = clamp(r.cond[S_STARTER] - 0.0005f, 0.05f, 1.f);
+    if (@me == null || me.getInstanceId() != t.getInstanceId()) return;
     if ((ev & 32) != 0) { bad("The engine has seized. It needs replacing"); t.setStartBlocked(true); }
     if ((ev & 16) != 0 && now - warnAt > 14.f) { warnAt = now; bad("Boiling over! Pull over and let it cool"); }
     if ((ev & 2) != 0 && now - stallAt > 4.f) { stallAt = now; say(e.isManual() ? "Stalled. Clutch in with Shift, then hold F" : "Stalled. Hold F to start"); }
@@ -49,6 +50,8 @@ void agedBy(Rig@ r, EngineClass@ e, float km)
     if (!e.isRunning()) return;
     float hot = clamp((e.getOilTemp() - 115.f) / 40.f, 0.f, 2.f); r.oilLife = clamp(r.oilLife - km * 0.0035f * (1.f + hot), 0.f, 1.f);
     float bad_ = 1.f - r.oilLife; r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - km * (0.00015f + 0.0022f * bad_ * bad_ * bad_), 0.03f, 1.f);
+    if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - km * (0.0002f + 0.0016f * bad_ * bad_ * bad_), 0.05f, 1.f);
+    if (r.has(S_MANIFOLD)) r.cond[S_MANIFOLD] = clamp(r.cond[S_MANIFOLD] - km * (isTurbo(r.kind[S_MANIFOLD]) ? 0.0004f + 0.003f * bad_ * bad_ : 0.0002f), 0.05f, 1.f);      // a turbo lives on clean oil
     if (r.has(S_RADIATOR)) r.cond[S_RADIATOR] = clamp(r.cond[S_RADIATOR] - km * 0.0008f, 0.05f, 1.f);
     if (r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - km * 0.0003f, 0.05f, 1.f);
 }
@@ -140,10 +143,10 @@ void drawCluster(BeamClass@ t)
     EngineClass@ e = t.getEngine(); if (@e == null || !e.hasPowertrain()) return;
     DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 c(DS.x - 150.f * U, DS.y - 150.f * U); float R = 122.f * U;
     ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_cluster", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
-    float top = 6000.f, red = e.getShiftUpRPM(), rpm = e.getRPM(), v = abs(t.getSpeed()); bool on = e.hasContact() || e.isRunning();
+    float red = e.getShiftUpRPM(), top = red < 4300.f ? 5000.f : 6000.f; int marks = int(top / 500.f), rpm = e.getRPM(), v = abs(t.getSpeed()); bool on = e.hasContact() || e.isRunning();
     dl.AddCircleFilled(c, R + 8.f * U, rgb(0x0d1114, 0.82f), 64); dl.AddCircle(c, R + 8.f * U, rgb(0xffffff, 0.16f), 64, 2.f * U);
     arc(c, R - 5.f * U, -120 + 240 * red / top, 120, rgb(0xe2412e, 0.95f), 7.f * U);
-    for (int i = 0; i <= 12; i++) { vector2 d = dir(-120 + 20 * i); bool big = i % 2 == 0; dl.AddLine(c + d * (R - (big ? 17.f : 11.f) * U), c + d * (R - 2.f * U), rgb(0xffffff, big ? 0.9f : 0.45f), (big ? 2.6f : 1.6f) * U); if (big) txtMid(F_BOLD, 18, c + d * (R - 31.f * U), i * 500 >= red ? rgb(0xff7a66) : rgb(0xffffff, 0.85f), "" + i / 2); }
+    for (int i = 0; i <= marks; i++) { vector2 d = dir(-120 + 240.f * i / marks); bool big = i % 2 == 0; dl.AddLine(c + d * (R - (big ? 17.f : 11.f) * U), c + d * (R - 2.f * U), rgb(0xffffff, big ? 0.9f : 0.45f), (big ? 2.6f : 1.6f) * U); if (big) txtMid(F_BOLD, 18, c + d * (R - 31.f * U), i * 500 >= red ? rgb(0xff7a66) : rgb(0xffffff, 0.85f), "" + i / 2); }
     vector2 nd = dir(-120 + 240 * clamp(rpm / top, 0, 1.02f)); dl.AddLine(c + nd * 46.f * U, c + nd * (R - 9.f * U), rgb(0xffb03a), 4.f * U);
     txtMid(F_HEAD, 50, c + vector2(0, -8) * U, C_WHITE, f0(imperial() ? v * 2.23694f : v * 3.6f)); txtMid(F_BOLD, 14, c + vector2(0, 22) * U, rgb(0xffffff, 0.55f), imperial() ? "mph" : "km/h");
     if (on && t.getParkingBrake()) txtMid(F_BOLD, 15, c + vector2(0, -44) * U, C_RED, "BRAKE");
@@ -178,5 +181,6 @@ string engineWarning(Rig@ r, EngineClass@ e)
     if (e.isManual() && r.clutch < 0.15f) return "The clutch is worn out";
     if (e.getCoolant() < e.getCoolantCapacity() * 0.55f) return "Coolant is low";
     if (r.oilLife < 0.06f) return "The oil is long overdue for a change";
+    if (!r.has(S_MANIFOLD)) return "The exhaust manifold is off. No wonder it's loud";
     return "";
 }

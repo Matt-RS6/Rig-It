@@ -18,7 +18,7 @@ using namespace RoR;
 
 static const float W2RPM = 9.5492966f;
 
-void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant)
+void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant, bool diesel, float coldidle)
 {
     m_engine_type = manual ? 'm' : 'a';
     m_engine_has_air = m_engine_has_turbo = m_engine_is_electric = false;
@@ -29,6 +29,9 @@ void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float c
     s.peak_torque = m_engine_torque;
     s.friction = -m_braking_torque;
     s.idle_rpm = m_engine_idle_rpm; s.stall_rpm = m_engine_stall_rpm; s.max_rpm = m_engine_max_rpm;
+    s.light_rpm = m_engine_shiftup_rpm / 1.6f; // first number of section 'engine'
+    s.diesel = diesel;
+    s.cold_idle_rpm = coldidle > 0.f ? std::max(coldidle, s.idle_rpm) : s.idle_rpm;
     s.ratios = m_gear_ratios;
     if (a3 > 500.f) s.converter_stall_rpm = a3;
     if (a4 > 1.f) s.converter_ratio = a4;
@@ -95,7 +98,7 @@ void Engine::StepPowertrain(float dt, int doUpdate)
     if (p.running)
     {
         const float power_kw = std::max(0.f, p.engine_torque) * p.w_engine / 1000.f;
-        m_fuel_rate = (power_kw * 0.25f / 0.74f + 0.5f) * App::rigit_fuel_rate->getFloat();
+        m_fuel_rate = (p.spec.diesel ? power_kw * 0.215f / 0.84f + 0.3f : power_kw * 0.25f / 0.74f + 0.5f) * App::rigit_fuel_rate->getFloat();
         m_fuel = std::max(0.f, m_fuel - m_fuel_rate / 3600.f * dt);
     }
 
@@ -119,6 +122,7 @@ void Engine::StepPowertrain(float dt, int doUpdate)
     if (doUpdate)
     {
         SOUND_MODULATE(m_actor, SS_MOD_INJECTOR, p.mixture);
+        if (p.spec.boost_share > 0.f) SOUND_MODULATE(m_actor, SS_MOD_TURBO, 100.f * p.turboSpeed());
     }
 }
 

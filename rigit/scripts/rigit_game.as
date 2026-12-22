@@ -12,6 +12,7 @@
 #include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
 #include "rigit_truck.as"
+#include "rigit_motor.as"
 #include "rigit_engine.as"
 #include "rigit_sound.as"
 #include "rigit_lights.as"
@@ -111,7 +112,7 @@ void startStory()
     else
     {
         vector3 stood = db.getVector3("playerPos"); game.setPersonPosition(moved ? (flat(stood, oldHome) < 40.f ? newPlace(stood) : G_START) : stood);
-        int n = db.getInt("items");
+        int n = db.getInt("items"); array<Item@> bare;
         for (int i = 0; i < n; i++)
         {
             string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k));
@@ -119,7 +120,9 @@ void startStory()
             if (@a == null || kindOf(kind) < 0) continue;
             if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
+            if (kind.findFirst("engine_") == 0 && !db.exists("slot_head")) bare.insertLast(info(a));
         }
+        for (uint i = 0; i < bare.length(); i++) dressLoose(bare[i].kind, bare[i].cond);
         if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER) spawnCargo(true);
         if (job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER) stage = 1;
     }
@@ -180,6 +183,7 @@ void load()
             array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
+        if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
     }
     else loadOld();
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
