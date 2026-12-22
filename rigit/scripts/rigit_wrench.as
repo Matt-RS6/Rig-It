@@ -18,7 +18,7 @@ void initWrench()
     for (uint i = 0; i < NS; i++) { SL_RIDEI[i] = slotOf(SL_RIDE[i]); SL_FIRST[i] = 0; for (int k = int(KD_ID.length()) - 1; k >= 0; k--) if (KD_FIT[k].find(i) >= 0) SL_FIRST[i] = k; }
 }
 bool bayPart(int s) { return SL_OFFI[s].find(F_HOOD) >= 0 && SL_ID[s] != "nose"; }
-/// Hood off, or standing open
+/// Hood off, or standing open. THE place to plug in a hood that opens: "return !r.has(S_HOOD) || panelOpen(t, "hood");" once rigit_panels.as is there
 bool bayOpen(Rig@ r, BeamClass@ t) { return !r.has(S_HOOD); }
 float fluidCap(Rig@ r, int f) { if (f == F_TRANS) return r.kind[S_TRANS] == "trans_m5" ? 2.6f : 4.6f; BeamClass@ t = actorById(r.id); EngineClass@ e = null; if (@t != null) @e = t.getEngine(); return @e == null || !e.hasPowertrain() ? 5.f : f == F_OIL ? e.getOilCapacity() : e.getCoolantCapacity(); }
 float fluidIn(Rig@ r, int f)
