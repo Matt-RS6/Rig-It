@@ -432,6 +432,8 @@ public:
     void personReach(int grip, const Ogre::Vector3& left, const Ogre::Vector3& right, int hands);
     void personTouch(const Ogre::Vector3& target, float seconds);
     int getPersonBoarding();
+    /// Rig It: asleep on its back; `feet` and `turn` place the standing figure
+    void setPersonLying(bool on, const Ogre::Vector3& feet, const Ogre::Quaternion& turn);
     
     /**
      * sets the character position

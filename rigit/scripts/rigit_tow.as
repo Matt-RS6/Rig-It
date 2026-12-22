@@ -41,7 +41,7 @@ bool runHitch(BeamClass@ t, float dt)
     {
         hitchTime += dt; sideHint = bar ? "Setting it down..." : "Legs going down...";
         if (@on == null) { hitchWant = 0; return true; }
-        bool down = bar ? toTruck(t, tip).y < 0.40f : on.getNodePosition(on.getNodeByName("tl_fR")).y - game.getGroundHeight(nodeAt(on, "tl_fR")) < 0.05f;
+        bool down = bar ? toTruck(t, tip).y < 0.40f - r.rideUp() : on.getNodePosition(on.getNodeByName("tl_fR")).y - game.getGroundHeight(nodeAt(on, "tl_fR")) < 0.05f;
         if (!down && hitchTime < 12.f) hitchHeld = hitchTime;
         if (hitchTime > hitchHeld + (bar ? 0.6f : 1.6f)) { if (isTrailer(on)) { on.setParkingBrake(true); on.setCommandScriptInput(LEGS_DOWN, 0.f); } t.setHookGroupLocked(g, false); hitchWant = 0; say(bar ? "Unhooked" : "Trailer standing on its legs. Pull forward"); }
         return true;

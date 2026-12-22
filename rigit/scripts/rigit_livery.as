@@ -114,7 +114,7 @@ array<float>@ lvNumbersOf(string s)
 
 // ---------------------------------------------------------------- on the truck and on loose parts
 
-bool lvPanel(int s) { return SL_GROUP[s] <= 2 && SL_MESH[s] != ""; }          // cab, beds, body
+bool lvPanel(int s) { return SL_GROUP[s] <= 2 && SL_MESH[s] != "" && !SL_INSIDE[s]; }          // cab, beds, body
 float lvTail(int frame) { return 3.94f + 0.48f * frame; }
 void lvStickTo(Rig@ r, BeamClass@ t, int s, array<float>@ n, int frame)
 {

@@ -331,6 +331,66 @@ rigit/door_shut
 	start_sound unpitched rigit_door_shut.wav
 }
 
+rigit/hood_open
+{
+	trigger_source repair
+	start_sound unpitched rigit_hood_open.wav
+}
+
+rigit/hood_shut
+{
+	trigger_source repair
+	start_sound unpitched rigit_hood_shut.wav
+}
+
+rigit/gate_open
+{
+	trigger_source repair
+	start_sound unpitched rigit_gate_open.wav
+}
+
+rigit/gate_shut
+{
+	trigger_source repair
+	start_sound unpitched rigit_gate_shut.wav
+}
+
+rigit/hatch_open
+{
+	trigger_source repair
+	start_sound unpitched rigit_hatch_open.wav
+}
+
+rigit/hatch_shut
+{
+	trigger_source repair
+	start_sound unpitched rigit_hatch_shut.wav
+}
+
+rigit/bed_down
+{
+	trigger_source repair
+	start_sound unpitched rigit_bed_down.wav
+}
+
+rigit/bed_up
+{
+	trigger_source repair
+	start_sound unpitched rigit_bed_up.wav
+}
+
+rigit/slide_open
+{
+	trigger_source repair
+	start_sound unpitched rigit_slide_open.wav
+}
+
+rigit/slide_shut
+{
+	trigger_source repair
+	start_sound unpitched rigit_slide_shut.wav
+}
+
 rigit/cash
 {
 	trigger_source repair

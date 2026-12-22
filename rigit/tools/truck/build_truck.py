@@ -31,7 +31,7 @@ class Section:
                 if math.dist(at(a), at(b)) <= reach if at else True: s.beam(a, b, g)
     def quad(s, a, b, c, d): s.tris += [(a, b, c), (a, c, d)]
     def line(s, block, text): s.raw.setdefault(block, []).append(text)
-    def body(s, mesh, nodes, dx=0.): s.flex.append((mesh, list(nodes), dx))
+    def body(s, mesh, nodes, dx=0., dy=0.): s.flex.append((mesh, list(nodes), dx, dy))
 
 SEC = []
 def section(cond): s = Section(cond); SEC.append(s); return s
@@ -56,17 +56,23 @@ def build_frame(n):
         if i+2 < len(st):
             m = st[i+2][0]
             for sd in 'RL': s.beam(f'fr_{k}{sd}d', f'fr_{m}{sd}d', 'frame'); s.beam(f'fr_{k}{sd}u', f'fr_{m}{sd}u', 'frame')
-    # brackets for the front suspension
-    for sd, g in SIDE:
-        M = []
-        for k, x, y, z in (('LF',-.22,.36,.38),('LR',.22,.36,.38),('UF',-.18,.58,.36),('UR',.18,.58,.36),('ST',0,.92,.50),('RK',.17,.455,.371)): nd(f'fr_{k}{sd}', x, y, z*g, 7, 'c'); M.append(f'fr_{k}{sd}')
-        s.mesh(M, 'frame'); o = 'L' if sd == 'R' else 'R'
-        for m in M:
-            for k in ('A1','A2'):
-                for v in 'ud': s.beam(m, f'fr_{k}{sd}{v}', 'frame')
-            s.beam(m, f'fr_A1{o}d', 'mount'); s.beam(m, f'fr_A2{o}d', 'mount')
-        nd(f'fr_RT{sd}', AX(n), .95, .50*g, 8, 'c')
-    for a, b in (('LFR','LFL'),('LRR','LRL'),('UFR','UFL'),('URR','URL'),('STR','STL'),('RKR','RKL'),('LFR','LRL'),('LRR','LFL')): s.beam('fr_'+a, 'fr_'+b, 'frame')
+    # brackets for the front suspension; a lift kit hangs all but the spring towers lower
+    for c, L, _ in LIFT:
+        t = section(f'f{n}&{c}')
+        for sd, g in SIDE:
+            M = []; o = 'L' if sd == 'R' else 'R'
+            for k, x, y, z in (('LF',-.22,.36,.38),('LR',.22,.36,.38),('UF',-.18,.58,.36),('UR',.18,.58,.36),('ST',0,.92,.50),('RK',.17,.455,.371)):
+                M.append(f'fr_{k}{sd}')
+                if k != 'ST': t.node(M[-1], x, y-L, z*g, 7, 'c')
+                elif not L: nd(M[-1], x, y, z*g, 7, 'c')
+            t.mesh(M, 'frame')
+            for m in M:
+                for k in ('A1','A2'):
+                    for v in 'ud': t.beam(m, f'fr_{k}{sd}{v}', 'frame')
+                t.beam(m, f'fr_A1{o}d', 'mount'); t.beam(m, f'fr_A2{o}d', 'mount')
+        for a, b in (('LFR','LFL'),('LRR','LRL'),('UFR','UFL'),('URR','URL'),('STR','STL'),('RKR','RKL'),('LFR','LRL'),('LRR','LFL')): t.beam('fr_'+a, 'fr_'+b, 'frame')
+        if L: t.body(c+'_f', [f'fr_{k}{sd}{v}' for k in ('A1','A2') for sd in 'RL' for v in 'ud']+[f'fr_{k}{sd}' for k in ('LF','LR','UF','UR') for sd in 'RL'])
+    for sd, g in SIDE: nd(f'fr_RT{sd}', AX(n), .95, .50*g, 8, 'c')
     back = [k for k, x in st if x < AX(n)-.3][-1]          # station ahead of the axle
     far = min(st, key=lambda q: abs(q[1]-(AX(n)-1.21)))[0]  # station the axle's long links reach to
     for sd in 'RL':
@@ -116,37 +122,53 @@ def part(token, nodes, kg, inner=None, reach=99, tail=False, near=2, g='mount', 
             yield n, s, at
 
 # ---------------------------------------------------------------- running gear
+# Everything that hangs on the axles comes once for each lift height (LIFT); the springs' travel stays about the same.
+BUMP, DROOP = (.145, .0966), (.157, .0966)                        # rear, front: metres until the rubber
+def travel(a, b, k, L): d = math.dist(a, b); return f'{BUMP[k]/d:.3f}, {(DROOP[k]+L*.25)/d:.3f}'
+def tyre(s, slot, side, inner, outer, arm, driven, hang, place, grip):
+    """The wheels that fit one hub. s: section condition around it; place(y out) = where a node that far out sits; hang: nodes that hold it"""
+    for k, (r, w) in WHEELS.items():
+        tok = f'{slot}.{k}'
+        for c, L, _ in (LIFT if w > .24 else [(None, 0., '')]):
+            t = section('&'.join([slot+''.join(f'&!{slot}.{q}' for q in WHEELS if q != 'wheel') if k == 'wheel' else tok]+s+([c] if c else []))); o = outer
+            if w > .24:                                    # a wide one gets its own outer end
+                o = outer[:-1]+'W'; t.node(o, *place(Y_HUB+w, L), 14)
+                for h in hang: t.beam(o, h, 'susp')
+            a, b, lr = (o, inner, 'r') if side == 'R' else (inner, o, 'l')
+            t.line('wheels', f"{r:.3f}, 0.228, {w}, {RAYS}, {a}, {b}, 9999, 1, {driven}, {arm}, {round(WHEEL_KG*(r/.39)**2*(.7+.3*w/.24), 1):g}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim{k[5:]}.mesh, {PFX}tire"); t.grip = round(grip*{'wheel_wide': 1.08, 'wheel_35': .96}.get(k, 1), 2)
 for n in range(4):
-    s = section(f'axle&f{n}'); x = AX(n); F = FR[n]; P = {}
-    for sd, g in SIDE: P[f'ax_{sd}I'] = (x,.39,.725*g); P[f'ax_{sd}O'] = (x,.39,.965*g); P[f'ax_{sd}U'] = (x,.60,.60*g)
-    for sd, g in SIDE: P[f'ax_{sd}P'] = (x-.34,.44,.60*g)             # keeps the wheel ends from bending fore and aft
-    P['ax_DT'] = (x,.62,0); P['ax_DB'] = (x-.22,.39,0)
-    for k, p in P.items(): s.node(k, *p, 14 if k[-1] in 'IO' else 8, 'c' if k in ('ax_DT','ax_RU','ax_LU','ax_RP','ax_LP') else '')
-    s.mesh(P, 'susp'); s.body('axle', P, XR(n))
-    for sd in 'RL':
-        s.beam(f'ax_{sd}I', f"fr_{F['far']}{sd}d", 'susp'); s.beam('ax_DT', f"fr_{F['back']}{sd}u", 'susp')
-        s.line('stops', f'ax_{sd}I, fr_RT{sd}, 100, 20, 0.24, 0.26, 1.0, i')          # bump stop and droop limit
-        s.contact.append(f'ax_{sd}O')
-        section(f'leaf_{sd}&f{n}').body('leaf_'+sd, [f'fr_{k}{sd}{v}' for k in (F['back'],'B1','B2') for v in 'ud']+[f'ax_{sd}I', f'ax_{sd}U', 'ax_DT'], XR(n))
-        section(f'shock_{sd}&f{n}').body('shock_'+sd, [f'fr_RT{sd}', f'fr_B1{sd}u', f'fr_B1{sd}d', f'ax_{sd}I', f'ax_{sd}U', 'ax_DT', 'ax_DB'], XR(n))
-        section(f'brake_R{sd}&f{n}').body('brake_R'+sd, [f'ax_{sd}I', f'ax_{sd}O', f'ax_{sd}U', 'ax_DT'], XR(n))
-    section(f'diff&f{n}').body('diff', ['ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU'], XR(n))
-    section(f'driveshaft&f{n}').body('driveshaft_%d' % n, ['tr_R','tr_T','tr_L','tr_K','ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU','fr_A3Rd','fr_A3Ld','fr_A4Rd','fr_A4Ld']+[f"fr_{F['back']}{sd}d" for sd in 'RL'])
+    F = FR[n]; x = AX(n)
+    for c, L, q in LIFT:
+        s = section(f'axle&f{n}&{c}'); P = {}; y = .39-L
+        for sd, g in SIDE: P[f'ax_{sd}I'] = (x,y,.725*g); P[f'ax_{sd}O'] = (x,y,.965*g); P[f'ax_{sd}U'] = (x,.60-L,.60*g)
+        for sd, g in SIDE: P[f'ax_{sd}P'] = (x-.34,.44-L,.60*g)         # keeps the wheel ends from bending fore and aft
+        P['ax_DT'] = (x,.62-L,0); P['ax_DB'] = (x-.22,y,0)
+        for k, p in P.items(): s.node(k, *p, 14 if k[-1] in 'IO' else 8, 'c' if k in ('ax_DT','ax_RU','ax_LU','ax_RP','ax_LP') else '')
+        s.mesh(P, 'susp'); s.body('axle', P, XR(n), -L)
+        if L: s.body(c+'_r', ['ax_RI','ax_LI','ax_RU','ax_LU','ax_DT'], XR(n))
+        for sd, g in SIDE:
+            s.beam(f'ax_{sd}I', f"fr_{F['far']}{sd}d", 'susp'); s.beam('ax_DT', f"fr_{F['back']}{sd}u", 'susp')
+            s.line('stops', f'ax_{sd}I, fr_RT{sd}, 100, 20, {travel(P[f"ax_{sd}I"], F["at"][f"fr_RT{sd}"], 0, L)}, 1.0, i')          # bump stop and droop limit
+            s.contact.append(f'ax_{sd}O')
+            section(f'leaf_{sd}&f{n}&{c}').body('leaf_'+sd+q, [f'fr_{k}{sd}{v}' for k in (F['back'],'B1','B2') for v in 'ud']+[f'ax_{sd}I', f'ax_{sd}U', 'ax_DT'], XR(n))
+            section(f'shock_{sd}&f{n}&{c}').body('shock_'+sd+q, [f'fr_RT{sd}', f'fr_B1{sd}u', f'fr_B1{sd}d', f'ax_{sd}I', f'ax_{sd}U', 'ax_DT', 'ax_DB'], XR(n))
+            section(f'brake_R{sd}&f{n}&{c}').body('brake_R'+sd, [f'ax_{sd}I', f'ax_{sd}O', f'ax_{sd}U', 'ax_DT'], XR(n), -L)
+        section(f'diff&f{n}&{c}').body('diff', ['ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU'], XR(n), -L)
+        section(f'driveshaft&f{n}&{c}').body(f'driveshaft_{n}{q}', ['tr_R','tr_T','tr_L','tr_K','ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU','fr_A3Rd','fr_A3Ld','fr_A4Rd','fr_A4Ld']+[f"fr_{F['back']}{sd}d" for sd in 'RL'])
     fr = [f'fr_{k}{sd}{v}' for k, _ in F['st'] for sd in 'RL' for v in 'ud']
     section(f'exhaust&f{n}').body('exhaust_%d' % n, fr); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
-    for sd, a, b, lr in (('R','O','I','r'),('L','I','O','l')):
-        w = section(f'wheel_R{sd}&f{n}'); w.line('wheels', f"0.390, 0.228, 0.24, {RAYS}, ax_{sd}{a}, ax_{sd}{b}, 9999, 1, 1, fr_{F['back']}{sd}d, {WHEEL_KG}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire"); w.grip = 1.65
+    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), 1.65)
 for sd, g in SIDE:
-    s = section('hub_'+sd); H = {}
-    for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70)): H[f'h{sd}_{k}'] = (x, y, z*g)
-    for k, p in H.items(): s.node(k, *p, 14 if k[-2:] in ('AI','AO') else 9)
-    s.mesh(H, 'susp')
-    for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
-    s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, 0.14, 0.14, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
-    s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL']); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU']); s.body('knuckle_'+sd, H); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'])
-    section('coil_'+sd).body('coil_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']); section('brake_F'+sd).body('brake_F'+sd, H)
-    a, b, lr = ('AO','AI','r') if sd == 'R' else ('AI','AO','l')
-    w = section('wheel_F'+sd); w.line('wheels', f'0.390, 0.228, 0.24, {RAYS}, h{sd}_{a}, h{sd}_{b}, 9999, 1, 0, fr_LR{sd}, {WHEEL_KG}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim.mesh, {PFX}tire'); w.grip = 1.3
+    for c, L, q in LIFT:
+        s = section(f'hub_{sd}&{c}'); H = {}
+        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70)): H[f'h{sd}_{k}'] = (x, y-L, z*g)
+        for k, p in H.items(): s.node(k, *p, 14 if k[-2:] in ('AI','AO') else 9)
+        s.mesh(H, 'susp')
+        for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
+        s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
+        s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL'], dy=-L); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU'], dy=-L); s.body('knuckle_'+sd, H, dy=-L); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'], dy=-L)
+        section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
+    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), 1.3)
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
@@ -205,45 +227,70 @@ for c, k in CABS.items():
         cockpit(s, xs[-1][1])
     for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=2.75, meshes=('cab_'+c,), shape=shape): pass
 # closed SUV bodies: a longer cage, with a load floor inside and the tail lamps on its back corners
-for c, f in SUVS.items():
+for c, f in {**SUVS, **VANS}.items():
+    van = c in VANS; YT, ZT = (1.99, .82) if van else (1.75, .74)
     XB, W = XR(f), AX(f); xs = [('F',.76),('M',1.87)]+([('N',2.85)] if XB > 4.5 else [])+[('W',W-.05)] if XB > 4.5 else [('F',.76),('M',1.87),('W',W-.05)]; xs = xs+[('R',XB-.02)]; C = {}
     for a, x in xs:
         for sd, g in SIDE: C[f'cb_{a}0{sd}'] = (x,.47,.88*g); C[f'cb_{a}1{sd}'] = (x,1.13,.90*g)
     tops = [('TF',1.20),('TM',1.95)]+([('TN',2.95)] if XB > 4.5 else [])+[('TW',W-.10),('TR',XB-.20)]
     for sd, g in SIDE:
-        for a, x in tops: C[f'cb_{a}{sd}'] = (x,1.75,.74*g)
-        C['cb_K0'+sd] = (W-.60,.69,.58*g); C['cb_K1'+sd] = (XB-.04,.69,.58*g)
-    def shape(s, xs=xs, tops=tops):
+        for a, x in tops: C[f'cb_{a}{sd}'] = (x,YT,ZT*g)
+        C['cb_K0'+sd] = (2.13 if van else W-.60,.69,.58*g); C['cb_K1'+sd] = (XB-.04,.69,.58*g)
+        if van: C['cb_KM'+sd] = ((2.09+XB)/2,.69,.58*g)
+    def shape(s, xs=xs, tops=tops, van=van):
         for (a, _), (b, _) in zip(xs, xs[1:]):
             for sd in 'RL': s.quad(f'cb_{a}0{sd}', f'cb_{b}0{sd}', f'cb_{b}1{sd}', f'cb_{a}1{sd}')
         for (a, _), (b, _) in list(zip(xs, xs[1:]))[:-2]: s.quad(f'cb_{a}0R', f'cb_{b}0R', f'cb_{b}0L', f'cb_{a}0L')
         for (a, _), (b, _) in zip(tops, tops[1:]): s.quad(f'cb_{a}R', f'cb_{a}L', f'cb_{b}L', f'cb_{b}R')
         for sd in 'RL': s.quad('cb_F1'+sd, 'cb_R1'+sd, 'cb_TR'+sd, 'cb_TF'+sd)
-        s.quad('cb_K0R','cb_K0L','cb_K1L','cb_K1R'); s.quad('cb_F1R','cb_F1L','cb_TFL','cb_TFR'); s.quad('cb_R1R','cb_R1L','cb_TRL','cb_TRR'); s.quad('cb_R0R','cb_R0L','cb_R1L','cb_R1R'); s.quad('cb_F0R','cb_F0L','cb_F1L','cb_F1R')
+        for a, b in ((('K0','KM'),('KM','K1')) if van else (('K0','K1'),)): s.quad(f'cb_{a}R',f'cb_{a}L',f'cb_{b}L',f'cb_{b}R')
+        s.quad('cb_F1R','cb_F1L','cb_TFL','cb_TFR'); s.quad('cb_R1R','cb_R1L','cb_TRL','cb_TRR'); s.quad('cb_R0R','cb_R0L','cb_R1L','cb_R1R'); s.quad('cb_F0R','cb_F0L','cb_F1L','cb_F1R')
         s.line('cinecam', '1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900')
         cockpit(s, xs[-1][1])
         for sd, o in (('R','L'),('L','R')):
             for fy, t in ((.72,'b'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')): lamp(s, 'flares', 'cb_R0'+sd, 'cb_R0'+o, 'cb_R1'+sd, sd == 'L', .003, fy, t)
-    for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=1.95, meshes=('cab_'+c,), shape=shape): pass
+    for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=2.05 if van else 1.95, meshes=('cab_'+c,), shape=shape): pass
 CN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01']+['cb_TF'+sd, 'cb_TR'+sd]
-for sd in 'RL': section('door_F'+sd).body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
-section('seat').body('seat', [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL'])
+for sd in 'RL': section(f'door_F{sd}&!door_F{sd}_van').body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
+VN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FMNW' for v in '01']+[f'cb_{a}{sd}' for a in ('TF','TM','TN','TW')]
+for sd in 'RL': section(f'door_F{sd}_van').body(f'door_F{sd}_van', [q for q in VN(sd) if q[3] in 'FM' or q[3:5] in ('TF','TM')])
+for k in ('door_RR_van','door_RR_vanp'): section(k).body(k, VN('R'))
+for c, f in VANS.items():
+    for sd in 'RL': section(f'door_B{sd}_van&cab_{c}').body(f'door_B{sd}_van', [f'cb_R{v}{q}' for v in '01' for q in 'RL']+[f'cb_TR{q}' for q in 'RL']+[f'cb_K1{q}' for q in 'RL'], XR(f))
+# wide fenders sit on whatever sheet metal there is
+for sd in 'RL':
+    section('flare_F'+sd).body('flare_F'+sd, [f'f{sd}_{k}' for k in ('F0','F1','R0','R1','T')])
+    for c, f in {**SUVS, **VANS}.items(): section(f'flare_R{sd}&cab_{c}').body('flare_R'+sd, [f'cb_{a}{v}{sd}' for a in 'WR' for v in '01'], XR(f))
+CB = [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL']
+for k in KINDS:                                            # seats, bed and hatch hang in the cage of the cab
+    if 'seat' in k['slots']: section('seat&'+('!seat_cloth&!seat_bucket&!seat_bucket_cloth' if k['id'] == 'seat' else k['id'])).body(k['id'], CB)
+for c, room in ROOM.items():
+    f = {**SUVS, **VANS}.get(c[4:]); wide = CB if f is None else CB+[f'cb_{a}{sd}' for a in ('TR','TW') for sd in 'RL']
+    for sl, ks in room.items():
+        for k in ks.replace('-', '').split():
+            dx, dz = PLACE.get((c, sl), (0, 0))
+            for m in ([k, 'sleeper_legs'] if k == 'sleeper' else [k]): section(f'{c}&{sl}&{k}' if k != sl else f'{c}&{sl}').body(m, wide, XR(f) if m in ('hatch','sleeper','sleeper_legs') else dx, dz)
 
 # ---------------------------------------------------------------- beds, measured from the tail
-for b in ('short','long','xlong'):
-    L = BL(BEDS[b]); xs = [-L+.04]+([-1.90] if b == 'xlong' else [])+[-1.08,-.02]; D = {}; m = len(xs)-1
+for b in PICKUP+STEPSIDE:
+    step = b in STEPSIDE; yo, yi = (.64, .58) if step else (.90, .76); L = BL(BEDS[b]); xs = [-L+.04]+([-1.90] if BEDS[b] == 2 else [])+[-1.08,-.02]; D = {}; m = len(xs)-1
     for i, x in enumerate(xs):
-        for sd, g in SIDE: D[f'bd_{i}0{sd}'] = (x,.50,.90*g); D[f'bd_{i}1{sd}'] = (x,1.13,.90*g); D[f'bd_{i}2{sd}'] = (x,.70,.76*g)
-    def shape(s, m=m):
+        for sd, g in SIDE: D[f'bd_{i}0{sd}'] = (x,.50,yo*g); D[f'bd_{i}1{sd}'] = (x,1.13,yo*g); D[f'bd_{i}2{sd}'] = (x,.70,yi*g)
+    if step:                                               # round fenders outside the box
+        for sd, g in SIDE: D['bd_wF'+sd] = (-1.57,.60,.98*g); D['bd_wT'+sd] = (-1.08,.96,.98*g); D['bd_wR'+sd] = (-.50,.60,.98*g)
+    def shape(s, m=m, step=step):
         for i in range(m):
             for sd in 'RL': s.quad(f'bd_{i}0{sd}', f'bd_{i+1}0{sd}', f'bd_{i+1}1{sd}', f'bd_{i}1{sd}')
             s.quad(f'bd_{i}2R', f'bd_{i}2L', f'bd_{i+1}2L', f'bd_{i+1}2R')
         s.quad('bd_00R','bd_00L','bd_01L','bd_01R')
         for sd, o in (('R','L'),('L','R')):
-            for fy, t in ((.72,'b'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')): lamp(s, 'flares', f'bd_{m}0{sd}', f'bd_{m}0{o}', f'bd_{m}1{sd}', sd == 'L', .0139, fy, t)
+            for fy, t in ((.72,'b'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')) if not step else ((.56,'b'),(.56,'r' if sd == 'R' else 'l'),(.44,'R')): lamp(s, 'flares', f'bd_{m}0{sd}', f'bd_{m}0{o}', f'bd_{m}1{sd}', sd == 'L', .0139 if not step else -.0664, fy, t)
+        if step:
+            for sd in 'RL':
+                for a in 'FTR': s.contact.append(f'bd_w{a}{sd}')
     for _ in part('bed_'+b, D, KIND['bed_'+b]['kg'], 'body', reach=1.95, tail=True, meshes=('bed_'+b,), shape=shape): pass
     t = section('tailgate&bed_'+b); t.quad(f'bd_{m}0R', f'bd_{m}0L', f'bd_{m}1L', f'bd_{m}1R')
-    for n in range(4): section(f'tailgate&bed_{b}&f{n}').body('tailgate', [f'bd_{m}{v}{sd}' for v in '012' for sd in 'RL'], XR(n))
+    for n in range(4): section(f'tailgate&bed_{b}&f{n}').body('tailgate_step' if step else 'tailgate', [f'bd_{m}{v}{sd}' for v in '012' for sd in 'RL'], XR(n))
 for b, y in (('flat',.96),('tow',.93),('fifth',.96)):
     L = BL(1); xs = [-L+.04,-1.08,-.02]; D = {}
     for i, x in enumerate(xs):
@@ -256,7 +303,6 @@ for b, y in (('flat',.96),('tow',.93),('fifth',.96)):
         for i, x in enumerate(xs):
             for sd, g in SIDE: D[f'dk_{i}t{sd}'] = (x,1.22,.95*g)
         D['bm_M'] = (-1.02,2.02,0); D['bm_T'] = (.40,2.17,0); W.update(bm_M=45, bm_T=35)
-    if b == 'fifth': D['fw_P'] = (-1.12,1.16,0); W['fw_P'] = 60; O['fw_P'] = ''
     def shape(s, b=b):
         for i in range(2):
             s.quad(f'dk_{i}oR', f'dk_{i}oL', f'dk_{i+1}oL', f'dk_{i+1}oR')
@@ -267,15 +313,27 @@ for b, y in (('flat',.96),('tow',.93),('fifth',.96)):
         for sd, o in (('R','L'),('L','R')):                 # tail lamps between the skirt and the deck corner
             fy = (.905-.60)/(y-.60) if b != 'tow' else (.93-.60)/(y-.60); fx = (-.04)/(1.44)
             for t in ('b', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'dk_s'+sd, 'dk_s'+o, up(sd), sd == 'L', fx, fy, t)
-    if b == 'fifth': O['fw_P'] = 'h'                       # the plate grabs a trailer's kingpin
-    for n, s, at in part('bed_'+b, D, KIND['bed_'+b]['kg'], 'body', reach=1.75, tail=True, meshes=('bed_'+b,), shape=shape, weights=W, opts=O):
-        if b == 'fifth': s.line('hooks', 'fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope')
+    for n, s, at in part('bed_'+b, D, KIND['bed_'+b]['kg']-(60 if b == 'fifth' else 0), 'body', reach=1.75, tail=True, meshes=('bed_'+b,), shape=shape, weights=W, opts=O):
+        if b == 'fifth':                                   # the plate grabs a trailer's kingpin; on a lifted truck it sits lower on its stand, trailers don't grow
+            for c, L, _ in LIFT:
+                t = section(f'bed_fifth&f{n}&{c}'); p = t.node('fw_P', XR(n)-1.12, 1.16-.9*L, 0, 60, 'h')
+                for q, v in at.items():
+                    if math.dist(v, t.nodes[p][:3]) <= 1.75: t.beam(q, p, 'body')
+                bolt(n, t, {p: t.nodes[p][:3]}); t.body('fifth_plate', at, XR(n), -.9*L)
+                t.line('hooks', 'fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope')
         if b == 'tow':                                     # lifting bar: hinged on the end of the frame, raised and lowered by the winch (keys 3 and 4)
             s.node('tb_T', XR(n)+1.15, .43, 0, 28, 'h')
             for q in ('fr_B3Rd','fr_B3Ld'): s.beam('tb_T', q, 'susp')
             L0 = math.dist((.40,2.17), (1.15,.43)); a = 1.15-.04; up = math.dist((.40,2.17), (.04+math.sqrt(a*a-.60**2), .465+.60))
-            s.line('commands2', f'bm_T, tb_T, 0.11, 0.11, {up/L0:.3f}, 1.03, 3, 4, n, Tow_bar'); s.line('hooks', 'tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope')
+            for c, L, _ in LIFT: section(f'bed_tow&f{n}&{c}').line('commands2', f'bm_T, tb_T, 0.11, 0.11, {up/L0:.3f}, {1.03+(math.dist((.40,2.17), (1.15-L*.4,.43-L*1.25))-L0)/L0:.3f}, 3, 4, n, Tow_bar')      # more cable for a tall truck
+            s.line('hooks', 'tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope')
             s.body('tow_bar', ['tb_T','bm_T','bm_M','fr_B3Rd','fr_B3Ld','fr_B2Rd','fr_B2Ld'], XR(n)); s.contact.append('tb_T')
+
+for sd in 'RL':
+    for b in PICKUP:
+        m = 3 if b == 'xlong' else 2
+        for n in range(BEDS[b], 4): section(f'flare_R{sd}&bed_{b}&f{n}').body('flare_R'+sd, [f'bd_{i}{v}{sd}' for i in (m-2,m-1,m) for v in '01'], XR(n))
+    for n in range(1, 4): section(f'flare_R{sd}&bed_tow&f{n}').body('flare_R'+sd, [f'dk_{i}{v}{sd}' for i in range(3) for v in 'ot'], XR(n))
 
 # ---------------------------------------------------------------- loads, springs, stability
 LAST = {}
@@ -298,7 +356,7 @@ def tension(cfg):
         for (a, b), g in s.beams.items(): k[a] += G[g][0]; k[b] += G[g][0]
     return N_, k
 need = collections.Counter()
-for c, ch in [(n, stock(**ch)) for _, n, ch in PRESETS]+[(n, stock(engine='engine_v8')) for n in range(4)]:
+for c, ch in [(n, stock(**ch)) for _, n, ch in PRESETS]+[(n, stock(engine='engine_v8')) for n in range(4)]+[(n, stock(engine='engine_v8', lift=l, **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_35'))) for n in range(4) for l in LIFTS]:
     N_, k = tension(config(c, ch))
     for q in N_: need[q] = max(need[q], k[q]*.25e-6/LIMIT)
 for s in SEC:
@@ -308,11 +366,15 @@ for s in SEC:
 nominal, kg, cx = weigh(config(1, stock())); wb = AX(1); un_f = sum(v[3] for k, v in nominal.items() if k[:2] in ('hR','hL')); un_r = sum(v[3] for k, v in nominal.items() if k[:3] == 'ax_')
 front = kg*(1-cx/wb)-un_f+20; rear = kg*cx/wb-un_r+20                   # sprung weight on each axle, a little fuel and driver on top
 KF, KR = T_('KF', 80000), T_('KR', 54000)
-pf = 1+front/2*9.81*1.52/(KF*.69); pr = 1+rear/2*9.81*1.08/(KR*.604)
+for c, L, _ in LIFT:
+    kf, kr, df, dr = KF*(1+L*1.6), KR*(1+L*1.6), T_('DF', 6000)*(1+L*1.6), 4600*(1+L*1.6)        # taller trucks lean more, so their springs are a little stiffer
+    lf, lr = math.dist((.92, .50), (.26-L, .70)), math.dist((.95, .50), (.39-L, .725))
+    pf = 1+front/2*9.81*1.455*lf/(.66+L)/(kf*lf); pr = 1+rear/2*9.81*1.0015*lr/(.56+L)/(kr*lr)
+    for sd in 'RL':
+        section(f'coil_{sd}&{c}').line('shocks', f'h{sd}_BL, fr_ST{sd}, {kf:.0f}, {df:.0f}, 0.60, 0.60, {pf:.3f}, i')
+        section(f'leaf_{sd}&{c}').line('shocks', f'ax_{sd}I, fr_RT{sd}, {kr:.0f}, 700, 0.80, 0.80, {pr:.3f}, i'); section(f'shock_{sd}&{c}').line('shocks', f'ax_{sd}U, fr_RT{sd}, 200, {dr:.0f}, 0.90, 0.90, 1.0, i')
 for sd in 'RL':
-    next(s for s in SEC if s.cond == 'coil_'+sd).line('shocks', f'h{sd}_BL, fr_ST{sd}, {KF}, {T_('DF', 6000)}, 0.60, 0.60, {pf:.3f}, i')
     for b, k in (('tow', 110000), ('fifth', 120000)): section(f'bed_{b}&axle').line('shocks', f'ax_{sd}I, fr_RT{sd}, {k}, 2500, 0.80, 0.80, 1.0, i')      # helper springs, they carry nothing until it's loaded
-    section('leaf_'+sd).line('shocks', f'ax_{sd}I, fr_RT{sd}, {KR}, 700, 0.80, 0.80, {pr:.3f}, i'); section('shock_'+sd).line('shocks', f'ax_{sd}U, fr_RT{sd}, 200, 4600, 0.90, 0.90, 1.0, i')
 
 # ---------------------------------------------------------------- engines and gearing
 GEARS = '2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0'         # a four-speed automatic with a long top gear for the highway
@@ -350,9 +412,9 @@ def write(s):
         if k == 'wheels': o.append('set_node_defaults -1, -1, -1, -1')
     if s.contact: o += ['contacters']+s.contact
     if s.lock: o += ['lockgroups']+[f'{g}, '+', '.join(v) for g, v in s.lock.items()]
-    for m, ns, dx in s.flex:
+    for m, ns, dx, dy in s.flex:
         # placed on the front of the frame, which every length shares; 'fr_A3Rd' is (0.90, 0.305, -0.44)
-        o += ['flexbodies', f'{FLEXREF[0]}, {(dx-FLEXREF[1])/FLEXREF[2]:.6f}, 0.500000, {-FLEXREF[3]:.6f}, 0, 0, 0, {PFX}{m}.mesh', 'forset names '+' '.join(ns)]
+        o += ['flexbodies', f'{FLEXREF[0]}, {(dx-FLEXREF[1])/FLEXREF[2]:.6f}, 0.500000, {dy-FLEXREF[3]:.6f}, 0, 0, 0, {PFX}{m}.mesh', 'forset names '+' '.join(ns)]
     if s.tris:
         tn = sorted({a for t in s.tris for a in t}); o += ['submesh','texcoords']+[f'{a}, 0, 0' for a in tn]+['cab']+[f'{a}, {b}, {c}, c' for a, b, c in s.tris]
     return o
@@ -371,7 +433,7 @@ def main():
                 for q in (a, b): assert q in N_, (name, s.cond, q); k[q] += G[g][0]; d[q] += G[g][1]
             if 'wheels' in s.raw:
                 for q in s.raw['wheels'][0].split(', ')[4:6]: k[q] += 32*WHEEL_K; d[q] += 32*WHEEL_D
-            for m_, ns, dx in s.flex:
+            for m_, ns, *_ in s.flex:
                 for q in ns: assert q in N_, (name, s.cond, m_, q)
         w = sorted(((k[q]*.25e-6/N_[q][3], d[q]*.5e-3/N_[q][3], q) for q in N_), key=lambda a: -a[0]-a[1])[:3]
         weak = [q for q in N_ if k[q] and sum(1 for s in chosen(cfg) for e in s.beams if q in e) < 3]

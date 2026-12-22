@@ -155,6 +155,7 @@ void GameScript::setPersonGlow(float glow) { if (Person* p = ThePerson()) p->Set
 void GameScript::setPersonTool(const std::string& mesh) { if (Person* p = ThePerson()) p->SetTool(mesh); }
 void GameScript::personReach(int grip, const Vector3& left, const Vector3& right, int hands) { if (Person* p = ThePerson()) p->Reach(grip, left, right, (hands & 1) != 0, (hands & 2) != 0); }
 void GameScript::personTouch(const Vector3& target, float seconds) { if (Person* p = ThePerson()) p->Touch(target, seconds); }
+void GameScript::setPersonLying(bool on, const Vector3& feet, const Quaternion& turn) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setLying(on, feet, turn); }
 int GameScript::getPersonBoarding() { Character* c = App::GetGameContext()->GetPlayerCharacter(); return c ? c->getBoarding() : 0; }
 
 void GameScript::movePerson(const Vector3& vec)

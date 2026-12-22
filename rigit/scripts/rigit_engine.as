@@ -69,6 +69,7 @@ void serviceEngine(BeamClass@ t, float dt)
         if (!bay) return; Item@ it = info(c); float left = it.cond * JUG; bool oil = k == "oil";
         float have = oil ? e.getOil() : e.getCoolant(), cap = oil ? e.getOilCapacity() : e.getCoolantCapacity();
         if (e.isRunning()) { sideHint = "Turn the engine off first"; return; }
+        if (!raised(t) && askPanel(t, "hood")) { sideHint = "The " + (oil ? "oil" : "coolant") + " goes in under the hood"; return; }
         if (!oil && !r.has(S_RADIATOR)) { sideHint = "It would run straight out: there's no radiator"; return; }
         if (!oil && e.getCoolantTemp() > 101.f) { sideHint = "Too hot to open, " + temp(e.getCoolantTemp()) + ". Let it cool"; return; }
         if (have >= cap - 0.04f) { sideHint = (oil ? "The oil" : "The coolant") + " is full"; return; }
@@ -94,7 +95,7 @@ void serviceEngine(BeamClass@ t, float dt)
         vector3 pan = fromTruck(t, vector3(0.0f, 0.40f, 0.f)); float d = flat(pos, pan);
         if (d < 1.3f && aimOff(pan) < 0.55f) offer("drain", "Drain the oil (" + oilLook(r.oilLife) + ")", 0.02f, 3.f);
     }
-    else if (tool == T_NONE && !raised(t) && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and coolant", 0.75f);
+    else if (tool == T_NONE && !raised(t) && panelClear(t, "hood") && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and coolant", 0.75f);
 }
 bool engineAction(string id, BeamClass@ t)
 {

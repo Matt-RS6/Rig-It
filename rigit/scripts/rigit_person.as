@@ -52,7 +52,7 @@ int boardWas = 0; string toolMesh = ""; float bodyGlow = 0.f; vector3 pickFrom; 
 /// Where the thing you hold is: close to the chest, however big it is
 vector3 holdSpot(ItemClass@ a, float &out side, float &out deep)
 {
-    vector3 h = a.getHalfSize(); bool w = info(a).kind == "wheel"; side = w ? h.z : h.x; deep = w ? h.x : h.z;
+    vector3 h = a.getHalfSize(); bool w = isWheel(info(a).kind); side = w ? h.z : h.x; deep = w ? h.x : h.z;
     return pos + fwd * (0.31f + deep) + vector3(0, 1.06f, 0);
 }
 /// Not further than an arm can go, and not into the floor
@@ -70,7 +70,7 @@ void personFrame(float dt)
         BeamClass@ t = workTruck(); bool door = @t == null || !hasFrame(t) || rigOf(t).has(S_DOOR_L);
         if (door && (b == 2 || b == 5)) play("door_open", pos + vector3(0, 1, 0), 0.8f);
         if (door && (boardWas == 4 || boardWas == 7)) play("door_shut", pos + vector3(0, 1, 0), 0.8f);
-        boardWas = b;
+        boardingDoor(t, b); boardWas = b;
     }
     // lamps nearby
     float dark = darkness(), want = 0.03f * dark; if (inHouse(pos)) want = houseLight ? 0.06f + 0.42f * dark : 0.f; else if (inGarage(pos)) want = shopLight ? 0.05f + 0.40f * dark : 0.f; else if (yardLight && flat(pos, garagePoint(18.f, 0)) < 13.f) want = 0.22f * dark; if (torchOn) want += 0.05f * dark;

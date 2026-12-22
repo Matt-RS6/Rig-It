@@ -149,6 +149,7 @@ public:
     Ogre::TexturePtr     GetHelpTex() { return m_help_tex; }
     Ogre::MaterialPtr    GetHelpMat() { return m_help_mat; }
     bool                 HasDriverSeatProp() const { return m_driverseat_prop_index != -1; }
+    float                PanelSwing(std::string const& mesh);              //!< Rig It: how far that door is open now
     bool                 SwingPanel(std::string const& mesh, float angle); //!< Rig It: opens a door (looks only); false = no such panel
     bool                 GetSteeringWheel(Ogre::Vector3& pos, Ogre::Vector3& face, Ogre::Vector3& up, float& turn); //!< Rig It: where the driver's hands go
     void                 CalcPropAnimation(PropAnim& anim, float& cstate, int& div, float dt);

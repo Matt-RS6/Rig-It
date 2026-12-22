@@ -67,6 +67,8 @@ public:
     void           startBoarding(ActorPtr actor);           //!< Walk to the door, open it, get in, pull it shut
     void           startLeaving();                          //!< The same backwards
     int            getBoarding() const                  { return m_board; }
+    void           setLying(bool on, Ogre::Vector3 const& feet, Ogre::Quaternion const& rot) { m_lying = on; m_lie_pos = feet; m_lie_rot = rot; } //!< Drawn standing on `feet` with this turn, wherever the player really is
+    bool           m_lying = false; Ogre::Vector3 m_lie_pos = Ogre::Vector3::ZERO; Ogre::Quaternion m_lie_rot = Ogre::Quaternion::IDENTITY;
     std::string const& getLook() const                  { return m_look; }
     void           setLook(std::string const& look)     { m_look = look; }
     void           update(float dt);
