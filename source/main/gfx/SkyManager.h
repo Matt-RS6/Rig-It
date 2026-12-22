@@ -47,10 +47,13 @@ public:
     float          GetSkyTimeFactor();              //!< gets the current time scale
     std::string    GetPrettyTime();                 //!< prints the current time of the simulation in the format of HH:MM:SS
     double         GetTime()                    { return m_caelum_system->getJulianDay(); };
+    void           SetHour(float hour); //!< Rig It: 0..24
+    float          GetHour();           //!< Rig It: 0..24
     void           SetTime(double time)         {  m_caelum_system->setJulianDay(time); };
     bool           UpdateSky(float dt);
     void           NotifySkyCameraChanged(Ogre::Camera* cam);
     void           DetectSkyUpdate();
+    void           UpdateAmbient(); //!< Rig It: light of the open sky follows the sun
     Caelum::CaelumSystem* GetCaelumSys()        { return m_caelum_system; }
 
 private:

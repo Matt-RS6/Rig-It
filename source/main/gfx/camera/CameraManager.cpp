@@ -43,7 +43,8 @@ using namespace Ogre;
 using namespace RoR;
 
 static const Ogre::Vector3 CHARACTERCAM_OFFSET_1ST_PERSON(0.0f, 1.82f, 0.0f);
-static const Ogre::Vector3 CHARACTERCAM_OFFSET_3RD_PERSON(0.0f, 1.1f, 0.0f);
+static const Ogre::Vector3 CHARACTERCAM_OFFSET_3RD_PERSON(0.0f, 1.45f, 0.0f);
+static const float CHARACTERCAM_SHOULDER = 0.45f; // Rig It: look past the right shoulder, so the crosshair isn't on the player's back
 static const int           SPLINECAM_DRAW_RESOLUTION = 200;
 static const int           DEFAULT_INTERNAL_CAM_PITCH = -15;
 static const float         TRANS_SPEED = 50.f;
@@ -195,6 +196,11 @@ void CameraManager::UpdateCurrentBehavior()
             m_cam_rot_x = Radian(0); // Rig It: always behind the player
         Ogre::Vector3 offset = (!m_charactercam_is_3rdperson) ? CHARACTERCAM_OFFSET_1ST_PERSON : CHARACTERCAM_OFFSET_3RD_PERSON;
         m_cam_look_at = App::GetGameContext()->GetPlayerCharacter()->getPosition() + offset;
+        if (m_charactercam_is_3rdperson)
+        {
+            const float turn = App::GetGameContext()->GetPlayerCharacter()->getRotation().valueRadians();
+            m_cam_look_at += CHARACTERCAM_SHOULDER * Ogre::Vector3(-std::sin(turn), 0.f, std::cos(turn));
+        }
 
         CameraManager::CameraBehaviorOrbitUpdate();
         return;

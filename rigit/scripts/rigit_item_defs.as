@@ -4,6 +4,9 @@ void defineItems()
     game.defineItem("cab_single", "rigit_item_cab_single.mesh", vector3(1.580, 1.410, 1.970), 0, 300);
     game.defineItem("cab_ext", "rigit_item_cab_ext.mesh", vector3(2.060, 1.410, 1.970), 0, 360);
     game.defineItem("cab_crew", "rigit_item_cab_crew.mesh", vector3(2.540, 1.410, 1.970), 0, 430);
+    game.defineItem("cab_suv2", "rigit_item_cab_suv2.mesh", vector3(3.414, 1.475, 1.970), 0, 430);
+    game.defineItem("cab_suv4", "rigit_item_cab_suv4.mesh", vector3(4.374, 1.475, 1.970), 0, 560);
+    game.defineItem("cab_suvx", "rigit_item_cab_suvx.mesh", vector3(4.854, 1.475, 1.970), 0, 640);
     game.defineItem("seat", "rigit_item_seat.mesh", vector3(0.694, 0.822, 1.600), 0, 24);
     game.defineItem("door_FL", "rigit_item_door_FL.mesh", vector3(1.160, 1.245, 0.461), 0, 28);
     game.defineItem("door_FR", "rigit_item_door_FR.mesh", vector3(1.160, 1.245, 0.461), 0, 28);
@@ -49,4 +52,4 @@ void defineItems()
     game.defineItem("drum", "rigit_drum.mesh", vector3(0.460, 0.600, 0.460), 1, 60);
     game.defineItem("gascan", "rigit_gascan.mesh", vector3(0.180, 0.470, 0.350), 0, 17);
 }
-array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "seat", "door_FL", "door_FR", "door_RL", "door_RR", "hood", "nose", "fender_L", "fender_R", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "tailgate", "engine_i4", "engine_v8", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "brake_front", "brake_rear", "wheel", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "gascan"};
+array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "seat", "door_FL", "door_FR", "door_RL", "door_RR", "hood", "nose", "fender_L", "fender_R", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "tailgate", "engine_i4", "engine_v8", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "brake_front", "brake_rear", "wheel", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "gascan"};

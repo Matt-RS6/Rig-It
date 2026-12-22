@@ -11,6 +11,19 @@ material rigit_pl_wall
   }
 }
 
+material rigit_gi_wall
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.396 0.402 0.413
+      diffuse 0.180 0.182 0.188
+      emissive 0.072 0.073 0.075
+    }
+  }
+}
+
 material rigit_pl_trim
 {
   technique
@@ -19,6 +32,19 @@ material rigit_pl_trim
     {
       ambient 0.2 0.3 0.42
       diffuse 0.2 0.3 0.42
+      emissive 0.020 0.030 0.042
+    }
+  }
+}
+
+material rigit_gi_trim
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.110 0.165 0.231
+      diffuse 0.050 0.075 0.105
       emissive 0.020 0.030 0.042
     }
   }
@@ -37,6 +63,19 @@ material rigit_pl_roof
   }
 }
 
+material rigit_gi_roof
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.220 0.231 0.248
+      diffuse 0.100 0.105 0.113
+      emissive 0.040 0.042 0.045
+    }
+  }
+}
+
 material rigit_pl_floor
 {
   technique
@@ -45,6 +84,19 @@ material rigit_pl_floor
     {
       ambient 0.5 0.5 0.49
       diffuse 0.5 0.5 0.49
+      emissive 0.050 0.050 0.049
+    }
+  }
+}
+
+material rigit_gi_floor
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.275 0.275 0.270
+      diffuse 0.125 0.125 0.122
       emissive 0.050 0.050 0.049
     }
   }
@@ -63,6 +115,19 @@ material rigit_pl_wood
   }
 }
 
+material rigit_gi_wood
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.303 0.204 0.110
+      diffuse 0.138 0.092 0.050
+      emissive 0.055 0.037 0.020
+    }
+  }
+}
+
 material rigit_pl_dark
 {
   technique
@@ -71,6 +136,19 @@ material rigit_pl_dark
     {
       ambient 0.17 0.17 0.19
       diffuse 0.17 0.17 0.19
+      emissive 0.017 0.017 0.019
+    }
+  }
+}
+
+material rigit_gi_dark
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.094 0.094 0.105
+      diffuse 0.043 0.043 0.048
       emissive 0.017 0.017 0.019
     }
   }
@@ -89,6 +167,19 @@ material rigit_pl_yellow
   }
 }
 
+material rigit_gi_yellow
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.522 0.424 0.055
+      diffuse 0.237 0.193 0.025
+      emissive 0.095 0.077 0.010
+    }
+  }
+}
+
 material rigit_pl_red
 {
   technique
@@ -97,6 +188,19 @@ material rigit_pl_red
     {
       ambient 0.8 0.13 0.1
       diffuse 0.8 0.13 0.1
+      emissive 0.080 0.013 0.010
+    }
+  }
+}
+
+material rigit_gi_red
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.440 0.072 0.055
+      diffuse 0.200 0.033 0.025
       emissive 0.080 0.013 0.010
     }
   }
@@ -115,6 +219,19 @@ material rigit_pl_steel
   }
 }
 
+material rigit_gi_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.330 0.341 0.358
+      diffuse 0.150 0.155 0.163
+      emissive 0.060 0.062 0.065
+    }
+  }
+}
+
 material rigit_pl_screen
 {
   technique
@@ -123,6 +240,19 @@ material rigit_pl_screen
     {
       ambient 0.2 0.62 0.72
       diffuse 0.2 0.62 0.72
+      emissive 0.14 0.43 0.50
+    }
+  }
+}
+
+material rigit_gi_screen
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.110 0.341 0.396
+      diffuse 0.050 0.155 0.180
       emissive 0.14 0.43 0.50
     }
   }
@@ -141,6 +271,19 @@ material rigit_pl_asphalt
   }
 }
 
+material rigit_gi_asphalt
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.149 0.149 0.154
+      diffuse 0.068 0.068 0.070
+      emissive 0.027 0.027 0.028
+    }
+  }
+}
+
 material rigit_pl_green
 {
   technique
@@ -149,6 +292,19 @@ material rigit_pl_green
     {
       ambient 0.18 0.48 0.26
       diffuse 0.18 0.48 0.26
+      emissive 0.018 0.048 0.026
+    }
+  }
+}
+
+material rigit_gi_green
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.099 0.264 0.143
+      diffuse 0.045 0.120 0.065
       emissive 0.018 0.048 0.026
     }
   }
@@ -167,6 +323,19 @@ material rigit_pl_blue
   }
 }
 
+material rigit_gi_blue
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.083 0.165 0.341
+      diffuse 0.037 0.075 0.155
+      emissive 0.015 0.030 0.062
+    }
+  }
+}
+
 material rigit_pl_white
 {
   technique
@@ -175,6 +344,19 @@ material rigit_pl_white
     {
       ambient 0.9 0.9 0.88
       diffuse 0.9 0.9 0.88
+      emissive 0.090 0.090 0.088
+    }
+  }
+}
+
+material rigit_gi_white
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.495 0.495 0.484
+      diffuse 0.225 0.225 0.220
       emissive 0.090 0.090 0.088
     }
   }
@@ -189,6 +371,45 @@ material rigit_pl_skin
       ambient 0.78 0.58 0.45
       diffuse 0.78 0.58 0.45
       emissive 0.078 0.058 0.045
+    }
+  }
+}
+
+material rigit_gi_skin
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.429 0.319 0.248
+      diffuse 0.195 0.145 0.113
+      emissive 0.078 0.058 0.045
+    }
+  }
+}
+
+material rigit_gi_lamp
+{
+  technique
+  {
+    pass
+    {
+      ambient .6 .6 .58
+      diffuse 1 1 .96
+      emissive .1 .1 .1
+    }
+  }
+}
+
+material rigit_yard_lamp
+{
+  technique
+  {
+    pass
+    {
+      ambient .6 .6 .58
+      diffuse 1 1 .96
+      emissive .1 .1 .1
     }
   }
 }
@@ -273,6 +494,174 @@ material rigit_sign_paint
       texture_unit
       {
         texture rigit_sign_paint.png
+      }
+    }
+  }
+}
+
+material rigit_beam
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_beam.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_beam.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_beam.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+
+material rigit_spot
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+
+material rigit_lamp_pool
+{
+  receive_shadows off
+  technique
+  {
+    pass glow0
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass glow1
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass glow2
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot.png
+        tex_address_mode clamp
       }
     }
   }

@@ -131,7 +131,7 @@ bool inBed(BeamClass@ truck, vector3 p)
 bool freeSlot(BeamClass@ truck, float halfHeight, vector3 &out where)
 {
     array<vector3> S = bedSlots(truck); float floor_ = rigOf(truck).bedSize().y;
-    for (int layer = 0; layer < 2; layer++) for (uint s = 0; s < S.length(); s++)
+    for (int layer = 0; layer < (isSuv(rigOf(truck).kind[S_CAB]) ? 1 : 2); layer++) for (uint s = 0; s < S.length(); s++)
     {
         vector3 w = fromTruck(truck, S[s] + vector3(0, floor_ + halfHeight + 0.02f + layer * 0.52f, 0)); bool taken = false;
         for (uint i = 0; i < things.length(); i++)
@@ -151,7 +151,7 @@ void loadIntoBed(BeamClass@ truck)
 {
     ItemClass@ c = carried(); vector3 w;
     if (@c == null) return;
-    if (!freeSlot(truck, c.getHalfSize().y, w)) { bad("The bed is full"); return; }
+    if (!freeSlot(truck, c.getHalfSize().y, w)) { bad(isSuv(rigOf(truck).kind[S_CAB]) ? "It's full to the roof" : "The bed is full"); return; }
     c.carryTo(w, truckTurn(truck)); carryId = -1; play(dropSound(info(c).kind), w, 0.8f); play("step_metal_1", w, 0.6f); say("Loaded the " + itemTitle(info(c).kind));
 }
 
@@ -164,7 +164,8 @@ void offerItems()
         if (@t != null && !heavyKind(k) && bedSlots(t).length() > 0)
         {
             Rig@ r = rigOf(t); vector3 l = toTruck(t, pos), b = r.bedSize(); float front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > r.tail() ? l.x - r.tail() : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
-            if (sqrt(dx*dx + dz*dz) < 1.0f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
+            bool suv = isSuv(r.kind[S_CAB]); if (suv && l.x < r.tail()) dx = 9.f;                                     // loaded through the tailgate
+            if (sqrt(dx*dx + dz*dz) < (suv ? 1.3f : 1.0f)) offer("bed", "Put the " + itemTitle(k) + (suv ? " in the back" : " in the bed"), 1.2f);
         }
         offer("drop", "Put down the " + itemTitle(k), 5.f);
         return;
@@ -176,7 +177,7 @@ void offerItems()
         vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
         float dist = d.length() - (big > 0.f ? big : 0.f);
         if (@t != null && inBed(t, p)) dist -= 0.3f;     // reach over the side
-        dist = dist * 0.65f + clamp(cross(p - game.getCameraPosition(), game.getCameraDirection()).length(), 0.f, 1.6f) * 0.45f;   // what you look at wins
+        if (dist > REACH) continue; dist = dist * 0.35f + aimOff(p) * 0.8f;                                                    // what the crosshair is on wins
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
     if (@best != null)

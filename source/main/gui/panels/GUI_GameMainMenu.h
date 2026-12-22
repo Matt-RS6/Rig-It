@@ -26,6 +26,9 @@
 #pragma once
 
 #include <imgui.h>
+#include <ctime>
+#include <string>
+#include <vector>
 
 namespace RoR {
 namespace GUI {
@@ -40,7 +43,7 @@ public:
     const ImVec2  BUTTON_PADDING        = ImVec2(4.f, 6.f);
 
     inline bool   IsVisible() const                { return m_is_visible; }
-    inline void   SetVisible(bool v)               { m_is_visible = v; m_kb_focus_index = -1; }
+    inline void   SetVisible(bool v)               { m_is_visible = v; m_kb_focus_index = -1; m_show_saves = false; m_saves_known = false; m_confirm_delete = -1; }
     void          Draw();
     void          CacheUpdatedNotice();
 
@@ -53,7 +56,19 @@ private:
     bool             HighlightButton(const std::string &text, ImVec2 btn_size, int index) const;
     void             HandleInputEvents();
     bool             m_is_visible = false;
-    bool             m_confirm_new_game = false; //!< Rig It
+    // Rig It: the saves page
+    struct SaveInfo { std::string slot, about; int number = 0; float money = 0.f, odo = 0.f, hour = 0.f; int step = -1; std::time_t when = 0; };
+    void             DrawSaves();
+    void             RefreshSaves();
+    void             PlaySave(std::string const& slot, bool fresh);
+    std::string      FreeSlot() const;
+    std::vector<SaveInfo> m_saves;                 //!< newest first
+    bool             m_show_saves = false;
+    bool             m_saves_known = false;
+    int              m_confirm_delete = -1;
+    std::string      m_pending_slot;               //!< waiting for the running game to close
+    bool             m_pending_fresh = false;
+    int              m_pending_frames = 0;
     int m_num_buttons;
     int              m_kb_focus_index = -1; // -1 = no focus; 0+ = button index
     int              m_kb_enter_index = -1; // Focus positon when enter key was pressed.

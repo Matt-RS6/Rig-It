@@ -171,6 +171,7 @@ void GfxScene::UpdateScene(float dt)
     if (sky != nullptr)
     {
         sky->DetectSkyUpdate();
+        sky->UpdateAmbient();
     }
 #endif
 

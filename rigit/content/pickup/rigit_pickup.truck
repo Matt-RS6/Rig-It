@@ -56,6 +56,12 @@ section -1 Tow_truck=f1+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brak
 end_section
 section -1 Fifth_wheel=f3+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
+section -1 SUV_two_door=f0+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+section -1 SUV_four_door=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+section -1 SUV_long=f3+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hood+hub+hub_L+hub_R+leaf+leaf_L+leaf_R+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
 section -1 Bare_frame=f1
 end_section
 
@@ -81,10 +87,10 @@ fr_A4Rd, 1.450, 0.305, -0.440, l, 13.4
 fr_A4Ru, 1.450, 0.605, -0.440, lc, 11.1
 fr_A4Ld, 1.450, 0.305, 0.440, l, 13.4
 fr_A4Lu, 1.450, 0.605, 0.440, lc, 11.1
-fr_A5Rd, 2.100, 0.305, -0.440, l, 12.6
-fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.1
-fr_A5Ld, 2.100, 0.305, 0.440, l, 12.6
-fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.1
+fr_A5Rd, 2.100, 0.305, -0.440, l, 12.8
+fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.3
+fr_A5Ld, 2.100, 0.305, 0.440, l, 12.8
+fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.3
 fr_B1Rd, 2.860, 0.535, -0.440, l, 13.0
 fr_B1Ru, 2.860, 0.835, -0.440, lc, 11.8
 fr_B1Ld, 2.860, 0.535, 0.440, l, 13.0
@@ -489,14 +495,14 @@ fr_A4Rd, 1.450, 0.305, -0.440, l, 13.4
 fr_A4Ru, 1.450, 0.605, -0.440, lc, 11.1
 fr_A4Ld, 1.450, 0.305, 0.440, l, 13.4
 fr_A4Lu, 1.450, 0.605, 0.440, lc, 11.1
-fr_A5Rd, 2.100, 0.305, -0.440, l, 12.6
-fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.1
-fr_A5Ld, 2.100, 0.305, 0.440, l, 12.6
-fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.1
-fr_B0Rd, 2.620, 0.305, -0.440, l, 12.4
-fr_B0Ru, 2.620, 0.605, -0.440, lc, 12.1
-fr_B0Ld, 2.620, 0.305, 0.440, l, 12.4
-fr_B0Lu, 2.620, 0.605, 0.440, lc, 12.1
+fr_A5Rd, 2.100, 0.305, -0.440, l, 12.8
+fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.3
+fr_A5Ld, 2.100, 0.305, 0.440, l, 12.8
+fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.3
+fr_B0Rd, 2.620, 0.305, -0.440, l, 12.8
+fr_B0Ru, 2.620, 0.605, -0.440, lc, 12.3
+fr_B0Ld, 2.620, 0.305, 0.440, l, 12.8
+fr_B0Lu, 2.620, 0.605, 0.440, lc, 12.3
 fr_B1Rd, 3.340, 0.535, -0.440, l, 13.0
 fr_B1Ru, 3.340, 0.835, -0.440, lc, 11.8
 fr_B1Ld, 3.340, 0.535, 0.440, l, 13.0
@@ -925,18 +931,18 @@ fr_A4Rd, 1.450, 0.305, -0.440, l, 13.4
 fr_A4Ru, 1.450, 0.605, -0.440, lc, 11.1
 fr_A4Ld, 1.450, 0.305, 0.440, l, 13.4
 fr_A4Lu, 1.450, 0.605, 0.440, lc, 11.1
-fr_A5Rd, 2.100, 0.305, -0.440, l, 12.6
-fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.1
-fr_A5Ld, 2.100, 0.305, 0.440, l, 12.6
-fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.1
+fr_A5Rd, 2.100, 0.305, -0.440, l, 12.8
+fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.3
+fr_A5Ld, 2.100, 0.305, 0.440, l, 12.8
+fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.3
 fr_M0Rd, 2.600, 0.305, -0.440, l, 13.4
 fr_M0Ru, 2.600, 0.605, -0.440, lc, 10.9
 fr_M0Ld, 2.600, 0.305, 0.440, l, 13.4
 fr_M0Lu, 2.600, 0.605, 0.440, lc, 10.9
-fr_B0Rd, 3.100, 0.305, -0.440, l, 12.4
-fr_B0Ru, 3.100, 0.605, -0.440, lc, 12.1
-fr_B0Ld, 3.100, 0.305, 0.440, l, 12.4
-fr_B0Lu, 3.100, 0.605, 0.440, lc, 12.1
+fr_B0Rd, 3.100, 0.305, -0.440, l, 12.8
+fr_B0Ru, 3.100, 0.605, -0.440, lc, 12.3
+fr_B0Ld, 3.100, 0.305, 0.440, l, 12.8
+fr_B0Lu, 3.100, 0.605, 0.440, lc, 12.3
 fr_B1Rd, 3.820, 0.535, -0.440, l, 13.0
 fr_B1Ru, 3.820, 0.835, -0.440, lc, 11.8
 fr_B1Ld, 3.820, 0.535, 0.440, l, 13.0
@@ -1389,10 +1395,10 @@ fr_A4Rd, 1.450, 0.305, -0.440, l, 13.4
 fr_A4Ru, 1.450, 0.605, -0.440, lc, 11.1
 fr_A4Ld, 1.450, 0.305, 0.440, l, 13.4
 fr_A4Lu, 1.450, 0.605, 0.440, lc, 11.1
-fr_A5Rd, 2.100, 0.305, -0.440, l, 12.6
-fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.1
-fr_A5Ld, 2.100, 0.305, 0.440, l, 12.6
-fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.1
+fr_A5Rd, 2.100, 0.305, -0.440, l, 12.8
+fr_A5Ru, 2.100, 0.605, -0.440, lc, 12.3
+fr_A5Ld, 2.100, 0.305, 0.440, l, 12.8
+fr_A5Lu, 2.100, 0.605, 0.440, lc, 12.3
 fr_M0Rd, 2.600, 0.305, -0.440, l, 13.4
 fr_M0Ru, 2.600, 0.605, -0.440, lc, 10.9
 fr_M0Ld, 2.600, 0.305, 0.440, l, 13.4
@@ -1401,10 +1407,10 @@ fr_M1Rd, 3.090, 0.305, -0.440, l, 12.6
 fr_M1Ru, 3.090, 0.605, -0.440, lc, 10.5
 fr_M1Ld, 3.090, 0.305, 0.440, l, 12.6
 fr_M1Lu, 3.090, 0.605, 0.440, lc, 10.5
-fr_B0Rd, 3.580, 0.305, -0.440, l, 12.4
-fr_B0Ru, 3.580, 0.605, -0.440, lc, 12.1
-fr_B0Ld, 3.580, 0.305, 0.440, l, 12.4
-fr_B0Lu, 3.580, 0.605, 0.440, lc, 12.1
+fr_B0Rd, 3.580, 0.305, -0.440, l, 12.8
+fr_B0Ru, 3.580, 0.605, -0.440, lc, 12.3
+fr_B0Ld, 3.580, 0.305, 0.440, l, 12.8
+fr_B0Lu, 3.580, 0.605, 0.440, lc, 12.3
 fr_B1Rd, 4.300, 0.535, -0.440, l, 13.0
 fr_B1Ru, 4.300, 0.835, -0.440, lc, 11.8
 fr_B1Ld, 4.300, 0.535, 0.440, l, 13.0
@@ -8003,6 +8009,6286 @@ cb_F0R, cb_F0L, cb_F1L, c
 cb_F0R, cb_F1L, cb_F1R, c
 end_section
 
+section -1 cab_suv2&f0
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 15.4
+cb_F1R, 0.760, 1.130, -0.900, l, 15.4
+cb_F0L, 0.760, 0.470, 0.880, l, 15.4
+cb_F1L, 0.760, 1.130, 0.900, l, 15.4
+cb_M0R, 1.870, 0.470, -0.880, l, 15.4
+cb_M1R, 1.870, 1.130, -0.900, l, 15.4
+cb_M0L, 1.870, 0.470, 0.880, l, 15.4
+cb_M1L, 1.870, 1.130, 0.900, l, 15.4
+cb_W0R, 2.810, 0.470, -0.880, l, 15.4
+cb_W1R, 2.810, 1.130, -0.900, l, 15.4
+cb_W0L, 2.810, 0.470, 0.880, l, 15.4
+cb_W1L, 2.810, 1.130, 0.900, l, 15.4
+cb_R0R, 3.920, 0.470, -0.880, l, 15.4
+cb_R1R, 3.920, 1.130, -0.900, l, 15.4
+cb_R0L, 3.920, 0.470, 0.880, l, 15.4
+cb_R1L, 3.920, 1.130, 0.900, l, 15.4
+cb_TFR, 1.200, 1.750, -0.740, l, 15.4
+cb_TMR, 1.950, 1.750, -0.740, l, 15.4
+cb_TWR, 2.760, 1.750, -0.740, l, 15.4
+cb_TRR, 3.740, 1.750, -0.740, l, 15.4
+cb_K0R, 2.260, 0.690, -0.580, l, 15.4
+cb_K1R, 3.900, 0.690, -0.580, l, 15.4
+cb_TFL, 1.200, 1.750, 0.740, l, 15.4
+cb_TML, 1.950, 1.750, 0.740, l, 15.4
+cb_TWL, 2.760, 1.750, 0.740, l, 15.4
+cb_TRL, 3.740, 1.750, 0.740, l, 15.4
+cb_K0L, 2.260, 0.690, 0.580, l, 15.4
+cb_K1L, 3.900, 0.690, 0.580, l, 15.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_A5Ru, i
+cb_W0R, fr_A5Rd, i
+cb_W0R, fr_B1Ld, i
+cb_W0R, fr_A5Ld, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_A5Ru, i
+cb_W1R, fr_A5Rd, i
+cb_W1R, fr_B1Ld, i
+cb_W1R, fr_A5Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_A5Lu, i
+cb_W0L, fr_A5Ld, i
+cb_W0L, fr_B1Rd, i
+cb_W0L, fr_A5Rd, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_A5Lu, i
+cb_W1L, fr_A5Ld, i
+cb_W1L, fr_B1Rd, i
+cb_W1L, fr_A5Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_A5Ru, i
+cb_TWR, fr_A5Rd, i
+cb_TWR, fr_B1Ld, i
+cb_TWR, fr_A5Ld, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ld, i
+cb_TRR, fr_B3Ld, i
+cb_K0R, fr_A5Ru, i
+cb_K0R, fr_A5Rd, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_A5Ld, i
+cb_K0R, fr_B1Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_A5Lu, i
+cb_TWL, fr_A5Ld, i
+cb_TWL, fr_B1Rd, i
+cb_TWL, fr_A5Rd, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Rd, i
+cb_TRL, fr_B3Rd, i
+cb_K0L, fr_A5Lu, i
+cb_K0L, fr_A5Ld, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_A5Rd, i
+cb_K0L, fr_B1Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_K0R, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_K0R, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_K0L, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_K0L, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_W1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TWR, i
+cb_M0R, cb_K0R, i
+cb_M0R, cb_K0L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_W0R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TWR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_K0L, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_W1L, i
+cb_M0L, cb_K0R, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TWL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_W0L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_K0R, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TWL, i
+cb_M1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TMR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TFR, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TML, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TFL, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TWR, i
+cb_TFR, cb_K0R, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TWL, i
+cb_TMR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TML, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TML, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TWL, i
+cb_TFL, cb_K0L, i
+cb_TML, cb_TWL, i
+cb_TML, cb_TRL, i
+cb_TML, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv2.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_W0R, cb_W1R, c
+cb_M0R, cb_W1R, cb_M1R, c
+cb_M0L, cb_W0L, cb_W1L, c
+cb_M0L, cb_W1L, cb_M1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TWL, c
+cb_TMR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv2&f1
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 15.4
+cb_F1R, 0.760, 1.130, -0.900, l, 15.4
+cb_F0L, 0.760, 0.470, 0.880, l, 15.4
+cb_F1L, 0.760, 1.130, 0.900, l, 15.4
+cb_M0R, 1.870, 0.470, -0.880, l, 15.4
+cb_M1R, 1.870, 1.130, -0.900, l, 15.4
+cb_M0L, 1.870, 0.470, 0.880, l, 15.4
+cb_M1L, 1.870, 1.130, 0.900, l, 15.4
+cb_W0R, 2.810, 0.470, -0.880, l, 15.4
+cb_W1R, 2.810, 1.130, -0.900, l, 15.4
+cb_W0L, 2.810, 0.470, 0.880, l, 15.4
+cb_W1L, 2.810, 1.130, 0.900, l, 15.4
+cb_R0R, 3.920, 0.470, -0.880, l, 15.4
+cb_R1R, 3.920, 1.130, -0.900, l, 15.4
+cb_R0L, 3.920, 0.470, 0.880, l, 15.4
+cb_R1L, 3.920, 1.130, 0.900, l, 15.4
+cb_TFR, 1.200, 1.750, -0.740, l, 15.4
+cb_TMR, 1.950, 1.750, -0.740, l, 15.4
+cb_TWR, 2.760, 1.750, -0.740, l, 15.4
+cb_TRR, 3.740, 1.750, -0.740, l, 15.4
+cb_K0R, 2.260, 0.690, -0.580, l, 15.4
+cb_K1R, 3.900, 0.690, -0.580, l, 15.4
+cb_TFL, 1.200, 1.750, 0.740, l, 15.4
+cb_TML, 1.950, 1.750, 0.740, l, 15.4
+cb_TWL, 2.760, 1.750, 0.740, l, 15.4
+cb_TRL, 3.740, 1.750, 0.740, l, 15.4
+cb_K0L, 2.260, 0.690, 0.580, l, 15.4
+cb_K1L, 3.900, 0.690, 0.580, l, 15.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_W0R, fr_B0Ru, i
+cb_W0R, fr_B0Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_B0Ld, i
+cb_W0R, fr_B1Ld, i
+cb_W1R, fr_B0Ru, i
+cb_W1R, fr_B0Rd, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_B0Ld, i
+cb_W1R, fr_B1Ld, i
+cb_W0L, fr_B0Lu, i
+cb_W0L, fr_B0Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_B0Rd, i
+cb_W0L, fr_B1Rd, i
+cb_W1L, fr_B0Lu, i
+cb_W1L, fr_B0Ld, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_B0Rd, i
+cb_W1L, fr_B1Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ld, i
+cb_R0R, fr_B3Ld, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ld, i
+cb_R1R, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Rd, i
+cb_R0L, fr_B3Rd, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Rd, i
+cb_R1L, fr_B3Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TWR, fr_B0Ru, i
+cb_TWR, fr_B0Rd, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_B0Ld, i
+cb_TWR, fr_B1Ld, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B1Ru, i
+cb_TRR, fr_B1Rd, i
+cb_TRR, fr_B2Ld, i
+cb_TRR, fr_B1Ld, i
+cb_K0R, fr_A5Ru, i
+cb_K0R, fr_A5Rd, i
+cb_K0R, fr_B0Ru, i
+cb_K0R, fr_B0Rd, i
+cb_K0R, fr_A5Ld, i
+cb_K0R, fr_B0Ld, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B1Ru, i
+cb_K1R, fr_B1Rd, i
+cb_K1R, fr_B2Ld, i
+cb_K1R, fr_B1Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TWL, fr_B0Lu, i
+cb_TWL, fr_B0Ld, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_B0Rd, i
+cb_TWL, fr_B1Rd, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B1Lu, i
+cb_TRL, fr_B1Ld, i
+cb_TRL, fr_B2Rd, i
+cb_TRL, fr_B1Rd, i
+cb_K0L, fr_A5Lu, i
+cb_K0L, fr_A5Ld, i
+cb_K0L, fr_B0Lu, i
+cb_K0L, fr_B0Ld, i
+cb_K0L, fr_A5Rd, i
+cb_K0L, fr_B0Rd, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B1Lu, i
+cb_K1L, fr_B1Ld, i
+cb_K1L, fr_B2Rd, i
+cb_K1L, fr_B1Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_K0R, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_K0R, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_K0L, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_K0L, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_W1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TWR, i
+cb_M0R, cb_K0R, i
+cb_M0R, cb_K0L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_W0R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TWR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_K0L, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_W1L, i
+cb_M0L, cb_K0R, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TWL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_W0L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_K0R, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TWL, i
+cb_M1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TMR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TFR, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TML, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TFL, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TWR, i
+cb_TFR, cb_K0R, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TWL, i
+cb_TMR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TML, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TML, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TWL, i
+cb_TFL, cb_K0L, i
+cb_TML, cb_TWL, i
+cb_TML, cb_TRL, i
+cb_TML, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv2.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_W0R, cb_W1R, c
+cb_M0R, cb_W1R, cb_M1R, c
+cb_M0L, cb_W0L, cb_W1L, c
+cb_M0L, cb_W1L, cb_M1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TWL, c
+cb_TMR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv2&f2
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 15.4
+cb_F1R, 0.760, 1.130, -0.900, l, 15.4
+cb_F0L, 0.760, 0.470, 0.880, l, 15.4
+cb_F1L, 0.760, 1.130, 0.900, l, 15.4
+cb_M0R, 1.870, 0.470, -0.880, l, 15.4
+cb_M1R, 1.870, 1.130, -0.900, l, 15.4
+cb_M0L, 1.870, 0.470, 0.880, l, 15.4
+cb_M1L, 1.870, 1.130, 0.900, l, 15.4
+cb_W0R, 2.810, 0.470, -0.880, l, 15.4
+cb_W1R, 2.810, 1.130, -0.900, l, 15.4
+cb_W0L, 2.810, 0.470, 0.880, l, 15.4
+cb_W1L, 2.810, 1.130, 0.900, l, 15.4
+cb_R0R, 3.920, 0.470, -0.880, l, 15.4
+cb_R1R, 3.920, 1.130, -0.900, l, 15.4
+cb_R0L, 3.920, 0.470, 0.880, l, 15.4
+cb_R1L, 3.920, 1.130, 0.900, l, 15.4
+cb_TFR, 1.200, 1.750, -0.740, l, 15.4
+cb_TMR, 1.950, 1.750, -0.740, l, 15.4
+cb_TWR, 2.760, 1.750, -0.740, l, 15.4
+cb_TRR, 3.740, 1.750, -0.740, l, 15.4
+cb_K0R, 2.260, 0.690, -0.580, l, 15.4
+cb_K1R, 3.900, 0.690, -0.580, l, 15.4
+cb_TFL, 1.200, 1.750, 0.740, l, 15.4
+cb_TML, 1.950, 1.750, 0.740, l, 15.4
+cb_TWL, 2.760, 1.750, 0.740, l, 15.4
+cb_TRL, 3.740, 1.750, 0.740, l, 15.4
+cb_K0L, 2.260, 0.690, 0.580, l, 15.4
+cb_K1L, 3.900, 0.690, 0.580, l, 15.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_W0R, fr_M0Ru, i
+cb_W0R, fr_M0Rd, i
+cb_W0R, fr_B0Ru, i
+cb_W0R, fr_B0Rd, i
+cb_W0R, fr_M0Ld, i
+cb_W0R, fr_B0Ld, i
+cb_W1R, fr_M0Ru, i
+cb_W1R, fr_M0Rd, i
+cb_W1R, fr_B0Ru, i
+cb_W1R, fr_B0Rd, i
+cb_W1R, fr_M0Ld, i
+cb_W1R, fr_B0Ld, i
+cb_W0L, fr_M0Lu, i
+cb_W0L, fr_M0Ld, i
+cb_W0L, fr_B0Lu, i
+cb_W0L, fr_B0Ld, i
+cb_W0L, fr_M0Rd, i
+cb_W0L, fr_B0Rd, i
+cb_W1L, fr_M0Lu, i
+cb_W1L, fr_M0Ld, i
+cb_W1L, fr_B0Lu, i
+cb_W1L, fr_B0Ld, i
+cb_W1L, fr_M0Rd, i
+cb_W1L, fr_B0Rd, i
+cb_R0R, fr_B1Ru, i
+cb_R0R, fr_B1Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B1Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B1Ru, i
+cb_R1R, fr_B1Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B1Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B1Lu, i
+cb_R0L, fr_B1Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B1Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B1Lu, i
+cb_R1L, fr_B1Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B1Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TWR, fr_M0Ru, i
+cb_TWR, fr_M0Rd, i
+cb_TWR, fr_B0Ru, i
+cb_TWR, fr_B0Rd, i
+cb_TWR, fr_M0Ld, i
+cb_TWR, fr_B0Ld, i
+cb_TRR, fr_B1Ru, i
+cb_TRR, fr_B1Rd, i
+cb_TRR, fr_B0Ru, i
+cb_TRR, fr_B0Rd, i
+cb_TRR, fr_B1Ld, i
+cb_TRR, fr_B0Ld, i
+cb_K0R, fr_A5Ru, i
+cb_K0R, fr_A5Rd, i
+cb_K0R, fr_M0Ru, i
+cb_K0R, fr_M0Rd, i
+cb_K0R, fr_A5Ld, i
+cb_K0R, fr_M0Ld, i
+cb_K1R, fr_B1Ru, i
+cb_K1R, fr_B1Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B1Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TWL, fr_M0Lu, i
+cb_TWL, fr_M0Ld, i
+cb_TWL, fr_B0Lu, i
+cb_TWL, fr_B0Ld, i
+cb_TWL, fr_M0Rd, i
+cb_TWL, fr_B0Rd, i
+cb_TRL, fr_B1Lu, i
+cb_TRL, fr_B1Ld, i
+cb_TRL, fr_B0Lu, i
+cb_TRL, fr_B0Ld, i
+cb_TRL, fr_B1Rd, i
+cb_TRL, fr_B0Rd, i
+cb_K0L, fr_A5Lu, i
+cb_K0L, fr_A5Ld, i
+cb_K0L, fr_M0Lu, i
+cb_K0L, fr_M0Ld, i
+cb_K0L, fr_A5Rd, i
+cb_K0L, fr_M0Rd, i
+cb_K1L, fr_B1Lu, i
+cb_K1L, fr_B1Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B1Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_K0R, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_K0R, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_K0L, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_K0L, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_W1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TWR, i
+cb_M0R, cb_K0R, i
+cb_M0R, cb_K0L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_W0R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TWR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_K0L, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_W1L, i
+cb_M0L, cb_K0R, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TWL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_W0L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_K0R, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TWL, i
+cb_M1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TMR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TFR, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TML, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TFL, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TWR, i
+cb_TFR, cb_K0R, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TWL, i
+cb_TMR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TML, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TML, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TWL, i
+cb_TFL, cb_K0L, i
+cb_TML, cb_TWL, i
+cb_TML, cb_TRL, i
+cb_TML, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv2.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_W0R, cb_W1R, c
+cb_M0R, cb_W1R, cb_M1R, c
+cb_M0L, cb_W0L, cb_W1L, c
+cb_M0L, cb_W1L, cb_M1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TWL, c
+cb_TMR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv2&f3
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 15.4
+cb_F1R, 0.760, 1.130, -0.900, l, 15.4
+cb_F0L, 0.760, 0.470, 0.880, l, 15.4
+cb_F1L, 0.760, 1.130, 0.900, l, 15.4
+cb_M0R, 1.870, 0.470, -0.880, l, 15.4
+cb_M1R, 1.870, 1.130, -0.900, l, 15.4
+cb_M0L, 1.870, 0.470, 0.880, l, 15.4
+cb_M1L, 1.870, 1.130, 0.900, l, 15.4
+cb_W0R, 2.810, 0.470, -0.880, l, 15.4
+cb_W1R, 2.810, 1.130, -0.900, l, 15.4
+cb_W0L, 2.810, 0.470, 0.880, l, 15.4
+cb_W1L, 2.810, 1.130, 0.900, l, 15.4
+cb_R0R, 3.920, 0.470, -0.880, l, 15.4
+cb_R1R, 3.920, 1.130, -0.900, l, 15.4
+cb_R0L, 3.920, 0.470, 0.880, l, 15.4
+cb_R1L, 3.920, 1.130, 0.900, l, 15.4
+cb_TFR, 1.200, 1.750, -0.740, l, 15.4
+cb_TMR, 1.950, 1.750, -0.740, l, 15.4
+cb_TWR, 2.760, 1.750, -0.740, l, 15.4
+cb_TRR, 3.740, 1.750, -0.740, l, 15.4
+cb_K0R, 2.260, 0.690, -0.580, l, 15.4
+cb_K1R, 3.900, 0.690, -0.580, l, 15.4
+cb_TFL, 1.200, 1.750, 0.740, l, 15.4
+cb_TML, 1.950, 1.750, 0.740, l, 15.4
+cb_TWL, 2.760, 1.750, 0.740, l, 15.4
+cb_TRL, 3.740, 1.750, 0.740, l, 15.4
+cb_K0L, 2.260, 0.690, 0.580, l, 15.4
+cb_K1L, 3.900, 0.690, 0.580, l, 15.4
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_W0R, fr_M0Ru, i
+cb_W0R, fr_M0Rd, i
+cb_W0R, fr_M1Ru, i
+cb_W0R, fr_M1Rd, i
+cb_W0R, fr_M0Ld, i
+cb_W0R, fr_M1Ld, i
+cb_W1R, fr_M0Ru, i
+cb_W1R, fr_M0Rd, i
+cb_W1R, fr_M1Ru, i
+cb_W1R, fr_M1Rd, i
+cb_W1R, fr_M0Ld, i
+cb_W1R, fr_M1Ld, i
+cb_W0L, fr_M0Lu, i
+cb_W0L, fr_M0Ld, i
+cb_W0L, fr_M1Lu, i
+cb_W0L, fr_M1Ld, i
+cb_W0L, fr_M0Rd, i
+cb_W0L, fr_M1Rd, i
+cb_W1L, fr_M0Lu, i
+cb_W1L, fr_M0Ld, i
+cb_W1L, fr_M1Lu, i
+cb_W1L, fr_M1Ld, i
+cb_W1L, fr_M0Rd, i
+cb_W1L, fr_M1Rd, i
+cb_R0R, fr_B0Ru, i
+cb_R0R, fr_B0Rd, i
+cb_R0R, fr_B1Ru, i
+cb_R0R, fr_B1Rd, i
+cb_R0R, fr_B0Ld, i
+cb_R0R, fr_B1Ld, i
+cb_R1R, fr_B0Ru, i
+cb_R1R, fr_B0Rd, i
+cb_R1R, fr_B1Ru, i
+cb_R1R, fr_B1Rd, i
+cb_R1R, fr_B0Ld, i
+cb_R1R, fr_B1Ld, i
+cb_R0L, fr_B0Lu, i
+cb_R0L, fr_B0Ld, i
+cb_R0L, fr_B1Lu, i
+cb_R0L, fr_B1Ld, i
+cb_R0L, fr_B0Rd, i
+cb_R0L, fr_B1Rd, i
+cb_R1L, fr_B0Lu, i
+cb_R1L, fr_B0Ld, i
+cb_R1L, fr_B1Lu, i
+cb_R1L, fr_B1Ld, i
+cb_R1L, fr_B0Rd, i
+cb_R1L, fr_B1Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TWR, fr_M0Ru, i
+cb_TWR, fr_M0Rd, i
+cb_TWR, fr_M1Ru, i
+cb_TWR, fr_M1Rd, i
+cb_TWR, fr_M0Ld, i
+cb_TWR, fr_M1Ld, i
+cb_TRR, fr_B0Ru, i
+cb_TRR, fr_B0Rd, i
+cb_TRR, fr_B1Ru, i
+cb_TRR, fr_B1Rd, i
+cb_TRR, fr_B0Ld, i
+cb_TRR, fr_B1Ld, i
+cb_K0R, fr_A5Ru, i
+cb_K0R, fr_A5Rd, i
+cb_K0R, fr_M0Ru, i
+cb_K0R, fr_M0Rd, i
+cb_K0R, fr_A5Ld, i
+cb_K0R, fr_M0Ld, i
+cb_K1R, fr_B0Ru, i
+cb_K1R, fr_B0Rd, i
+cb_K1R, fr_B1Ru, i
+cb_K1R, fr_B1Rd, i
+cb_K1R, fr_B0Ld, i
+cb_K1R, fr_B1Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TWL, fr_M0Lu, i
+cb_TWL, fr_M0Ld, i
+cb_TWL, fr_M1Lu, i
+cb_TWL, fr_M1Ld, i
+cb_TWL, fr_M0Rd, i
+cb_TWL, fr_M1Rd, i
+cb_TRL, fr_B0Lu, i
+cb_TRL, fr_B0Ld, i
+cb_TRL, fr_B1Lu, i
+cb_TRL, fr_B1Ld, i
+cb_TRL, fr_B0Rd, i
+cb_TRL, fr_B1Rd, i
+cb_K0L, fr_A5Lu, i
+cb_K0L, fr_A5Ld, i
+cb_K0L, fr_M0Lu, i
+cb_K0L, fr_M0Ld, i
+cb_K0L, fr_A5Rd, i
+cb_K0L, fr_M0Rd, i
+cb_K1L, fr_B0Lu, i
+cb_K1L, fr_B0Ld, i
+cb_K1L, fr_B1Lu, i
+cb_K1L, fr_B1Ld, i
+cb_K1L, fr_B0Rd, i
+cb_K1L, fr_B1Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_K0R, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_K0R, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_K0L, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_K0L, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_W1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TWR, i
+cb_M0R, cb_K0R, i
+cb_M0R, cb_K0L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_W0R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TWR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_K0L, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_W1L, i
+cb_M0L, cb_K0R, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TWL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_W0L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_K0R, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TWL, i
+cb_M1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TMR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TFR, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TML, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TFL, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TWR, i
+cb_TFR, cb_K0R, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TWL, i
+cb_TMR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TML, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TML, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TWL, i
+cb_TFL, cb_K0L, i
+cb_TML, cb_TWL, i
+cb_TML, cb_TRL, i
+cb_TML, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv2.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_W0R, cb_W1R, c
+cb_M0R, cb_W1R, cb_M1R, c
+cb_M0L, cb_W0L, cb_W1L, c
+cb_M0L, cb_W1L, cb_M1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TWL, c
+cb_TMR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv4&f0
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 16.5
+cb_F1R, 0.760, 1.130, -0.900, l, 16.5
+cb_F0L, 0.760, 0.470, 0.880, l, 16.5
+cb_F1L, 0.760, 1.130, 0.900, l, 16.5
+cb_M0R, 1.870, 0.470, -0.880, l, 16.5
+cb_M1R, 1.870, 1.130, -0.900, l, 16.5
+cb_M0L, 1.870, 0.470, 0.880, l, 16.5
+cb_M1L, 1.870, 1.130, 0.900, l, 16.5
+cb_N0R, 2.850, 0.470, -0.880, l, 16.5
+cb_N1R, 2.850, 1.130, -0.900, l, 16.5
+cb_N0L, 2.850, 0.470, 0.880, l, 16.5
+cb_N1L, 2.850, 1.130, 0.900, l, 16.5
+cb_W0R, 3.770, 0.470, -0.880, l, 16.5
+cb_W1R, 3.770, 1.130, -0.900, l, 16.5
+cb_W0L, 3.770, 0.470, 0.880, l, 16.5
+cb_W1L, 3.770, 1.130, 0.900, l, 16.5
+cb_R0R, 4.880, 0.470, -0.880, l, 16.5
+cb_R1R, 4.880, 1.130, -0.900, l, 16.5
+cb_R0L, 4.880, 0.470, 0.880, l, 16.5
+cb_R1L, 4.880, 1.130, 0.900, l, 16.5
+cb_TFR, 1.200, 1.750, -0.740, l, 16.5
+cb_TMR, 1.950, 1.750, -0.740, l, 16.5
+cb_TNR, 2.950, 1.750, -0.740, l, 16.5
+cb_TWR, 3.720, 1.750, -0.740, l, 16.5
+cb_TRR, 4.700, 1.750, -0.740, l, 16.5
+cb_K0R, 3.220, 0.690, -0.580, l, 16.5
+cb_K1R, 4.860, 0.690, -0.580, l, 16.5
+cb_TFL, 1.200, 1.750, 0.740, l, 16.5
+cb_TML, 1.950, 1.750, 0.740, l, 16.5
+cb_TNL, 2.950, 1.750, 0.740, l, 16.5
+cb_TWL, 3.720, 1.750, 0.740, l, 16.5
+cb_TRL, 4.700, 1.750, 0.740, l, 16.5
+cb_K0L, 3.220, 0.690, 0.580, l, 16.5
+cb_K1L, 4.860, 0.690, 0.580, l, 16.5
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_B1Ru, i
+cb_N0R, fr_B1Rd, i
+cb_N0R, fr_B2Ru, i
+cb_N0R, fr_B2Rd, i
+cb_N0R, fr_B1Ld, i
+cb_N0R, fr_B2Ld, i
+cb_N1R, fr_B1Ru, i
+cb_N1R, fr_B1Rd, i
+cb_N1R, fr_B2Ru, i
+cb_N1R, fr_B2Rd, i
+cb_N1R, fr_B1Ld, i
+cb_N1R, fr_B2Ld, i
+cb_N0L, fr_B1Lu, i
+cb_N0L, fr_B1Ld, i
+cb_N0L, fr_B2Lu, i
+cb_N0L, fr_B2Ld, i
+cb_N0L, fr_B1Rd, i
+cb_N0L, fr_B2Rd, i
+cb_N1L, fr_B1Lu, i
+cb_N1L, fr_B1Ld, i
+cb_N1L, fr_B2Lu, i
+cb_N1L, fr_B2Ld, i
+cb_N1L, fr_B1Rd, i
+cb_N1L, fr_B2Rd, i
+cb_W0R, fr_B3Ru, i
+cb_W0R, fr_B3Rd, i
+cb_W0R, fr_B2Ru, i
+cb_W0R, fr_B2Rd, i
+cb_W0R, fr_B3Ld, i
+cb_W0R, fr_B2Ld, i
+cb_W1R, fr_B3Ru, i
+cb_W1R, fr_B3Rd, i
+cb_W1R, fr_B2Ru, i
+cb_W1R, fr_B2Rd, i
+cb_W1R, fr_B3Ld, i
+cb_W1R, fr_B2Ld, i
+cb_W0L, fr_B3Lu, i
+cb_W0L, fr_B3Ld, i
+cb_W0L, fr_B2Lu, i
+cb_W0L, fr_B2Ld, i
+cb_W0L, fr_B3Rd, i
+cb_W0L, fr_B2Rd, i
+cb_W1L, fr_B3Lu, i
+cb_W1L, fr_B3Ld, i
+cb_W1L, fr_B2Lu, i
+cb_W1L, fr_B2Ld, i
+cb_W1L, fr_B3Rd, i
+cb_W1L, fr_B2Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_B1Ru, i
+cb_TNR, fr_B1Rd, i
+cb_TNR, fr_B2Ru, i
+cb_TNR, fr_B2Rd, i
+cb_TNR, fr_B1Ld, i
+cb_TNR, fr_B2Ld, i
+cb_TWR, fr_B2Ru, i
+cb_TWR, fr_B2Rd, i
+cb_TWR, fr_B3Ru, i
+cb_TWR, fr_B3Rd, i
+cb_TWR, fr_B2Ld, i
+cb_TWR, fr_B3Ld, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ld, i
+cb_TRR, fr_B2Ld, i
+cb_K0R, fr_B2Ru, i
+cb_K0R, fr_B2Rd, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_B2Ld, i
+cb_K0R, fr_B1Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_B1Lu, i
+cb_TNL, fr_B1Ld, i
+cb_TNL, fr_B2Lu, i
+cb_TNL, fr_B2Ld, i
+cb_TNL, fr_B1Rd, i
+cb_TNL, fr_B2Rd, i
+cb_TWL, fr_B2Lu, i
+cb_TWL, fr_B2Ld, i
+cb_TWL, fr_B3Lu, i
+cb_TWL, fr_B3Ld, i
+cb_TWL, fr_B2Rd, i
+cb_TWL, fr_B3Rd, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Rd, i
+cb_TRL, fr_B2Rd, i
+cb_K0L, fr_B2Lu, i
+cb_K0L, fr_B2Ld, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_B2Rd, i
+cb_K0L, fr_B1Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TNL, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TNR, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_TRR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TML, cb_TWL, i
+cb_TML, cb_K0L, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_TRL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv4.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv4&f1
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 16.5
+cb_F1R, 0.760, 1.130, -0.900, l, 16.5
+cb_F0L, 0.760, 0.470, 0.880, l, 16.5
+cb_F1L, 0.760, 1.130, 0.900, l, 16.5
+cb_M0R, 1.870, 0.470, -0.880, l, 16.5
+cb_M1R, 1.870, 1.130, -0.900, l, 16.5
+cb_M0L, 1.870, 0.470, 0.880, l, 16.5
+cb_M1L, 1.870, 1.130, 0.900, l, 16.5
+cb_N0R, 2.850, 0.470, -0.880, l, 16.5
+cb_N1R, 2.850, 1.130, -0.900, l, 16.5
+cb_N0L, 2.850, 0.470, 0.880, l, 16.5
+cb_N1L, 2.850, 1.130, 0.900, l, 16.5
+cb_W0R, 3.770, 0.470, -0.880, l, 16.5
+cb_W1R, 3.770, 1.130, -0.900, l, 16.5
+cb_W0L, 3.770, 0.470, 0.880, l, 16.5
+cb_W1L, 3.770, 1.130, 0.900, l, 16.5
+cb_R0R, 4.880, 0.470, -0.880, l, 16.5
+cb_R1R, 4.880, 1.130, -0.900, l, 16.5
+cb_R0L, 4.880, 0.470, 0.880, l, 16.5
+cb_R1L, 4.880, 1.130, 0.900, l, 16.5
+cb_TFR, 1.200, 1.750, -0.740, l, 16.5
+cb_TMR, 1.950, 1.750, -0.740, l, 16.5
+cb_TNR, 2.950, 1.750, -0.740, l, 16.5
+cb_TWR, 3.720, 1.750, -0.740, l, 16.5
+cb_TRR, 4.700, 1.750, -0.740, l, 16.5
+cb_K0R, 3.220, 0.690, -0.580, l, 16.5
+cb_K1R, 4.860, 0.690, -0.580, l, 16.5
+cb_TFL, 1.200, 1.750, 0.740, l, 16.5
+cb_TML, 1.950, 1.750, 0.740, l, 16.5
+cb_TNL, 2.950, 1.750, 0.740, l, 16.5
+cb_TWL, 3.720, 1.750, 0.740, l, 16.5
+cb_TRL, 4.700, 1.750, 0.740, l, 16.5
+cb_K0L, 3.220, 0.690, 0.580, l, 16.5
+cb_K1L, 4.860, 0.690, 0.580, l, 16.5
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_B0Ru, i
+cb_N0R, fr_B0Rd, i
+cb_N0R, fr_B1Ru, i
+cb_N0R, fr_B1Rd, i
+cb_N0R, fr_B0Ld, i
+cb_N0R, fr_B1Ld, i
+cb_N1R, fr_B0Ru, i
+cb_N1R, fr_B0Rd, i
+cb_N1R, fr_B1Ru, i
+cb_N1R, fr_B1Rd, i
+cb_N1R, fr_B0Ld, i
+cb_N1R, fr_B1Ld, i
+cb_N0L, fr_B0Lu, i
+cb_N0L, fr_B0Ld, i
+cb_N0L, fr_B1Lu, i
+cb_N0L, fr_B1Ld, i
+cb_N0L, fr_B0Rd, i
+cb_N0L, fr_B1Rd, i
+cb_N1L, fr_B0Lu, i
+cb_N1L, fr_B0Ld, i
+cb_N1L, fr_B1Lu, i
+cb_N1L, fr_B1Ld, i
+cb_N1L, fr_B0Rd, i
+cb_N1L, fr_B1Rd, i
+cb_W0R, fr_B2Ru, i
+cb_W0R, fr_B2Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_B2Ld, i
+cb_W0R, fr_B1Ld, i
+cb_W1R, fr_B2Ru, i
+cb_W1R, fr_B2Rd, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_B2Ld, i
+cb_W1R, fr_B1Ld, i
+cb_W0L, fr_B2Lu, i
+cb_W0L, fr_B2Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_B2Rd, i
+cb_W0L, fr_B1Rd, i
+cb_W1L, fr_B2Lu, i
+cb_W1L, fr_B2Ld, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_B2Rd, i
+cb_W1L, fr_B1Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_B0Ru, i
+cb_TNR, fr_B0Rd, i
+cb_TNR, fr_B1Ru, i
+cb_TNR, fr_B1Rd, i
+cb_TNR, fr_B0Ld, i
+cb_TNR, fr_B1Ld, i
+cb_TWR, fr_B2Ru, i
+cb_TWR, fr_B2Rd, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_B2Ld, i
+cb_TWR, fr_B1Ld, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ld, i
+cb_TRR, fr_B2Ld, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_B0Ru, i
+cb_K0R, fr_B0Rd, i
+cb_K0R, fr_B1Ld, i
+cb_K0R, fr_B0Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_B0Lu, i
+cb_TNL, fr_B0Ld, i
+cb_TNL, fr_B1Lu, i
+cb_TNL, fr_B1Ld, i
+cb_TNL, fr_B0Rd, i
+cb_TNL, fr_B1Rd, i
+cb_TWL, fr_B2Lu, i
+cb_TWL, fr_B2Ld, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_B2Rd, i
+cb_TWL, fr_B1Rd, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Rd, i
+cb_TRL, fr_B2Rd, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_B0Lu, i
+cb_K0L, fr_B0Ld, i
+cb_K0L, fr_B1Rd, i
+cb_K0L, fr_B0Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TNL, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TNR, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_TRR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TML, cb_TWL, i
+cb_TML, cb_K0L, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_TRL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv4.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv4&f2
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 16.5
+cb_F1R, 0.760, 1.130, -0.900, l, 16.5
+cb_F0L, 0.760, 0.470, 0.880, l, 16.5
+cb_F1L, 0.760, 1.130, 0.900, l, 16.5
+cb_M0R, 1.870, 0.470, -0.880, l, 16.5
+cb_M1R, 1.870, 1.130, -0.900, l, 16.5
+cb_M0L, 1.870, 0.470, 0.880, l, 16.5
+cb_M1L, 1.870, 1.130, 0.900, l, 16.5
+cb_N0R, 2.850, 0.470, -0.880, l, 16.5
+cb_N1R, 2.850, 1.130, -0.900, l, 16.5
+cb_N0L, 2.850, 0.470, 0.880, l, 16.5
+cb_N1L, 2.850, 1.130, 0.900, l, 16.5
+cb_W0R, 3.770, 0.470, -0.880, l, 16.5
+cb_W1R, 3.770, 1.130, -0.900, l, 16.5
+cb_W0L, 3.770, 0.470, 0.880, l, 16.5
+cb_W1L, 3.770, 1.130, 0.900, l, 16.5
+cb_R0R, 4.880, 0.470, -0.880, l, 16.5
+cb_R1R, 4.880, 1.130, -0.900, l, 16.5
+cb_R0L, 4.880, 0.470, 0.880, l, 16.5
+cb_R1L, 4.880, 1.130, 0.900, l, 16.5
+cb_TFR, 1.200, 1.750, -0.740, l, 16.5
+cb_TMR, 1.950, 1.750, -0.740, l, 16.5
+cb_TNR, 2.950, 1.750, -0.740, l, 16.5
+cb_TWR, 3.720, 1.750, -0.740, l, 16.5
+cb_TRR, 4.700, 1.750, -0.740, l, 16.5
+cb_K0R, 3.220, 0.690, -0.580, l, 16.5
+cb_K1R, 4.860, 0.690, -0.580, l, 16.5
+cb_TFL, 1.200, 1.750, 0.740, l, 16.5
+cb_TML, 1.950, 1.750, 0.740, l, 16.5
+cb_TNL, 2.950, 1.750, 0.740, l, 16.5
+cb_TWL, 3.720, 1.750, 0.740, l, 16.5
+cb_TRL, 4.700, 1.750, 0.740, l, 16.5
+cb_K0L, 3.220, 0.690, 0.580, l, 16.5
+cb_K1L, 4.860, 0.690, 0.580, l, 16.5
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_M0Ru, i
+cb_N0R, fr_M0Rd, i
+cb_N0R, fr_B0Ru, i
+cb_N0R, fr_B0Rd, i
+cb_N0R, fr_M0Ld, i
+cb_N0R, fr_B0Ld, i
+cb_N1R, fr_M0Ru, i
+cb_N1R, fr_M0Rd, i
+cb_N1R, fr_B0Ru, i
+cb_N1R, fr_B0Rd, i
+cb_N1R, fr_M0Ld, i
+cb_N1R, fr_B0Ld, i
+cb_N0L, fr_M0Lu, i
+cb_N0L, fr_M0Ld, i
+cb_N0L, fr_B0Lu, i
+cb_N0L, fr_B0Ld, i
+cb_N0L, fr_M0Rd, i
+cb_N0L, fr_B0Rd, i
+cb_N1L, fr_M0Lu, i
+cb_N1L, fr_M0Ld, i
+cb_N1L, fr_B0Lu, i
+cb_N1L, fr_B0Ld, i
+cb_N1L, fr_M0Rd, i
+cb_N1L, fr_B0Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_B0Ru, i
+cb_W0R, fr_B0Rd, i
+cb_W0R, fr_B1Ld, i
+cb_W0R, fr_B0Ld, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_B0Ru, i
+cb_W1R, fr_B0Rd, i
+cb_W1R, fr_B1Ld, i
+cb_W1R, fr_B0Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_B0Lu, i
+cb_W0L, fr_B0Ld, i
+cb_W0L, fr_B1Rd, i
+cb_W0L, fr_B0Rd, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_B0Lu, i
+cb_W1L, fr_B0Ld, i
+cb_W1L, fr_B1Rd, i
+cb_W1L, fr_B0Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_B0Ru, i
+cb_TNR, fr_B0Rd, i
+cb_TNR, fr_M0Ru, i
+cb_TNR, fr_M0Rd, i
+cb_TNR, fr_B0Ld, i
+cb_TNR, fr_M0Ld, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_B0Ru, i
+cb_TWR, fr_B0Rd, i
+cb_TWR, fr_B1Ld, i
+cb_TWR, fr_B0Ld, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ld, i
+cb_TRR, fr_B3Ld, i
+cb_K0R, fr_B0Ru, i
+cb_K0R, fr_B0Rd, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_B0Ld, i
+cb_K0R, fr_B1Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_B0Lu, i
+cb_TNL, fr_B0Ld, i
+cb_TNL, fr_M0Lu, i
+cb_TNL, fr_M0Ld, i
+cb_TNL, fr_B0Rd, i
+cb_TNL, fr_M0Rd, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_B0Lu, i
+cb_TWL, fr_B0Ld, i
+cb_TWL, fr_B1Rd, i
+cb_TWL, fr_B0Rd, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Rd, i
+cb_TRL, fr_B3Rd, i
+cb_K0L, fr_B0Lu, i
+cb_K0L, fr_B0Ld, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_B0Rd, i
+cb_K0L, fr_B1Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TNL, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TNR, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_TRR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TML, cb_TWL, i
+cb_TML, cb_K0L, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_TRL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv4.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suv4&f3
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 16.5
+cb_F1R, 0.760, 1.130, -0.900, l, 16.5
+cb_F0L, 0.760, 0.470, 0.880, l, 16.5
+cb_F1L, 0.760, 1.130, 0.900, l, 16.5
+cb_M0R, 1.870, 0.470, -0.880, l, 16.5
+cb_M1R, 1.870, 1.130, -0.900, l, 16.5
+cb_M0L, 1.870, 0.470, 0.880, l, 16.5
+cb_M1L, 1.870, 1.130, 0.900, l, 16.5
+cb_N0R, 2.850, 0.470, -0.880, l, 16.5
+cb_N1R, 2.850, 1.130, -0.900, l, 16.5
+cb_N0L, 2.850, 0.470, 0.880, l, 16.5
+cb_N1L, 2.850, 1.130, 0.900, l, 16.5
+cb_W0R, 3.770, 0.470, -0.880, l, 16.5
+cb_W1R, 3.770, 1.130, -0.900, l, 16.5
+cb_W0L, 3.770, 0.470, 0.880, l, 16.5
+cb_W1L, 3.770, 1.130, 0.900, l, 16.5
+cb_R0R, 4.880, 0.470, -0.880, l, 16.5
+cb_R1R, 4.880, 1.130, -0.900, l, 16.5
+cb_R0L, 4.880, 0.470, 0.880, l, 16.5
+cb_R1L, 4.880, 1.130, 0.900, l, 16.5
+cb_TFR, 1.200, 1.750, -0.740, l, 16.5
+cb_TMR, 1.950, 1.750, -0.740, l, 16.5
+cb_TNR, 2.950, 1.750, -0.740, l, 16.5
+cb_TWR, 3.720, 1.750, -0.740, l, 16.5
+cb_TRR, 4.700, 1.750, -0.740, l, 16.5
+cb_K0R, 3.220, 0.690, -0.580, l, 16.5
+cb_K1R, 4.860, 0.690, -0.580, l, 16.5
+cb_TFL, 1.200, 1.750, 0.740, l, 16.5
+cb_TML, 1.950, 1.750, 0.740, l, 16.5
+cb_TNL, 2.950, 1.750, 0.740, l, 16.5
+cb_TWL, 3.720, 1.750, 0.740, l, 16.5
+cb_TRL, 4.700, 1.750, 0.740, l, 16.5
+cb_K0L, 3.220, 0.690, 0.580, l, 16.5
+cb_K1L, 4.860, 0.690, 0.580, l, 16.5
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_M1Ru, i
+cb_N0R, fr_M1Rd, i
+cb_N0R, fr_M0Ru, i
+cb_N0R, fr_M0Rd, i
+cb_N0R, fr_M1Ld, i
+cb_N0R, fr_M0Ld, i
+cb_N1R, fr_M1Ru, i
+cb_N1R, fr_M1Rd, i
+cb_N1R, fr_M0Ru, i
+cb_N1R, fr_M0Rd, i
+cb_N1R, fr_M1Ld, i
+cb_N1R, fr_M0Ld, i
+cb_N0L, fr_M1Lu, i
+cb_N0L, fr_M1Ld, i
+cb_N0L, fr_M0Lu, i
+cb_N0L, fr_M0Ld, i
+cb_N0L, fr_M1Rd, i
+cb_N0L, fr_M0Rd, i
+cb_N1L, fr_M1Lu, i
+cb_N1L, fr_M1Ld, i
+cb_N1L, fr_M0Lu, i
+cb_N1L, fr_M0Ld, i
+cb_N1L, fr_M1Rd, i
+cb_N1L, fr_M0Rd, i
+cb_W0R, fr_B0Ru, i
+cb_W0R, fr_B0Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_B0Ld, i
+cb_W0R, fr_B1Ld, i
+cb_W1R, fr_B0Ru, i
+cb_W1R, fr_B0Rd, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_B0Ld, i
+cb_W1R, fr_B1Ld, i
+cb_W0L, fr_B0Lu, i
+cb_W0L, fr_B0Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_B0Rd, i
+cb_W0L, fr_B1Rd, i
+cb_W1L, fr_B0Lu, i
+cb_W1L, fr_B0Ld, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_B0Rd, i
+cb_W1L, fr_B1Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ld, i
+cb_R0R, fr_B3Ld, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ld, i
+cb_R1R, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Rd, i
+cb_R0L, fr_B3Rd, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Rd, i
+cb_R1L, fr_B3Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_M1Ru, i
+cb_TNR, fr_M1Rd, i
+cb_TNR, fr_M0Ru, i
+cb_TNR, fr_M0Rd, i
+cb_TNR, fr_M1Ld, i
+cb_TNR, fr_M0Ld, i
+cb_TWR, fr_B0Ru, i
+cb_TWR, fr_B0Rd, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_B0Ld, i
+cb_TWR, fr_B1Ld, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B1Ru, i
+cb_TRR, fr_B1Rd, i
+cb_TRR, fr_B2Ld, i
+cb_TRR, fr_B1Ld, i
+cb_K0R, fr_M1Ru, i
+cb_K0R, fr_M1Rd, i
+cb_K0R, fr_B0Ru, i
+cb_K0R, fr_B0Rd, i
+cb_K0R, fr_M1Ld, i
+cb_K0R, fr_B0Ld, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ld, i
+cb_K1R, fr_B3Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_M1Lu, i
+cb_TNL, fr_M1Ld, i
+cb_TNL, fr_M0Lu, i
+cb_TNL, fr_M0Ld, i
+cb_TNL, fr_M1Rd, i
+cb_TNL, fr_M0Rd, i
+cb_TWL, fr_B0Lu, i
+cb_TWL, fr_B0Ld, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_B0Rd, i
+cb_TWL, fr_B1Rd, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B1Lu, i
+cb_TRL, fr_B1Ld, i
+cb_TRL, fr_B2Rd, i
+cb_TRL, fr_B1Rd, i
+cb_K0L, fr_M1Lu, i
+cb_K0L, fr_M1Ld, i
+cb_K0L, fr_B0Lu, i
+cb_K0L, fr_B0Ld, i
+cb_K0L, fr_M1Rd, i
+cb_K0L, fr_B0Rd, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Rd, i
+cb_K1L, fr_B3Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_W0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_W1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_W0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_W1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TMR, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TNL, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TNR, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TML, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TWR, i
+cb_TMR, cb_K0R, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_TRR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TML, cb_TWL, i
+cb_TML, cb_K0L, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_TRL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suv4.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suvx&f0
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 18.8
+cb_F1R, 0.760, 1.130, -0.900, l, 18.8
+cb_F0L, 0.760, 0.470, 0.880, l, 18.8
+cb_F1L, 0.760, 1.130, 0.900, l, 18.8
+cb_M0R, 1.870, 0.470, -0.880, l, 18.8
+cb_M1R, 1.870, 1.130, -0.900, l, 18.8
+cb_M0L, 1.870, 0.470, 0.880, l, 18.8
+cb_M1L, 1.870, 1.130, 0.900, l, 18.8
+cb_N0R, 2.850, 0.470, -0.880, l, 18.8
+cb_N1R, 2.850, 1.130, -0.900, l, 18.8
+cb_N0L, 2.850, 0.470, 0.880, l, 18.8
+cb_N1L, 2.850, 1.130, 0.900, l, 18.8
+cb_W0R, 4.250, 0.470, -0.880, l, 18.8
+cb_W1R, 4.250, 1.130, -0.900, l, 18.8
+cb_W0L, 4.250, 0.470, 0.880, l, 18.8
+cb_W1L, 4.250, 1.130, 0.900, l, 18.8
+cb_R0R, 5.360, 0.470, -0.880, l, 18.8
+cb_R1R, 5.360, 1.130, -0.900, l, 18.8
+cb_R0L, 5.360, 0.470, 0.880, l, 18.8
+cb_R1L, 5.360, 1.130, 0.900, l, 18.8
+cb_TFR, 1.200, 1.750, -0.740, l, 18.8
+cb_TMR, 1.950, 1.750, -0.740, l, 18.8
+cb_TNR, 2.950, 1.750, -0.740, l, 18.8
+cb_TWR, 4.200, 1.750, -0.740, l, 18.8
+cb_TRR, 5.180, 1.750, -0.740, l, 18.8
+cb_K0R, 3.700, 0.690, -0.580, l, 18.8
+cb_K1R, 5.340, 0.690, -0.580, l, 18.8
+cb_TFL, 1.200, 1.750, 0.740, l, 18.8
+cb_TML, 1.950, 1.750, 0.740, l, 18.8
+cb_TNL, 2.950, 1.750, 0.740, l, 18.8
+cb_TWL, 4.200, 1.750, 0.740, l, 18.8
+cb_TRL, 5.180, 1.750, 0.740, l, 18.8
+cb_K0L, 3.700, 0.690, 0.580, l, 18.8
+cb_K1L, 5.340, 0.690, 0.580, l, 18.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_B1Ru, i
+cb_N0R, fr_B1Rd, i
+cb_N0R, fr_B2Ru, i
+cb_N0R, fr_B2Rd, i
+cb_N0R, fr_B1Ld, i
+cb_N0R, fr_B2Ld, i
+cb_N1R, fr_B1Ru, i
+cb_N1R, fr_B1Rd, i
+cb_N1R, fr_B2Ru, i
+cb_N1R, fr_B2Rd, i
+cb_N1R, fr_B1Ld, i
+cb_N1R, fr_B2Ld, i
+cb_N0L, fr_B1Lu, i
+cb_N0L, fr_B1Ld, i
+cb_N0L, fr_B2Lu, i
+cb_N0L, fr_B2Ld, i
+cb_N0L, fr_B1Rd, i
+cb_N0L, fr_B2Rd, i
+cb_N1L, fr_B1Lu, i
+cb_N1L, fr_B1Ld, i
+cb_N1L, fr_B2Lu, i
+cb_N1L, fr_B2Ld, i
+cb_N1L, fr_B1Rd, i
+cb_N1L, fr_B2Rd, i
+cb_W0R, fr_B3Ru, i
+cb_W0R, fr_B3Rd, i
+cb_W0R, fr_B2Ru, i
+cb_W0R, fr_B2Rd, i
+cb_W0R, fr_B3Ld, i
+cb_W0R, fr_B2Ld, i
+cb_W1R, fr_B3Ru, i
+cb_W1R, fr_B3Rd, i
+cb_W1R, fr_B2Ru, i
+cb_W1R, fr_B2Rd, i
+cb_W1R, fr_B3Ld, i
+cb_W1R, fr_B2Ld, i
+cb_W0L, fr_B3Lu, i
+cb_W0L, fr_B3Ld, i
+cb_W0L, fr_B2Lu, i
+cb_W0L, fr_B2Ld, i
+cb_W0L, fr_B3Rd, i
+cb_W0L, fr_B2Rd, i
+cb_W1L, fr_B3Lu, i
+cb_W1L, fr_B3Ld, i
+cb_W1L, fr_B2Lu, i
+cb_W1L, fr_B2Ld, i
+cb_W1L, fr_B3Rd, i
+cb_W1L, fr_B2Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_B1Ru, i
+cb_TNR, fr_B1Rd, i
+cb_TNR, fr_B2Ru, i
+cb_TNR, fr_B2Rd, i
+cb_TNR, fr_B1Ld, i
+cb_TNR, fr_B2Ld, i
+cb_TWR, fr_B3Ru, i
+cb_TWR, fr_B3Rd, i
+cb_TWR, fr_B2Ru, i
+cb_TWR, fr_B2Rd, i
+cb_TWR, fr_B3Ld, i
+cb_TWR, fr_B2Ld, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ld, i
+cb_TRR, fr_B2Ld, i
+cb_K0R, fr_B2Ru, i
+cb_K0R, fr_B2Rd, i
+cb_K0R, fr_B3Ru, i
+cb_K0R, fr_B3Rd, i
+cb_K0R, fr_B2Ld, i
+cb_K0R, fr_B3Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_B1Lu, i
+cb_TNL, fr_B1Ld, i
+cb_TNL, fr_B2Lu, i
+cb_TNL, fr_B2Ld, i
+cb_TNL, fr_B1Rd, i
+cb_TNL, fr_B2Rd, i
+cb_TWL, fr_B3Lu, i
+cb_TWL, fr_B3Ld, i
+cb_TWL, fr_B2Lu, i
+cb_TWL, fr_B2Ld, i
+cb_TWL, fr_B3Rd, i
+cb_TWL, fr_B2Rd, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Rd, i
+cb_TRL, fr_B2Rd, i
+cb_K0L, fr_B2Lu, i
+cb_K0L, fr_B2Ld, i
+cb_K0L, fr_B3Lu, i
+cb_K0L, fr_B3Ld, i
+cb_K0L, fr_B2Rd, i
+cb_K0L, fr_B3Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suvx.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suvx&f1
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 18.8
+cb_F1R, 0.760, 1.130, -0.900, l, 18.8
+cb_F0L, 0.760, 0.470, 0.880, l, 18.8
+cb_F1L, 0.760, 1.130, 0.900, l, 18.8
+cb_M0R, 1.870, 0.470, -0.880, l, 18.8
+cb_M1R, 1.870, 1.130, -0.900, l, 18.8
+cb_M0L, 1.870, 0.470, 0.880, l, 18.8
+cb_M1L, 1.870, 1.130, 0.900, l, 18.8
+cb_N0R, 2.850, 0.470, -0.880, l, 18.8
+cb_N1R, 2.850, 1.130, -0.900, l, 18.8
+cb_N0L, 2.850, 0.470, 0.880, l, 18.8
+cb_N1L, 2.850, 1.130, 0.900, l, 18.8
+cb_W0R, 4.250, 0.470, -0.880, l, 18.8
+cb_W1R, 4.250, 1.130, -0.900, l, 18.8
+cb_W0L, 4.250, 0.470, 0.880, l, 18.8
+cb_W1L, 4.250, 1.130, 0.900, l, 18.8
+cb_R0R, 5.360, 0.470, -0.880, l, 18.8
+cb_R1R, 5.360, 1.130, -0.900, l, 18.8
+cb_R0L, 5.360, 0.470, 0.880, l, 18.8
+cb_R1L, 5.360, 1.130, 0.900, l, 18.8
+cb_TFR, 1.200, 1.750, -0.740, l, 18.8
+cb_TMR, 1.950, 1.750, -0.740, l, 18.8
+cb_TNR, 2.950, 1.750, -0.740, l, 18.8
+cb_TWR, 4.200, 1.750, -0.740, l, 18.8
+cb_TRR, 5.180, 1.750, -0.740, l, 18.8
+cb_K0R, 3.700, 0.690, -0.580, l, 18.8
+cb_K1R, 5.340, 0.690, -0.580, l, 18.8
+cb_TFL, 1.200, 1.750, 0.740, l, 18.8
+cb_TML, 1.950, 1.750, 0.740, l, 18.8
+cb_TNL, 2.950, 1.750, 0.740, l, 18.8
+cb_TWL, 4.200, 1.750, 0.740, l, 18.8
+cb_TRL, 5.180, 1.750, 0.740, l, 18.8
+cb_K0L, 3.700, 0.690, 0.580, l, 18.8
+cb_K1L, 5.340, 0.690, 0.580, l, 18.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_B0Ru, i
+cb_N0R, fr_B0Rd, i
+cb_N0R, fr_B1Ru, i
+cb_N0R, fr_B1Rd, i
+cb_N0R, fr_B0Ld, i
+cb_N0R, fr_B1Ld, i
+cb_N1R, fr_B0Ru, i
+cb_N1R, fr_B0Rd, i
+cb_N1R, fr_B1Ru, i
+cb_N1R, fr_B1Rd, i
+cb_N1R, fr_B0Ld, i
+cb_N1R, fr_B1Ld, i
+cb_N0L, fr_B0Lu, i
+cb_N0L, fr_B0Ld, i
+cb_N0L, fr_B1Lu, i
+cb_N0L, fr_B1Ld, i
+cb_N0L, fr_B0Rd, i
+cb_N0L, fr_B1Rd, i
+cb_N1L, fr_B0Lu, i
+cb_N1L, fr_B0Ld, i
+cb_N1L, fr_B1Lu, i
+cb_N1L, fr_B1Ld, i
+cb_N1L, fr_B0Rd, i
+cb_N1L, fr_B1Rd, i
+cb_W0R, fr_B3Ru, i
+cb_W0R, fr_B3Rd, i
+cb_W0R, fr_B2Ru, i
+cb_W0R, fr_B2Rd, i
+cb_W0R, fr_B3Ld, i
+cb_W0R, fr_B2Ld, i
+cb_W1R, fr_B3Ru, i
+cb_W1R, fr_B3Rd, i
+cb_W1R, fr_B2Ru, i
+cb_W1R, fr_B2Rd, i
+cb_W1R, fr_B3Ld, i
+cb_W1R, fr_B2Ld, i
+cb_W0L, fr_B3Lu, i
+cb_W0L, fr_B3Ld, i
+cb_W0L, fr_B2Lu, i
+cb_W0L, fr_B2Ld, i
+cb_W0L, fr_B3Rd, i
+cb_W0L, fr_B2Rd, i
+cb_W1L, fr_B3Lu, i
+cb_W1L, fr_B3Ld, i
+cb_W1L, fr_B2Lu, i
+cb_W1L, fr_B2Ld, i
+cb_W1L, fr_B3Rd, i
+cb_W1L, fr_B2Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_B0Ru, i
+cb_TNR, fr_B0Rd, i
+cb_TNR, fr_B1Ru, i
+cb_TNR, fr_B1Rd, i
+cb_TNR, fr_B0Ld, i
+cb_TNR, fr_B1Ld, i
+cb_TWR, fr_B2Ru, i
+cb_TWR, fr_B2Rd, i
+cb_TWR, fr_B3Ru, i
+cb_TWR, fr_B3Rd, i
+cb_TWR, fr_B2Ld, i
+cb_TWR, fr_B3Ld, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ld, i
+cb_TRR, fr_B2Ld, i
+cb_K0R, fr_B2Ru, i
+cb_K0R, fr_B2Rd, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_B2Ld, i
+cb_K0R, fr_B1Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_B0Lu, i
+cb_TNL, fr_B0Ld, i
+cb_TNL, fr_B1Lu, i
+cb_TNL, fr_B1Ld, i
+cb_TNL, fr_B0Rd, i
+cb_TNL, fr_B1Rd, i
+cb_TWL, fr_B2Lu, i
+cb_TWL, fr_B2Ld, i
+cb_TWL, fr_B3Lu, i
+cb_TWL, fr_B3Ld, i
+cb_TWL, fr_B2Rd, i
+cb_TWL, fr_B3Rd, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Rd, i
+cb_TRL, fr_B2Rd, i
+cb_K0L, fr_B2Lu, i
+cb_K0L, fr_B2Ld, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_B2Rd, i
+cb_K0L, fr_B1Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suvx.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suvx&f2
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 18.8
+cb_F1R, 0.760, 1.130, -0.900, l, 18.8
+cb_F0L, 0.760, 0.470, 0.880, l, 18.8
+cb_F1L, 0.760, 1.130, 0.900, l, 18.8
+cb_M0R, 1.870, 0.470, -0.880, l, 18.8
+cb_M1R, 1.870, 1.130, -0.900, l, 18.8
+cb_M0L, 1.870, 0.470, 0.880, l, 18.8
+cb_M1L, 1.870, 1.130, 0.900, l, 18.8
+cb_N0R, 2.850, 0.470, -0.880, l, 18.8
+cb_N1R, 2.850, 1.130, -0.900, l, 18.8
+cb_N0L, 2.850, 0.470, 0.880, l, 18.8
+cb_N1L, 2.850, 1.130, 0.900, l, 18.8
+cb_W0R, 4.250, 0.470, -0.880, l, 18.8
+cb_W1R, 4.250, 1.130, -0.900, l, 18.8
+cb_W0L, 4.250, 0.470, 0.880, l, 18.8
+cb_W1L, 4.250, 1.130, 0.900, l, 18.8
+cb_R0R, 5.360, 0.470, -0.880, l, 18.8
+cb_R1R, 5.360, 1.130, -0.900, l, 18.8
+cb_R0L, 5.360, 0.470, 0.880, l, 18.8
+cb_R1L, 5.360, 1.130, 0.900, l, 18.8
+cb_TFR, 1.200, 1.750, -0.740, l, 18.8
+cb_TMR, 1.950, 1.750, -0.740, l, 18.8
+cb_TNR, 2.950, 1.750, -0.740, l, 18.8
+cb_TWR, 4.200, 1.750, -0.740, l, 18.8
+cb_TRR, 5.180, 1.750, -0.740, l, 18.8
+cb_K0R, 3.700, 0.690, -0.580, l, 18.8
+cb_K1R, 5.340, 0.690, -0.580, l, 18.8
+cb_TFL, 1.200, 1.750, 0.740, l, 18.8
+cb_TML, 1.950, 1.750, 0.740, l, 18.8
+cb_TNL, 2.950, 1.750, 0.740, l, 18.8
+cb_TWL, 4.200, 1.750, 0.740, l, 18.8
+cb_TRL, 5.180, 1.750, 0.740, l, 18.8
+cb_K0L, 3.700, 0.690, 0.580, l, 18.8
+cb_K1L, 5.340, 0.690, 0.580, l, 18.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_M0Ru, i
+cb_N0R, fr_M0Rd, i
+cb_N0R, fr_B0Ru, i
+cb_N0R, fr_B0Rd, i
+cb_N0R, fr_M0Ld, i
+cb_N0R, fr_B0Ld, i
+cb_N1R, fr_M0Ru, i
+cb_N1R, fr_M0Rd, i
+cb_N1R, fr_B0Ru, i
+cb_N1R, fr_B0Rd, i
+cb_N1R, fr_M0Ld, i
+cb_N1R, fr_B0Ld, i
+cb_N0L, fr_M0Lu, i
+cb_N0L, fr_M0Ld, i
+cb_N0L, fr_B0Lu, i
+cb_N0L, fr_B0Ld, i
+cb_N0L, fr_M0Rd, i
+cb_N0L, fr_B0Rd, i
+cb_N1L, fr_M0Lu, i
+cb_N1L, fr_M0Ld, i
+cb_N1L, fr_B0Lu, i
+cb_N1L, fr_B0Ld, i
+cb_N1L, fr_M0Rd, i
+cb_N1L, fr_B0Rd, i
+cb_W0R, fr_B2Ru, i
+cb_W0R, fr_B2Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_B2Ld, i
+cb_W0R, fr_B1Ld, i
+cb_W1R, fr_B2Ru, i
+cb_W1R, fr_B2Rd, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_B2Ld, i
+cb_W1R, fr_B1Ld, i
+cb_W0L, fr_B2Lu, i
+cb_W0L, fr_B2Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_B2Rd, i
+cb_W0L, fr_B1Rd, i
+cb_W1L, fr_B2Lu, i
+cb_W1L, fr_B2Ld, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_B2Rd, i
+cb_W1L, fr_B1Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_B0Ru, i
+cb_TNR, fr_B0Rd, i
+cb_TNR, fr_M0Ru, i
+cb_TNR, fr_M0Rd, i
+cb_TNR, fr_B0Ld, i
+cb_TNR, fr_M0Ld, i
+cb_TWR, fr_B2Ru, i
+cb_TWR, fr_B2Rd, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_B2Ld, i
+cb_TWR, fr_B1Ld, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ld, i
+cb_TRR, fr_B2Ld, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_B0Ru, i
+cb_K0R, fr_B0Rd, i
+cb_K0R, fr_B1Ld, i
+cb_K0R, fr_B0Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_B0Lu, i
+cb_TNL, fr_B0Ld, i
+cb_TNL, fr_M0Lu, i
+cb_TNL, fr_M0Ld, i
+cb_TNL, fr_B0Rd, i
+cb_TNL, fr_M0Rd, i
+cb_TWL, fr_B2Lu, i
+cb_TWL, fr_B2Ld, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_B2Rd, i
+cb_TWL, fr_B1Rd, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Rd, i
+cb_TRL, fr_B2Rd, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_B0Lu, i
+cb_K0L, fr_B0Ld, i
+cb_K0L, fr_B1Rd, i
+cb_K0L, fr_B0Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suvx.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_suvx&f3
+nodes2
+cb_F0R, 0.760, 0.470, -0.880, l, 18.8
+cb_F1R, 0.760, 1.130, -0.900, l, 18.8
+cb_F0L, 0.760, 0.470, 0.880, l, 18.8
+cb_F1L, 0.760, 1.130, 0.900, l, 18.8
+cb_M0R, 1.870, 0.470, -0.880, l, 18.8
+cb_M1R, 1.870, 1.130, -0.900, l, 18.8
+cb_M0L, 1.870, 0.470, 0.880, l, 18.8
+cb_M1L, 1.870, 1.130, 0.900, l, 18.8
+cb_N0R, 2.850, 0.470, -0.880, l, 18.8
+cb_N1R, 2.850, 1.130, -0.900, l, 18.8
+cb_N0L, 2.850, 0.470, 0.880, l, 18.8
+cb_N1L, 2.850, 1.130, 0.900, l, 18.8
+cb_W0R, 4.250, 0.470, -0.880, l, 18.8
+cb_W1R, 4.250, 1.130, -0.900, l, 18.8
+cb_W0L, 4.250, 0.470, 0.880, l, 18.8
+cb_W1L, 4.250, 1.130, 0.900, l, 18.8
+cb_R0R, 5.360, 0.470, -0.880, l, 18.8
+cb_R1R, 5.360, 1.130, -0.900, l, 18.8
+cb_R0L, 5.360, 0.470, 0.880, l, 18.8
+cb_R1L, 5.360, 1.130, 0.900, l, 18.8
+cb_TFR, 1.200, 1.750, -0.740, l, 18.8
+cb_TMR, 1.950, 1.750, -0.740, l, 18.8
+cb_TNR, 2.950, 1.750, -0.740, l, 18.8
+cb_TWR, 4.200, 1.750, -0.740, l, 18.8
+cb_TRR, 5.180, 1.750, -0.740, l, 18.8
+cb_K0R, 3.700, 0.690, -0.580, l, 18.8
+cb_K1R, 5.340, 0.690, -0.580, l, 18.8
+cb_TFL, 1.200, 1.750, 0.740, l, 18.8
+cb_TML, 1.950, 1.750, 0.740, l, 18.8
+cb_TNL, 2.950, 1.750, 0.740, l, 18.8
+cb_TWL, 4.200, 1.750, 0.740, l, 18.8
+cb_TRL, 5.180, 1.750, 0.740, l, 18.8
+cb_K0L, 3.700, 0.690, 0.580, l, 18.8
+cb_K1L, 5.340, 0.690, 0.580, l, 18.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F0R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A3Ld, i
+cb_F1R, fr_A2Ld, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F0L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A3Rd, i
+cb_F1L, fr_A2Rd, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M0R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A5Ld, i
+cb_M1R, fr_A4Ld, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M0L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A5Rd, i
+cb_M1L, fr_A4Rd, i
+cb_N0R, fr_M1Ru, i
+cb_N0R, fr_M1Rd, i
+cb_N0R, fr_M0Ru, i
+cb_N0R, fr_M0Rd, i
+cb_N0R, fr_M1Ld, i
+cb_N0R, fr_M0Ld, i
+cb_N1R, fr_M1Ru, i
+cb_N1R, fr_M1Rd, i
+cb_N1R, fr_M0Ru, i
+cb_N1R, fr_M0Rd, i
+cb_N1R, fr_M1Ld, i
+cb_N1R, fr_M0Ld, i
+cb_N0L, fr_M1Lu, i
+cb_N0L, fr_M1Ld, i
+cb_N0L, fr_M0Lu, i
+cb_N0L, fr_M0Ld, i
+cb_N0L, fr_M1Rd, i
+cb_N0L, fr_M0Rd, i
+cb_N1L, fr_M1Lu, i
+cb_N1L, fr_M1Ld, i
+cb_N1L, fr_M0Lu, i
+cb_N1L, fr_M0Ld, i
+cb_N1L, fr_M1Rd, i
+cb_N1L, fr_M0Rd, i
+cb_W0R, fr_B1Ru, i
+cb_W0R, fr_B1Rd, i
+cb_W0R, fr_B0Ru, i
+cb_W0R, fr_B0Rd, i
+cb_W0R, fr_B1Ld, i
+cb_W0R, fr_B0Ld, i
+cb_W1R, fr_B1Ru, i
+cb_W1R, fr_B1Rd, i
+cb_W1R, fr_B0Ru, i
+cb_W1R, fr_B0Rd, i
+cb_W1R, fr_B1Ld, i
+cb_W1R, fr_B0Ld, i
+cb_W0L, fr_B1Lu, i
+cb_W0L, fr_B1Ld, i
+cb_W0L, fr_B0Lu, i
+cb_W0L, fr_B0Ld, i
+cb_W0L, fr_B1Rd, i
+cb_W0L, fr_B0Rd, i
+cb_W1L, fr_B1Lu, i
+cb_W1L, fr_B1Ld, i
+cb_W1L, fr_B0Lu, i
+cb_W1L, fr_B0Ld, i
+cb_W1L, fr_B1Rd, i
+cb_W1L, fr_B0Rd, i
+cb_R0R, fr_B3Ru, i
+cb_R0R, fr_B3Rd, i
+cb_R0R, fr_B2Ru, i
+cb_R0R, fr_B2Rd, i
+cb_R0R, fr_B3Ld, i
+cb_R0R, fr_B2Ld, i
+cb_R1R, fr_B3Ru, i
+cb_R1R, fr_B3Rd, i
+cb_R1R, fr_B2Ru, i
+cb_R1R, fr_B2Rd, i
+cb_R1R, fr_B3Ld, i
+cb_R1R, fr_B2Ld, i
+cb_R0L, fr_B3Lu, i
+cb_R0L, fr_B3Ld, i
+cb_R0L, fr_B2Lu, i
+cb_R0L, fr_B2Ld, i
+cb_R0L, fr_B3Rd, i
+cb_R0L, fr_B2Rd, i
+cb_R1L, fr_B3Lu, i
+cb_R1L, fr_B3Ld, i
+cb_R1L, fr_B2Lu, i
+cb_R1L, fr_B2Ld, i
+cb_R1L, fr_B3Rd, i
+cb_R1L, fr_B2Rd, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TFR, fr_A3Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_A4Ld, i
+cb_TNR, fr_M1Ru, i
+cb_TNR, fr_M1Rd, i
+cb_TNR, fr_M0Ru, i
+cb_TNR, fr_M0Rd, i
+cb_TNR, fr_M1Ld, i
+cb_TNR, fr_M0Ld, i
+cb_TWR, fr_B1Ru, i
+cb_TWR, fr_B1Rd, i
+cb_TWR, fr_B0Ru, i
+cb_TWR, fr_B0Rd, i
+cb_TWR, fr_B1Ld, i
+cb_TWR, fr_B0Ld, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B2Ld, i
+cb_TRR, fr_B3Ld, i
+cb_K0R, fr_B0Ru, i
+cb_K0R, fr_B0Rd, i
+cb_K0R, fr_B1Ru, i
+cb_K0R, fr_B1Rd, i
+cb_K0R, fr_B0Ld, i
+cb_K0R, fr_B1Ld, i
+cb_K1R, fr_B3Ru, i
+cb_K1R, fr_B3Rd, i
+cb_K1R, fr_B2Ru, i
+cb_K1R, fr_B2Rd, i
+cb_K1R, fr_B3Ld, i
+cb_K1R, fr_B2Ld, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TFL, fr_A3Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_A4Rd, i
+cb_TNL, fr_M1Lu, i
+cb_TNL, fr_M1Ld, i
+cb_TNL, fr_M0Lu, i
+cb_TNL, fr_M0Ld, i
+cb_TNL, fr_M1Rd, i
+cb_TNL, fr_M0Rd, i
+cb_TWL, fr_B1Lu, i
+cb_TWL, fr_B1Ld, i
+cb_TWL, fr_B0Lu, i
+cb_TWL, fr_B0Ld, i
+cb_TWL, fr_B1Rd, i
+cb_TWL, fr_B0Rd, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B2Rd, i
+cb_TRL, fr_B3Rd, i
+cb_K0L, fr_B0Lu, i
+cb_K0L, fr_B0Ld, i
+cb_K0L, fr_B1Lu, i
+cb_K0L, fr_B1Ld, i
+cb_K0L, fr_B0Rd, i
+cb_K0L, fr_B1Rd, i
+cb_K1L, fr_B3Lu, i
+cb_K1L, fr_B3Ld, i
+cb_K1L, fr_B2Lu, i
+cb_K1L, fr_B2Ld, i
+cb_K1L, fr_B3Rd, i
+cb_K1L, fr_B2Rd, i
+set_beam_defaults 1800000, 600, 90000, 1200000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TFL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_TFR, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_N0R, i
+cb_M0R, cb_N1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TNR, i
+cb_M0R, cb_K0R, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_N0R, i
+cb_M1R, cb_N1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TNR, i
+cb_M1R, cb_K0R, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_N0L, i
+cb_M0L, cb_N1L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TNL, i
+cb_M0L, cb_K0L, i
+cb_M1L, cb_N0L, i
+cb_M1L, cb_N1L, i
+cb_M1L, cb_TFR, i
+cb_M1L, cb_TMR, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TNL, i
+cb_M1L, cb_K0L, i
+cb_N0R, cb_N1R, i
+cb_N0R, cb_N0L, i
+cb_N0R, cb_N1L, i
+cb_N0R, cb_W0R, i
+cb_N0R, cb_W1R, i
+cb_N0R, cb_TMR, i
+cb_N0R, cb_TNR, i
+cb_N0R, cb_TWR, i
+cb_N0R, cb_K0R, i
+cb_N0R, cb_K0L, i
+cb_N1R, cb_N0L, i
+cb_N1R, cb_N1L, i
+cb_N1R, cb_W0R, i
+cb_N1R, cb_W1R, i
+cb_N1R, cb_TFR, i
+cb_N1R, cb_TMR, i
+cb_N1R, cb_TNR, i
+cb_N1R, cb_TWR, i
+cb_N1R, cb_K0R, i
+cb_N1R, cb_TNL, i
+cb_N1R, cb_K0L, i
+cb_N0L, cb_N1L, i
+cb_N0L, cb_W0L, i
+cb_N0L, cb_W1L, i
+cb_N0L, cb_K0R, i
+cb_N0L, cb_TML, i
+cb_N0L, cb_TNL, i
+cb_N0L, cb_TWL, i
+cb_N0L, cb_K0L, i
+cb_N1L, cb_W0L, i
+cb_N1L, cb_W1L, i
+cb_N1L, cb_TNR, i
+cb_N1L, cb_K0R, i
+cb_N1L, cb_TFL, i
+cb_N1L, cb_TML, i
+cb_N1L, cb_TNL, i
+cb_N1L, cb_TWL, i
+cb_N1L, cb_K0L, i
+cb_W0R, cb_W1R, i
+cb_W0R, cb_W0L, i
+cb_W0R, cb_W1L, i
+cb_W0R, cb_R0R, i
+cb_W0R, cb_R1R, i
+cb_W0R, cb_TNR, i
+cb_W0R, cb_TWR, i
+cb_W0R, cb_TRR, i
+cb_W0R, cb_K0R, i
+cb_W0R, cb_K1R, i
+cb_W0R, cb_K0L, i
+cb_W0R, cb_K1L, i
+cb_W1R, cb_W0L, i
+cb_W1R, cb_W1L, i
+cb_W1R, cb_R0R, i
+cb_W1R, cb_R1R, i
+cb_W1R, cb_TNR, i
+cb_W1R, cb_TWR, i
+cb_W1R, cb_TRR, i
+cb_W1R, cb_K0R, i
+cb_W1R, cb_K1R, i
+cb_W1R, cb_TWL, i
+cb_W1R, cb_K0L, i
+cb_W1R, cb_K1L, i
+cb_W0L, cb_W1L, i
+cb_W0L, cb_R0L, i
+cb_W0L, cb_R1L, i
+cb_W0L, cb_K0R, i
+cb_W0L, cb_K1R, i
+cb_W0L, cb_TNL, i
+cb_W0L, cb_TWL, i
+cb_W0L, cb_TRL, i
+cb_W0L, cb_K0L, i
+cb_W0L, cb_K1L, i
+cb_W1L, cb_R0L, i
+cb_W1L, cb_R1L, i
+cb_W1L, cb_TWR, i
+cb_W1L, cb_K0R, i
+cb_W1L, cb_K1R, i
+cb_W1L, cb_TNL, i
+cb_W1L, cb_TWL, i
+cb_W1L, cb_TRL, i
+cb_W1L, cb_K0L, i
+cb_W1L, cb_K1L, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_TWR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_K0R, i
+cb_R0R, cb_K1R, i
+cb_R0R, cb_K1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_TWR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_K0R, i
+cb_R1R, cb_K1R, i
+cb_R1R, cb_TRL, i
+cb_R1R, cb_K1L, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_K1R, i
+cb_R0L, cb_TWL, i
+cb_R0L, cb_TRL, i
+cb_R0L, cb_K0L, i
+cb_R0L, cb_K1L, i
+cb_R1L, cb_TRR, i
+cb_R1L, cb_K1R, i
+cb_R1L, cb_TWL, i
+cb_R1L, cb_TRL, i
+cb_R1L, cb_K0L, i
+cb_R1L, cb_K1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TNR, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TNR, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TNL, i
+cb_TNR, cb_TWR, i
+cb_TNR, cb_K0R, i
+cb_TNR, cb_TML, i
+cb_TNR, cb_TNL, i
+cb_TNR, cb_TWL, i
+cb_TNR, cb_K0L, i
+cb_TWR, cb_TRR, i
+cb_TWR, cb_K0R, i
+cb_TWR, cb_K1R, i
+cb_TWR, cb_TNL, i
+cb_TWR, cb_TWL, i
+cb_TWR, cb_TRL, i
+cb_TWR, cb_K0L, i
+cb_TRR, cb_K0R, i
+cb_TRR, cb_K1R, i
+cb_TRR, cb_TWL, i
+cb_TRR, cb_TRL, i
+cb_TRR, cb_K1L, i
+cb_K0R, cb_K1R, i
+cb_K0R, cb_TNL, i
+cb_K0R, cb_TWL, i
+cb_K0R, cb_K0L, i
+cb_K1R, cb_TRL, i
+cb_K1R, cb_K1L, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TNL, i
+cb_TML, cb_TNL, i
+cb_TNL, cb_TWL, i
+cb_TNL, cb_K0L, i
+cb_TWL, cb_TRL, i
+cb_TWL, cb_K0L, i
+cb_TWL, cb_K1L, i
+cb_TRL, cb_K0L, i
+cb_TRL, cb_K1L, i
+cb_K0L, cb_K1L, i
+cinecam
+1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+flares
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
+cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_suvx.mesh
+forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_N0R cb_N1R cb_N0L cb_N1L cb_W0R cb_W1R cb_W0L cb_W1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TMR cb_TNR cb_TWR cb_TRR cb_K0R cb_K1R cb_TFL cb_TML cb_TNL cb_TWL cb_TRL cb_K0L cb_K1L
+submesh
+texcoords
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_K0L, 0, 0
+cb_K0R, 0, 0
+cb_K1L, 0, 0
+cb_K1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_N0L, 0, 0
+cb_N0R, 0, 0
+cb_N1L, 0, 0
+cb_N1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TNL, 0, 0
+cb_TNR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cb_TWL, 0, 0
+cb_TWR, 0, 0
+cb_W0L, 0, 0
+cb_W0R, 0, 0
+cb_W1L, 0, 0
+cb_W1R, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0R, cb_N0R, cb_N1R, c
+cb_M0R, cb_N1R, cb_M1R, c
+cb_M0L, cb_N0L, cb_N1L, c
+cb_M0L, cb_N1L, cb_M1L, c
+cb_N0R, cb_W0R, cb_W1R, c
+cb_N0R, cb_W1R, cb_N1R, c
+cb_N0L, cb_W0L, cb_W1L, c
+cb_N0L, cb_W1L, cb_N1L, c
+cb_W0R, cb_R0R, cb_R1R, c
+cb_W0R, cb_R1R, cb_W1R, c
+cb_W0L, cb_R0L, cb_R1L, c
+cb_W0L, cb_R1L, cb_W1L, c
+cb_F0R, cb_M0R, cb_M0L, c
+cb_F0R, cb_M0L, cb_F0L, c
+cb_M0R, cb_N0R, cb_N0L, c
+cb_M0R, cb_N0L, cb_M0L, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TNL, c
+cb_TMR, cb_TNL, cb_TNR, c
+cb_TNR, cb_TNL, cb_TWL, c
+cb_TNR, cb_TWL, cb_TWR, c
+cb_TWR, cb_TWL, cb_TRL, c
+cb_TWR, cb_TRL, cb_TRR, c
+cb_F1R, cb_R1R, cb_TRR, c
+cb_F1R, cb_TRR, cb_TFR, c
+cb_F1L, cb_R1L, cb_TRL, c
+cb_F1L, cb_TRL, cb_TFL, c
+cb_K0R, cb_K0L, cb_K1L, c
+cb_K0R, cb_K1L, cb_K1R, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R0R, cb_R0L, cb_R1L, c
+cb_R0R, cb_R1L, cb_R1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
 section -1 door_FR
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_FR.mesh
@@ -8015,6 +14301,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_
 forset names cb_F0R cb_F1R cb_R0R cb_R1R cb_TFR cb_TRR cb_M0R cb_M1R
 end_section
 
+section -1 door_RR&cab_suv4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_RR.mesh
+forset names cb_F0R cb_F1R cb_R0R cb_R1R cb_TFR cb_TRR cb_M0R cb_M1R
+end_section
+
+section -1 door_RR&cab_suvx
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_RR.mesh
+forset names cb_F0R cb_F1R cb_R0R cb_R1R cb_TFR cb_TRR cb_M0R cb_M1R
+end_section
+
 section -1 door_FL
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_FL.mesh
@@ -8022,6 +14320,18 @@ forset names cb_F0L cb_F1L cb_R0L cb_R1L cb_TFL cb_TRL
 end_section
 
 section -1 door_RL&cab_crew
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_RL.mesh
+forset names cb_F0L cb_F1L cb_R0L cb_R1L cb_TFL cb_TRL cb_M0L cb_M1L
+end_section
+
+section -1 door_RL&cab_suv4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_RL.mesh
+forset names cb_F0L cb_F1L cb_R0L cb_R1L cb_TFL cb_TRL cb_M0L cb_M1L
+end_section
+
+section -1 door_RL&cab_suvx
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_door_RL.mesh
 forset names cb_F0L cb_F1L cb_R0L cb_R1L cb_TFL cb_TRL cb_M0L cb_M1L
@@ -15124,7 +21434,7 @@ end_section
 section -1 leaf_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 54000, 700, 0.80, 0.80, 1.105, i
+ax_RI, fr_RTR, 54000, 700, 0.80, 0.80, 1.106, i
 end_section
 
 section -1 shock_R
@@ -15148,7 +21458,7 @@ end_section
 section -1 leaf_L
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LI, fr_RTL, 54000, 700, 0.80, 0.80, 1.105, i
+ax_LI, fr_RTL, 54000, 700, 0.80, 0.80, 1.106, i
 end_section
 
 section -1 shock_L

@@ -44,6 +44,7 @@ void Console::cVarSetupBuiltins()
     App::app_custom_scripts      = this->cVarCreate("app_custom_scripts",      "",                           CVAR_ARCHIVE);
     App::rigit_fuel_rate         = this->cVarCreate("rigit_fuel_rate",         "Fuel use multiplier",        CVAR_ARCHIVE | CVAR_TYPE_FLOAT,   "4.0");
     App::rigit_story             = this->cVarCreate("rigit_story",             "",                           CVAR_TYPE_BOOL,                    "false");
+    App::rigit_slot              = this->cVarCreate("rigit_slot",              "Last save played",           CVAR_ARCHIVE,                      "rigit_story");
     App::rigit_new_game          = this->cVarCreate("rigit_new_game",          "",                           CVAR_TYPE_BOOL,                    "false");
     App::app_recent_scripts      = this->cVarCreate("app_recent_scripts",      "",                           CVAR_ARCHIVE,                     "");
 

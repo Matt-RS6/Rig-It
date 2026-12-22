@@ -1,9 +1,15 @@
 caelum_sky_system rigit_world.os
 {
+    point_starfield {
+        magnitude_scale 2.51189
+        mag0_pixel_size 14
+        min_pixel_size 3
+        max_pixel_size 6
+    }
 
     sun {
         ambient_multiplier 0.5 0.5 0.5
-        diffuse_multiplier 3 3 2.7
+        diffuse_multiplier 1.55 1.5 1.36
         specular_multiplier 0.35 0.35 0.35
 
         auto_disable_threshold 0.05
@@ -20,9 +26,17 @@ caelum_sky_system rigit_world.os
     }
 
     sky_dome {
-        haze_enabled no
-        sky_gradients_image WhiteSky.png
+        haze_enabled yes
+        sky_gradients_image EarthClearSky2.png
         atmosphere_depth_image AtmosphereDepth.png
     }
-}
 
+    cloud_system
+    {
+        cloud_layer
+        {
+            height 3000
+            coverage 0.3
+        }
+    }
+}

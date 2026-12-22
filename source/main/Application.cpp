@@ -93,6 +93,7 @@ CVar* app_custom_scripts;
 CVar* rigit_fuel_rate;
 CVar* rigit_story;
 CVar* rigit_new_game;
+CVar* rigit_slot;
 CVar* app_recent_scripts;
 
 // Simulation

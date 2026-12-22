@@ -319,6 +319,21 @@ public:
      */
     void setCaelumTime(float value);
 
+    /// Rig It: lamps light people, vehicles and loose items, not the big flat buildings; those glow by themselves
+    static const uint32_t LAMP_LIGHT_MASK = 2;
+    /// Rig It: how brightly a material shines by itself, 0 = not at all, 1 = its full colour
+    void glowMaterial(const std::string& name, float strength);
+    void tintLamp(int id, const Ogre::ColourValue& col);
+    void lightPool(const std::string& name, const std::string& material, const Ogre::Vector3& from, const Ogre::Vector3& dir, float near_dist, float far_dist, float near_width, float far_width, float strength); //!< Light laid over the ground, call every frame; strength 0 hides it
+    /// Rig It: cone 0 = shines all round. Returns a number for setLamp and aimLamp.
+    int addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees);
+    void setLamp(int id, bool on);
+    void aimLamp(int id, const Ogre::Vector3& pos, const Ogre::Vector3& dir);
+
+    /// Rig It: time of day, 0 to 24 (noon if the sky has no clock)
+    float getHour();
+    void setHour(float hour);
+
     /**
      * returns the currently set upo gravity
      * @return float number describing gravity terrain wide.

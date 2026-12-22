@@ -192,8 +192,28 @@ for c, k in CABS.items():
         s.quad('cb_TFR','cb_TFL','cb_TRL','cb_TRR'); s.quad('cb_F1R','cb_F1L','cb_TFL','cb_TFR'); s.quad('cb_R1R','cb_R1L','cb_TRL','cb_TRR'); s.quad('cb_R0R','cb_R0L','cb_R1L','cb_R1R'); s.quad('cb_F0R','cb_F0L','cb_F1L','cb_F1R')
         s.line('cinecam', '1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900')
     for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=2.75, meshes=('cab_'+c,), shape=shape): pass
+# closed SUV bodies: a longer cage, with a load floor inside and the tail lamps on its back corners
+for c, f in SUVS.items():
+    XB, W = XR(f), AX(f); xs = [('F',.76),('M',1.87)]+([('N',2.85)] if XB > 4.5 else [])+[('W',W-.05)] if XB > 4.5 else [('F',.76),('M',1.87),('W',W-.05)]; xs = xs+[('R',XB-.02)]; C = {}
+    for a, x in xs:
+        for sd, g in SIDE: C[f'cb_{a}0{sd}'] = (x,.47,.88*g); C[f'cb_{a}1{sd}'] = (x,1.13,.90*g)
+    tops = [('TF',1.20),('TM',1.95)]+([('TN',2.95)] if XB > 4.5 else [])+[('TW',W-.10),('TR',XB-.20)]
+    for sd, g in SIDE:
+        for a, x in tops: C[f'cb_{a}{sd}'] = (x,1.75,.74*g)
+        C['cb_K0'+sd] = (W-.60,.69,.58*g); C['cb_K1'+sd] = (XB-.04,.69,.58*g)
+    def shape(s, xs=xs, tops=tops):
+        for (a, _), (b, _) in zip(xs, xs[1:]):
+            for sd in 'RL': s.quad(f'cb_{a}0{sd}', f'cb_{b}0{sd}', f'cb_{b}1{sd}', f'cb_{a}1{sd}')
+        for (a, _), (b, _) in list(zip(xs, xs[1:]))[:-2]: s.quad(f'cb_{a}0R', f'cb_{b}0R', f'cb_{b}0L', f'cb_{a}0L')
+        for (a, _), (b, _) in zip(tops, tops[1:]): s.quad(f'cb_{a}R', f'cb_{a}L', f'cb_{b}L', f'cb_{b}R')
+        for sd in 'RL': s.quad('cb_F1'+sd, 'cb_R1'+sd, 'cb_TR'+sd, 'cb_TF'+sd)
+        s.quad('cb_K0R','cb_K0L','cb_K1L','cb_K1R'); s.quad('cb_F1R','cb_F1L','cb_TFL','cb_TFR'); s.quad('cb_R1R','cb_R1L','cb_TRL','cb_TRR'); s.quad('cb_R0R','cb_R0L','cb_R1L','cb_R1R'); s.quad('cb_F0R','cb_F0L','cb_F1L','cb_F1R')
+        s.line('cinecam', '1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900')
+        for sd, o in (('R','L'),('L','R')):
+            for fy, t in ((.72,'b'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')): lamp(s, 'flares', 'cb_R0'+sd, 'cb_R0'+o, 'cb_R1'+sd, sd == 'L', .003, fy, t)
+    for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=1.95, meshes=('cab_'+c,), shape=shape): pass
 CN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01']+['cb_TF'+sd, 'cb_TR'+sd]
-for sd in 'RL': section('door_F'+sd).body('door_F'+sd, CN(sd)); section('door_R'+sd+'&cab_crew').body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd])
+for sd in 'RL': section('door_F'+sd).body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
 section('seat').body('seat', [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL'])
 
 # ---------------------------------------------------------------- beds, measured from the tail

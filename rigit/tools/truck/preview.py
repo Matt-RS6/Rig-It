@@ -26,8 +26,8 @@ def chassis(n, at=(0,0,0), skip=(), engine='engine_i4', wheels=True):
             put('wheel', V(at)+V((x,.845,R))); put('wheel', V(at)+V((x,-.845,R)), turn=180)
 def truck(n, cab, bed, at=(0,0,0), skip=(), engine='engine_i4'):
     chassis(n, at, skip, engine)
-    ps = ['cab_'+cab,'seat','door_FL','door_FR','hood','nose','fender_L','fender_R','bumper_front','bumper_rear','bed_'+bed]
-    if cab == 'crew': ps += ['door_RL','door_RR']
+    ps = ['cab_'+cab,'seat','door_FL','door_FR','hood','nose','fender_L','fender_R','bumper_front','bumper_rear']+(['bed_'+bed] if bed else [])
+    if cab in ('crew','suv4','suvx'): ps += ['door_RL','door_RR']
     if bed in ('short','long','xlong'): ps.append('tailgate')
     for p in ps:
         if p not in skip: put(p, at, n)
@@ -45,6 +45,10 @@ def shot(path, p, t, f=50, ortho=0, size=(1100,620)):
 out, what = sys.argv[1], sys.argv[2]
 if what == 'chassis':
     chassis(1); shot(out, (-3.4,-4.3,2.9), (1.7,0,.35), 46)
+elif what == 'suv':
+    truck(0,'suv2',None,(0,0,0)); truck(2,'suv4',None,(0,3.4,0)); truck(3,'suvx',None,(0,6.8,0)); shot(out, (-7.5,-8.5,4.6), (3.0,3.2,.5), 46, size=(1300,760))
+elif what == 'suvb':
+    truck(0,'suv2',None,(0,0,0)); truck(2,'suv4',None,(0,3.4,0)); truck(3,'suvx',None,(0,6.8,0)); shot(out, (13.5,-6.5,4.2), (3.0,3.4,.5), 46, size=(1300,760))
 elif what == 'badge':
     truck(1,'single','long'); shot(out, (-2.6,-2.5,1.4), (.05,-.45,.85), 60)
 elif what == 'badge2':

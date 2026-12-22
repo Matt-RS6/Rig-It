@@ -434,7 +434,14 @@ void TerrainGeometryManager::updateLightMap()
         if (!terrain)
             continue;
 
-        if (!terrain->isDerivedDataUpdateInProgress())
+        if (!m_spec->lightmap_enabled)
+        {
+            // Rig It: only the picture of the land used far away needs painting in the new light
+            this->UpdateMainLightPosition();
+            terrain->_dirtyCompositeMapRect(Ogre::Rect(0, 0, terrain->getSize(), terrain->getSize()));
+            terrain->updateCompositeMap();
+        }
+        else if (!terrain->isDerivedDataUpdateInProgress())
         {
             terrain->dirtyLightmap();
             terrain->updateDerivedData();

@@ -39,11 +39,162 @@
 #include "RoRVersion.h"
 #include "RoRnet.h" // for version string
 
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+
 using namespace RoR;
 using namespace GUI;
 
+// ---------------------------------------------------------------- Rig It: saved games
+
+static std::string SavePath(std::string const& slot) { return PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"); }
+static const int MAX_SAVES = 24;
+
+void GameMainMenu::RefreshSaves()
+{
+    m_saves.clear();
+    for (int i = 1; i <= MAX_SAVES; i++)
+    {
+        SaveInfo info; info.number = i; info.slot = (i == 1) ? "rigit_story" : fmt::format("rigit_story_{}", i);
+        std::ifstream f(SavePath(info.slot));
+        if (!f) continue;
+        info.when = GetFileLastModifiedTime(SavePath(info.slot));
+        std::string line, cab, bed; int frame = 1;
+        while (std::getline(f, line))
+        {
+            const size_t e = line.find('='); if (e == std::string::npos) continue;
+            const std::string k = line.substr(0, e); std::string v = line.substr(e + 1); while (!v.empty() && (v.back() == '\r' || v.back() == ' ')) v.pop_back();
+            if (k == "money") info.money = (float)std::atof(v.c_str());
+            else if (k == "odo") info.odo = (float)std::atof(v.c_str());
+            else if (k == "hour") info.hour = (float)std::atof(v.c_str());
+            else if (k == "step") info.step = std::atoi(v.c_str());
+            else if (k == "about") info.about = v;
+        }
+        if (info.about.empty()) info.about = "Solide U1500";
+        m_saves.push_back(info);
+    }
+    std::sort(m_saves.begin(), m_saves.end(), [](SaveInfo const& a, SaveInfo const& b) { return a.when > b.when; });
+    m_saves_known = true;
+}
+
+std::string GameMainMenu::FreeSlot() const
+{
+    for (int i = 1; i <= MAX_SAVES; i++)
+    {
+        const std::string slot = (i == 1) ? "rigit_story" : fmt::format("rigit_story_{}", i);
+        if (!FileExists(SavePath(slot))) return slot;
+    }
+    return "";
+}
+
+void GameMainMenu::PlaySave(std::string const& slot, bool fresh)
+{
+    if (App::app_state->getEnum<AppState>() == AppState::SIMULATION) // close the running game first, then come back here
+    {
+        m_pending_slot = slot; m_pending_fresh = fresh; m_pending_frames = 0;
+        App::GetGameContext()->PushMessage(Message(MSG_SIM_UNLOAD_TERRN_REQUESTED));
+        App::GetGameContext()->PushMessage(Message(MSG_GUI_OPEN_MENU_REQUESTED));
+        return;
+    }
+    this->SetVisible(false);
+    App::rigit_slot->setStr(slot);
+    App::rigit_new_game->setVal(fresh);
+    App::diag_preset_vehicle->setStr("");
+    App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
+}
+
+void GameMainMenu::DrawSaves()
+{
+    if (!m_saves_known) this->RefreshSaves();
+    const ImVec2 display = ImGui::GetIO().DisplaySize;
+    const float line = ImGui::GetTextLineHeight();
+    const ImVec2 size(std::min(display.x - 40.f, line * 46.f), std::min(display.y - 60.f, line * 34.f));
+    ImGui::SetNextWindowPos(ImVec2((display.x - size.x) * 0.5f, (display.y - size.y) * 0.5f));
+    ImGui::SetNextWindowSize(size);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 7.f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.f, 14.f));
+    ImGui::PushStyleColor(ImGuiCol_TitleBg, ImGui::GetStyle().Colors[ImGuiCol_TitleBgActive]);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.07f, 0.08f, 0.09f, 0.94f));
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.27f, 0.29f, 0.31f, 0.9f));
+    const bool in_game = App::app_state->getEnum<AppState>() == AppState::SIMULATION;
+    if (ImGui::Begin(_LC("MainMenu", "Saved games"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove))
+    {
+        const std::string free_slot = this->FreeSlot();
+        ImGui::BeginChild("saves", ImVec2(0.f, -(line + 34.f)), false);
+        if (m_saves.empty()) ImGui::TextDisabled("%s", _LC("MainMenu", "Nothing saved yet."));
+        int play = -1, copy = -1, erase = -1;
+        for (int i = 0; i < (int)m_saves.size(); i++)
+        {
+            SaveInfo const& s = m_saves[i];
+            const bool current = in_game && s.slot == App::rigit_slot->getStr();
+            ImGui::PushID(i);
+            ImGui::PushStyleColor(ImGuiCol_ChildBg, current ? ImVec4(0.16f, 0.22f, 0.20f, 1.f) : ImVec4(0.14f, 0.15f, 0.17f, 1.f));
+            ImGui::BeginChild("card", ImVec2(0.f, line * 3.f + 30.f), true, ImGuiWindowFlags_NoScrollbar);
+            char when[80] = ""; if (std::tm* t = std::localtime(&s.when)) std::strftime(when, sizeof(when), "%b %d, %Y  %I:%M %p", t);
+            ImGui::TextColored(ImVec4(1.f, 0.82f, 0.32f, 1.f), "%s %d", _LC("MainMenu", "Save"), s.number);
+            ImGui::SameLine(); ImGui::TextDisabled("%s%s", when, current ? _LC("MainMenu", "   playing now") : "");
+            ImGui::Text("%s", s.about.c_str());
+            const bool miles = App::gfx_speedo_imperial->getBool();
+            const int h = (int)s.hour, m = (int)((s.hour - h) * 60.f);
+            ImGui::TextDisabled("$%.0f    %.0f %s    %s%s", s.money, miles ? s.odo / 1.609344f : s.odo, miles ? "mi" : "km",
+                s.step >= 0 ? fmt::format("{} {} / 16", _LC("MainMenu", "getting started"), s.step + 1).c_str() : _LC("MainMenu", "open for business"),
+                s.hour > 0.f ? fmt::format("    {}:{:02d} {}", h % 12 == 0 ? 12 : h % 12, m, h < 12 ? "AM" : "PM").c_str() : "");
+            const float bw = line * 5.2f, right = ImGui::GetWindowWidth() - 14.f, top = (ImGui::GetWindowHeight() - ImGui::GetFrameHeight()) * 0.5f;
+            if (m_confirm_delete == i)
+            {
+                ImGui::SetCursorPos(ImVec2(right - bw * 3.6f, top + 6.f)); ImGui::TextColored(ImVec4(1.f, 0.5f, 0.4f, 1.f), "%s", _LC("MainMenu", "Delete for good?"));
+                ImGui::SetCursorPos(ImVec2(right - bw * 2.f - 8.f, top)); if (ImGui::Button(_LC("MainMenu", "Delete"), ImVec2(bw, 0.f))) erase = i;
+                ImGui::SetCursorPos(ImVec2(right - bw, top)); if (ImGui::Button(_LC("MainMenu", "Keep"), ImVec2(bw, 0.f))) m_confirm_delete = -1;
+            }
+            else
+            {
+                ImGui::SetCursorPos(ImVec2(right - bw * 3.f - 16.f, top)); if (!current && ImGui::Button(_LC("MainMenu", "Play"), ImVec2(bw, 0.f))) play = i;
+                ImGui::SetCursorPos(ImVec2(right - bw * 2.f - 8.f, top)); if (!free_slot.empty() && ImGui::Button(_LC("MainMenu", "Copy"), ImVec2(bw, 0.f))) copy = i;
+                ImGui::SetCursorPos(ImVec2(right - bw, top)); if (!current && ImGui::Button(_LC("MainMenu", "Delete"), ImVec2(bw, 0.f))) m_confirm_delete = i;
+            }
+            ImGui::EndChild();
+            ImGui::PopStyleColor();
+            ImGui::PopID();
+            ImGui::Dummy(ImVec2(0.f, 2.f));
+        }
+        ImGui::EndChild();
+        if (!free_slot.empty() && ImGui::Button(_LC("MainMenu", "New game"), ImVec2(line * 9.f, 0.f))) this->PlaySave(free_slot, true);
+        ImGui::SameLine();
+        if (ImGui::Button(_LC("MainMenu", "Back"), ImVec2(line * 7.f, 0.f)) || ImGui::IsKeyPressed(ImGui::GetKeyIndex(ImGuiKey_Escape))) { m_show_saves = false; m_confirm_delete = -1; }
+
+        if (play >= 0) this->PlaySave(std::string(m_saves[play].slot), false);
+        if (copy >= 0)
+        {
+            std::ifstream from(SavePath(m_saves[copy].slot), std::ios::binary); std::ofstream to(SavePath(free_slot), std::ios::binary); to << from.rdbuf(); to.close();
+            m_saves_known = false;
+        }
+        if (erase >= 0) { std::remove(SavePath(m_saves[erase].slot).c_str()); m_confirm_delete = -1; m_saves_known = false; }
+    }
+    App::GetGuiManager()->RequestGuiCaptureKeyboard(true);
+    ImGui::End();
+    ImGui::PopStyleColor(3);
+    ImGui::PopStyleVar(2);
+}
+
 void GameMainMenu::Draw()
 {
+    if (!m_pending_slot.empty() && App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
+    {
+        if (++m_pending_frames > 3) // the game script has seen the old map go
+        {
+            const std::string slot = m_pending_slot; m_pending_slot.clear();
+            this->PlaySave(slot, m_pending_fresh);
+        }
+        return;
+    }
+    if (m_show_saves)
+    {
+        this->DrawSaves();
+        return;
+    }
+    if (!m_saves_known) this->RefreshSaves();
     this->DrawMenuPanel();
     if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
     {
@@ -68,7 +219,7 @@ void GameMainMenu::DrawMenuPanel()
     {
         title = GAME_NAME;
         m_num_buttons = 8; // incl. Rig It "Test level"
-        if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "rigit_story.asdata"))) m_num_buttons++;
+        if (!m_saves.empty()) m_num_buttons += 2; // continue, load
         if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "autosave.sav")))
         {
             m_num_buttons++;
@@ -76,7 +227,7 @@ void GameMainMenu::DrawMenuPanel()
     }
     else
     {
-        m_num_buttons = 4;
+        m_num_buttons = App::rigit_story->getBool() ? 5 : 4;
         if (App::mp_state->getEnum<MpState>() == MpState::CONNECTED)
         {
             title = "Menu";
@@ -118,29 +269,21 @@ void GameMainMenu::DrawMenuPanel()
         if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
         {
             // Rig It: the single-player story. The game script restores or creates everything.
-            const bool has_save = FileExists(PathCombine(App::sys_savegames_dir->getStr(), "rigit_story.asdata"));
-            if (has_save && HighlightButton(_LC("MainMenu", "Continue"), btn_size, button_index++))
+            if (!m_saves.empty() && HighlightButton(_LC("MainMenu", "Continue"), btn_size, button_index++))
             {
-                this->SetVisible(false);
-                App::rigit_new_game->setVal(false);
-                App::diag_preset_vehicle->setStr("");
-                App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
+                std::string slot = m_saves[0].slot; // the one played last, or the newest if that's gone
+                for (SaveInfo const& q : m_saves) if (q.slot == App::rigit_slot->getStr()) slot = q.slot;
+                this->PlaySave(slot, false);
             }
-            const char* new_label = !has_save ? _LC("MainMenu", "New game") : m_confirm_new_game ? _LC("MainMenu", "Erase save, start over?") : _LC("MainMenu", "New game");
-            if (HighlightButton(new_label, btn_size, button_index++))
+            if (HighlightButton(_LC("MainMenu", "New game"), btn_size, button_index++))
             {
-                if (has_save && !m_confirm_new_game)
-                {
-                    m_confirm_new_game = true;
-                }
-                else
-                {
-                    m_confirm_new_game = false;
-                    this->SetVisible(false);
-                    App::rigit_new_game->setVal(true);
-                    App::diag_preset_vehicle->setStr("");
-                    App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
-                }
+                const std::string slot = this->FreeSlot();
+                if (slot.empty()) m_show_saves = true; // full: something has to go first
+                else this->PlaySave(slot, true);
+            }
+            if (!m_saves.empty() && HighlightButton(_LC("MainMenu", "Load game"), btn_size, button_index++))
+            {
+                m_show_saves = true;
             }
 
             if (HighlightButton(_LC("MainMenu", "Test level"), btn_size, button_index++))
@@ -175,6 +318,11 @@ void GameMainMenu::DrawMenuPanel()
             {
                 App::GetGameContext()->PushMessage(Message(MSG_SIM_UNPAUSE_REQUESTED));
                 this->SetVisible(false);
+            }
+            if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Saved games"), btn_size, button_index++))
+            {
+                m_saves_known = false; // the game saved itself when it was paused
+                m_show_saves = true;
             }
         }
 

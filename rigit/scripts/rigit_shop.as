@@ -55,13 +55,15 @@ void offerShop()
     if (carryId < 0 && tool == T_NONE)
     {
         if (flat(pos, paintAt) < 1.7f) offer("paint", "Pick a spray paint", 0.2f);
-        if (flat(pos, wash) < 1.6f) offer("brush", "Take the scrub brush", 0.2f);
+        if (flat(pos, wash) < 1.6f && barFind("brush") < 0 && barFree() >= 0) offer("brush", "Take the scrub brush", 0.2f);
     }
 }
 /// What a frame has room for, in words
-string room(int n) { return n == 0 ? "single cab with a short bed" : n == 1 ? "single cab with a long bed, or extended with a short one" : n == 2 ? "crew cab with a short bed, extended with a long one, or single with an extra long one" : "crew cab with a long bed, or extended with an extra long one"; }
+string room(int n) { return n == 0 ? "single cab with a short bed, or a two-door SUV" : n == 1 ? "single cab with a long bed, or extended with a short one" : n == 2 ? "crew cab with a short bed, extended with a long one, or a four-door SUV" : "crew cab with a long bed, extended with an extra long one, or the long SUV"; }
 string fitNote(uint k)
 {
+    bool cab = KD_FIT[k][0] == S_CAB; if (!cab && isSuv(rig.kind[S_CAB])) return "  (your SUV body leaves no room for a bed)";
+    if (cab && isSuv(KD_ID[k])) return KD_UNITS[k] != rig.frame ? "  (needs the " + lower(FRAME_TITLE[KD_UNITS[k]]) + " frame)" : rig.has(S_BED) ? "  (the bed has to come off first)" : "";
     int other = KD_FIT[k][0] == S_CAB ? units(rig.kind[S_BED]) : units(rig.kind[S_CAB]); int u = KD_UNITS[k] + other;
     return u <= rig.frame ? "" : u < 4 ? "  (needs the " + lower(FRAME_TITLE[u]) + " frame)" : "  (too much for any frame with your " + (KD_FIT[k][0] == S_CAB ? "bed" : "cab") + ")";
 }
@@ -76,7 +78,7 @@ bool shopAction(string id)
 {
     if (id == "shop") { menuPin = game.getPersonPosition(); openComputer(); }
     else if (id == "paint") openPaint();
-    else if (id == "brush") { tool = T_BRUSH; say("Hold E beside the truck to scrub it"); }
+    else if (id == "brush") { int i = barFree(); if (i >= 0) { bar_[i] = "brush"; useBar(i); play("pick", pos); saveSoon(); } }
     else if (id == "sell")
     {
         ItemClass@ c = carried(); if (@c == null) return true;
@@ -102,7 +104,7 @@ bool deliver(string k, bool primer = true)
     if (kindOf(k) >= 0) paintItem(a, k == "wheel" ? STOCK1 : PRIMER, k == "wheel" ? STOCK2 : PRIMER, 0.f);
     return true;
 }
-void takeSpray(int n) { sprayColor = PAINT_COL[n]; sprayName = PAINT_NAME[n]; sprayFrom.resize(0); sprayed = 0.f; tool = T_SPRAY; say("Hold E beside the truck and walk round it"); }
+void takeSpray(int n) { pocketSpray(n); }
 void shopChoice(int n)
 {
     if (menuId == "paint")

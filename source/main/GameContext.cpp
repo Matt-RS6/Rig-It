@@ -1298,6 +1298,8 @@ void GameContext::UpdateSkyInputEvents(float dt)
         if (m_terrain->getSkyManager()->GetSkyTimeFactor() != time_factor)
         {
             m_terrain->getSkyManager()->SetSkyTimeFactor(time_factor);
+            if (App::rigit_story->getBool())
+                return; // Rig It: the day just goes by, no need to announce it
             Str<200> msg; msg << _L("Time set to ") << m_terrain->getSkyManager()->GetPrettyTime();
             RoR::App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, msg.ToCStr());
         }

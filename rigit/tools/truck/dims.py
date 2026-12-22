@@ -9,6 +9,7 @@ STEP = .48
 R = .39                                      # tyre radius
 FRAMES = ['Short', 'Standard', 'Long', 'Extended']
 CABS = {'single': 0, 'ext': 1, 'crew': 2}
+SUVS = {'suv2': 0, 'suv4': 2, 'suvx': 3}         # closed bodies, each made for one frame
 BEDS = {'short': 0, 'long': 1, 'xlong': 2, 'flat': 1, 'tow': 1, 'fifth': 1}
 XD = .71                                     # firewall
 def XR(n): return 3.94 + STEP*n              # tail of the bed

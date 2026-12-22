@@ -46,6 +46,9 @@ def kind(id, title, slots, kg, price, mesh=None, units=0, power=0): KINDS.append
 kind('cab_single', 'Single cab',   'cab', 300,  900, units=0)
 kind('cab_ext',    'Extended cab', 'cab', 360, 1300, units=1)
 kind('cab_crew',   'Crew cab',     'cab', 430, 1800, units=2)
+kind('cab_suv2',   'SUV body, two doors',       'cab', 430, 2300, units=0)              # closed bodies: they take the whole frame, and only the one they were made for
+kind('cab_suv4',   'SUV body, four doors',      'cab', 560, 3100, units=2)
+kind('cab_suvx',   'SUV body, long wheelbase',  'cab', 640, 3700, units=3)
 kind('seat', 'Bench seat', 'seat', 24, 90)
 for d, t in (('FL','Left door'),('FR','Right door'),('RL','Rear left door'),('RR','Rear right door')): kind('door_'+d, t, 'door_'+d, 28, 210)
 kind('hood', 'Hood', 'hood', 22, 180); kind('nose', 'Grille and headlights', 'nose', 20, 190)
@@ -73,7 +76,8 @@ kind('wheel', 'Wheel with new tyre', 'wheel_FR wheel_FL wheel_RR wheel_RL', 26, 
 SLOT = {s['id']: s for s in SLOTS}; KIND = {k['id']: k for k in KINDS}
 # one line for the shop
 ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed.', cab_ext='Room for bags and tools behind the seat.', cab_crew='Four doors, two rows. Its rear doors are sold separately.',
-    seat="Vinyl bench. You can't drive without one.", door_FL='Shell, glass and mirror, ready to hang.', door_FR='Shell, glass and mirror, ready to hang.', door_RL='Crew cab only.', door_RR='Crew cab only.',
+    cab_suv2='Closed body for the Short frame. Rear bench, cargo floor, roof rack.', cab_suv4='Closed body for the Long frame. Rear doors are sold separately.', cab_suvx='Closed body for the Extended frame. Three rows, seats everybody you know.',
+    seat="Vinyl bench. You can't drive without one.", door_FL='Shell, glass and mirror, ready to hang.', door_FR='Shell, glass and mirror, ready to hang.', door_RL='For crew cabs and four-door SUVs.', door_RR='For crew cabs and four-door SUVs.',
     hood='One piece, no scoops.', nose='Grille, headlights and turn signals in one piece.', fender_L='Bolts on beside the hood, inner liner included.', fender_R='Bolts on beside the hood, inner liner included.',
     bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
     bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
@@ -83,6 +87,7 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
 assert set(ABOUT) == set(KIND)
 
+FOUR_DOORS = ('cab_crew', 'cab_suv4', 'cab_suvx')
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
 def stock(**over):
     """slot -> kind for a complete truck"""
@@ -90,11 +95,12 @@ def stock(**over):
     for s in SLOTS:
         i = s['id']; k = over[i] if i in over else STOCK.get(i) or next(k['id'] for k in KINDS if i in k['slots'])
         if k: out[i] = k
-    if out.get('cab') != 'cab_crew': out.pop('door_RL', 0); out.pop('door_RR', 0)
+    if out.get('cab', '').startswith('cab_suv'): out.pop('bed', 0)
+    if out.get('cab') not in FOUR_DOORS: out.pop('door_RL', 0); out.pop('door_RR', 0)
     if out.get('bed') not in ('bed_short','bed_long','bed_xlong'): out.pop('tailgate', 0)
     return out
 def config(n, fitted): return '+'.join(['f%d' % n]+sorted(set(fitted) | set(fitted.values())))
 # ready-made trucks for the vehicle list and for traffic: name, frame, changes from stock
 PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),
            ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong')), ('Flatbed', 1, dict(bed='bed_flat')),
-           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_v8', diff='diff_410')), ('Bare_frame', 1, {s['id']: None for s in SLOTS})]
+           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_v8', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS})]

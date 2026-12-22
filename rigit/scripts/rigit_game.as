@@ -13,6 +13,8 @@
 #include "rigit_items.as"
 #include "rigit_truck.as"
 #include "rigit_sound.as"
+#include "rigit_lights.as"
+#include "rigit_hotbar.as"
 #include "rigit_lift.as"
 #include "rigit_tow.as"
 #include "rigit_shop.as"
@@ -42,6 +44,7 @@ void begin()
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
     console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
+    resetLights(); resetBar(); shopLight = true; yardLight = false;
     truckId = -1; carryId = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
@@ -63,7 +66,7 @@ void begin()
 void startStory()
 {
     gLift = G_LIFT; gYaw = GARAGE_YAW;
-    @db = LocalStorageClass("rigit_story", "game", "Savegames");
+    CVarClass@ slot = console.cVarFind("rigit_slot"); @db = LocalStorageClass(@slot != null && slot.getStr() != "" ? slot.getStr() : "rigit_story", "game", "Savegames");
     CVarClass@ fresh = console.cVarFind("rigit_new_game");
     bool isNew = (@fresh != null && fresh.getBool()) || !db.exists("version");
     console.cVarSet("rigit_new_game", "false");
@@ -97,7 +100,8 @@ void startStory()
         if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER) spawnCargo(true);
         if (job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER) stage = 1;
     }
-    game.setCaelumTime(9.f * 3600.f);
+    console.cVarSet("gfx_sky_time_speed", "24"); console.cVarSet("gfx_sky_time_cycle", "true");          // a day goes by in an hour
+    game.setHour(!isNew && db.exists("hour") ? db.getFloat("hour") : 9.5f);
 }
 
 // ---------------------------------------------------------------- saving
@@ -133,7 +137,7 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); n++;
     }
-    db.setInt("items", n);
+    db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     db.save();
 }
@@ -141,6 +145,7 @@ void load()
 {
     money = db.getFloat("money"); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     odo = rig.odo = db.getFloat("odo");
+    if (db.exists("bar0")) { shopLight = db.getBool("shopLight"); yardLight = db.getBool("yardLight"); for (int i = 0; i < BAR_N; i++) { bar_[i] = db.getString("bar" + i); if (bar_[i] == "-") bar_[i] = ""; } }
     if (db.exists("way")) { vector3 w = db.getVector3("way"); hasWay = w.x > 0.f; way = v2(w); }
     if (db.getInt("version") >= 2)
     {
@@ -174,7 +179,7 @@ void loadOld()
 
 // ---------------------------------------------------------------- every frame
 
-float frameTime = 0.f; int satIn = -1; bool vDown = false, screenWas = false;
+float frameTime = 0.f; bool wasStill = false; int satIn = -1; bool vDown = false, screenWas = false;
 void frameStep(float dt)
 {
     now += dt; frameTime = dt < 0.1f ? dt : 0.1f; near_.resize(0);
@@ -182,7 +187,9 @@ void frameStep(float dt)
     if (map == "") { if (ready) endGame(); return; }     // main menu: nothing to run
     @actors = game.getAllTrucks(); @things = game.getAllItems();
     if (!ready) { ready = true; begin(); return; }
-    if (dt <= 0.f) { soundFrame(true); return; }
+    CVarClass@ sim = console.cVarFind("sim_state"); bool still = dt <= 0.f || (@sim != null && sim.getInt() == 2);
+    if (still) { if (!wasStill) { soundFrame(true); if (story) save(); } wasStill = true; return; }
+    wasStill = false;
     soundFrame();
     if (story && tutStep < 0 && job.type == J_NONE && markLabel != "") unmark();
     @me = game.getCurrentTruck();
@@ -192,7 +199,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt);
+    feet(dt); if (gLift.x != 0.f) lightsFrame(dt); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
@@ -224,7 +231,7 @@ void frameStep(float dt)
         if (!controls)
         {
             if (@t != null) offerTruck(t);
-            offerShop(); if (story) offerBoards();
+            offerShop(); if (story) offerBoards(); offerSwitches();
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
         }
         updateTutorial(dt); updateJob(dt);
@@ -232,7 +239,7 @@ void frameStep(float dt)
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
         if (act != "") { doAction(act, t); @t = workTruck(); }
-        walkHints(t); drawNear();
+        walkHints(t); drawNear(); drawBar();
     }
     else
     {
@@ -260,6 +267,7 @@ void doAction(string id, BeamClass@ t)
     if (id == "drop") putDown();
     else if (id == "bed" && @t != null) loadIntoBed(t);
     else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE) tool = T_NONE; pickUp(a); } }
+    else if (id == "light") flipLights();
     else if (shopAction(id)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}

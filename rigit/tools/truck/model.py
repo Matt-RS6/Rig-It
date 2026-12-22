@@ -160,16 +160,19 @@ def bumper(part, x, d, z0, z1):
 # ---------------------------------------------------------------- cabs: one set of lines, three lengths
 yS = lambda z: lerp(.94,.76,(z-BELT)/(RT-BELT))
 xA = lambda z: lerp(XD,1.17,(z-BELT)/(RT-BELT))
-def cab(name, k):
-    XB = XBK(k); part = 'cab_'+name; c = Soup(); g = Soup()
-    xBk = lambda z: lerp(XB, XB-.13, (z-BELT)/(RT-BELT))
-    corner = XB-.26                                                                # last vertical seam before the back corner
+def cab(name, k, wagon=None):
+    """wagon = frame number: one closed body from the firewall to the tail, no bed behind it"""
+    XB = XBK(k) if wagon is None else XR(wagon); part = 'cab_'+name; c = Soup(); g = Soup(); four = name in ('crew','suv4','suvx'); W = None if wagon is None else AX(wagon)
+    xBk = lambda z: lerp(XB, XB-(.13 if wagon is None else .17), (z-BELT)/(RT-BELT))
+    corner = XBK(2)-.26 if four else XB-.26                                                                # last vertical seam before the back corner
     Z = [BELT,1.18,1.69,1.715,RT]
     for sd, sn in SIDES:
-        c.add([(XD,sd*hw(1,.38),.38),(XB,sd*hw(1,.38),.38),(XB,sd*hw(1,.47),.47),(XD,sd*hw(1,.47),.47)], [(0,1,2,3)], PB)     # rocker
-        c.add([(XD,sd*hw(1,.38),.38),(XB,sd*hw(1,.38),.38),(XB,sd*.80,.38),(XD,sd*.80,.38)], [(0,1,2,3)], PB)
-        body0 = corner if name == 'crew' else XC
-        side([body0, XB], lambda x: .47, lambda x: BELT, sd, c)
+        for u0, u1 in ([(XD,XB)] if wagon is None else [(XD,arcpts(W)[0][0]),(arcpts(W)[-1][0],XB)]):                              # rocker
+            c.add([(u0,sd*hw(1,.38),.38),(u1,sd*hw(1,.38),.38),(u1,sd*hw(1,.47),.47),(u0,sd*hw(1,.47),.47)], [(0,1,2,3)], PB)
+            c.add([(u0,sd*hw(1,.38),.38),(u1,sd*hw(1,.38),.38),(u1,sd*.80,.38),(u0,sd*.80,.38)], [(0,1,2,3)], PB)
+        body0 = corner if four else XC
+        if wagon is None: side([body0, XB], lambda x: .47, lambda x: BELT, sd, c)
+        else: side(colsx(body0, XB, W), lower(W), lambda x: BELT, sd, c); t = Soup(); tub(t, W, sd, .58, BK, wide=1); t.to(part, solid=.008)
         L = [xA, lambda z: xA(z)+.065, lambda z: xA(z)+.115, lambda z: 1.82, lambda z: XC]
         if name == 'single': own = [(3+1, xBk)]
         door = Soup(); dg = Soup()
@@ -182,7 +185,7 @@ def cab(name, k):
                 elif i == 2 and j == 1: cell(dg, L[i], L[i+1], j, GL)
                 else: cell(door, L[i], L[i+1], j, BK if j == 0 else PA)
         hang(door, dg, 'door_F'+sn, sd, XD, XC, .86)
-        if name == 'crew':
+        if four:
             rd = Soup(); rg = Soup(); side([XC, corner], lambda x: .47, lambda x: BELT, sd, rd)
             Q = [lambda z: XC, lambda z: XC+.05, lambda z: corner-.05, lambda z: corner]
             for j in range(4):
@@ -190,8 +193,14 @@ def cab(name, k):
                     if j == 3: cell(c, Q[i], Q[i+1], j, PA)
                     elif i == 1 and j == 1: cell(rg, Q[i], Q[i+1], j, GL)
                     else: cell(rd, Q[i], Q[i+1], j, BK if j == 0 else PA)
-                cell(c, Q[3], xBk, j, PA)
+                if wagon is None: cell(c, Q[3], xBk, j, PA)
             hang(rd, rg, 'door_R'+sn, sd, XC, corner, None)
+        if wagon is not None:                                                     # long windows down the sides, one or two of them
+            q0 = corner if four else XC; m = [q0+.05]+([lerp(q0+.05, XB-.36, .5)-.025, lerp(q0+.05, XB-.36, .5)+.025] if XB-q0 > 1.9 else [])+[XB-.36]
+            Q = [lambda z, q0=q0: q0]+[lambda z, x=x: x-(.05*(z-BELT)/(RT-BELT) if x == m[-1] else 0) for x in m]+[xBk]
+            for j in range(4):
+                for i in range(len(Q)-1): w = i % 2 == 1 and j == 1; cell(g if w else c, Q[i], Q[i+1], j, GL if w else PA)
+        elif four: pass
         elif name == 'ext':
             Q = [lambda z: XC, lambda z: XC+.07, lambda z: corner, xBk]
             for j in range(4):
@@ -204,7 +213,7 @@ def cab(name, k):
     RR = [0,.035,.05,.05,.035,0]; rr = lambda x, q: [(x,f*.76,RT+r*q) for f, r in zip(F,RR)]
     e = XB-.13
     for a, b in zip([(1.17,0),(1.25,1),(e-.07,1)], [(1.25,1),(e-.07,1),(e,0)]): strip(c, rr(*a), rr(*b))
-    RF = [-1,-.86,.86,1]; Zb = [BELT,1.22,1.68,RT]
+    RF = [-1,-.86,.86,1] if wagon is None else [-1,-.90,.90,1]; Zb = [BELT,1.22,1.68,RT] if wagon is None else [BELT,1.185,1.69,RT]
     for j in range(3):
         for i in range(3):
             z0, z1 = Zb[j], Zb[j+1]; w = i == 1 and j == 1
@@ -212,20 +221,34 @@ def cab(name, k):
     zs = [.38,.47,.73,.95,BELT]
     for a, b in zip(zs, zs[1:]): quad(c, (XB,-hw(1,a),a), (XB,hw(1,a),a), (XB,hw(1,b),b), (XB,-hw(1,b),b), PB if b <= .73 else PA)
     c.to(part, solid=.018); g.to(part)
-    s = Soup(); s.box((.68,-.90,.45), (.70,.90,1.12), BK); s.box((.70,-.90,.44), (XB-.02,.90,.47), BK)
+    s = Soup(); s.box((.68,-.90,.45), (.70,.90,1.12), BK); s.box((.70,-.90,.44), (XB-.02 if wagon is None else W-.62,.90,.47), BK)
+    if wagon is not None:                                                         # the load floor climbs over the axle
+        x = W-.62; s.box((x-.02,-.90,.44), (x,.90,.70), IN); s.box((x,-.58,.68), (XB-.03,.58,.70), IN)
+        for sd in (-1, 1): s.box((x,sd*.58,.68), (W-.47,sd*.90,.70), IN); s.box((W-.47,sd*.58,.68), (W+.47,sd*.90,.90), IN); s.box((W+.47,sd*.58,.68), (XB-.03,sd*.90,.70), IN)
     s.prism([(.70,.47),(.70,.72),(1.0,.67),(1.35,.56),(1.62,.47)], -.18, .18, BK)      # tunnel over the transmission
-    for x in (.86, 1.55, XB-.14):
+    for x in ((.86, 1.55, XB-.14) if wagon is None else (.86, 1.55, 2.13)):
         for y in (-.44,.44): s.box((x-.05,y-.05,.435), (x+.05,y+.05,.445), RB)
     s.to(part)
     h = Soup(); strip(h, row(XH,hood_z(XH)), row(XD,BELT), BK); h.to(part, solid=.012, face_dir=(0,0,1))
     s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.72,1.13)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
     ax = V((.55,0,.40)).normalized(); o = V((1.20,-.40,1.02)); u = V((0,1,0)); w = ax.cross(u).normalized()
     s.tube([o+(u*math.cos(t)+w*math.sin(t))*.185 for t in frange(0,2*math.pi,14)], .014, 4, BK); s.tube([o-ax*.30,o], .022, 6, BK); s.beam(o-u*.18, o+u*.18, .05, .015, up=ax, m=BK); s.to(part)
-    if name == 'crew': bench(part, .96+.02)
+    if four: bench(part, .96+.02)
+    if name == 'suvx': bench(part, W-.62-1.36+.02, .20)
+    if name == 'suv2': bench(part, .95, .12)
+    if wagon is not None: wagon_tail(part, XB, name)
     if name == 'ext': s = Soup(); s.box((2.18,-.78,.47),(2.50,.78,.72),IN); s.beam((2.50,0,.74),(2.56,0,1.18),1.56,.09,up=(1,0,0),m=IN); s.to(part)
 
-def bench(part, dx=0):
-    s = Soup(); s.box((1.33+dx,-.80,.60), (1.86+dx,.80,.80), IN); s.beam((1.86+dx,0,.74), (1.96+dx,0,1.28), 1.6, .13, up=(1,0,0), m=IN); s.box((1.36+dx,-.75,.47), (1.84+dx,.75,.60), BK); s.to(part)
+def bench(part, dx=0, dz=0):
+    s = Soup(); w = .80 if not dz else .56; s.box((1.33+dx,-w,.60+dz), (1.86+dx,w,.80+dz), IN); s.beam((1.86+dx,0,.74+dz), (1.96+dx,0,1.28+dz*.5), 2*w, .13, up=(1,0,0), m=IN); s.box((1.36+dx,-w+.05,.47+dz), (1.84+dx,w-.05,.60+dz), BK); s.to(part)
+def wagon_tail(part, x, name):
+    s = Soup(); s.box((x-.002,-.80,.685), (x+.006,.80,1.135)); s.box((x,-.66,.79), (x+.012,.66,1.05), PB); s.box((x,-.10,1.075), (x+.020,.10,1.12), CH); letters(s, 'C', (x+.012,0,.92), (0,1,0), (1,0,0), .150, .21, .012)
+    for sd in (-1, 1):
+        s.box((x-.02,sd*.825,.78), (x+.014,sd*.925,1.10), RD); s.box((x,sd*.837,.90), (x+.02,sd*.913,.96), LM)
+        for q in (2.2, x-.35): s.box((q-.03,sd*.60,RT+.03), (q+.03,sd*.64,RT+.095), BK)                     # roof rack
+        s.box((2.05,sd*.60,RT+.085), (x-.20,sd*.64,RT+.115), BK)
+    for q in frange(2.25, x-.40, 2 if name == 'suv2' else 3): s.box((q-.025,-.62,RT+.09), (q+.025,.62,RT+.115), BK)
+    s.to(part)
 
 def hang(d, g, part, sd, x0, x1, mirror):
     if part in parts: return
@@ -485,6 +508,7 @@ def build():
     bpy.ops.wm.read_factory_settings(use_empty=True); parts.clear(); TAIL.clear()
     front(); bumper('bumper_front', -.86, -1, .49, .69)
     for n, k in CABS.items(): cab(n, k)
+    for n, f in SUVS.items(): cab(n, None, f)
     bench('seat')
     for n in ('short','long','xlong'): pickup_bed('bed_'+n, BL(BEDS[n]))
     tailgate(); flatbed(); towbed(); tow_bar(); fifthbed(); trailer()

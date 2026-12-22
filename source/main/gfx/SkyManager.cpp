@@ -73,14 +73,39 @@ void SkyManager::DetectSkyUpdate()
 
     Caelum::LongReal c = m_caelum_system->getUniversalClock()->getJulianDay();
 
-    if (c - m_last_clock > 0.001f)
+    if (c - m_last_clock > 0.02f) // Rig It: about every half hour of game time, it is slow work for a map this size
     {
         TerrainGeometryManager* gm = App::GetGameContext()->GetTerrain()->getGeometryManager();
         if (gm)
             gm->updateLightMap();
+        m_last_clock = c;
     }
 
-    m_last_clock = c;
+}
+
+void SkyManager::SetHour(float hour)
+{
+    // Rig It: always early summer, so the sun gets high and the days are long
+    m_caelum_system->setJulianDay(Caelum::Astronomy::getJulianDayFromGregorianDateTime(1993, 6, 14, 0, 0, 0.0) + hour / 24.0);
+    m_last_clock = 0.0; // light the land anew
+}
+
+float SkyManager::GetHour()
+{
+    const double d = m_caelum_system->getJulianDay() + 0.5; // julian days begin at noon
+    return static_cast<float>((d - std::floor(d)) * 24.0);
+}
+
+void SkyManager::UpdateAmbient()
+{
+    // Rig It: light from the open sky, by the height of the sun. A fixed 0.3 left every shaded side nearly black at noon.
+    if (!m_caelum_system || !m_caelum_system->getSun())
+        return;
+    const float height = -m_caelum_system->getSun()->getMainLight()->getDerivedDirection().normalisedCopy().y;
+    float t = Ogre::Math::Clamp((height + 0.12f) / 0.42f, 0.f, 1.f);
+    t = t * t * (3.f - 2.f * t);
+    const Ogre::ColourValue night(0.135f, 0.150f, 0.195f), day(0.56f, 0.59f, 0.64f);
+    App::GetGfxScene()->GetSceneManager()->setAmbientLight(night * (1.f - t) + day * t);
 }
 
 void SkyManager::LoadCaelumScript(std::string script, int fogStart, int fogEnd)
@@ -120,12 +145,15 @@ void SkyManager::LoadCaelumScript(std::string script, int fogStart, int fogEnd)
         }
         else
         {
-            // no fog in infinite farclip
-            m_caelum_system->setManageSceneFog(Ogre::FOG_NONE);
+            // Rig It: only the haze of the distance, so far mountains look far
+            m_caelum_system->setManageSceneFog(Ogre::FOG_EXP2);
+            m_caelum_system->setSceneFogDensityMultiplier(0.000055f);
         }
 #else
 #error please use a recent Caelum version, see http://www.rigsofrods.org/wiki/pages/Compiling_3rd_party_libraries#Caelum
 #endif // CAELUM_VERSION
+        m_caelum_system->setSceneFogColourMultiplier(Ogre::ColourValue(0.92f, 0.92f, 0.92f)); // the colour of the sky low down
+        if (getenv("RIGIT_NO_FOG")) m_caelum_system->setManageSceneFog(Ogre::FOG_NONE); // for test pictures
         // now optimize the moon a bit
         if (m_caelum_system->getMoon())
         {
@@ -135,6 +163,7 @@ void SkyManager::LoadCaelumScript(std::string script, int fogStart, int fogEnd)
             m_caelum_system->getMoon()->getMainLight()->setCastShadows(false);
         }
 
+        m_caelum_system->setManageAmbientLight(false); // Rig It: UpdateAmbient() does it, without the deep blue floor
         m_caelum_system->setEnsureSingleShadowSource(true);
         m_caelum_system->setEnsureSingleLightSource(true);
 

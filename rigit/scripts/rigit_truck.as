@@ -16,6 +16,8 @@ int kindOf(string id) { return KD_ID.find(id); }
 bool heavyKind(string k) { int i = kindOf(k); return i >= 0 && KD_KG[i] >= 60; }
 string kindTitle(string k) { int i = kindOf(k); return i >= 0 ? KD_TITLE[i] : k; }
 bool fitsSlot(string k, int s) { int i = kindOf(k); return i >= 0 && KD_FIT[i].find(s) >= 0; }
+bool isSuv(string k) { return k.findFirst("cab_suv") == 0; }
+bool fourDoors(string k) { return k == "cab_crew" || k == "cab_suv4" || k == "cab_suvx"; }
 int units(string k) { int i = kindOf(k); return i >= 0 ? KD_UNITS[i] : 0; }
 
 void initParts()
@@ -36,6 +38,7 @@ void initParts()
         array<string>@ a = KD_SLOTS[i].split(" ");
         for (uint j = 0; j < a.length(); j++) KD_FIT[i].insertLast(slotOf(a[j]));
         string k = KD_ID[i]; if (k.findFirst("bed_") == 0) KD_BEDSIZE[i] = vector3(1.79f + 0.48f * KD_UNITS[i], k == "bed_tow" ? 0.93f : k == "bed_flat" || k == "bed_fifth" ? 0.96f : 0.70f, k == "bed_flat" ? 0.95f : 0.76f);
+        if (isSuv(k)) KD_BEDSIZE[i] = vector3(k == "cab_suv4" ? 1.55f : 0.90f, 0.70f, 0.58f);          // the load floor behind the seats
     }
 }
 
@@ -77,7 +80,7 @@ class Rig
     void dirtAll(float d) { for (uint i = 0; i < NS; i++) dirt[i] = d; }
     float tail() const { return 3.94f + 0.48f * frame; }
     vector3 slotPos(int s) const { vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); return p; }
-    vector3 bedSize() const { int k = kindOf(kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
+    vector3 bedSize() const { int k = kindOf(isSuv(kind[S_CAB]) ? kind[S_CAB] : kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
 }
 array<Rig@> rigs;                                      // every vehicle we know the parts of
 Rig@ rig = null;                                       // the player's own
@@ -228,7 +231,7 @@ void updateTool(BeamClass@ t)
     {
         if (tool != T_NONE) { if (tool == T_SPRAY) say("Put the spray can away"); tool = T_NONE; }
         else if (carryId >= 0) say("Put that down first");
-        else { tool = T_WRENCH; say("Wrench out. Walk up to a part, Q picks between them. R puts it away", 4.f); }
+        else { tool = T_WRENCH; play("step_metal_2", pos, 0.25f); if (story && tutStep >= 0) say("Wrench out. Look at a part, Q picks between them. R puts it away", 4.f); }
     }
     rDown = r;
 }
@@ -264,11 +267,13 @@ string onProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
     for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) return "needs the " + lower(SL_TITLE[SL_ONI[s][i]]) + " first";
     for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return "the " + lower(SL_TITLE[SL_OFFI[s][i]]) + " is in the way";
-    if (SL_ID[s].findFirst("door_R") == 0 && r.kind[S_CAB] != "cab_crew") return "only a crew cab has rear doors";
+    if (SL_ID[s].findFirst("door_R") == 0 && !fourDoors(r.kind[S_CAB])) return "only crew cabs and four-door SUVs have rear doors";
     if (s == S_TAILGATE && r.bedSize().y > 0.8f) return "this bed has no tailgate";
+    if ((s == S_BED || s == S_TAILGATE) && isSuv(r.kind[S_CAB])) return "the SUV body reaches the tail, there's no room for a bed";
     if (s == S_CAB || s == S_BED)
     {
         string c = s == S_CAB ? k : r.kind[S_CAB], b = s == S_BED ? k : r.kind[S_BED]; int u = units(c) + units(b);
+        if (isSuv(c)) { if (b != "") return "it reaches the tail, take the bed off first"; if (u != r.frame) return "this body only fits the " + lower(FRAME_TITLE[u]) + " frame"; }
         if (u > r.frame) return "the " + lower(FRAME_TITLE[r.frame]) + " frame is too short for " + (c != "" && b != "" ? "a " + lower(kindTitle(c)) + " and a " + lower(kindTitle(b)) : "it") + (u < 4 ? ", it takes the " + lower(FRAME_TITLE[u]) + " frame" : ", no frame is that long");
     }
     return reachProblem(r, t, s);
@@ -288,9 +293,9 @@ void offerTruck(BeamClass@ t)
         bool fit = k != "" && !r.has(s) && fitsSlot(k, s), off = k == "" && tool == T_WRENCH && r.has(s);
         if (!fit && !off) continue;
         int c = SL_REACH[s] == 2 ? cornerOf(s) : -1; vector3 at = c >= 0 ? cornerPos(r, t, c) : fromTruck(t, r.slotPos(s));
-        vector3 dv = at - hand; dv.y *= 0.35f; float d = dv.length();
+        vector3 dv = at - hand; dv.y *= 0.35f; float d = dv.length(), off_ = aimOff(at);
         if (@held != null && heavyKind(k)) { float hd = flat(held.getPosition(), at); if (hd < d) d = hd; }
-        d /= reachOf(s); if (d > 1.f) continue;
+        d /= reachOf(s); if (d > 1.f) continue; d = d * 0.45f + clamp(off_, 0.f, 1.5f) * 0.55f;
         Near n; n.slot = s; n.d = d; n.why = fit ? onProblem(r, t, s, k) : offProblem(r, t, s);
         if (off && (n.why.findFirst("wheel first") >= 0 || n.why.findFirst("pads first") >= 0)) continue;      // what hides behind a wheel stays hidden
         uint at_ = 0; while (at_ < near_.length() && (near_[at_].why == "" ? 0.f : 10.f) + near_[at_].d <= (n.why == "" ? 0.f : 10.f) + n.d) at_++;
@@ -367,6 +372,7 @@ bool swapFrame(Rig@ r, int n)
 {
     int u = units(r.kind[S_CAB]) + units(r.kind[S_BED]);
     if (u > n) { bad("The " + lower(kindTitle(r.kind[S_CAB])) + " and " + lower(kindTitle(r.kind[S_BED])) + " don't fit on that frame"); return false; }
+    if (isSuv(r.kind[S_CAB]) && u != n) { bad("That SUV body only fits the " + lower(FRAME_TITLE[u]) + " frame"); return false; }
     r.frame = n; refit(r, "fr_"); good(FRAME_TITLE[n] + " frame under it"); saveSoon(); return true;
 }
 

@@ -181,6 +181,162 @@ String GameScript::getCaelumTime()
     return result;
 }
 
+void GameScript::glowMaterial(const std::string& name, float strength)
+{
+    Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().getByName(name);
+    if (!mat)
+        return;
+    for (Ogre::Technique* tech : mat->getTechniques())
+    {
+        bool special = false; // a pass called 'glow' is there for just this: lit windows, signs
+        for (Ogre::Pass* pass : tech->getPasses())
+            if (pass->getName().compare(0, 4, "glow") == 0) { special = true; pass->setSelfIllumination(strength, strength, strength * 0.94f); }
+        if (!special)
+            for (Ogre::Pass* pass : tech->getPasses())
+            {
+                const Ogre::ColourValue c = pass->getNumTextureUnitStates() > 0 ? Ogre::ColourValue::White : pass->getAmbient();
+                pass->setSelfIllumination(c.r * strength, c.g * strength, c.b * strength * 0.94f);
+            }
+    }
+}
+
+int GameScript::addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees)
+{
+    static int counter = 0;
+    if (!this->HaveSimTerrain(__FUNCTION__))
+        return -1;
+    const int id = ++counter;
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    const std::string name = "rigit_lamp_" + TOSTRING(id);
+    Ogre::Light* l = sm->createLight(name);
+    l->setType(cone_degrees > 0.f ? Ogre::Light::LT_SPOTLIGHT : Ogre::Light::LT_POINT);
+    if (cone_degrees > 0.f)
+        l->setSpotlightRange(Ogre::Degree(cone_degrees * 0.45f), Ogre::Degree(cone_degrees), 1.0f);
+    l->setDiffuseColour(col);
+    l->setSpecularColour(col * 0.4f);
+    l->setAttenuation(range, 0.75f, 0.6f / range, 3.0f / (range * range));
+    l->setCastShadows(false);
+    l->setLightMask(cone_degrees > 0.f ? 0xFFFFFFFF : LAMP_LIGHT_MASK);
+    Ogre::SceneNode* node = sm->getRootSceneNode()->createChildSceneNode(name, pos);
+    l->setDirection(Ogre::Vector3::NEGATIVE_UNIT_Z);
+    node->attachObject(l);
+    return id;
+}
+
+void GameScript::setLamp(int id, bool on)
+{
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    const std::string name = "rigit_lamp_" + TOSTRING(id);
+    if (sm->hasLight(name))
+        sm->getLight(name)->setVisible(on);
+}
+
+void GameScript::aimLamp(int id, const Ogre::Vector3& pos, const Ogre::Vector3& dir)
+{
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    const std::string name = "rigit_lamp_" + TOSTRING(id);
+    if (!sm->hasLight(name) || !sm->hasSceneNode(name))
+        return;
+    sm->getSceneNode(name)->setPosition(pos);
+    if (dir.squaredLength() > 0.01f)
+        sm->getSceneNode(name)->setDirection(dir, Ogre::Node::TS_WORLD, Ogre::Vector3::NEGATIVE_UNIT_Z);
+}
+
+void GameScript::tintLamp(int id, const Ogre::ColourValue& col)
+{
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    const std::string name = "rigit_lamp_" + TOSTRING(id);
+    if (sm->hasLight(name))
+        sm->getLight(name)->setDiffuseColour(col);
+}
+
+void GameScript::lightPool(const std::string& name, const std::string& material, const Ogre::Vector3& from, const Ogre::Vector3& dir, float near_dist, float far_dist, float near_width, float far_width, float strength)
+{
+    // The land and the roads are too coarse for lamps to show on them, so a lamp's light is laid over the ground as a fine net
+    // that brightens what is below it.
+    if (!this->HaveSimTerrain(__FUNCTION__))
+        return;
+    Ogre::SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    const std::string id = "rigit_pool_" + name;
+    Ogre::ManualObject* mo = nullptr;
+    if (sm->hasManualObject(id))
+        mo = sm->getManualObject(id);
+    if (strength <= 0.01f)
+    {
+        if (mo) mo->setVisible(false);
+        return;
+    }
+    const int ROWS = 26, COLS = 14;
+    const bool fresh = (mo == nullptr);
+    if (fresh)
+    {
+        mo = sm->createManualObject(id);
+        mo->setDynamic(true);
+        mo->setCastShadows(false);
+        mo->setRenderQueueGroup(Ogre::RENDER_QUEUE_6);
+        mo->estimateVertexCount((ROWS + 1) * (COLS + 1));
+        mo->estimateIndexCount(ROWS * COLS * 6);
+        sm->getRootSceneNode()->attachObject(mo);
+        mo->begin(material, Ogre::RenderOperation::OT_TRIANGLE_LIST);
+    }
+    else
+    {
+        mo->beginUpdate(0);
+    }
+    mo->setVisible(true);
+    Ogre::Vector3 d(dir.x, 0.f, dir.z);
+    if (d.squaredLength() < 1e-4f) d = Ogre::Vector3::UNIT_X;
+    d.normalise();
+    const Ogre::Vector3 side(-d.z, 0.f, d.x);
+    Collisions* col = App::GetGameContext()->GetTerrain()->GetCollisions();
+    float level = from.y;
+    for (int j = 0; j <= ROWS; j++)
+    {
+        const float t = static_cast<float>(j) / ROWS, r = near_dist + (far_dist - near_dist) * (0.35f * t + 0.65f * t * t);
+        const float w = near_width + (far_width - near_width) * (r - near_dist) / (far_dist - near_dist);
+        float mid = 0.f;
+        for (int i = 0; i <= COLS; i++)
+        {
+            const float s = (static_cast<float>(i) / COLS - 0.5f) * 2.f;
+            const Ogre::Vector3 p = from + d * r + side * (s * w * 0.5f);
+            float y = col->getSurfaceHeightBelow(p.x, p.z, level + 1.0f);
+            const float slope = std::abs(y - from.y) / std::max(r, 1.f);
+            const float v = strength * Ogre::Math::Clamp(1.6f - slope * 2.2f, 0.f, 1.f);
+            if (i == COLS / 2) mid = y;
+            // nearer the lamp the light meets the ground more squarely; the net floats a little higher far away, against flicker
+            mo->position(p.x, y + 0.03f + r * 0.0035f, p.z);
+            mo->textureCoord(static_cast<float>(i) / COLS, 1.f - (r - near_dist) / (far_dist - near_dist));
+            mo->colour(v, v, v);
+        }
+        level = std::max(mid, from.y - 1.5f - r * 0.12f) + 0.8f + r * 0.02f;
+    }
+    for (int j = 0; j < ROWS; j++)
+        for (int i = 0; i < COLS; i++)
+        {
+            const uint32_t a = j * (COLS + 1) + i, b = a + 1, c = a + COLS + 1, e = c + 1;
+            mo->triangle(a, b, c); mo->triangle(b, e, c);
+        }
+    mo->end();
+    mo->setBoundingBox(Ogre::AxisAlignedBox::BOX_INFINITE);
+}
+
+float GameScript::getHour()
+{
+#ifdef USE_CAELUM
+    if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->getSkyManager())
+        return App::GetGameContext()->GetTerrain()->getSkyManager()->GetHour();
+#endif // USE_CAELUM
+    return 12.f;
+}
+
+void GameScript::setHour(float hour)
+{
+#ifdef USE_CAELUM
+    if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->getSkyManager())
+        App::GetGameContext()->GetTerrain()->getSkyManager()->SetHour(hour);
+#endif // USE_CAELUM
+}
+
 void GameScript::setCaelumTime(float value)
 {
 #ifdef USE_CAELUM

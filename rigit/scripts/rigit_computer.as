@@ -36,7 +36,8 @@ string groupName(int g) { return g == GRP_FRAMES ? "Frames" : g < int(GROUPS.len
 int lying(string k) { int n = 0; for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == k && cargoIds.find(things[i].getId()) < 0 && !isStationCan(things[i])) n++; return n; }
 bool slotUsed(int s)                                     // does this truck have the place at all?
 {
-    if (SL_ID[s].findFirst("door_R") == 0) return rig.kind[S_CAB] == "cab_crew";
+    if (SL_ID[s].findFirst("door_R") == 0) return fourDoors(rig.kind[S_CAB]);
+    if ((s == S_BED || s == S_TAILGATE) && isSuv(rig.kind[S_CAB])) return false;
     if (s == S_TAILGATE) return !rig.has(S_BED) || rig.bedSize().y < 0.8f; return true;
 }
 string wantFor(int s)                                    // what to put back in an empty or worn place
@@ -51,7 +52,7 @@ void fitState(string k, string &out t, color &out c)
     int miss = 0, on = 0, used = 0, first = -1; float worst = 1.f;
     for (uint n = 0; n < KD_FIT[i].length(); n++) { int s = KD_FIT[i][n]; if (first < 0) first = s; if (!slotUsed(s)) continue; used++; if (!rig.has(s)) miss++; else if (rig.kind[s] == k) { on++; if (rig.cond[s] < worst) worst = rig.cond[s]; } }
     int have = lying(k); string spare = have > 0 ? ", " + have + " waiting in the garage" : "";
-    if (used == 0) { t = first == S_TAILGATE ? "Your bed has no tailgate" : "Needs a crew cab"; c = S_DIM; return; }
+    if (used == 0) { t = first == S_BED || (first == S_TAILGATE && isSuv(rig.kind[S_CAB])) ? "An SUV body leaves no room for a bed" : first == S_TAILGATE ? "Your bed has no tailgate" : "Needs a crew cab or four-door SUV"; c = S_DIM; return; }
     if (first == S_CAB || first == S_BED) { string f = fitNote(i); if (f != "" && on == 0) { t = f.substr(3, f.length() - 4); t = upper(t.substr(0, 1)) + t.substr(1); c = S_WARN; return; } }
     if (miss > 0) { t = (KD_FIT[i].length() > 1 ? "Missing on " + miss + " corner" + (miss > 1 ? "s" : "") : "Missing on your truck") + spare; c = have >= miss ? S_OK : S_BAD; return; }
     if (on > 0) { t = "On your truck, " + (on > 1 ? "worst at " : "") + pct(worst) + spare; c = worst < 0.25f ? S_BAD : worst < 0.5f ? S_WARN : S_OK; return; }
@@ -77,6 +78,7 @@ void buyFrame(int n)
     BeamClass@ t = actorById(truckId); float c = frameCost(n);
     if (@t == null || flat(t.getVehiclePosition(), gLift) > 8.f) { tell("Bring the truck into the garage first", true); return; }
     if (units(rig.kind[S_CAB]) + units(rig.kind[S_BED]) > n) { tell("Your " + lower(kindTitle(rig.kind[S_CAB])) + " and " + lower(kindTitle(rig.kind[S_BED])) + " don't fit on it", true); return; }
+    if (isSuv(rig.kind[S_CAB])) { tell("An SUV body only fits the frame it was made for. It has to come off first", true); return; }
     if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; play("cash"); saveSoon(); swapFrame(rig, n); tell(FRAME_TITLE[n] + " frame fitted, everything back on it"); flashTime = 0.f;
 }
@@ -120,7 +122,7 @@ void runShop(float dt)
     if (site < 0) home(win, wins); else { window(win, wins); }
     // task bar
     vector2 tb(0, DS.y - bar); fillBox(tb, vector2(DS.x, bar), rgb(0x12191d)); if (button(tb + vector2(14, 9) * U, vector2(170, 44) * U, "Log off", rgb(0x33424b), w)) closeScreen();
-    txt(F_TEXT, 20, tb + vector2(204, 20) * U, rgb(0x8d9aa3), "Redfield Garage, parts computer"); array<string>@ tm = game.getCaelumTime().split(":"); int hh = tm.length() > 1 ? int(parseInt(tm[0])) % 24 : 9, mm = tm.length() > 1 ? int(parseInt(tm[1])) : 0; string clock = (hh % 12 == 0 ? 12 : hh % 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " AM" : " PM");
+    txt(F_TEXT, 20, tb + vector2(204, 20) * U, rgb(0x8d9aa3), "Redfield Garage, parts computer"); string clock = clockText();
     txtRight(F_BOLD, 22, tb + vector2(DS.x - 22 * U, 18 * U), w, clock); float cx = DS.x - 22 * U - wide(F_BOLD, 22, clock) - 30 * U; txtRight(F_HEAD, 34, tb + vector2(cx, 10 * U), rgb(0x8be39b), cash(money));
     if (screenTime > 0.3f && ImGui::IsKeyPressed(KC_Q, false)) closeScreen();
     endScreen();
@@ -185,7 +187,7 @@ void goods(vector2 o, vector2 ps, Store@ st)
         if (chip > 0 && chip - 1 != int(gi)) continue; int g = st.groups[gi];
         if (g == GRP_FRAMES) for (int f = 0; f < 4; f++)
         {
-            vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; bool on = f == rig.frame, fits = units(rig.kind[S_CAB]) + units(rig.kind[S_BED]) <= f;
+            vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; int need = units(rig.kind[S_CAB]) + units(rig.kind[S_BED]); bool on = f == rig.frame, fits = isSuv(rig.kind[S_CAB]) ? need == f : need <= f;
             if (card(a, z, "frame_" + f, FRAME_TITLE[f] + " frame", "Room for a " + room(f) + ".", on ? "Under your truck" : fits ? "Fits what you have" : "Too short for your cab and bed", on || fits ? S_OK : S_WARN, on ? "" : cash(frameCost(f)), on ? "Fitted" : "Swap", !on, st.bg, st.fg, false)) buyFrame(f);
         }
         else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : "Twenty liters. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
