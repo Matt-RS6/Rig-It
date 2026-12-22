@@ -63,8 +63,28 @@ void begin()
     game.log("[RigIt] map " + mapName + (story ? ", story" : ", sandbox"));
 }
 
+// A save remembers where its garage stood. When the map is rebuilt and the garage moves, everything in it moves along.
+bool moved = false; vector3 oldHome; float oldYaw = 0.f;
+void readHome()
+{
+    oldHome = db.exists("home") ? db.getVector3("home") : vector3(21103.65f, 300.76f, 20464.44f); oldYaw = db.exists("home") ? db.getFloat("homeYaw") : 93.08f;
+    moved = flat(oldHome, G_LIFT) > 0.5f || abs(oldHome.y - G_LIFT.y) > 0.5f || abs(oldYaw - GARAGE_YAW) > 0.5f;
+    if (moved) game.log("[RigIt] the garage has moved since this save, moving everything along");
+}
+vector3 newPlace(vector3 p)
+{
+    if (!moved) return p;
+    if (flat(p, oldHome) < 60.f)
+    {
+        float a = oldYaw * 0.0174533f, dx = p.x - oldHome.x, dz = p.z - oldHome.z;
+        return garagePoint(dx * cos(a) - dz * sin(a), dx * sin(a) + dz * cos(a), p.y - oldHome.y);
+    }
+    p.y = game.getGroundHeight(vector3(p.x, 3000.f, p.z)) + 0.05f; return p;       // left somewhere out in the world: on whatever is there now
+}
+
 void startStory()
 {
+    moved = false;
     gLift = G_LIFT; gYaw = GARAGE_YAW;
     CVarClass@ slot = console.cVarFind("rigit_slot"); @db = LocalStorageClass(@slot != null && slot.getStr() != "" ? slot.getStr() : "rigit_story", "game", "Savegames");
     CVarClass@ fresh = console.cVarFind("rigit_new_game");
@@ -74,8 +94,8 @@ void startStory()
     if (isNew) setupTutorial();
     else
     {
-        load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
-        if (flat(was, G_LIFT) > 6.f) { at = was; yaw = db.getFloat("truckYaw"); onLift = false; }
+        readHome(); load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
+        if (!moved && flat(was, G_LIFT) > 6.f) { at = was; yaw = db.getFloat("truckYaw"); onLift = false; }
     }
     BeamClass@ t = spawnRigAt(rig, at, yaw); if (@t == null) return;
     truckId = rig.id; setFuel(t, fuel); t.setParkingBrake(true);
@@ -87,11 +107,11 @@ void startStory()
     }
     else
     {
-        game.setPersonPosition(db.getVector3("playerPos"));
+        vector3 stood = db.getVector3("playerPos"); game.setPersonPosition(moved ? (flat(stood, oldHome) < 40.f ? newPlace(stood) : G_START) : stood);
         int n = db.getInt("items");
         for (int i = 0; i < n; i++)
         {
-            string k = "item" + i; vector3 p = db.getVector3(k + "pos"); string kind = newName(db.getString(k));
+            string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k));
             ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
             if (@a == null || kindOf(kind) < 0) continue;
             if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
@@ -119,7 +139,7 @@ string newName(string k)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setFloat("odo", rig.odo);
+    db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setFloat("odo", rig.odo);
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     bool onLift = flat(t.getVehiclePosition(), gLift) < 6.f;

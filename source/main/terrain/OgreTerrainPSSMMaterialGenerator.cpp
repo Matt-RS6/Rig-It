@@ -41,6 +41,8 @@ THE SOFTWARE.
 
 namespace Ogre {
 //---------------------------------------------------------------------
+static const uint BUMPY_LAYERS = 3; // Rig It: see getMaxLayers()
+
 TerrainPSSMMaterialGenerator::TerrainPSSMMaterialGenerator()
 {
     // define the layers
@@ -230,8 +232,16 @@ uint8 TerrainPSSMMaterialGenerator::SM2Profile::getMaxLayers(const Terrain* terr
         freeTextureUnits -= numShadowTextures;
     }
 
+    if (!mLightmapEnabled)
+        ++freeTextureUnits;
+
     // each layer needs 2.25 units (1xdiffusespec, 1xnormalheight, 0.25xblend)
-    return static_cast<uint8>(freeTextureUnits / 2.16f);
+    // Rig It: only the first few layers have a relief of their own (grass, field, rock); sand, snow and paving do without,
+    // or the last layer would find no free slot and every town would stand on grass.
+    int layers = 0;
+    while (layers < 8 && (layers + 1) + std::min<int>(layers + 1, BUMPY_LAYERS) + (layers + 3) / 4 <= freeTextureUnits)
+        ++layers;
+    return static_cast<uint8>(layers);
 }
 
 //---------------------------------------------------------------------
@@ -319,6 +329,8 @@ void TerrainPSSMMaterialGenerator::SM2Profile::addTechnique(
 
     // Only supporting one pass
     Pass* pass = tech->createPass();
+    // Rig It: far land is drawn coarser, off by up to MaxPixelError pixels. Sink it by that much in depth, so it never pokes through a road.
+    if (tt != RENDER_COMPOSITE_MAP) pass->setDepthBias(-1.f, -3.f);
 
     GpuProgramManager& gmgr = GpuProgramManager::getSingleton();
     HighLevelGpuProgramManager& hmgr = HighLevelGpuProgramManager::getSingleton();
@@ -388,7 +400,8 @@ void TerrainPSSMMaterialGenerator::SM2Profile::addTechnique(
             // diffuse / specular
             pass->createTextureUnitState(terrain->getLayerTextureName(i, 0));
             // normal / height
-            pass->createTextureUnitState(terrain->getLayerTextureName(i, 1));
+            if (i < BUMPY_LAYERS)
+                pass->createTextureUnitState(terrain->getLayerTextureName(i, 1));
         }
     }
     else
@@ -1033,8 +1046,9 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpHeader(
         {
             outStream << ", uniform sampler2D difftex" << i
                 << " : register(s" << currentSamplerIdx++ << ")\n";
-            outStream << ", uniform sampler2D normtex" << i
-                << " : register(s" << currentSamplerIdx++ << ")\n";
+            if (i < BUMPY_LAYERS)
+                outStream << ", uniform sampler2D normtex" << i
+                    << " : register(s" << currentSamplerIdx++ << ")\n";
         }
     }
 
@@ -1183,7 +1197,7 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpLayer(
     // calculate lighting here if normal mapping
     if (prof->isLayerNormalMappingEnabled())
     {
-        if (prof->isLayerParallaxMappingEnabled() && tt != RENDER_COMPOSITE_MAP)
+        if (layer < BUMPY_LAYERS && prof->isLayerParallaxMappingEnabled() && tt != RENDER_COMPOSITE_MAP)
         {
             // modify UV - note we have to sample an extra time
             outStream << "	displacement = tex2D(normtex" << layer << ", uv" << layer << ").a\n"
@@ -1192,7 +1206,10 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpLayer(
         }
 
         // access TS normal map
-        outStream << "	TSnormal = expand(tex2D(normtex" << layer << ", uv" << layer << ")).rgb;\n";
+        if (layer < BUMPY_LAYERS)
+            outStream << "	TSnormal = expand(tex2D(normtex" << layer << ", uv" << layer << ")).rgb;\n";
+        else
+            outStream << "	TSnormal = float3(0, 0, 1);\n";
         outStream << "	TShalfAngle = normalize(TSlightDir + TSeyeDir);\n";
         outStream << "	litResLayer = lit(dot(TSlightDir, TSnormal), dot(TShalfAngle, TSnormal), scaleBiasSpecular.z);\n";
         if (!layer)

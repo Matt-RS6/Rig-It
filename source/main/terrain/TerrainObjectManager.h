@@ -25,6 +25,7 @@
 #include "Application.h"
 
 #include "ODefFileFormat.h"
+#include "Forest.h"
 #include "MeshObject.h"
 #include "ProceduralManager.h"
 #include "SurveyMapEntity.h"
@@ -39,6 +40,7 @@
 #endif //USE_PAGED
 
 #include <map>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 
@@ -146,6 +148,7 @@ protected:
     Ogre::SceneNode*          m_tobj_grouping_node = nullptr; //!< For even more readable scene graph (via inspector script)
     Ogre::SceneNode*          m_angelscript_grouping_node = nullptr; //!< For even more readable scene graph (via inspector script)
 
+    std::unique_ptr<Forest> m_forest; //!< Rig It: our own woods; the paged forest library is only used for grass
 #ifdef USE_PAGED
     std::vector<Forests::PagedGeometry*> m_paged_geometry;
 #endif //USE_PAGED

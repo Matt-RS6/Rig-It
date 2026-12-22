@@ -80,7 +80,7 @@ def materials(out):
         M.append(f'material rigit_sign_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient 1 1 1\n      diffuse 1 1 1\n      emissive 0.15 0.15 0.15\n      texture_unit\n      {{\n        texture rigit_sign_{n}.png\n      }}\n    }}\n  }}\n}}\n')
     P = 'pass%s\n    {\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive %s\n      scene_blend dest_colour one\n      depth_write off\n      depth_bias 6 3\n      cull_hardware none\n      fog_override true none\n      texture_unit\n      {\n        texture %s\n        tex_address_mode clamp\n      }\n    }\n'
     for n, tex, em in (('beam', 'rigit_beam.png', 'vertexcolour'), ('spot', 'rigit_spot.png', 'vertexcolour'), ('lamp_pool', 'rigit_spot.png', '0 0 0')):
-        M.append(f'material rigit_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n' + ''.join('    '+P % ('' if em[0] == 'v' else ' glow%d' % i, em, tex) for i in range(3)) + '  }\n}\n')
+        M.append(f'material rigit_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n' + ''.join('    '+P % ('' if em[0] == 'v' else ' glow%d' % i, em, tex) for i in range(3)) + ('    '+(P % (' glow3', em, 'rigit_lampglow.png')).replace('dest_colour one', 'add') if n == 'lamp_pool' else '') + '  }\n}\n')
     pools(out)
     M.append('material rigit_marker\n{\n  technique\n  {\n    pass\n    {\n      lighting off\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n      texture_unit\n      {\n        colour_op_ex source1 src_manual src_current 1.0 0.80 0.25\n        alpha_op_ex source1 src_manual src_current 0.35\n      }\n    }\n  }\n}\n')
     M.append('material rigit_marker_way\n{\n  technique\n  {\n    pass\n    {\n      lighting off\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n      texture_unit\n      {\n        colour_op_ex source1 src_manual src_current 0.25 0.55 1.0\n        alpha_op_ex source1 src_manual src_current 0.35\n      }\n    }\n  }\n}\n')
@@ -95,6 +95,7 @@ def pools(out):
     r = np.sqrt(sx**2+((y-0.5)*2)**2); b = np.clip(1-r, 0, 1); b = b*b*(3-2*b)
     for n, k in (('beam', a), ('spot', b)):
         k = np.clip(k, 0, 1); Image.fromarray((np.dstack([k, k*0.96, k*0.86])*255).astype('uint8')).save(os.path.join(out, f'rigit_{n}.png'))
+    b = np.clip(1-r, 0, 1)**1.6; Image.fromarray((np.dstack([b*.40, b*.30, b*.17])*255).astype('uint8')).save(os.path.join(out, 'rigit_lampglow.png'))
 
 def build(out):
     materials(out)

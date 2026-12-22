@@ -59,5 +59,5 @@ D = [s for s in sites if s['kind'] == 'depot']; F = [s for s in sites if s['kind
 L += ['', 'array<string> DEPOT_TOWN = {' + ', '.join('"%s"' % s['town'] for s in D) + '};', 'array<float> DEPOT_YAW = {' + ', '.join('%.2ff' % s['yaw'] for s in D) + '};']
 for k, v in DEPOT.items(): L.append(f'array<vector3> DEPOT_{k.upper()} = {{' + ', '.join(at(s, v) for s in D) + '};')
 L += ['', 'const vector3 FARM_ZONE = %s;' % at(F, DEPOT['zone']), 'const vector3 FARM_PARK = %s;' % at(F, DEPOT['park']), '']
-open('/home/claude/rig-it/rigit/scripts/rigit_sites.as', 'w').write('\n'.join(L))
+open('/home/claude/world5/rigit_sites.as', 'w').write('\n'.join(L))
 for s in sites: print('%-7s %-12s %.0f,%.0f y %.1f rough %.1f'%(s['kind'], s['town'], s['x'], s['z'], s['y'], s['rough']))

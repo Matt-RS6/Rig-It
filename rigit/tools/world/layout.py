@@ -20,19 +20,19 @@ CITIES = {
     # name: (u, v, kind, radius_u)
     "Harbor City": (0.835, 0.515, "metro",  0.085),
     "Westfield":   (0.235, 0.705, "capital",0.06),
-    "Pinecrest":   (0.40,  0.52,  "town",   0.016),
-    "Millbrook":   (0.515, 0.145, "town",   0.016),
-    "Northshore":  (0.79,  0.22,  "town",   0.022),
-    "Elk Ridge":   (0.155, 0.585, "town",   0.016),
-    "Dunmore":     (0.30,  0.86,  "town",   0.020),
+    "Pinecrest":   (0.4700, 0.5790,  "town",   0.016),
+    "Millbrook":   (0.5370, 0.1330, "town",   0.016),
+    "Northshore":  (0.7968, 0.2571,  "town",   0.022),
+    "Elk Ridge":   (0.2920, 0.6000, "town",   0.016),
+    "Dunmore":     (0.2870, 0.8080,  "town",   0.020),
     "Fairhaven":   (0.50,  0.83,  "town",   0.022),
-    "Southport":   (0.725, 0.785, "town",   0.020),
+    "Southport":   (0.7390, 0.7345, "town",   0.020),
     "Redfield":    (0.64,  0.65,  "town",   0.020),
     # south coast
-    "Seabright":   (0.38,  0.885, "town",   0.016),
+    "Seabright":   (0.3835, 0.8800, "town",   0.016),
     "Gull Bay":    (0.47,  0.900, "town",   0.017),
     "Sandhaven":   (0.56,  0.912, "town",   0.016),
-    "Cedar Point": (0.635, 0.900, "town",   0.015),
+    "Cedar Point": (0.6320, 0.8960, "town",   0.015),
 }
 CAPITOL = (0.235, 0.705)
 DOWNTOWN = (0.835, 0.885, 0.49, 0.545)   # u0,u1,v0,v1 of the dense grid by the shore

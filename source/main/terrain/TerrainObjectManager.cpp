@@ -76,6 +76,7 @@ TerrainObjectManager::TerrainObjectManager(Terrain* terrainManager) :
 
 TerrainObjectManager::~TerrainObjectManager()
 {
+    m_forest.reset();
     for (MeshObject* mo : m_mesh_objects)
     {
         if (mo)
@@ -280,122 +281,11 @@ void TerrainObjectManager::ProcessTree(
     float gridspacing, float highdens,
     int minDist, int maxDist, int mapsizex, int mapsizez)
 {
-#ifdef USE_PAGED
-    if (strnlen(ColorMap, 3) == 0)
-    {
-        LOG("tree ColorMap map zero!");
-        return;
-    }
-    if (strnlen(DensityMap, 3) == 0)
-    {
-        LOG("tree DensityMap zero!");
-        return;
-    }
-    Forests::DensityMap *densityMap = Forests::DensityMap::load(DensityMap, Forests::CHANNEL_COLOR);
-    if (!densityMap)
-    {
-        LOG("could not load densityMap: "+String(DensityMap));
-        return;
-    }
-    densityMap->setFilter(Forests::MAPFILTER_BILINEAR);
-    //densityMap->setMapBounds(TRect(0, 0, mapsizex, mapsizez));
-
-    PagedGeometry* geom = new PagedGeometry();
-    geom->setTempDir(App::sys_cache_dir->getStr() + PATH_SLASH);
-    geom->setCamera(App::GetCameraManager()->GetCamera());
-    geom->setPageSize(50);
-    geom->setInfinite();
-    Ogre::TRect<Ogre::Real> bounds = TBounds(0, 0, mapsizex, mapsizez);
-    geom->setBounds(bounds);
-
-    //Set up LODs
-    //trees->addDetailLevel<EntityPage>(50);
-    float min = minDist * terrainManager->getPagedDetailFactor();
-    if (min < 10)
-        min = 10;
-    geom->addDetailLevel<BatchPage>(min, min / 2);
-    float max = maxDist * terrainManager->getPagedDetailFactor();
-    if (max < 10)
-        max = 10;
-
-    // Check if farther details level is greater than closer
-    if (max / 10 > min / 2)
-    {
-        geom->addDetailLevel<ImpostorPage>(max, max / 10);
-    }
-
-    TreeLoader2D *treeLoader = new TreeLoader2D(geom, TBounds(0, 0, mapsizex, mapsizez));
-    treeLoader->setMinimumScale(scalefrom);
-    treeLoader->setMaximumScale(scaleto);
-    geom->setPageLoader(treeLoader);
-    treeLoader->setHeightFunction(&getTerrainHeight);
-    if (String(ColorMap) != "none")
-    {
-        treeLoader->setColorMap(ColorMap);
-    }
-
-    Entity* curTree = App::GetGfxScene()->GetSceneManager()->createEntity(String("paged_") + treemesh + TOSTRING(m_paged_geometry.size()), treemesh);
-
-    if (gridspacing > 0)
-    {
-        // grid style
-        for (float x=0; x < mapsizex; x += gridspacing)
-        {
-            for (float z=0; z < mapsizez; z += gridspacing)
-            {
-                float density = densityMap->_getDensityAt_Unfiltered(x, z, bounds);
-                if (density < 0.8f) continue;
-                float nx = x + gridspacing * 0.5f;
-                float nz = z + gridspacing * 0.5f;
-                float yaw = Math::RangeRandom(yawfrom, yawto);
-                float scale = Math::RangeRandom(scalefrom, scaleto);
-                Vector3 pos = Vector3(nx, 0, nz);
-                treeLoader->addTree(curTree, pos, Degree(yaw), (Ogre::Real)scale);
-                if (strlen(treeCollmesh))
-                {
-                    pos.y = terrainManager->getHeightAt(pos.x, pos.z);
-                    scale *= 0.1f;
-                    terrainManager->GetCollisions()->addCollisionMesh(curTree->getName(), String(treeCollmesh), pos, Quaternion(Degree(yaw), Vector3::UNIT_Y), Vector3(scale, scale, scale));
-                }
-            }
-        }
-    }
-    else
-    {
-        float gridsize = 10;
-        if (gridspacing < 0 && gridspacing != 0)
-        {
-            gridsize = -gridspacing;
-        }
-        float hd = highdens;
-        // normal style, random
-        for (float x=0; x < mapsizex; x += gridsize)
-        {
-            for (float z=0; z < mapsizez; z += gridsize)
-            {
-                if (highdens < 0) hd = Math::RangeRandom(0, -highdens);
-                float density = densityMap->_getDensityAt_Unfiltered(x, z, bounds);
-                int numTreesToPlace = (int)((float)(hd) * density * terrainManager->getPagedDetailFactor());
-                float nx=0, nz=0;
-                while(numTreesToPlace-->0)
-                {
-                    nx = Math::RangeRandom(x, x + gridsize);
-                    nz = Math::RangeRandom(z, z + gridsize);
-                    float yaw = Math::RangeRandom(yawfrom, yawto);
-                    float scale = Math::RangeRandom(scalefrom, scaleto);
-                    Vector3 pos = Vector3(nx, 0, nz);
-                    treeLoader->addTree(curTree, pos, Degree(yaw), (Ogre::Real)scale);
-                    if (strlen(treeCollmesh))
-                    {
-                        pos.y = terrainManager->getHeightAt(pos.x, pos.z);
-                        terrainManager->GetCollisions()->addCollisionMesh(treemesh, String(treeCollmesh),pos, Quaternion(Degree(yaw), Vector3::UNIT_Y), Vector3(scale, scale, scale));
-                    }
-                }
-            }
-        }
-    }
-    m_paged_geometry.push_back(geom);
-#endif //USE_PAGED
+    // Rig It: woods of our own (see Forest.h). The paged forest library cut densities below one tree per cell down to none.
+    if (!m_forest) m_forest.reset(new Forest(terrainManager));
+    const int planted = m_forest->Plant(treemesh, DensityMap, treeCollmesh, std::abs(highdens), std::abs(gridspacing) > 0.f ? std::abs(gridspacing) : 10.f,
+        yawfrom, yawto, scalefrom, scaleto, (float)mapsizex, (float)mapsizez, terrainManager->getPagedDetailFactor());
+    LOG(fmt::format("[RoR|Terrain] {} trees '{}' planted", planted, treemesh));
 }
 
 void TerrainObjectManager::ProcessGrass(
@@ -1097,6 +987,7 @@ void TerrainObjectManager::LoadPredefinedActors()
 
 bool TerrainObjectManager::UpdateTerrainObjects(float dt)
 {
+    if (m_forest) m_forest->Update(App::GetCameraManager()->GetCameraNode()->getPosition(), App::gfx_sight_range->getFloat() >= 4999.f ? 1e6f : App::gfx_sight_range->getFloat());
 #ifdef USE_PAGED
     for (auto geom : m_paged_geometry)
     {

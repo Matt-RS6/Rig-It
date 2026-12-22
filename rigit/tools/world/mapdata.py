@@ -8,8 +8,7 @@ DST = sys.argv[1]+'/'
 ROADS = json.load(open('roads.json'))
 CLS = {'interstate': 0, 'state': 1, 'arterial': 2, 'street': 3, 'ramp': 4}
 # the link roads to the towns were generated without a number
-NUMBER = {'Northshore connector': 'SR-99', 'Seabright connector': 'SR-56', 'Gull Bay connector': 'SR-58', 'Sandhaven connector': 'SR-60', 'Southport connector': 'SR-25',
-          'Cedar Point connector': 'SR-2', 'Redfield connector': 'SR-48', 'Pinecrest connector': 'SR-16', 'Elk Ridge connector': 'SR-18'}
+NUMBER = {}
 label = lambda r: NUMBER.get(r['name'], r['name']) if r['cls'] in ('interstate', 'state') else ''
 
 # ------------------------------------------------------------------ the picture

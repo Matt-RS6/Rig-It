@@ -9,7 +9,6 @@ array<int> adjAt, adj; array<array<int>@> cells;                                
 array<vector2> shP; array<int> shN, shI; array<bool> shBig, shMid;                    // places for road numbers
 
 const array<string> TOWN = {"Harbor City", "Westfield", "Pinecrest", "Millbrook", "Northshore", "Elk Ridge", "Dunmore", "Fairhaven", "Southport", "Redfield", "Seabright", "Gull Bay", "Sandhaven", "Cedar Point"};
-const array<float> TOWN_U = {.835f, .235f, .40f, .515f, .79f, .155f, .30f, .50f, .725f, .64f, .38f, .47f, .56f, .635f}, TOWN_V = {.515f, .705f, .52f, .145f, .22f, .585f, .86f, .83f, .785f, .65f, .885f, .90f, .912f, .90f};
 const array<string> SIGHT = {"Mount Rigby", "Haldane Ridge", "Calder Gorge", "Lake Merrin", "Lake Calumet", "Calder River", "Harbor Bay", "Open Ocean"};
 const array<float> SIGHT_U = {.35f, .665f, .528f, .715f, .808f, .70f, .925f, .93f}, SIGHT_V = {.31f, .19f, .25f, .470f, .662f, .4555f, .56f, .14f};
 const array<bool> SIGHT_WET = {false, false, false, true, true, true, true, true};
@@ -166,7 +165,7 @@ void pickVisible(array<int>@ outp, float margin)
     vector2 a = fromMap(vA) - vector2(margin, margin), b = fromMap(vB) + vector2(margin, margin); outp.resize(0);
     for (uint i = 0; i < mlC.length(); i++)
     {
-        int c = mlC[i]; if ((c == C_STREET && vS < 0.075f) || (c == C_RAMP && vS < 0.10f) || (c == C_ART && vS < 0.045f)) continue;
+        int c = mlC[i]; if ((c == C_STREET && vS < 0.075f) || (c == C_RAMP && vS < 0.036f * U) || (c == C_ART && vS < 0.022f * U)) continue;
         if (mlB[i*4] > b.x || mlB[i*4+1] > b.y || mlB[i*4+2] < a.x || mlB[i*4+3] < a.y) continue;
         outp.insertLast(i);
     }

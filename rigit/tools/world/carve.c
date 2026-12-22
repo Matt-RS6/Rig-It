@@ -73,7 +73,9 @@ int main(int c, char** v){
     for(int k=0;k<ns;k++){ Seg* s=S+k; int i0,i1,j0,j1; float r = s->hw+px; bbox(s,r,&i0,&i1,&j0,&j1);
         for(int j=j0;j<=j1;j++) for(int i=i0;i<=i1;i++){
             long id=(long)j*N+i; float y, d=proj(s,i*px,j*px,&y); if(d>r) continue;
-            float top = s->br ? y-1.0f : y-0.03f;
+            // past the piece's own ends the road goes on uphill or down: allow for its slope there
+            float up=0; { float dx=s->x1-s->x0, dz=s->z1-s->z0, L=sqrtf(dx*dx+dz*dz)+1e-3f, t=((i*px-s->x0)*dx+(j*px-s->z0)*dz)/L, o=t<0?-t:t>L?t-L:0; up=fabsf(s->y1-s->y0)/L*o; }
+            float top = (s->br ? y-1.0f : y-0.03f)+up;
             if(h[id] > top) h[id]=top;
         }
     }

@@ -1,14 +1,14 @@
-material rigit_bld_office
+material rigit_b_lap
 {
   technique
   {
     pass
     {
-      ambient 1 1 1
-      diffuse 1 1 1
+      ambient vertexcolour
+      diffuse vertexcolour
       texture_unit
       {
-        texture rigit_bld_office.png
+        texture rigit_b_lap.png
         tex_address_mode wrap
         filtering trilinear
       }
@@ -16,17 +16,17 @@ material rigit_bld_office
   }
 }
 
-material rigit_bld_brick
+material rigit_b_rib
 {
   technique
   {
     pass
     {
-      ambient 1 1 1
-      diffuse 1 1 1
+      ambient vertexcolour
+      diffuse vertexcolour
       texture_unit
       {
-        texture rigit_bld_brick.png
+        texture rigit_b_rib.png
         tex_address_mode wrap
         filtering trilinear
       }
@@ -34,17 +34,17 @@ material rigit_bld_brick
   }
 }
 
-material rigit_bld_house
+material rigit_b_shing
 {
   technique
   {
     pass
     {
-      ambient 1 1 1
-      diffuse 1 1 1
+      ambient vertexcolour
+      diffuse vertexcolour
       texture_unit
       {
-        texture rigit_bld_house.png
+        texture rigit_b_shing.png
         tex_address_mode wrap
         filtering trilinear
       }
@@ -52,17 +52,17 @@ material rigit_bld_house
   }
 }
 
-material rigit_bld_warehouse
+material rigit_b_flat
 {
   technique
   {
     pass
     {
-      ambient 1 1 1
-      diffuse 1 1 1
+      ambient vertexcolour
+      diffuse vertexcolour
       texture_unit
       {
-        texture rigit_bld_warehouse.png
+        texture rigit_b_flat.png
         tex_address_mode wrap
         filtering trilinear
       }
@@ -70,17 +70,17 @@ material rigit_bld_warehouse
   }
 }
 
-material rigit_bld_roof
+material rigit_b_brick
 {
   technique
   {
     pass
     {
-      ambient 1 1 1
-      diffuse 1 1 1
+      ambient vertexcolour
+      diffuse vertexcolour
       texture_unit
       {
-        texture rigit_bld_roof.png
+        texture rigit_b_brick.png
         tex_address_mode wrap
         filtering trilinear
       }
@@ -88,17 +88,255 @@ material rigit_bld_roof
   }
 }
 
-material rigit_bld_dome
+material rigit_b_asph
 {
   technique
   {
     pass
     {
-      ambient 0.85 0.82 0.70
-      diffuse 0.85 0.82 0.70
+      ambient vertexcolour
+      diffuse vertexcolour
       texture_unit
       {
-        texture rigit_bld_roof.png
+        texture rigit_b_asph.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_wbrick
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_wbrick.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_wbrick_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_wtan
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_wtan.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_wtan_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_wstone
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_wstone.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_wstone_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_wconc
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_wconc.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_wconc_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_wglass
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_wglass.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_wglass_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_parts
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_parts.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_parts_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_signs
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_signs.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_signs_n.png
         tex_address_mode wrap
         filtering trilinear
       }

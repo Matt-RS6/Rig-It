@@ -664,6 +664,22 @@ material rigit_lamp_pool
         tex_address_mode clamp
       }
     }
+    pass glow3
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_lampglow.png
+        tex_address_mode clamp
+      }
+    }
   }
 }
 

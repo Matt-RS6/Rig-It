@@ -5,7 +5,7 @@ H = np.load('height_roads.npy'); RM = np.load('roadmask.npy'); px = W/(N-1)
 import cv2
 road_d = cv2.distanceTransform((RM == 0).astype(np.uint8), cv2.DIST_L2, 5)*px
 R = json.load(open('roads.json'))
-want = {'metro': 3, 'capital': 2, 'town': 1}
+want = {'metro': 6, 'capital': 3, 'town': 2}
 out = []
 for name, (cu, cv, kind, r) in CITIES.items():
     c = np.array([cu, cv])*W; got = []

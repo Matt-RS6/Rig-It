@@ -41,3 +41,13 @@ def fbm(seed, base_cells, octaves, gain=0.5):
     return out/np.sqrt(tot)
 
 S = lambda a, b, t: (lambda x: x*x*(3-2*x))(np.clip((t-a)/(b-a), 0, 1))
+
+def parcels(B):
+    """Farm country cut into square lots along the compass, like the Midwest: number of the lot, metres to its edge."""
+    import numpy as np
+    v, u = np.mgrid[0:B, 0:B].astype(np.float32)*(W/B); w = 26*np.sin(v/910.)+18*np.sin(v/377.+1.3); u = u+w; v = v+22*np.sin(u/830.+.7)
+    A, C = 384., 288.; i = np.floor(u/A).astype(np.int64); off = ((i*7919) % 5)/5.*C; j = np.floor((v+off)/C).astype(np.int64)
+    fu, fv = u-i*A, v+off-j*C; h = lambda a, b, k: ((a*73856093 ^ b*19349663 ^ k*83492791) % 1009)/1009.
+    half = h(i, j, 5) < .45; west = fu < A/2                         # some lots are split in two
+    lot = i*4+j*40000+np.where(half & west, 1, 0); d = np.minimum(np.minimum(fu, A-fu), np.minimum(fv, C-fv)); d = np.where(half, np.minimum(d, np.abs(fu-A/2)), d)
+    return lot, d.astype(np.float32), h

@@ -1,0 +1,211 @@
+"""Fills the land with buildings along the new roads: what stands where follows from the kind of road and the place.
+Needs roads5.pkl, height_roads.npy, sites.json, stations.json. Writes building tiles, street furniture, objects.tobj, buildings.npy."""
+import pickle, json, time, glob, sys, subprocess
+from common import *
+import os
+import arch, sheets5
+from arch import C
+T0 = time.time(); OUT = 'out/'; OFF = 50.0; rng = np.random.default_rng(2024); px = W/(N-1)
+for f in glob.glob(OUT+'rigit_bld_*')+glob.glob(OUT+'rigit_det_*')+glob.glob(OUT+'rigit_capitol*')+glob.glob(OUT+'rigit_gas_station*'): os.remove(f)
+ROADS = pickle.load(open('roads5.pkl', 'rb')); H = np.load('height_roads.npy').astype(np.float64); RM = np.load('roadmask.npy'); SITES = json.load(open('sites.json')); ST = json.load(open('stations.json')); EXITS = json.load(open('exits.json'))
+arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+def hs(p, H=None):
+    H = globals()['H'] if H is None else H; q = np.clip(np.atleast_2d(p)/px, 0, N-1.001); i = q[:, 0].astype(int); j = q[:, 1].astype(int); a = q[:, 0]-i; b = q[:, 1]-j; return H[j, i]*(1-a)*(1-b)+H[j, i+1]*a*(1-b)+H[j+1, i]*(1-a)*b+H[j+1, i+1]*a*b
+# ------------------------------------------------------------------ what is taken, on a 2 m grid
+Q = 2.0; M = int(W/Q); occ = np.zeros((M, M), np.uint8)
+wet = cv2.resize((np.load('height_roads.npy') < 1.6).astype(np.uint8), (M, M), interpolation=cv2.INTER_NEAREST); occ[cv2.dilate(wet, np.ones((9, 9), np.uint8)) > 0] = 1
+for r in ROADS:
+    half = {'interstate': 4+3.5+9, 'ramp': 2.8+1+4, 'state': r['width']/2+r['bwidth']+1.2, 'arterial': r['width']/2+r['bwidth']+1.6, 'street': r['width']/2+r['bwidth']+1.4}[r['cls']]; cv2.polylines(occ, [np.round(r['xz']/Q*16).astype(np.int32).reshape(-1, 1, 2)], False, 1, max(1, int(round(2*half/Q))), cv2.LINE_8, 4)
+for s in SITES: cv2.circle(occ, (int(s['x']/Q), int(s['z']/Q)), int((52 if s['kind'] != 'garage' else 56)/Q), 1, -1)
+for s in ST: cv2.circle(occ, (int(s['x']/Q), int(s['z']/Q)), int(30/Q), 1, -1)
+def poly(O, ex, ez, x0, x1, z0, z1): return np.array([O+ex*x0+ez*z0, O+ex*x1+ez*z0, O+ex*x1+ez*z1, O+ex*x0+ez*z1])
+def roi(P):
+    lo = np.floor(P.min(0)/Q).astype(int)-1; hi = np.ceil(P.max(0)/Q).astype(int)+2
+    if (lo < 2).any() or (hi > M-3).any(): return None
+    m = np.zeros((hi[1]-lo[1], hi[0]-lo[0]), np.uint8); cv2.fillConvexPoly(m, np.round((P/Q-lo)*16).astype(np.int32), 1, cv2.LINE_8, 4); return lo, hi, m
+def free(P):
+    c = P.mean(0); e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a, b = min(1.3, l0*.2)*e0/l0, min(1.6, l1*.2)*e1/l1; r = roi(np.array([P[0]+a+b, P[1]-a+b, P[2]-a-b, P[3]+a-b])); 
+    if r is None: return False
+    lo, hi, m = r; return not (occ[lo[1]:hi[1], lo[0]:hi[0]] & m).any()
+def take(P): lo, hi, m = roi(P); occ[lo[1]:hi[1], lo[0]:hi[0]] |= m
+# ------------------------------------------------------------------ signs
+DJ = sheets5.DJ; S = sheets5.Signs(); W_ = (246, 244, 236)
+SHOPN = [('DINER', (150, 34, 30)), ('HARDWARE', (36, 70, 52)), ('PAWN', (196, 146, 36)), ('BAKERY', (120, 74, 44)), ('BOOKS', (44, 60, 100)), ('PHARMACY', (30, 96, 72)), ('LAUNDROMAT', (40, 96, 150)), ('BARBER', (150, 40, 44)), ('CAFE', (86, 56, 38)), ('RECORDS', (40, 38, 44)), ('TV REPAIR', (62, 66, 74)), ('SHOES', (110, 44, 60)), ('FLOWERS', (120, 60, 110)), ('PIZZA', (178, 46, 34)), ('DONUTS', (212, 108, 120)), ('GROCERY', (44, 104, 48)), ('LIQUOR', (90, 32, 80)), ('TAILOR', (52, 52, 66)), ('CAMERAS', (34, 34, 38)), ('TOYS', (222, 120, 34)), ('OPTICIAN', (34, 84, 110)), ('BUTCHER', (140, 36, 36)), ('FURNITURE', (104, 78, 46)), ('MUSIC', (60, 40, 92)), ('SPORTS', (30, 78, 130)), ('TAVERN', (66, 44, 28))]
+shopc = [S.add('shop '+n, n, c, W_ if sum(c) < 420 else (30, 26, 22), border=tuple(int(v*.6) for v in c)) for n, c in SHOPN]
+INDC = [S.add('ind '+n, n, c, W_) for n, c in (('CALDER FREIGHT', (36, 62, 96)), ('HARBOR COLD STORAGE', (60, 110, 140)), ('MERRIN LUMBER', (92, 66, 38)), ('RIGBY STEEL', (74, 78, 84)), ('TOOL AND DIE', (130, 50, 36)), ('SELF STORAGE', (206, 108, 30)))]
+OFFC = [S.add('off '+n, n, (32, 34, 38), (222, 206, 160)) for n in ('CALDER BUILDING', 'HARBOR TRUST', 'MERIDIAN HOUSE', 'COMMERCE CENTER', 'LAKE STREET TOWER', 'NORTHSHORE LIFE')]
+CIV = {k: S.add('civ '+k, t, bg, fg, border=fg) for k, t, bg, fg in (('police', 'POLICE', (24, 42, 84), W_), ('post', 'POST OFFICE', (30, 56, 104), W_), ('fire', 'FIRE DEPT', (160, 30, 26), W_), ('hall', 'TOWN HALL', (206, 198, 180), (52, 46, 38)), ('library', 'LIBRARY', (206, 198, 180), (52, 46, 38)), ('bank', 'SAVINGS BANK', (206, 198, 180), (52, 46, 38)), ('clinic', 'CLINIC', W_, (30, 90, 120)), ('hospital', 'HOSPITAL', W_, (196, 30, 34)), ('school', 'PUBLIC SCHOOL', (206, 198, 180), (52, 46, 38)), ('market', 'FOOD BARN', (190, 38, 32), (250, 226, 120)), ('diner', 'BLUE PLATE DINER', (30, 60, 120), W_), ('motel', 'MOTEL  VACANCY', (24, 84, 80), (250, 214, 110)), ('gas', 'GAS  1.35', (178, 34, 30), W_))}
+GREEN = (18, 92, 62); POP = {'Harbor City': '1,480,000', 'Westfield': '212,000'}
+TOWNS = {t: S.add('town '+t, t.upper(), GREEN, W_, DJ, .35, 'POP. '+POP.get(t, '{:,}'.format(2100+(sum(map(ord, t))*37) % 9000)), W_) for t in CITIES}
+WT = {t: S.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT, .5) for t in CITIES if CITIES[t][2] == 'town'}
+SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state'}, key=lambda n: int(n[3:])); SHLD = {n: S.add('sr '+n, 'STATE ROUTE '+n[3:], (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22)) for n in SR}
+EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arrow=True) for t in sorted({e['town'] for e in EXITS})}
+BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
+sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
+# ------------------------------------------------------------------ putting one down
+TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []
+MIDX = {m: i for i, m in enumerate(sheets5.MAT)}
+def emit(b, O, ex, ez, y0, tag=''):
+    key = (int(O[0]//TILE), int(O[1]//TILE)); t = tiles.setdefault(key, dict(q=[], d=[], c=[])); c = np.array([(key[0]+.5)*TILE, (key[1]+.5)*TILE])
+    for L, src in ((t['q'], b.q), (t['d'], b.d)):
+        if not src: continue
+        P = np.array([q[1] for q in src], np.float32); G = np.empty_like(P); G[..., 0] = O[0]-c[0]+P[..., 0]*ex[0]+P[..., 2]*ez[0]; G[..., 1] = y0+P[..., 1]; G[..., 2] = O[1]-c[1]+P[..., 0]*ex[1]+P[..., 2]*ez[1]; L.append((np.array([MIDX[q[0]] for q in src], np.uint8), G, np.array([q[2] for q in src], np.float32)))
+    yaw = math.degrees(math.atan2(-ex[1], ex[0]))
+    for x0, x1, a, h, z0, z1 in b.c:
+        m = O+ex*(x0+x1)/2+ez*(z0+z1)/2-c; t['c'].append((m[0]-(x1-x0)/2, m[0]+(x1-x0)/2, y0+a, y0+h, m[1]-(z1-z0)/2, m[1]+(z1-z0)/2, yaw)); P = poly(O, ex, ez, x0, x1, z0, z1)
+        if h > 2.5 and (x1-x0) > 3: ALLB.append((P.min(0)[0], P.max(0)[0], P.min(0)[1], P.max(0)[1], y0, y0+h))
+    count[tag] = count.get(tag, 0)+1
+def pad(P, y, blend=22.):
+    """Level the land under a lot, roads stay as they are."""
+    c = P.mean(0); r = np.linalg.norm(P-c, axis=1).max()+blend+8; i0, i1 = int((c[0]-r)/px), int((c[0]+r)/px)+2; j0, j1 = int((c[1]-r)/px), int((c[1]+r)/px)+2; jj, ii = np.mgrid[j0:j1, i0:i1]; X = np.stack([ii*px, jj*px], -1).astype(float)
+    e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a = (X-P[0])@(e0/l0); b = (X-P[0])@(e1/l1); d = np.hypot(np.maximum(np.maximum(-a, a-l0), 0), np.maximum(np.maximum(-b, b-l1), 0)); w = np.clip((blend+6-d)/blend, 0, 1); w = w*w*(3-2*w); keep = RM[j0:j1, i0:i1] > 0; blk = H[j0:j1, i0:i1]; H[j0:j1, i0:i1] = np.where(keep, blk, blk*(1-w)+(y-.06)*w)
+def place(b, ext, O, ex, ez, yr, tag, level=False, tol=2.0):
+    """b: building, O: middle of the front edge, yr: road height there."""
+    w, d = ext; P = poly(O, ex, ez, -w/2, w/2, 0, d)
+    if not free(P): return False
+    g = hs(np.vstack([P, P.mean(0)[None], (P[0]+P[1])[None]/2, (P[2]+P[3])[None]/2]))
+    if g.min() < 1.2: return False
+    if level:
+        if np.ptp(g) > 7 or abs(g.mean()-yr) > 4.5: return False
+        y0 = yr-.02; pad(P, y0)
+    else:
+        if b.c: q = np.array([(c[0], c[1], c[4], c[5]) for c in b.c]); g = hs(np.vstack([poly(O, ex, ez, a[0], a[1], a[2], a[3]) for a in q]))
+        if np.ptp(g) > tol+.9: return False
+        y0 = max(g.max()-.25, yr-1.2 if tol < 1.5 else -99); 
+        if y0-g.min() > 2.3: return False
+    take(P); emit(b, O, ex, ez, y0, tag)
+    for x, z in b.lamps: WARM.append((O+ex*x+ez*z, y0+.1, ex, 'lot'))
+    if hasattr(b, 'beacon'): BEAC.append((O+ex*b.beacon[0]+ez*b.beacon[2], y0+b.beacon[1]))
+    return True
+BEAC = []
+# ------------------------------------------------------------------ frontages
+class Front:
+    def __init__(s, r):
+        s.r = r; s.p = r['xz']; s.s = arclen(s.p); s.y = r['y']; s.br = r['bridge']; s.edge = r['width']/2+r['bwidth']+(2.6 if r['zone'] <= 2 else 1.8)
+    def at(s, q, side):
+        k = int(np.clip(np.searchsorted(s.s, q), 1, len(s.s)-1)); f = (q-s.s[k-1])/max(s.s[k]-s.s[k-1], 1e-6); a, b = s.p[k-1], s.p[k]; m = a+(b-a)*f; t = (b-a)/max(np.linalg.norm(b-a), 1e-6); n = np.array([-t[1], t[0]])*side; return m+n*s.edge, np.array([n[1], -n[0]]), n, s.y[k-1]+(s.y[k]-s.y[k-1])*f, s.br[max(0, k-1):k+1].any(), abs(s.y[k]-s.y[k-1])/max(s.s[k]-s.s[k-1], 1.)
+FR = [Front(r) for r in ROADS if r['cls'] in ('street', 'arterial', 'state') and len(r['xz']) > 2]
+DU = np.array([(DOWNTOWN[0]+DOWNTOWN[1])/2, (DOWNTOWN[2]+DOWNTOWN[3])/2])*W
+cen = {t: np.array(CITIES[t][:2])*W for t in CITIES}; rad = {t: CITIES[t][3]*W for t in CITIES}
+def spots(town, r0, r1, classes=('arterial', 'street'), step=14., zones=(1, 2)):
+    o = []
+    for f in FR:
+        if f.r['town'] != town or f.r['cls'] not in classes or f.r['zone'] not in zones: continue
+        for q in np.arange(10., f.s[-1]-10, step):
+            m = np.linalg.norm(np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])-(cen[town] if town != 'Harbor City' else cen[town]))/rad[town]
+            if r0 <= m <= r1: o.append((f, q, m))
+    return [o[i] for i in rng.permutation(len(o))]
+MISS = []
+CIVLOG = []
+def civic(town, kind, make, w, d, r0=0., r1=1., n=1, zones=(1, 2), classes=('arterial', 'street'), gap=0.):
+    got = []
+    for f, q, m in spots(town, r0, r1, classes, zones=zones):
+        if len(got) >= n: break
+        side = 1 if rng.random() < .5 else -1; O, ex, ez, yr, br, sl = f.at(q, side)
+        if br or sl > .035 or any(np.linalg.norm(O-g) < gap for g in got): continue
+        P = poly(O, ex, ez, -w/2, w/2, 0, d)
+        if not free(P): continue
+        b, ext = make(); 
+        if place(b, (w, d), O, ex, ez, yr, kind, level=True): got.append(O); CIVLOG.append((town, kind, float(O[0]), float(O[1]), float(ez[0]), float(ez[1]), float(yr)))
+    if len(got) < n: MISS.append('%s %d/%d %s' % (town, len(got), n, kind))
+    return got
+A_ = arch
+# the capitol keeps its park in the middle of Westfield
+cx = cen['Westfield']; ycap = float(np.max(hs(cx+np.array([[a, b] for a in (-60, 0, 60) for b in (-30, 0, 30)])))); pad(np.array([cx+[-85, -60], cx+[85, -60], cx+[85, 60], cx+[-85, 60]]), ycap, 40)
+b = arch.B(); 
+b.base(-62, 62, -22, 22, 'stoneb'); b.walls('wstone', -62, 62, .3, 13.1, -22, 22, 12.8, 12.8); b.walls('trims', -62.4, 62.4, 13.1, 14.6, -22.4, 22.4, 4., 4.); b.top('roof', -62, 62, 13.8, -22, 22); b.solid(-62, 62, -1, 14.6, -22, 22); b.walls('wstone', -20, 20, .3, 19.5, -28, 28, 12.8, 12.8); b.walls('trims', -20.4, 20.4, 19.5, 21, -28.4, 28.4, 4., 4.); b.top('roof', -20, 20, 20, -28, 28); b.solid(-20, 20, -1, 21, -28, 28)
+for s_ in (-1, 1): [b.prism('stoneb', k*4.4, s_*31, .3, 15, .85, .7, 10, False) for k in (-3, -2, -1, 1, 2, 3)]; b.box('trims', -15.5, 15.5, 15, 17, s_*31-1.6, s_*31+1.6, bottom=True); b.box('found', -15, 15, -1, .3, min(s_*28, s_*35), max(s_*28, s_*35), roof='walk')
+b.prism('stoneb', 0, 0, 20, 30, 14, 14, 24, False); [b.prism('stoneb', 15.6*math.cos(a), 15.6*math.sin(a), 21, 29, .6, .5, 6, False) for a in np.arange(16)*math.pi/8]; b.prism('trims', 0, 0, 29, 31, 16.6, 16.6, 24, False)
+R = [(14, 31), (13.6, 36), (12, 41), (9.2, 45.5), (5.4, 48.6), (2.2, 50)]; [b.prism('tankw', 0, 0, h0, h1, r0, r1, 24, False) for (r0, h0), (r1, h1) in zip(R, R[1:])]; b.prism('stoneb', 0, 0, 49.5, 55, 1.9, 1.7, 10, False); b.prism('roofd', 0, 0, 55, 60, 2.1, .06, 10, False)
+for a in np.arange(26)*2*math.pi/26: b.tree(98*math.cos(a), 98*math.sin(a), rng.uniform(7, 10), rng)
+for s_ in (-1, 1): b.quad('walk', ((3, .06, s_*35), (-3, .06, s_*35), (-3, .06, s_*138), (3, .06, s_*138)) if s_ > 0 else ((3, .06, -138), (-3, .06, -138), (-3, .06, -35), (3, .06, -35)), ((0, 0), (1, 0), (1, 20), (0, 20)))
+emit(b, cx, np.array([1., 0]), np.array([0., 1.]), ycap+.2, 'capitol'); cv2.circle(occ, (int(cx[0]/Q), int(cx[1]/Q)), int(142/Q), 1, -1)
+
+for t in CITIES:
+    k = CITIES[t][2]; metro, cap = k == 'metro', k == 'capital'; big = 5 if metro else 2 if cap else 1; r = .62 if not metro else .95
+    if metro or cap: civic(t, 'hospital', lambda: A_.hospital(rng, 96, 58, CIV['hospital']), 96, 58, .05, r, 3 if metro else 1, gap=1500)
+    else: civic(t, 'clinic', lambda: A_.civic(rng, 40, 28, CIV['clinic'], 'clinic'), 40, 28, 0, .9)
+    civic(t, 'police', lambda: A_.civic(rng, 40, 28, CIV['police'], 'police'), 40, 28, 0, r, big, gap=1200); civic(t, 'post office', lambda: A_.civic(rng, 40, 28, CIV['post'], 'post'), 40, 28, 0, r, big, gap=1000); civic(t, 'fire station', lambda: A_.civic(rng, 32, 28, CIV['fire'], 'fire'), 32, 28, 0, .9, big, gap=1400)
+    civic(t, 'town hall', lambda: A_.civic(rng, 34, 28, CIV['hall'], 'hall'), 34, 28, 0, .45); civic(t, 'library', lambda: A_.civic(rng, 32, 28, CIV['library'], 'library'), 32, 28, 0, .7, 2 if metro else 1, gap=900); civic(t, 'bank', lambda: A_.civic(rng, 28, 28, CIV['bank'], 'bank'), 28, 28, 0, .6, 4 if metro else 1, gap=500)
+    civic(t, 'school', lambda: A_.school(rng, 82, 62, CIV['school']), 82, 62, .2, 1.05, 7 if metro else 3 if cap else 1, zones=(1, 2, 3), gap=1100); civic(t, 'church', lambda: A_.church(rng, 28, 36), 28, 36, .1, 1.1, 9 if metro else 4 if cap else 1+(rng.random() < .5), zones=(1, 2, 3), classes=('street', 'arterial'), gap=600)
+    civic(t, 'park', lambda: A_.park(rng, 78, 60), 78, 60, .1, .95, 14 if metro else 4 if cap else 1, gap=600); civic(t, 'market', lambda: A_.market(rng, 70, 66, CIV['market']), 70, 66, .35, 1.7, 7 if metro else 3 if cap else 1, zones=(2, 3), classes=('arterial',), gap=1300)
+    civic(t, 'diner', lambda: A_.diner(rng, 30, 22, CIV['diner']), 30, 22, .1, 1.7, 6 if metro else 2 if cap else 1, zones=(1, 2, 3), classes=('arterial',), gap=800); civic(t, 'motel', lambda: A_.motel(rng, 58, 32, CIV['motel']), 58, 32, .5, 1.9, 5 if metro else 2 if cap else 1, zones=(2, 3), classes=('arterial',), gap=900)
+    if k == 'town': civic(t, 'water tower', lambda: A_.watertower(rng, WT[t]), 16, 22, .3, 1.7, zones=(2, 3))
+print('not found:', '; '.join(MISS)); print('civic done, %.0f s' % (time.time()-T0), count)
+# ------------------------------------------------------------------ all the rest, street by street
+IND = [(np.array([.795, .640])*W, 1500), (np.array([.765, .478])*W, 900), (np.array([.872, .598])*W, 700), (np.array([.262, .742])*W, 900), (np.array([.735, .722])*W, 380), (np.array([.86, .47])*W, 0)]
+def industrial(p): return any(np.linalg.norm(p-c) < r for c, r in IND if r)
+def choose(f, p):
+    """Kind of building, its frontage and depth, for a spot on a frontage."""
+    r = f.r; t, z, a = r['town'], r['zone'], r['cls'] == 'arterial'; u = rng.random()
+    if z == 5: return None
+    if z == 4: return ('farm', 62, 66) if u < .55 else ('cabin', 22, 26)
+    if t == 'Harbor City':
+        dd = np.linalg.norm(p-DU)/(.03*W)
+        if z <= 2 and industrial(p): return ('warehouse', rng.uniform(38, 58), rng.uniform(38, 46)) if u < .62 else ('factory', 66, 56) if u < .84 else ('tanks', 60, 48)
+        if z == 1:
+            if dd < .62: return ('tower', rng.uniform(28, 40), rng.uniform(30, 36))
+            if dd < 1.15: return ('tower', rng.uniform(26, 34), 32) if u < .4 else ('mid', rng.uniform(18, 28), rng.uniform(22, 30))
+            if dd < 2.1: return ('mid', rng.uniform(16, 26), rng.uniform(20, 28)) if u < .5 else ('shops', rng.uniform(13, 21), 18) if a or u < .72 else ('apart', rng.uniform(24, 34), 24)
+            return ('shops', rng.uniform(13, 21), 18) if a and u < .75 else ('apart', rng.uniform(24, 36), 24) if u < .22 else ('flats', rng.uniform(10.5, 12.5), 24)
+        if z == 2: return (('strip', 46, 42) if u < .16 else ('shops', rng.uniform(13, 21), 18) if u < .62 else ('apart', 30, 24)) if a else ('flats', rng.uniform(10.5, 12.5), 24) if u < .62 else ('house', rng.uniform(13, 16.5), 24)
+        return (('strip', 52, 42) if u < .3 else ('house', rng.uniform(15, 20), 26) if u < .8 else ('warehouse', 44, 42)) if a else ('house', rng.uniform(15, 21), 26)
+    if t == 'Westfield':
+        m = np.linalg.norm(p-cen[t])/rad[t]
+        if industrial(p) and z >= 2: return ('warehouse', rng.uniform(38, 56), 42) if u < .7 else ('factory', 66, 56)
+        if z == 1: return ('mid', rng.uniform(18, 28), rng.uniform(22, 28)) if u < .55 else ('shops', rng.uniform(13, 21), 18)
+        if z == 2: return (('shops', rng.uniform(13, 21), 18) if u < .5 else ('strip', 46, 42) if u < .66 else ('apart', 30, 24)) if a else ('flats', 12, 24) if u < .25 else ('apart', 30, 24) if u < .34 else ('house', rng.uniform(13.5, 18), 25)
+        return (('strip', 52, 42) if u < .28 else ('house', 18, 26)) if a else ('house', rng.uniform(15, 21), 26)
+    if z == 1: return ('shops', rng.uniform(12, 19), 17) if a or u < .55 else ('house', rng.uniform(13, 17), 24) if u < .86 else ('apart', 26, 24)
+    if z == 2: return (('strip', 40, 42) if u < .12 else ('shops', rng.uniform(12, 18), 17) if u < .3 else ('warehouse', 40, 40) if u < .36 else ('house', rng.uniform(14, 19), 25)) if a else ('house', rng.uniform(14, 20), 25)
+    return ('house', rng.uniform(16, 24), 27) if u < .93 or not a else ('warehouse', 42, 40)
+def build(k, w, d, p):
+    if k == 'tower':
+        dd = np.linalg.norm(p-DU)/(.03*W); return arch.tower(rng, w, d, float(np.clip(rng.lognormal(math.log(150), .42)*(1.15-.62*dd), 45, 285)), so)
+    if k == 'mid': return arch.midrise(rng, w, d, sg)
+    if k == 'shops': return arch.shops(rng, w, d, sg)
+    if k == 'flats': return arch.flats(rng, w, d)
+    if k == 'apart': return arch.apartments(rng, w, d)
+    if k == 'house': return arch.house(rng, w, d)
+    if k == 'strip': return arch.strip(rng, w, d, sg)
+    if k == 'warehouse': return arch.warehouse(rng, w, d, si)
+    if k == 'factory': return arch.factory(rng, w, d, si)
+    if k == 'tanks': return arch.tanks(rng, w, d)
+    if k == 'farm': return arch.farmstead(rng, w, d)
+    if k == 'cabin': return arch.cabin(rng, w, d)
+LEVEL = {'strip', 'warehouse', 'factory', 'tanks', 'tower'}; TIGHT = {'shops', 'mid', 'flats', 'tower'}
+order = sorted(range(len(FR)), key=lambda i: ({'arterial': 0, 'state': 2, 'street': 1}[FR[i].r['cls']], FR[i].r['zone'], i))
+for i in order:
+    f = FR[i]; r = f.r; z = r['zone']
+    if z == 5: continue
+    for side in (1, -1):
+        q = 6.; miss = 0
+        while q < f.s[-1]-6:
+            p = np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])
+            if z == 4:
+                q += rng.uniform(120, 420)
+                if q > f.s[-1]-40: break
+                p = np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])
+            c = choose(f, p)
+            if c is None: break
+            k, w, d = c; g = .15 if k in ('shops', 'flats', 'mid') else 2.5 if k in ('tower', 'apart') else 1.; ok = False
+            if k in ('flats', 'house') and rng.random() < {1: .02, 2: .05, 3: .14}.get(z, 0): q += w; continue        # an empty lot now and then
+            for kk, ww, dd in ((k, w, d),)+((('shops' if z <= 2 else 'house', 13., 18. if z <= 2 else 25),) if k not in ('house', 'flats', 'farm', 'cabin') else (('house', 13.2, 22.),) if k == 'house' and w > 15 else ()):
+                O, ex, ez, yr, br, sl = f.at(q+ww/2, side)
+                if q+ww > f.s[-1]-4 or br or sl > (.045 if kk in LEVEL else .13): continue
+                if not free(poly(O, ex, ez, -ww/2, ww/2, 0, dd)): continue
+                b, ext = build(kk, ww, dd, O); 
+                if place(b, (ww, max(dd, ext[1]) if kk in LEVEL else ext[1]), O, ex, ez, yr, kk, level=kk in LEVEL, tol=1.3 if kk in TIGHT else 2.0): q += ww+g; ok = True; break
+            if not ok: q += 5.
+print('buildings done, %.0f s' % (time.time()-T0), count)
+# along the state roads: a farm or a cabin here and there, boards near towns
+for f in FR:
+    if f.r['cls'] != 'state': continue
+    q = 90.
+    while q < f.s[-1]-90:
+        side = 1 if rng.random() < .5 else -1; O, ex, ez, yr, br, sl = f.at(q, side)
+        if not br and sl < .07: high = yr > 430; k = ('cabin', 24, 28) if high or rng.random() < .3 else ('farm', 62, 66); b, ext = build(*k, O); place(b, (k[1], k[2]), O+ez*(6 if k[0] == 'cabin' else 3), ex, ez, yr, k[0], tol=2.2)
+        q += rng.uniform(260, 760)
+np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w'))
+pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); sheets5.materials()
+print('done, %.0f s' % (time.time()-T0), sum(count.values()), 'buildings,', sum(len(q[0]) for t in tiles.values() for q in t['q']), 'quads,', sum(len(q[0]) for t in tiles.values() for q in t['d']), 'detail quads,', sum(len(t['c']) for t in tiles.values()), 'boxes,', S.n, 'signs')
