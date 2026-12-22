@@ -174,7 +174,7 @@ def van(name, n):
     for sd in (-1, 1): s.box((VX+.02,sd*(yV(VT)-.012),VT-.012), (XB-.02,sd*(yV(VT)+.018),VT+.010), PA)                          # rain gutter
     if glass: s.box((2.35,-.26,VT+.05), (2.95,.26,VT+.085), BK); s.box((2.32,-.29,VT+.05), (2.98,.29,VT+.066), PA)              # roof hatch
     else:
-        for y in (-.60,-.36,-.12,.12,.36,.60): s.box((VX+.22,y-.030,VT+.030), (XB-.16,y+.030,VT+(.058 if abs(y) < .59 else .046)), PA)         # pressed ribs
+        for y in (-.60,-.36,-.12,.12,.36,.60): s.box((VX+.22,y-.030,VT+(.044 if abs(y) < .59 else .034)), (XB-.16,y+.030,VT+(.058 if abs(y) < .59 else .046)), PA)         # pressed ribs
     s.to(part)
     s = Soup(); s.box((.68,-.90,.45), (.70,.90,1.12), BK); s.box((.70,-.90,.44), (2.11,.90,.47), BK)                            # firewall, front floor
     x = 2.09; s.box((x,-.90,.44), (x+.02,.90,.70), IN); s.box((x,-.58,.68), (XB-.02,.58,.70), IN)                               # one step up to a flat floor
@@ -185,7 +185,7 @@ def van(name, n):
         for y in (-.44,.44): s.box((x-.05,y-.05,.435), (x+.05,y+.05,.445), RB)
     s.to(part); M.front_seat_area(part)
     s = Soup()
-    for sd in (-1, 1): s.box((XB-.02,sd*.825,.78), (XB+.014,sd*.925,1.10), RD); s.box((XB,sd*.837,.90), (XB+.02,sd*.913,.96), LM)
+    for sd in (-1, 1): s.box((XB-.012,sd*.825,.78), (XB+.014,sd*.925,1.10), RD); s.box((XB,sd*.837,.90), (XB+.02,sd*.913,.96), LM)
     s.to(part)
 def van_doors():
     for q, glass in (('vanp', 0), ('van', 1)):                                                                                  # side door: slides back along its rail
