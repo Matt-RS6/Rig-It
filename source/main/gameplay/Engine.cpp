@@ -1289,7 +1289,8 @@ float Engine::getIdleMixture()
 {
     if (m_cur_engine_rpm <= m_engine_idle_rpm)
         return m_max_idle_mixture;
-    return m_min_idle_mixture;
+    // Rig It: just enough to hold idle, tailing off above it. A fixed amount let a strong engine creep up by itself.
+    return m_min_idle_mixture * std::max(0.f, 1.f - (m_cur_engine_rpm - m_engine_idle_rpm) / (0.08f * m_engine_idle_rpm));
 }
 
 float Engine::getPrimeMixture()
