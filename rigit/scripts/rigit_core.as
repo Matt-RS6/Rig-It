@@ -134,9 +134,8 @@ bool panel(string id, float px, float py, float ax, float ay, float scale = 1.25
 {
     vector2 ds = game.getDisplaySize();
     ImGui::SetNextWindowPos(vector2(ds.x * px, ds.y * py), 0, vector2(ax, ay));
-    bool open = true; ImGui::PushFont(1);
+    bool open = true; ImGui::PushFont(1, panelPx(scale));
     bool ok = ImGui::Begin(id, open, WF);
-    ImGui::SetWindowFontScale(panelPx(scale) / 30.f);
     return ok;
 }
 void endPanel() { ImGui::End(); ImGui::PopFont(); }
@@ -226,8 +225,8 @@ void drawTag(string id, vector3 at3, string label, color c)
         at = vector2(right ? ds.x * 0.93f : ds.x * 0.07f, ds.y * 0.5f); text = right ? text + " >" : "< " + text;
     }
     at.y = clamp(at.y, ds.y * 0.14f, ds.y * 0.62f);
-    ImGui::SetNextWindowPos(at, 0, vector2(0.5f, 1.f)); bool open = true; ImGui::PushFont(1);
-    if (ImGui::Begin(id, open, WF | 512)) { ImGui::SetWindowFontScale(panelPx(1.15f) / 30.f); ImGui::TextColored(c, text); }
+    ImGui::SetNextWindowPos(at, 0, vector2(0.5f, 1.f)); bool open = true; ImGui::PushFont(1, panelPx(1.15f));
+    if (ImGui::Begin(id, open, WF | 512)) ImGui::TextColored(c, text);
     endPanel();
 }
 void drawMark() { if (menuId != "") return; if (markLabel != "") drawTag("rigit_mark", markAt, markLabel, C_GOLD); if (hasWay) drawTag("rigit_way", wayPoint(), "Waypoint", color(0.55f, 0.75f, 1, 1)); }

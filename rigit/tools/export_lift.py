@@ -28,6 +28,7 @@ PAD_X = (-0.52, 0.68)             # pads along the bay: the frame's lift points 
 PAD_Z = 0.44                      # under the frame rails
 PAD_HX, PAD_HZ = 0.30, 0.22       # pad half-size
 PAD_TOP = 0.15
+SINK = 0.17                       # the contact plates sit this far under the pads you see: hooked trucks hang on the hooks alone, anything else still rests on the plates
 
 nodes = []          # (id, x, y, z, opts)
 def node(x, y, z, opt='n'):
@@ -65,8 +66,8 @@ for side in (-1, 1):
     pads = []
     for ax in PAD_X:
         cx, cz = ax, side*PAD_Z
-        corners = [node(cx+sx*PAD_HX, PAD_TOP, cz+sz*PAD_HZ) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        keel = node(cx, PAD_TOP-0.10, cz)
+        corners = [node(cx+sx*PAD_HX, PAD_TOP-SINK, cz+sz*PAD_HZ, 'c') for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        keel = node(cx, PAD_TOP-SINK+0.10, cz, 'c')
         hook = node(cx, PAD_TOP, cz, 'h'); hooks.append(hook)   # locks onto the frame lift point above it
         pad = corners + [keel, hook]
         for i in range(6):
@@ -99,7 +100,9 @@ L = []
 L += ['Rig It 2-Post Lift', '', 'globals', '600, 0, rigit_lift_hidden', '', 'minimass', '20', '',
       'guid 8b2f6a1c-3d4e-4f50-9a61-7b8c9d0e1f23', 'fileinfo RHLIFT1, 147, 1', 'author design -1 Rig_It', '',
       'set_collision_range 0.12',                   # thick contact zone: the frame can't slip through a pad
-      'set_node_defaults 40, 1, -1, -1', 'nodes']   # heavy steel parts: stable with stiff beams at the 0.5 ms physics step
+      'set_node_defaults 40, 1, -1, -1',
+      'set_beam_defaults 2500000, 1200, 1000000000, 1000000000, 0.03', 'nodes']   # these defaults are the hooks' own: soft enough not to buzz against the light frame nodes
+
 L += [f'{i}, {x:.3f}, {y:.3f}, {z:.3f}, {o}' for i, x, y, z, o in nodes]
 L += ['', 'set_beam_defaults 9000000, 6000, 1000000000, 1000000000, 0.03', 'beams']
 L += [f'{a}, {b}, i' for a, b, o in beams]
@@ -113,7 +116,7 @@ for top, hi in cmds:
     L.append(f'{top}, {hi}, 0.12, 0.12, {short:.4f}, 1.0, 1, 2, n, Lift')
 # hooks: carry the vehicle by its frame. Lock range 15 cm, only onto lockgroup 7 (frame lift points),
 # two-way ('norope') so the pad can push; hookgroup -5 is locked/unlocked by rigit_lift.as
-L += ['', 'hooks'] + [f'{h}, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.02, norope' for h in hooks]
+L += ['', 'hooks'] + [f'{h}, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope' for h in hooks]
 L += ['', 'cameras', f'{anchor}, {cam_back}, {cam_left}', '',
       'submesh', 'texcoords'] + [f'{n}, {u:.3f}, {v:.3f}' for n, (u, v) in sorted(texc.items())]
 L += ['cab'] + [f'{a}, {b}, {c}, {o}' for a, b, c, o in cab_tris]

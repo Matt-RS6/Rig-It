@@ -67,15 +67,14 @@ void ImGuiOverlay::ImGUIRenderable::createMaterial()
 
     TextureUnitState* mTexUnit = mPass->createTextureUnitState();
     mTexUnit->setTexture(mFontTex);
-    mTexUnit->setTextureFiltering(TFO_TRILINEAR); // Rig It: smooth scaling of text and pictures (was TFO_NONE)
-    mTexUnit->setTextureAddressingMode(TextureUnitState::TAM_CLAMP);
+    mTexUnit->setTextureFiltering(TFO_NONE); // text is drawn at the size it was baked in; pictures use the default sampler, see preRender()
 
     mMaterial->load();
     mMaterial->setLightingEnabled(false);
     mMaterial->setDepthCheckEnabled(false);
 }
 
-ImFont* ImGuiOverlay::addFont(const String& name, const String& group)
+ImFont* ImGuiOverlay::addFont(const String& name, const String& group, float size)
 {
     FontPtr font = FontManager::getSingleton().getByName(name, group);
     OgreAssert(font, "font does not exist");
@@ -104,7 +103,8 @@ ImFont* ImGuiOverlay::addFont(const String& name, const String& group)
 
     ImFontConfig cfg;
     strncpy(cfg.Name, name.c_str(), 40);
-    return io.Fonts->AddFontFromMemoryTTF(ttfchunk.getPtr(), (int)ttfchunk.size(), font->getTrueTypeSize(), &cfg,
+    if (size > 0.f) { cfg.OversampleH = 1; cfg.PixelSnapH = true; } // Rig It: baked for one exact size, every glyph on whole pixels
+    return io.Fonts->AddFontFromMemoryTTF(ttfchunk.getPtr(), (int)ttfchunk.size(), size > 0.f ? size : font->getTrueTypeSize(), &cfg,
                                           cprangePtr);
 }
 

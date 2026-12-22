@@ -79,9 +79,14 @@ void OgreImGui::Init()
     // Load font
     m_imgui_overlay->addFont("rigsofrods/fonts/Roboto-Medium",
         ContentManager::ResourcePack::FONTS.resource_group_name);
-    // Rig It: 1 = text, 2 = bold, 3 = condensed for headings and signs. Large, so they stay sharp at any screen size.
-    for (const char* name : { "rigit/Text", "rigit/Bold", "rigit/Head" })
-        m_imgui_overlay->addFont(name, ContentManager::ResourcePack::FONTS.resource_group_name);
+    // Rig It: text, bold and condensed headings, each baked in the sizes the game's own screens use (in 1080p pixels), so nothing is ever scaled
+    const float win_w = (float)App::GetAppContext()->GetRenderWindow()->getWidth(), win_h = (float)App::GetAppContext()->GetRenderWindow()->getHeight();
+    const float unit = std::min(win_h / 1080.f, win_w / 1674.f);
+    const std::vector<std::pair<const char*, std::vector<int>>> baked = {
+        { "rigit/Text", { 18, 20, 22, 25, 28, 33 } }, { "rigit/Bold", { 18, 20, 22, 25, 28 } }, { "rigit/Head", { 17, 22, 28, 34, 40, 47, 56, 62, 84 } } };
+    for (size_t f = 0; f < baked.size(); f++)
+        for (int px : baked[f].second)
+            m_fonts[f + 1].push_back(m_imgui_overlay->addFont(baked[f].first, ContentManager::ResourcePack::FONTS.resource_group_name, std::max(9.f, std::round(px * unit))));
 
     // Start rendering
     m_imgui_overlay->setZOrder(300);
@@ -106,6 +111,15 @@ void OgreImGui::SetMouseButtonState( OIS::MouseButtonID id, bool down )
         m_mouse_down[id] = down;
         m_mouse_latch[id] = m_mouse_latch[id] || down; // Rig It: a click shorter than one frame still counts
     }
+}
+
+ImFont* OgreImGui::FindFont(int family, float size) const
+{
+    if (family < 1 || family > 3 || m_fonts[family].empty()) return ImGui::GetIO().Fonts->Fonts[0];
+    ImFont* best = m_fonts[family][0];
+    for (ImFont* f : m_fonts[family])
+        if (std::abs(f->FontSize - size) < std::abs(best->FontSize - size)) best = f;
+    return best;
 }
 
 void OgreImGui::ApplyMouseButtons()

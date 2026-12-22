@@ -60,6 +60,7 @@ public:
     void InjectMouseMoved( const OIS::MouseEvent &arg );
     void SetMouseButtonState(OIS::MouseButtonID id, bool down);
     void ResetAllMouseButtons();
+    ImFont* FindFont(int family, float size) const; //!< Rig It: 1 text, 2 bold, 3 headings; the baked size closest to what is asked
     void ApplyMouseButtons(); //!< Rig It: call once per frame, before ImGui::NewFrame()
     void InjectKeyPressed( const OIS::KeyEvent &arg );
     void InjectKeyReleased( const OIS::KeyEvent &arg );
@@ -70,5 +71,6 @@ public:
 
 private:
     std::unique_ptr<Ogre::ImGuiOverlay> m_imgui_overlay;
+    std::vector<ImFont*> m_fonts[4]; // Rig It
     bool m_mouse_down[5] = {}, m_mouse_latch[5] = {}; // Rig It
 };

@@ -74,7 +74,7 @@ for name, (cu, cv, kind, r) in CITIES.items():
     zone(cu, cv, r*1.0, 30, lambda u, v, rr: (rng.uniform(16, 26), rng.uniform(14, 22), rng.uniform(7, 11), 'brick', 5) if rr < 0.25
          else (rng.uniform(9, 13), rng.uniform(9, 13), rng.uniform(5.5, 7.5), 'house', 6))
 # suburbs: houses along the streets, thinning out with distance; farmsteads along the farm roads
-RJ = _j.load(open('roads.json'))
+RJ = _j.load(open('base_roads.json' if os.path.exists('base_roads.json') else 'roads.json'))      # straighten_i95.py keeps the first network, so the same houses come out
 for rd in RJ:
     nm = rd['name']
     if not (nm.endswith(' suburbs') or nm.endswith(' farm roads')): continue

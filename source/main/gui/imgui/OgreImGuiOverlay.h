@@ -18,7 +18,7 @@ public:
 
     /// add font from ogre .fontdef file
     /// must be called before first show()
-    ImFont* addFont(const String& name, const String& group OGRE_RESOURCE_GROUP_INIT);
+    ImFont* addFont(const String& name, const String& group OGRE_RESOURCE_GROUP_INIT, float size = 0.f); // RIGSOFRODS: size in pixels, 0 = as in the .fontdef
 
     static void NewFrame(const FrameEvent& evt);
 
