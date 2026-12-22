@@ -205,6 +205,7 @@ ActorPtr GameContext::RigItRebuild(ActorPtr old, std::string const& config, std:
             if (n >= 0) grips.push_back({ a, h, n, k.hk_beam->L });
         }
 
+    for (Grip& g : grips) g.by->wakeUp(); // one that has dozed off would not let go of the old vehicle, and hang on to something that is gone
     const bool seated = (old == m_player_actor);
     if (seated) this->ChangePlayerActor(fresh_actor);
     this->DeleteActor(old);

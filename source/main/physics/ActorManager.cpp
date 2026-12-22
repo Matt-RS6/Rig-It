@@ -876,6 +876,14 @@ void ActorManager::UpdateSleepingState(ActorPtr player_actor, float dt)
         if (m_actors[t]->ar_state == ActorState::LOCAL_SIMULATED && m_actors[t]->ar_sleep_counter == 0.0f)
             this->RecursiveActivation(t, visited);
     }
+    // Rig It: vehicles joined together (truck and lift, truck and wreck) sleep and wake as one. An awake one keeps pushing on
+    // the nodes of a sleeping one, nobody clears those forces, and all of it lands in a single step when the other wakes up.
+    for (ActorPtr& actor: m_actors)
+    {
+        if (actor->ar_state != ActorState::LOCAL_SIMULATED) continue;
+        for (ActorPtr& other: actor->ar_linked_actors)
+            if (other->ar_state == ActorState::LOCAL_SLEEPING) other->ar_state = ActorState::LOCAL_SIMULATED; // the counter runs on, so both can doze off in the same frame
+    }
 }
 
 void ActorManager::WakeUpAllActors()
