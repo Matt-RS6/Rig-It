@@ -164,7 +164,7 @@ def check_fade():
             if (i+j) % 2 == 0: g.append(box(i*10+5-s, j*10+5-s, i*10+5+s, j*10+5+s))
     return 200, 60, [(0, U(*g))]
 def hazard():
-    f = box(0, 0, 200, 30); return 200, 30, [(1, f), (0, U(*[poly([(x, 0), (x+20, 0), (x+50, 30), (x+30, 30)]) for x in range(-40, 201, 40)]).intersection(f))]
+    f = box(0, 0, 400, 30); return 400, 30, [(1, f), (0, U(*[poly([(x, 0), (x+20, 0), (x+50, 30), (x+30, 30)]) for x in range(-40, 401, 40)]).intersection(f))]
 def disc_(): return 100, 100, [(0, disc(50, 50, 50))]
 def race_disc(): return 100, 100, [(1, disc(50, 50, 50)), (0, disc(50, 50, 45))]
 def ring(): return 100, 100, [(0, disc(50, 50, 50).difference(disc(50, 50, 38)))]
@@ -264,7 +264,7 @@ DECALS = [
  ('pin1','Pinstripe',P_,pin1,.012,(W,),0,16), ('pin2','Double pinstripe',P_,pin2,.030,(W,Y),0,48), ('pin_scroll','Scroll end',P_,pin_scroll,.16,(Y,W),0,224),
  ('disc','Disc',T_,disc_,.40,(W,),1,224), ('race_disc','Number disc',T_,race_disc,.46,(W,K),1,256), ('ring','Ring',T_,ring,.40,(W,),1,224), ('square','Square',T_,square,.40,(W,),1,16), ('soft_square','Rounded square',T_,soft_square,.40,(W,),1,160), ('triangle','Triangle',T_,triangle,.36,(Y,),1,160), ('diamond','Diamond',T_,diamond,.40,(Y,),1,160),
  ('star','Star',T_,star5,.40,(W,),1,224), ('star_line','Edged star',T_,star_line,.40,(W,B),1,224), ('star_nautical','Compass star',T_,star_nautical,.40,(W,B),1,224), ('burst','Burst',T_,burst,.44,(Y,R_),1,256), ('star_trail','Shooting star',T_,star_trail,.26,(W,B),0,224), ('arrow','Arrow',T_,arrow,.24,(W,),0,192), ('chevrons','Chevrons',T_,chevrons,.24,(R_,W),0,160),
- ('bolt','Lightning',T_,bolt,.44,(Y,K),0,256), ('heart','Heart',T_,heart,.32,(R_,),1,192), ('shield','Shield',T_,shield,.46,(B,W),1,256), ('checkers','Checkers',T_,lambda: checkers(16, 3),.24,(K,W),1,96), ('check_fade','Fading checkers',T_,check_fade,.34,(K,),0,256), ('hazard','Hazard stripes',T_,hazard,.14,(K,Y),1,96),
+ ('bolt','Lightning',T_,bolt,.44,(Y,K),0,256), ('heart','Heart',T_,heart,.32,(R_,),1,192), ('shield','Shield',T_,shield,.46,(B,W),1,256), ('checkers','Checkers',T_,lambda: checkers(16, 3),.24,(K,W),1,96), ('check_band','Checker band',T_,lambda: checkers(48, 2),.10,(K,W),1,64), ('check_fade','Fading checkers',T_,check_fade,.34,(K,),0,256), ('hazard','Hazard stripes',T_,hazard,.14,(K,Y),1,96),
  ('mountain','Mountain lake',H_,mountain,.62,(0x274a5e,0xe8893a,0xdce7ea),1,384), ('pines','Pine woods',H_,pines,.30,(0x1c3a2a,),1,224), ('waves','Waves',H_,waves,.22,(0x2f7fa8,N_),0,192), ('mud1','Mud splash',H_,lambda: mud(5, True),.50,(TN,),0,320), ('mud2','Mud spray',H_,lambda: mud(12, False),.36,(TN,),0,256), ('mud_side','Muddy sills',H_,mud_side,.36,(TN,),0,192),
  ('lg_freight','Rigby Freight Lines',L_,lg_freight,.34,(R_,W),1,256), ('lg_timber','Haldane Timber',L_,lg_timber,.48,(W,GR),1,360), ('lg_cab','Merrin Cab Co.',L_,lg_cab,.34,(K,Y),1,256), ('lg_farm','Halvorsen Farm',L_,lg_farm,.44,(W,Y),1,330), ('lg_tow','Calder Towing',L_,lg_tow,.46,(Y,K),1,340), ('lg_garage','Redfield Garage',L_,lg_garage,.40,(W,O),1,300), ('lg_fish','Gull Bay Fish',L_,lg_fish,.32,(W,0x62b0c8),1,256)]
 GROUPS = [S, BANDS, F_, P_, T_, H_, L_]

@@ -221,11 +221,13 @@ string lvMain(Rig@ r)
 {
     string best = ""; int most = 0; for (uint i = 0; i < NS; i++) { if (!r.has(i) || !lvPanel(i) || r.deco[i] == "") continue; int n = 0; for (uint k = 0; k < NS; k++) if (r.has(k) && r.deco[k] == r.deco[i]) n++; if (n > most) { most = n; best = r.deco[i]; } } return best;
 }
-int lvBare() { int n = 0; string m = lvMain(lvRig); if (m != "") for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s) && lvWasDeco[s] != m && SL_ID[s].findFirst("bumper") != 0) n++; return n; }
+int lvMissing = 0;                                                            // painted panels that don't wear it: bought or swapped since
+int lvBare() { return lvMissing; }
+void lvCountBare() { lvMissing = 0; string m = lvMain(lvRig); if (m != "") for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s) && s != uint(S_SEAT) && lvRig.deco[s] != m && SL_ID[s].findFirst("bumper") != 0) lvMissing++; }
 void lvOpen(int i, BeamClass@ t)
 {
     lvAt = i; lvTruck = t.getInstanceId(); @lvRig = rigOf(t); lvTex = loadTex("rigit_decals.dds"); lvWasDeco = lvRig.deco; lvWas1 = lvRig.c1; lvWas2 = lvRig.c2; lvC1 = lvRig.c1[S_CAB]; lvC2 = lvRig.c2[S_CAB]; lvPaint = false;
-    lv = lvRefit(lvMain(lvRig), lvRig.frame); lvUndo.resize(0); lvSel = -1; lvHeld = false; lvGrip = lvAsk = lvTyping = 0; lvScroll = lvScrollTo = 0.f; lvLast = lvFirst = lvState(); lvLoadDesigns();
+    lv = lvRefit(lvMain(lvRig), lvRig.frame); lvUndo.resize(0); lvSel = -1; lvHeld = false; lvGrip = lvAsk = lvTyping = 0; lvScroll = lvScrollTo = 0.f; lvLast = lvFirst = lvState(); lvLoadDesigns(); lvCountBare();
     lvTurnTo = 0.55f; lvTurn = 1.0f; lvTilt = lvTiltTo = 0.20f; lvDist = 7.f; lvDistTo = 5.7f; lvAim = 0.f; lvFocus = lvMiddle();
     t.setParkingBrake(true); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
     openScreen(SCR_LIVERY); lvDirty = true; play("click"); game.log("[RigIt] livery shop " + i + ", " + lv.length() + " decals on");
@@ -592,4 +594,12 @@ void lvPutOn(string look, string name)
     lvSel = -1; lvHeld = false; lvAsk = LA_NONE; lvTyping = 0; lvDirty = true; tell(name + " is on");
 }
 // ready-made: name, livery|paint
-array<string> LV_BOOK = {};
+array<string> LV_BOOK = {
+    "Rigby Freight", "1,1;band,0,1830,560,980,0,190,2100,1,16181b;slabs,0,-420,850,960,1800,90,100,3,c22a22,16181b;lg_freight,0,3260,930,960,0,290,100,1,c22a22,16181b;text,0,1290,900,970,0,110,100,13,16181b,f2efe6,0,NO. 12|f2efe6,c22a22",
+    "Hot rod", "1,1;flames,0,10,900,960,0,460,125,1,e8641c,c22a22,f4b81f;flames,2,-420,-40,1100,900,840,62,1,e8641c,c22a22,f4b81f;pin_scroll,0,3080,1010,960,0,200,140,1,e8641c,f4b81f|16181b,16181b",
+    "Number seven", "1,1;racing,2,0,1830,1110,900,620,260,0,f2efe6;race_disc,0,1290,920,970,0,440,100,1,f2efe6,16181b;text,0,1290,920,970,0,230,100,5,16181b,0,7;rally,0,1830,540,980,0,150,1050,1,f2efe6,f2efe6|2458a6,2458a6",
+    "Lake cruiser", "1,1;fadebars,0,960,850,960,0,170,560,1,e8893a,c22a22;mountain,0,3300,905,960,0,460,108,1,274a5e,e8893a,f2efe6|d8c39a,3d2a1c",
+    "Nineties", "1,1;sweep,0,1500,850,960,0,440,175,1,7a3f98,1f8f8a,62b0c8;pin1,0,1830,520,980,0,14,4800,1,1f8f8a;star_trail,0,3700,620,960,1800,130,100,3,7a3f98,62b0c8|f2efe6,f2efe6",
+    "Halvorsen Farm", "1,1;lg_farm,0,3260,930,960,0,370,100,1,f2efe6,f4c81f;pin2,0,1830,755,970,0,26,2000,1,f2efe6,f4c81f|1f5a36,f2efe6",
+    "Calder Towing", "1,1;lg_tow,0,3300,935,960,0,370,100,1,16181b,f4c81f;hazard,0,1830,770,970,0,80,500,1,16181b,f4c81f;chevrons,2,0,-100,1110,-900,300,100,0,16181b,16181b|f4c81f,16181b",
+    "Merrin Cab", "1,1;check_band,0,1830,1080,960,0,110,205,1,16181b,f2efe6;lg_cab,0,3260,860,960,0,320,100,1,16181b,16181b;text,0,1290,870,970,0,190,100,5,16181b,1,CAB;text,2,0,1500,1790,0,260,100,0,16181b,1,CAB|f4a01f,f4a01f"};
