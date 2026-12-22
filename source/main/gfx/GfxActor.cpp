@@ -607,7 +607,7 @@ void RoR::GfxActor::UpdateParticles(float dt)
             m_steam_clock = 0.f;
             const node_t& n = m_actor->ar_nodes[at];
             const Ogre::Vector3 off(frand_11() * 0.35f, 0.15f, frand_11() * 0.35f);
-            m_particles_dust->allocVapour(n.AbsPosition + off, n.Velocity * 0.6f + Ogre::Vector3(0.f, 1.6f, 0.f), 1.2f);
+            m_particles_dust->allocVapour(n.AbsPosition + off, n.Velocity * 0.6f + Ogre::Vector3(0.f, 1.8f, 0.f), -5.f); // thicker and longer-lived than drying water
         }
     }
 

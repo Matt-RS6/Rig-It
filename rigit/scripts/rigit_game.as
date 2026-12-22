@@ -312,7 +312,7 @@ void walkHints(BeamClass@ t)
     if (offId != "" || sideHint != "" || @t == null) return;
     float d = flat(pos, fromTruck(t, vector3(1.3f, 0, 0)));
     Rig@ r = rigOf(t);
-    if (d < 2.6f) sideHint = !r.has(S_CAB) ? (tool == T_WRENCH ? "No cab on it" : "No cab on it    R: wrench") : !r.has(S_SEAT) ? (tool == T_WRENCH ? "No seat to sit on" : "No seat to sit on    R: wrench") : !hasKeys ? "Locked. The keys must be around here somewhere" : tool == T_WRENCH ? "Wrench out    R: put it away" : "ENTER: get in    R: wrench    M: map";
+    if (d < 2.6f) sideHint = !r.has(S_CAB) ? (tool == T_WRENCH ? "No cab on it" : "No cab on it    R: wrench") : !r.has(S_SEAT) ? (tool == T_WRENCH ? "No seat to sit on" : "No seat to sit on    R: wrench") : !hasKeys ? "Locked. The keys must be around here somewhere" : upOnLift(t) ? "Lower the lift to get in    R: wrench" : tool == T_WRENCH ? "Wrench out    R: put it away" : "ENTER: get in    R: wrench    M: map";
 }
 /// Hold Backspace: a tow back to the garage, truck set upright
 void towHome(BeamClass@ t, float dt)

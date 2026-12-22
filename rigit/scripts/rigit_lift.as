@@ -14,6 +14,8 @@ BeamClass@ theLift()
     return null;
 }
 float liftHeight(BeamClass@ l) { float h = l.getNodePosition(CARRIAGE_HI).y - l.getNodePosition(RAIL_BOTTOM).y - REST_GAP; return h < 0.f ? 0.f : h; }
+/// Wheels off the ground on the pads: nobody climbs in, and nobody drives off two metres of nothing
+bool upOnLift(BeamClass@ t) { BeamClass@ l = theLift(); return @l != null && @t != null && flat(t.getVehiclePosition(), gLift) < 3.5f && liftHeight(l) > 0.15f; }
 void runLift(BeamClass@ l, int dir)
 {
     liftGoing = dir;

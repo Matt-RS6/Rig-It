@@ -2,7 +2,7 @@
 // The engine does the physics (source/main/gameplay/Powertrain.cpp); this keeps score between sessions. Included by rigit_game.as.
 
 const float JUG = 5.f;                                   // litres in a full one
-const float P_LOW = 45.f;                                // kPa: the oil light
+const float P_LOW = 30.f;                                // kPa: the oil light
 
 // ---------------------------------------------------------------- the truck's fluids
 
@@ -108,19 +108,19 @@ bool engineAction(string id, BeamClass@ t)
 void drawDip()
 {
     if (dipTime <= 0.f || @me != null || screen != SCR_NONE || menuId != "" || @dipRig == null) return;
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 a(DS.x * 0.5f + 210.f * U, DS.y * 0.5f - 150.f * U), z = vector2(330, 300) * U; float in_ = clamp((8.f - dipTime) * 5.f, 0.f, 1.f) * clamp(dipTime * 3.f, 0.f, 1.f);
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 a(DS.x * 0.5f + 210.f * U, DS.y * 0.5f - 150.f * U), z = vector2(400, 330) * U; float in_ = clamp((8.f - dipTime) * 5.f, 0.f, 1.f) * clamp(dipTime * 3.f, 0.f, 1.f);
     ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dip", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
     dl.AddRectFilled(a, a + z, rgb(0x11161a, 0.86f * in_), 10 * U);
     // dipstick: a strip of steel with a hatched band between MIN and MAX, wet up to the level
-    vector2 s = a + vector2(60, 24) * U; float h = 250.f * U; dl.AddRectFilled(s, s + vector2(16 * U, h), rgb(0xb9bec4, in_), 3 * U);
+    vector2 s = a + vector2(60, 24) * U; float h = 280.f * U; dl.AddRectFilled(s, s + vector2(16 * U, h), rgb(0xb9bec4, in_), 3 * U);
     float y1 = s.y + h * 0.45f, y0 = s.y + h * 0.88f, lv = s.y + h * (0.97f - 0.52f * clamp(dipOil, 0, 1.15f)); color oil = mix(rgb(0x1c1510, in_), rgb(0xd9a02c, in_), clamp(dipRig.oilLife * 1.1f, 0, 1));
     if (dipOil > 0.03f) dl.AddRectFilled(vector2(s.x, lv), vector2(s.x + 16 * U, s.y + h), oil, 2 * U);
     for (float y = y1; y <= y0 + 1; y += (y0 - y1) / 6.f) dl.AddLine(vector2(s.x, y), vector2(s.x + 16 * U, y), rgb(0x30363c, in_), 1.5f * U);
-    txt(F_BOLD, 15, vector2(s.x - 42 * U, y1 - 9 * U), rgb(0xffffff, 0.7f * in_), "MAX"); txt(F_BOLD, 15, vector2(s.x - 42 * U, y0 - 9 * U), rgb(0xffffff, 0.7f * in_), "MIN");
+    txt(F_BOLD, 17, vector2(s.x - 44 * U, y1 - 9 * U), rgb(0xffffff, 0.7f * in_), "MAX"); txt(F_BOLD, 17, vector2(s.x - 44 * U, y0 - 9 * U), rgb(0xffffff, 0.7f * in_), "MIN");
     vector2 p = a + vector2(112, 26) * U; color wh = rgb(0xffffff, in_), dim = rgb(0xb8bdc7, in_), rd = rgb(0xff735a, in_), gn = rgb(0x8cf08c, in_); float cap = dipRig.cap;
-    txt(F_HEAD, 24, p, wh, "Oil"); txt(F_BOLD, 19, p + vector2(0, 32) * U, dipOil < 0.45f ? rd : dipOil < 0.75f ? rgb(0xffd152, in_) : gn, f1(dipOil * cap) + " of " + f1(cap) + " L"); txt(F_TEXT, 18, p + vector2(0, 57) * U, dipRig.oilLife < 0.2f ? rd : dim, oilLook(dipRig.oilLife), 200.f * U);
-    p.y += 112 * U; txt(F_HEAD, 24, p, wh, "Coolant"); txt(F_BOLD, 19, p + vector2(0, 32) * U, dipWater < 0.5f ? rd : dipWater < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipWater)); dl.AddRectFilled(p + vector2(0, 60) * U, p + vector2(190, 74) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 60) * U, p + vector2(190.f * clamp(dipWater, 0.02f, 1), 74) * U, rgb(0x49c26b, in_), 4 * U);
-    txt(F_TEXT, 16, p + vector2(0, 88) * U, dim, dipOil < 0.75f || dipWater < 0.8f ? "Jugs: Corner Supply" : "All good", 200.f * U);
+    txt(F_HEAD, 30, p, wh, "Oil"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipOil < 0.45f ? rd : dipOil < 0.75f ? rgb(0xffd152, in_) : gn, f1(dipOil * cap) + " of " + f1(cap) + " L"); txt(F_TEXT, 22, p + vector2(0, 69) * U, dipRig.oilLife < 0.2f ? rd : dim, oilLook(dipRig.oilLife), 260.f * U);
+    p.y += 128 * U; txt(F_HEAD, 30, p, wh, "Coolant"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipWater < 0.5f ? rd : dipWater < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipWater)); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250, 88) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250.f * clamp(dipWater, 0.02f, 1), 88) * U, rgb(0x49c26b, in_), 4 * U);
+    txt(F_TEXT, 20, p + vector2(0, 104) * U, dim, dipOil < 0.75f || dipWater < 0.8f ? "Corner Supply sells jugs" : "All good", 260.f * U);
     dl.PopClipRect(); ImGui::End();
 }
 string temp(float c) { return imperial() ? f0(c * 1.8f + 32.f) + " F" : f0(c) + " C"; }
@@ -162,7 +162,7 @@ void drawCluster(BeamClass@ t)
     }
     // water, oil, fuel
     float w = e.getCoolantTemp(), p = e.getOilPressure(), f = e.getFuel() / e.getFuelCapacity(); vector2 m(c.x - R - 52.f * U, c.y - 72.f * U);
-    smallDial(m, on ? (w - 40.f) / 90.f : 0.f, 0.44f, 0.75f, "WATER", on && w > 112.f); smallDial(m + vector2(-8, 76) * U, on ? p / 550.f : 0.f, 0.15f, 0.80f, "OIL", e.isRunning() && p < P_LOW && rpm > 500.f); smallDial(m + vector2(0, 152) * U, on ? f : 0.f, 0.15f, 1.f, "FUEL", on && f < 0.12f);
+    smallDial(m, on ? (w - 40.f) / 90.f : 0.f, 0.44f, 0.75f, "WATER", on && w > 112.f); smallDial(m + vector2(-8, 76) * U, on ? p / 450.f : 0.f, 0.11f, 0.92f, "OIL", e.isRunning() && p < P_LOW && rpm > 500.f); smallDial(m + vector2(0, 152) * U, on ? f : 0.f, 0.15f, 1.f, "FUEL", on && f < 0.12f);
     dl.PopClipRect(); ImGui::End();
 }
 /// The one thing worth telling the driver about the engine, "" if all is well

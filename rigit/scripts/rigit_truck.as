@@ -153,7 +153,7 @@ void applyRig(Rig@ r, BeamClass@ t)
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
     applySprings(r, t); paintRig(r, t); pourIn(r, t);
     bool ghost = @r != @rig && r.id == wreckId;
-    t.setDoorsLocked(ghost || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT)); t.setStartBlocked(ghost || startProblem(r) != "");
+    t.setDoorsLocked(ghost || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT) || upOnLift(t)); t.setStartBlocked(ghost || startProblem(r) != "");
 }
 void applyWheel(Rig@ r, BeamClass@ t, int i)
 {

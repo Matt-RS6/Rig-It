@@ -72,14 +72,15 @@ def clear(objs):
 
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 340, 226, 6
-ids = [k['id'] for k in KINDS]+['gascan', 'frame_0', 'frame_1', 'frame_2', 'frame_3']
+PLAIN = ('gascan', 'oil', 'coolant', 'clutch_kit')                       # items that aren't truck parts
+ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3']
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
     A = np.zeros((2048, 2048, 4), np.uint8)
     fam = lambda k: 'cab_suv' if k.startswith('cab_suv') else k[:4]
     GROUP = {'cab_suv': 'cab_suvx', 'cab_': 'cab_crew', 'bed_': 'bed_xlong', 'fram': 'frame_3'}; least = {}      # cabs, beds and frames are shown to the same scale
     for i, k in sorted(enumerate(ids), key=lambda t: t[1] not in GROUP.values()):
-        o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k == 'gascan' else 'rigit_item_%s.mesh') % k))
+        o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN else 'rigit_item_%s.mesh') % k))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
         if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear'): d = (-1.5, -.8, .7)
@@ -89,7 +90,7 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
 # ---------------------------------------------------------------- the truck from the side, part by part
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4)]+['exhaust_%d' % n for n in range(4)]+[
-    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'engine_i4', 'engine_v8', 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', 'wheel', 'seat',
+    'axle', 'diff', 'leaf_L', 'shock_L', 'fuel_tank', 'trans', 'trans_m5', 'engine_i4', 'engine_v8', 'radiator', 'battery', 'hub', 'coil_L', 'brake_FL', 'brake_RL', 'wheel', 'seat',
     'cab_single', 'cab_ext', 'cab_crew', 'cab_suv2', 'cab_suv4', 'cab_suvx', 'bed_short', 'bed_long', 'bed_xlong', 'bed_flat', 'bed_tow', 'bed_fifth', 'tailgate', 'nose', 'hood', 'fender_L', 'bumper_front', 'bumper_rear', 'door_FL', 'door_RL']
 tiles = []
 for n in names:

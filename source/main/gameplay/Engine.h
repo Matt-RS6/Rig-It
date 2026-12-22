@@ -218,6 +218,8 @@ public:
     float          takeWearClutch();
     int            takeDriveEvents();       //!< Powertrain::Event bits since the last call
     float          getClutchPedal() const { return m_clutch_pedal; }
+    void           stopToLeave() { m_leaving = true; } //!< Brake to a stop and put it in park; the gas pedal cancels it
+    bool           isLeaving() const { return m_leaving; }
     /// @}
 
 private:
@@ -233,7 +235,7 @@ private:
     SimGearboxMode PowertrainMode(SimGearboxMode wanted) const;
 
     std::unique_ptr<Powertrain> m_power;
-    bool           m_power_ready = false, m_gas_key = false, m_clutch_key = false, m_s_was_down = false;
+    bool           m_power_ready = false, m_gas_key = false, m_clutch_key = false, m_s_was_down = false, m_hold = false, m_leaving = false;
     float          m_gas = 0.f, m_foot_brake = 0.f, m_clutch_pedal = 0.f, m_s_released = 9.f;
     int            m_power_events = 0;
 

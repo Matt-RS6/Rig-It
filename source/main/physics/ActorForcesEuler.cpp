@@ -1665,6 +1665,7 @@ void Actor::CalcNodes()
         // anti-explsion guard (mach 20)
         if (approx_speed > 6860 && !m_ongoing_reset)
         {
+            LOG("[RigIt] " + ar_filename + " blew up at node " + TOSTRING((int)i) + ", putting it back together");
             ActorModifyRequest* rq = new ActorModifyRequest; // actor exploded, schedule reset
             rq->amr_actor = this->ar_instance_id;
             rq->amr_type = ActorModifyRequest::Type::RESET_ON_SPOT;

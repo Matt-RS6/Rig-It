@@ -100,7 +100,7 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 11)
     {
-        objText = "V turns the key, hold F until the engine catches. Then W: drive.  S: brake, then reverse.  A/D: steer.  C: camera.\nBack out of the garage and drive to the freight depot. The blue line on the small map shows the way."; mark(DEPOT_PARK[REDFIELD], "Redfield depot");
+        objText = "V turns the key, hold F until the engine catches. Then W: drive.  S: brake, S again: reverse.  A/D: steer.  C: camera.\nBack out of the garage and drive to the freight depot. The blue line on the small map shows the way."; mark(DEPOT_PARK[REDFIELD], "Redfield depot");
         if (flat(t.getVehiclePosition(), DEPOT_PARK[REDFIELD]) < 13.f) nextStep();
     }
     else if (tutStep == 12)

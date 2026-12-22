@@ -163,9 +163,12 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
         const bool backwards = p.spec.manual ? p.gear() < 0 : p.selector == Powertrain::REVERSE;
         if (backwards) std::swap(accl, brake);
 
-        // S held brings it to a stop and keeps it there; let go and press again to back up. W always means forward.
+        // S brings it to a stop and it stays there, brakes held for you; S again backs up. W always means forward.
         const bool s_down = (backwards ? accl : brake) > 0.3f, w_down = (backwards ? brake : accl) > 0.05f;
         const bool s_again = s_down && !m_s_was_down && (m_s_released < 0.7f || std::fabs(speed) < 0.25f);
+        const bool own_foot = p.spec.manual && m_auto_mode != SimGearboxMode::SEMI_AUTO;
+        if (s_down && !backwards && !own_foot && std::fabs(speed) < 0.12f) m_hold = true;
+        if (w_down || s_again || !p.running) m_hold = false;
         m_s_released = s_down ? 0.f : m_s_released + dt;
         const bool slow = std::fabs(speed) < 1.6f;
         if (p.running)
@@ -183,6 +186,16 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
         }
         m_s_was_down = s_down;
     }
+    else m_hold = false;
+    if (m_leaving) // on the way out: foot on the brake, lever in park
+    {
+        if (accl > 0.05f) m_leaving = false;
+        else
+        {
+            brake = 1.f;
+            if (std::fabs(speed) < 0.35f) { if (p.spec.manual) p.ShiftTo(0); else this->SelectPowertrain(PARK); }
+        }
+    }
 
     // A key is all or nothing: ease the foot onto the pedal, so a tap is a little gas and a hold is a lot
     m_gas_key = accl > 0.99f ? (m_gas_key || m_gas < 0.8f) : accl > 0.01f ? false : m_gas_key;
@@ -190,7 +203,7 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     if (accl < 0.01f && m_gas < 0.01f) { m_gas = 0.f; m_gas_key = false; }
     accl = m_gas;
     m_foot_brake = brake > m_foot_brake ? std::min(brake, m_foot_brake + 4.5f * dt) : brake;
-    brake = m_foot_brake;
+    brake = m_hold ? std::max(m_foot_brake, 0.45f) : m_foot_brake;
 
     // the lever
     const bool up = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_UP) || (!p.spec.manual && input->getEventBoolValueBounce(EV_TRUCK_SHIFT_UP));
@@ -199,6 +212,7 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     {
         if (up && p.selector > Powertrain::PARK) this->SelectPowertrain((int)p.selector - 1);
         if (down && p.selector < Powertrain::FIRST) this->SelectPowertrain((int)p.selector + 1);
+        if (up || down) m_hold = false; // someone who works the lever wants it to creep
         if (m_starter && p.selector > Powertrain::PARK && std::fabs(speed) < 0.5f) this->SelectPowertrain(PARK); // the starter only turns in park
     }
 

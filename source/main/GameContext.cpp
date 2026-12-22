@@ -1119,12 +1119,30 @@ void GameContext::UpdateSimInputEvents(float dt)
         }
         else // We're in a vehicle -> If moving slowly enough, get out
         {
-            if (this->GetPlayerActor()->ar_nodes[0].Velocity.squaredLength() < 1.0f ||
+            const float going = this->GetPlayerActor()->ar_nodes[0].Velocity.length();
+            const EnginePtr& engine = this->GetPlayerActor()->ar_engine;
+            if (engine && engine->hasPowertrain() && this->GetPlayerActor()->ar_state == ActorState::LOCAL_SIMULATED && going < 5.f)
+            {
+                engine->stopToLeave(); // Rig It: at a crawl the driver stops, puts it in park and then gets out; see below
+                m_rigit_leaving = true;
+            }
+            else if (this->GetPlayerActor()->ar_nodes[0].Velocity.squaredLength() < 1.0f ||
                 this->GetPlayerActor()->ar_state == ActorState::NETWORKED_OK || this->GetPlayerActor()->ar_state == ActorState::NETWORKED_HIDDEN ||
                 this->GetPlayerActor()->ar_driveable == AI)
             {
                 if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startLeaving();
             }
+        }
+    }
+
+    if (m_rigit_leaving)
+    {
+        const ActorPtr& actor = this->GetPlayerActor();
+        if (!actor || !actor->ar_engine || !actor->ar_engine->isLeaving()) m_rigit_leaving = false;
+        else if (actor->ar_nodes[0].Velocity.squaredLength() < 0.25f && this->GetPlayerCharacter())
+        {
+            m_rigit_leaving = false;
+            this->GetPlayerCharacter()->startLeaving();
         }
     }
 
