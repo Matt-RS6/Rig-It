@@ -148,11 +148,11 @@ string barText(float t, int n = 20)
 }
 void drawPrompt()
 {
-    if (offId == "" && flashTime <= 0.f && sideHint == "") return;
+    bool act = offId != "" && !cardOwns(); if (!act && flashTime <= 0.f && sideHint == "") return;        // a card says it itself
     if (panel("rigit_prompt", 0.5f, 0.86f, 0.5f, 1.f))
     {
         if (flashTime > 0.f) ImGui::TextColored(flashColor, flashText);
-        if (offId != "")
+        if (act)
         {
             ImGui::TextColored(C_GOLD, offHold > 0.f ? "Hold E" : "E"); ImGui::SameLine(); ImGui::Text(offText);
             if (offHold > 0.f && holdTime > 0.f) ImGui::Text(barText(holdTime / offHold, 30));

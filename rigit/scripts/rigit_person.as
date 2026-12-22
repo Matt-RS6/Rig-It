@@ -60,7 +60,6 @@ vector3 inReach(vector3 p, float most = 0.78f)
 {
     vector3 d = p - pos; float y = clamp(d.y, 0.16f, 2.05f); d.y = 0; float l = d.length(); if (l > most) d = d * (most / l); if (l < 0.30f) d = fwd * 0.45f; return pos + d + vector3(0, y, 0);
 }
-vector3 slotPlace(BeamClass@ t, int s) { Rig@ r = rigOf(t); int c = SL_REACH[s] == 2 ? cornerOf(s) : -1; return c >= 0 ? cornerPos(r, t, c) : fromTruck(t, r.slotPos(s)); }
 void personFrame(float dt)
 {
     if (!lookSent) sendLook();
@@ -84,12 +83,13 @@ void personFrame(float dt)
     if (@c != null)
     {
         if (heavyKind(info(c).kind)) return;
+        if (isStand(c)) { vector3 m = c.getPosition() + c.getRotation() * vector3(0.42f, 0.36f, 0); m = inReach(m); game.personReach(1, m - right * 0.13f, m + right * 0.13f, 3); return; }
         float side, deep; vector3 at = holdSpot(c, side, deep), h = c.getHalfSize(); float s = side < 0.32f ? side : 0.27f; vector3 low = side < 0.32f ? vector3(0, -0.02f, 0) : vector3(0, -h.y + 0.02f, 0), near = fwd * (side < 0.32f ? -deep * 0.25f : -deep + 0.06f);
         game.personReach(offId == "pour" && eDown ? 6 : 1, at + near + low - right * s, at + near + low + right * s, 3); return;
     }
-    vector3 aim = game.getCameraDirection(); vector3 ahead = pos + fwd * 0.62f + vector3(0, clamp(1.28f + aim.y * 1.1f, 0.35f, 1.95f), 0);
-    if (tool == T_WRENCH && holdId != "" && holdTime > 0.f && pick >= 0 && @workTruck() != null) { vector3 p = inReach(slotPlace(workTruck(), pick)); game.personReach(2, p - right * 0.20f + vector3(0, 0.06f, 0), p, 3); }
+    vector3 look_ = game.getCameraDirection(); vector3 ahead = pos + fwd * 0.62f + vector3(0, clamp(1.28f + look_.y * 1.1f, 0.35f, 1.95f), 0);
+    if (tool == T_WRENCH && holdId != "" && holdTime > 0.f && @aim != null) { vector3 p = inReach(pickPos); game.personReach(2, p - right * 0.20f + vector3(0, 0.06f, 0), p, 3); }
     else if (tool == T_SPRAY && offId == "spray" && eDown) game.personReach(3, ahead, ahead, 2);
     else if (tool == T_BRUSH && offId == "scrub" && eDown) game.personReach(4, ahead, ahead, 2);
-    else if (torchOn && tool == T_NONE) { vector3 p = pos + fwd * 0.34f + right * 0.22f + vector3(0, 1.20f + aim.y * 0.25f, 0); game.personReach(5, p, p, 2); }
+    else if (torchOn && tool == T_NONE) { vector3 p = pos + fwd * 0.34f + right * 0.22f + vector3(0, 1.20f + look_.y * 0.25f, 0); game.personReach(5, p, p, 2); }
 }

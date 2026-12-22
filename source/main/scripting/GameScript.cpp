@@ -152,6 +152,7 @@ static Person* ThePerson()
 }
 void GameScript::setPersonLook(const std::string& look) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setLook(look); }
 void GameScript::setPersonGlow(float glow) { if (Person* p = ThePerson()) p->SetGlow(glow); }
+void GameScript::setPersonCloseUp(float k) { App::GetCameraManager()->SetCloseUp(Math::Clamp(k, 0.f, 1.f)); }
 void GameScript::setPersonTool(const std::string& mesh) { if (Person* p = ThePerson()) p->SetTool(mesh); }
 void GameScript::personReach(int grip, const Vector3& left, const Vector3& right, int hands) { if (Person* p = ThePerson()) p->Reach(grip, left, right, (hands & 1) != 0, (hands & 2) != 0); }
 void GameScript::personTouch(const Vector3& target, float seconds) { if (Person* p = ThePerson()) p->Touch(target, seconds); }

@@ -190,6 +190,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "void movePerson(vector3 &in)", asMETHOD(GameScript, movePerson), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonLook(const string &in)", asMETHOD(GameScript, setPersonLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonGlow(float)", asMETHOD(GameScript, setPersonGlow), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonCloseUp(float)", asMETHOD(GameScript, setPersonCloseUp), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonTool(const string &in)", asMETHOD(GameScript, setPersonTool), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void personReach(int, const vector3 &in, const vector3 &in, int)", asMETHOD(GameScript, personReach), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void personTouch(const vector3 &in, float)", asMETHOD(GameScript, personTouch), asCALL_THISCALL); ROR_ASSERT(result >= 0);

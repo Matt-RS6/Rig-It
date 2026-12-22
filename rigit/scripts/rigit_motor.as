@@ -28,12 +28,6 @@ void dressMotor(Rig@ r)
     if (!r.has(S_ENGINE)) return; array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER};
     for (uint i = 0; i < S.length(); i++) { int s = S[i]; if (s < 0 || r.has(s)) continue; r.set(s, motorPart(r.kind[S_ENGINE], s), r.cond[S_ENGINE]); r.c1[s] = r.c1[S_ENGINE]; r.c2[s] = r.c2[S_ENGINE]; r.dirt[s] = r.dirt[S_ENGINE]; }
 }
-/// The same for an engine lying in the garage: its parts go on the rack
-void dressLoose(string engine, float cond)
-{
-    array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER};
-    for (uint i = 0; i < S.length(); i++) { ItemClass@ a = spawnItem(motorPart(engine, S[i]), garagePoint(-3.4f, 5.6f, 0.02f), gYaw, cond); if (@a != null) toShelf(a); }
-}
 /// What keeps the engine itself from starting, "" if nothing. Without its exhaust manifold it runs, and everybody knows it
 string motorProblem(Rig@ r)
 {

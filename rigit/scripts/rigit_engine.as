@@ -12,7 +12,8 @@ void pourIn(Rig@ r, BeamClass@ t)
     EngineClass@ e = t.getEngine(); if (@e == null || !e.hasPowertrain()) return;
     if (!r.has(S_ENGINE)) { r.cap = 0.f; return; }
     float cap = e.getOilCapacity();
-    if (abs(cap - r.cap) > 0.01f) { if (r.cap >= 0.f || r.oil < 0.f) { r.oil = cap; r.oilLife = 1.f; r.water = e.getCoolantCapacity(); } r.cap = cap; }      // another engine: it comes filled
+    if (r.oil < 0.f) { r.oil = cap; r.oilLife = 1.f; r.water = e.getCoolantCapacity(); } r.cap = cap; if (r.oil > cap * 1.3f) r.oil = cap;      // engines go in dry, only a truck we never saw before is full
+    if (r.has(S_TRANS)) { if (r.fluid < 0.f) r.fluid = e.getTransFluidCapacity(); e.addTransFluid(r.fluid - e.getTransFluid()); }
     if (!r.has(S_RADIATOR) && r.water > e.getCoolantCapacity() * 0.35f) { r.water = e.getCoolantCapacity() * 0.35f; if (r.wet) say("The coolant ran out with the radiator"); }
     r.wet = r.has(S_RADIATOR);
     e.addOil(r.oil - e.getOil()); if (e.getCoolant() < r.water) { float a = e.getCoolantTemp(), b = e.getOilTemp(), c = e.getTransmissionTemp(); e.addCoolant(r.water - e.getCoolant()); e.setTemperatures(a, b, c); } else e.addCoolant(r.water - e.getCoolant());
@@ -30,7 +31,7 @@ float warnAt = -99.f, stallAt = -99.f; int grinds = 0;
 void engineFrame(Rig@ r, BeamClass@ t, float dt)
 {
     EngineClass@ e = t.getEngine(); if (@e == null || !e.hasPowertrain() || !r.has(S_ENGINE)) return;
-    r.oil = e.getOil(); r.water = e.getCoolant();
+    r.oil = e.getOil(); r.water = e.getCoolant(); if (r.has(S_TRANS)) r.fluid = e.getTransFluid();
     float w = e.takeWearEngine(), g = e.takeWearTransmission(), c = e.takeWearClutch();
     if (w > 0.f) { r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - w, 0.03f, 1.f); if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - w * 0.7f, 0.05f, 1.f); }
     if (g > 0.f && r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - g, 0.05f, 1.f);
@@ -59,30 +60,31 @@ string oilLook(float life) { return life > 0.75f ? "clean" : life > 0.45f ? "get
 
 // ---------------------------------------------------------------- on foot, at the truck
 
-float dipTime = 0.f; Rig@ dipRig = null; float dipOil = 0.f, dipWater = 0.f;
-/// Jugs, dipstick, drain plug, clutch kit
+float dipTime = 0.f; Rig@ dipRig = null; float dipOil = 0.f, dipWater = 0.f, dipTrans = 0.f;
+/// Jugs, dipstick, clutch kit (the drain plugs are markers, see rigit_wrench.as)
 void serviceEngine(BeamClass@ t, float dt)
 {
     if (dipTime > 0.f) dipTime -= dt;
-    if (@t == null || !hasFrame(t)) return; Rig@ r = rigOf(t); EngineClass@ e = t.getEngine(); if (@e == null || !e.hasPowertrain() || !r.has(S_ENGINE)) return;
-    vector3 l = toTruck(t, pos); string k = carriedKind(); ItemClass@ c = carried();
+    if (@t == null || !hasFrame(t)) return; Rig@ r = rigOf(t); EngineClass@ e = t.getEngine(); string k = carriedKind(); int f = F_ITEM.find(k); if (@e == null || (!r.has(S_ENGINE) && f < 0)) return;
+    vector3 l = toTruck(t, pos); ItemClass@ c = carried(); bool runs = r.has(S_ENGINE) && e.isRunning();
     bool bay = l.x > -1.75f && l.x < 0.75f && abs(l.z) < 1.75f;
-    if (k == "oil" || k == "coolant")
+    if (f >= 0)
     {
-        if (!bay) return; Item@ it = info(c); float left = it.cond * JUG; bool oil = k == "oil";
-        float have = oil ? e.getOil() : e.getCoolant(), cap = oil ? e.getOilCapacity() : e.getCoolantCapacity();
-        if (e.isRunning()) { sideHint = "Turn the engine off first"; return; }
-        if (!oil && !r.has(S_RADIATOR)) { sideHint = "It would run straight out: there's no radiator"; return; }
-        if (!oil && e.getCoolantTemp() > 101.f) { sideHint = "Too hot to open, " + temp(e.getCoolantTemp()) + ". Let it cool"; return; }
-        if (have >= cap - 0.04f) { sideHint = (oil ? "The oil" : "The coolant") + " is full"; return; }
-        offId = "pour"; offHold = 0; offText = "Hold to pour in the " + (oil ? "oil" : "coolant") + "   jug " + f1(left) + " L, engine " + f1(have) + " of " + f1(cap) + " L"; sideHint = "Step away to put the jug down";
+        if (!bay) return; Item@ it = info(c); f += 1000; bool oil = f == F_OIL; string what = lower(F_TITLE[f - 1000]); float left = it.cond * JUG, have = fluidIn(r, f), cap = fluidCap(r, f);
+        if (!r.has(f == F_TRANS ? S_TRANS : S_ENGINE)) { sideHint = f == F_TRANS ? "There's no transmission to put it in" : "There's no engine to put it in"; return; }
+        if (runs) { sideHint = "Turn the engine off first"; return; }
+        if (f == F_WATER && !r.has(S_RADIATOR)) { sideHint = "It would run straight out: there's no radiator"; return; }
+        if (f == F_WATER && e.getCoolantTemp() > 101.f) { sideHint = "Too hot to open, " + temp(e.getCoolantTemp()) + ". Let it cool"; return; }
+        if (have >= cap - 0.04f) { sideHint = "The " + what + " is full"; return; }
+        offId = "pour"; offHold = 0; offText = "Hold to pour in the " + (oil ? "oil" : what) + "   jug " + f1(left) + " L, " + (f == F_TRANS ? "transmission " : "engine ") + f1(have) + " of " + f1(cap) + " L"; sideHint = "Step away to put the jug down";
         if (!eDown) return;
         float put = left < 0.9f * dt ? left : 0.9f * dt; if (put > cap - have) put = cap - have;
-        if (oil) { r.oilLife = (r.oilLife * have + put) / (have + put); e.addOil(put); r.oil = e.getOil(); } else { e.addCoolant(put); r.water = e.getCoolant(); }
+        if (oil) r.oilLife = (r.oilLife * have + put) / (have + put); setFluid(r, f, have + put); if (oil) blockStart(r, t);
         playLoop("glug", pos + fwd * 0.6f, 0.7f); it.cond = clamp((left - put) / JUG, 0, 1);
         if (it.cond <= 0.004f) { int id = c.getId(); carryId = -1; dropItem(id); say("Jug empty"); eSpent = true; }
         return;
     }
+    if (!e.hasPowertrain()) return;
     if (k == "clutch_kit")
     {
         if (l.x < -0.6f || l.x > 2.2f || abs(l.z) > 1.7f) return;
@@ -92,18 +94,12 @@ void serviceEngine(BeamClass@ t, float dt)
         offer("clutchkit", "Fit the clutch kit (clutch at " + pct(r.clutch) + ")", 0.05f, 4.f); return;
     }
     if (k != "") return;
-    if (tool == T_WRENCH && raised(t) && !e.isRunning() && e.getOil() > 0.05f)
-    {
-        vector3 pan = fromTruck(t, vector3(0.0f, 0.40f, 0.f)); float d = flat(pos, pan);
-        if (d < 1.3f && aimOff(pan) < 0.55f) offer("drain", "Drain the oil (" + oilLook(r.oilLife) + ")", 0.02f, 3.f);
-    }
-    else if (tool == T_NONE && !raised(t) && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and coolant", 0.75f);
+    if (tool == T_NONE && !raised(t) && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and fluids", 0.75f);
 }
 bool engineAction(string id, BeamClass@ t)
 {
     if (@t == null) return false; Rig@ r = rigOf(t); EngineClass@ e = t.getEngine(); if (@e == null) return false;
-    if (id == "dip") { dipTime = 8.f; @dipRig = r; dipOil = e.getOil() / e.getOilCapacity(); dipWater = e.getCoolant() / e.getCoolantCapacity(); play("click", pos, 0.5f); return true; }
-    if (id == "drain") { e.addOil(-99.f); r.oil = 0.f; r.oilLife = 1.f; play("part_off", pos, 0.8f); say("Old oil out. Pour in " + f1(e.getOilCapacity()) + " L of fresh"); saveSoon(); return true; }
+    if (id == "dip") { dipTime = 8.f; @dipRig = r; dipOil = e.getOil() / e.getOilCapacity(); dipWater = e.getCoolant() / e.getCoolantCapacity(); dipTrans = r.has(S_TRANS) ? fluidIn(r, F_TRANS) / fluidCap(r, F_TRANS) : -1.f; play("click", pos, 0.5f); return true; }
     if (id == "clutchkit") { ItemClass@ c = carried(); if (@c != null) { int k = c.getId(); carryId = -1; dropItem(k); } r.clutch = 1.f; healthOf(r, e); play("part_on", pos, 0.9f); good("New clutch fitted"); saveSoon(); return true; }
     return false;
 }
@@ -111,7 +107,7 @@ bool engineAction(string id, BeamClass@ t)
 void drawDip()
 {
     if (dipTime <= 0.f || @me != null || screen != SCR_NONE || menuId != "" || @dipRig == null) return;
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 a(DS.x * 0.5f + 210.f * U, DS.y * 0.5f - 150.f * U), z = vector2(400, 330) * U; float in_ = clamp((8.f - dipTime) * 5.f, 0.f, 1.f) * clamp(dipTime * 3.f, 0.f, 1.f);
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 a(DS.x * 0.5f + 210.f * U, DS.y * 0.5f - 150.f * U), z = vector2(400, dipTrans < 0.f ? 330 : 446) * U; float in_ = clamp((8.f - dipTime) * 5.f, 0.f, 1.f) * clamp(dipTime * 3.f, 0.f, 1.f);
     ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dip", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
     dl.AddRectFilled(a, a + z, rgb(0x11161a, 0.86f * in_), 10 * U);
     // dipstick: a strip of steel with a hatched band between MIN and MAX, wet up to the level
@@ -123,7 +119,8 @@ void drawDip()
     vector2 p = a + vector2(112, 26) * U; color wh = rgb(0xffffff, in_), dim = rgb(0xb8bdc7, in_), rd = rgb(0xff735a, in_), gn = rgb(0x8cf08c, in_); float cap = dipRig.cap;
     txt(F_HEAD, 30, p, wh, "Oil"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipOil < 0.45f ? rd : dipOil < 0.75f ? rgb(0xffd152, in_) : gn, f1(dipOil * cap) + " of " + f1(cap) + " L"); txt(F_TEXT, 22, p + vector2(0, 69) * U, dipRig.oilLife < 0.2f ? rd : dim, oilLook(dipRig.oilLife), 260.f * U);
     p.y += 128 * U; txt(F_HEAD, 30, p, wh, "Coolant"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipWater < 0.5f ? rd : dipWater < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipWater)); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250, 88) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250.f * clamp(dipWater, 0.02f, 1), 88) * U, rgb(0x49c26b, in_), 4 * U);
-    txt(F_TEXT, 20, p + vector2(0, 104) * U, dim, dipOil < 0.75f || dipWater < 0.8f ? "Corner Supply sells jugs" : "All good", 260.f * U);
+    if (dipTrans >= 0.f) { p.y += 116 * U; txt(F_HEAD, 30, p, wh, "Transmission"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipTrans < 0.5f ? rd : dipTrans < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipTrans)); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250, 88) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250.f * clamp(dipTrans, 0.02f, 1), 88) * U, rgb(0xe0625a, in_), 4 * U); }
+    txt(F_TEXT, 20, p + vector2(0, 104) * U, dim, dipOil < 0.75f || dipWater < 0.8f || (dipTrans >= 0.f && dipTrans < 0.8f) ? "Corner Supply sells jugs" : "All good", 260.f * U);
     dl.PopClipRect(); ImGui::End();
 }
 string temp(float c) { return imperial() ? f0(c * 1.8f + 32.f) + " F" : f0(c) + " C"; }
@@ -169,6 +166,12 @@ void drawCluster(BeamClass@ t)
     smallDial(m, on ? (w - 40.f) / 90.f : 0.f, 0.44f, 0.75f, "WATER", on && w > 112.f); smallDial(m + vector2(-8, 76) * U, on ? p / 450.f : 0.f, 0.11f, 0.92f, "OIL", e.isRunning() && p < P_LOW && rpm > 500.f); smallDial(m + vector2(0, 152) * U, on ? f : 0.f, 0.15f, 1.f, "FUEL", on && f < 0.12f);
     dl.PopClipRect(); ImGui::End();
 }
+/// Something was never filled up again
+string dryWarning(Rig@ r)
+{
+    if (r.has(S_TRANS) && fluidIn(r, F_TRANS) < fluidCap(r, F_TRANS) * 0.5f) return drained(r, F_TRANS) ? "There's no fluid in the transmission" : "Transmission fluid is low";
+    if (r.has(S_ENGINE) && drained(r, F_WATER)) return "There's no coolant in the engine"; return "";
+}
 /// The one thing worth telling the driver about the engine, "" if all is well
 string engineWarning(Rig@ r, EngineClass@ e)
 {
@@ -178,6 +181,7 @@ string engineWarning(Rig@ r, EngineClass@ e)
     if (e.getCoolantTemp() > 111.f) return "Engine running hot, " + temp(e.getCoolantTemp());
     if (e.getTransmissionTemp() > 132.f && !e.isManual()) return "Transmission hot, " + temp(e.getTransmissionTemp()) + ". Ease off or use a lower gear";
     if (e.isManual() && e.getClutchTemp() > 260.f) return "The clutch is burning. Let it out or press it in";
+    string dry = dryWarning(r); if (dry != "") return dry;
     if (e.isManual() && r.clutch < 0.15f) return "The clutch is worn out";
     if (e.getCoolant() < e.getCoolantCapacity() * 0.55f) return "Coolant is low";
     if (r.oilLife < 0.06f) return "The oil is long overdue for a change";

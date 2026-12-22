@@ -202,6 +202,10 @@ void CameraManager::UpdateCurrentBehavior()
             const Ogre::Vector3 right(-std::sin(turn), 0.f, std::cos(turn)); float room = 1.f; // less of it with a wall at your side
             if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->GetCollisions())
                 room = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, m_cam_look_at + right * (CHARACTERCAM_SHOULDER + 0.25f));
+            const float ease = 1.f - std::exp(-m_cct_dt * 7.f);
+            m_closeup += (m_closeup_want - m_closeup) * ease;
+            m_cam_look_at.y += 0.13f * m_closeup;
+            m_cam_rot_y = Radian(Math::Clamp(m_cam_rot_y.valueRadians(), Degree(-10.f - 62.f * m_closeup).valueRadians(), Degree(50).valueRadians()));
             m_cam_look_at += right * (room < 1.f ? std::max(0.f, room * (CHARACTERCAM_SHOULDER + 0.25f) - 0.25f) : CHARACTERCAM_SHOULDER);
         }
 
@@ -592,7 +596,7 @@ bool CameraManager::handleMouseMoved()
             App::GetGameContext()->GetPlayerCharacter()->setRotation(angle);
             m_cam_rot_x = Radian(0);
             m_cam_rot_y += Degree(ms.Y.rel * 0.13f);
-            m_cam_rot_y = Radian(Math::Clamp(m_cam_rot_y.valueRadians(), Degree(-10).valueRadians(), Degree(50).valueRadians()));
+            m_cam_rot_y = Radian(Math::Clamp(m_cam_rot_y.valueRadians(), Degree(-10.f - 62.f * m_closeup).valueRadians(), Degree(50).valueRadians()));
             if (ms.Z.rel != 0)
                 m_cam_dist = Math::Clamp(m_cam_dist - ms.Z.rel * 0.004f, 2.5f, 14.0f);
             RoR::App::GetGuiManager()->SetMouseCursorVisibility(RoR::GUIManager::MouseCursorVisibility::HIDDEN);
@@ -924,7 +928,9 @@ void CameraManager::CameraBehaviorOrbitUpdate()
 
     m_cam_dist = std::max(0.0f, m_cam_dist);
 
-    Vector3 desiredPosition = m_cam_look_at + m_cam_dist * 0.5f * Vector3(
+    const float near_by = m_current_behavior == CAMERA_BEHAVIOR_CHARACTER && m_charactercam_is_3rdperson ? m_closeup : 0.f;
+    const float dist = near_by > 0.f ? m_cam_dist + (std::min(m_cam_dist, 1.5f) - m_cam_dist) * near_by : m_cam_dist;
+    Vector3 desiredPosition = m_cam_look_at + dist * 0.5f * Vector3(
         sin(m_cam_target_direction.valueRadians() + m_cam_rot_x.valueRadians()) * cos(m_cam_target_pitch.valueRadians() + m_cam_rot_y.valueRadians())
         , sin(m_cam_target_pitch.valueRadians() + m_cam_rot_y.valueRadians())
         , cos(m_cam_target_direction.valueRadians() + m_cam_rot_x.valueRadians()) * cos(m_cam_target_pitch.valueRadians() + m_cam_rot_y.valueRadians())

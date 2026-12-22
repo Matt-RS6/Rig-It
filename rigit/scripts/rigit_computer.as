@@ -34,11 +34,12 @@ void goPart(string k)
 
 string groupName(int g) { return g == GRP_FRAMES ? "Frames" : g < int(GROUPS.length()) ? GROUPS[g] : "All"; }
 int lying(string k) { int n = 0; for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == k && cargoIds.find(things[i].getId()) < 0 && !isStationCan(things[i])) n++; return n; }
-bool slotUsed(int s)                                     // does this truck have the place at all?
+bool slotUsed(int s, Rig@ r = null)                      // does this truck (or the one given) have the place at all?
 {
-    if (SL_ID[s].findFirst("door_R") == 0) return fourDoors(rig.kind[S_CAB]);
-    if ((s == S_BED || s == S_TAILGATE) && isSuv(rig.kind[S_CAB])) return false;
-    if (s == S_TAILGATE) return !rig.has(S_BED) || rig.bedSize().y < 0.8f; return true;
+    if (@r == null) @r = rig;
+    if (SL_ID[s].findFirst("door_R") == 0) return fourDoors(r.kind[S_CAB]);
+    if ((s == S_BED || s == S_TAILGATE) && isSuv(r.kind[S_CAB])) return false;
+    if (s == S_TAILGATE) return !r.has(S_BED) || r.bedSize().y < 0.8f; return true;
 }
 string wantFor(int s)                                    // what to put back in an empty or worn place
 {
@@ -73,7 +74,7 @@ void buyPart(string k)
     float c = kindCost(k); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; saveSoon(); if (!deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
     play("cash");
-    tell(kindName(k) + (heavyKind(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
+    tell(kindName(k) + (onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
 }
 void buyFrame(int n)
 {
@@ -192,7 +193,7 @@ void goods(vector2 o, vector2 ps, Store@ st)
             vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; int need = units(rig.kind[S_CAB]) + units(rig.kind[S_BED]); bool on = f == rig.frame, fits = isSuv(rig.kind[S_CAB]) ? need == f : need <= f;
             if (card(a, z, "frame_" + f, FRAME_TITLE[f] + " frame", "Room for a " + room(f) + ".", on ? "Under your truck" : fits ? "Fits what you have" : "Too short for your cab and bed", on || fits ? S_OK : S_WARN, on ? "" : cash(frameCost(f)), on ? "Fitted" : "Swap", !on, st.bg, st.fg, false)) buyFrame(f);
         }
-        else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : "Twenty liters. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
+        else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : k == "atf" ? "For automatics and manuals. Goes in at the hood." : k == "engine_stand" ? "Holds an engine at working height. Rolls on four casters." : "Twenty liters. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
         else for (uint q = 0; q < KD_ID.length() * 2; q++)            // first what goes on this truck, then the parts for other engines
         {
             uint i = q % KD_ID.length(); if (KD_GROUP[i] != g || suitsMotor(rig.kind[S_ENGINE], KD_ID[i]) != (q < KD_ID.length())) continue; string k = KD_ID[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); int rowNo = n / cols; n++;

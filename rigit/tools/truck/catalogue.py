@@ -2,11 +2,17 @@
 the item pack and the scripts."""
 from dims import *
 
-# slot, title, group, what must be off before you can get at it, what must be on before it can be fitted, how it is reached
-#   reach: '' standing beside it, 'up' truck raised, 'air' that wheel off the ground
+# The one table of what blocks what. slot, title, group, then
+#   off    what must be off or out of the way before it can come off, and before it (or another one) can go in. Besides slots:
+#          'oil', 'coolant', 'fluid' (the transmission's): drained first, only for taking it off;  'hood?': the hood off or open
+#   on     what must be there before it can be fitted
+#   reach  '' standing beside it, 'up' truck raised, 'air' that wheel off the ground
+#   ride   the slot it stays on when that one comes out: an engine leaves with its head, intake and manifold
+#   use    one line for the card: what it does
+# check() below makes sure that whatever can be taken apart can be put back together.
 CORNERS = [('FR','front right'),('FL','front left'),('RR','rear right'),('RL','rear left')]
-SLOTS = []
-def slot(id, title, group, off='', on='', reach=''): SLOTS.append(dict(id=id, title=title, group=group, off=off.split(), on=on.split(), reach=reach))
+SLOTS = []; FLUIDS = ('oil', 'coolant', 'fluid'); HOOD = 'hood?'
+def slot(id, title, group, off='', on='', reach='', ride='', use=''): SLOTS.append(dict(id=id, title=title, group=group, off=off.split(), on=on.split(), reach=reach, ride=ride, use=use))
 slot('cab',         'Cab',                 'Cab',       'door_FL door_FR door_RL door_RR seat')
 slot('seat',        'Bench seat',          'Cab',       '', 'cab')                       # one front door has to be off, checked in the script
 slot('door_FL',     'Left door',           'Body',      '', 'cab')
@@ -14,35 +20,54 @@ slot('door_FR',     'Right door',          'Body',      '', 'cab')
 slot('door_RL',     'Rear left door',      'Body',      '', 'cab')
 slot('door_RR',     'Rear right door',     'Body',      '', 'cab')
 slot('hood',        'Hood',                'Body')
-slot('nose',        'Grille and headlights','Body',     'hood')
+slot('nose',        'Grille and headlights','Body',     'hood?')
 slot('fender_L',    'Left fender',         'Body')
 slot('fender_R',    'Right fender',        'Body')
 slot('bumper_front','Front bumper',        'Body')
 slot('bumper_rear', 'Rear bumper',         'Body')
 slot('bed',         'Bed',                 'Beds',      'tailgate')
 slot('tailgate',    'Tailgate',            'Body',      '', 'bed')
-slot('engine',      'Engine',              'Engines','hood radiator starter manifold intake head')
-slot('head',        'Cylinder head',       'Engines','hood intake manifold', 'engine')          # head, intake, manifold: only the ones made for the engine family, see FAMILY
-slot('intake',      'Intake manifold',     'Engines','hood', 'engine head')
-slot('manifold',    'Exhaust manifold',    'Engines','hood', 'engine head')
-slot('starter',     'Starter motor',       'Engines','', 'engine', 'up')
-slot('radiator',    'Radiator',            'Engine bay','hood')
-slot('battery',     'Battery',             'Engine bay','hood')
-slot('exhaust',     'Exhaust',             'Engine bay','', '', 'up')
-slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up')
-slot('trans',       'Transmission',        'Drivetrain','driveshaft', '', 'up')
-slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up')
-slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up')
-slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up')
+slot('engine',      'Engine',              'Engines',   'hood? oil coolant starter exhaust', use='Makes the power.')
+slot('head',        'Cylinder head',       'Engines',   'hood? coolant intake manifold', 'engine', ride='engine', use='Closes the cylinders. The valves are in it.')      # head, intake, manifold: only the ones made for the engine family, see rigit_motor.as
+slot('intake',      'Intake manifold',     'Engines',   'hood?', 'head', ride='engine', use='Feeds the cylinders.')
+slot('manifold',    'Exhaust manifold',    'Engines',   'hood? exhaust', 'head', ride='engine', use='Takes the fumes from the cylinders to the exhaust.')
+slot('starter',     'Starter motor',       'Engines',   '', 'engine trans', 'up', use='Turns the engine over until it catches.')
+slot('radiator',    'Radiator',            'Engine bay','hood? coolant', use="Gets rid of the engine's heat.")
+slot('battery',     'Battery',             'Engine bay','hood?', use='Turns the starter and feeds the lights.')
+slot('exhaust',     'Exhaust',             'Engine bay','', 'manifold', 'up', use='Takes the fumes to the tail and keeps the noise down.')
+slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up', use='Holds 60 liters. What is in it comes along.')
+slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaft exhaust', '', 'up', use='Passes the power on, one gear at a time.')
+slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up', use='Carries the power back to the axle.')
+slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up', use='Splits the power between the rear wheels.')
+slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up', use='Carries the rear wheels, the brakes and the differential.')
 for s, n in (('L','left'),('R','right')):
-    slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s}', '', 'up')
-    slot('coil_'+s, 'Front %s spring and shock' % n, 'Suspension', f'wheel_F{s}', f'hub_{s}', 'up')
-    slot('leaf_'+s, 'Rear %s leaf spring' % n, 'Suspension', f'wheel_R{s}', 'axle', 'up')
-    slot('shock_'+s,'Rear %s shock' % n, 'Suspension', '', 'axle', 'up')
+    slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s}', '', 'up', use='Holds the front wheel and steers it.')
+    slot('coil_'+s, 'Front %s spring and shock' % n, 'Suspension', f'wheel_F{s}', f'hub_{s}', 'up', use='Carries this corner and soaks up the bumps.')
+    slot('leaf_'+s, 'Rear %s leaf spring' % n, 'Suspension', f'wheel_R{s}', 'axle', 'up', use='Carries the rear end and the load in the bed.')
+    slot('shock_'+s,'Rear %s shock' % n, 'Suspension', '', 'axle', 'up', use='Stops the rear end from bouncing.')
 for c, n in CORNERS:
-    slot('brake_'+c, n.capitalize()+' brake', 'Brakes', f'wheel_{c} pads_{c}', ('hub_'+c[1]) if c[0] == 'F' else 'axle', 'air')
-for c, n in CORNERS: slot('pads_'+c, n.capitalize()+' brake pads', 'Brakes', f'wheel_{c}', 'brake_'+c, 'air')
+    slot('brake_'+c, n.capitalize()+' brake', 'Brakes', f'wheel_{c} pads_{c}', ('hub_'+c[1]) if c[0] == 'F' else 'axle', 'air', use='Stops this wheel. It needs pads in it.')
+for c, n in CORNERS: slot('pads_'+c, n.capitalize()+' brake pads', 'Brakes', f'wheel_{c}', 'brake_'+c, 'air', use='They wear a little with every stop.')
 for c, n in CORNERS: slot('wheel_'+c, n.capitalize()+' wheel', 'Wheels', '', 'brake_'+c, 'air')
+def check():
+    """No dead ends: strip it in any order the table allows and it can always go back together."""
+    S = {s['id']: s for s in SLOTS}; after = {i: set() for i in S}      # after[a] = what goes on later than a
+    for i, s in S.items():
+        for q in s['off']:
+            assert q in S or q in FLUIDS or q == HOOD, f'{i}: what is "{q}"?'
+            if q in S or q == HOOD: after[i].add('hood' if q == HOOD else q)
+        for q in s['on']+[s['ride']]*bool(s['ride']): assert q in S, f'{i}: what is "{q}"?'; after[q].add(i)
+        for q in s['on']:                                                # what sits on something has to be off before that comes out, or ride along
+            hosts = [q]; [hosts.append(S[h]['ride']) for h in hosts if S[h]['ride']]
+            for h in hosts: assert i in S[h]['off'] or s['ride'] == h, f'{i} sits on {q}, so it belongs in the "off" list of {h}'
+    done = {}
+    def walk(i, way):
+        assert i not in way, 'a circle nobody gets out of: '+' > '.join(way[way.index(i):]+[i])
+        if i not in done:
+            for j in after[i]: walk(j, way+[i])
+            done[i] = 1
+    for i in S: walk(i, [])
+check()
 
 # kind (= item name), title, slots it fits, kg, price, meshes
 KINDS = []
