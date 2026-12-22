@@ -152,9 +152,11 @@ static Person* ThePerson()
 }
 void GameScript::setPersonLook(const std::string& look) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setLook(look); }
 void GameScript::setPersonGlow(float glow) { if (Person* p = ThePerson()) p->SetGlow(glow); }
+void GameScript::setPersonCloseUp(float k) { App::GetCameraManager()->SetCloseUp(Math::Clamp(k, 0.f, 1.f)); }
 void GameScript::setPersonTool(const std::string& mesh) { if (Person* p = ThePerson()) p->SetTool(mesh); }
 void GameScript::personReach(int grip, const Vector3& left, const Vector3& right, int hands) { if (Person* p = ThePerson()) p->Reach(grip, left, right, (hands & 1) != 0, (hands & 2) != 0); }
 void GameScript::personTouch(const Vector3& target, float seconds) { if (Person* p = ThePerson()) p->Touch(target, seconds); }
+void GameScript::setPersonLying(bool on, const Vector3& feet, const Quaternion& turn) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setLying(on, feet, turn); }
 int GameScript::getPersonBoarding() { Character* c = App::GetGameContext()->GetPlayerCharacter(); return c ? c->getBoarding() : 0; }
 
 void GameScript::movePerson(const Vector3& vec)
@@ -700,6 +702,13 @@ bool GameScript::getScreenPosFromWorldPos(Ogre::Vector3 const& world_pos, Ogre::
         return true;
     }
     return false;
+}
+
+Ogre::Vector3 GameScript::getScreenRay(Ogre::Vector2 const& at)
+{
+    const ImVec2 size = ImGui::GetIO().DisplaySize;
+    if (!App::GetCameraManager()->GetCamera() || size.x < 1.f || size.y < 1.f) return Ogre::Vector3::NEGATIVE_UNIT_Z;
+    return App::GetCameraManager()->GetCamera()->getCameraToViewportRay(at.x / size.x, at.y / size.y).getDirection();
 }
 
 Ogre::Vector2 GameScript::getDisplaySize()

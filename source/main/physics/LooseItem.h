@@ -31,10 +31,13 @@
 #include <OgreSceneNode.h>
 #include <OgreVector3.h>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
 namespace RoR {
+
+class DecalSkin; struct DecalQuad; // DecalSkin.h
 
 enum class LooseItemShape { BOX = 0, CYLINDER_Y = 1, CYLINDER_X = 2 };
 
@@ -79,7 +82,10 @@ public:
     void               setVelocity(Ogre::Vector3 v) { m_vel = v; this->wakeUp(); }
     void               wakeUp() { m_asleep = false; m_still = 0.f; }
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+    void               setDecals(std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< see DecalSkin.h
     void               setVisible(bool visible);
+    void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
+    void               detachAll();
 
     void               GroundContact(Ogre::Vector3 const& r, Ogre::Vector3 const& n, float depth, float grip, float dt); //!< internal
 
@@ -111,12 +117,17 @@ private:
     bool               m_removed = false;
     Ogre::SceneNode*   m_node = nullptr;
     Ogre::Entity*      m_entity = nullptr;
+    std::vector<Ogre::Entity*> m_extra;                                     //!< see attach()
+    Ogre::ColourValue  m_paint[2]; float m_dirt = -1.f;                     //!< for what gets attached later
+    std::unique_ptr<DecalSkin> m_decals;
 
     // Broad phase, rebuilt every frame
     struct NearTri { Actor* actor; int a, b, c; };
     struct NearNode { Actor* actor; int n; };
     std::vector<NearTri>  m_tris;
     std::vector<NearNode> m_nodes;
+    struct NearWall { Actor* actor; RigItSpot p[3]; };
+    std::vector<NearWall> m_walls;                                          //!< see Actor::setWall()
     bool               m_near_ground = true;
     bool               m_on_vehicle = false;                                //!< resting on one that is awake: keep weighing on it
 };
@@ -153,9 +164,9 @@ private:
 /// Called by primitiveCollision() for a loose item's stand-in node
 void LooseItemGroundContact(Ogre::Vector3 const& normal, float penetration, float grip, float dt);
 
-/// Palette texture with new paint and dirt mixed in
-void MakePaintTexture(std::string const& name, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
-Ogre::MaterialPtr RigItPaintMaterial(Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
-void RigItPaintEntity(Ogre::Entity* ent, Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+/// Palette texture with new paint and dirt mixed in; trim = the interior swatch, below zero leaves it
+void MakePaintTexture(std::string const& name, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt, Ogre::ColourValue trim = Ogre::ColourValue(-1.f, -1.f, -1.f));
+Ogre::MaterialPtr RigItPaintMaterial(Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt, Ogre::ColourValue trim = Ogre::ColourValue(-1.f, -1.f, -1.f));
+void RigItPaintEntity(Ogre::Entity* ent, Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt, Ogre::ColourValue trim = Ogre::ColourValue(-1.f, -1.f, -1.f));
 
 } // namespace RoR

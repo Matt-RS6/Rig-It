@@ -68,8 +68,8 @@ for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png'): shutil.c
 
 # every truck part, from the same list the truck itself is built from
 sys.path.insert(0, os.path.join(HERE, 'truck'))
-from catalogue import SLOTS, KINDS, KIND, PRESETS, ABOUT, stock
-from dims import FRAMES
+from catalogue import SLOTS, KINDS, KIND, PRESETS, ABOUT, ROOM, HOLD, SEAT_END, PLACE, stock
+from dims import FRAMES, WHEELS, LIFTS
 from model_tail import TAIL
 def merged(names):
     out = {}
@@ -79,14 +79,15 @@ def merged(names):
     return out
 BOUNDS = {}
 for k in KINDS:
-    if k['id'] in ('wheel', 'pads'): continue
-    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['mesh']]
+    if k['id'] in WHEELS or k['id'] == 'pads': continue
+    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else ['sleeper','sleeper_legs'] if k['id'] == 'sleeper' else ['bed_fifth','fifth_plate'] if k['id'] == 'bed_fifth' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['mesh']]
     sub = merged(names); lo, hi = bounds(sub); size = [max(0.08, b-a) for a, b in zip(lo, hi)]; BOUNDS[k['id']] = (lo, hi)
     write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", size, k['kg'])
-# wheel: rim + tyre lying on an octagonal prism so it can roll and lie flat
-sub = load_mesh('pickup_rim.mesh'); R, HW = 0.39, 0.12
-cyl(sub, 'pickup_tire', R, [(0.236, -0.105), (0.30, -HW), (0.37, -0.108), (R, -0.08), (R, 0.08), (0.37, 0.108), (0.30, HW), (0.236, 0.105)], 28, 'x')
-write_mesh(os.path.join(IT, 'rigit_item_wheel.mesh'), own(sub)); item('wheel', 'rigit_item_wheel.mesh', (2*HW, 2*R, 2*R), 26, WHEEL)
+# wheels: rim + tyre lying on an octagonal prism so it can roll and lie flat
+for w, (R, W) in WHEELS.items():
+    sub = load_mesh(f'pickup_rim{w[5:]}.mesh'); HW = W/2
+    cyl(sub, 'pickup_tire', R, [(0.236, .015-HW), (0.30, -HW), (R-.02, .012-HW), (R, .04-HW), (R, HW-.04), (R-.02, HW-.012), (0.30, HW), (0.236, HW-.015)], 28, 'x')
+    write_mesh(os.path.join(IT, f'rigit_item_{w}.mesh'), own(sub)); item(w, f'rigit_item_{w}.mesh', (2*HW, 2*R, 2*R), KIND[w]['kg'], WHEEL)
 # brake pads: a pair of pads on backing plates
 sub = {}; box(sub, 'pickup_palette', (0, .16, 0, .07, 0, .012), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .012, .026), (.375, .375))
 box(sub, 'pickup_palette', (0, .16, 0, .07, .05, .062), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .036, .05), (.375, .375))
@@ -159,9 +160,30 @@ def jug(key, body, cap, kg):
         k = len(vs); vs += [(p, n, (.5, .5)) for p in q]; fs += [(k, k+1, k+2), (k, k+2, k+3)]
     box(sub, M(body), (.045, .075, .225, .285, .150, .175)); box(sub, M(body), (.047, .073, .262, .283, .060, .172)); cyl(sub, M(cap), .02, [(0, .255), (.020, .255), (.020, .300), (0, .300)], 10, 'y', c=(w/2, 0, .050))
     box(sub, M('white'), (-.001, w+.001, .055, .150, .025, d-.025)); write_mesh(os.path.join(IT, f'rigit_{key}.mesh'), sub); item(key, f'rigit_{key}.mesh', (w, h, d), kg)
-jug('oil', 'yellow', 'dark', 5); jug('coolant', 'green', 'dark', 5)
+jug('oil', 'yellow', 'dark', 5); jug('coolant', 'green', 'dark', 5); jug('atf', 'red', 'dark', 5)
 sub = {}; box(sub, M('slat'), (0, .34, 0, .08, 0, .34)); cyl(sub, M('steel'), .15, [(0, .08), (.150, .08), (.150, .092), (0, .092)], 20, 'y', c=(.17, 0, .17)); cyl(sub, M('dark'), .14, [(.075, .093), (.142, .093), (.142, .098), (.075, .098)], 20, 'y', c=(.17, 0, .17)); cyl(sub, M('steel'), .05, [(0, .092), (.045, .092), (.045, .112), (0, .112)], 12, 'y', c=(.17, 0, .17))
 write_mesh(os.path.join(IT, 'rigit_clutch_kit.mesh'), sub); item('clutch_kit', 'rigit_clutch_kit.mesh', (.34, .112, .34), 9)
+
+# engine stand: a T on four casters, a mast, and a plate with four arms the back of an engine bolts to (at STAND_AT in rigit_wrench.as)
+def bar(sub, mat, p, q, w, h):
+    """A square tube between two points that share the same z"""
+    L = math.dist(p, q); ux, uy = (q[0]-p[0])/L, (q[1]-p[1])/L; nx, ny = -uy, ux; vs, fs = sub.setdefault(mat, ([], []))
+    c = lambda a, n, z: (a[0]+nx*n*h/2, a[1]+ny*n*h/2, a[2]+z*w/2); N = lambda n, z: (nx*n, ny*n, z)
+    for nm, F in ((N(1,0), (c(p,1,1),c(q,1,1),c(q,1,-1),c(p,1,-1))), (N(-1,0), (c(p,-1,-1),c(q,-1,-1),c(q,-1,1),c(p,-1,1))), (N(0,1), (c(p,-1,1),c(q,-1,1),c(q,1,1),c(p,1,1))), (N(0,-1), (c(p,1,-1),c(q,1,-1),c(q,-1,-1),c(p,-1,-1)))):
+        k = len(vs); vs += [(v, nm, (.5,.5)) for v in F]; fs += [(k, k+1, k+2), (k, k+2, k+3)]
+def zcyl(sub, mat, r, z0, z1, c, seg=12):
+    t = {}; cyl(t, mat, r, [(0, z0), (r, z0), (r, z1), (0, z1)], seg); V, F = t[mat]; vs, fs = sub.setdefault(mat, ([], [])); k = len(vs)
+    vs += [((p[0]+c[0], p[2]*-1+c[1], p[1]+c[2]), (n[0], -n[2], n[1]), u) for p, n, u in V]; fs += [(a+k, b+k, d+k) for a, b, d in F]
+sub = {}; B, S_, D = M('blue'), M('steel'), M('dark')
+box(sub, B, (.04, 1.03, .10, .17, .365, .435)); box(sub, B, (.04, .11, .10, .17, .14, .66)); box(sub, B, (.95, 1.03, .10, .17, .02, .78)); box(sub, B, (.94, 1.01, .17, .93, .365, .435)); bar(sub, B, (.52, .16, .40), (.95, .60, .40), .05, .05)
+for x, z in ((.075, .17), (.075, .63), (.99, .06), (.99, .74)):
+    box(sub, S_, (x-.028, x+.028, .078, .10, z-.028, z+.028)); zcyl(sub, D, .045, -.016, .016, (x, .045, z)); box(sub, S_, (x-.012, x+.012, .04, .085, z+.018, z+.024)); box(sub, S_, (x-.012, x+.012, .04, .085, z-.024, z-.018))
+cyl(sub, S_, .05, [(0, .80), (.050, .80), (.050, 1.08), (0, 1.08)], 14, 'x', c=(0, .86, .40)); cyl(sub, B, .062, [(.05, .90), (.062, .90), (.062, 1.04), (.05, 1.04)], 14, 'x', c=(0, .86, .40)); cyl(sub, S_, .12, [(0, .775), (.120, .775), (.120, .80), (0, .80)], 16, 'x', c=(0, .86, .40))
+box(sub, S_, (1.06, 1.085, .845, .875, .24, .56)); [zcyl(sub, D, .02, a, a+.07, (1.0725, .86, .40), 10) for a in (-.23, .16)]
+for y in (-1, 1):
+    for z in (-1, 1): box(sub, D, (.76, .785, .86+y*.09-.02, .86+y*.09+.02, .40+z*.09-.05, .40+z*.09+.05)); cyl(sub, S_, .014, [(0, .70), (.014, .70), (.014, .765), (0, .765)], 8, 'x', c=(0, .86+y*.09, .40+z*.125))
+lo, hi = bounds(sub); sub = shift(sub, (0, lo[1], 0)); print('stand', lo, hi)
+write_mesh(os.path.join(IT, 'rigit_engine_stand.mesh'), sub); item('engine_stand', 'rigit_engine_stand.mesh', (hi[0]+lo[0], hi[1]-lo[1], hi[2]+lo[2]), 45)
 
 # gas can: the first item made for the game, its mesh is kept as is
 GC = os.path.join(HERE, 'source_gascan')
@@ -177,37 +199,57 @@ def middle(names):
     lo, hi = bounds(merged(names)); return tuple((a+b)/2 for a, b in zip(lo, hi))
 ENGINE_AT = dict(engine=(.06,.64,0.), head=(.06,.85,0.), intake=(.05,.94,.10), manifold=(.14,.74,-.24), starter=(.25,.52,.19))      # any engine: about there
 def of(slot):
-    """(meshes on the truck, where to reach it, measured from the tail?)   '@' = the fitted kind, '#' = frame length"""
+    """(meshes on the truck, where to reach it, measured from the tail?)   '@' = the fitted kind, '#' = frame length, '~' = ending for the lift height"""
     i = slot['id']; ks = [k for k in KINDS if i in k['slots']]; side = i[-1]
     if i.startswith('wheel') or i.startswith('pads'): b = of(next(s for s in SLOTS if s['id'] == 'brake_'+i[-2:])); return '', b[1], b[2]
     if i.startswith('hub'): m = [f'{a}_{side}' for a in ('arm_low','arm_up','knuckle','tierod')]
-    elif i in ('driveshaft','exhaust'): m = [i+'_#']
+    elif i in ('driveshaft','exhaust'): m = [i+'_#'+('~' if i == 'driveshaft' else '')]
+    elif i[:-1] in ('coil_','leaf_','shock_'): m = [i+'~']
+    elif i == 'lift': return 'pickup_@_f pickup_@_r', (.02, .30, 0.), False
+    elif i == 'sleeper': m = ['sleeper', 'sleeper_legs']
     elif len(ks) > 1: m = ['@' if ks[0]['mesh'] == ks[0]['id'] else ks[0]['mesh']]
     else: m = [i] if os.path.exists(os.path.join(PK, f'pickup_{i}.mesh')) else [ks[0]['mesh']]
-    real = [q.replace('@', ks[0]['mesh']).replace('#', '1') for q in m]
+    real = [q.replace('@', ks[0]['mesh']).replace('#', '1').replace('~', '') for q in m]
     p = middle(real); t = real[0] in TAIL
     if i in ENGINE_AT: p = ENGINE_AT[i]
     if i == 'intake': m += ['airfilter_d4','airfilter_d6']
     if i in ('driveshaft','exhaust','trans'): p = {'driveshaft': (1.9,.44,0.), 'exhaust': (1.5,.36,-.23), 'trans': (.85,.55,0.)}[i]
     if i == 'bed': p = (-1.0, .9, 0.)
     if i == 'cab': p = (1.42, 1.0, 0.)
+    if i == 'seat_third': d = PLACE['cab_suvx', i]; p = (p[0]+d[0], p[1]+d[1], p[2])
     if i.startswith('door_R'): p = (2.35, p[1], p[2])
     return ' '.join('pickup_'+q for q in m), p, t
+DROP = lambda i: 1 if i.startswith(('wheel','brake','pads','hub')) or i in ('axle','diff') else .5 if i.startswith(('coil','leaf','shock')) or i in ('driveshaft','lift') else 0      # how far a lift kit takes this place down with the wheels
 import json
 q = lambda L: '{' + ', '.join(json.dumps(x) for x in L) + '}'
 GROUPS = ['Cab','Beds','Body','Engine bay','Drivetrain','Suspension','Brakes','Wheels','Engines']; REACH = {'': 0, 'up': 1, 'air': 2}; O = [of(s) for s in SLOTS]
+B0 = lambda k: (BOUNDS[k['id']][0], tuple(b-a for a, b in zip(*BOUNDS[k['id']]))) if k['id'] in BOUNDS else ((0, 0, 0), (.1, .1, .1))
 S = ['// Generated by rigit/tools/truck/export.py from catalogue.py: every place on the truck and every part that fits there.',
      '// Positions are in the truck file: x to the back from the front axle, y up from the ground, z to the left; SL_TAIL ones are measured from the tail.',
      'array<string> GROUPS = '+q(GROUPS)+';',
      'array<string> SL_ID = '+q(s['id'] for s in SLOTS)+';', 'array<string> SL_TITLE = '+q(s['title'] for s in SLOTS)+';',
      'array<string> SL_OFF = '+q(' '.join(s['off']) for s in SLOTS)+';      // take these off first', 'array<string> SL_ON = '+q(' '.join(s['on']) for s in SLOTS)+';       // needs these to be there',
      'array<int> SL_GROUP = {'+', '.join(str(GROUPS.index(s['group'])) for s in SLOTS)+'};',
+     'array<string> SL_RIDE = '+q(s['ride'] for s in SLOTS)+';      // stays on that one when it comes out', 'array<string> SL_USE = '+q(s['use'] for s in SLOTS)+';',
      'array<int> SL_REACH = {'+', '.join(str(REACH[s['reach']]) for s in SLOTS)+'};           // 1 truck raised, 2 that wheel in the air',
      'array<string> SL_MESH = '+q(o[0] for o in O)+';', 'array<vector3> SL_POS = {'+', '.join('vector3(%.3f, %.3f, %.3f)' % o[1] for o in O)+'};', 'array<bool> SL_TAIL = {'+', '.join('true' if o[2] else 'false' for o in O)+'};',
+     'array<float> SL_DROP = {'+', '.join('%g' % DROP(s['id']) for s in SLOTS)+'};       // share of a lift kit\'s height that this place moves down', 'array<bool> SL_OPT = {'+', '.join('true' if s['opt'] else 'false' for s in SLOTS)+'};      // extras: nobody misses them',
      'array<string> KD_ID = '+q(k['id'] for k in KINDS)+';', 'array<string> KD_TITLE = '+q(k['title'] for k in KINDS)+';', 'array<string> KD_SLOTS = '+q(' '.join(k['slots']) for k in KINDS)+';',
+     'array<string> KD_NEEDS = '+q(' '.join(k['needs']) for k in KINDS)+';      // goes with one of these cabs or beds only',
      'array<int> KD_GROUP = {'+', '.join(str(GROUPS.index(next(s['group'] for s in SLOTS if s['id'] == k['slots'][0]))) for k in KINDS)+'};',
      'array<int> KD_PRICE = {'+', '.join(str(k['price']) for k in KINDS)+'};', 'array<string> KD_ABOUT = {'+', '.join('"%s"' % ABOUT[k['id']] for k in KINDS)+'};', 'array<int> KD_KG = {'+', '.join(str(k['kg']) for k in KINDS)+'};', 'array<int> KD_UNITS = {'+', '.join(str(k['units']) for k in KINDS)+'};   // how much frame a cab or bed takes up',
+     'array<vector3> KD_LO = {'+', '.join('vector3(%.3f, %.3f, %.3f)' % B0(k)[0] for k in KINDS)+'};     // the box each part fills on the truck: its low corner, in the same coordinates as SL_POS (left side, middle or tail)',
+     'array<vector3> KD_SIZE = {'+', '.join('vector3(%.3f, %.3f, %.3f)' % B0(k)[1] for k in KINDS)+'};',
+     '// What each body has room for behind the front seat ("-" = nothing, the first is what it came with), and its cargo floors: front, back, height, half width, ceiling',
+     'array<string> KD_ROOM = '+q('; '.join(f'{a} {b}' for a, b in ROOM.get(k['id'], {}).items()) for k in KINDS)+';',
+     'array<string> KD_HOLD = '+q('; '.join(' '.join('%.2f' % v for v in f) for f in HOLD[k['id']][0]) if k['id'] in HOLD else '' for k in KINDS)+';',
+     'array<float> KD_WELL = {'+', '.join('%.2f' % HOLD.get(k['id'], ((), 0))[1] for k in KINDS)+'};      // axle, where the wheel wells stand in the cargo floor',
+     'array<string> KD_PLACE = '+q('; '.join(f'{b} {v[0]:.3f} {v[1]:.3f}' for (a, b), v in PLACE.items() if a == k['id']) for k in KINDS)+';      // where its seats stand, next to where their model has them: back, up',
+     'array<string> KD_SEATEND = '+q('; '.join(f'{b} {v:.2f}' for (a, b), v in SEAT_END.items() if a == k['id']) for k in KINDS)+';',
      'array<string> FRAME_TITLE = '+q(FRAMES)+';', 'array<string> PRESET_NAME = '+q(p[0].replace('_', ' ') for p in PRESETS)+';', 'array<int> PRESET_FRAME = {'+', '.join(str(p[1]) for p in PRESETS)+'};',
      'array<string> PRESET_PARTS = '+q(' '.join(f'{a}={b}' for a, b in stock(**p[2]).items()) for p in PRESETS)+';', '']
 open(os.path.join(HERE, '..', 'scripts', 'rigit_parts_data.as'), 'w').write('\n'.join(S))
+# a loose part is drawn from its own corner: where that is on the truck (decals need to know)
+C_ = [(k, *b[0]) for k, b in BOUNDS.items()]
+open(os.path.join(HERE, '..', 'scripts', 'rigit_part_corner.as'), 'w').write('// Generated by rigit/tools/export_items.py: lowest corner of every part in the coordinates of its mesh on the truck.\narray<string> KC_ID = '+q(c[0] for c in C_)+';\narray<vector3> KC_LO = {'+', '.join('vector3(%.4f, %.4f, %.4f)' % c[1:] for c in C_)+'};\n')
 print(len(DEFS), 'items,', len(SLOTS), 'slots')

@@ -2,61 +2,108 @@
 the item pack and the scripts."""
 from dims import *
 
-# slot, title, group, what must be off before you can get at it, what must be on before it can be fitted, how it is reached
-#   reach: '' standing beside it, 'up' truck raised, 'air' that wheel off the ground
+# The one table of what blocks what. slot, title, group, then
+#   off    what must be off or out of the way before it can come off, and before it (or another one) can go in. Besides slots:
+#          'oil', 'coolant', 'fluid' (the transmission's): drained first, only for taking it off;  'hood?': the hood off or open
+#   on     what must be there before it can be fitted
+#   reach  '' standing beside it, 'up' truck raised, 'air' that wheel off the ground
+#   ride   the slot it stays on when that one comes out: an engine leaves with its head, intake and manifold
+#   use    one line for the card: what it does
+# check() below makes sure that whatever can be taken apart can be put back together.
 CORNERS = [('FR','front right'),('FL','front left'),('RR','rear right'),('RL','rear left')]
-SLOTS = []
-def slot(id, title, group, off='', on='', reach=''): SLOTS.append(dict(id=id, title=title, group=group, off=off.split(), on=on.split(), reach=reach))
-slot('cab',         'Cab',                 'Cab',       'door_FL door_FR door_RL door_RR seat')
-slot('seat',        'Bench seat',          'Cab',       '', 'cab')                       # one front door has to be off, checked in the script
+SLOTS = []; FLUIDS = ('oil', 'coolant', 'fluid'); HOOD = 'hood?'
+def slot(id, title, group, off='', on='', reach='', ride='', use='', opt=False): SLOTS.append(dict(id=id, title=title, group=group, off=off.split(), on=on.split(), reach=reach, ride=ride, use=use, opt=opt))      # opt: extra, nobody misses it
+slot('cab',         'Cab',                 'Cab',       'door_FL door_FR door_RL door_RR door_BL door_BR hatch seat seat_rear seat_third sleeper')
+slot('seat',        'Front seat',          'Cab',       '', 'cab')                       # seats go in and out through an open door, checked in the script
+slot('seat_rear',   'Rear seat',           'Cab',       'sleeper', 'cab', opt=True)                # what fits where: ROOM below
+slot('seat_third',  'Third row seat',      'Cab',       'sleeper', 'cab', opt=True)
+slot('sleeper',     'Fold-down bed',       'Cab',       'seat_rear seat_third', 'cab', opt=True)
 slot('door_FL',     'Left door',           'Body',      '', 'cab')
 slot('door_FR',     'Right door',          'Body',      '', 'cab')
 slot('door_RL',     'Rear left door',      'Body',      '', 'cab')
 slot('door_RR',     'Rear right door',     'Body',      '', 'cab')
+slot('hatch',       'Hatch',               'Body',      '', 'cab')
+slot('door_BL',     'Back left door',      'Body',      '', 'cab')
+slot('door_BR',     'Back right door',     'Body',      '', 'cab')
 slot('hood',        'Hood',                'Body')
-slot('nose',        'Grille and headlights','Body',     'hood')
-slot('fender_L',    'Left fender',         'Body')
-slot('fender_R',    'Right fender',        'Body')
+slot('nose',        'Grille and headlights','Body',     'hood?')
+slot('fender_L',    'Left fender',         'Body',      'flare_FL')
+slot('fender_R',    'Right fender',        'Body',      'flare_FR')
 slot('bumper_front','Front bumper',        'Body')
 slot('bumper_rear', 'Rear bumper',         'Body')
-slot('bed',         'Bed',                 'Beds',      'tailgate')
+slot('bed',         'Bed',                 'Beds',      'tailgate flare_RL flare_RR')
 slot('tailgate',    'Tailgate',            'Body',      '', 'bed')
-slot('engine',      'Engine',              'Engines','hood radiator starter manifold intake head')
-slot('head',        'Cylinder head',       'Engines','hood intake manifold', 'engine')          # head, intake, manifold: only the ones made for the engine family, see FAMILY
-slot('intake',      'Intake manifold',     'Engines','hood', 'engine head')
-slot('manifold',    'Exhaust manifold',    'Engines','hood', 'engine head')
-slot('starter',     'Starter motor',       'Engines','', 'engine', 'up')
-slot('radiator',    'Radiator',            'Engine bay','hood')
-slot('battery',     'Battery',             'Engine bay','hood')
-slot('exhaust',     'Exhaust',             'Engine bay','', '', 'up')
-slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up')
-slot('trans',       'Transmission',        'Drivetrain','driveshaft', '', 'up')
-slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up')
-slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up')
-slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up')
+slot('engine',      'Engine',              'Engines',   'hood? oil coolant starter exhaust', use='Makes the power.')
+slot('head',        'Cylinder head',       'Engines',   'hood? coolant intake manifold', 'engine', ride='engine', use='Closes the cylinders. The valves are in it.')      # head, intake, manifold: only the ones made for the engine family, see rigit_motor.as
+slot('intake',      'Intake manifold',     'Engines',   'hood?', 'head', ride='engine', use='Feeds the cylinders.')
+slot('manifold',    'Exhaust manifold',    'Engines',   'hood? exhaust', 'head', ride='engine', use='Takes the fumes from the cylinders to the exhaust.')
+slot('starter',     'Starter motor',       'Engines',   '', 'engine trans', 'up', use='Turns the engine over until it catches.')
+slot('radiator',    'Radiator',            'Engine bay','hood? coolant', use="Gets rid of the engine's heat.")
+slot('battery',     'Battery',             'Engine bay','hood?', use='Turns the starter and feeds the lights.')
+slot('exhaust',     'Exhaust',             'Engine bay','', 'manifold', 'up', use='Takes the fumes to the tail and keeps the noise down.')
+slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up', use='Holds 60 liters. What is in it comes along.')
+slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaft exhaust', '', 'up', use='Passes the power on, one gear at a time.')
+slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up', use='Carries the power back to the axle.')
+slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up', use='Splits the power between the rear wheels.')
+slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up', use='Carries the rear wheels, the brakes and the differential.')
+for c, n in CORNERS: slot('flare_'+c, n.capitalize()+' flare', 'Body', 'wheel_'+c, 'fender_'+c[1] if c[0] == 'F' else '', opt=True)      # wide fenders: bolted on from inside the wheel arch
+slot('lift', 'Lift kit', 'Suspension', ' '.join('wheel_'+c for c, _ in CORNERS), '', 'up', opt=True)
 for s, n in (('L','left'),('R','right')):
-    slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s}', '', 'up')
-    slot('coil_'+s, 'Front %s spring and shock' % n, 'Suspension', f'wheel_F{s}', f'hub_{s}', 'up')
-    slot('leaf_'+s, 'Rear %s leaf spring' % n, 'Suspension', f'wheel_R{s}', 'axle', 'up')
-    slot('shock_'+s,'Rear %s shock' % n, 'Suspension', '', 'axle', 'up')
+    slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s}', '', 'up', use='Holds the front wheel and steers it.')
+    slot('coil_'+s, 'Front %s spring and shock' % n, 'Suspension', f'wheel_F{s}', f'hub_{s}', 'up', use='Carries this corner and soaks up the bumps.')
+    slot('leaf_'+s, 'Rear %s leaf spring' % n, 'Suspension', f'wheel_R{s}', 'axle', 'up', use='Carries the rear end and the load in the bed.')
+    slot('shock_'+s,'Rear %s shock' % n, 'Suspension', '', 'axle', 'up', use='Stops the rear end from bouncing.')
 for c, n in CORNERS:
-    slot('brake_'+c, n.capitalize()+' brake', 'Brakes', f'wheel_{c} pads_{c}', ('hub_'+c[1]) if c[0] == 'F' else 'axle', 'air')
-for c, n in CORNERS: slot('pads_'+c, n.capitalize()+' brake pads', 'Brakes', f'wheel_{c}', 'brake_'+c, 'air')
+    slot('brake_'+c, n.capitalize()+' brake', 'Brakes', f'wheel_{c} pads_{c}', ('hub_'+c[1]) if c[0] == 'F' else 'axle', 'air', use='Stops this wheel. It needs pads in it.')
+for c, n in CORNERS: slot('pads_'+c, n.capitalize()+' brake pads', 'Brakes', f'wheel_{c}', 'brake_'+c, 'air', use='They wear a little with every stop.')
 for c, n in CORNERS: slot('wheel_'+c, n.capitalize()+' wheel', 'Wheels', '', 'brake_'+c, 'air')
+def check():
+    """No dead ends: strip it in any order the table allows and it can always go back together."""
+    S = {s['id']: s for s in SLOTS}; after = {i: set() for i in S}      # after[a] = what goes on later than a
+    for i, s in S.items():
+        for q in s['off']:
+            assert q in S or q in FLUIDS or q == HOOD, f'{i}: what is "{q}"?'
+            if q in S and i in S[q]['off']: continue                     # one or the other (rear seats, bed): never both there
+            if q in S or q == HOOD: after[i].add('hood' if q == HOOD else q)
+        for q in s['on']+[s['ride']]*bool(s['ride']): assert q in S, f'{i}: what is "{q}"?'; after[q].add(i)
+        for q in s['on']:                                                # what sits on something has to be off before that comes out, or ride along
+            hosts = [q]; [hosts.append(S[h]['ride']) for h in hosts if S[h]['ride']]
+            for h in hosts: assert i in S[h]['off'] or s['ride'] == h, f'{i} sits on {q}, so it belongs in the "off" list of {h}'
+    done = {}
+    def walk(i, way):
+        assert i not in way, 'a circle nobody gets out of: '+' > '.join(way[way.index(i):]+[i])
+        if i not in done:
+            for j in after[i]: walk(j, way+[i])
+            done[i] = 1
+    for i in S: walk(i, [])
+check()
 
-# kind (= item name), title, slots it fits, kg, price, meshes
+# kind (= item name), title, slots it fits, kg, price, meshes; needs: goes with one of these kinds only
 KINDS = []
-def kind(id, title, slots, kg, price, mesh=None, units=0): KINDS.append(dict(id=id, title=title, slots=slots.split(), kg=kg, price=price, mesh=id if mesh is None else mesh, units=units))
+def kind(id, title, slots, kg, price, mesh=None, units=0, needs=''): KINDS.append(dict(id=id, title=title, slots=slots.split(), kg=kg, price=price, mesh=id if mesh is None else mesh, units=units, needs=needs.split()))
+FOUR_DOORS = ('cab_crew', 'cab_suv4', 'cab_suvx')
+ANY_VAN = ' '.join('cab_'+v for v in VANS); ANY_SUV = ' '.join('cab_'+v for v in SUVS); ANY_CAB = ' '.join('cab_'+v for v in CABS); PLAIN_BED = ' '.join('bed_'+b for b in PICKUP); STEP_BED = ' '.join('bed_'+b for b in STEPSIDE)
 kind('cab_single', 'Single cab',   'cab', 300,  900, units=0)
 kind('cab_ext',    'Extended cab', 'cab', 360, 1300, units=1)
 kind('cab_crew',   'Crew cab',     'cab', 430, 1800, units=2)
 kind('cab_suv2',   'SUV body, two doors',       'cab', 430, 2300, units=0)              # closed bodies: they take the whole frame, and only the one they were made for
 kind('cab_suv4',   'SUV body, four doors',      'cab', 560, 3100, units=2)
 kind('cab_suvx',   'SUV body, long wheelbase',  'cab', 640, 3700, units=3)
-kind('seat', 'Bench seat', 'seat', 24, 90)
-for d, t in (('FL','Left door'),('FR','Right door'),('RL','Rear left door'),('RR','Rear right door')): kind('door_'+d, t, 'door_'+d, 28, 210)
-kind('hood', 'Hood', 'hood', 22, 180); kind('nose', 'Grille and headlights', 'nose', 20, 190)
+kind('cab_van_panel',  'Panel van body',               'cab', 520, 2900, units=2)      # and the vans
+kind('cab_van_panelx', 'Panel van body, extended',     'cab', 580, 3400, units=3)
+kind('cab_van_pass',   'Passenger van body',           'cab', 570, 3300, units=2)
+kind('cab_van_passx',  'Passenger van body, extended', 'cab', 640, 3900, units=3)
+kind('seat', 'Bench seat, vinyl', 'seat', 24, 90); kind('seat_cloth', 'Bench seat, cloth', 'seat', 27, 160); kind('seat_bucket', 'Bucket seats, vinyl', 'seat', 34, 240); kind('seat_bucket_cloth', 'Bucket seats, cloth', 'seat', 36, 310)
+kind('rear_bench', 'Rear bench, vinyl', 'seat_rear', 26, 110); kind('rear_bench_cloth', 'Rear bench, cloth', 'seat_rear', 29, 180); kind('rear_captain', 'Captain chairs, cloth', 'seat_rear', 38, 340)
+kind('bench_narrow', 'Narrow bench, vinyl', 'seat_rear seat_third', 19, 95); kind('bench_narrow_cloth', 'Narrow bench, cloth', 'seat_rear seat_third', 21, 150); kind('seat_jump', 'Jump seat', 'seat_rear', 14, 60)
+kind('sleeper', 'Fold-down bed', 'sleeper', 32, 260)
+for d, t in (('FL','Left door'),('FR','Right door'),('RL','Rear left door'),('RR','Rear right door')): kind('door_'+d, t, 'door_'+d, 28, 210, needs=ANY_CAB+' '+ANY_SUV if d[0] == 'F' else ' '.join(FOUR_DOORS))
+kind('door_FL_van', 'Van left door', 'door_FL', 32, 230, needs=ANY_VAN); kind('door_FR_van', 'Van right door', 'door_FR', 32, 230, needs=ANY_VAN)
+kind('door_RR_vanp', 'Van side door, no window', 'door_RR', 38, 260, needs=ANY_VAN); kind('door_RR_van', 'Van side door with window', 'door_RR', 40, 290, needs=ANY_VAN)
+kind('door_BL_van', 'Van back door, left', 'door_BL', 26, 220, needs=ANY_VAN); kind('door_BR_van', 'Van back door, right', 'door_BR', 26, 220, needs=ANY_VAN)
+kind('hatch', 'Rear hatch', 'hatch', 36, 280, needs=ANY_SUV); kind('hood', 'Hood', 'hood', 22, 180); kind('nose', 'Grille and headlights', 'nose', 20, 190)
 kind('fender_L', 'Left fender', 'fender_L', 14, 120); kind('fender_R', 'Right fender', 'fender_R', 14, 120)
+kind('flare_front', 'Wide front fender flare', 'flare_FR flare_FL', 6, 140, 'flare_FL'); kind('flare_rear', 'Wide rear fender flare', 'flare_RR flare_RL', 6, 140, 'flare_RL', needs=PLAIN_BED+' bed_tow '+ANY_SUV+' '+ANY_VAN)
 kind('bumper_front', 'Front bumper', 'bumper_front', 20, 110); kind('bumper_rear', 'Rear bumper', 'bumper_rear', 20, 110)
 kind('bed_short', 'Short bed',       'bed', 150,  550, units=0)
 kind('bed_long',  'Long bed',        'bed', 180,  650, units=1)
@@ -64,7 +111,10 @@ kind('bed_xlong', 'Extra long bed',  'bed', 210,  800, units=2)
 kind('bed_flat',  'Flatbed',         'bed', 230,  750, units=1)
 kind('bed_tow',   'Tow bed with boom','bed', 420, 2400, units=1)
 kind('bed_fifth', 'Fifth wheel bed', 'bed', 300, 1600, units=1)
-kind('tailgate', 'Tailgate', 'tailgate', 24, 150)
+kind('bed_step_short', 'Short step side bed',      'bed', 140,  700, units=0)
+kind('bed_step_long',  'Long step side bed',       'bed', 165,  820, units=1)
+kind('bed_step_xlong', 'Extra long step side bed', 'bed', 190,  980, units=2)
+kind('tailgate', 'Tailgate', 'tailgate', 24, 150, needs=PLAIN_BED); kind('tailgate_step', 'Step side tailgate', 'tailgate', 19, 140, needs=STEP_BED)
 # engines are the bare long block; what is bolted to it are parts of their own. d = diesel, t = turbo
 kind('engine_i4',  '2.4 four-cylinder',       'engine',  96,  440)
 kind('engine_v6',  '3.6 V6',                  'engine', 138,  880)
@@ -85,14 +135,25 @@ kind('diff_273', 'Highway differential, 2.73', 'diff', 32, 350, 'diff'); kind('d
 kind('axle', 'Rear axle housing', 'axle', 78, 380)
 kind('hub', 'Front arms and hub', 'hub_L hub_R', 24, 160, 'hub'); kind('coil', 'Front spring and shock', 'coil_L coil_R', 9, 95, 'coil_L')
 kind('leaf', 'Leaf spring', 'leaf_L leaf_R', 18, 90, 'leaf_L'); kind('shock', 'Rear shock', 'shock_L shock_R', 4, 60, 'shock_L')
+kind('lift_2', '2-inch lift kit', 'lift', 24, 420, units=2); kind('lift_4', '4-inch lift kit', 'lift', 38, 780, units=4); kind('lift_6', '6-inch lift kit', 'lift', 52, 1250, units=6)
 kind('brake_front', 'Disc brake', 'brake_FR brake_FL', 12, 85, 'brake_FL'); kind('brake_rear', 'Drum brake', 'brake_RR brake_RL', 12, 75, 'brake_RL')
 kind('pads', 'Brake pads, one wheel', 'pads_FR pads_FL pads_RR pads_RL', 3, 45)
-kind('wheel', 'Wheel with new tyre', 'wheel_FR wheel_FL wheel_RR wheel_RL', 26, 140)
+WHEEL_SLOTS = 'wheel_FR wheel_FL wheel_RR wheel_RL'
+kind('wheel', 'Wheel with new tyre', WHEEL_SLOTS, 26, 140)
+kind('wheel_wide', 'Wide wheel, 31x12.5', WHEEL_SLOTS, 32, 230); kind('wheel_33', 'All-terrain wheel, 33x10', WHEEL_SLOTS, 34, 240); kind('wheel_35', 'Mud wheel, 35x12.5', WHEEL_SLOTS, 42, 320)
 SLOT = {s['id']: s for s in SLOTS}; KIND = {k['id']: k for k in KINDS}
 # one line for the shop
-ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed.', cab_ext='Room for bags and tools behind the seat.', cab_crew='Four doors, two rows. Its rear doors are sold separately.',
-    cab_suv2='Closed body for the Short frame. Rear bench, cargo floor, roof rack.', cab_suv4='Closed body for the Long frame. Rear doors are sold separately.', cab_suvx='Closed body for the Extended frame. Three rows, seats everybody you know.',
-    seat="Vinyl bench. You can't drive without one.", door_FL='Shell, glass and mirror, ready to hang.', door_FR='Shell, glass and mirror, ready to hang.', door_RL='For crew cabs and four-door SUVs.', door_RR='For crew cabs and four-door SUVs.',
+ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed.', cab_ext='Room for bags, tools or a jump seat behind the front seat.', cab_crew='Four doors, room for two rows. Rear doors and seats are sold separately.',
+    cab_suv2='Closed body for the Short frame. Cargo floor and roof rack. Hatch and seats are sold separately.', cab_suv4='Closed body for the Long frame. Doors, hatch and seats are sold separately.', cab_suvx='Closed body for the Extended frame, room for three rows. Doors, hatch and seats are sold separately.',
+    cab_van_panel='Closed body for the Long frame. Flat floor, no windows in the back. Takes van doors.', cab_van_panelx='Closed body for the Extended frame. The most room a U1500 can have.', cab_van_pass='Windows all round, for the Long frame. Takes van doors.', cab_van_passx='Windows all round, for the Extended frame. Takes van doors.',
+    door_FL_van='Taller than the pickup door. Glass and mirror included.', door_FR_van='Taller than the pickup door. Glass and mirror included.', door_RR_vanp='Slides back along the right side.', door_RR_van='Slides back along the right side.', door_BL_van='Left half of the back, hinged at the corner.', door_BR_van='Right half of the back, hinged at the corner.',
+    flare_front='Covers wide wheels. Bolts to a front fender, that wheel off.', flare_rear='Covers wide wheels. For pickup beds, SUV and van bodies.', bed_step_short='Narrow box, round fenders, a step on each side.', bed_step_long='Narrow box, round fenders, a step on each side.', bed_step_xlong='Narrow box, round fenders. Needs at least the Long frame.', tailgate_step='For step side beds.',
+    lift_2='Spacers and blocks. Clears 33-inch tires.', lift_4='Drop brackets, blocks, long springs. Clears 35-inch tires.', lift_6='Drop brackets, new leaf springs, long shocks. A climb to get in.',
+    wheel_wide='Deep dish, stock height. Needs wide flares or a step side bed.', wheel_33='Needs a 2-inch lift.', wheel_35='Needs a 4-inch lift, and flares or a step side bed.',
+    seat="Wipes clean. You can't drive without a seat.", seat_cloth='Softer, with headrests. Warm in winter.', seat_bucket='Two seats and a console with cup holders.', seat_bucket_cloth='Two seats that hold you in the corners, and a console.',
+    rear_bench='Second row for crew cabs, four-door SUVs and vans.', rear_bench_cloth='Second row for crew cabs, four-door SUVs and vans, with headrests.', rear_captain='Two armchairs for the second row.',
+    bench_narrow='Fits between the wheel wells: two-door SUV, or the third row of a long SUV or a van.', bench_narrow_cloth='Fits between the wheel wells, with headrests: two-door SUV, or a third row.', seat_jump='For the space behind the seat of an extended cab.',
+    sleeper='Folds down over the wheel well of an SUV or van. The rear seats have to be out.', hatch='Lifts up under the roof. For SUV bodies.', door_FL='Shell, glass and mirror, ready to hang.', door_FR='Shell, glass and mirror, ready to hang.', door_RL='For crew cabs and four-door SUVs.', door_RR='For crew cabs and four-door SUVs.',
     hood='One piece, no scoops.', nose='Grille, headlights and turn signals in one piece.', fender_L='Bolts on beside the hood, inner liner included.', fender_R='Bolts on beside the hood, inner liner included.',
     bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
     bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
@@ -107,25 +168,47 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
 assert set(ABOUT) == set(KIND)
 
-FOUR_DOORS = ('cab_crew', 'cab_suv4', 'cab_suvx')
 def FAMILY(engine):
     """what bolts to an engine: engine_d4t -> head_d4, intake_d4, manifold_d4t"""
     f = engine[7:]; b = f.rstrip('t'); return dict(head='head_'+b, intake='intake_'+b, manifold='manifold_'+f, starter='starter')
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
+# what a body has room for behind the front seat; the first one is what it came with, '-' stands for: empty
+ROOM = dict(cab_ext=dict(seat_rear='seat_jump'), cab_crew=dict(seat_rear='rear_bench rear_bench_cloth rear_captain'),
+    cab_suv2=dict(hatch='hatch', seat_rear='bench_narrow bench_narrow_cloth', sleeper='- sleeper'),
+    cab_suv4=dict(hatch='hatch', seat_rear='rear_bench rear_bench_cloth rear_captain', sleeper='- sleeper'),
+    cab_suvx=dict(hatch='hatch', seat_rear='rear_bench rear_bench_cloth rear_captain', seat_third='bench_narrow bench_narrow_cloth', sleeper='- sleeper'),
+    **{'cab_'+v: dict(seat_rear=q+'rear_bench rear_bench_cloth rear_captain', seat_third=q+'bench_narrow bench_narrow_cloth', sleeper='- sleeper') for v in VANS for q in ('' if 'pass' in v else '- ',)})
+INSIDE = ('seat_rear', 'seat_third', 'sleeper', 'hatch')
+# where those seats stand in each body: (x, z) added to the model, see interior.py
+PLACE = {('cab_suv2','seat_rear'): (AX(0)-.60, .70), ('cab_suvx','seat_third'): (AX(3)-.58, .70),
+    **{('cab_'+v, 'seat_rear'): (.10, .23) for v in VANS}, **{('cab_'+v, 'seat_third'): (AX(n)-.45, .70) for v, n in VANS.items()}}
+# floors that take cargo: front edge, back edge, height, half width, ceiling; and the axle, for the wheel wells. Truck coordinates
+HOLD = dict(cab_ext=([(2.05, XBK(1)-.04, .47, .80, 1.62)], 0), cab_crew=([(2.05, XBK(2)-.05, .47, .80, 1.62)], 0),
+    cab_suv2=([(AX(0)-.60, XR(0)-.06, .70, .58, 1.68)], AX(0)),
+    cab_suv4=([(2.05, AX(2)-.64, .47, .80, 1.68), (AX(2)-.60, XR(2)-.06, .70, .58, 1.68)], AX(2)),
+    cab_suvx=([(2.05, AX(3)-.64, .47, .80, 1.68), (AX(3)-.60, XR(3)-.06, .70, .58, 1.68)], AX(3)), **{'cab_'+v: ([(2.13, XR(n)-.05, .70, .57, 1.92)], AX(n)) for v, n in VANS.items()})
+SEAT_END = {('cab_suv2','seat_rear'): AX(0)+.13, ('cab_suvx','seat_third'): AX(3)+.15, **{('cab_'+v, 'seat_rear'): 3.12 for v in VANS}, **{('cab_'+v, 'seat_third'): AX(n)+.32 for v, n in VANS.items()}}      # cargo starts behind the last seat (else at 3.02)
+def closed(cab): return (cab or '')[4:] in SUVS or (cab or '')[4:] in VANS      # reaches the tail: no bed behind it
 def stock(**over):
     """slot -> kind for a complete truck"""
-    out = {}
+    out = {}; body = {i: over[i] if i in over else STOCK[i] for i in ('cab', 'bed')}
+    if closed(body['cab']): body['bed'] = None
     for s in SLOTS:
-        i = s['id']; k = over[i] if i in over else STOCK.get(i) or next(k['id'] for k in KINDS if i in k['slots'])
+        i = s['id']; fits = [k['id'] for k in KINDS if i in k['slots'] and (not k['needs'] or body['cab'] in k['needs'] or body['bed'] in k['needs'])]
+        if i == 'bed' and not body['bed'] or i not in over and s['opt'] or not fits: continue
+        k = over[i] if i in over else STOCK.get(i) or fits[0]
         if k: out[i] = k
     for i, k in FAMILY(out['engine']).items() if 'engine' in out else ():
         if i not in over: out[i] = k
-    if out.get('cab', '').startswith('cab_suv'): out.pop('bed', 0)
-    if out.get('cab') not in FOUR_DOORS: out.pop('door_RL', 0); out.pop('door_RR', 0)
-    if out.get('bed') not in ('bed_short','bed_long','bed_xlong'): out.pop('tailgate', 0)
+    for i in INSIDE:
+        out.pop(i, 0); k = (over[i] or '-') if i in over else ROOM.get(out.get('cab'), {}).get(i, '-').split()[0]
+        if k != '-': out[i] = k
     return out
-def config(n, fitted): return '+'.join(['f%d' % n]+sorted(set(fitted) | set(fitted.values())))
+def config(n, fitted): return '+'.join(['f%d' % n]+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{k}' for s, k in fitted.items() if s[:6] == 'wheel_' and k != 'wheel'}))      # which corner has which wheel
+WIDE = dict(flare_FL='flare_front', flare_FR='flare_front', flare_RL='flare_rear', flare_RR='flare_rear')
 # ready-made trucks for the vehicle list and for traffic: name, frame, changes from stock
 PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext', engine='engine_v6')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),
            ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong', engine='engine_d6')), ('Flatbed', 1, dict(bed='bed_flat', engine='engine_d4t')),
-           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_d6t', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2', engine='engine_v6')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS})]
+           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_d6t', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2', engine='engine_v6')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS}),
+           ('Step_side', 0, dict(bed='bed_step_short', engine='engine_v6')), ('Step_side_long', 1, dict(bed='bed_step_long', engine='engine_v8')), ('Panel_van', 2, dict(cab='cab_van_panel', engine='engine_d4')), ('Passenger_van', 3, dict(cab='cab_van_passx', engine='engine_v8', door_RR='door_RR_van')),
+           ('Lifted', 1, dict(lift='lift_4', engine='engine_v8', diff='diff_410', **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_33'))), ('Wide_and_tall', 2, dict(cab='cab_crew', bed='bed_short', lift='lift_6', engine='engine_v8', diff='diff_410', **WIDE, **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_35')))]

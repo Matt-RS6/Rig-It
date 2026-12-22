@@ -52,6 +52,18 @@ elif what == 'suv':
     truck(0,'suv2',None,(0,0,0)); truck(2,'suv4',None,(0,3.4,0)); truck(3,'suvx',None,(0,6.8,0)); shot(out, (-7.5,-8.5,4.6), (3.0,3.2,.5), 46, size=(1300,760))
 elif what == 'suvb':
     truck(0,'suv2',None,(0,0,0)); truck(2,'suv4',None,(0,3.4,0)); truck(3,'suvx',None,(0,6.8,0)); shot(out, (13.5,-6.5,4.2), (3.0,3.4,.5), 46, size=(1300,760))
+elif what == 'seats':
+    for i, k in enumerate(('seat','seat_cloth','seat_bucket','seat_bucket_cloth')): put(k, (0,i*1.9,0))
+    for i, k in enumerate(('rear_bench','rear_bench_cloth','rear_captain','seat_jump')): put(k, (.6,i*1.9,0))
+    for i, k in enumerate(('bench_narrow','bench_narrow_cloth')): put(k, (4.4,i*1.6,.1))
+    put('sleeper', (7.6,4.6,-.6)); put('sleeper_legs', (7.6,4.6,-.6)); shot(out, (-3.2,-3.6,3.6), (2.9,2.8,.5), 40, size=(1400,800))
+elif what.startswith('suvopen'):                      # the back of the SUVs with the hatch up
+    n, c = {'2': (0,'suv2'), '4': (2,'suv4'), 'x': (3,'suvx')}[what[7]]; x = XR(n); truck(n, c, None, skip=('hood',) if what[8:9] else ())
+    put('hatch', n=n, turn=-98, axis='Y', about=(-.156,0,1.69)); put('hood', turn=52, axis='Y', about=(.55,0,1.15))
+    if what[7] == '4': put('rear_bench')
+    elif what[7] == 'x': put('rear_captain'); put('bench_narrow', (AX(n)-.58,0,.70))
+    else: put('sleeper', n=n); put('sleeper_legs', n=n)
+    shot(out, (x+3.0,-2.4,2.0), (x-1.6,.1,.95), 52) if what[8:9] != 'f' else shot(out, (-3.4,-2.6,2.2), (.6,0,.95), 50)
 elif what == 'badge':
     truck(1,'single','long'); shot(out, (-2.6,-2.5,1.4), (.05,-.45,.85), 60)
 elif what == 'badge2':

@@ -60,6 +60,7 @@ public:
     bool hasActiveBehavior();
 
     CameraBehaviors   GetCurrentBehavior() const  { return m_current_behavior; }
+    void              SetCloseUp(float k)         { m_closeup_want = k; } //!< Rig It: on foot, 0 = the usual distance, 1 = over the shoulder, for working on something
     Ogre::SceneNode*  GetCameraNode()             { return m_camera_node; }
     Ogre::Camera*     GetCamera()                 { return m_camera; }
 
@@ -138,6 +139,7 @@ protected:
     Ogre::Timer          m_staticcam_update_timer;
     // Character cam attributes
     bool                 m_charactercam_is_3rdperson;
+    float                m_closeup = 0.f, m_closeup_want = 0.f; //!< Rig It: 1 = right behind the player's shoulder and free to look straight up
     // Spline cam attributes
     Ogre::ManualObject*  m_splinecam_mo;
     Ogre::SimpleSpline*  m_splinecam_spline;

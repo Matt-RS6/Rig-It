@@ -1,6 +1,6 @@
 // Rig It: the parts computer, the paint shelf, the wash bucket. Included by rigit_game.as.
 
-array<string> SUPPLY = {"pads", "wheel", "gascan", "oil", "coolant", "clutch_kit"}; array<int> SUPPLY_COST = {45, 140, 40, 18, 14, 190};
+array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "engine_stand"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 160};
 
 array<string> PAINT_NAME = {"Barn red", "Signal orange", "Mustard", "Forest green", "Sky blue", "Midnight blue", "Plum", "Chocolate", "Bone white", "Gunmetal", "Black", "Seafoam"};
 array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), color(.84f,.62f,.10f,1), color(.09f,.30f,.15f,1), color(.30f,.55f,.78f,1), color(.07f,.12f,.32f,1),
@@ -8,7 +8,7 @@ array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), co
 const float PAINT_COST = 60.f;
 
 int kindCost(string k) { int i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
-string kindName(string k) { return k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 liters" : k == "coolant" ? "Coolant, 5 liters" : k == "clutch_kit" ? "Clutch kit" : kindTitle(k); }
+string kindName(string k) { return k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 liters" : k == "coolant" ? "Coolant, 5 liters" : k == "atf" ? "Transmission fluid, 5 liters" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : kindTitle(k); }
 
 // ---- the parts rack: three shelves along the garage wall ----
 array<float> SHELF_Y = {0.35f, 1.15f, 1.95f}, SHELF_ROOM = {0.72f, 0.72f, 2.4f}; array<int> SHELF_ORDER = {1, 0, 2};
@@ -42,7 +42,8 @@ void toShelf(ItemClass@ a)
     a.carryTo(garagePoint(-3.4f, 5.6f, h.y + 0.02f), yawQ(gYaw));       // rack full: in front of it
 }
 
-float sellValue(Item@ it) { int c = kindCost(it.kind); return it.kind == "gascan" ? 10.f : float(c) * 0.45f * it.cond; }
+float sellValue(Item@ it) { if (it.kind == "engine_stand" && @it.eng != null) return 0.f; if (@it.eng != null) return engineCost(it.eng) * 0.45f; int c = kindCost(it.kind); return it.kind == "gascan" ? 10.f : float(c) * 0.45f * it.cond; }
+bool onFloor(string k) { return heavyKind(k) || k == "engine_stand"; }                     // too big for the rack
 void offerShop()
 {
     vector3 at = garagePoint(4.0f, -6.6f), paintAt = garagePoint(-3.6f, -6.6f), wash = garagePoint(13.3f, 6.2f);
@@ -59,11 +60,11 @@ void offerShop()
     }
 }
 /// What a frame has room for, in words
-string room(int n) { return n == 0 ? "single cab with a short bed, or a two-door SUV" : n == 1 ? "single cab with a long bed, or extended with a short one" : n == 2 ? "crew cab with a short bed, extended with a long one, or a four-door SUV" : "crew cab with a long bed, extended with an extra long one, or the long SUV"; }
+string room(int n) { return n == 0 ? "single cab with a short bed, or a two-door SUV" : n == 1 ? "single cab with a long bed, or extended with a short one" : n == 2 ? "crew cab with a short bed, extended with a long one, a four-door SUV or a van" : "crew cab with a long bed, extended with an extra long one, the long SUV or a long van"; }
 string fitNote(uint k)
 {
-    bool cab = KD_FIT[k][0] == S_CAB; if (!cab && isSuv(rig.kind[S_CAB])) return "  (your SUV body leaves no room for a bed)";
-    if (cab && isSuv(KD_ID[k])) return KD_UNITS[k] != rig.frame ? "  (needs the " + lower(FRAME_TITLE[KD_UNITS[k]]) + " frame)" : rig.has(S_BED) ? "  (the bed has to come off first)" : "";
+    bool cab = KD_FIT[k][0] == S_CAB; if (!cab && closedBody(rig.kind[S_CAB])) return "  (your " + bodyWord(rig.kind[S_CAB]) + " takes the whole frame)";
+    if (cab && closedBody(KD_ID[k])) return KD_UNITS[k] != rig.frame ? "  (needs the " + lower(FRAME_TITLE[KD_UNITS[k]]) + " frame)" : rig.has(S_BED) ? "  (the bed has to come off first)" : "";
     int other = KD_FIT[k][0] == S_CAB ? units(rig.kind[S_BED]) : units(rig.kind[S_CAB]); int u = KD_UNITS[k] + other;
     return u <= rig.frame ? "" : u < 4 ? "  (needs the " + lower(FRAME_TITLE[u]) + " frame)" : "  (too much for any frame with your " + (KD_FIT[k][0] == S_CAB ? "bed" : "cab") + ")";
 }
@@ -91,7 +92,7 @@ array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 5.4f), vector3(6.6f, 0.02f, -5
 bool deliver(string k, bool primer = true)
 {
     vector3 at;
-    if (heavyKind(k))
+    if (onFloor(k))
     {
         int free = -1;
         for (uint i = 0; i < FLOOR_SPOT.length() && free < 0; i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); free = i; for (uint j = 0; j < things.length(); j++) if (flat(things[j].getPosition(), w) < 1.9f) { free = -1; break; } }
@@ -100,8 +101,9 @@ bool deliver(string k, bool primer = true)
     }
     else at = garagePoint(-3.4f, 5.6f, 0.02f);
     ItemClass@ a = spawnItem(k, at, gYaw); if (@a == null) { bad("Out of stock"); return false; }
-    if (!heavyKind(k)) toShelf(a);
-    if (kindOf(k) >= 0) paintItem(a, k == "wheel" ? STOCK1 : PRIMER, k == "wheel" ? STOCK2 : PRIMER, 0.f);
+    if (!onFloor(k)) toShelf(a);
+    if (insideKind(k)) paintItem(a, coverOf(k, rig.trim), secondOf(k, rig.trim), 0.f);                   // new seats come in your truck's color
+    else if (kindOf(k) >= 0) paintItem(a, isWheel(k) ? STOCK1 : PRIMER, isWheel(k) ? STOCK2 : PRIMER, 0.f);
     return true;
 }
 void takeSpray(int n) { pocketSpray(n); }

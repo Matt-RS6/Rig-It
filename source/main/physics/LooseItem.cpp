@@ -5,6 +5,7 @@
 
 #include "LooseItem.h"
 
+#include "DecalSkin.h"
 #include "Actor.h"
 #include "Collisions.h"
 #include "GameContext.h"
@@ -123,6 +124,8 @@ void LooseItem::CreateVisual()
 
 void LooseItem::DestroyVisual()
 {
+    this->detachAll();
+    m_decals.reset();
     if (m_entity) { SceneManager* sm = m_entity->_getManager(); m_entity->detachFromParent(); sm->destroyEntity(m_entity); m_entity = nullptr; }
     if (m_node) { SceneManager* sm = m_node->getCreator(); m_node->removeAndDestroyAllChildren(); sm->destroySceneNode(m_node); m_node = nullptr; }
 }
@@ -132,8 +135,52 @@ void LooseItem::setVisible(bool visible) { if (m_node) m_node->setVisible(visibl
 void LooseItem::setPaint(ColourValue main, ColourValue lower, float dirt)
 {
     if (!m_entity) return;
-    try { RigItPaintEntity(m_entity, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", main, lower, dirt); }
+    m_paint[0] = main; m_paint[1] = lower; m_dirt = dirt;
+    try
+    {
+        MaterialPtr base = MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG);
+        RigItPaintEntity(m_entity, base, "i", main, lower, dirt);
+        for (Entity* e : m_extra) RigItPaintEntity(e, base, "i", main, lower, dirt);
+    }
     catch (Exception& e) { LOG("[RigIt] item paint: " + e.getDescription()); }
+    if (m_decals) m_decals->SetDirt(dirt);
+}
+
+void LooseItem::setDecals(std::vector<DecalQuad> const& quads, Vector3 to_truck, float dirt)
+{
+    m_decals.reset();
+    if (!m_entity || quads.empty()) return;
+    try
+    {
+        std::shared_ptr<const PaintPanel> panel = PaintPanel::Get(m_def.mesh, ITEM_RG);
+        if (panel->tris.empty()) return;
+        m_decals.reset(new DecalSkin(panel, quads, to_truck, dirt));
+        if (m_decals->IsEmpty()) { m_decals.reset(); return; }
+        m_decals->setLightMask(m_entity->getLightMask());
+        m_entity->getParentSceneNode()->attachObject(m_decals.get());
+    }
+    catch (Exception& e) { LOG("[RigIt] item decals: " + e.getDescription()); }
+}
+
+void LooseItem::attach(std::string const& mesh, Vector3 at)
+{
+    if (!m_entity || !m_node) return;
+    try
+    {
+        SceneManager* sm = m_entity->_getManager(); static int serial = 0;
+        Entity* e = sm->createEntity("rigit_loose_" + TOSTRING(m_id) + "_x" + TOSTRING(serial++), mesh, ITEM_RG);
+        e->setRenderingDistance(300.f);
+        static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at)->attachObject(e);
+        m_extra.push_back(e);
+        if (m_dirt >= 0.f) RigItPaintEntity(e, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", m_paint[0], m_paint[1], m_dirt);
+    }
+    catch (Exception& e) { LOG("[RigIt] item '" + m_kind + "' + '" + mesh + "': " + e.getDescription()); }
+}
+
+void LooseItem::detachAll()
+{
+    for (Entity* e : m_extra) { SceneNode* n = e->getParentSceneNode(); SceneManager* sm = e->_getManager(); e->detachFromParent(); sm->destroyEntity(e); if (n) sm->destroySceneNode(n); }
+    m_extra.clear();
 }
 
 // ------------------------------------------------------------------ the set of items
@@ -184,7 +231,7 @@ void LooseItemManager::PrepareFrame(ActorPtrVec& actors, float dt)
     for (size_t i = 0; i < m_items.size(); i++)
     {
         LooseItem& it = *m_items[i].GetRef();
-        it.m_tris.clear(); it.m_nodes.clear();
+        it.m_tris.clear(); it.m_nodes.clear(); it.m_walls.clear();
         if (it.m_held > 0) { it.m_held--; it.m_near_ground = false; continue; }
         it.m_near_ground = true; it.m_on_vehicle = false;
         const Vector3 at = it.m_pos.toFloat();
@@ -205,8 +252,17 @@ void LooseItemManager::PrepareFrame(ActorPtrVec& actors, float dt)
                 it.m_nodes.push_back({ actor.GetRef(), n });
                 if (it.m_asleep && node.Velocity.squaredLength() > 0.02f) it.wakeUp();
             }
+            for (RigItWall const& w : actor->rigitWalls())
+            {
+                Vector3 q[4], lo(1e9f, 1e9f, 1e9f), hi = -lo;
+                for (int k = 0; k < 4; k++) { q[k] = w.p[k].Where([&](int n) { return actor->ar_nodes[n].AbsPosition; }); lo.makeFloor(q[k]); hi.makeCeil(q[k]); }
+                if (at.x < lo.x-reach || at.y < lo.y-reach || at.z < lo.z-reach || at.x > hi.x+reach || at.y > hi.y+reach || at.z > hi.z+reach) continue;
+                it.m_walls.push_back({ actor.GetRef(), { w.p[0], w.p[1], w.p[2] } }); it.m_walls.push_back({ actor.GetRef(), { w.p[0], w.p[2], w.p[3] } });
+                if (it.m_asleep && actor->ar_nodes[w.p[0].n[0]].Velocity.squaredLength() > 0.02f) it.wakeUp();
+            }
             for (int c = 0; c < actor->ar_num_collcabs; c++)
             {
+                if (actor->rigitMuted(c)) continue;
                 const int t = actor->ar_collcabs[c] * 3;
                 LooseItem::NearTri tri = { actor.GetRef(), actor->ar_cabs[t], actor->ar_cabs[t+1], actor->ar_cabs[t+2] };
                 const node_t &a = actor->ar_nodes[tri.a], &b = actor->ar_nodes[tri.b], &d = actor->ar_nodes[tri.c];
@@ -309,17 +365,16 @@ void LooseItemManager::StepStatic(LooseItem& it, float dt)
 /// Vehicles: their collision triangles against our points, their nodes against our shape
 void LooseItemManager::StepActors(LooseItem& it, float dt)
 {
-    for (LooseItem::NearTri& t : it.m_tris)
+    // one flat piece: corner A with edges e1 and e2, how fast its corners move, how light they are; `push` hands them our share
+    auto touchFlat = [&](Actor* actor, Vector3 const& A, Vector3 const& e1, Vector3 const& e2, node_t* const* own)
     {
-        node_t &na = t.actor->ar_nodes[t.a], &nb = t.actor->ar_nodes[t.b], &nc = t.actor->ar_nodes[t.c];
-        const Vector3 org = it.m_pos.minus(t.actor->ar_origin);       // our centre, precise, in the vehicle's frame
-        const Vector3 A = na.RelPosition, e1 = nb.RelPosition - A, e2 = nc.RelPosition - A;
-        Vector3 n = e1.crossProduct(e2); const float area2 = n.squaredLength(); if (area2 < 1e-10f) continue;
+        const Vector3 org = it.m_pos.minus(actor->ar_origin);         // our centre, precise, in the vehicle's frame
+        Vector3 n = e1.crossProduct(e2); const float area2 = n.squaredLength(); if (area2 < 1e-10f) return;
         const Vector3 nn = n; n.normalise();
         float dc = (org - A).dotProduct(n);
-        if (std::fabs(dc) > it.m_radius + 0.02f) continue;
+        if (std::fabs(dc) > it.m_radius + 0.02f) return;
         const float side = dc >= 0.f ? 1.f : -1.f; n *= side; dc *= side;       // n: toward our centre
-        const bool solid = t.actor->ar_state == ActorState::LOCAL_SIMULATED;
+        const bool solid = actor->ar_state == ActorState::LOCAL_SIMULATED;
         for (auto& c : it.m_points)
         {
             const float dp = dc + c.r.dotProduct(n); if (dp > SLOP) continue;     // still on our side
@@ -328,12 +383,23 @@ void LooseItemManager::StepActors(LooseItem& it, float dt)
             const Vector3 q = org + c.r * f - A;
             const float w2 = e1.crossProduct(q).dotProduct(nn) / area2, w1 = q.crossProduct(e2).dotProduct(nn) / area2, w0 = 1.f - w1 - w2;
             if (w0 < -0.005f || w1 < -0.005f || w2 < -0.005f) continue;
-            const float inv = it.InverseMassAt(c.r, n) + (solid ? w0*w0/na.mass + w1*w1/nb.mass + w2*w2/nc.mass : 0.f);
-            const Vector3 vo = solid ? na.Velocity*w0 + nb.Velocity*w1 + nc.Velocity*w2 : Vector3::ZERO;
+            const float w[3] = { w0, w1, w2 }; float inv = it.InverseMassAt(c.r, n); Vector3 vo = Vector3::ZERO;
+            if (solid) for (int k = 0; k < 3; k++) { inv += w[k] * w[k] / own[k]->mass; vo += own[k]->Velocity * w[k]; }
             const Vector3 J = ContactImpulse(inv, it.m_vel + it.m_spin.crossProduct(c.r) - vo, n, 0.75f), F = J / dt;
             it.Push(J, c.r); it.Unstick(n, SLOP - dp, dt);
-            if (solid) { it.m_on_vehicle = true; na.Forces -= F*w0; nb.Forces -= F*w1; nc.Forces -= F*w2; }
+            if (solid) { it.m_on_vehicle = true; for (int k = 0; k < 3; k++) own[k]->Forces -= F * w[k]; }
         }
+    };
+    for (LooseItem::NearTri& t : it.m_tris)
+    {
+        node_t* own[3] = { &t.actor->ar_nodes[t.a], &t.actor->ar_nodes[t.b], &t.actor->ar_nodes[t.c] };
+        touchFlat(t.actor, own[0]->RelPosition, own[1]->RelPosition - own[0]->RelPosition, own[2]->RelPosition - own[0]->RelPosition, own);
+    }
+    for (LooseItem::NearWall& t : it.m_walls)                                     // these hang on the nearest frame nodes
+    {
+        node_t* nodes = t.actor->ar_nodes; Vector3 q[3]; for (int k = 0; k < 3; k++) q[k] = t.p[k].Where([nodes](int n) { return nodes[n].RelPosition; });
+        node_t* own[3] = { &nodes[t.p[0].n[0]], &nodes[t.p[1].n[1]], &nodes[t.p[2].n[2]] };
+        touchFlat(t.actor, q[0], q[1] - q[0], q[2] - q[0], own);
     }
     const Matrix3 inv_axes = it.m_axes.transpose(); const Vector3& h = it.m_def.half;
     for (LooseItem::NearNode& nn : it.m_nodes)

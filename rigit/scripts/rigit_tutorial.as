@@ -56,7 +56,7 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 4)
     {
-        objText = "Go to the bare front left hub and hold E to pull the worn brake pads."; mark(cornerPos(rig, t, 1), "Front left hub");
+        objText = "Go to the bare front left hub. With the wrench out, every part in reach has a marker: its ring shows how worn it is. Look at the one on the hub and hold E to pull the brake pads."; mark(cornerPos(rig, t, 1), "Front left hub");
         if (!rig.has(S_PADS[1])) nextStep();
     }
     else if (tutStep == 5)

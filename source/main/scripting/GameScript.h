@@ -179,6 +179,11 @@ public:
     bool getScreenPosFromWorldPos(Ogre::Vector3 const& world_pos, Ogre::Vector2& out_screen_pos);
 
     /**
+    * Rig It: which way a point on the screen (pixels) looks, seen from the camera as it stands now
+    */
+    Ogre::Vector3 getScreenRay(Ogre::Vector2 const& at);
+
+    /**
     * Gets screen size in pixels.
     */
     Ogre::Vector2 getDisplaySize();
@@ -422,11 +427,14 @@ public:
     /// Rig It: clothes and colours, "piece,rrggbb,rrggbb;..." (see gfx/Person.h)
     void setPersonLook(const std::string& look);
     void setPersonGlow(float glow);
+    void setPersonCloseUp(float k);
     void setPersonTool(const std::string& mesh);
     /// Rig It: grip 0 reach, 1 carry, 2 wrench, 3 spray, 4 scrub, 5 torch, 6 pour; hands: 1 left, 2 right, 3 both. Ask again every frame.
     void personReach(int grip, const Ogre::Vector3& left, const Ogre::Vector3& right, int hands);
     void personTouch(const Ogre::Vector3& target, float seconds);
     int getPersonBoarding();
+    /// Rig It: asleep on its back; `feet` and `turn` place the standing figure
+    void setPersonLying(bool on, const Ogre::Vector3& feet, const Ogre::Quaternion& turn);
     
     /**
      * sets the character position

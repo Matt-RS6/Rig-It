@@ -21,12 +21,26 @@
 
 #include "Actor.h"
 #include "AngelScriptBindings.h"
+#include "DecalSkin.h"
 #include "ScriptEngine.h"
 #include "ScriptUtils.h"
 #include "SimData.h"
 #include <angelscript.h>
 
 using namespace AngelScript;
+using namespace RoR;
+
+static void RigItSetPartDecals(Actor* a, std::string const& mesh, CScriptArray const& n, Ogre::Vector3 to_truck, float dirt)
+{
+    a->setPartDecals(mesh, DecalQuadsFromNumbers(ScriptArrayToFloats(n)), to_truck, dirt);
+}
+static CScriptArray* RigItPickPaint(Actor* a, Ogre::Vector3 from, Ogre::Vector3 dir)
+{
+    const DecalHit h = a->pickPaint(from, dir);
+    std::vector<float> o;
+    if (h.face >= 0) o = { (float)h.face, h.at.x, h.at.y, h.at.z, h.normal.x, h.normal.y, h.normal.z, h.distance };
+    return RoR::VectorToScriptArray(o, "float");
+}
 
 void RoR::RegisterActor(asIScriptEngine *engine)
 {
@@ -229,6 +243,9 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void setShockCondition(int, float, float)", asMETHOD(Actor,setShockCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setPartHidden(const string &in, bool)", asMETHOD(Actor,setPartHidden), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setPartPaint(const string &in, color, color, float)", asMETHOD(Actor,setPartPaint), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    // decals: 16 numbers for each one, see DecalSkin.h; and what a ray hits: side, x, y, z, normal, distance (empty: nothing)
+    result = engine->RegisterObjectMethod("BeamClass", "void setPartDecals(const string &in, const array<float> &in, vector3, float)", asFUNCTION(RigItSetPartDecals), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "array<float>@ pickPaint(vector3, vector3)", asFUNCTION(RigItPickPaint), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getHookedActor(int)", asMETHOD(Actor,getHookedActor), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isHookTight(int)", asMETHOD(Actor,isHookTight), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void followPedals(BeamClass @+)", asMETHOD(Actor,followPedals), asCALL_THISCALL); ROR_ASSERT(result>=0);
@@ -236,6 +253,13 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelByNode(const string &in)", asMETHOD(Actor,getWheelByNode), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setSpringCondition(const string &in, const string &in, float, float)", asMETHOD(Actor,setSpringCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void carryTo(vector3, quaternion)", asMETHOD(Actor,carryTo), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setPanel(const string &in, vector3, vector3, float)", asMETHOD(Actor,setPanel), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void slidePanel(const string &in, vector3, vector3)", asMETHOD(Actor,slidePanel), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool swingDoor(const string &in, float)", asMETHOD(Actor,swingDoor), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setWall(const string &in, vector3, vector3, vector3, vector3, bool)", asMETHOD(Actor,setWall), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void removeWall(const string &in)", asMETHOD(Actor,removeWall), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void muteCabs(const string &in, bool)", asMETHOD(Actor,muteCabs), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setTrim(color)", asMETHOD(Actor,setTrim), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setDoorsLocked(bool)", asMETHOD(Actor,setDoorsLocked), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool getDoorsLocked()", asMETHOD(Actor,getDoorsLocked), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setStartBlocked(bool)", asMETHOD(Actor,setStartBlocked), asCALL_THISCALL); ROR_ASSERT(result>=0);

@@ -29,7 +29,7 @@ bool houseAction(string id)
     else if (id == "ward") openWardrobe();
     else if (id == "store") { game.personTouch(garagePoint(-10.6f, 7.4f, 1.05f), 0.6f); play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
     else if (id == "storein") { if (putAway()) { game.personTouch(garagePoint(-10.6f, 7.4f, 1.1f), 0.5f); play("pick", pos); } }
-    else if (id == "sleep") { float h = game.getHour(); game.setHour(7.f); saveSoon(); good(h > 20.f || h < 5.f ? "7 in the morning. Slept like a parked truck" : "7 in the morning. That was a long nap"); }
+    else if (id == "sleep") startNap(1, null);
     else return false;
     return true;
 }
@@ -93,14 +93,14 @@ void randomLook()
 // ---------------------------------------------------------------- storage: whatever isn't too big, "kind|condition|look" or a spray can as it is in a pocket
 
 const int STORE_N = 32; const float STORE_KG = 40.f; array<string> stored;
-bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "clutch_kit" : KD_KG[k] <= STORE_KG; }
-string storeTitle(string s) { string h = barHead(s); return h == "spray" ? PAINT_NAME[clampI(parseInt(barPart(s, 1)), 0, PAINT_NAME.length() - 1)] + " spray paint" : h == "brush" ? "Scrub brush" : upper1(itemTitle(h)); }
+bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" : KD_KG[k] <= STORE_KG; }
+string storeTitle(string s) { string h = barHead(s); return h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : upper1(itemTitle(h)); }
 string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" ? "" : h == "gascan" ? f0(parseFloat(barPart(s, 1)) * 20.f) + " L in it" : pct(parseFloat(barPart(s, 1))); }
 bool putAway()
 {
     ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); if (!storable(it)) { bad("That doesn't fit in the cabinet"); return false; }
     if (stored.length() >= STORE_N) { bad("The cabinet is full"); return false; }
-    stored.insertLast(it.kind + "|" + num(it.cond) + "|" + look(it.c1, it.c2, it.dirt, it.fuel)); say(upper1(itemTitle(it.kind)) + " put away", 1.5f); destroyCarried(); saveSoon(); return true;
+    stored.insertLast(it.kind + "|" + num(it.cond) + "|" + look(it.c1, it.c2, it.dirt, it.fuel) + (it.deco == "" ? "" : "|" + it.deco)); say(upper1(itemTitle(it.kind)) + " put away", 1.5f); destroyCarried(); saveSoon(); return true;
 }
 void takeOut(int i)
 {
@@ -108,7 +108,7 @@ void takeOut(int i)
     if (h == "spray" || h == "brush") { if (f < 0) { tell("Your pockets are full", true); return; } bar_[f] = s; stored.removeAt(i); tell(storeTitle(s) + " is in pocket " + (f + 1)); play("pick", pos); saveSoon(); return; }
     if (carryId >= 0) { tell("Your hands are full", true); return; }
     ItemClass@ a = spawnItem(h, pos + fwd * 0.6f + vector3(0, 1.1f, 0), 0, parseFloat(barPart(s, 1))); if (@a == null) return;
-    if (barPart(s, 5) != "") { paintItem(a, unColor(barPart(s, 2)), unColor(barPart(s, 3)), parseFloat(barPart(s, 4))); info(a).fuel = parseFloat(barPart(s, 5)); }
+    if (barPart(s, 5) != "") { paintItem(a, unColor(barPart(s, 2)), unColor(barPart(s, 3)), parseFloat(barPart(s, 4))); info(a).fuel = parseFloat(barPart(s, 5)); lvDressItem(a, barPart(s, 6)); }
     carryId = a.getId(); pickAt = -9.f; tool = T_NONE; stored.removeAt(i); play("pick", pos); saveSoon(); closeScreen();
 }
 void runStorage(float dt)

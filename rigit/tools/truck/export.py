@@ -47,8 +47,8 @@ if __name__ == '__main__':
     palette(os.path.join(OUT, PFX+'palette.png'))
     # rim: the axle along local X with the outer face at +X; modelled as a right-hand wheel facing Blender +Y
     for p, obs in parts.items():
-        if p in ('wheel','pads'): continue
-        tris[p] = write(os.path.join(OUT, f'{PFX}{p}.mesh'), gather(obs, (lambda q: (-q[2], q[1], q[0])) if p == 'rim' else None))
+        if p in WHEELS or p == 'pads': continue
+        tris[p] = write(os.path.join(OUT, f'{PFX}{p}.mesh'), gather(obs, (lambda q: (-q[2], q[1], q[0])) if p[:3] == 'rim' else None))
     print(len(tris), 'meshes,', sum(tris.values()), 'triangles;', {k: v for k, v in tris.items() if v > 900})
     if len(sys.argv) > 1: bpy.ops.wm.save_as_mainfile(filepath=sys.argv[1])
     subprocess.run([sys.executable, os.path.join(HERE, 'build_truck.py')], check=True)

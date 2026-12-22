@@ -1,0 +1,65 @@
+"""Puts the livery shops on the finished map: one in Redfield near the garage, one in Harbor City.
+Run after pack.py (it changes the packed files, so it can also be run by itself on a map that is already there):
+
+    python3 livery_site.py [work folder]          work folder: roads.json, roadmask.npy, buildings.npy, sites.json, stations.json
+
+Picks flat, open ground beside a street, levels a pad to the road in rigit_world.raw, adds the building to
+rigit_world.tobj and writes where it is to scripts/rigit_livery_places.as. Running it again gives the same places."""
+import os, sys, re, json, math, shutil, numpy as np, cv2
+HERE = os.path.dirname(os.path.abspath(__file__)); RIG = os.path.join(HERE, '..', '..'); MAP = os.path.join(RIG, 'content', 'world')
+WORK = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/world5'
+W, N = 32768.0, 4097; PX = W/(N-1); FRONT = 25.0                # middle of the shop to the middle of the road
+otc = open(os.path.join(MAP, 'rigit_world.otc')).read(); TOP = float(re.search(r'WorldSizeY=(\d+)', otc).group(1))
+raw = np.fromfile(os.path.join(MAP, 'rigit_world.raw'), '<u2').reshape(N, N); H = raw.astype(np.float64)/65535*TOP
+RM = np.load(os.path.join(WORK, 'roadmask.npy')) > 0; J = lambda f: json.load(open(os.path.join(WORK, f)))
+ROADS, SITES, STATIONS = J('roads.json'), J('sites.json'), J('stations.json'); B = np.load(os.path.join(WORK, 'buildings.npy'))
+trees = np.zeros((2048, 2048), np.uint8)
+for k in ('birch', 'oak', 'pine', 'spruce'): trees = np.maximum(trees, cv2.imread(os.path.join(MAP, f'rigit_forest_{k}_near.png'), 0))
+trees = np.maximum(trees, cv2.imread(os.path.join(MAP, 'rigit_forest_bush_all.png'), 0)//2)
+tobj = open(os.path.join(MAP, 'rigit_world.tobj')).read().split('\n'); things = []
+for l in tobj:
+    p = l.split(',')
+    if len(p) == 7 and p[0].strip().replace('.', '').isdigit() and not re.search(r'rigit_(bld|det|glow|livery|tunnel)', p[6]): things.append((float(p[0]), float(p[2])))
+things = np.array(things)
+
+def pick(c, near, far, taken):
+    """Best place along a street between `near` and `far` metres from c"""
+    best = None
+    for r in ROADS:
+        if r['cls'] not in ('street', 'arterial', 'state') or 'exit' in r['name']: continue
+        xz = np.array(r['xz']); d = np.hypot(*(xz-c).T)
+        for i in np.flatnonzero((d > near) & (d < far)):
+            if i < 3 or i > len(xz)-4: continue
+            t = xz[i+2]-xz[i-2]; t = t/np.linalg.norm(t); a, b = xz[i]-xz[i-3], xz[i+3]-xz[i]
+            if a.dot(b)/np.linalg.norm(a)/np.linalg.norm(b) < .995: continue           # not in a bend
+            for side in (1, -1):
+                n = np.array([-t[1], t[0]])*side; p = xz[i]+n*FRONT; j, k = int(p[1]/PX+.5), int(p[0]/PX+.5)
+                if min(j, k) < 10 or max(j, k) > N-10: continue
+                jj, kk = np.mgrid[j-3:j+4, k-3:k+4]; q = np.stack([kk*PX-p[0], jj*PX-p[1]], -1); back = q@n
+                if (RM[jj, kk] & (back > -13)).any(): continue                         # another road behind or beside it
+                if np.hypot(np.maximum(np.maximum(B[:, 0]-p[0], p[0]-B[:, 1]), 0), np.maximum(np.maximum(B[:, 2]-p[1], p[1]-B[:, 3]), 0)).min() < 17: continue
+                if np.hypot(things[:, 0]-p[0], things[:, 1]-p[1]).min() < 45 or any(math.hypot(p[0]-s['x'], p[1]-s['z']) < 60 for s in SITES+STATIONS+taken): continue
+                m = trees[int((p[1]-22)/16):int((p[1]+22)/16)+1, int((p[0]-22)/16):int((p[0]+22)/16)+1].max(); win = H[jj, kk]; yr = H[int(xz[i][1]/PX+.5), int(xz[i][0]/PX+.5)]
+                if min(win.min(), yr) < 52: continue                                   # the sea is at 50
+                y2, y1 = H[int(xz[i+2][1]/PX+.5), int(xz[i+2][0]/PX+.5)], H[int(xz[i-2][1]/PX+.5), int(xz[i-2][0]/PX+.5)]
+                cost = np.ptp(win)+abs(win.mean()-yr)*1.5+abs(y2-y1)*2.5+m/12.+d[i]/far*3+(0 if r['cls'] != 'state' else 1)
+                if best is None or cost < best[0]: best = (cost, p, -n, yr, r['name'], float(np.ptp(win)), int(m), float(d[i]))
+    return best
+out = []
+for town, c, near, far in (('Redfield', None, 60, 900), ('Harbor City', None, 60, 1500)):
+    s = next(s for s in SITES if s['town'] == town); b = pick(np.array([s['x'], s['z']]), near, far, out)
+    if not b: sys.exit('no place in '+town)
+    _, p, dr, yr, name, rough, m, d = b; yaw = math.degrees(math.atan2(-dr[1], dr[0])); out.append(dict(town=town, x=float(p[0]), z=float(p[1]), y=float(yr)+.03, yaw=yaw)); print(f'{town}: {p[0]:.0f},{p[1]:.0f} y {yr:.1f} yaw {yaw:.0f} on {name}, {d:.0f} m from its site, {rough:.1f} m of relief, woods {m}, cost {b[0]:.1f}')
+if '-n' in sys.argv: sys.exit()
+keep = cv2.dilate(RM.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+for s in out:
+    r0, r1 = 23, 50; j0, j1, i0, i1 = int((s['z']-r1)/PX), int((s['z']+r1)/PX)+2, int((s['x']-r1)/PX), int((s['x']+r1)/PX)+2
+    jj, ii = np.mgrid[j0:j1, i0:i1]; w = np.clip((r1-np.hypot(ii*PX-s['x'], jj*PX-s['z']))/(r1-r0), 0, 1); w = w*w*(3-2*w); h = H[j0:j1, i0:i1]
+    H[j0:j1, i0:i1] = np.where(keep[j0:j1, i0:i1], h, h*(1-w)+(s['y']-.04)*w)
+np.clip(H/TOP*65535, 0, 65535).round().astype('<u2').tofile(os.path.join(MAP, 'rigit_world.raw'))
+L = [l for l in tobj if 'rigit_livery_shop' not in l]; at = next(i for i, l in enumerate(L) if l.endswith('rigit_farm_Halvorsen_Farm'))+1
+L[at:at] = ['%.2f, %.2f, %.2f, 0, %.2f, 0, rigit_livery_shop rigit_livery_shop_%s' % (s['x'], s['y'], s['z'], s['yaw'], s['town'].replace(' ', '_')) for s in out]
+open(os.path.join(MAP, 'rigit_world.tobj'), 'w').write('\n'.join(L))
+f = lambda k, v: k+' = {'+', '.join(v)+'};'
+open(os.path.join(RIG, 'scripts', 'rigit_livery_places.as'), 'w').write('// Generated by rigit/tools/world/livery_site.py: the livery shops of Calder County, middle of the bay; local +x is out of the door.\n'
+    +f('array<vector3> LV_SHOP', ('vector3(%.2f, %.2f, %.2f)' % (s['x'], s['y']+.02, s['z']) for s in out))+'\n'+f('array<float> LV_YAW', ('%.2ff' % s['yaw'] for s in out))+'\n'+f('array<string> LV_TOWN', ('"%s"' % s['town'] for s in out))+'\n')

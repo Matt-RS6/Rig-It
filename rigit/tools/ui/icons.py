@@ -38,4 +38,9 @@ badge((.45,.60,.28), 2, 1)                                  # farm: a barn
 c.new_path()
 for k, p in enumerate([(36, 86), (36, 56), (46, 40), (64, 32), (82, 40), (92, 56), (92, 86)]): (c.line_to if k else c.move_to)(*p)
 c.close_path(); c.fill(); c.set_source_rgb(.45,.60,.28); c.rectangle(54, 64, 20, 22); c.fill()
+badge((.12,.50,.51), 3, 1)                                  # livery shop: a star with stripes behind it
+c.new_path()
+for k in range(10): r = 21 if k % 2 == 0 else 8.6; a = math.radians(-90+36*k); (c.line_to if k else c.move_to)(76+r*math.cos(a), 58+r*math.sin(a))
+c.close_path(); c.fill()
+for y, x in ((45, 30), (57, 24), (69, 32)): c.new_path(); c.move_to(x, y-3); c.line_to(52, y-4); c.line_to(54, y+4); c.line_to(x, y+3); c.close_path(); c.fill()
 srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')

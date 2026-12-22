@@ -37,9 +37,10 @@ void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float c
     if (a4 > 1.f) s.converter_ratio = a4;
     if (oil > 0.f) s.oil_capacity = oil;
     if (coolant > 0.f) s.coolant_capacity = coolant;
+    s.fluid_capacity = manual ? 2.6f : 4.6f;
     s.curve = [this](float rpm) { return m_engine_torque * (m_torque_curve ? m_torque_curve->getEngineTorque(rpm) : 1.f); };
     m_power->spec = s; // the torque curve isn't read yet: Setup() waits for the first step
-    m_power->oil = s.oil_capacity; m_power->coolant = s.coolant_capacity;
+    m_power->oil = s.oil_capacity; m_power->coolant = s.coolant_capacity; m_power->fluid = s.fluid_capacity;
     m_power->selector = manual ? Powertrain::NEUTRAL : Powertrain::PARK;
     this->setAutoMode(m_auto_mode);
 }
@@ -50,7 +51,7 @@ void Engine::PowertrainReady()
     m_power_ready = true;
     Powertrain keep = *m_power;
     m_power->Setup(keep.spec);
-    m_power->oil = keep.oil; m_power->coolant = keep.coolant; m_power->selector = keep.selector;
+    m_power->oil = keep.oil; m_power->coolant = keep.coolant; m_power->fluid = keep.fluid; m_power->selector = keep.selector;
 }
 
 /// Which modes make sense: an automatic is always automatic; a manual's clutch is worked by the computer or by the player.
@@ -150,7 +151,7 @@ void Engine::takeOverPowertrain(Engine& old)
     const bool same_engine = std::fabs(o.spec.oil_capacity - p.spec.oil_capacity) < 0.01f;
     if (same_engine) { p.oil = o.oil; p.coolant = o.coolant; p.t_block = o.t_block; p.t_oil = o.t_oil; p.oil_pressure = o.oil_pressure; }
     p.radiator = o.radiator; p.engine_health = o.engine_health;
-    if (o.spec.manual == p.spec.manual) { p.t_trans = o.t_trans; p.t_clutch = o.t_clutch; p.trans_health = o.trans_health; p.clutch_health = o.clutch_health; }
+    if (o.spec.manual == p.spec.manual) { p.t_trans = o.t_trans; p.t_clutch = o.t_clutch; p.trans_health = o.trans_health; p.clutch_health = o.clutch_health; p.fluid = o.fluid; }
 }
 
 /// Pedals and levers for the player's vehicle. Returns the pedal positions actually used.
@@ -246,6 +247,7 @@ float Engine::takeWearTransmission() { if (!m_power) return 0.f; float w = m_pow
 float Engine::takeWearClutch() { if (!m_power) return 0.f; float w = m_power->wear_clutch; m_power->wear_clutch = 0.f; return w; }
 int   Engine::takeDriveEvents() { int e = m_power_events; m_power_events = 0; return e; }
 float Engine::addOil(float litres) { if (!m_power) return 0.f; const float was = m_power->oil; m_power->oil = Math::Clamp(was + litres, 0.f, m_power->spec.oil_capacity * 1.3f); return m_power->oil - was; }
+float Engine::addTransFluid(float litres) { if (!m_power) return 0.f; const float was = m_power->fluid; m_power->fluid = Math::Clamp(was + litres, 0.f, m_power->spec.fluid_capacity); return m_power->fluid - was; }
 float Engine::addCoolant(float litres)
 {
     if (!m_power) return 0.f;

@@ -4,12 +4,19 @@
 */
 
 #include "AngelScriptBindings.h"
+#include "DecalSkin.h"
 #include "LooseItem.h"
+#include "ScriptUtils.h"
 
 #include <angelscript.h>
 
 using namespace AngelScript;
 using namespace RoR;
+
+static void RigItSetItemDecals(LooseItem* i, CScriptArray const& n, Ogre::Vector3 to_truck, float dirt)
+{
+    i->setDecals(DecalQuadsFromNumbers(ScriptArrayToFloats(n)), to_truck, dirt);
+}
 
 void RoR::RegisterLooseItem(asIScriptEngine* engine)
 {
@@ -31,5 +38,8 @@ void RoR::RegisterLooseItem(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("ItemClass", "void setVelocity(vector3)", asMETHOD(LooseItem, setVelocity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void wakeUp()", asMETHOD(LooseItem, wakeUp), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void setPaint(color, color, float)", asMETHOD(LooseItem, setPaint), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void setDecals(const array<float> &in, vector3, float)", asFUNCTION(RigItSetItemDecals), asCALL_CDECL_OBJFIRST); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void setVisible(bool)", asMETHOD(LooseItem, setVisible), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void attach(const string &in mesh, vector3 at)", asMETHOD(LooseItem, attach), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void detachAll()", asMETHOD(LooseItem, detachAll), asCALL_THISCALL); ROR_ASSERT(r >= 0);
 }

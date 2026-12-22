@@ -108,7 +108,7 @@ void Actor::setPartHidden(std::string const& mesh, bool hidden)
 
 // The pickup and its parts are coloured by one small palette (4x4 swatches, see rigit/tools/truck). A painted
 // part gets its own copy with the two paint swatches replaced and dirt mixed into whatever faces the road.
-void RoR::MakePaintTexture(std::string const& name, ColourValue main, ColourValue lower, float dirt)
+void RoR::MakePaintTexture(std::string const& name, ColourValue main, ColourValue lower, float dirt, ColourValue trim)
 {
     static const float DIRT_SHARE[16] = { 0.85f, 1.f, 0.7f, 0.7f, 0.6f, 0.9f, 0.6f, 0.45f, 0.45f, 0.45f, 0.f, 0.4f, 1.f, 0.7f, 0.7f, 0.7f };
     static std::vector<ColourValue> s_swatch;
@@ -126,7 +126,7 @@ void RoR::MakePaintTexture(std::string const& name, ColourValue main, ColourValu
     for (int c = 0; c < 16; c++)
     {
         const float d = dirt * DIRT_SHARE[c];
-        const ColourValue col = ((c == 0) ? main : (c == 1) ? lower : s_swatch[c]) * (1.f - d) + MUD * d;
+        const ColourValue col = ((c == 0) ? main : (c == 1) ? lower : (c == 10 && trim.r >= 0.f) ? trim : s_swatch[c]) * (1.f - d) + MUD * d;
         const uchar rgb[3] = { (uchar)(Math::Clamp(col.r, 0.f, 1.f) * 255.f), (uchar)(Math::Clamp(col.g, 0.f, 1.f) * 255.f), (uchar)(Math::Clamp(col.b, 0.f, 1.f) * 255.f) };
         for (int y = (c / 4) * CELL; y < (c / 4 + 1) * CELL; y++)
             for (int x = (c % 4) * CELL; x < (c % 4 + 1) * CELL; x++)
