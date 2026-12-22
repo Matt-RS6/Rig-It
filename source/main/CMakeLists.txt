@@ -150,6 +150,7 @@ set(SOURCE_FILES
         physics/ApproxMath.h
         physics/ActorExport.cpp
         physics/ActorRigIt.cpp
+        physics/RigItRebuild.cpp
         physics/LooseItem.{h,cpp}
         physics/ActorForcesEuler.cpp
         physics/ActorManager.{h,cpp}

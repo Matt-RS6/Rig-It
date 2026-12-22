@@ -111,7 +111,6 @@ private:
     bool               m_removed = false;
     Ogre::SceneNode*   m_node = nullptr;
     Ogre::Entity*      m_entity = nullptr;
-    std::string        m_paint_tex, m_paint_mat;
 
     // Broad phase, rebuilt every frame
     struct NearTri { Actor* actor; int a, b, c; };
@@ -154,7 +153,9 @@ private:
 /// Called by primitiveCollision() for a loose item's stand-in node
 void LooseItemGroundContact(Ogre::Vector3 const& normal, float penetration, float grip, float dt);
 
-/// The pickup palette (rigit/tools/export_pickup.py) with new paint and dirt mixed in; returns the texture's name.
-std::string MakePaintTexture(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+/// Palette texture with new paint and dirt mixed in
+void MakePaintTexture(std::string const& name, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+Ogre::MaterialPtr RigItPaintMaterial(Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+void RigItPaintEntity(Ogre::Entity* ent, Ogre::MaterialPtr const& base, std::string const& family, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
 
 } // namespace RoR

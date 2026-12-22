@@ -165,6 +165,8 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "void boostCurrentTruck(float)", asMETHOD(GameScript, boostCurrentTruck), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "BeamClassPtr @getCurrentTruck()", asMETHOD(GameScript, getCurrentTruck), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "BeamClassPtr @getTruckByNum(int)", asMETHOD(GameScript, getTruckByNum), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "BeamClassPtr @spawnRig(const string&in file, const vector3&in pos, float yaw, const string&in parts)", asMETHOD(GameScript, spawnRig), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "BeamClassPtr @rebuildRig(int id, const string&in parts, const string&in fresh)", asMETHOD(GameScript, rebuildRig), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void defineItem(const string&in kind, const string&in mesh, const vector3&in size, int shape, float mass)", asMETHOD(GameScript, defineItem), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "ItemClass @spawnItem(const string&in kind, const vector3&in on_floor, float yaw)", asMETHOD(GameScript, spawnItem), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void removeItem(int id)", asMETHOD(GameScript, removeItem), asCALL_THISCALL); ROR_ASSERT(result >= 0);

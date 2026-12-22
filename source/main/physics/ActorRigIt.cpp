@@ -106,60 +106,35 @@ void Actor::setPartHidden(std::string const& mesh, bool hidden)
             fb->fb_camera_mode_active = hidden ? CAMERA_MODE_ALWAYS_HIDDEN : fb->fb_camera_mode_orig;
 }
 
-// The pickup and its parts are coloured by one small palette texture (4x4 swatches, 13 used, see
-// rigit/tools/export_pickup.py). Each vehicle gets its own copy with the paint swatches replaced and
-// dirt mixed into whatever faces the road.
-std::string RoR::MakePaintTexture(ColourValue main, ColourValue lower, float dirt)
+// The pickup and its parts are coloured by one small palette (4x4 swatches, see rigit/tools/truck). A painted
+// part gets its own copy with the two paint swatches replaced and dirt mixed into whatever faces the road.
+void RoR::MakePaintTexture(std::string const& name, ColourValue main, ColourValue lower, float dirt)
 {
-    static int s_counter = 0;
-    static const float DIRT_SHARE[16] = { 0.85f, 1.f, 0.7f, 0.7f, 0.6f, 0.9f, 0.6f, 0.45f, 0.45f, 0.45f, 0.f, 0.4f, 1.f, 0.f, 0.f, 0.f };
+    static const float DIRT_SHARE[16] = { 0.85f, 1.f, 0.7f, 0.7f, 0.6f, 0.9f, 0.6f, 0.45f, 0.45f, 0.45f, 0.f, 0.4f, 1.f, 0.7f, 0.7f, 0.7f };
+    static std::vector<ColourValue> s_swatch;
     const ColourValue MUD(0.33f, 0.25f, 0.17f);
+    if (s_swatch.empty())
+    {
+        Image img;
+        img.load("pickup_palette.png", ResourceGroupManager::getSingleton().findGroupContainingResource("pickup_palette.png"));
+        const int cell = (int)img.getWidth() / 4;
+        for (int c = 0; c < 16; c++) s_swatch.push_back(img.getColourAt((c % 4) * cell + cell / 2, (c / 4) * cell + cell / 2, 0));
+    }
     dirt = Math::Clamp(dirt, 0.f, 1.f) * 0.85f;
-
-    Image img;
-    img.load("pickup_palette.png", ResourceGroupManager::getSingleton().findGroupContainingResource("pickup_palette.png"));
-    const int cell = (int)img.getWidth() / 4;
+    const int CELL = 4, SIZE = CELL * 4;
+    uchar px[SIZE * SIZE * 3];
     for (int c = 0; c < 16; c++)
     {
-        const int cx = c % 4, cy = c / 4;
-        ColourValue col = (c == 0) ? main : (c == 1) ? lower : img.getColourAt(cx * cell + cell / 2, cy * cell + cell / 2, 0);
         const float d = dirt * DIRT_SHARE[c];
-        col = col * (1.f - d) + MUD * d; col.a = 1.f;
-        for (int y = cy * cell; y < (cy + 1) * cell; y++)
-            for (int x = cx * cell; x < (cx + 1) * cell; x++)
-                img.setColourAt(col, x, y, 0);
+        const ColourValue col = ((c == 0) ? main : (c == 1) ? lower : s_swatch[c]) * (1.f - d) + MUD * d;
+        const uchar rgb[3] = { (uchar)(Math::Clamp(col.r, 0.f, 1.f) * 255.f), (uchar)(Math::Clamp(col.g, 0.f, 1.f) * 255.f), (uchar)(Math::Clamp(col.b, 0.f, 1.f) * 255.f) };
+        for (int y = (c / 4) * CELL; y < (c / 4 + 1) * CELL; y++)
+            for (int x = (c % 4) * CELL; x < (c % 4 + 1) * CELL; x++)
+                for (int k = 0; k < 3; k++) px[(y * SIZE + x) * 3 + k] = rgb[k];
     }
-    const std::string name = "rigit_paint_" + TOSTRING(s_counter++);
-    TextureManager::getSingleton().loadImage(name, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME, img);
-    return name;
-}
-
-void Actor::setPaint(ColourValue main, ColourValue lower, float dirt)
-{
-    MaterialPtr mat = this->getManagedMaterialInstance("pickup_palette");
-    if (!mat) return;
-    try
-    {
-        const std::string name = MakePaintTexture(main, lower, dirt);
-        for (unsigned short t = 0; t < mat->getNumTechniques(); t++)
-            for (unsigned short p = 0; p < mat->getTechnique(t)->getNumPasses(); p++)
-            {
-                Pass* pass = mat->getTechnique(t)->getPass(p);
-                for (unsigned short u = 0; u < pass->getNumTextureUnitStates(); u++)
-                {
-                    TextureUnitState* tus = pass->getTextureUnitState(u);
-                    if (tus->getTextureName() == "pickup_palette.png" || (!m_rigit_paint_tex.empty() && tus->getTextureName() == m_rigit_paint_tex))
-                        tus->setTextureName(name);
-                }
-            }
-        if (!m_rigit_paint_tex.empty())
-            TextureManager::getSingleton().remove(m_rigit_paint_tex, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME);
-        m_rigit_paint_tex = name;
-    }
-    catch (Exception& e)
-    {
-        LOG("[RigIt] setPaint: " + e.getDescription());
-    }
+    Image out;
+    out.loadDynamicImage(px, SIZE, SIZE, 1, PF_BYTE_RGB);
+    TextureManager::getSingleton().loadImage(name, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME, out, TEX_TYPE_2D, 0);
 }
 
 // Hold the whole object rigidly at a pose, undeformed and at rest. Call every frame while it is carried.

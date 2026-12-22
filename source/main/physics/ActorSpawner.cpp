@@ -90,6 +90,8 @@ using namespace RoR;
 void ActorSpawner::ConfigureSections(Ogre::String const & sectionconfig, RigDef::DocumentPtr def)
 {
     m_selected_modules.push_back(def->root_module);
+    if (RigItSelectModules(sectionconfig, def, m_selected_modules))
+        return;
     if (sectionconfig != "")
     {
         auto result = def->user_modules.find(sectionconfig);

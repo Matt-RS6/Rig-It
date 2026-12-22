@@ -48,6 +48,7 @@
 #include "TuneupFileFormat.h"
 #include "Utils.h"
 
+#include <algorithm>
 #include <OgreException.h>
 #include <OgreFileSystem.h>
 #include <OgreFileSystemLayer.h>
@@ -908,6 +909,10 @@ void CacheSystem::FillTruckDetailInfo(CacheEntryPtr& entry, Ogre::DataStreamPtr 
     {
         entry->sectionconfigs.push_back(module_itor->second->name);
     }
+    // Rig It: a vehicle made of parts offers its ready-made versions ("Name=parts"), not every single part
+    auto ready_made = [](const Ogre::String& n) { return n.find('=') != Ogre::String::npos; };
+    if (std::any_of(entry->sectionconfigs.begin(), entry->sectionconfigs.end(), ready_made))
+        entry->sectionconfigs.erase(std::remove_if(entry->sectionconfigs.begin(), entry->sectionconfigs.end(), [&](const Ogre::String& n) { return !ready_made(n); }), entry->sectionconfigs.end());
 
     /* Engine */
     /* TODO: Handle engines in modules */

@@ -8,7 +8,7 @@ A real physics machine:
 Command 1 raises, command 2 lowers (scripts drive them: rigit_lift.as, hold E / Q at the control box).
 
 Lift frame: x runs along the bay (vehicle length), y up, z across. Posts at z = +-POST_Z.
-Pads sit under the Redhorn pickup's frame rails (z +-0.45) at its lift points (1.42 m apart),
+Pads sit under the Redhorn pickup's frame rails (z +-0.44) at its lift points (1.20 m apart),
 generous enough to forgive a parking error of ~20 cm.
 """
 import os
@@ -24,8 +24,8 @@ RAIL_Z = POST_Z - POST_HALF - 0.02
 RAIL_BOT, RAIL_TOP = 0.02, 3.40
 CAR_LO, CAR_HI = 0.12, 0.82      # carriage node heights when lowered
 LIFT = 1.75                       # travel
-PAD_X = 0.71                      # pads at +-0.71 along the bay
-PAD_Z = 0.45                      # under the frame rails
+PAD_X = (-0.52, 0.68)             # pads along the bay: the frame's lift points A3 and A5, truck origin at -1.42
+PAD_Z = 0.44                      # under the frame rails
 PAD_HX, PAD_HZ = 0.30, 0.22       # pad half-size
 PAD_TOP = 0.15
 
@@ -63,7 +63,7 @@ for side in (-1, 1):
     for c in car: beam(c, zref)
     # two arms, each ending in a pad (4 surface corners + a keel node)
     pads = []
-    for ax in (-PAD_X, PAD_X):
+    for ax in PAD_X:
         cx, cz = ax, side*PAD_Z
         corners = [node(cx+sx*PAD_HX, PAD_TOP, cz+sz*PAD_HZ) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         keel = node(cx, PAD_TOP-0.10, cz)
@@ -143,10 +143,10 @@ m.write(os.path.join(OUT, 'rigit_lift_posts.mesh')); flex.append((f'{anchor},{ca
 for side, p in zip((-1, 1), posts):
     m = Mesh(); z = side*RAIL_Z; o = lambda a, b: (min(z+side*a, z+side*b), max(z+side*a, z+side*b))
     m.box('rigit_lift_dark', -.125, .125, CAR_LO, CAR_HI, *o(-.05, .06)); m.box('rigit_lift_dark', -.20, .20, .10, .24, *o(-.17, -.05))     # carriage, arm hinge block
-    for sx in (-1, 1):
+    for sx, px in zip((-1, 1), PAD_X):
         m.box('rigit_lift_steel', sx*.13-.035, sx*.13+.035, .07, .27, *o(-.14, -.07))
-        hull(m, 'rigit_lift_yellow', [(sx*.13, .10, z-side*.10), (sx*.46, .09, z-side*.52), (sx*PAD_X, .07, side*PAD_Z)], .065, .045, .075)
-        x = sx*PAD_X; m.box('rigit_lift_steel', x-.05, x+.05, .05, PAD_TOP-.03, side*PAD_Z-.05, side*PAD_Z+.05); m.box('rigit_lift_dark', x-.085, x+.085, PAD_TOP-.04, PAD_TOP, side*PAD_Z-.085, side*PAD_Z+.085)
+        hull(m, 'rigit_lift_yellow', [(sx*.13, .10, z-side*.10), (.65*px, .09, z-side*.52), (px, .07, side*PAD_Z)], .065, .045, .075)
+        x = px; m.box('rigit_lift_steel', x-.05, x+.05, .05, PAD_TOP-.03, side*PAD_Z-.05, side*PAD_Z+.05); m.box('rigit_lift_dark', x-.085, x+.085, PAD_TOP-.04, PAD_TOP, side*PAD_Z-.085, side*PAD_Z+.085)
     n = f'rigit_lift_arms_{"L" if side < 0 else "R"}.mesh'; m.write(os.path.join(OUT, n))
     # frame: carriage node 0 (rail -x, low), +x = the other rail, +z from an extra node on the carriage
     ref, nx, nz = p['car'][0], p['car'][2], p['zref']; rx, ry, rz = nodes[ref][1:4]

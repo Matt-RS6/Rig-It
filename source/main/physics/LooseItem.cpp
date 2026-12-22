@@ -125,8 +125,6 @@ void LooseItem::DestroyVisual()
 {
     if (m_entity) { SceneManager* sm = m_entity->_getManager(); m_entity->detachFromParent(); sm->destroyEntity(m_entity); m_entity = nullptr; }
     if (m_node) { SceneManager* sm = m_node->getCreator(); m_node->removeAndDestroyAllChildren(); sm->destroySceneNode(m_node); m_node = nullptr; }
-    if (!m_paint_mat.empty()) { MaterialManager::getSingleton().remove(m_paint_mat, ITEM_RG); m_paint_mat = ""; }
-    if (!m_paint_tex.empty()) { TextureManager::getSingleton().remove(m_paint_tex, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME); m_paint_tex = ""; }
 }
 
 void LooseItem::setVisible(bool visible) { if (m_node) m_node->setVisible(visible); }
@@ -134,27 +132,7 @@ void LooseItem::setVisible(bool visible) { if (m_node) m_node->setVisible(visibl
 void LooseItem::setPaint(ColourValue main, ColourValue lower, float dirt)
 {
     if (!m_entity) return;
-    try
-    {
-        MaterialPtr mat;
-        if (m_paint_mat.empty())
-        {
-            MaterialPtr base = MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG);
-            if (!base) return;
-            bool used = false;
-            for (size_t i = 0; i < m_entity->getNumSubEntities(); i++) used = used || m_entity->getSubEntity(i)->getMaterialName() == "rigit_item_palette";
-            if (!used) return;
-            m_paint_mat = "rigit_loose_paint_" + TOSTRING(m_id);
-            mat = base->clone(m_paint_mat, ITEM_RG);
-            for (size_t i = 0; i < m_entity->getNumSubEntities(); i++)
-                if (m_entity->getSubEntity(i)->getMaterialName() == "rigit_item_palette") m_entity->getSubEntity(i)->setMaterial(mat);
-        }
-        else mat = MaterialManager::getSingleton().getByName(m_paint_mat, ITEM_RG);
-        const std::string tex = MakePaintTexture(main, lower, dirt);
-        mat->getTechnique(0)->getPass(0)->getTextureUnitState(0)->setTextureName(tex);
-        if (!m_paint_tex.empty()) TextureManager::getSingleton().remove(m_paint_tex, ResourceGroupManager::INTERNAL_RESOURCE_GROUP_NAME);
-        m_paint_tex = tex;
-    }
+    try { RigItPaintEntity(m_entity, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", main, lower, dirt); }
     catch (Exception& e) { LOG("[RigIt] item paint: " + e.getDescription()); }
 }
 

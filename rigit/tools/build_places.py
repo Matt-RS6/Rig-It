@@ -149,6 +149,9 @@ def build(out):
     for a in ((-1.6, 1.6, -1.6, -1.45), (-1.6, 1.6, 1.45, 1.6), (-1.6, -1.45, -1.6, 1.6), (1.45, 1.6, -1.6, 1.6)): m.box('rigit_marker', a[0], a[1], 0.05, 0.12, a[2], a[3])
     m.write(os.path.join(out, 'rigit_marker.mesh'))
     m = Mesh(); m.box(P('steel'), -0.01, 0.01, -0.16, 0, -0.01, 0.01); m.box(P('steel'), -0.01, 0.01, -0.13, -0.02, 0.03, 0.05); m.box(P('yellow'), -0.02, 0.02, -0.24, -0.14, -0.04, 0.03); m.write(os.path.join(out, 'rigit_keys.mesh'))
+    m = Mesh()                                                     # 2.4 m of hoist chain, stands on what it carries
+    for i in range(24): y = i*0.1; w, d = (0.022, 0.008) if i % 2 else (0.008, 0.022); m.box(P('steel'), -w, w, y, y+0.115, -d, d)
+    m.box(P('dark'), -0.05, 0.05, 0, 0.10, -0.02, 0.02); m.write(os.path.join(out, 'rigit_chain.mesh'))
     m = Mesh()                                                     # waiting passenger
     for z in (-0.11, 0.11): m.box(P('dark'), -0.09, 0.09, 0, 0.82, z-0.08, z+0.08); m.box(P('dark'), -0.09, 0.20, 0, 0.08, z-0.08, z+0.08)
     m.box(P('green'), -0.13, 0.13, 0.80, 1.42, -0.22, 0.22)

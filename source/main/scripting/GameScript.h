@@ -454,6 +454,12 @@ public:
      */
     AngelScript::CScriptArray* getAllTrucks();
 
+    /// @name Rig It: vehicles made of parts (see RigItRebuild.cpp)
+    /// @{
+    ActorPtr                   spawnRig(const std::string& file, const Ogre::Vector3& pos, float yaw_degrees, const std::string& parts);
+    ActorPtr                   rebuildRig(int instance_id, const std::string& parts, const std::string& fresh); //!< fresh: node name prefix of the part just fitted, which must not inherit old dents
+    /// @}
+
     /// @name Rig It: loose items (see LooseItem.h)
     /// @{
     void                       defineItem(const std::string& kind, const std::string& mesh, const Ogre::Vector3& size, int shape, float mass); //!< shape: 0 box, 1 upright cylinder, 2 wheel

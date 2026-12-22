@@ -1156,6 +1156,33 @@ AngelScript::CScriptArray* GameScript::getWaypoints(int x)
     return arr;
 }
 
+ActorPtr GameScript::spawnRig(const std::string& file, const Ogre::Vector3& pos, float yaw_degrees, const std::string& parts)
+{
+    ActorSpawnRequest rq;
+    rq.asr_position = pos; rq.asr_rotation = Ogre::Quaternion(Ogre::Radian(Ogre::Degree(yaw_degrees)), Ogre::Vector3::UNIT_Y);
+    rq.asr_filename = file; rq.asr_config = parts; rq.asr_enter = false;
+    ActorPtr a = App::GetGameContext()->SpawnActor(rq);
+    if (!a || a->ar_num_nodes == 0) return a;
+    // The truck file's origin goes to `pos`, however long the frame is; then up until every tyre clears the ground
+    Ogre::Vector3 at = pos + rq.asr_rotation * a->ar_nodes_spawn_offsets[0];
+    float sunk = 0.f;
+    for (int i = 0; i < a->ar_num_nodes; i++)
+    {
+        const Ogre::Vector3 p = pos + rq.asr_rotation * a->ar_nodes_spawn_offsets[i];
+        sunk = std::max(sunk, App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(p.x, p.z, p.y + 1.5f) - p.y);
+    }
+    at.y += sunk + 0.01f;
+    a->resetPosition(at, true);
+    a->UpdateBoundingBoxes();
+    a->wakeUp();
+    return a;
+}
+
+ActorPtr GameScript::rebuildRig(int instance_id, const std::string& parts, const std::string& fresh)
+{
+    return App::GetGameContext()->RigItRebuild(App::GetGameContext()->GetActorManager()->GetActorById(instance_id), parts, fresh);
+}
+
 void GameScript::defineItem(const std::string& kind, const std::string& mesh, const Ogre::Vector3& size, int shape, float mass)
 {
     App::GetGameContext()->GetActorManager()->GetLooseItems().Define(kind, mesh, size, shape, mass);

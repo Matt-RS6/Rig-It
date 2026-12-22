@@ -1,6 +1,6 @@
 // Rig It: loose objects - parts, crates, cans - picking up, carrying, loading into the bed.
 
-class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; }
+class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; }
 dictionary itemInfo;          // instance id -> Item
 int carryId = -1;
 const float REACH = 1.35f;
@@ -30,8 +30,7 @@ string itemTitle(string kind)
     if (kind == "crate_heavy") return "machine parts";
     if (kind == "crate_blast") return "blasting supplies";
     if (kind == "drum") return "chemical drum";
-    int p = PT_KEY.find(kind);
-    return p >= 0 ? lower(PT_TITLE[p]) : kind;
+    return kindOf(kind) >= 0 ? lower(kindTitle(kind)) : kind;
 }
 string lower(string s)
 {
@@ -57,33 +56,82 @@ ItemClass@ carried() { return itemById(carryId); }
 string carriedKind() { ItemClass@ c = carried(); return @c == null ? "" : info(c).kind; }
 bool isCargo(string k) { return k.findFirst("crate") == 0 || k == "drum"; }
 
+// ---- in your hands, or on the garage's chain hoist when it is too heavy for that ----
+vector3 hoistAt; float hoistYaw = 0.f; Ogre::SceneNode@ chainTop = null; Ogre::SceneNode@ chainLow = null;
+const float ROOF = 4.9f;
 void holdItem(ItemClass@ a, float ahead = 0.72f, float up = 1.12f)
 {
-    float turn = info(a).kind == "wheel" ? -rot : -(rot + 1.5708f);
+    string k = info(a).kind;
+    if (heavyKind(k)) { hoistItem(a); return; }
+    float turn = k == "wheel" ? -rot : -(rot + 1.5708f);
     a.carryTo(pos + fwd * ahead + vector3(0, up, 0), quaternion(radian(turn), vector3(0, 1, 0)));
 }
-void pickUp(ItemClass@ a) { carryId = a.getId(); }
+float reachAhead(ItemClass@ a) { vector3 h = a.getHalfSize(); return 0.7f + (h.x < h.z ? h.x : h.z) + 0.35f * abs(h.x - h.z); }
+/// The hoist follows you: up first, then across
+void hoistItem(ItemClass@ a)
+{
+    if (!inGarage(pos)) { say("The hoist stays in the garage"); putDown(); return; }
+    BeamClass@ t = workTruck(); vector3 h = a.getHalfSize(), want = pos + fwd * reachAhead(a); float floor_ = gLift.y;
+    bool over = @t != null && flat(t.getVehiclePosition(), want) < 3.6f; float clear = 0.35f;
+    if (over) clear = nodeAt(t, "fr_A4Rd").y - floor_ + (info(a).kind.findFirst("cab") == 0 || info(a).kind.findFirst("bed") == 0 ? 0.35f : 0.75f);
+    want.y = floor_ + clear + h.y; if (want.y + h.y > floor_ + ROOF - 0.3f) want.y = floor_ + ROOF - 0.3f - h.y;
+    float up = clamp(want.y - hoistAt.y, -frameTime * 1.1f, frameTime * 1.1f); hoistAt.y += up;
+    vector3 d(want.x - hoistAt.x, 0, want.z - hoistAt.z); float go = frameTime * (abs(want.y - hoistAt.y) > 0.25f ? 0.25f : 2.6f), len = d.length();
+    hoistAt = hoistAt + (len > go ? d * (go / len) : d);
+    float yawWant = @t != null && over ? truckYaw(t) : hoistYaw, dy = yawWant - hoistYaw; while (dy > 180.f) dy -= 360.f; while (dy < -180.f) dy += 360.f; hoistYaw += clamp(dy, -frameTime * 40.f, frameTime * 40.f);
+    a.carryTo(hoistAt, yawQ(hoistYaw));
+    if (@chainTop == null) { @chainTop = spawnProp("rigit_chain.mesh", hoistAt, 0); @chainLow = spawnProp("rigit_chain.mesh", hoistAt, 0); }
+    if (@chainTop == null || @chainLow == null) return;
+    // two lengths of chain, one hung from the roof, one standing on the load, overlapping in between
+    float top = floor_ + ROOF, load = hoistAt.y + h.y;
+    chainTop.setPosition(vector3(hoistAt.x, top - 2.4f, hoistAt.z)); chainLow.setPosition(vector3(hoistAt.x, load, hoistAt.z));
+    chainTop.setVisible(true); chainLow.setVisible(load + 2.4f < top);
+}
+void hideChain() { if (@chainTop != null) { chainTop.setVisible(false); chainLow.setVisible(false); } }
+void pickUp(ItemClass@ a)
+{
+    if (heavyKind(info(a).kind))
+    {
+        if (!inGarage(a.getPosition())) { bad("Too heavy to carry. It takes the garage hoist"); return; }
+        hoistAt = a.getPosition(); vector3 x = a.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; say("On the hoist");
+    }
+    carryId = a.getId();
+}
 void putDown()
 {
-    ItemClass@ c = carried(); carryId = -1;
-    if (@c == null) return;
-    vector3 h = c.getHalfSize(); holdItem(c, 0.62f + (h.x > h.z ? h.x : h.z), h.y + 0.12f);
+    ItemClass@ c = carried(); if (@c == null) { carryId = -1; return; }
+    vector3 h = c.getHalfSize();
+    if (heavyKind(info(c).kind))
+    {
+        BeamClass@ t = workTruck();
+        if (@t != null) { vector3 l = toTruck(t, c.getPosition()); float w = h.x < h.z ? h.z : h.x; if (abs(l.z) < 1.05f + h.z && l.x > -1.1f - h.x && l.x < rigOf(t).tail() + 0.3f + h.x) { bad("Swing it clear of the truck first"); return; } }
+        carryId = -1; c.carryTo(vector3(hoistAt.x, gLift.y + h.y + 0.02f, hoistAt.z), yawQ(hoistYaw)); hideChain(); return;
+    }
+    carryId = -1; holdItem(c, 0.62f + (h.x > h.z ? h.x : h.z), h.y + 0.12f);
 }
-void destroyCarried() { if (carryId >= 0) dropItem(carryId); carryId = -1; }
+void destroyCarried() { if (carryId >= 0) dropItem(carryId); carryId = -1; hideChain(); }
 
-// ---- the bed: three rows of two, two layers ----
-array<vector3> BED_SLOTS = { vector3(3.26f, 0, 0.14f), vector3(3.26f, 0, 0.76f), vector3(2.55f, 0, 0.14f), vector3(2.55f, 0, 0.76f), vector3(1.84f, 0, 0.14f), vector3(1.84f, 0, 0.76f) };
-const float BED_FLOOR = 0.20f;    // above node 9
+// ---- the bed: two abreast (three on a flatbed), as many rows as it is long, two layers ----
+array<vector3> bedSlots(BeamClass@ truck)
+{
+    array<vector3> o; Rig@ r = rigOf(truck); vector3 b = r.bedSize(); string k = r.kind[S_BED];
+    if (b.x <= 0.f || k == "bed_tow" || k == "bed_fifth") return o;
+    int rows = int((b.x - 0.1f) / 0.71f);
+    for (int i = 0; i < rows; i++) for (int j = 0; j < (k == "bed_flat" ? 3 : 2); j++) o.insertLast(vector3(r.tail() - 0.45f - 0.71f * i, 0, k == "bed_flat" ? 0.62f * (j - 1) : 0.62f * j - 0.31f));
+    return o;
+}
 bool inBed(BeamClass@ truck, vector3 p)
 {
-    vector3 l = toTruck(truck, p);
-    return l.x > 1.35f && l.x < 3.75f && l.z > -0.45f && l.z < 1.35f && l.y > 0.05f && l.y < 1.6f;
+    if (!hasFrame(truck)) return false;
+    Rig@ r = rigOf(truck); vector3 b = r.bedSize(), l = toTruck(truck, p); if (b.x <= 0.f) return false;
+    return l.x > r.tail() - b.x - 0.05f && l.x < r.tail() + 0.08f && abs(l.z) < b.z + 0.05f && l.y > b.y - 0.1f && l.y < b.y + 1.5f;
 }
 bool freeSlot(BeamClass@ truck, float halfHeight, vector3 &out where)
 {
-    for (int layer = 0; layer < 2; layer++) for (uint s = 0; s < BED_SLOTS.length(); s++)
+    array<vector3> S = bedSlots(truck); float floor_ = rigOf(truck).bedSize().y;
+    for (int layer = 0; layer < 2; layer++) for (uint s = 0; s < S.length(); s++)
     {
-        vector3 w = fromTruck(truck, BED_SLOTS[s] + vector3(0, BED_FLOOR + halfHeight + 0.02f + layer * 0.52f, 0)); bool taken = false;
+        vector3 w = fromTruck(truck, S[s] + vector3(0, floor_ + halfHeight + 0.02f + layer * 0.52f, 0)); bool taken = false;
         for (uint i = 0; i < things.length(); i++)
             if (things[i].getId() != carryId && things[i].getPosition().distance(w) < 0.42f) taken = true;
         if (!taken) { where = w; return true; }
@@ -96,6 +144,7 @@ int bedCount(BeamClass@ truck, string kind)
     for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == kind && inBed(truck, things[i].getPosition())) n++;
     return n;
 }
+int loadCount(BeamClass@ truck) { int n = 0; for (uint i = 0; i < things.length(); i++) if (things[i].getId() != carryId && inBed(truck, things[i].getPosition())) n++; return n; }
 void loadIntoBed(BeamClass@ truck)
 {
     ItemClass@ c = carried(); vector3 w;
@@ -106,15 +155,14 @@ void loadIntoBed(BeamClass@ truck)
 
 void offerItems()
 {
-    ItemClass@ c = carried(); BeamClass@ t = actorById(truckId);
+    ItemClass@ c = carried(); BeamClass@ t = workTruck();
     if (@c != null)
     {
         string k = info(c).kind;
-        if (@t != null)
+        if (@t != null && !heavyKind(k) && bedSlots(t).length() > 0)
         {
-            vector3 l = toTruck(t, pos);
-            float dx = l.x < 1.4f ? 1.4f - l.x : (l.x > 3.7f ? l.x - 3.7f : 0.f), dz = l.z < -0.5f ? -0.5f - l.z : (l.z > 1.4f ? l.z - 1.4f : 0.f);
-            if (sqrt(dx*dx + dz*dz) < 1.0f && l.x > 1.2f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
+            Rig@ r = rigOf(t); vector3 l = toTruck(t, pos), b = r.bedSize(); float front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > r.tail() ? l.x - r.tail() : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
+            if (sqrt(dx*dx + dz*dz) < 1.0f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
         }
         offer("drop", "Put down the " + itemTitle(k), 5.f);
         return;
@@ -123,17 +171,17 @@ void offerItems()
     ItemClass@ best = null; float bd = REACH;
     for (uint i = 0; i < things.length(); i++)
     {
-        vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f;
-        float dist = d.length();
+        vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
+        float dist = d.length() - (big > 0.f ? big : 0.f);
         if (@t != null && inBed(t, p)) dist -= 0.3f;     // reach over the side
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
     if (@best != null)
     {
         Item@ it = info(best); string extra = "";
-        if (it.kind == "wheel" || it.kind == "pads" || PT_KEY.find(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
+        if (it.kind == "wheel" || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
         if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
-        offer("pick:" + best.getId(), "Pick up the " + itemTitle(it.kind) + extra, bd + 0.3f);
+        offer("pick:" + best.getId(), (heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
     }
 }
 

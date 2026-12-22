@@ -169,6 +169,7 @@ void updateJob(float dt)
     {
         if (cargoIds.length() == 0 && flat(tp, DEPOT_STOCK[job.src]) < 220.f) spawnCargo(false);
         int n = cargoIds.length() == 0 ? 0 : cargoInBed(t);
+        if (int(bedSlots(t).length()) * 2 < job.count) { objText = "This truck can't take " + job.count + " of those. It needs a pickup bed or a flatbed."; unmark(); return; }
         if (flat(tp, DEPOT_STOCK[job.src]) > 30.f) { objText = "Drive to the " + srcName() + " and park near the stacked cargo."; mark(DEPOT_PARK[job.src], srcName()); return; }
         objText = "Load the cargo into the bed: " + n + " of " + job.count + ". Pick one up with E, walk to the back of the truck and press E again.";
         mark(DEPOT_STOCK[job.src], "Cargo");
@@ -219,16 +220,17 @@ void watchCargo(BeamClass@ t, float dt)
 /// It says "handle with care" on the side for a reason
 void blast(BeamClass@ t, ItemClass@ a)
 {
-    array<int> panels = {0, 1, 2, 3, 4, 5, 7};
+    Rig@ r = rigOf(t); array<string> panels = {"hood", "door_FL", "door_FR", "tailgate", "fender_L", "fender_R", "bumper_rear"};
+    vector3 v = frameVel(t);
     for (uint i = 0; i < panels.length(); i++)
     {
-        int p = panels[i]; if (!partOn[p]) continue;
-        partOn[p] = false;
-        ItemClass@ d = spawnItem(PT_KEY[p], fromTruck(t, PT_POS[p]) + vector3(0, 1.6f + 0.2f * i, 0), truckYaw(t), partCond[p]);
-        if (@d != null) { paintItem(d, paint1, paint2, 1.f); d.setVelocity(t.getNodeVelocity(9) + vector3(game.rangeRandom(-5, 5), game.rangeRandom(6, 11), game.rangeRandom(-5, 5))); }
+        int p = slotOf(panels[i]); if (!r.has(p)) continue;
+        ItemClass@ d = spawnItem(r.kind[p], fromTruck(t, r.slotPos(p)) + vector3(0, 1.6f + 0.2f * i, 0), truckYaw(t), r.cond[p]);
+        if (@d != null) { paintItem(d, r.c1[p], r.c2[p], 1.f); d.setVelocity(v + vector3(game.rangeRandom(-5, 5), game.rangeRandom(6, 11), game.rangeRandom(-5, 5))); }
+        r.kind[p] = "";
     }
-    for (int i = 0; i < 4; i++) tyre[i] *= 0.5f;
-    dirt = 1.f; applyTruck(t); failJob("BOOM. The panels went that way");
+    for (int i = 0; i < 4; i++) r.cond[S_WHEEL[i]] *= 0.5f;
+    r.dirtAll(1.f); refit(r); failJob("BOOM. The panels went that way");
 }
 
 void taxi(BeamClass@ t, vector3 tp, bool stopped, float dt)
@@ -238,10 +240,10 @@ void taxi(BeamClass@ t, vector3 tp, bool stopped, float dt)
         if (stage == 1 && @rider == null && flat(tp, srcPoint()) < 300.f) { vector3 g = srcPoint(); g.y = game.getGroundHeight(vector3(g.x, g.y + 3.f, g.z)); @rider = spawnProp("rigit_npc.mesh", g, 0); }
         float d = flat(tp, srcPoint()); objText = "Pick up your passenger at the " + srcName() + ". Stop next to them."; mark(srcPoint(), "Passenger");
         if (d < 9.f && stopped && @me != null) { waitTime += dt; objText = "Passenger getting in..."; } else waitTime = 0;
-        if (waitTime > 1.5f) { riderIn = true; stage = 2; timeLeft = job.limit; comfort = 1.f; dropRider(); lastVel = t.getNodeVelocity(9); good("\"" + dstName() + ", please. No rush. Well, some rush.\""); }
+        if (waitTime > 1.5f) { riderIn = true; stage = 2; timeLeft = job.limit; comfort = 1.f; dropRider(); lastVel = frameVel(t); good("\"" + dstName() + ", please. No rush. Well, some rush.\""); }
         return;
     }
-    vector3 v = t.getNodeVelocity(9); vector3 dv = v - lastVel; lastVel = v; dv.y *= 0.5f;
+    vector3 v = frameVel(t); vector3 dv = v - lastVel; lastVel = v; dv.y *= 0.5f;
     if (dt > 0.001f && dt < 0.12f) { float g = dv.length() / dt / 9.81f; if (g > 0.55f) comfort = clamp(comfort - (g - 0.55f) * dt * 0.10f, 0, 1); }
     objText = "Take your passenger to the " + dstName() + ".\nRide comfort " + pct(comfort); mark(dstPoint(), dstName());
     if (flat(tp, dstPoint()) < 16.f && stopped) { waitTime += dt; if (waitTime > 1.f) { float tip = timeLeft > 0 ? job.pay * 0.35f * comfort : 0; finishJob((timeLeft > 0 ? job.pay : job.pay * 0.7f) + tip, tip > 5 ? "fare and a " + cash(tip) + " tip" : "fare, no tip"); } }
@@ -258,8 +260,9 @@ void tow(BeamClass@ t, float dt)
         if (flat(tp, at) < 300.f && wreckId < 0)
         {
             at.y = game.getGroundHeight(vector3(at.x, at.y + 3.f, at.z)) + 0.4f;
-            @w = game.spawnTruck("rigit_pickup.truck", at, vector3(0, GAS_YAW[job.src] + 180, 0));
-            if (@w != null) { wreckId = w.getInstanceId(); actors.insertLast(w); w.setDoorsLocked(true); w.setStartBlocked(true); int c = int(game.rangeRandom(0, 11.9f)); w.setPaint(PAINT_COL[c], PAINT_COL[8], 0.8f); }
+            Rig r; r.preset(int(game.rangeRandom(0, 6.9f))); int c = int(game.rangeRandom(0, 11.9f)); r.paintAll(PAINT_COL[c], PAINT_COL[8]); r.dirtAll(0.8f);
+            @w = spawnRigAt(r, at, GAS_YAW[job.src] + 180);
+            if (@w != null) { wreckId = w.getInstanceId(); applyRig(r, w); }
         }
         objText = "A pickup broke down at the " + srcName() + ". Go and get it."; mark(at, "Breakdown"); return;
     }

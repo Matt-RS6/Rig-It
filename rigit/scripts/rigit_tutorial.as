@@ -10,16 +10,17 @@ void endTutorial()
 {
     tutStep = -1; unmark();
     openMenu("done", "OPEN FOR BUSINESS");
-    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTyres, brakes and shocks wear out, so keep an eye on them. Anything on the truck comes off with the wrench (R). There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.";
+    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTyres, brakes and shocks wear out, so keep an eye on them. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.";
     saveSoon();
 }
 void setupTutorial()
 {
     // the truck as the late uncle left it: filthy, dry, one wheel off, front left pads gone to metal
-    resetTruckState();
-    tyre[0] = 0.55f; tyre[1] = 0.5f; tyre[2] = 0.6f; tyre[3] = 0.6f; pads[0] = 0.45f; pads[1] = 0.04f; pads[2] = 0.6f; pads[3] = 0.6f;
-    for (uint i = 0; i < partCond.length(); i++) partCond[i] = 0.7f;
-    dirt = 0.9f; wheelOn[1] = false; money = 120.f; hasKeys = false; tutStep = 0; odo = 88412.f;
+    rig.preset(0); rig.frame = 1;
+    for (uint i = 0; i < NS; i++) rig.cond[i] = 0.7f;
+    array<float> ty = {0.55f, 0.5f, 0.6f, 0.6f}, pa = {0.45f, 0.04f, 0.6f, 0.6f};
+    for (int i = 0; i < 4; i++) { rig.cond[S_WHEEL[i]] = ty[i]; rig.cond[S_PADS[i]] = pa[i]; }
+    rig.dirtAll(0.9f); rig.kind[S_WHEEL[1]] = ""; money = 120.f; hasKeys = false; tutStep = 0; odo = rig.odo = 88412.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
 }
 bool ownsGoodPads() { for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "pads" && info(things[i]).cond > 0.8f) return true; return false; }
@@ -54,8 +55,8 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 4)
     {
-        objText = "Go to the bare front left hub and hold E to pull the worn brake pads."; mark(t.getWheelCentre(1), "Front left hub");
-        if (!padsOn[1]) nextStep();
+        objText = "Go to the bare front left hub and hold E to pull the worn brake pads."; mark(cornerPos(rig, t, 1), "Front left hub");
+        if (!rig.has(S_PADS[1])) nextStep();
     }
     else if (tutStep == 5)
     {
@@ -67,16 +68,16 @@ void updateTutorial(float dt)
     {
         bool got = carriedKind() == "pads";
         objText = got ? "Take the pads to the front left hub and hold E to fit them." : "Pick up the new pads from the parts rack.";
-        mark(got ? t.getWheelCentre(1) : garagePoint(-3.0f, 6.0f), got ? "Front left hub" : "New pads");
-        if (padsOn[1] && pads[1] > 0.8f) nextStep();
+        mark(got ? cornerPos(rig, t, 1) : garagePoint(-3.0f, 6.0f), got ? "Front left hub" : "New pads");
+        if (rig.has(S_PADS[1]) && rig.cond[S_PADS[1]] > 0.8f) nextStep();
     }
     else if (tutStep == 7)
     {
         bool got = carriedKind() == "wheel";
         objText = got ? "Bolt the wheel on: hold E at the front left hub." : "Now the wheel. It's lying on the floor on that side of the truck.";
         vector3 w = garagePoint(-4.2f, 4.6f); if (!got) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "wheel") w = things[i].getPosition();
-        mark(got ? t.getWheelCentre(1) : w, got ? "Front left hub" : "Wheel");
-        if (wheelOn[1]) nextStep();
+        mark(got ? cornerPos(rig, t, 1) : w, got ? "Front left hub" : "Wheel");
+        if (rig.has(S_WHEEL[1])) nextStep();
     }
     else if (tutStep == 8)
     {
@@ -87,12 +88,12 @@ void updateTutorial(float dt)
     {
         EngineClass@ e = t.getEngine(); bool got = carriedKind() == "gascan"; vector3 w = garagePoint(-7.0f, -4.6f);
         if (!got) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "gascan" && flat(things[i].getPosition(), gLift) < 14.f) w = things[i].getPosition();
-        objText = got ? "Stand beside the bed and hold E to pour." : "The tank is dry. Grab the gas can by the workbench."; mark(got ? fromTruck(t, vector3(2.2f, 0, 1.6f)) : w, got ? "Filler" : "Gas can");
+        objText = got ? "Stand beside the bed and hold E to pour." : "The tank is dry. Grab the gas can by the workbench."; mark(got ? fromTruck(t, vector3(2.9f, 0, 1.15f)) : w, got ? "Filler" : "Gas can");
         if (@e != null && e.getFuel() > 9.5f) nextStep();
     }
     else if (tutStep == 10)
     {
-        objText = carryId >= 0 ? "Put the can down (step back, E) and climb in: ENTER." : "Climb in: press ENTER beside the cab."; mark(fromTruck(t, vector3(0.6f, 0, 1.7f)), "Your pickup");
+        objText = carryId >= 0 ? "Put the can down (step back, E) and climb in: ENTER." : "Climb in: press ENTER beside the cab."; mark(fromTruck(t, vector3(1.3f, 0, 1.25f)), "Your pickup");
         if (@me != null && me.getInstanceId() == truckId) nextStep();
     }
     else if (tutStep == 11)
@@ -128,7 +129,7 @@ bool tutorialAction(string id)
     if (id == "keys")
     {
         hasKeys = true; if (@keyProp != null) { keyProp.setVisible(false); @keyProp = null; }
-        BeamClass@ t = actorById(truckId); if (@t != null) { t.setDoorsLocked(false); t.setStartBlocked(!canStart()); }
+        BeamClass@ t = actorById(truckId); if (@t != null) { applyRig(rig, t); }
         good("Truck keys. The fob is a tiny plastic trout"); nextStep(); return true;
     }
     return false;

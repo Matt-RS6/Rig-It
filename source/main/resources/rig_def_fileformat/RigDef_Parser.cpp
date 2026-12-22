@@ -924,6 +924,17 @@ void Parser::ParseDirectiveForset()
         return;
     }
 
+    // Rig It: 'forset names a b c' - nodes by name, for vehicles made of parts
+    std::string line = m_current_line;
+    if (line.compare(0, 13, "forset names ") == 0)
+    {
+        std::istringstream in(line.substr(13)); std::string name;
+        while (in >> name)
+            m_current_module->flexbodies.back().node_list.push_back(
+                Node::Ref(name, 0, Node::Ref::REGULAR_STATE_IS_VALID | Node::Ref::REGULAR_STATE_IS_NAMED, m_current_line_number));
+        return;
+    }
+
     Parser::ProcessForsetLine(m_current_module->flexbodies.back(), m_current_line, m_current_line_number);
 }
 

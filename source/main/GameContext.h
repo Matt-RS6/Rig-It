@@ -123,6 +123,7 @@ public:
     ActorPtr            SpawnActor(ActorSpawnRequest& rq);
     void                ModifyActor(ActorModifyRequest& rq);
     void                DeleteActor(ActorPtr actor);
+    ActorPtr            RigItRebuild(ActorPtr old, std::string const& config, std::string const& fresh); //!< Same vehicle, new list of parts; see RigItRebuild.cpp
     void                UpdateActors();
     ActorManager*       GetActorManager() { return &m_actor_manager; }
     const ActorPtr&     FetchPrevVehicleOnList();

@@ -34,6 +34,8 @@
 #include "FlexObj.h"
 
 #include <OgreString.h>
+#include <list>
+#include <memory>
 #include <string>
 
 namespace RoR {
@@ -502,5 +504,8 @@ private:
 };
 
 /// @} // addtogroup Physics
+
+/// Rig It: vehicles made of parts, see RigItRebuild.cpp. Returns false for ordinary vehicles.
+bool RigItSelectModules(std::string config, RigDef::DocumentPtr def, std::list<std::shared_ptr<RigDef::Document::Module>>& out);
 
 } // namespace RoR

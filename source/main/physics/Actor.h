@@ -57,6 +57,7 @@ class Actor : public RefCountingObject<Actor>
     friend class ActorManager;
     friend class GfxActor; // Temporary until all visuals are moved there. ~ only_a_ptr, 2018
     friend class OutGauge;
+    friend class GameContext; // Rig It: rebuilding a vehicle in place
 public:
 
     Actor(
@@ -278,7 +279,11 @@ public:
     void              setWheelCondition(int wheel, float grip, float brakes); //!< 1 = as new
     void              setShockCondition(int shock, float spring, float damping); //!< 1 = as new
     void              setPartHidden(std::string const& mesh, bool hidden);
-    void              setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
+    void              setPartPaint(std::string const& mesh, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt); //!< Rig It: colour one body part; empty name = all
+    int               getNodeByName(std::string const& name);                                  //!< Rig It: -1 if this vehicle has no such node
+    int               getWheelByNode(std::string const& axis_node);                            //!< Rig It: -1 if there is no wheel on that hub
+    void              setSpringCondition(std::string const& a, std::string const& b, float spring, float damping); //!< Rig It: like setShockCondition(), by node names
+    void              rigitTakeOver(Actor& old, std::string const& fresh);                     //!< Rig It: see RigItRebuild.cpp
     void              carryTo(Ogre::Vector3 centre, Ogre::Quaternion rot);
     void              setDoorsLocked(bool locked) { m_rigit_doors_locked = locked; }
     bool              getDoorsLocked() const { return m_rigit_doors_locked; }
@@ -638,7 +643,7 @@ private:
     void              rigitInitWheels();
     std::vector<RigItWheel>               m_rigit_wheels;            //!< Rig It: empty until first used
     std::vector<std::pair<float, float>>  m_rigit_shocks;            //!< Rig It: spring and damping as new
-    std::string                           m_rigit_paint_tex;
+    std::map<std::string, int> m_rigit_node_index;              //!< Rig It: node names
     bool                                  m_rigit_doors_locked = false;
     std::vector<SlideNode>             m_slidenodes;       //!< all the SlideNodes available on this actor
     std::vector<RailGroup*>            m_railgroups;       //!< all the available RailGroups for this actor

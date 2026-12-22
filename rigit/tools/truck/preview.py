@@ -1,0 +1,71 @@
+"""Pictures of the truck model without starting the game:  python3 preview.py OUT.png SHOT"""
+import sys, math, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+from mathutils import Vector as V, Matrix
+from dims import *
+import model
+P = model.build(); S = bpy.context.scene; TAIL = model.TAIL
+for obs in P.values():
+    for o in obs: S.collection.objects.unlink(o)
+
+def put(part, at=(0,0,0), n=None, turn=0, axis='Z', about=None):
+    """A copy of a part; n = frame length, for parts that sit relative to the tail"""
+    d = V(at)+V((XR(n) if n is not None and part in TAIL else 0, 0, 0))
+    M = Matrix.Translation(d)
+    if turn: a = V(about) if about else V((0,0,0)); M = Matrix.Translation(d) @ Matrix.Translation(a) @ Matrix.Rotation(math.radians(turn), 4, axis) @ Matrix.Translation(-a)
+    for o in P[part]:
+        c = o.copy(); c.matrix_world = M; S.collection.objects.link(c)
+CHASSIS = ['engine_i4','trans','radiator','battery','fuel_tank','axle','diff']+[a+s for a in ('arm_low_','arm_up_','knuckle_','tierod_','coil_','brake_F','brake_R','leaf_','shock_') for s in 'LR']
+def chassis(n, at=(0,0,0), skip=(), engine='engine_i4', wheels=True):
+    for p in ['frame_%d' % n, 'driveshaft_%d' % n, 'exhaust_%d' % n]+CHASSIS:
+        p = engine if p == 'engine_i4' else p
+        if p not in skip: put(p, at, n)
+    if wheels:
+        for x in (0, AX(n)):
+            put('wheel', V(at)+V((x,.845,R))); put('wheel', V(at)+V((x,-.845,R)), turn=180)
+def truck(n, cab, bed, at=(0,0,0), skip=(), engine='engine_i4'):
+    chassis(n, at, skip, engine)
+    ps = ['cab_'+cab,'seat','door_FL','door_FR','hood','nose','fender_L','fender_R','bumper_front','bumper_rear','bed_'+bed]
+    if cab == 'crew': ps += ['door_RL','door_RR']
+    if bed in ('short','long','xlong'): ps.append('tailgate')
+    for p in ps:
+        if p not in skip: put(p, at, n)
+
+w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.75,.82,.9,1); bg.inputs[1].default_value = .75
+l = bpy.data.lights.new('sun','SUN'); l.energy = 3.0; l.angle = .08; o = bpy.data.objects.new('sun',l); o.rotation_euler = (math.radians(48),math.radians(-18),math.radians(-35)); S.collection.objects.link(o)
+m = bpy.data.materials.new('g'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.35,.35,.36,1)
+me = bpy.data.meshes.new('g'); me.from_pydata([(-90,-90,0),(90,-90,0),(90,90,0),(-90,90,0)],[],[(0,1,2,3)]); me.materials.append(m); S.collection.objects.link(bpy.data.objects.new('g',me))
+S.render.engine = 'CYCLES'; S.cycles.samples = 16; S.cycles.use_denoising = True; S.cycles.max_bounces = 4; S.view_settings.view_transform = 'Standard'; S.render.image_settings.file_format = 'PNG'
+cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c',cam); S.collection.objects.link(co); S.camera = co
+def shot(path, p, t, f=50, ortho=0, size=(1100,620)):
+    co.location = p; co.rotation_euler = (V(t)-V(p)).to_track_quat('-Z','Y').to_euler(); cam.lens = f; cam.type = 'ORTHO' if ortho else 'PERSP'; cam.ortho_scale = ortho or 6; cam.clip_end = 300
+    S.render.resolution_x, S.render.resolution_y = size; S.render.filepath = path; bpy.ops.render.render(write_still=True)
+
+out, what = sys.argv[1], sys.argv[2]
+if what == 'chassis':
+    chassis(1); shot(out, (-3.4,-4.3,2.9), (1.7,0,.35), 46)
+elif what == 'under':
+    chassis(1); shot(out, (6.6,4.6,2.6), (1.9,0,.4), 46)
+elif what == 'engine':
+    put('engine_i4'); put('engine_i4', (0,1.5,0), turn=180); put('engine_v8', (1.4,0,0)); shot(out, (-1.6,-2.6,1.9), (.75,.55,.62), 50)
+elif what == 'range':
+    truck(0,'single','short',(0,0,0)); truck(1,'single','long',(0,3.2,0), engine='engine_v8'); truck(1,'ext','short',(0,6.4,0)); truck(2,'crew','short',(0,9.6,0)); truck(3,'crew','long',(0,12.8,0)); truck(2,'ext','long',(0,16,0))
+    shot(out, (-10.5,-9.5,6.4), (3.6,7.2,.4), 42, size=(1300,760))
+elif what == 'work':
+    truck(1,'single','flat',(0,0,0)); truck(1,'single','tow',(0,3.4,0)); truck(3,'crew','fifth',(0,6.8,0)); truck(2,'single','xlong',(0,10.2,0))
+    shot(out, (12.5,-7.5,6.2), (2.6,4.6,.6), 40, size=(1300,760))
+elif what == 'parts':
+    y = 0; x = 0
+    for i, p in enumerate(sorted(P)):
+        put(p, (0,0,0) ); 
+elif what == 'side':
+    truck(1,'single','long'); shot(out, (1.85,-15,.95), (1.85,0,.95), 50, 6.2)
+elif what == 'bay':
+    truck(1,'single','long',skip=('hood','fender_L','door_FL')); shot(out, (-2.6,-3.0,2.4), (.3,-.1,.75), 42)
+elif what == 'tow':
+    truck(1,'single','tow'); shot(out, (8.6,-4.4,3.2), (2.4,0,.95), 46)
+elif what == 'fifth':
+    truck(1,'single','fifth'); shot(out, (8.0,-4.4,3.6), (2.4,0,.85), 46)
+elif what == 'crew':
+    truck(2,'crew','short'); shot(out, (-5.6,-6.2,2.5), (2.2,0,.85), 46)

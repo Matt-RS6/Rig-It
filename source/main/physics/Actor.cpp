@@ -784,10 +784,9 @@ void Actor::recalculateNodeMasses()
     // Apply pre-defined cinecam node mass
     for (int i = 0; i < this->ar_num_cinecams; ++i)
     {
-        // TODO: this expects all cinecams to be defined in root module (i.e. outside 'section/end_section')
-        ROR_ASSERT(m_used_actor_entry);
-        ROR_ASSERT(m_used_actor_entry->actor_def);
-        ar_nodes[ar_cinecam_node[i]].mass = m_used_actor_entry->actor_def->root_module->cinecam[i].node_mass;
+        // Rig It: a cab is a part, so its cinecam may live in a section
+        auto& root_cams = m_used_actor_entry->actor_def->root_module->cinecam;
+        ar_nodes[ar_cinecam_node[i]].mass = (i < (int)root_cams.size()) ? root_cams[i].node_mass : 20.f;
     }
 
     if (App::diag_truck_mass->getBool())
@@ -1371,6 +1370,7 @@ void Actor::resetPosition(Ogre::Vector3 translation, bool setInitPosition)
 
     this->UpdateBoundingBoxes();
     calculateAveragePosition();
+    m_avg_node_position_prev = m_avg_node_position; // Rig It: being placed is not being driven at 200 km/h
 }
 
 void Actor::softRespawn(Ogre::Vector3 spawnpos, Ogre::Quaternion spawnrot)

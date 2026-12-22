@@ -1105,6 +1105,23 @@ void Engine::stopEngine()
     SOUND_STOP(m_actor, SS_TRIG_ENGINE);
 }
 
+void Engine::switchOff()
+{
+    const bool blocked = m_start_blocked;
+    this->offStart();
+    m_contact = true; m_start_blocked = blocked;
+    SOUND_STOP(m_actor, SS_TRIG_ENGINE);
+    SOUND_STOP(m_actor, SS_TRIG_IGNITION);
+}
+
+void Engine::takeOver(Engine& old)
+{
+    this->switchOff();
+    this->setFuel(old.getFuel());
+    if (old.isRunning()) SOUND_START(m_actor, SS_TRIG_ENGINE);
+    this->pushNetworkState(old.getRPM(), old.getAcc(), old.getClutch(), old.getGear(), old.isRunning(), old.hasContact(), (char)old.getAutoMode(), (char)old.getAutoShift());
+}
+
 float Engine::getAccToHoldRPM()
 {
     return (-m_braking_torque * std::pow(m_cur_engine_rpm / m_engine_max_rpm, 2.0f)) / getEnginePower();
