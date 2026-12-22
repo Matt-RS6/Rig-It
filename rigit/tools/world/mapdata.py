@@ -1,5 +1,5 @@
 """The in-game map: background picture, road lines, labels and the road graph for route finding.
-Run in the world work folder (needs roads.json, height_roads.npy, masks.npy, buildings.npy, out/rigit_forest_*):  python3 mapdata.py <rigit/items folder>"""
+Run in the world work folder (needs roads.json, height_roads.npy, masks.npy, buildings.npy, out/rigit_forest_*):  python3 mapdata.py <rigit/ui folder>"""
 import sys, json, math, heapq, numpy as np, cv2
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree

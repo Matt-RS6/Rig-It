@@ -1,4 +1,4 @@
-"""Road shields and map badges as one picture, 128 px cells:  python3 icons.py <rigit/items folder>"""
+"""Road shields and map badges as one picture, 128 px cells:  python3 icons.py <rigit/ui folder>"""
 import sys, math, cairocffi as C
 S = 128; COLS, ROWS = 8, 2
 srf = C.ImageSurface(C.FORMAT_ARGB32, COLS*S, ROWS*S); c = C.Context(srf)

@@ -15,6 +15,8 @@
 #include "rigit_lift.as"
 #include "rigit_tow.as"
 #include "rigit_shop.as"
+#include "rigit_shop_art.as"      // product pictures (generated)
+#include "rigit_computer.as"
 #include "rigit_jobs.as"
 #include "rigit_tutorial.as"
 
@@ -205,7 +207,7 @@ void frameStep(float dt)
     runGps(dt);
     if (screen != SCR_NONE && @me == null)
     {
-        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); return;
+        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else runShop(dt); return;
     }
     if (menuId != "")
     {

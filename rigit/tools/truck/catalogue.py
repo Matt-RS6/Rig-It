@@ -71,6 +71,17 @@ kind('brake_front', 'Disc brake', 'brake_FR brake_FL', 12, 85, 'brake_FL'); kind
 kind('pads', 'Brake pads, one wheel', 'pads_FR pads_FL pads_RR pads_RL', 3, 45)
 kind('wheel', 'Wheel with new tyre', 'wheel_FR wheel_FL wheel_RR wheel_RL', 26, 140)
 SLOT = {s['id']: s for s in SLOTS}; KIND = {k['id']: k for k in KINDS}
+# one line for the shop
+ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed.', cab_ext='Room for bags and tools behind the seat.', cab_crew='Four doors, two rows. Its rear doors are sold separately.',
+    seat="Vinyl bench. You can't drive without one.", door_FL='Shell, glass and mirror, ready to hang.', door_FR='Shell, glass and mirror, ready to hang.', door_RL='Crew cab only.', door_RR='Crew cab only.',
+    hood='One piece, no scoops.', nose='Grille, headlights and turn signals in one piece.', fender_L='Bolts on beside the hood, inner liner included.', fender_R='Bolts on beside the hood, inner liner included.',
+    bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
+    bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
+    engine_i4='What it left the factory with.', engine_v8='Much more pull, for towing and heavy loads.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
+    fuel_tank='60 liters, straps included.', trans='Four-speed automatic.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
+    diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
+    leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
+assert set(ABOUT) == set(KIND)
 
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
 def stock(**over):

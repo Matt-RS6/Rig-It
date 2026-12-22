@@ -77,3 +77,7 @@ elif what == 'rig':
     shot(out, (13.8,-9.2,4.6), (6.2,0,.7), 42)
 elif what == 'towbar':
     truck(1,'single','tow'); put('tow_bar', n=1); shot(out, (9.2,-4.6,2.6), (3.6,0,.95), 46)
+elif what == 'wall':                                  # desktop picture for the shop computer
+    m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.055,.105,.115,1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .9
+    bg.inputs[0].default_value = (.055,.105,.115,1); bg.inputs[1].default_value = 1.15; l.energy = 3.4; l.color = (1,.80,.58); o.rotation_euler = (math.radians(58),math.radians(-24),math.radians(-62))
+    truck(1,'single','long'); S.cycles.samples = 48; cam.shift_x = -.10; cam.shift_y = .06; shot(out, (-6.6,-6.3,1.75), (1.85,0,.80), 52, size=(1920,1080))
