@@ -47,9 +47,9 @@ class Rig
 {
     int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
     float oil = -1.f, oilLife = 1.f, water = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres, 0..1 of its life, and temperatures; see rigit_engine.as
-    array<string> kind; array<float> cond, dirt; array<color> c1, c2;
-    Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); wipe(); }
-    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; } }
+    array<string> kind, deco; array<float> cond, dirt; array<color> c1, c2;      // deco: the livery each part was given, see rigit_livery.as
+    Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); deco.resize(NS); wipe(); }
+    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; deco[i] = ""; } }
     bool has(int s) const { return s >= 0 && kind[s] != ""; }
     void set(int s, string k, float c = 1.f) { kind[s] = k; cond[s] = c; }
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
@@ -153,7 +153,7 @@ void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == w
 void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
-    applySprings(r, t); paintRig(r, t); pourIn(r, t);
+    applySprings(r, t); paintRig(r, t); lvDress(r, t); pourIn(r, t);
     bool ghost = @r != @rig && r.id == wreckId;
     lockDoors(r, t); t.setStartBlocked(ghost || startProblem(r) != "");
 }
@@ -349,15 +349,15 @@ bool truckAction(BeamClass@ t, string id)
     {
         string k = r.kind[s], name = partName(r, s); bool heavy = heavyKind(k); vector3 at = fromTruck(t, r.slotPos(s));
         ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), truckYaw(t), r.cond[s]); if (@a == null) return true;
-        paintItem(a, r.c1[s], r.c2[s], r.dirt[s]);
+        paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); lvDressItem(a, r.deco[s]);
         if (s == S_TANK) { info(a).fuel = fuelIn(t); setFuel(t, 0.f); }
-        r.kind[s] = ""; refit(r); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f);
+        r.kind[s] = r.deco[s] = ""; refit(r); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f);
         carryId = a.getId(); if (heavy) { hoistAt = at; hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else say(name == "" ? "Off" : upper1(name) + " off");
     }
     else if (what == "fit")
     {
         ItemClass@ held = carried(); if (@held == null) return true;
-        Item@ it = info(held); r.set(s, it.kind, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; float fuel = it.fuel; string k = it.kind;
+        Item@ it = info(held); r.set(s, it.kind, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; r.deco[s] = it.deco; float fuel = it.fuel; string k = it.kind;
         destroyCarried(); BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel);
         play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pos + fwd * 1.2f, 0.6f);
         game.log("[RigIt] fit: " + k + " in " + SL_ID[s]); good(upper1(partName(r, s)) + " fitted"); picked = false;

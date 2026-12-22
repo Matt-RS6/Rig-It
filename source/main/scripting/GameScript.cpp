@@ -702,6 +702,13 @@ bool GameScript::getScreenPosFromWorldPos(Ogre::Vector3 const& world_pos, Ogre::
     return false;
 }
 
+Ogre::Vector3 GameScript::getScreenRay(Ogre::Vector2 const& at)
+{
+    const ImVec2 size = ImGui::GetIO().DisplaySize;
+    if (!App::GetCameraManager()->GetCamera() || size.x < 1.f || size.y < 1.f) return Ogre::Vector3::NEGATIVE_UNIT_Z;
+    return App::GetCameraManager()->GetCamera()->getCameraToViewportRay(at.x / size.x, at.y / size.y).getDirection();
+}
+
 Ogre::Vector2 GameScript::getDisplaySize()
 {
     ImVec2 size = ImGui::GetIO().DisplaySize;

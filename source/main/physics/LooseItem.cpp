@@ -5,6 +5,7 @@
 
 #include "LooseItem.h"
 
+#include "DecalSkin.h"
 #include "Actor.h"
 #include "Collisions.h"
 #include "GameContext.h"
@@ -123,6 +124,7 @@ void LooseItem::CreateVisual()
 
 void LooseItem::DestroyVisual()
 {
+    m_decals.reset();
     if (m_entity) { SceneManager* sm = m_entity->_getManager(); m_entity->detachFromParent(); sm->destroyEntity(m_entity); m_entity = nullptr; }
     if (m_node) { SceneManager* sm = m_node->getCreator(); m_node->removeAndDestroyAllChildren(); sm->destroySceneNode(m_node); m_node = nullptr; }
 }
@@ -134,6 +136,23 @@ void LooseItem::setPaint(ColourValue main, ColourValue lower, float dirt)
     if (!m_entity) return;
     try { RigItPaintEntity(m_entity, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", main, lower, dirt); }
     catch (Exception& e) { LOG("[RigIt] item paint: " + e.getDescription()); }
+    if (m_decals) m_decals->SetDirt(dirt);
+}
+
+void LooseItem::setDecals(std::vector<DecalQuad> const& quads, Vector3 to_truck, float dirt)
+{
+    m_decals.reset();
+    if (!m_entity || quads.empty()) return;
+    try
+    {
+        std::shared_ptr<const PaintPanel> panel = PaintPanel::Get(m_def.mesh, ITEM_RG);
+        if (panel->tris.empty()) return;
+        m_decals.reset(new DecalSkin(panel, quads, to_truck, dirt));
+        if (m_decals->IsEmpty()) { m_decals.reset(); return; }
+        m_decals->setLightMask(m_entity->getLightMask());
+        m_entity->getParentSceneNode()->attachObject(m_decals.get());
+    }
+    catch (Exception& e) { LOG("[RigIt] item decals: " + e.getDescription()); }
 }
 
 // ------------------------------------------------------------------ the set of items

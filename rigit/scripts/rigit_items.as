@@ -1,6 +1,6 @@
 // Rig It: loose objects - parts, crates, cans - picking up, carrying, loading into the bed.
 
-class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; }
+class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; string deco = ""; }
 dictionary itemInfo;          // instance id -> Item
 int carryId = -1;
 const float REACH = 1.35f;

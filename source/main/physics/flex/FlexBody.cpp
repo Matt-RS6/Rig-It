@@ -24,6 +24,7 @@
 #include "Application.h"
 #include "ApproxMath.h"
 #include "Console.h"
+#include "DecalSkin.h"
 #include "SimData.h"
 #include "FlexFactory.h"
 #include "GfxActor.h"
@@ -574,6 +575,8 @@ void FlexBody::destroyOgreObjects()
     // Separated out from destructor so that exceptions can be handled separately (C++ destructor cannot propagate exceptions)
     // -----------------------------------------------------------------------------------------------------------------------
 
+    m_decals.reset();
+
     // OGRE resource - scene node
     if (m_scene_node != nullptr)
     {
@@ -669,6 +672,30 @@ void FlexBody::computeFlexbody()
         const Quaternion turn(Radian(fb_swing * out), fb_swing_up); // the back edge goes outwards
         for (int i=0; i<(int)m_vertex_count; i++) { m_dst_pos[i] = hinge + turn * (m_dst_pos[i] - hinge); m_dst_normals[i] = turn * m_dst_normals[i]; }
     }
+
+    if (m_decals) m_decals->Follow(m_dst_pos, m_dst_normals);
+}
+
+void FlexBody::setDecals(std::vector<DecalQuad> const& quads, Vector3 const& to_truck, float dirt)
+{
+    m_decals.reset(); m_to_truck = to_truck;
+    if (quads.empty() || !m_scene_node || !m_scene_entity) return;
+    std::shared_ptr<const PaintPanel> panel = PaintPanel::Get(m_orig_mesh_name, m_scene_entity->getMesh()->getGroup());
+    if (panel->tris.empty() || panel->pos.size() != m_vertex_count) return;
+    m_decals.reset(new DecalSkin(panel, quads, to_truck, dirt));
+    if (m_decals->IsEmpty()) { m_decals.reset(); return; }
+    m_decals->setLightMask(m_scene_entity->getLightMask());
+    m_decals->Follow(m_dst_pos, m_dst_normals); m_decals->Upload();
+    m_scene_node->attachObject(m_decals.get());
+}
+
+void FlexBody::setDecalDirt(float dirt) { if (m_decals) m_decals->SetDirt(dirt); }
+
+void FlexBody::pickDecal(Vector3 const& from, Vector3 const& dir, DecalHit& best)
+{
+    if (!m_scene_node || !m_scene_entity) return;
+    std::shared_ptr<const PaintPanel> panel = PaintPanel::Get(m_orig_mesh_name, m_scene_entity->getMesh()->getGroup());
+    if (panel->pos.size() == m_vertex_count) PickPanel(*panel, m_dst_pos, m_flexit_center, m_to_truck, from, dir, best);
 }
 
 void FlexBody::updateFlexbodyVertexBuffers()
@@ -692,6 +719,8 @@ void FlexBody::updateFlexbodyVertexBuffers()
         m_submesh_vbufs_norm[i]->writeData(0, m_submesh_vbufs_vertex_counts[i]*sizeof(Vector3), npt, true);
         npt += m_submesh_vbufs_vertex_counts[i];
     }
+
+    if (m_decals) m_decals->Upload();
 
     if (m_blend_changed)
     {

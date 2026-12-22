@@ -1,0 +1,491 @@
+material rigit_lx_siding
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.800 0.800 0.760
+      diffuse 0.800 0.800 0.760
+      emissive 0.048 0.048 0.046
+    }
+  }
+}
+
+material rigit_lx_base
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.170 0.220 0.270
+      diffuse 0.170 0.220 0.270
+      emissive 0.010 0.013 0.016
+    }
+  }
+}
+
+material rigit_lx_roof
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.360 0.380 0.400
+      diffuse 0.360 0.380 0.400
+      emissive 0.022 0.023 0.024
+    }
+  }
+}
+
+material rigit_lx_concrete
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.500 0.500 0.490
+      diffuse 0.500 0.500 0.490
+      emissive 0.030 0.030 0.029
+    }
+  }
+}
+
+material rigit_lx_asphalt
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.270 0.270 0.280
+      diffuse 0.270 0.270 0.280
+      emissive 0.016 0.016 0.017
+    }
+  }
+}
+
+material rigit_lx_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.550 0.570 0.600
+      diffuse 0.550 0.570 0.600
+      emissive 0.033 0.034 0.036
+    }
+  }
+}
+
+material rigit_lx_teal
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.100 0.460 0.470
+      diffuse 0.100 0.460 0.470
+      emissive 0.006 0.028 0.028
+    }
+  }
+}
+
+material rigit_lx_orange
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.900 0.420 0.120
+      diffuse 0.900 0.420 0.120
+      emissive 0.054 0.025 0.007
+    }
+  }
+}
+
+material rigit_lx_gold
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.940 0.720 0.160
+      diffuse 0.940 0.720 0.160
+      emissive 0.056 0.043 0.010
+    }
+  }
+}
+
+material rigit_lv_wall
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.279 0.279 0.270
+      diffuse 0.093 0.093 0.090
+      emissive 0.614 0.614 0.594
+    }
+  }
+}
+
+material rigit_lv_dado
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.072 0.099 0.120
+      diffuse 0.024 0.033 0.040
+      emissive 0.158 0.218 0.264
+    }
+  }
+}
+
+material rigit_lv_ceiling
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.240 0.243 0.243
+      diffuse 0.080 0.081 0.081
+      emissive 0.528 0.535 0.535
+    }
+  }
+}
+
+material rigit_lv_floor
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.186 0.189 0.192
+      diffuse 0.062 0.063 0.064
+      emissive 0.409 0.416 0.422
+    }
+  }
+}
+
+material rigit_lv_pad
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.141 0.147 0.153
+      diffuse 0.047 0.049 0.051
+      emissive 0.310 0.323 0.337
+    }
+  }
+}
+
+material rigit_lv_line
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.285 0.228 0.036
+      diffuse 0.095 0.076 0.012
+      emissive 0.627 0.502 0.079
+    }
+  }
+}
+
+material rigit_lv_wood
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.186 0.135 0.084
+      diffuse 0.062 0.045 0.028
+      emissive 0.409 0.297 0.185
+    }
+  }
+}
+
+material rigit_lv_dark
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.045 0.048 0.054
+      diffuse 0.015 0.016 0.018
+      emissive 0.099 0.106 0.119
+    }
+  }
+}
+
+material rigit_lv_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.186 0.192 0.201
+      diffuse 0.062 0.064 0.067
+      emissive 0.409 0.422 0.442
+    }
+  }
+}
+
+material rigit_lv_screen
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.060 0.174 0.210
+      diffuse 0.020 0.058 0.070
+      emissive 0.132 0.383 0.462
+    }
+  }
+}
+
+material rigit_lv_red
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.231 0.048 0.039
+      diffuse 0.077 0.016 0.013
+      emissive 0.508 0.106 0.086
+    }
+  }
+}
+
+material rigit_lv_blue
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.045 0.099 0.189
+      diffuse 0.015 0.033 0.063
+      emissive 0.099 0.218 0.416
+    }
+  }
+}
+
+material rigit_lv_green
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.042 0.129 0.072
+      diffuse 0.014 0.043 0.024
+      emissive 0.092 0.284 0.158
+    }
+  }
+}
+
+material rigit_lv_yellow
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.285 0.225 0.036
+      diffuse 0.095 0.075 0.012
+      emissive 0.627 0.495 0.079
+    }
+  }
+}
+
+material rigit_lv_orange
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.273 0.126 0.033
+      diffuse 0.091 0.042 0.011
+      emissive 0.601 0.277 0.073
+    }
+  }
+}
+
+material rigit_lv_white
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.282 0.282 0.276
+      diffuse 0.094 0.094 0.092
+      emissive 0.620 0.620 0.607
+    }
+  }
+}
+
+material rigit_lv_purple
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.132 0.072 0.168
+      diffuse 0.044 0.024 0.056
+      emissive 0.290 0.158 0.370
+    }
+  }
+}
+
+material rigit_lv_teal
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.036 0.156 0.159
+      diffuse 0.012 0.052 0.053
+      emissive 0.079 0.343 0.350
+    }
+  }
+}
+
+material rigit_lv_black
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.030 0.030 0.033
+      diffuse 0.010 0.010 0.011
+      emissive 0.066 0.066 0.073
+    }
+  }
+}
+
+material rigit_lv_paper
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.270 0.267 0.252
+      diffuse 0.090 0.089 0.084
+      emissive 0.594 0.587 0.554
+    }
+  }
+}
+
+material rigit_lv_lamp
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.300 0.300 0.291
+      diffuse 0.300 0.300 0.291
+      emissive 1.000 1.000 0.970
+    }
+  }
+}
+
+material rigit_livery_sign
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.800 0.800 0.800
+      diffuse 0.800 0.800 0.800
+      emissive 0.420 0.420 0.420
+      texture_unit
+      {
+        texture rigit_livery_sign.png
+      }
+    }
+  }
+}
+
+material rigit_livery_small
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.800 0.800 0.800
+      diffuse 0.800 0.800 0.800
+      emissive 0.420 0.420 0.420
+      texture_unit
+      {
+        texture rigit_livery_small.png
+      }
+    }
+  }
+}
+
+material rigit_livery_pole
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.800 0.800 0.800
+      diffuse 0.800 0.800 0.800
+      emissive 0.420 0.420 0.420
+      texture_unit
+      {
+        texture rigit_livery_pole.png
+      }
+    }
+  }
+}
+
+material rigit_livery_poster1
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.300 0.300 0.300
+      diffuse 0.100 0.100 0.100
+      emissive 0.720 0.720 0.720
+      texture_unit
+      {
+        texture rigit_livery_poster1.png
+      }
+    }
+  }
+}
+
+material rigit_livery_poster2
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.300 0.300 0.300
+      diffuse 0.100 0.100 0.100
+      emissive 0.720 0.720 0.720
+      texture_unit
+      {
+        texture rigit_livery_poster2.png
+      }
+    }
+  }
+}
+
+material rigit_livery_poster3
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.300 0.300 0.300
+      diffuse 0.100 0.100 0.100
+      emissive 0.720 0.720 0.720
+      texture_unit
+      {
+        texture rigit_livery_poster3.png
+      }
+    }
+  }
+}

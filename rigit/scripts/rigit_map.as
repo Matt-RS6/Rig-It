@@ -232,7 +232,7 @@ void listPlaces()
     plP.resize(0); plI.resize(0); plT.resize(0);
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
-    place(FARM_ZONE, 10, "Halvorsen Farm"); place(gLift, 6, "Your garage");
+    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); place(gLift, 6, "Your garage");
 }
 
 // ---------------------------------------------------------------- the big map
@@ -265,7 +265,7 @@ void runMap(float dt)
     string tip = ""; vector2 tipAt; int snap = -1; array<vector2> bP; array<int> bI; array<float> bS;
     for (uint i = 0; i < plP.length(); i++)
     {
-        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] == 10 && z < 0.05f)) continue;
+        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && z < 0.05f)) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }
@@ -286,7 +286,7 @@ void runMap(float dt)
         vector2 c = toMap(vector2(SIGHT_U[i], SIGHT_V[i]) * WORLD); if (!inView(c, 100) || (z < 0.05f && i >= 3 && i <= 6)) continue; float s = i == 0 || i == 7 ? 25.f : 20.f; vector2 t = ImGui::TextSize(F_TEXT, s * U, SIGHT[i]);
         if (!freeSpot(c, t * 0.5f)) continue; take(c, t * 0.5f); halo(F_TEXT, s, c, SIGHT_WET[i] ? rgb(0x1f4a66) : rgb(0x5a4a3a), fade(SIGHT_WET[i] ? rgb(0xbcd8e6) : pale, 0.7f), SIGHT[i], 1.4f);
     }
-    for (uint i = 0; i < bP.length(); i++) { if (bI[i] == 10) icon(2, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
+    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
     numberSigns(230.f, 40.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null && flat(t.getVehiclePosition(), pos) > 12.f) { vector2 c = toMap(v2(t.getVehiclePosition())); icon(7, 0, c, 38); if (MP.distance(c) < 20 * U) { tip = "Your truck"; tipAt = c; } }
     if (markLabel != "") { vector2 c = toMap(v2(markAt)); pin(0, c, 50); if (MP.distance(c - vector2(0, 24 * U)) < 26 * U) { tip = markLabel; tipAt = c - vector2(0, 30 * U); } }
@@ -340,7 +340,7 @@ void drawMini()
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 90.f); }
     drawView(visMini, true);
     if (plP.length() == 0) listPlaces();
-    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14)) { if (plI[i] == 10) icon(2, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14)) { if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
