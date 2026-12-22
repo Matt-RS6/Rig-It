@@ -7,7 +7,7 @@ from PIL import Image
 from dims import *
 import model
 OUT = os.path.join(HERE, '..', '..', 'content', 'pickup'); PFX = 'pickup_'
-KEEP = ('rigit_pickup-mini.png', 'pickup_hidden.material', 'pickup_clear.png', 'pickup_glass.png', 'pickup_tire.png')
+KEEP = ('dashboard_rigit.mesh', 'rigit_steer.mesh', 'seat2_rigit.mesh', 'rigit_cockpit.material', 'rigit_pickup-mini.png', 'pickup_hidden.material', 'pickup_clear.png', 'pickup_glass.png', 'pickup_tire.png')
 
 def uvof(m): i = PALETTE.index(m); return ((i%4)*.25+.125, (i//4)*.25+.125)
 def srgb(c): return int(255*(12.92*c if c < .0031308 else 1.055*c**(1/2.4)-.055)+.5)

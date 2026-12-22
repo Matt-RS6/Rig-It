@@ -149,6 +149,8 @@ public:
     Ogre::TexturePtr     GetHelpTex() { return m_help_tex; }
     Ogre::MaterialPtr    GetHelpMat() { return m_help_mat; }
     bool                 HasDriverSeatProp() const { return m_driverseat_prop_index != -1; }
+    bool                 SwingPanel(std::string const& mesh, float angle); //!< Rig It: opens a door (looks only); false = no such panel
+    bool                 GetSteeringWheel(Ogre::Vector3& pos, Ogre::Vector3& face, Ogre::Vector3& up, float& turn); //!< Rig It: where the driver's hands go
     void                 CalcPropAnimation(PropAnim& anim, float& cstate, int& div, float dt);
     SurveyMapEntity&     getSurveyMapEntity() { return m_surveymap_entity; }
     WheelSide            getWheelSide(WheelID_t wheel_id) { return (wheel_id >= 0 && (size_t)wheel_id < m_wheels.size()) ? m_wheels[wheel_id].wx_side : WheelSide::INVALID; }

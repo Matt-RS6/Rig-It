@@ -60,12 +60,13 @@ bool isCargo(string k) { return k.findFirst("crate") == 0 || k == "drum"; }
 // ---- in your hands, or on the garage's chain hoist when it is too heavy for that ----
 vector3 hoistAt, hoistWas; float hoistYaw = 0.f; Ogre::SceneNode@ chainTop = null; Ogre::SceneNode@ chainLow = null;
 const float ROOF = 4.9f;
-void holdItem(ItemClass@ a, float ahead = 0.72f, float up = 1.12f)
+void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
 {
     string k = info(a).kind;
     if (heavyKind(k)) { hoistItem(a); return; }
-    float turn = k == "wheel" ? -rot : -(rot + 1.5708f);
-    a.carryTo(pos + fwd * ahead + vector3(0, up, 0), quaternion(radian(turn), vector3(0, 1, 0)));
+    float turn = k == "wheel" ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
+    float t = clamp((now - pickAt) / 0.32f, 0.f, 1.f); if (ahead < 0.f && t < 1.f) at = pickFrom + (at - pickFrom) * (t * t * (3.f - 2.f * t));       // up from where it lay
+    a.carryTo(at, quaternion(radian(turn), vector3(0, 1, 0)));
 }
 float reachAhead(ItemClass@ a) { vector3 h = a.getHalfSize(); return 0.7f + (h.x < h.z ? h.x : h.z) + 0.35f * abs(h.x - h.z); }
 /// The hoist follows you: up first, then across
@@ -110,7 +111,7 @@ void putDown()
         carryId = -1; c.carryTo(vector3(hoistAt.x, gLift.y + h.y + 0.02f, hoistAt.z), yawQ(hoistYaw)); hideChain(); play(dropSound(info(c).kind), c.getPosition()); return;
     }
     play(dropSound(info(c).kind), pos, 0.6f);
-    carryId = -1; holdItem(c, 0.62f + (h.x > h.z ? h.x : h.z), h.y + 0.12f);
+    carryId = -1; float ahead = 0.42f + (h.x > h.z ? h.x : h.z); holdItem(c, ahead, h.y + 0.12f); game.personTouch(pos + fwd * (ahead < 0.7f ? ahead : 0.7f) + vector3(0, h.y + 0.12f, 0), 0.45f);
 }
 void destroyCarried() { if (carryId >= 0) dropItem(carryId); carryId = -1; hideChain(); }
 

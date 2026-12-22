@@ -1,0 +1,85 @@
+/*
+    This source file is part of Rig It, based on Rigs of Rods.
+
+    Rig It is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License version 3, as
+    published by the Free Software Foundation.
+*/
+
+/// @file   Rig It: a person. Body, hair and clothes are separate meshes on one skeleton (made by rigit/tools/person),
+///         and there are no recorded animations: every frame the limbs are placed where they have to be. Feet stay put
+///         on the ground, hands really are on the steering wheel, on the wrench, on the crate.
+
+#pragma once
+
+#include <Ogre.h>
+#include <string>
+#include <vector>
+
+namespace RoR {
+
+class Person
+{
+public:
+    enum Side { L = 0, R = 1 };
+    enum Grip { GRIP_REACH = 0, GRIP_CARRY = 1, GRIP_WRENCH = 2, GRIP_SPRAY = 3, GRIP_SCRUB = 4, GRIP_TORCH = 5, GRIP_POUR = 6 };
+
+    /// What there is to know about the moment
+    struct Moment
+    {
+        Ogre::Vector3 pos = Ogre::Vector3::ZERO; Ogre::Quaternion rot = Ogre::Quaternion::IDENTITY; //!< The feet; or, when seated, the hips
+        bool  seated = false, inside_view = false;
+        float air = 0.f, look = 0.f;                        //!< Seconds off the ground; how far up the eyes point (radians)
+        bool  wheel = false; Ogre::Vector3 wheel_pos, wheel_face, wheel_up; float wheel_radius = 0.2f, wheel_turn = 0.f, gas = 0.f, brake = 0.f;
+    };
+
+    explicit Person(std::string const& name);
+    ~Person();
+
+    /// "body_m,d6a080;hair_short,3e2a1e;top_tee,3c3e42,000000;..." : pieces with their colours, the body first
+    void SetLook(std::string const& look);
+    std::string const& GetLook() const { return m_look; }
+    void SetGlow(float glow);                               //!< Lamps nearby: how much of its own colour it shows in the dark
+    void SetTool(std::string const& mesh);                  //!< In the right hand; empty = nothing
+    /// Hands want to be somewhere (world); holds for a moment, so keep asking. Work grips move by themselves.
+    void Reach(int grip, Ogre::Vector3 const& left, Ogre::Vector3 const& right, bool use_left, bool use_right);
+    void Touch(Ogre::Vector3 const& target, float seconds); //!< Once: bend to something, touch it, and back
+    void Update(Moment const& now, float dt);
+    void SetVisible(bool visible);
+    bool IsVisible() const { return m_visible; }
+    Ogre::SceneNode* GetNode() { return m_node; }
+
+private:
+    typedef Ogre::Vector3 V3; typedef Ogre::Quaternion Q4;
+    struct Piece { Ogre::Entity* entity; };
+    struct Paint { Ogre::MaterialPtr material; Ogre::ColourValue colour; };
+    struct Goal  { V3 at = V3::ZERO; V3 dir = V3::UNIT_X; V3 thumb = V3::UNIT_Y; float curl = 0.3f; };
+
+    int   B(const char* name) const;
+    void  Clear();
+    void  Limb(V3 const& a, V3 const& target, float l1, float l2, V3 const& pole, V3& mid, V3& end) const;
+    static Q4 Turn(V3 const& d0, V3 const& p0, V3 const& d1, V3 const& p1);
+    void  Place(int bone, V3 const& pos, Q4 const& rot);
+
+    std::string                m_name, m_look, m_tool_name;
+    Ogre::SceneNode*           m_node = nullptr;
+    std::vector<Ogre::Entity*> m_pieces;
+    std::vector<Paint>         m_paint;
+    Ogre::Entity*              m_tool = nullptr;
+    Ogre::SkeletonInstance*    m_skel = nullptr;
+    std::vector<V3>            m_bind;                      //!< Joints of the standing figure
+    std::vector<int>           m_parent;
+    std::vector<V3>            m_pos;                       //!< This frame's joints and directions, in the person's own space
+    std::vector<Q4>            m_rot, m_from; V3 m_from_hip = V3::ZERO, m_hip = V3::ZERO; float m_fade = 0.f, m_fade_len = 0.3f;
+    bool                       m_visible = true, m_fresh = true, m_seated = false;
+    int                        m_count = 0;
+    float                      m_glow = -1.f;
+
+    V3    m_was = V3::ZERO, m_vel = V3::ZERO; float m_yaw = 0.f, m_spin = 0.f;
+    float m_phase = 0.f, m_time = 0.f, m_air = 0.f, m_dip = 0.f, m_dip_v = 0.f, m_was_air = 0.f, m_crouch = 0.f, m_kneel = 0.f, m_lean = 0.f, m_look_up = 0.f, m_work = 0.f, m_step = 0.f;
+    int   m_grip = 0; V3 m_goal[2]; float m_goal_time[2] = {0.f, 0.f}, m_goal_w[2] = {0.f, 0.f}; bool m_goal_used[2] = {false, false};
+    V3    m_touch = V3::ZERO; float m_touch_t = 0.f, m_touch_len = 0.f;
+    float m_hand_at[2] = {0.f, 0.f};                        //!< Where on the steering wheel each hand has hold
+};
+
+} // namespace RoR

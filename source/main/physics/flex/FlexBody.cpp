@@ -656,6 +656,19 @@ void FlexBody::computeFlexbody()
 
         m_dst_normals[i] = fast_normalise(m_dst_normals[i]);
     }
+
+    if (fb_swing > 0.001f && m_vertex_count > 0)
+    {
+        // the hinge is the front edge of the panel, on the outside
+        const Vector3 side = fb_swing_ahead.crossProduct(fb_swing_up); // to the right
+        float front = -1e9f, middle = 0.f;
+        for (int i=0; i<(int)m_vertex_count; i++) { front = std::max(front, m_dst_pos[i].dotProduct(fb_swing_ahead)); middle += m_dst_pos[i].dotProduct(side); }
+        middle /= m_vertex_count;
+        const float truck_middle = (nodes[0].AbsPosition - m_flexit_center).dotProduct(side), out = middle > truck_middle ? 1.f : -1.f;
+        const Vector3 hinge = fb_swing_ahead * (front - 0.02f) + side * (middle + out * 0.05f);
+        const Quaternion turn(Radian(fb_swing * out), fb_swing_up); // the back edge goes outwards
+        for (int i=0; i<(int)m_vertex_count; i++) { m_dst_pos[i] = hinge + turn * (m_dst_pos[i] - hinge); m_dst_normals[i] = turn * m_dst_normals[i]; }
+    }
 }
 
 void FlexBody::updateFlexbodyVertexBuffers()

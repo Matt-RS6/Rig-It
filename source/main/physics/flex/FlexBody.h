@@ -82,6 +82,10 @@ public:
     void updateBlend();
     void writeBlend();
 
+    // Rig It: doors. The panel is drawn turned about its front edge; the physics doesn't know.
+    float         fb_swing = 0.f;                        //!< Radians, positive = open
+    Ogre::Vector3 fb_swing_ahead = Ogre::Vector3::UNIT_X, fb_swing_up = Ogre::Vector3::UNIT_Y; //!< The vehicle's directions, kept fresh by GfxActor
+
     void computeFlexbody(); //!< Updates mesh deformation; works on CPU using local copy of vertex data.
     void updateFlexbodyVertexBuffers();
 

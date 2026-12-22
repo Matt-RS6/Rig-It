@@ -1114,7 +1114,7 @@ void GameContext::UpdateSimInputEvents(float dt)
             }
             else if (mindist < 4.5) // Rig It: you have to be at the vehicle (was 20 m)
             {
-                this->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr(nearest_actor))));
+                if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startBoarding(nearest_actor);
             }
         }
         else // We're in a vehicle -> If moving slowly enough, get out
@@ -1123,7 +1123,7 @@ void GameContext::UpdateSimInputEvents(float dt)
                 this->GetPlayerActor()->ar_state == ActorState::NETWORKED_OK || this->GetPlayerActor()->ar_state == ActorState::NETWORKED_HIDDEN ||
                 this->GetPlayerActor()->ar_driveable == AI)
             {
-                this->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr())));
+                if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startLeaving();
             }
         }
     }

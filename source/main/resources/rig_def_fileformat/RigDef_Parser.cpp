@@ -3518,8 +3518,8 @@ SpecialProp Parser::IdentifySpecialProp(const std::string& str)
     if (str.find("dashboard"   ) != std::string::npos)         { return SpecialProp::DASHBOARD_LEFT; }
     if (Ogre::StringUtil::startsWith(str, "spinprop", false) ) { return SpecialProp::AERO_PROP_SPIN; }
     if (Ogre::StringUtil::startsWith(str, "pale", false)     ) { return SpecialProp::AERO_PROP_BLADE; }
-    if (Ogre::StringUtil::startsWith(str, "seat", false)     ) { return SpecialProp::DRIVER_SEAT; }
     if (Ogre::StringUtil::startsWith(str, "seat2", false)    ) { return SpecialProp::DRIVER_SEAT_2; }
+    if (Ogre::StringUtil::startsWith(str, "seat", false)     ) { return SpecialProp::DRIVER_SEAT; }
     if (Ogre::StringUtil::startsWith(str, "beacon", false)   ) { return SpecialProp::BEACON; }
     if (Ogre::StringUtil::startsWith(str, "redbeacon", false)) { return SpecialProp::REDBEACON; }
     if (Ogre::StringUtil::startsWith(str, "lightb", false)   ) { return SpecialProp::LIGHTBAR; }

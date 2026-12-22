@@ -1,0 +1,66 @@
+material rigit_ck_dark
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.085 0.085 0.09
+      diffuse 0.085 0.085 0.09
+    }
+  }
+}
+material rigit_ck_grey
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.15 0.15 0.16
+      diffuse 0.15 0.15 0.16
+    }
+  }
+}
+material rigit_ck_metal
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.62 0.63 0.65
+      diffuse 0.62 0.63 0.65
+    }
+  }
+}
+material rigit_ck_dial
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.75 0.74 0.66
+      diffuse 0.75 0.74 0.66
+    }
+  }
+}
+material rigit_ck_tan
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.42 0.33 0.24
+      diffuse 0.42 0.33 0.24
+    }
+  }
+}
+material rigit_ck_orange
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.9 0.35 0.1
+      diffuse 0.9 0.35 0.1
+    }
+  }
+}

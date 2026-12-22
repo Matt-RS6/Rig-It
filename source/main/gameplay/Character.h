@@ -21,6 +21,9 @@
 
 #pragma once
 
+#include "Person.h"
+#include <memory>
+
 #include "ForwardDeclarations.h"
 #include "SurveyMapEntity.h"
 
@@ -59,14 +62,24 @@ public:
     float          getAirTime() const                   { return m_air_time; } //!< Rig It: 0 = standing
     int            getJumps() const                     { return m_jumps; }    //!< Rig It: how often it has jumped so far
     void           move(Ogre::Vector3 offset);
+    // Rig It: getting in and out takes a moment and a door
+    enum Boarding { BOARD_NONE, BOARD_WALK, BOARD_OPEN, BOARD_IN, BOARD_PULL, BOARD_PUSH, BOARD_OUT, BOARD_SHUT };
+    void           startBoarding(ActorPtr actor);           //!< Walk to the door, open it, get in, pull it shut
+    void           startLeaving();                          //!< The same backwards
+    int            getBoarding() const                  { return m_board; }
+    std::string const& getLook() const                  { return m_look; }
+    void           setLook(std::string const& look)     { m_look = look; }
     void           update(float dt);
     void           updateCharacterRotation();
     void           receiveStreamData(unsigned int& type, int& source, unsigned int& streamid, char* buffer);
     void           SetActorCoupling(bool enabled, ActorPtr actor);
     GfxCharacter*  SetupGfx();
+    GfxCharacter*  getGfx()                             { return m_gfx_character; }
 
 private:
 
+    void           updateBoarding(float dt);
+    bool           doorSpot(ActorPtr const& actor, Ogre::Vector3& spot, Ogre::Vector3& handle, float& facing);
     void           ReportError(const char* detail);
     void           SendStreamData();
     void           SendStreamSetup();
@@ -84,6 +97,8 @@ private:
     bool             m_can_jump;
     float            m_air_time = 0.f;
     int              m_jumps = 0;
+    int              m_board = BOARD_NONE; float m_board_t = 0.f, m_board_len = 0.f; ActorPtr m_board_actor; bool m_board_door = false; Ogre::Vector3 m_board_from = Ogre::Vector3::ZERO; float m_board_yaw = 0.f;
+    std::string      m_look;
     bool             m_is_remote;
     std::string      m_anim_name;
     float            m_anim_time;
@@ -116,9 +131,10 @@ struct GfxCharacter
     ~GfxCharacter();
     
     void            BufferSimulationData();
-    void            UpdateCharacterInScene();
+    void            UpdateCharacterInScene(float dt);
 
     Ogre::SceneNode*          xc_scenenode;
+    std::unique_ptr<Person>   xc_person;
     SimBuffer                 xc_simbuf;
     SimBuffer                 xc_simbuf_prev;
     Character*                xc_character;

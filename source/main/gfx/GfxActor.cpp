@@ -2126,6 +2126,29 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
     out_rot = rot;
 }
 
+bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
+{
+    bool found = false;
+    for (FlexBody* fb : m_flexbodies)
+    {
+        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) { fb->fb_swing = angle; found = true; }
+    }
+    return found;
+}
+
+bool RoR::GfxActor::GetSteeringWheel(Ogre::Vector3& pos, Ogre::Vector3& face, Ogre::Vector3& up, float& turn)
+{
+    for (Prop& prop : m_props)
+    {
+        if (!prop.pp_wheel_scene_node) continue;
+        const Ogre::Quaternion tilt = prop.pp_scene_node->getOrientation() * Ogre::Quaternion(Ogre::Degree(-59.0), Ogre::Vector3::UNIT_X);
+        pos = prop.pp_wheel_scene_node->getPosition(); face = tilt * Ogre::Vector3::UNIT_Y; up = tilt * Ogre::Vector3::UNIT_Z;
+        turn = -Ogre::Degree(m_simbuf.simbuf_hydro_dir_state * prop.pp_wheel_rot_degree).valueRadians();
+        return true;
+    }
+    return false;
+}
+
 void RoR::GfxActor::UpdateBeaconFlare(Prop & prop, float dt, bool is_player_actor)
 {
     // TODO: Quick and dirty port from Beam::updateFlares(), clean it up ~ only_a_ptr, 06/2018
@@ -3189,6 +3212,10 @@ void RoR::GfxActor::UpdateFlexbodies()
         // Update visible on background thread
         if (fb->isVisible())
         {
+            if (fb->fb_swing > 0.f && m_driverseat_prop_index != -1) // Rig It: doors need to know which way the vehicle points
+            {
+                Ogre::Vector3 seat; Ogre::Quaternion rot; this->CalculateDriverPos(seat, rot); fb->fb_swing_ahead = rot * Ogre::Vector3::UNIT_X; fb->fb_swing_up = rot * Ogre::Vector3::UNIT_Y;
+            }
             auto func = std::function<void()>([fb]()
                 {
                     fb->computeFlexbody();

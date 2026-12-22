@@ -126,8 +126,83 @@ float calculate_collision_depth(Vector3 pos)
     return query.y - pos.y;
 }
 
+// ------------------------------------------------------------ Rig It: doors
+
+/// Where to stand to open the driver's door, where its handle is, and which way to look
+bool Character::doorSpot(ActorPtr const& actor, Vector3& spot, Vector3& handle, float& facing)
+{
+    if (!actor || !actor->GetGfxActor()->HasDriverSeatProp()) return false;
+    Vector3 seat; Quaternion rot; actor->GetGfxActor()->CalculateDriverPos(seat, rot);
+    spot = seat + rot * Vector3(0.12f, 0.f, -1.10f); handle = seat + rot * Vector3(0.02f, 0.18f, -0.60f);
+    const float below = App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(spot.x, spot.z, seat.y + 0.2f); if (std::abs(below - seat.y) < 2.2f) spot.y = below; else spot.y = seat.y - 0.9f;
+    const Vector3 in = rot * Vector3::UNIT_Z; facing = std::atan2(in.z, in.x);
+    return true;
+}
+
+void Character::startBoarding(ActorPtr actor)
+{
+    if (m_board != BOARD_NONE) return;
+    Vector3 spot, handle; float facing;
+    if (!this->doorSpot(actor, spot, handle, facing)) { App::GetGameContext()->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr(actor)))); return; }
+    m_board = BOARD_WALK; m_board_t = 0.f; m_board_actor = actor; m_board_from = m_character_position; m_board_yaw = m_character_rotation.valueRadians(); m_board_len = Math::Clamp((spot - m_character_position).length() / 2.3f, 0.12f, 1.5f);
+}
+
+void Character::startLeaving()
+{
+    if (m_board != BOARD_NONE || !m_actor_coupling) return;
+    Vector3 spot, handle; float facing;
+    if (!this->doorSpot(m_actor_coupling, spot, handle, facing)) { App::GetGameContext()->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr()))); return; }
+    m_board = BOARD_PUSH; m_board_t = 0.f; m_board_len = 0.38f; m_board_actor = m_actor_coupling;
+}
+
+void Character::updateBoarding(float dt)
+{
+    if (m_board == BOARD_NONE) return;
+    const char* DOOR = "door_FL"; const float WIDE = 1.12f; auto ease = [](float t) { t = Math::Clamp(t, 0.f, 1.f); return t * t * (3.f - 2.f * t); };
+    Vector3 spot, handle; float facing;
+    if (!m_board_actor || m_board_actor->ar_state == ActorState::DISPOSED || !this->doorSpot(m_board_actor, spot, handle, facing)) { m_board = BOARD_NONE; m_board_actor = nullptr; return; }
+    GfxActor* gfx = m_board_actor->GetGfxActor(); Person* person = m_gfx_character ? m_gfx_character->xc_person.get() : nullptr;
+    m_board_t += dt; const float t = m_board_len > 0.f ? m_board_t / m_board_len : 1.f; const bool over = t >= 1.f; auto next = [&](int what, float len) { m_board = what; m_board_t = 0.f; m_board_len = len; };
+    // where the edge of the door is, for the hand that has hold of it
+    Vector3 seat; Quaternion rot; gfx->CalculateDriverPos(seat, rot); const Vector3 hinge = seat + rot * Vector3(1.0f, 0.18f, -0.56f);
+    auto edge = [&](float open, float along) { return hinge + rot * (Quaternion(Radian(-open), Vector3::UNIT_Y) * Vector3(-along, 0.f, 0.f)); };
+    switch (m_board)
+    {
+    case BOARD_WALK:
+    {
+        const float k = Math::Clamp(t, 0.f, 1.f); m_character_position = m_board_from + (spot - m_board_from) * k; m_prev_position = m_character_position;
+        float turn = facing - m_board_yaw; while (turn > Math::PI) turn -= Math::TWO_PI; while (turn < -Math::PI) turn += Math::TWO_PI; m_character_rotation = Radian(m_board_yaw + turn * ease(t * 1.3f));
+        if (person && t > 0.6f) person->Reach(Person::GRIP_REACH, handle, handle, false, true);
+        if (over) next(BOARD_OPEN, gfx->SwingPanel(DOOR, 0.f) ? 0.52f : 0.02f);
+        break;
+    }
+    case BOARD_OPEN:
+    {
+        const float open = WIDE * ease((t - 0.30f) / 0.70f); gfx->SwingPanel(DOOR, open); m_character_rotation = Radian(facing); m_character_position = spot; m_prev_position = spot;
+        if (person && t < 0.85f) { const Vector3 h = edge(open, 0.96f); person->Reach(Person::GRIP_REACH, h, h, false, true); }
+        if (over) { App::GetGameContext()->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr(m_board_actor)))); next(BOARD_IN, 0.50f); }
+        break;
+    }
+    case BOARD_IN: if (over) next(BOARD_PULL, 0.36f); break;
+    case BOARD_PULL: gfx->SwingPanel(DOOR, WIDE * (1.f - ease(t))); break;
+    case BOARD_PUSH: gfx->SwingPanel(DOOR, WIDE * ease(t)); if (over) { App::GetGameContext()->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr()))); next(BOARD_OUT, 0.55f); } break;
+    case BOARD_OUT: if (!m_actor_coupling) { m_character_position = spot; m_prev_position = spot; m_character_rotation = Radian(facing); m_character_v_speed = 0.f; } if (over) next(BOARD_SHUT, 0.40f); break;
+    case BOARD_SHUT:
+    {
+        const float open = WIDE * (1.f - ease((t - 0.15f) / 0.85f)); gfx->SwingPanel(DOOR, open); m_character_position = spot; m_prev_position = spot;
+        if (person && t < 0.9f) { const Vector3 h = edge(open, 0.80f); person->Reach(Person::GRIP_REACH, h, h, false, true); }
+        break;
+    }
+    default: break;
+    }
+    if (over && (m_board == BOARD_PULL || m_board == BOARD_SHUT) && m_board_t > 0.f) { gfx->SwingPanel(DOOR, 0.f); m_board = BOARD_NONE; m_board_actor = nullptr; }
+}
+
 void Character::update(float dt)
 {
+    this->updateBoarding(dt);
+    if (m_board != BOARD_NONE && !m_actor_coupling) { m_air_time = 0.f; m_character_v_speed = 0.f; return; } // busy with a door
+
     if (!m_is_remote && (m_actor_coupling == nullptr) && (App::sim_state->getEnum<SimState>() != SimState::PAUSED))
     {
         // disable character movement when using the free camera mode or when the menu is opened
@@ -346,7 +421,7 @@ void Character::update(float dt)
                     idleanim = false;
                 }
             }
-            position += dt * m_character_h_speed * 1.5f * accel * Vector3(cos(m_character_rotation.valueRadians()), 0.0f, sin(m_character_rotation.valueRadians()));
+            position += dt * (tmpRun > 0.f ? 6.4f * tmpRun : 2.5f * accel) * Vector3(cos(m_character_rotation.valueRadians()), 0.0f, sin(m_character_rotation.valueRadians())); // Rig It: walk 9 km/h, run 23
         }
         else if (tmpBack > 0.0f)
         {
@@ -558,41 +633,21 @@ ActorPtr Character::GetActorCoupling() { return m_actor_coupling; }
 
 GfxCharacter* Character::SetupGfx()
 {
-    Entity* entity = App::GetGfxScene()->GetSceneManager()->createEntity(m_instance_name + "_mesh", "character.mesh");
-    m_driving_anim_length = entity->getAnimationState("Driving")->getLength();
-
-    // fix disappearing mesh
-    AxisAlignedBox aabb;
-    aabb.setInfinite();
-    entity->getMesh()->_setBounds(aabb);
-
-    // add entity to the scene node
-    Ogre::SceneNode* scenenode = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode(m_instance_name);
-    scenenode->attachObject(entity);
-    scenenode->setScale(0.02f, 0.02f, 0.02f);
-    scenenode->setVisible(false);
-
-    // setup colour
-    MaterialPtr mat1 = MaterialManager::getSingleton().getByName("tracks/character");
-    MaterialPtr mat2 = mat1->clone("tracks/" + m_instance_name);
-    entity->setMaterialName("tracks/" + m_instance_name);
+    m_driving_anim_length = 1.f;
+    if (m_look.empty()) m_look = "body_m,d6a080;brows,3e2a1e;hair_short,3e2a1e;top_flannel_m,96281f,221e22;leg_jeans_m,344a70,283858;shoe_boots,7a5230,3c2c22";
 
     m_gfx_character = new GfxCharacter();
-    m_gfx_character->xc_scenenode = scenenode;
+    m_gfx_character->xc_person.reset(new Person(m_instance_name));
+    m_gfx_character->xc_person->SetLook(m_look);
+    m_gfx_character->xc_person->SetVisible(false);
+    m_gfx_character->xc_scenenode = m_gfx_character->xc_person->GetNode();
     m_gfx_character->xc_character = this;
     m_gfx_character->xc_instance_name = m_instance_name;
 
     return m_gfx_character;
 }
 
-RoR::GfxCharacter::~GfxCharacter()
-{
-    Entity* ent = static_cast<Ogre::Entity*>(xc_scenenode->getAttachedObject(0));
-    xc_scenenode->detachAllObjects();
-    App::GetGfxScene()->GetSceneManager()->destroySceneNode(xc_scenenode);
-    App::GetGfxScene()->GetSceneManager()->destroyEntity(ent);
-    MaterialManager::getSingleton().unload("tracks/" + xc_instance_name);
-}
+RoR::GfxCharacter::~GfxCharacter() {}
 
 void RoR::GfxCharacter::BufferSimulationData()
 {
@@ -608,109 +663,40 @@ void RoR::GfxCharacter::BufferSimulationData()
     xc_simbuf.simbuf_anim_time              = xc_character->GetAnimTime();
 }
 
-void RoR::GfxCharacter::UpdateCharacterInScene()
+void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
 {
-    // Actor coupling
-    if (xc_simbuf.simbuf_actor_coupling != xc_simbuf_prev.simbuf_actor_coupling)
+    Person::Moment now; bool show = true;
+    xc_person->SetLook(xc_character->getLook());
+    ActorPtr actor = xc_simbuf.simbuf_actor_coupling;
+    if (actor != nullptr)
     {
-        if (xc_simbuf.simbuf_actor_coupling != nullptr)
+        GfxActor* gfx = actor->GetGfxActor(); show = gfx->HasDriverSeatProp() && gfx->GetSimDataBuffer().simbuf_actor_state != ActorState::NETWORKED_HIDDEN;
+        if (show)
         {
-            // Entering/switching vehicle
-            xc_scenenode->getAttachedObject(0)->setCastShadows(false);
-            xc_scenenode->setVisible(xc_simbuf.simbuf_actor_coupling->GetGfxActor()->HasDriverSeatProp());
-        }
-        else if (xc_simbuf_prev.simbuf_actor_coupling != nullptr)
-        {
-            // Leaving vehicle
-            xc_scenenode->getAttachedObject(0)->setCastShadows(true);
-            xc_scenenode->resetOrientation();
-        }
-    }
-
-    // Position + Orientation
-    Ogre::Entity* entity = static_cast<Ogre::Entity*>(xc_scenenode->getAttachedObject(0));
-    if (xc_simbuf.simbuf_actor_coupling != nullptr)
-    {
-        // We're in vehicle
-        GfxActor* gfx_actor = xc_simbuf.simbuf_actor_coupling->GetGfxActor();
-
-        // Update character visibility first
-        switch (gfx_actor->GetSimDataBuffer().simbuf_actor_state)
-        {
-        case ActorState::NETWORKED_HIDDEN:
-            entity->setVisible(false);
-            break;
-        case ActorState::NETWORKED_OK:
-            entity->setVisible(gfx_actor->HasDriverSeatProp());
-            break;
-        default:
-            break; // no change.
-        }
-
-        // If visible, update position
-        if (entity->isVisible())
-        {
-            Ogre::Vector3 pos;
-            Ogre::Quaternion rot;
-            xc_simbuf.simbuf_actor_coupling->GetGfxActor()->CalculateDriverPos(pos, rot);
-            xc_scenenode->setOrientation(rot);
-            // hack to position the character right perfect on the default seat (because the mesh has decentered origin)
-            xc_scenenode->setPosition(pos + (rot * Vector3(0.f, -0.6f, 0.f)));
+            now.seated = true; gfx->CalculateDriverPos(now.pos, now.rot);
+            Ogre::Vector3 pos, face, up; float turn = 0.f; now.wheel = gfx->GetSteeringWheel(pos, face, up, turn);
+            if (now.wheel) { const Ogre::Quaternion inv = now.rot.Inverse(); now.wheel_pos = inv * (pos - (now.pos - now.rot * Ogre::Vector3(0.f, 0.965f, 0.f))); now.wheel_face = inv * face; now.wheel_up = inv * up; now.wheel_turn = turn; now.wheel_radius = 0.19f; }
+            if (actor->ar_engine) now.gas = actor->ar_engine->getAcc();
+            now.brake = actor->ar_brake;
+            now.inside_view = !xc_simbuf.simbuf_is_remote && App::GetCameraManager()->GetCurrentBehavior() == CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM;
         }
     }
     else
     {
-        xc_scenenode->resetOrientation();
-        xc_scenenode->yaw(-xc_simbuf.simbuf_character_rot);
-        xc_scenenode->setPosition(xc_simbuf.simbuf_character_pos);
-        xc_scenenode->setVisible(true);
-    }
-
-    // Animation
-    if (xc_simbuf.simbuf_anim_name != xc_simbuf_prev.simbuf_anim_name)
-    {
-        // 'Classic' method - enable one anim, exterminate the others ~ only_a_ptr, 06/2018
-        AnimationStateIterator it = entity->getAllAnimationStates()->getAnimationStateIterator();
-
-        while (it.hasMoreElements())
+        now.pos = xc_simbuf.simbuf_character_pos; now.rot = Ogre::Quaternion(-xc_simbuf.simbuf_character_rot, Ogre::Vector3::UNIT_Y);
+        if (!xc_simbuf.simbuf_is_remote)
         {
-            AnimationState* as = it.getNext();
-
-            if (as->getAnimationName() == xc_simbuf.simbuf_anim_name)
-            {
-                as->setEnabled(true);
-                as->setWeight(1);
-                as->addTime(xc_simbuf.simbuf_anim_time);
-            }
-            else
-            {
-                as->setEnabled(false);
-                as->setWeight(0);
-            }
+            now.air = xc_character->getAirTime();
+            const Ogre::Vector3 eye = App::GetCameraManager()->GetCameraNode()->getOrientation() * Ogre::Vector3::NEGATIVE_UNIT_Z; now.look = std::asin(Ogre::Math::Clamp(eye.y, -1.f, 1.f)) + 0.17f;
         }
     }
-    else if (xc_simbuf.simbuf_anim_name != "") // Just do nothing if animation name is empty. May happen during networked play.
-    {
-        auto* as_cur = entity->getAnimationState(xc_simbuf.simbuf_anim_name);
-        as_cur->setTimePosition(xc_simbuf.simbuf_anim_time);
-    }
+    xc_person->SetVisible(show);
+    xc_person->Update(now, dt);
 
     // Multiplayer label
 #ifdef USE_SOCKETW
     if (App::mp_state->getEnum<MpState>() == MpState::CONNECTED && !xc_simbuf.simbuf_actor_coupling)
     {
-        // From 'updateCharacterNetworkColor()'
-        const String materialName = "tracks/" + xc_instance_name;
-
-        MaterialPtr mat = MaterialManager::getSingleton().getByName(materialName);
-        if (mat && mat->getNumTechniques() > 0 && mat->getTechnique(0)->getNumPasses() > 1 &&
-                mat->getTechnique(0)->getPass(1)->getNumTextureUnitStates() > 1)
-        {
-            const auto& state = mat->getTechnique(0)->getPass(1)->getTextureUnitState(1);
-            Ogre::ColourValue color = App::GetNetwork()->GetPlayerColor(xc_simbuf.simbuf_color_number);
-            state->setColourOperationEx(LBX_BLEND_CURRENT_ALPHA, LBS_MANUAL, LBS_CURRENT, color);
-        }
-
         if ((!xc_simbuf.simbuf_is_remote && !App::mp_hide_own_net_label->getBool()) ||
             (xc_simbuf.simbuf_is_remote && !App::mp_hide_net_labels->getBool()))
         {

@@ -213,7 +213,7 @@ void GfxScene::UpdateScene(float dt)
     // Player avatars
     for (GfxCharacter* a: m_all_gfx_characters)
     {
-        a->UpdateCharacterInScene();
+        a->UpdateCharacterInScene(dt);
     }
 
     // Actors - update misc visuals

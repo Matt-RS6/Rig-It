@@ -14,6 +14,7 @@
 #include "rigit_truck.as"
 #include "rigit_sound.as"
 #include "rigit_lights.as"
+#include "rigit_person.as"
 #include "rigit_hotbar.as"
 #include "rigit_lift.as"
 #include "rigit_tow.as"
@@ -157,13 +158,13 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); n++;
     }
-    db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveLook(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     db.save();
 }
 void load()
 {
-    money = db.getFloat("money"); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
+    loadLook(db); money = db.getFloat("money"); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     odo = rig.odo = db.getFloat("odo");
     if (db.exists("bar0")) { shopLight = db.getBool("shopLight"); yardLight = db.getBool("yardLight"); for (int i = 0; i < BAR_N; i++) { bar_[i] = db.getString("bar" + i); if (bar_[i] == "-") bar_[i] = ""; } }
     if (db.exists("way")) { vector3 w = db.getVector3("way"); hasWay = w.x > 0.f; way = v2(w); }
@@ -199,7 +200,7 @@ void loadOld()
 
 // ---------------------------------------------------------------- every frame
 
-float frameTime = 0.f; bool wasStill = false; int satIn = -1; bool vDown = false, screenWas = false;
+float frameTime = 0.f; bool wasStill = false; bool vDown = false, screenWas = false;
 void frameStep(float dt)
 {
     now += dt; frameTime = dt < 0.1f ? dt : 0.1f; near_.resize(0);
@@ -224,14 +225,13 @@ void frameStep(float dt)
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
     BeamClass@ t = @me == null ? workTruck() : actorById(truckId);
-    if (@me != null) { if (satIn != me.getInstanceId()) { satIn = me.getInstanceId(); play("door_open", pos, 0.8f); later("door_shut", 0.55f, pos, 0.8f); } }
-    else if (satIn >= 0) { satIn = -1; play("door_open", pos, 0.8f); later("door_shut", 0.6f, pos, 0.8f); }     // the key stays where you left it
 
     if (story) stationCans();
     ItemClass@ c = carried();
     if (@c == null) { carryId = -1; hideChain(); }
     else if (@me != null) { carryId = -1; }
     else holdItem(c);
+    personFrame(dt);
 
     runGps(dt);
     if (screen != SCR_NONE && @me == null)
@@ -286,8 +286,8 @@ void doAction(string id, BeamClass@ t)
 {
     if (id == "drop") putDown();
     else if (id == "bed" && @t != null) loadIntoBed(t);
-    else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE) tool = T_NONE; pickUp(a); } }
-    else if (id == "light") flipLights();
+    else if (id.findFirst("pick:") == 0) { ItemClass@ a = itemById(parseInt(id.substr(5))); if (@a != null) { if (tool != T_NONE) tool = T_NONE; pickFrom = a.getPosition(); pickAt = now; game.personTouch(inReach(pickFrom), 0.42f); pickUp(a); } }
+    else if (id == "light") { game.personTouch(switchPos() + vector3(0, 1.25f, 0), 0.6f); flipLights(); }
     else if (shopAction(id)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}

@@ -5122,6 +5122,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -5319,6 +5322,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -5516,6 +5522,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -5713,6 +5722,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -5992,6 +6004,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -6281,6 +6296,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -6570,6 +6588,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -6859,6 +6880,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -7134,6 +7158,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -7409,6 +7436,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -7684,6 +7714,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -7959,6 +7992,9 @@ cb_TRR, cb_TRL, i
 cb_TFL, cb_TRL, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -8394,6 +8430,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -8856,6 +8895,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -9318,6 +9360,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -9780,6 +9825,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -10327,6 +10375,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -10888,6 +10939,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -11449,6 +11503,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -12010,6 +12067,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -12557,6 +12617,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -13104,6 +13167,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -13651,6 +13717,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -14198,6 +14267,9 @@ cb_TRL, cb_K1L, i
 cb_K0L, cb_K1L, i
 cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
+props
+cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
