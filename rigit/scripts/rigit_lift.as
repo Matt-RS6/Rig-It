@@ -39,7 +39,7 @@ bool updateLift(float dt)
             for (uint i = 0; i < actors.length(); i++)   // hooks can't see a parked vehicle that has gone to sleep
                 if (!isLift(actors[i]) && flat(actors[i].getVehiclePosition(), gLift) < 5.f) actors[i].wakeUp();
             if (liftGoing > 0 && h < TRAVEL * 0.6f) l.setHookGroupLocked(PAD_HOOK_GROUP, true);
-            if (liftGoing < 0 && h < 0.24f) l.setHookGroupLocked(PAD_HOOK_GROUP, false);
+            if (liftGoing < 0 && h < 0.24f + rideOnLift()) l.setHookGroupLocked(PAD_HOOK_GROUP, false);
         }
         if ((liftGoing > 0 && h > TRAVEL - 0.015f) || (liftGoing < 0 && h < 0.012f)) runLift(l, 0);
     }

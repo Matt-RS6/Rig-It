@@ -23,6 +23,7 @@ Item@ info(ItemClass@ a)
 string itemTitle(string kind)
 {
     if (kind == "wheel") return "wheel";
+    if (isWheel(kind)) return lower(kindTitle(kind));
     if (kind == "pads") return "brake pads";
     if (kind == "gascan") return "gas can";
     if (kind == "oil") return "jug of oil";
@@ -67,7 +68,7 @@ void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
 {
     string k = info(a).kind;
     if (heavyKind(k)) { hoistItem(a); return; }
-    float turn = k == "wheel" ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
+    float turn = isWheel(k) ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
     float t = clamp((now - pickAt) / 0.32f, 0.f, 1.f); if (ahead < 0.f && t < 1.f) at = pickFrom + (at - pickFrom) * (t * t * (3.f - 2.f * t));       // up from where it lay
     a.carryTo(at, quaternion(radian(turn), vector3(0, 1, 0)));
 }
@@ -156,7 +157,7 @@ void loadIntoBed(BeamClass@ truck)
 {
     ItemClass@ c = carried(); vector3 w;
     if (@c == null) return;
-    if (!freeSlot(truck, c.getHalfSize().y, w)) { bad(isSuv(rigOf(truck).kind[S_CAB]) ? "It's full to the roof" : "The bed is full"); return; }
+    if (!freeSlot(truck, c.getHalfSize().y, w)) { bad(closedBody(rigOf(truck).kind[S_CAB]) ? "It's full to the roof" : "The bed is full"); return; }
     c.carryTo(w, truckTurn(truck)); carryId = -1; play(dropSound(info(c).kind), w, 0.8f); play("step_metal_1", w, 0.6f); say("Loaded the " + itemTitle(info(c).kind));
 }
 
@@ -169,7 +170,7 @@ void offerItems()
         if (@t != null && !heavyKind(k) && bedSlots(t).length() > 0)
         {
             Rig@ r = rigOf(t); vector3 l = toTruck(t, pos), b = r.bedSize(); float front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > r.tail() ? l.x - r.tail() : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
-            bool suv = isSuv(r.kind[S_CAB]); if (suv && l.x < r.tail()) dx = 9.f;                                     // loaded through the tailgate
+            bool suv = closedBody(r.kind[S_CAB]); if (suv && l.x < r.tail()) dx = 9.f;                                     // loaded through the tailgate
             if (sqrt(dx*dx + dz*dz) < (suv ? 1.3f : 1.0f)) offer("bed", "Put the " + itemTitle(k) + (suv ? " in the back" : " in the bed"), 1.2f);
         }
         offer("drop", "Put down the " + itemTitle(k), 5.f);
@@ -188,7 +189,7 @@ void offerItems()
     if (@best != null)
     {
         Item@ it = info(best); string extra = "";
-        if (it.kind == "wheel" || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
+        if (isWheel(it.kind) || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
         if (it.kind == "oil" || it.kind == "coolant") extra = " (" + f1(it.cond * JUG) + " L)";
         if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
         offer("pick:" + best.getId(), (heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);

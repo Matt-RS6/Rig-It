@@ -52,7 +52,7 @@ int boardWas = 0; string toolMesh = ""; float bodyGlow = 0.f; vector3 pickFrom; 
 /// Where the thing you hold is: close to the chest, however big it is
 vector3 holdSpot(ItemClass@ a, float &out side, float &out deep)
 {
-    vector3 h = a.getHalfSize(); bool w = info(a).kind == "wheel"; side = w ? h.z : h.x; deep = w ? h.x : h.z;
+    vector3 h = a.getHalfSize(); bool w = isWheel(info(a).kind); side = w ? h.z : h.x; deep = w ? h.x : h.z;
     return pos + fwd * (0.31f + deep) + vector3(0, 1.06f, 0);
 }
 /// Not further than an arm can go, and not into the floor
