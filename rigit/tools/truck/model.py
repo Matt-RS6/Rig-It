@@ -287,6 +287,32 @@ def towbed():
     for sd in (-1, 1): s.box((-1.11,sd*.22,2.09), (-.95,sd*.60,2.17), AM)
     s.beam((-1.02,-.15,2.03), (-1.02,-.60,2.05), .05, .04, m=BK); s.beam((-1.02,.15,2.03), (-1.02,.60,2.05), .05, .04, m=BK)
     s.to(p)
+def tow_bar():
+    """The lifting bar under the boom: an A-frame hinged to the frame's end, hung from the winch cable"""
+    p = 'tow_bar'; TAIL.add(p); s = Soup()
+    for sd in (-1, 1): s.beam((.06,sd*.40,.42), (1.10,sd*.05,.385), .07, .07, m=YE); s.box((.02,sd*.36,.37), (.12,sd*.44,.47), FR)
+    s.beam((.55,-.24,.40), (.55,.24,.40), .05, .05, m=YE); s.box((1.06,-.07,.34), (1.20,.07,.42), FR); s.tube([(1.15,0,.40),(1.15,0,.47)], .03, 8, ST)
+    s.tube([(.40,0,2.17),(1.12,0,.42)], .011, 4, ST); s.tube([(1.12,0,.42),(1.12,0,.56)], .025, 6, RD); s.to(p)
+def trailer():
+    """Gooseneck flatbed trailer, measured from its kingpin"""
+    s = Soup(); D = 1.0
+    for sd in (-1, 1):
+        s.beam((2.40,sd*.45,.74), (8.42,sd*.45,.74), .09, .18, m=BK); s.beam((-.22,sd*.24,1.47), (2.10,sd*.45,1.47), .09, .20, m=BK); s.beam((2.10,sd*.45,1.56), (2.44,sd*.45,.68), .09, .22, up=(1,0,0), m=BK)
+        s.box((2.38,sd*1.06,D-.12), (8.42,sd*1.12,D+.012), PA)
+        for x in frange(2.44, 8.36, 6): s.box((x-.03,sd*1.05,D), (x+.03,sd*1.11,D+.38), BK)
+        for z in (D+.17, D+.35): s.box((2.42,sd*1.07,z-.045), (8.38,sd*1.10,z+.045), WD)
+        s.box((8.42,sd*.70,D-.105), (8.45,sd*1.04,D-.02), RD); s.box((8.42,sd*.60,D-.105), (8.45,sd*.69,D-.02), LM)
+        for x in (2.7, 5.2, 8.1): s.box((x-.05,sd*1.12,D-.08), (x+.05,sd*1.135,D-.04), AM)
+        s.box((7.72,sd*.72,.34), (7.735,sd*1.10,D-.12), RB)
+    for x in frange(2.46, 8.36, 8): s.box((x-.035,-1.06,D-.10), (x+.035,1.06,D-.04), BK)
+    for i in range(13): y = -1.05+i*.1625; s.box((2.44,y,D-.03), (8.38,y+.15,D), WD)
+    s.box((2.38,-1.12,D-.12), (2.44,1.12,D+.50), PA); s.box((8.38,-1.12,D-.12), (8.42,1.12,D+.012), PA)
+    s.box((-.26,-.30,1.37), (-.14,.30,1.57), BK); s.box((-.20,-.28,1.30), (.24,.28,1.37), ST); s.tube([(0,0,1.31),(0,0,1.17)], .045, 10, ST); s.box((1.0,-.30,1.42), (1.1,.30,1.52), BK)
+    for x in (6.20,7.12):
+        s.tube([(x,-1.0,R),(x,1.0,R)], .05, 8, FR)
+        for sd in (-1, 1): s.beam((x-.42,sd*.45,.60), (x,sd*.62,.45), .06, .08, m=FR); s.tube([(x,sd*.79,R),(x,sd*.83,R)], .14, 12, ST)
+    s.to('trailer')
+    for sd, sn in SIDES: s = Soup(); s.beam((2.40,sd*.62,.68), (2.40,sd*.62,.06), .08, .08, up=(1,0,0), m=BK); s.box((2.30,sd*.52,.0), (2.50,sd*.72,.05), ST); s.to('trailer_leg_'+sn)
 FW_X, FW_Z = -1.12, 1.16                                                                # fifth wheel plate, from the tail
 def fifthbed():
     p = 'bed_fifth'; TAIL.add(p); L = BL(1); a = -L; s = Soup(); deck_under(s, a, DECK)
@@ -321,6 +347,7 @@ def frame(n):
         for q in (-1, 1): x = e-1.08+q*.68; z = rail_z(n, x); s.box((x-.045,sd*.47,.50), (x+.045,sd*.58,max(z,.56)+.03), FR)   # spring hangers
         s.box((e-1.08+.10,sd*.40,.62), (e-1.08+.18,sd*.475,.72), FR)                 # shock mount
     s.box((-.50,.475,.70), (-.22,.74,.725), FR); s.beam((-.36,.44,.54), (-.36,.50,.71), .10, .04, up=(1,0,0), m=FR)       # battery tray
+    s.box((-.84,-.05,.41), (-.70,.05,.45), FR); s.box((-.86,-.05,.41), (-.82,.05,.52), YE)                                # front tow eye
     s.box((e-.02,-.10,.44), (e+.12,.10,.52), FR); s.tube([(e+.09,0,.52),(e+.09,0,.56)], .028, 8, CH)                         # hitch ball
     s.to('frame_%d' % n)
 
@@ -441,7 +468,7 @@ def build():
     for n, k in CABS.items(): cab(n, k)
     bench('seat')
     for n in ('short','long','xlong'): pickup_bed('bed_'+n, BL(BEDS[n]))
-    tailgate(); flatbed(); towbed(); fifthbed()
+    tailgate(); flatbed(); towbed(); tow_bar(); fifthbed(); trailer()
     for n in range(4): frame(n)
     engine_i4(); engine_v8(); driveline(); rear_end(); front_end(); wheel(); small()
     return parts

@@ -10,7 +10,38 @@ const float PAINT_COST = 60.f;
 
 int kindCost(string k) { int i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
 string kindName(string k) { return k == "gascan" ? "Gas can, full" : kindTitle(k); }
-int deliveries = 0;
+
+// ---- the parts rack: three shelves along the garage wall ----
+array<float> SHELF_Y = {0.35f, 1.15f, 1.95f}, SHELF_ROOM = {0.72f, 0.72f, 2.4f}; array<int> SHELF_ORDER = {1, 0, 2};
+const float RACK_X0 = -6.35f, RACK_X1 = -0.45f, RACK_Z = 7.5f;
+vector3 toGarage(vector3 p) { float a = gYaw * 0.0174533f; vector3 d = p - gLift; return vector3(d.x*cos(a) - d.z*sin(a), d.y, d.x*sin(a) + d.z*cos(a)); }
+float spread(ItemClass@ a, vector3 u) { quaternion q = a.getRotation(); vector3 h = a.getHalfSize(); return abs((q * vector3(1,0,0)).dotProduct(u)) * h.x + abs((q * vector3(0,1,0)).dotProduct(u)) * h.y + abs((q * vector3(0,0,1)).dotProduct(u)) * h.z; }
+/// Lay a part on the first shelf with room for it: long side along the shelf, tipped flat if it is too tall
+void toShelf(ItemClass@ a)
+{
+    vector3 h = a.getHalfSize(); array<float> s = {h.x * 2.f, h.y * 2.f, h.z * 2.f}; bool tall = s[1] > 0.72f;
+    int up = 1; if (tall) up = s[0] <= s[1] && s[0] <= s[2] ? 0 : s[2] <= s[1] ? 2 : 1;
+    int lng = up == 0 ? (s[1] >= s[2] ? 1 : 2) : up == 1 ? (s[0] >= s[2] ? 0 : 2) : (s[0] >= s[1] ? 0 : 1), deep = 3 - up - lng;
+    vector3 U = (garagePoint(1, 0) - garagePoint(0, 0)).normalisedCopy(), V(0, 1, 0), W = cross(U, V);
+    array<vector3> ax(3); ax[lng] = U; ax[up] = V; ax[deep] = W; if (cross(ax[0], ax[1]).dotProduct(ax[2]) < 0.f) ax[deep] = W * -1.f;
+    for (uint o = 0; o < 3; o++)
+    {
+        int k = SHELF_ORDER[o]; if (s[up] > SHELF_ROOM[k]) continue;
+        for (float x = RACK_X0 + s[lng] * 0.5f; x <= RACK_X1 - s[lng] * 0.5f + 0.01f || x == RACK_X0 + s[lng] * 0.5f; x += 0.1f)
+        {
+            bool taken = false;
+            for (uint i = 0; i < things.length() && !taken; i++)
+            {
+                if (things[i].getId() == a.getId()) continue;
+                vector3 g = toGarage(things[i].getPosition()); if (abs(g.z - RACK_Z) > 1.2f || g.y < SHELF_Y[k] - 0.02f || g.y > SHELF_Y[k] + SHELF_ROOM[k]) continue;
+                taken = abs(g.x - x) < s[lng] * 0.5f + spread(things[i], U) + 0.03f;
+            }
+            if (taken) continue;
+            a.carryTo(garagePoint(x, RACK_Z - (s[deep] > 1.f ? (s[deep] - 1.f) * 0.5f : 0.f), SHELF_Y[k] + s[up] * 0.5f + 0.004f), quaternion(ax[0], ax[1], ax[2])); return;
+        }
+    }
+    a.carryTo(garagePoint(-3.4f, 5.6f, h.y + 0.02f), yawQ(gYaw));       // rack full: in front of it
+}
 
 float sellValue(Item@ it) { int c = kindCost(it.kind); return it.kind == "gascan" ? 10.f : float(c) * 0.45f * it.cond; }
 void offerShop()
@@ -77,7 +108,7 @@ bool shopAction(string id)
 array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 5.4f), vector3(6.6f, 0.02f, -5.4f), vector3(-5.6f, 0.02f, -4.9f), vector3(3.6f, 0.02f, 5.0f)};
 bool deliver(string k, bool primer = true)
 {
-    vector3 at = garagePoint(-4.6f + (deliveries % 4) * 1.15f, 6.2f, 0.02f);
+    vector3 at;
     if (heavyKind(k))
     {
         int free = -1;
@@ -85,8 +116,9 @@ bool deliver(string k, bool primer = true)
         if (free < 0) { bad("No room on the shop floor. Sell or move something first"); return false; }
         at = garagePoint(FLOOR_SPOT[free].x, FLOOR_SPOT[free].z, 0.02f);
     }
-    else deliveries++;
+    else at = garagePoint(-3.4f, 5.6f, 0.02f);
     ItemClass@ a = spawnItem(k, at, gYaw); if (@a == null) { bad("Out of stock"); return false; }
+    if (!heavyKind(k)) toShelf(a);
     if (kindOf(k) >= 0) paintItem(a, k == "wheel" ? STOCK1 : PRIMER, k == "wheel" ? STOCK2 : PRIMER, 0.f);
     return true;
 }

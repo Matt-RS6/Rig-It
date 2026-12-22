@@ -283,6 +283,9 @@ public:
     int               getNodeByName(std::string const& name);                                  //!< Rig It: -1 if this vehicle has no such node
     int               getWheelByNode(std::string const& axis_node);                            //!< Rig It: -1 if there is no wheel on that hub
     void              setSpringCondition(std::string const& a, std::string const& b, float spring, float damping); //!< Rig It: like setShockCondition(), by node names
+    int               getHookedActor(int group);                                              //!< Rig It: instance id of what hangs on this hook group, -1 = nothing
+    bool              isHookTight(int group);                                                 //!< Rig It: pulled all the way in
+    void              followPedals(Actor* leader);                                            //!< Rig It: trailers brake and light up with the vehicle in front
     void              rigitTakeOver(Actor& old, std::string const& fresh);                     //!< Rig It: see RigItRebuild.cpp
     void              carryTo(Ogre::Vector3 centre, Ogre::Quaternion rot);
     void              setDoorsLocked(bool locked) { m_rigit_doors_locked = locked; }

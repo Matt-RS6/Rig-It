@@ -251,6 +251,7 @@ string reachProblem(Rig@ r, BeamClass@ t, int s)
 string offProblem(Rig@ r, BeamClass@ t, int s)
 {
     for (uint i = 0; i < SL_OFFI[s].length(); i++) if (r.has(SL_OFFI[s][i])) return lower(SL_TITLE[SL_OFFI[s][i]]) + " first";
+    if (@coupled(t) != null || @pulledBy(t) != null) return "unhook it first";
     if (s == S_SEAT && r.has(S_DOOR_L) && r.has(S_DOOR_R)) return "take a door off first";
     string q = reachProblem(r, t, s); if (q != "") return q;
     if (s == S_BED && loadCount(t) > 0) return "empty it first";

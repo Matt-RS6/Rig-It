@@ -1,13 +1,14 @@
 // Rig It: the job board and the four career paths. Included by rigit_game.as.
 //   Trucking   haul crates, then fragile and heavy loads       Taxi       drive people, smoothly
 //   Recovery   tow broken pickups with the tow rope            Hazard     blasting supplies and chemicals
+//   A loaded trailer takes a fifth wheel bed, a wreck that can't roll takes a tow bed.
 // Each path has its own reputation; more reputation means better pay and new kinds of work.
 
-enum JobType { J_NONE = -1, J_HAUL, J_FRAGILE, J_HEAVY, J_TAXI, J_TOW, J_BLAST, J_CHEM }
+enum JobType { J_NONE = -1, J_HAUL, J_FRAGILE, J_HEAVY, J_TAXI, J_TOW, J_BLAST, J_CHEM, J_TRAILER, J_LIFT }
 array<string> PATH_NAME = {"Trucking", "Taxi", "Recovery", "Hazard"};
 array<int> rep = {0, 0, 0, 0};
 array<int> REP_STEPS = {0, 2, 5, 10, 18, 30};
-int pathOf(int type) { return type <= J_HEAVY ? 0 : type == J_TAXI ? 1 : type == J_TOW ? 2 : 3; }
+int pathOf(int type) { return type <= J_HEAVY || type == J_TRAILER ? 0 : type == J_LIFT ? 2 : type == J_TAXI ? 1 : type == J_TOW ? 2 : 3; }
 int level(int path) { int l = 0; for (uint i = 0; i < REP_STEPS.length(); i++) if (rep[path] >= REP_STEPS[i]) l = i; return l; }
 int jobsDone() { return rep[0] + rep[1] + rep[2] + rep[3]; }
 
@@ -23,6 +24,8 @@ class Job
         if (type == J_TOW)     return "Broken-down pickup";
         if (type == J_BLAST)   return formatInt(count) + " cases of blasting supplies";
         if (type == J_CHEM)    return formatInt(count) + " chemical drums";
+        if (type == J_TRAILER) return "Loaded trailer";
+        if (type == J_LIFT)    return "Wreck with a wheel off";
         return "";
     }
 }
@@ -30,11 +33,11 @@ Job job;                      // the active one
 int stage = 0;                // 1 go and load, 2 deliver
 array<Job@> board; int boardAt = -1; int boardSeed = -1;
 array<int> cargoIds; array<float> cargoHealth;
-float timeLeft = 0.f, comfort = 1.f; vector3 lastVel; bool riderIn = false; Ogre::SceneNode@ rider = null; int wreckId = -1; float waitTime = 0.f;
+float timeLeft = 0.f, comfort = 1.f; vector3 lastVel; bool riderIn = false; Ogre::SceneNode@ rider = null; int wreckId = -1, trailerId = -1; float waitTime = 0.f;
 
-vector3 srcPoint() { return job.type == J_TAXI ? GAS_STATIONS[job.src] + yawV(GAS_YAW[job.src], 9.5f, -11.5f) : job.type == J_TOW ? GAS_STATIONS[job.src] + yawV(GAS_YAW[job.src], -17.f, -7.f) : DEPOT_STOCK[job.src]; }
-vector3 dstPoint() { return job.first ? FARM_ZONE : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
-string srcName() { return job.type == J_TAXI || job.type == J_TOW ? stationName(job.src) + " gas station" : DEPOT_TOWN[job.src] + " depot"; }
+vector3 srcPoint() { return job.type == J_TAXI ? GAS_STATIONS[job.src] + yawV(GAS_YAW[job.src], 9.5f, -11.5f) : job.type == J_TOW || job.type == J_LIFT ? GAS_STATIONS[job.src] + yawV(GAS_YAW[job.src], -17.f, -7.f) : DEPOT_STOCK[job.src]; }
+vector3 dstPoint() { return job.first ? FARM_ZONE : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
+string srcName() { return job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT ? stationName(job.src) + " gas station" : DEPOT_TOWN[job.src] + " depot"; }
 string dstName() { return job.first ? "Halvorsen Farm" : job.type == J_TAXI ? stationName(job.dst) + " gas station" : DEPOT_TOWN[job.dst] + " depot"; }
 string stationName(int i) { int best = 0; float bd = 1e9f; for (uint k = 0; k < DEPOT_TOWN.length(); k++) { float d = flat(DEPOT_PARK[k], GAS_STATIONS[i]); if (d < bd) { bd = d; best = k; } } return DEPOT_TOWN[best]; }
 
@@ -51,7 +54,7 @@ int nearStationOf(int depot) { int best = 0; float bd = 1e9f; for (uint i = 0; i
 Job@ makeJob(int type, int depot)
 {
     Job j; j.type = type;
-    bool st = type == J_TAXI || type == J_TOW;
+    bool st = type == J_TAXI || type == J_TOW || type == J_LIFT;
     j.src = st ? nearStationOf(depot) : depot;
     // prefer places within 14 km, further away as reputation grows
     int path = pathOf(type); float far = 9000.f + 4000.f * level(path);
@@ -68,6 +71,8 @@ Job@ makeJob(int type, int depot)
     if (type == J_HEAVY)   { j.count = 2 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate_heavy";   j.pay = 110 + 24 * j.km + 18 * j.count; }
     if (type == J_TAXI)    { j.count = 1; j.pay = 30 + 15 * j.km; j.limit = 150 + j.km * 75; }
     if (type == J_TOW)     { j.count = 1; j.pay = 150 + 30 * j.km; }
+    if (type == J_LIFT)    { j.count = 1; j.pay = 260 + 46 * j.km; }
+    if (type == J_TRAILER) { j.count = 6 + int(game.rangeRandom(0, 4.9f)); j.cargo = "crate_heavy"; j.pay = 240 + 52 * j.km + 10 * j.count; }
     if (type == J_BLAST)   { j.count = 2 + int(game.rangeRandom(0, 1.9f)); j.cargo = "crate_blast";   j.pay = 260 + 42 * j.km; }
     if (type == J_CHEM)    { j.count = 2 + int(game.rangeRandom(0, 2.9f)); j.cargo = "drum";          j.pay = 220 + 36 * j.km; j.limit = 200 + j.km * 80; }
     j.pay = floor(j.pay * bonus / 5.f + 0.5f) * 5.f;
@@ -88,6 +93,8 @@ void openBoard(int depot)
         if (level(0) >= 2) kinds.insertLast(J_HEAVY);
         if (level(1) >= 1) kinds.insertLast(J_TAXI);
         if (jobsDone() >= 3) kinds.insertLast(J_TOW);
+        if (jobsDone() >= 3 || rig.kind[S_BED] == "bed_tow") kinds.insertLast(J_LIFT);
+        if (level(0) >= 1 || rig.kind[S_BED] == "bed_fifth") kinds.insertLast(J_TRAILER);
         if (jobsDone() >= 6) { kinds.insertLast(J_BLAST); kinds.insertLast(J_CHEM); }
         for (uint i = 0; i < kinds.length(); i++) board.insertLast(makeJob(kinds[i], depot));
     }
@@ -97,18 +104,21 @@ void openBoard(int depot)
     for (uint i = 0; i < board.length(); i++)
     {
         Job@ j = board[i]; Job keep = job; job = j; string to = dstName(); job = keep;
-        menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + " to " + to, f1(j.km) + " km   " + cash(j.pay));
+        menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + " to " + to + (bedMissing(j.type) == "" ? "" : "  (" + bedMissing(j.type) + ")"), f1(j.km) + " km   " + cash(j.pay));
     }
     if (tutStep < 0 && jobsDone() < 3) menuLine("(Recovery work opens after 3 jobs)", "");
     else if (tutStep < 0 && jobsDone() < 6) menuLine("(Hazard work opens after 6 jobs)", "");
 }
+/// Some work takes the right bed on the truck
+string bedMissing(int type) { return type == J_LIFT && rig.kind[S_BED] != "bed_tow" ? "tow bed" : type == J_TRAILER && rig.kind[S_BED] != "bed_fifth" ? "fifth wheel bed" : ""; }
 string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i < 5; i++) s += i < l ? "*" : "-"; return s; }
 void boardChoice(int n)
 {
     if (job.type != J_NONE) { closeMenu(); failJob("Job dropped"); return; }
     if (n >= int(board.length())) return;
+    if (bedMissing(board[n].type) != "") { bad("That one needs a " + bedMissing(board[n].type) + " on the truck. The parts computer sells them"); return; }
     job = board[n]; stage = 1; closeMenu(); boardSeed = -3;
-    cargoIds.resize(0); timeLeft = 0; comfort = 1.f; riderIn = false; wreckId = -1; waitTime = 0;
+    cargoIds.resize(0); timeLeft = 0; comfort = 1.f; riderIn = false; wreckId = -1; trailerId = -1; waitTime = 0;
     good("Job taken: " + job.title() + " to " + dstName());
     if (tutStep == 12) nextStep();
     saveSoon();
@@ -162,7 +172,8 @@ void updateJob(float dt)
         if (timeLeft < -job.limit * 0.5f) { failJob("Way too late, job lost"); return; }
     }
     if (job.type == J_TAXI) { taxi(t, tp, stopped, dt); return; }
-    if (job.type == J_TOW)  { tow(t, dt); return; }
+    if (job.type == J_TOW || job.type == J_LIFT)  { tow(t, dt); return; }
+    if (job.type == J_TRAILER) { haulTrailer(t, dt); return; }
 
     // ---- crates and drums ----
     if (stage == 1)
@@ -261,19 +272,48 @@ void tow(BeamClass@ t, float dt)
         {
             at.y = game.getGroundHeight(vector3(at.x, at.y + 3.f, at.z)) + 0.4f;
             Rig r; r.preset(int(game.rangeRandom(0, 6.9f))); int c = int(game.rangeRandom(0, 11.9f)); r.paintAll(PAINT_COL[c], PAINT_COL[8]); r.dirtAll(0.8f);
+            if (job.type == J_LIFT) { int k = int(game.rangeRandom(0, 1.99f)); r.kind[S_WHEEL[k]] = r.kind[S_PADS[k]] = r.kind[S_BRAKE[k]] = ""; }
             @w = spawnRigAt(r, at, GAS_YAW[job.src] + 180);
             if (@w != null) { wreckId = w.getInstanceId(); applyRig(r, w); }
         }
         objText = "A pickup broke down at the " + srcName() + ". Go and get it."; mark(at, "Breakdown"); return;
     }
     float toDst = flat(w.getVehiclePosition(), dstPoint());
-    if (flat(w.getVehiclePosition(), srcPoint()) < 25.f) { objText = "Back up to the broken pickup, stop within 10 m and press G to hook up the tow rope."; mark(w.getVehiclePosition(), "Breakdown"); return; }
-    stage = 2; objText = "Tow it to the " + dstName() + ". Pull away gently and keep the rope tight.\nPress G to unhook once it's in the yard."; mark(dstPoint(), dstName());
-    if (toDst < 14.f && w.getSpeed() < 0.5f && abs(t.getSpeed()) < 0.5f) { waitTime += dt; if (waitTime > 1.5f) finishJob(job.pay, "towed in"); } else waitTime = 0;
+    if (flat(w.getVehiclePosition(), srcPoint()) < 25.f) { objText = job.type == J_LIFT ? "It has a front wheel missing. Back the tow bar up to its front end, stop and press E to lift it." : rig.kind[S_BED] == "bed_tow" ? "Back the tow bar up to either end of it, stop and press E." : "Back up to the broken pickup, stop within 10 m and press G to hook up the tow rope."; mark(w.getVehiclePosition(), "Breakdown"); return; }
+    stage = 2; bool held = @pulledBy(w) != null; objText = held || job.type == J_LIFT ? "Tow it to the " + dstName() + ".\nIn the yard: stop and hold E to set it down." : "Tow it to the " + dstName() + ". Pull away gently and keep the rope tight.\nPress G to unhook once it's in the yard."; mark(dstPoint(), dstName());
+    if (toDst < 14.f && !held && w.getSpeed() < 0.5f && abs(t.getSpeed()) < 0.5f) { waitTime += dt; if (waitTime > 1.5f) finishJob(job.pay, "towed in"); } else waitTime = 0;
+}
+
+/// Fifth wheel work: hook up at one depot, drop it at another
+void haulTrailer(BeamClass@ t, float dt)
+{
+    BeamClass@ w = actorById(trailerId); vector3 spot = DEPOT_PARK[job.src] + yawV(DEPOT_YAW[job.src], 3.f, 7.2f);
+    if (@w == null)
+    {
+        if (flat(t.getVehiclePosition(), spot) < 260.f && trailerId < 0)
+        {
+            float yaw = DEPOT_YAW[job.src] + 180.f; spot.y = game.getGroundHeight(vector3(spot.x, spot.y + 2.f, spot.z)) + 0.1f;
+            @w = game.spawnRig("rigit_trailer.truck", spot, yaw, "");
+            if (@w != null)
+            {
+                trailerId = w.getInstanceId(); actors.insertLast(w); w.setParkingBrake(true); cargoIds.resize(0); cargoHealth.resize(0);
+                for (int i = 0; i < job.count; i++) { ItemClass@ a = spawnItem(job.cargo, spot + yawV(yaw, 3.0f + (i / 2) * 1.05f, i % 2 == 0 ? -0.5f : 0.5f) + vector3(0, 1.1f, 0), yaw); if (@a != null) { cargoIds.insertLast(a.getId()); cargoHealth.insertLast(1.f); } }
+            }
+        }
+        objText = "Pick up the loaded trailer at the " + srcName() + "."; mark(spot, "Trailer"); return;
+    }
+    bool held = @pulledBy(w) != null; vector3 at = w.getVehiclePosition(); int on = 0;
+    for (uint i = 0; i < cargoIds.length(); i++) { ItemClass@ a = itemById(cargoIds[i]); if (@a != null && a.getPosition().y > nodeAt(w, "tl_e2R").y - 0.2f && flat(a.getPosition(), nodeAt(w, "tl_e2R")) < 4.6f) on++; }
+    if (!held && flat(at, dstPoint()) > 20.f) { objText = "Back the fifth wheel under the trailer's neck, stop and press E to lock it."; mark(nodeAt(w, "tl_K"), "Kingpin"); return; }
+    if (stage < 2) { stage = 2; good("Loaded trailer on. Swing wide"); saveSoon(); }
+    objText = "Take the trailer to the " + dstName() + ". " + on + " of " + job.count + " loads on it.\nIn the yard: stop and hold E to drop it."; mark(dstPoint(), dstName());
+    if (!held && flat(at, dstPoint()) < 20.f && w.getSpeed() < 0.5f) { waitTime += dt; if (waitTime > 1.f) finishJob(job.pay * float(on) / float(job.count), on < job.count ? "short " + (job.count - on) : "trailer delivered"); } else waitTime = 0;
 }
 
 void clearJob()
 {
+    if (trailerId >= 0 && @actorById(trailerId) != null) { BeamClass@ h = pulledBy(actorById(trailerId)); if (@h != null) h.setHookGroupLocked(PLATE, false); removeActor(trailerId); }
+    trailerId = -1;
     for (uint i = 0; i < cargoIds.length(); i++) { if (cargoIds[i] == carryId) carryId = -1; if (@itemById(cargoIds[i]) != null) dropItem(cargoIds[i]); }
     cargoIds.resize(0); cargoHealth.resize(0); dropRider();
     if (wreckId >= 0 && @actorById(wreckId) != null) removeActor(wreckId);

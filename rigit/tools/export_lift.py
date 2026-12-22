@@ -8,7 +8,7 @@ A real physics machine:
 Command 1 raises, command 2 lowers (scripts drive them: rigit_lift.as, hold E / Q at the control box).
 
 Lift frame: x runs along the bay (vehicle length), y up, z across. Posts at z = +-POST_Z.
-Pads sit under the Redhorn pickup's frame rails (z +-0.44) at its lift points (1.20 m apart),
+Pads sit under the Solide U1500's frame rails (z +-0.44) at its lift points (1.20 m apart),
 generous enough to forgive a parking error of ~20 cm.
 """
 import os

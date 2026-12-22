@@ -67,8 +67,9 @@ void updateTutorial(float dt)
     else if (tutStep == 6)
     {
         bool got = carriedKind() == "pads";
-        objText = got ? "Take the pads to the front left hub and hold E to fit them." : "Pick up the new pads from the parts rack.";
-        mark(got ? cornerPos(rig, t, 1) : garagePoint(-3.0f, 6.0f), got ? "Front left hub" : "New pads");
+        objText = got ? "Take the pads to the front left hub and hold E to fit them." : "Pick up the new pads from the shelf.";
+        vector3 w = garagePoint(-3.0f, 6.4f); for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "pads" && info(things[i]).cond > 0.8f) w = things[i].getPosition();
+        mark(got ? cornerPos(rig, t, 1) : w, got ? "Front left hub" : "New pads");
         if (rig.has(S_PADS[1]) && rig.cond[S_PADS[1]] > 0.8f) nextStep();
     }
     else if (tutStep == 7)
@@ -123,7 +124,7 @@ bool tutorialAction(string id)
     if (id == "note")
     {
         openMenu("note", "A NOTE, IN PENCIL");
-        menuNote = "Kid,\n\nThe garage is yours now, and so is the pickup. It ran when I parked it. Then I started on the front left brakes and got distracted for about six years.\n\nWheel's on the floor. Pads you'll have to buy, I left $120 in the drawer. Gas can's by the bench, probably still good.\n\nThe depot down the road always needs a driver. Halvorsen pays on time and talks too much.\n\nDon't sell the truck.\n\n- Uncle Ray";
+        menuNote = "Kid,\n\nThe garage is yours now, and so is the old Solide U1500. It ran when I parked it. Then I started on the front left brakes and got distracted for about six years.\n\nWheel's on the floor. Pads you'll have to buy, I left $120 in the drawer. Gas can's by the bench, probably still good.\n\nThe depot down the road always needs a driver. Halvorsen pays on time and talks too much.\n\nDon't sell the truck.\n\n- Uncle Ray";
         nextStep(); return true;
     }
     if (id == "keys")

@@ -185,3 +185,25 @@ std::string Actor::getDriveDebug()
         s += " " + TOSTRING(ar_wheels[i].wh_speed) + "/" + TOSTRING(ar_wheels[i].wh_torque) + (ar_wheels[i].wh_is_detached ? "x" : "") + "tc" + TOSTRING(ar_wheels[i].wh_tc_coef);
     return s;
 }
+
+// ---- coupling: which vehicle hangs on a hook group, and does it brake and light up along with this one
+
+int Actor::getHookedActor(int group)
+{
+    for (hook_t& h : ar_hooks)
+        if (h.hk_group == group && h.hk_locked != UNLOCKED && h.hk_locked_actor) return h.hk_locked_actor->ar_instance_id;
+    return -1;
+}
+
+bool Actor::isHookTight(int group)
+{
+    for (hook_t& h : ar_hooks) if (h.hk_group == group && h.hk_locked == LOCKED) return true;
+    return false;
+}
+
+void Actor::followPedals(Actor* leader)
+{
+    if (!leader || leader == this) return;
+    ar_brake = leader->ar_brake; ar_parking_brake = leader->ar_parking_brake;
+    this->importLightStateMask(leader->getLightStateMask());
+}

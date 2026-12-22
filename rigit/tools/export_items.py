@@ -80,7 +80,7 @@ def merged(names):
 BOUNDS = {}
 for k in KINDS:
     if k['id'] in ('wheel', 'pads'): continue
-    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else [k['mesh']]
+    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else [k['mesh']]
     sub = merged(names); lo, hi = bounds(sub); size = [max(0.08, b-a) for a, b in zip(lo, hi)]; BOUNDS[k['id']] = (lo, hi)
     write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", size, k['kg'])
 # wheel: rim + tyre lying on an octagonal prism so it can roll and lie flat

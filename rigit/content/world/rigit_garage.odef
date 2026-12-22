@@ -66,7 +66,27 @@ boxcoords -5.00, -2.20, 0.00, 1.75, -8.00, -7.50
 stdfriction concrete
 endbox
 beginbox
-boxcoords -5.20, -0.80, 0.00, 1.95, 7.30, 8.00
+boxcoords -6.40, -0.40, 0.30, 0.35, 7.00, 8.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.40, -0.40, 1.10, 1.15, 7.00, 8.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.40, -0.40, 1.90, 1.95, 7.00, 8.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.44, -6.38, 0.00, 2.60, 7.00, 7.06
+stdfriction concrete
+endbox
+beginbox
+boxcoords -3.43, -3.37, 0.00, 2.60, 7.00, 7.06
+stdfriction concrete
+endbox
+beginbox
+boxcoords -0.42, -0.36, 0.00, 2.60, 7.00, 7.06
 stdfriction concrete
 endbox
 beginbox

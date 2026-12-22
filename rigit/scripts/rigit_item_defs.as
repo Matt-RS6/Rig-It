@@ -19,7 +19,7 @@ void defineItems()
     game.defineItem("bed_long", "rigit_item_bed_long.mesh", vector3(2.290, 0.680, 1.970), 0, 180);
     game.defineItem("bed_xlong", "rigit_item_bed_xlong.mesh", vector3(2.770, 0.680, 1.970), 0, 210);
     game.defineItem("bed_flat", "rigit_item_bed_flat.mesh", vector3(2.282, 1.340, 2.070), 0, 230);
-    game.defineItem("bed_tow", "rigit_item_bed_tow.mesh", vector3(2.749, 1.830, 2.024), 0, 420);
+    game.defineItem("bed_tow", "rigit_item_bed_tow.mesh", vector3(3.470, 1.925, 2.024), 0, 420);
     game.defineItem("bed_fifth", "rigit_item_bed_fifth.mesh", vector3(2.292, 1.360, 2.000), 0, 300);
     game.defineItem("tailgate", "rigit_item_tailgate.mesh", vector3(0.080, 0.465, 1.600), 0, 24);
     game.defineItem("engine_i4", "rigit_item_engine_i4.mesh", vector3(1.013, 0.685, 0.800), 0, 135);

@@ -77,8 +77,12 @@ def build_frame(n):
     for sd in 'RL':
         for k in ('B2','B3'):
             for v in 'ud': s.beam('fr_HT', f'fr_{k}{sd}{v}', 'mount')
+    nd('fr_HF', -.82, .47, 0, 8)                          # front tow eye
+    for sd in 'RL':
+        for k in ('A0','A1'):
+            for v in 'ud': s.beam('fr_HF', f'fr_{k}{sd}{v}', 'mount')
     s.body('frame_%d' % n, P)
-    s.contact += [f'fr_{k}{sd}d' for k, _ in st for sd in 'RL']+['fr_HT']; s.lock[7] = ['fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld']
+    s.contact += [f'fr_{k}{sd}d' for k, _ in st for sd in 'RL']+['fr_HT','fr_HF']; s.lock[8] = ['fr_HF','fr_HT']; s.lock[7] = ['fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld']
     FR.append(dict(at=P, st=st, back=back, far=far, sec=s))
 for n in range(4): build_frame(n)
 
@@ -224,12 +228,19 @@ for b, y in (('flat',.96),('tow',.93),('fifth',.96)):
             if b == 'tow':
                 for sd in 'RL': s.quad(f'dk_{i}o{sd}', f'dk_{i+1}o{sd}', f'dk_{i+1}t{sd}', f'dk_{i}t{sd}')
         if b != 'tow': s.quad('dk_0oR','dk_0oL','dk_rL','dk_rR')
-        if b == 'fifth': s.lock[5] = ['fw_P']
         up = lambda sd: f'dk_2o{sd}'
         for sd, o in (('R','L'),('L','R')):                 # tail lamps between the skirt and the deck corner
             fy = (.905-.60)/(y-.60) if b != 'tow' else (.93-.60)/(y-.60); fx = (-.04)/(1.44)
             for t in ('b', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'dk_s'+sd, 'dk_s'+o, up(sd), sd == 'L', fx, fy, t)
-    for _ in part('bed_'+b, D, KIND['bed_'+b]['kg'], 'body', reach=1.75, tail=True, meshes=('bed_'+b,), shape=shape, weights=W, opts=O): pass
+    if b == 'fifth': O['fw_P'] = 'h'                       # the plate grabs a trailer's kingpin
+    for n, s, at in part('bed_'+b, D, KIND['bed_'+b]['kg'], 'body', reach=1.75, tail=True, meshes=('bed_'+b,), shape=shape, weights=W, opts=O):
+        if b == 'fifth': s.line('hooks', 'fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope')
+        if b == 'tow':                                     # lifting bar: hinged on the end of the frame, raised and lowered by the winch (keys 3 and 4)
+            s.node('tb_T', XR(n)+1.15, .43, 0, 28, 'h')
+            for q in ('fr_B3Rd','fr_B3Ld'): s.beam('tb_T', q, 'susp')
+            L0 = math.dist((.40,2.17), (1.15,.43)); a = 1.15-.04; up = math.dist((.40,2.17), (.04+math.sqrt(a*a-.60**2), .465+.60))
+            s.line('commands2', f'bm_T, tb_T, 0.11, 0.11, {up/L0:.3f}, 1.03, 3, 4, n, Tow_bar'); s.line('hooks', 'tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope')
+            s.body('tow_bar', ['tb_T','bm_T','bm_M','fr_B3Rd','fr_B3Ld','fr_B2Rd','fr_B2Ld'], XR(n)); s.contact.append('tb_T')
 
 # ---------------------------------------------------------------- loads, springs, stability
 LAST = {}
@@ -265,6 +276,7 @@ KF, KR = 92000, 60000
 pf = 1+front/2*9.81*1.52/(KF*.69); pr = 1+rear/2*9.81*1.08/(KR*.604)
 for sd in 'RL':
     next(s for s in SEC if s.cond == 'coil_'+sd).line('shocks', f'h{sd}_BL, fr_ST{sd}, {KF}, 6200, 0.60, 0.60, {pf:.3f}, i')
+    for b, k in (('tow', 110000), ('fifth', 120000)): section(f'bed_{b}&axle').line('shocks', f'ax_{sd}I, fr_RT{sd}, {k}, 2500, 0.80, 0.80, 1.0, i')      # helper springs, they carry nothing until it's loaded
     section('leaf_'+sd).line('shocks', f'ax_{sd}I, fr_RT{sd}, {KR}, 700, 0.80, 0.80, {pr:.3f}, i'); section('shock_'+sd).line('shocks', f'ax_{sd}U, fr_RT{sd}, 200, 4600, 0.90, 0.90, 1.0, i')
 
 # ---------------------------------------------------------------- engines and gearing
@@ -277,6 +289,7 @@ section('!engine').line('engine', f'1500, 4300, 50.0, 3.42, {GEARS}')
 
 # ---------------------------------------------------------------- write
 BLOCKS = {'wheels': 'meshwheels2'}
+FLEXREF = ('fr_A3Rd, fr_A4Rd, fr_A3Ld', .90, .55, .305)          # nodes meshes hang on, and where those are
 def write(s):
     o = []
     if s.nodes: o += ['nodes2']+[f"{k}, {x:.3f}, {y:.3f}, {z:.3f}, l{opt}, {m:.1f}" for k, (x, y, z, m, opt) in s.nodes.items()]
@@ -286,7 +299,7 @@ def write(s):
             b = [k for k, v in s.beams.items() if v == g]
             if b: q = G[g]; o += [f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, 0.02']+[f'{x}, {y}, i' for x, y in b]
     for k, L in s.raw.items():
-        if k in ('shocks','hydros'): q = G['susp']; o.append(f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, 0.02')
+        if k in ('shocks','hydros','commands2'): q = G['susp'] if k != 'commands2' else (1.6e6, 4000, 4e6, 6e6); o.append(f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}, 0.02')
         if k == 'wheels': q = G['wheel']; o += [f'set_beam_defaults {q[0]:.0f}, {q[1]:.0f}, {q[2]:.0f}, {q[3]:.0f}', f'set_node_defaults -1, {s.grip}, -1, -1']
         o += [BLOCKS.get(k, k)]+L
         if k == 'wheels': o.append('set_node_defaults -1, -1, -1, -1')
@@ -294,12 +307,12 @@ def write(s):
     if s.lock: o += ['lockgroups']+[f'{g}, '+', '.join(v) for g, v in s.lock.items()]
     for m, ns, dx in s.flex:
         # placed on the front of the frame, which every length shares; 'fr_A3Rd' is (0.90, 0.305, -0.44)
-        o += ['flexbodies', f'fr_A3Rd, fr_A4Rd, fr_A3Ld, {(dx-.90)/.55:.6f}, 0.500000, -0.305000, 0, 0, 0, {PFX}{m}.mesh', 'forset names '+' '.join(ns)]
+        o += ['flexbodies', f'{FLEXREF[0]}, {(dx-FLEXREF[1])/FLEXREF[2]:.6f}, 0.500000, {-FLEXREF[3]:.6f}, 0, 0, 0, {PFX}{m}.mesh', 'forset names '+' '.join(ns)]
     if s.tris:
         tn = sorted({a for t in s.tris for a in t}); o += ['submesh','texcoords']+[f'{a}, 0, 0' for a in tn]+['cab']+[f'{a}, {b}, {c}, c' for a, b, c in s.tris]
     return o
 def main():
-    L = ['Redhorn Pickup','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','', 'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 2','author chassis -1 Rig_It','author texture -1 Rig_It','',
+    L = ['Solide U1500','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','', 'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 2','author chassis -1 Rig_It','author texture -1 Rig_It','',
          'brakes','3200, 6000','','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
     for name, n, ch in PRESETS: L += [f'section -1 {name}={config(n, stock(**ch))}','end_section']
     for s in SEC: L += ['', f'section -1 {s.cond}']+write(s)+['end_section']
@@ -318,4 +331,52 @@ def main():
         w = sorted(((k[q]*.25e-6/N_[q][3], d[q]*.5e-3/N_[q][3], q) for q in N_), key=lambda a: -a[0]-a[1])[:3]
         weak = [q for q in N_ if k[q] and sum(1 for s in chosen(cfg) for e in s.beams if q in e) < 3]
         print(f'  {name:20s} {len(N_):3d} nodes {sum(len(s.beams) for s in chosen(cfg)):4d} beams {m:5.0f} kg  cg {x:.2f}  stiffest', ', '.join(f'{q} {a:.2f}/{b:.2f}' for a, b, q in w), 'weak '+str(weak) if weak else '')
-if __name__ == '__main__': main()
+
+# ---------------------------------------------------------------- the trailer that goes with the fifth wheel
+def trailer():
+    global FLEXREF
+    s = Section(''); X = [2.4, 3.9, 5.4, 6.9, 8.4]; P = {}
+    for i, x in enumerate(X):
+        for sd, g in SIDE: P[f'tl_e{i}{sd}'] = (x, 1.0, 1.08*g); P[f'tl_r{i}{sd}'] = (x, .66, .45*g); P[f'tl_t{i}{sd}'] = (x, 1.38, 1.08*g)
+    for sd, g in SIDE:
+        P['tl_n0'+sd] = (-.15, 1.55, .27*g); P['tl_n1'+sd] = (2.05, 1.55, .45*g); P['tl_h'+sd] = (2.4, .66, .82*g); P['tl_u'+sd] = (3.3, 1.0, .62*g)
+        for a, x in ((0, 6.20), (1, 7.12)): P[f'tl_s{a}{sd}'] = (x, 1.0, .62*g)
+    P['tl_K'] = (0, 1.20, 0)
+    for k, p in P.items(): s.node(k, *p, {'t': 9, 'K': 40, 'n': 40, 'h': 18, 'u': 22}.get(k[3], 32), 'c' if k[3] in 'nKr' else '')
+    N = list(P); reach = {k: 1.95 for k in N}
+    for i, a in enumerate(N):
+        for b in N[i+1:]:
+            if math.dist(P[a], P[b]) <= 1.95 or (set('nK') & set(a[3]+b[3]) and math.dist(P[a], P[b]) <= 3.1): s.beam(a, b, 'light' if 't' in (a[3], b[3]) else 'mount' if math.dist(P[a], P[b]) > 1.2 else 'frame')
+    for a, x in ((0, 6.20), (1, 7.12)):
+        A = {}
+        for sd, g in SIDE: A[f'tx_{a}{sd}I'] = (x, .39, .81*g); A[f'tx_{a}{sd}O'] = (x, .39, 1.05*g); A[f'tx_{a}{sd}P'] = (x-.36, .46, .60*g)
+        A[f'tx_{a}T'] = (x, .60, 0)
+        for k, p in A.items(): s.node(k, *p, 15 if k[-1] in 'IO' else 10, 'c' if k[-1] in 'TP' else '')
+        s.mesh(A, 'susp')
+        for sd in 'RL':
+            s.beam(f'tx_{a}{sd}I', f'tl_r2{sd}', 'susp'); s.beam(f'tx_{a}T', f'tl_e2{sd}', 'susp')
+            s.line('shocks', f'tx_{a}{sd}I, tl_s{a}{sd}, 85000, 4500, 0.24, 0.12, 1.035, i')
+            o = (f'tx_{a}{sd}O, tx_{a}{sd}I', 'r') if sd == 'R' else (f'tx_{a}{sd}I, tx_{a}{sd}O', 'l')
+            s.line('wheels', f'0.390, 0.228, 0.24, 16, {o[0]}, 9999, 1, 0, tl_r2{sd}, 60, {WHEEL_K}, {WHEEL_D}, {o[1]}, {PFX}rim.mesh, {PFX}tire')
+    s.grip = 1.5
+    for sd, g in SIDE:                                     # landing legs swing up behind the bulkhead (keys 1 up, 2 down)
+        s.node('tl_f'+sd, 2.4, .02, .62*g, 24); s.beam('tl_f'+sd, 'tl_r0'+sd, 'susp'); s.beam('tl_f'+sd, 'tl_h'+sd, 'susp')
+        s.line('commands2', f'tl_u{sd}, tl_f{sd}, 0.22, 0.22, 0.46, 1.04, 1, 2, n, Landing_legs'); s.contact.append('tl_f'+sd)
+        s.body('trailer_leg_'+sd, ['tl_f'+sd, 'tl_r0'+sd, 'tl_h'+sd, 'tl_r1'+sd])
+    for i in range(4):
+        s.quad(f'tl_e{i}R', f'tl_e{i}L', f'tl_e{i+1}L', f'tl_e{i+1}R')
+        for sd in 'RL': s.quad(f'tl_e{i}{sd}', f'tl_e{i+1}{sd}', f'tl_t{i+1}{sd}', f'tl_t{i}{sd}')
+    s.quad('tl_e0R','tl_e0L','tl_t0L','tl_t0R'); s.quad('tl_e4R','tl_e4L','tl_t4L','tl_t4R')
+    s.lock[5] = ['tl_K']; s.body('trailer', [k for k in P if k[3] in 'ernKs']+[f'tx_{a}{sd}{v}' for a in (0,1) for sd in 'RL' for v in 'IP'])
+    for sd, o in (('R','L'),('L','R')):
+        for t in ('b', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'tl_e4'+sd, 'tl_e4'+o, 'tl_t4'+sd, sd == 'L', .098, -.16, t)
+    FLEXREF = ('tl_r0R, tl_r1R, tl_r0L', 2.4, 1.5, .66)
+    L = ['Solide Gooseneck Trailer','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','','guid 1f7d2a90-0c4b-4e63-a1c5-93d0c2b6e2f4','fileinfo RITRL1, 151, 1','author chassis -1 Rig_It','','brakes','4200','',
+         'cameras','tl_r0R, tl_r1R, tl_r0L','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+    open(os.path.join(OUT, 'rigit_trailer.truck'), 'w').write('\n'.join(L+write(s)+['','end','']))
+    k = collections.Counter(); d = collections.Counter()
+    for (a, b), g in s.beams.items():
+        for q in (a, b): k[q] += G[g][0]; d[q] += G[g][1]
+    w = sorted(((k[q]*.25e-6/s.nodes[q][3], d[q]*.5e-3/s.nodes[q][3], q) for q in s.nodes), reverse=True)[:4]
+    print(f'trailer {len(s.nodes)} nodes {len(s.beams)} beams {sum(v[3] for v in s.nodes.values()):.0f} kg  stiffest', ', '.join(f'{q} {a:.2f}/{b:.2f}' for a, b, q in w))
+if __name__ == '__main__': main(); trailer()

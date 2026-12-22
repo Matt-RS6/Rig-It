@@ -69,3 +69,11 @@ elif what == 'fifth':
     truck(1,'single','fifth'); shot(out, (8.0,-4.4,3.6), (2.4,0,.85), 46)
 elif what == 'crew':
     truck(2,'crew','short'); shot(out, (-5.6,-6.2,2.5), (2.2,0,.85), 46)
+elif what == 'rig':
+    truck(3,'crew','fifth')
+    for p in ('trailer','trailer_leg_L','trailer_leg_R'): put(p, (XR(3)-1.12,0,0))
+    for x in (6.20,7.12):
+        for sd in (-1,1): put('wheel', (XR(3)-1.12+x,sd*.93,R), turn=0 if sd > 0 else 180)
+    shot(out, (13.8,-9.2,4.6), (6.2,0,.7), 42)
+elif what == 'towbar':
+    truck(1,'single','tow'); put('tow_bar', n=1); shot(out, (9.2,-4.6,2.6), (3.6,0,.95), 46)

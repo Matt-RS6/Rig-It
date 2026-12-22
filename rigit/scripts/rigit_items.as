@@ -174,6 +174,7 @@ void offerItems()
         vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
         float dist = d.length() - (big > 0.f ? big : 0.f);
         if (@t != null && inBed(t, p)) dist -= 0.3f;     // reach over the side
+        dist = dist * 0.65f + clamp(cross(p - game.getCameraPosition(), game.getCameraDirection()).length(), 0.f, 1.6f) * 0.45f;   // what you look at wins
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
     if (@best != null)

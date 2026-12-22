@@ -11,6 +11,7 @@
 #include "rigit_items.as"
 #include "rigit_truck.as"
 #include "rigit_lift.as"
+#include "rigit_tow.as"
 #include "rigit_shop.as"
 #include "rigit_jobs.as"
 #include "rigit_tutorial.as"
@@ -23,7 +24,7 @@ void main() {}
 void endGame()
 {
     ready = false; story = false; closeMenu(); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
-    cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1;
+    cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
     rigs.resize(0); @rig = Rig(); near_.resize(0); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
@@ -47,6 +48,7 @@ void begin()
         gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999;
         for (uint i = 0; i < ITEM_KINDS.length(); i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
         for (uint p = 0; p < PRESET_NAME.length(); p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + p * 3.6f, 0, 440), 90); }
+        BeamClass@ tr = game.spawnRig("rigit_trailer.truck", vector3(575, 0, 440), 0, ""); if (@tr != null) tr.setParkingBrake(true);
         BeamClass@ t = spawnRigAt(rig, garagePoint(-1.42f, 0), gYaw); if (@t != null) { truckId = rig.id; setFuel(t, 40); }
     }
     game.log("[RigIt] map " + mapName + (story ? ", story" : ", sandbox"));
@@ -86,8 +88,8 @@ void startStory()
             if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
         }
-        if (job.type != J_NONE && job.cargo != "" && stage == 2) spawnCargo(true);
-        if (job.type == J_TAXI || job.type == J_TOW) stage = 1;
+        if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER) spawnCargo(true);
+        if (job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER) stage = 1;
     }
     game.setCaelumTime(9.f * 3600.f);
 }
@@ -218,8 +220,9 @@ void frameStep(float dt)
     else
     {
         if (tool != T_NONE) tool = T_NONE;
-        fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt);
+        if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt);
         updateTutorial(dt); updateJob(dt);
+        string act = takeAction(dt); if (act != "") hitchAction(act, me);
         drawDash(me);
         if (story) towHome(me, dt);
     }

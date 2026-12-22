@@ -1152,6 +1152,12 @@ void Parser::ParseFileFormatVersion()
 
     m_current_module->fileformatversion.push_back(ffv);
     m_current_block = Keyword::INVALID;
+
+    // Rig It: named nodes only, so nothing has to be translated from the old numbering
+    if (ffv.version >= 450 && !m_any_named_node_defined)
+    {
+        m_sequential_importer.Init(false);
+    }
 }
 
 void Parser::ParseDirectiveDefaultSkin()

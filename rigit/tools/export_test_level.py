@@ -2,7 +2,7 @@
 
 Flat 1 km asphalt yard with
   - a garage: 2-post lift (physics actor), control post, workbench, floor guide lines and front wheel stops
-    that put the Redhorn pickup's lift points over the pads
+    that put the Solide pickup's lift points over the pads
   - one of every loose item in front (put there by the game script), a gas station outside (refuel works there)
   - one of each building type and tree type
   - a grade course: ramps at 6, 8, 12, 20 and 30 %, and a speed-bump strip

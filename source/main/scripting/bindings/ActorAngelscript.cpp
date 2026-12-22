@@ -225,6 +225,9 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void setShockCondition(int, float, float)", asMETHOD(Actor,setShockCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setPartHidden(const string &in, bool)", asMETHOD(Actor,setPartHidden), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setPartPaint(const string &in, color, color, float)", asMETHOD(Actor,setPartPaint), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "int getHookedActor(int)", asMETHOD(Actor,getHookedActor), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isHookTight(int)", asMETHOD(Actor,isHookTight), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void followPedals(BeamClass @+)", asMETHOD(Actor,followPedals), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getNodeByName(const string &in)", asMETHOD(Actor,getNodeByName), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelByNode(const string &in)", asMETHOD(Actor,getWheelByNode), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setSpringCondition(const string &in, const string &in, float, float)", asMETHOD(Actor,setSpringCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);

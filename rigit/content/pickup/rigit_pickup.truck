@@ -1,4 +1,4 @@
-Redhorn Pickup
+Solide U1500
 
 fileformatversion 450
 
@@ -48,14 +48,14 @@ end_section
 
 section -1 f0
 nodes2
-fr_A0Rd, -0.720, 0.435, -0.440, l, 8.2
-fr_A0Ru, -0.720, 0.735, -0.440, lc, 6.9
-fr_A0Ld, -0.720, 0.435, 0.440, l, 8.2
-fr_A0Lu, -0.720, 0.735, 0.440, lc, 6.9
-fr_A1Rd, -0.220, 0.495, -0.440, l, 17.4
-fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.5
-fr_A1Ld, -0.220, 0.495, 0.440, l, 17.4
-fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.5
+fr_A0Rd, -0.720, 0.435, -0.440, l, 8.4
+fr_A0Ru, -0.720, 0.735, -0.440, lc, 7.1
+fr_A0Ld, -0.720, 0.435, 0.440, l, 8.4
+fr_A0Lu, -0.720, 0.735, 0.440, lc, 7.1
+fr_A1Rd, -0.220, 0.495, -0.440, l, 17.6
+fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.7
+fr_A1Ld, -0.220, 0.495, 0.440, l, 17.6
+fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.7
 fr_A2Rd, 0.300, 0.495, -0.440, l, 17.3
 fr_A2Ru, 0.300, 0.795, -0.440, lc, 14.9
 fr_A2Ld, 0.300, 0.495, 0.440, l, 17.3
@@ -80,9 +80,9 @@ fr_B2Rd, 3.520, 0.465, -0.440, l, 13.6
 fr_B2Ru, 3.520, 0.765, -0.440, lc, 11.8
 fr_B2Ld, 3.520, 0.465, 0.440, l, 13.6
 fr_B2Lu, 3.520, 0.765, 0.440, lc, 11.8
-fr_B3Rd, 3.980, 0.465, -0.440, l, 8.5
+fr_B3Rd, 3.980, 0.465, -0.440, l, 9.4
 fr_B3Ru, 3.980, 0.765, -0.440, lc, 7.3
-fr_B3Ld, 3.980, 0.465, 0.440, l, 8.5
+fr_B3Ld, 3.980, 0.465, 0.440, l, 9.4
 fr_B3Lu, 3.980, 0.765, 0.440, lc, 7.3
 fr_LFR, -0.220, 0.360, -0.380, lc, 8.4
 fr_LRR, 0.220, 0.360, -0.380, lc, 8.4
@@ -99,6 +99,7 @@ fr_STL, 0.000, 0.920, 0.500, lc, 7.0
 fr_RKL, 0.170, 0.455, 0.371, lc, 7.0
 fr_RTL, 2.860, 0.950, 0.500, lc, 8.0
 fr_HT, 4.030, 0.540, 0.000, l, 8.0
+fr_HF, -0.820, 0.470, 0.000, l, 8.0
 beams
 set_beam_defaults 10000000, 1200, 220000, 2500000, 0.02
 fr_A0Rd, fr_A1Rd, i
@@ -416,6 +417,14 @@ fr_HT, fr_B2Lu, i
 fr_HT, fr_B2Ld, i
 fr_HT, fr_B3Lu, i
 fr_HT, fr_B3Ld, i
+fr_HF, fr_A0Ru, i
+fr_HF, fr_A0Rd, i
+fr_HF, fr_A1Ru, i
+fr_HF, fr_A1Rd, i
+fr_HF, fr_A0Lu, i
+fr_HF, fr_A0Ld, i
+fr_HF, fr_A1Lu, i
+fr_HF, fr_A1Ld, i
 contacters
 fr_A0Rd
 fr_A0Ld
@@ -436,23 +445,25 @@ fr_B2Ld
 fr_B3Rd
 fr_B3Ld
 fr_HT
+fr_HF
 lockgroups
+8, fr_HF, fr_HT
 7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_frame_0.mesh
-forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT
+forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT fr_HF
 end_section
 
 section -1 f1
 nodes2
-fr_A0Rd, -0.720, 0.435, -0.440, l, 8.2
-fr_A0Ru, -0.720, 0.735, -0.440, lc, 6.9
-fr_A0Ld, -0.720, 0.435, 0.440, l, 8.2
-fr_A0Lu, -0.720, 0.735, 0.440, lc, 6.9
-fr_A1Rd, -0.220, 0.495, -0.440, l, 17.4
-fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.5
-fr_A1Ld, -0.220, 0.495, 0.440, l, 17.4
-fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.5
+fr_A0Rd, -0.720, 0.435, -0.440, l, 8.4
+fr_A0Ru, -0.720, 0.735, -0.440, lc, 7.1
+fr_A0Ld, -0.720, 0.435, 0.440, l, 8.4
+fr_A0Lu, -0.720, 0.735, 0.440, lc, 7.1
+fr_A1Rd, -0.220, 0.495, -0.440, l, 17.6
+fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.7
+fr_A1Ld, -0.220, 0.495, 0.440, l, 17.6
+fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.7
 fr_A2Rd, 0.300, 0.495, -0.440, l, 17.3
 fr_A2Ru, 0.300, 0.795, -0.440, lc, 14.9
 fr_A2Ld, 0.300, 0.495, 0.440, l, 17.3
@@ -481,9 +492,9 @@ fr_B2Rd, 4.000, 0.465, -0.440, l, 13.6
 fr_B2Ru, 4.000, 0.765, -0.440, lc, 11.8
 fr_B2Ld, 4.000, 0.465, 0.440, l, 13.6
 fr_B2Lu, 4.000, 0.765, 0.440, lc, 11.8
-fr_B3Rd, 4.460, 0.465, -0.440, l, 8.5
+fr_B3Rd, 4.460, 0.465, -0.440, l, 9.4
 fr_B3Ru, 4.460, 0.765, -0.440, lc, 7.3
-fr_B3Ld, 4.460, 0.465, 0.440, l, 8.5
+fr_B3Ld, 4.460, 0.465, 0.440, l, 9.4
 fr_B3Lu, 4.460, 0.765, 0.440, lc, 7.3
 fr_LFR, -0.220, 0.360, -0.380, lc, 8.4
 fr_LRR, 0.220, 0.360, -0.380, lc, 8.4
@@ -500,6 +511,7 @@ fr_STL, 0.000, 0.920, 0.500, lc, 7.0
 fr_RKL, 0.170, 0.455, 0.371, lc, 7.0
 fr_RTL, 3.340, 0.950, 0.500, lc, 8.0
 fr_HT, 4.510, 0.540, 0.000, l, 8.0
+fr_HF, -0.820, 0.470, 0.000, l, 8.0
 beams
 set_beam_defaults 10000000, 1200, 220000, 2500000, 0.02
 fr_A0Rd, fr_A1Rd, i
@@ -839,6 +851,14 @@ fr_HT, fr_B2Lu, i
 fr_HT, fr_B2Ld, i
 fr_HT, fr_B3Lu, i
 fr_HT, fr_B3Ld, i
+fr_HF, fr_A0Ru, i
+fr_HF, fr_A0Rd, i
+fr_HF, fr_A1Ru, i
+fr_HF, fr_A1Rd, i
+fr_HF, fr_A0Lu, i
+fr_HF, fr_A0Ld, i
+fr_HF, fr_A1Lu, i
+fr_HF, fr_A1Ld, i
 contacters
 fr_A0Rd
 fr_A0Ld
@@ -861,23 +881,25 @@ fr_B2Ld
 fr_B3Rd
 fr_B3Ld
 fr_HT
+fr_HF
 lockgroups
+8, fr_HF, fr_HT
 7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_frame_1.mesh
-forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_B0Rd fr_B0Ru fr_B0Ld fr_B0Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT
+forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_B0Rd fr_B0Ru fr_B0Ld fr_B0Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT fr_HF
 end_section
 
 section -1 f2
 nodes2
-fr_A0Rd, -0.720, 0.435, -0.440, l, 8.2
-fr_A0Ru, -0.720, 0.735, -0.440, lc, 6.9
-fr_A0Ld, -0.720, 0.435, 0.440, l, 8.2
-fr_A0Lu, -0.720, 0.735, 0.440, lc, 6.9
-fr_A1Rd, -0.220, 0.495, -0.440, l, 17.4
-fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.5
-fr_A1Ld, -0.220, 0.495, 0.440, l, 17.4
-fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.5
+fr_A0Rd, -0.720, 0.435, -0.440, l, 8.4
+fr_A0Ru, -0.720, 0.735, -0.440, lc, 7.1
+fr_A0Ld, -0.720, 0.435, 0.440, l, 8.4
+fr_A0Lu, -0.720, 0.735, 0.440, lc, 7.1
+fr_A1Rd, -0.220, 0.495, -0.440, l, 17.6
+fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.7
+fr_A1Ld, -0.220, 0.495, 0.440, l, 17.6
+fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.7
 fr_A2Rd, 0.300, 0.495, -0.440, l, 17.3
 fr_A2Ru, 0.300, 0.795, -0.440, lc, 14.9
 fr_A2Ld, 0.300, 0.495, 0.440, l, 17.3
@@ -910,9 +932,9 @@ fr_B2Rd, 4.480, 0.465, -0.440, l, 13.6
 fr_B2Ru, 4.480, 0.765, -0.440, lc, 11.8
 fr_B2Ld, 4.480, 0.465, 0.440, l, 13.6
 fr_B2Lu, 4.480, 0.765, 0.440, lc, 11.8
-fr_B3Rd, 4.940, 0.465, -0.440, l, 8.5
+fr_B3Rd, 4.940, 0.465, -0.440, l, 9.4
 fr_B3Ru, 4.940, 0.765, -0.440, lc, 7.3
-fr_B3Ld, 4.940, 0.465, 0.440, l, 8.5
+fr_B3Ld, 4.940, 0.465, 0.440, l, 9.4
 fr_B3Lu, 4.940, 0.765, 0.440, lc, 7.3
 fr_LFR, -0.220, 0.360, -0.380, lc, 8.4
 fr_LRR, 0.220, 0.360, -0.380, lc, 8.4
@@ -929,6 +951,7 @@ fr_STL, 0.000, 0.920, 0.500, lc, 7.0
 fr_RKL, 0.170, 0.455, 0.371, lc, 7.0
 fr_RTL, 3.820, 0.950, 0.500, lc, 8.0
 fr_HT, 4.990, 0.540, 0.000, l, 8.0
+fr_HF, -0.820, 0.470, 0.000, l, 8.0
 beams
 set_beam_defaults 10000000, 1200, 220000, 2500000, 0.02
 fr_A0Rd, fr_A1Rd, i
@@ -1290,6 +1313,14 @@ fr_HT, fr_B2Lu, i
 fr_HT, fr_B2Ld, i
 fr_HT, fr_B3Lu, i
 fr_HT, fr_B3Ld, i
+fr_HF, fr_A0Ru, i
+fr_HF, fr_A0Rd, i
+fr_HF, fr_A1Ru, i
+fr_HF, fr_A1Rd, i
+fr_HF, fr_A0Lu, i
+fr_HF, fr_A0Ld, i
+fr_HF, fr_A1Lu, i
+fr_HF, fr_A1Ld, i
 contacters
 fr_A0Rd
 fr_A0Ld
@@ -1314,23 +1345,25 @@ fr_B2Ld
 fr_B3Rd
 fr_B3Ld
 fr_HT
+fr_HF
 lockgroups
+8, fr_HF, fr_HT
 7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_frame_2.mesh
-forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_M0Rd fr_M0Ru fr_M0Ld fr_M0Lu fr_B0Rd fr_B0Ru fr_B0Ld fr_B0Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT
+forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_M0Rd fr_M0Ru fr_M0Ld fr_M0Lu fr_B0Rd fr_B0Ru fr_B0Ld fr_B0Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT fr_HF
 end_section
 
 section -1 f3
 nodes2
-fr_A0Rd, -0.720, 0.435, -0.440, l, 8.2
-fr_A0Ru, -0.720, 0.735, -0.440, lc, 6.9
-fr_A0Ld, -0.720, 0.435, 0.440, l, 8.2
-fr_A0Lu, -0.720, 0.735, 0.440, lc, 6.9
-fr_A1Rd, -0.220, 0.495, -0.440, l, 17.4
-fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.5
-fr_A1Ld, -0.220, 0.495, 0.440, l, 17.4
-fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.5
+fr_A0Rd, -0.720, 0.435, -0.440, l, 8.4
+fr_A0Ru, -0.720, 0.735, -0.440, lc, 7.1
+fr_A0Ld, -0.720, 0.435, 0.440, l, 8.4
+fr_A0Lu, -0.720, 0.735, 0.440, lc, 7.1
+fr_A1Rd, -0.220, 0.495, -0.440, l, 17.6
+fr_A1Ru, -0.220, 0.795, -0.440, lc, 14.7
+fr_A1Ld, -0.220, 0.495, 0.440, l, 17.6
+fr_A1Lu, -0.220, 0.795, 0.440, lc, 14.7
 fr_A2Rd, 0.300, 0.495, -0.440, l, 17.3
 fr_A2Ru, 0.300, 0.795, -0.440, lc, 14.9
 fr_A2Ld, 0.300, 0.495, 0.440, l, 17.3
@@ -1367,9 +1400,9 @@ fr_B2Rd, 4.960, 0.465, -0.440, l, 13.6
 fr_B2Ru, 4.960, 0.765, -0.440, lc, 11.8
 fr_B2Ld, 4.960, 0.465, 0.440, l, 13.6
 fr_B2Lu, 4.960, 0.765, 0.440, lc, 11.8
-fr_B3Rd, 5.420, 0.465, -0.440, l, 8.5
+fr_B3Rd, 5.420, 0.465, -0.440, l, 9.4
 fr_B3Ru, 5.420, 0.765, -0.440, lc, 7.3
-fr_B3Ld, 5.420, 0.465, 0.440, l, 8.5
+fr_B3Ld, 5.420, 0.465, 0.440, l, 9.4
 fr_B3Lu, 5.420, 0.765, 0.440, lc, 7.3
 fr_LFR, -0.220, 0.360, -0.380, lc, 8.4
 fr_LRR, 0.220, 0.360, -0.380, lc, 8.4
@@ -1386,6 +1419,7 @@ fr_STL, 0.000, 0.920, 0.500, lc, 7.0
 fr_RKL, 0.170, 0.455, 0.371, lc, 7.0
 fr_RTL, 4.300, 0.950, 0.500, lc, 8.0
 fr_HT, 5.470, 0.540, 0.000, l, 8.0
+fr_HF, -0.820, 0.470, 0.000, l, 8.0
 beams
 set_beam_defaults 10000000, 1200, 220000, 2500000, 0.02
 fr_A0Rd, fr_A1Rd, i
@@ -1769,6 +1803,14 @@ fr_HT, fr_B2Lu, i
 fr_HT, fr_B2Ld, i
 fr_HT, fr_B3Lu, i
 fr_HT, fr_B3Ld, i
+fr_HF, fr_A0Ru, i
+fr_HF, fr_A0Rd, i
+fr_HF, fr_A1Ru, i
+fr_HF, fr_A1Rd, i
+fr_HF, fr_A0Lu, i
+fr_HF, fr_A0Ld, i
+fr_HF, fr_A1Lu, i
+fr_HF, fr_A1Ld, i
 contacters
 fr_A0Rd
 fr_A0Ld
@@ -1795,11 +1837,13 @@ fr_B2Ld
 fr_B3Rd
 fr_B3Ld
 fr_HT
+fr_HF
 lockgroups
+8, fr_HF, fr_HT
 7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_frame_3.mesh
-forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_M0Rd fr_M0Ru fr_M0Ld fr_M0Lu fr_M1Rd fr_M1Ru fr_M1Ld fr_M1Lu fr_B0Rd fr_B0Ru fr_B0Ld fr_B0Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT
+forset names fr_A0Rd fr_A0Ru fr_A0Ld fr_A0Lu fr_A1Rd fr_A1Ru fr_A1Ld fr_A1Lu fr_A2Rd fr_A2Ru fr_A2Ld fr_A2Lu fr_A3Rd fr_A3Ru fr_A3Ld fr_A3Lu fr_A4Rd fr_A4Ru fr_A4Ld fr_A4Lu fr_A5Rd fr_A5Ru fr_A5Ld fr_A5Lu fr_M0Rd fr_M0Ru fr_M0Ld fr_M0Lu fr_M1Rd fr_M1Ru fr_M1Ld fr_M1Lu fr_B0Rd fr_B0Ru fr_B0Ld fr_B0Lu fr_B1Rd fr_B1Ru fr_B1Ld fr_B1Lu fr_B2Rd fr_B2Ru fr_B2Ld fr_B2Lu fr_B3Rd fr_B3Ru fr_B3Ld fr_B3Lu fr_LFR fr_LRR fr_UFR fr_URR fr_STR fr_RKR fr_RTR fr_LFL fr_LRL fr_UFL fr_URL fr_STL fr_RKL fr_RTL fr_HT fr_HF
 end_section
 
 section -1 axle&f0
@@ -2455,7 +2499,7 @@ end_section
 section -1 coil_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 92000, 6200, 0.60, 0.60, 1.098, i
+hR_BL, fr_STR, 92000, 6200, 0.60, 0.60, 1.099, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_R.mesh
 forset names fr_STR hR_BL fr_LFR fr_LRR fr_UFR
@@ -2524,7 +2568,7 @@ end_section
 section -1 coil_L
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 92000, 6200, 0.60, 0.60, 1.098, i
+hL_BL, fr_STL, 92000, 6200, 0.60, 0.60, 1.099, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_coil_L.mesh
 forset names fr_STL hL_BL fr_LFL fr_LRL fr_UFL
@@ -12776,6 +12820,7 @@ dk_2tR, 3.920, 1.220, -0.950, l, 17.0
 dk_2tL, 3.920, 1.220, 0.950, l, 17.0
 bm_M, 2.920, 2.020, 0.000, l, 45.0
 bm_T, 4.340, 2.170, 0.000, l, 35.0
+tb_T, 5.090, 0.430, 0.000, lh, 28.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_A4Ru, i
@@ -13036,6 +13081,9 @@ dk_2tR, bm_T, i
 dk_2tL, bm_M, i
 dk_2tL, bm_T, i
 bm_M, bm_T, i
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+tb_T, fr_B3Rd, i
+tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
@@ -13043,9 +13091,19 @@ dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
+set_beam_defaults 1600000, 4000, 4000000, 6000000, 0.02
+commands2
+bm_T, tb_T, 0.11, 0.11, 0.657, 1.03, 3, 4, n, Tow_bar
+hooks
+tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope
+contacters
+tb_T
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_bed_tow.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_0tR dk_0tL dk_1tR dk_1tL dk_2tR dk_2tL bm_M bm_T
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_tow_bar.mesh
+forset names tb_T bm_T bm_M fr_B3Rd fr_B3Ld fr_B2Rd fr_B2Ld
 submesh
 texcoords
 dk_0oL, 0, 0
@@ -13099,6 +13157,7 @@ dk_2tR, 4.400, 1.220, -0.950, l, 17.0
 dk_2tL, 4.400, 1.220, 0.950, l, 17.0
 bm_M, 3.400, 2.020, 0.000, l, 45.0
 bm_T, 4.820, 2.170, 0.000, l, 35.0
+tb_T, 5.570, 0.430, 0.000, lh, 28.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_A5Ru, i
@@ -13359,6 +13418,9 @@ dk_2tR, bm_T, i
 dk_2tL, bm_M, i
 dk_2tL, bm_T, i
 bm_M, bm_T, i
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+tb_T, fr_B3Rd, i
+tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
@@ -13366,9 +13428,19 @@ dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
+set_beam_defaults 1600000, 4000, 4000000, 6000000, 0.02
+commands2
+bm_T, tb_T, 0.11, 0.11, 0.657, 1.03, 3, 4, n, Tow_bar
+hooks
+tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope
+contacters
+tb_T
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_bed_tow.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_0tR dk_0tL dk_1tR dk_1tL dk_2tR dk_2tL bm_M bm_T
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_tow_bar.mesh
+forset names tb_T bm_T bm_M fr_B3Rd fr_B3Ld fr_B2Rd fr_B2Ld
 submesh
 texcoords
 dk_0oL, 0, 0
@@ -13422,6 +13494,7 @@ dk_2tR, 4.880, 1.220, -0.950, l, 17.0
 dk_2tL, 4.880, 1.220, 0.950, l, 17.0
 bm_M, 3.880, 2.020, 0.000, l, 45.0
 bm_T, 5.300, 2.170, 0.000, l, 35.0
+tb_T, 6.050, 0.430, 0.000, lh, 28.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_M0Ru, i
@@ -13682,6 +13755,9 @@ dk_2tR, bm_T, i
 dk_2tL, bm_M, i
 dk_2tL, bm_T, i
 bm_M, bm_T, i
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+tb_T, fr_B3Rd, i
+tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
@@ -13689,9 +13765,19 @@ dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
+set_beam_defaults 1600000, 4000, 4000000, 6000000, 0.02
+commands2
+bm_T, tb_T, 0.11, 0.11, 0.657, 1.03, 3, 4, n, Tow_bar
+hooks
+tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope
+contacters
+tb_T
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_bed_tow.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_0tR dk_0tL dk_1tR dk_1tL dk_2tR dk_2tL bm_M bm_T
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_tow_bar.mesh
+forset names tb_T bm_T bm_M fr_B3Rd fr_B3Ld fr_B2Rd fr_B2Ld
 submesh
 texcoords
 dk_0oL, 0, 0
@@ -13745,6 +13831,7 @@ dk_2tR, 5.360, 1.220, -0.950, l, 17.0
 dk_2tL, 5.360, 1.220, 0.950, l, 17.0
 bm_M, 4.360, 2.020, 0.000, l, 45.0
 bm_T, 5.780, 2.170, 0.000, l, 35.0
+tb_T, 6.530, 0.430, 0.000, lh, 28.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_M1Ru, i
@@ -14005,6 +14092,9 @@ dk_2tR, bm_T, i
 dk_2tL, bm_M, i
 dk_2tL, bm_T, i
 bm_M, bm_T, i
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+tb_T, fr_B3Rd, i
+tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
@@ -14012,9 +14102,19 @@ dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
+set_beam_defaults 1600000, 4000, 4000000, 6000000, 0.02
+commands2
+bm_T, tb_T, 0.11, 0.11, 0.657, 1.03, 3, 4, n, Tow_bar
+hooks
+tb_T, hookrange 1.1, speedcoef 0.6, maxforce 900000, hookgroup -6, lockgroup 8, shortlimit 0.03, norope
+contacters
+tb_T
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_bed_tow.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_0tR dk_0tL dk_1tR dk_1tL dk_2tR dk_2tL bm_M bm_T
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_tow_bar.mesh
+forset names tb_T bm_T bm_M fr_B3Rd fr_B3Ld fr_B2Rd fr_B2Ld
 submesh
 texcoords
 dk_0oL, 0, 0
@@ -14062,7 +14162,7 @@ dk_sR, 3.920, 0.600, -0.720, l, 15.0
 dk_sL, 3.920, 0.600, 0.720, l, 15.0
 dk_rR, 1.700, 1.690, -0.800, l, 15.0
 dk_rL, 1.700, 1.690, 0.800, l, 15.0
-fw_P, 2.820, 1.160, 0.000, l, 60.0
+fw_P, 2.820, 1.160, 0.000, lh, 60.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_A4Ru, i
@@ -14258,8 +14358,8 @@ dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
-lockgroups
-5, fw_P
+hooks
+fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 5.527273, 0.500000, -0.305000, 0, 0, 0, pickup_bed_fifth.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_rR dk_rL fw_P
@@ -14300,7 +14400,7 @@ dk_sR, 4.400, 0.600, -0.720, l, 15.0
 dk_sL, 4.400, 0.600, 0.720, l, 15.0
 dk_rR, 2.180, 1.690, -0.800, l, 15.0
 dk_rL, 2.180, 1.690, 0.800, l, 15.0
-fw_P, 3.300, 1.160, 0.000, l, 60.0
+fw_P, 3.300, 1.160, 0.000, lh, 60.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_A5Ru, i
@@ -14496,8 +14596,8 @@ dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
-lockgroups
-5, fw_P
+hooks
+fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 6.400000, 0.500000, -0.305000, 0, 0, 0, pickup_bed_fifth.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_rR dk_rL fw_P
@@ -14538,7 +14638,7 @@ dk_sR, 4.880, 0.600, -0.720, l, 15.0
 dk_sL, 4.880, 0.600, 0.720, l, 15.0
 dk_rR, 2.660, 1.690, -0.800, l, 15.0
 dk_rL, 2.660, 1.690, 0.800, l, 15.0
-fw_P, 3.780, 1.160, 0.000, l, 60.0
+fw_P, 3.780, 1.160, 0.000, lh, 60.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_M0Ru, i
@@ -14734,8 +14834,8 @@ dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
-lockgroups
-5, fw_P
+hooks
+fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 7.272727, 0.500000, -0.305000, 0, 0, 0, pickup_bed_fifth.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_rR dk_rL fw_P
@@ -14776,7 +14876,7 @@ dk_sR, 5.360, 0.600, -0.720, l, 15.0
 dk_sL, 5.360, 0.600, 0.720, l, 15.0
 dk_rR, 3.140, 1.690, -0.800, l, 15.0
 dk_rL, 3.140, 1.690, 0.800, l, 15.0
-fw_P, 4.260, 1.160, 0.000, l, 60.0
+fw_P, 4.260, 1.160, 0.000, lh, 60.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 dk_0oR, fr_M1Ru, i
@@ -14972,8 +15072,8 @@ dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
-lockgroups
-5, fw_P
+hooks
+fw_P, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -7, lockgroup 5, shortlimit 0.03, norope
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, 8.145455, 0.500000, -0.305000, 0, 0, 0, pickup_bed_fifth.mesh
 forset names dk_0oR dk_0iR dk_0oL dk_0iL dk_1oR dk_1iR dk_1oL dk_1iL dk_2oR dk_2iR dk_2oL dk_2iL dk_sR dk_sL dk_rR dk_rL fw_P
@@ -14996,6 +15096,18 @@ dk_0oR, dk_0oL, dk_rL, c
 dk_0oR, dk_rL, dk_rR, c
 end_section
 
+section -1 bed_tow&axle
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+shocks
+ax_RI, fr_RTR, 110000, 2500, 0.80, 0.80, 1.0, i
+end_section
+
+section -1 bed_fifth&axle
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+shocks
+ax_RI, fr_RTR, 120000, 2500, 0.80, 0.80, 1.0, i
+end_section
+
 section -1 leaf_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
@@ -15006,6 +15118,18 @@ section -1 shock_R
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
 ax_RU, fr_RTR, 200, 4600, 0.90, 0.90, 1.0, i
+end_section
+
+section -1 bed_tow&axle
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+shocks
+ax_LI, fr_RTL, 110000, 2500, 0.80, 0.80, 1.0, i
+end_section
+
+section -1 bed_fifth&axle
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+shocks
+ax_LI, fr_RTL, 120000, 2500, 0.80, 0.80, 1.0, i
 end_section
 
 section -1 leaf_L

@@ -107,10 +107,10 @@ def build(out):
     C.append((-5.0, -2.2, 0, 1.75, -Z, -Z+0.5))
     for i in range(12): m.box(P(('red', 'blue', 'green', 'yellow', 'white', 'dark')[i % 6]), -4.8+(i % 6)*0.45, -4.6+(i % 6)*0.45, 0.54+(i//6)*0.6, 0.80+(i//6)*0.6, -Z+0.12, -Z+0.32)
     m.box('rigit_sign_paint', -4.5, -2.7, 2.0, 2.45, -Z+0.01, -Z+0.05)
-    # parts rack
-    for y in (0.3, 1.1, 1.9): m.box(P('steel'), -5.2, -0.8, y, y+0.05, Z-0.7, Z)
-    C.append((-5.2, -0.8, 0, 1.95, Z-0.7, Z))
-    for x in (-5.2, -0.86): m.box(P('dark'), x, x+0.06, 0, 2.1, Z-0.7, Z-0.64)
+    # parts rack: three shelves deep enough for body panels, each one solid by itself so parts can lie on them
+    for y in (0.30, 1.10, 1.90): solid('steel', -6.4, -0.4, y, y+0.05, Z-1.0, Z); m.box(P('yellow'), -6.4, -0.4, y-0.05, y+0.05, Z-1.02, Z-1.0)
+    for x in (-6.44, -3.43, -0.42):
+        solid('dark', x, x+0.06, 0, 2.6, Z-1.0, Z-0.94); m.box(P('dark'), x, x+0.06, 0, 2.6, Z-0.06, Z); m.box(P('dark'), x+0.01, x+0.05, 2.5, 2.56, Z-1.0, Z)
     # lift control post
     solid('dark', 0.55, 0.75, 0, 1.0, 1.95, 2.15); solid('yellow', 0.45, 0.85, 1.0, 1.6, 1.90, 2.20)
     m.box(P('red'), 0.86, 0.88, 1.38, 1.48, 1.98, 2.06); m.box(P('dark'), 0.86, 0.88, 1.18, 1.28, 1.98, 2.06)
