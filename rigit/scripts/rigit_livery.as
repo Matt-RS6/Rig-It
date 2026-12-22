@@ -207,7 +207,7 @@ string lvState() { return lvPack(lv, lvRig.frame) + "|" + (lvPaint ? lvHex(lvC1)
 void lvSetState(string s)
 {
     int e = s.findLast("|"); lv = lvUnpack(s.substr(0, e)); string p = s.substr(e + 1); lvPaint = p != "-";
-    if (lvPaint) { array<string>@ f = p.split(","); lvC1 = lvUnhex(f[0]); lvC2 = lvUnhex(f[1]); } if (lvSel >= int(lv.length())) lvSel = -1; lvHeld = false; lvDirty = true;
+    if (lvPaint) { array<string>@ f = p.split(","); lvC1 = lvUnhex(f[0]); lvC2 = lvUnhex(f[1]); } else { lvC1 = lvWas1[S_CAB]; lvC2 = lvWas2[S_CAB]; } if (lvSel >= int(lv.length())) lvSel = -1; lvHeld = false; lvDirty = true;
 }
 /// Fit an old livery to another length of frame: what sat on the bed goes with the bed
 array<Decal@> lvRefit(string s, int frame)
