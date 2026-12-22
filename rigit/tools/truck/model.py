@@ -82,11 +82,13 @@ def hw(x, z): return pw(z, SEC)-.03*max(0, (-x-.1)/.66)
 hood_z = lambda x: pw(x, [(XF,1.07),(-.1,1.115),(XH,1.145),(XD,BELT),(9,BELT)])
 F = [-1,-.93,-.6,.6,.93,1]; RISE = [0,.006,.025,.025,.006,0]
 A0 = math.asin((.47-R)/AR)
-def arcpts(cx): return [(cx-AR*math.cos(t), R+AR*math.sin(t)) for t in frange(A0, math.pi-A0, 8)]
-def lower(cx):
-    P = arcpts(cx); P[0] = (P[0][0], .47); P[-1] = (P[-1][0], .47); return lambda x: .47 if x <= P[0][0] or x >= P[-1][0] else pw(x, P)
-def crossings(cx, z):
-    P = arcpts(cx); return [a+(c-a)*(z-b)/(d-b) for (a, b), (c, d) in zip(P, P[1:]) if (b-z)*(d-z) < 0]
+def arcpts(cx, r=AR): return [(cx-r*math.cos(t), R+r*math.sin(t)) for t in frange(A0, math.pi-A0, 8)]
+TUB = .545                                  # wheel housings inside a bed: bigger than the arch, the tyre comes up a long way when it's loaded
+LINER = [(-.545,.47),(-.54,.64),(-.465,.705),(-.24,.80),(-.10,.905),(.14,.905),(.36,.80),(.50,.66),(.545,.47)]      # and behind the front fenders, room to steer
+def lower(cx, r=AR):
+    P = arcpts(cx, r); P[0] = (P[0][0], .47); P[-1] = (P[-1][0], .47); return lambda x: .47 if x <= P[0][0] or x >= P[-1][0] else pw(x, P)
+def crossings(cx, z, r=AR):
+    P = arcpts(cx, r); return [a+(c-a)*(z-b)/(d-b) for (a, b), (c, d) in zip(P, P[1:]) if (b-z)*(d-z) < 0]
 def side(X, lo, hi, sd, s, wide=0):
     for a, b in zip(X, X[1:]):
         for z0, z1 in ((.47,.73),(.73,.95),(.95,None)):
@@ -95,15 +97,15 @@ def side(X, lo, hi, sd, s, wide=0):
             for p in (q(a,z0), q(b,z0), q(b,z1), q(a,z1)):
                 if not any((V(p)-V(u)).length < 1e-5 for u in U): U.append(p)
             if len(U) > 2: s.add(U, [tuple(range(len(U)))], PB if z1 == .73 else PA)
-def colsx(a, b, cx, extra=()):
+def colsx(a, b, cx, extra=(), r=AR):
     X = {a, b, *extra}
-    if cx is not None: X |= {p[0] for p in arcpts(cx)} | set(crossings(cx, .73))
+    if cx is not None: X |= {p[0] for p in arcpts(cx, r)} | set(crossings(cx, .73, r))
     out = []
     for x in sorted(X):
         if a <= x <= b and (not out or x-out[-1] > 1e-4): out.append(x)
     return out
-def tub(s, cx, sd, yi, m, wide=0):
-    P = arcpts(cx); n = len(P)
+def tub(s, cx, sd, yi, m, wide=0, P=None):
+    P = P or arcpts(cx); n = len(P)
     s.add([(x, sd*hw(wide or x, max(z,.47)), z) for x, z in P]+[(x, sd*yi, z) for x, z in P], [(i,i+1,n+i+1,n+i) for i in range(n-1)]+[tuple(range(n,2*n))], m)
 def row(x, z, k=1): return [(x, f*hw(x, z), z+r*k) for f, r in zip(F, RISE)]
 def strip(s, A, B, m=PA): n = len(A); s.add(A+B, [(i,i+1,n+i+1,n+i) for i in range(n-1)], m)
@@ -132,7 +134,7 @@ def front():
     for sd, sn in SIDES:
         p = 'fender_'+sn
         f = Soup(); side(colsx(XF, XD, 0, (-.1, XH)), lower(0), hood_z, sd, f); f.to(p, solid=.012, face_dir=(0,sd,0))
-        f = Soup(); tub(f, 0, sd, .58, BK); f.to(p, solid=.006)
+        f = Soup(); tub(f, 0, sd, .58, BK, P=LINER); f.to(p, solid=.006)
         f = Soup(); f.box((-.66, sd*.945-.012, .80), (-.54, sd*.945+.02, .85), AM); f.box((-.70, sd*.86, 1.0), (.60, sd*.885, 1.03), BK); f.to(p)
         f = Soup(); letters(f, 'U1500', (.545, sd*(hw(.545,.90)+.001), .902), (-sd,0,0), (0,sd,0), .060, .185, .006, gap=.36); f.to(p)
         for x0, x1, z0, z1, a0, a1, m in ((XF-.015,XF+.03,.865,1.03,.56,.86,LM), (XF-.015,XF+.03,.775,.845,.56,.86,AM)):
@@ -224,20 +226,23 @@ def cab(name, k, wagon=None):
     s = Soup(); s.box((.68,-.90,.45), (.70,.90,1.12), BK); s.box((.70,-.90,.44), (XB-.02 if wagon is None else W-.62,.90,.47), BK)
     if wagon is not None:                                                         # the load floor climbs over the axle
         x = W-.62; s.box((x-.02,-.90,.44), (x,.90,.70), IN); s.box((x,-.58,.68), (XB-.03,.58,.70), IN)
-        for sd in (-1, 1): s.box((x,sd*.58,.68), (W-.47,sd*.90,.70), IN); s.box((W-.47,sd*.58,.68), (W+.47,sd*.90,.90), IN); s.box((W+.47,sd*.58,.68), (XB-.03,sd*.90,.70), IN)
+        for sd in (-1, 1): s.box((x,sd*.58,.68), (W-.47,sd*.90,.70), IN); s.box((W-.47,sd*.58,.68), (W+.47,sd*.90,.94), IN); s.box((W+.47,sd*.58,.68), (XB-.03,sd*.90,.70), IN)
     s.prism([(.70,.47),(.70,.72),(1.0,.67),(1.35,.56),(1.62,.47)], -.18, .18, BK)      # tunnel over the transmission
     for x in ((.86, 1.55, XB-.14) if wagon is None else (.86, 1.55, 2.13)):
         for y in (-.44,.44): s.box((x-.05,y-.05,.435), (x+.05,y+.05,.445), RB)
     s.to(part)
-    h = Soup(); strip(h, row(XH,hood_z(XH)), row(XD,BELT), BK); h.to(part, solid=.012, face_dir=(0,0,1))
-    s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.72,1.13)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
-    ax = V((.55,0,.40)).normalized(); o = V((1.20,-.40,1.02)); u = V((0,1,0)); w = ax.cross(u).normalized()
-    s.tube([o+(u*math.cos(t)+w*math.sin(t))*.185 for t in frange(0,2*math.pi,14)], .014, 4, BK); s.tube([o-ax*.30,o], .022, 6, BK); s.beam(o-u*.18, o+u*.18, .05, .015, up=ax, m=BK); s.to(part)
+    front_seat_area(part)
     if four: bench(part, .96+.02)
     if name == 'suvx': bench(part, W-.62-1.36+.02, .20)
     if name == 'suv2': bench(part, .95, .12)
     if wagon is not None: wagon_tail(part, XB, name)
     if name == 'ext': s = Soup(); s.box((2.18,-.78,.47),(2.50,.78,.72),IN); s.beam((2.50,0,.74),(2.56,0,1.18),1.56,.09,up=(1,0,0),m=IN); s.to(part)
+def front_seat_area(part):
+    """Cowl, dash and steering wheel, the same in every cab"""
+    h = Soup(); strip(h, row(XH,hood_z(XH)), row(XD,BELT), BK); h.to(part, solid=.012, face_dir=(0,0,1))
+    s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.72,1.13)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
+    ax = V((.55,0,.40)).normalized(); o = V((1.20,-.40,1.02)); u = V((0,1,0)); w = ax.cross(u).normalized()
+    s.tube([o+(u*math.cos(t)+w*math.sin(t))*.185 for t in frange(0,2*math.pi,14)], .014, 4, BK); s.tube([o-ax*.30,o], .022, 6, BK); s.beam(o-u*.18, o+u*.18, .05, .015, up=ax, m=BK); s.to(part)
 
 def bench(part, dx=0, dz=0):
     s = Soup(); w = .80 if not dz else .56; s.box((1.33+dx,-w,.60+dz), (1.86+dx,w,.80+dz), IN); s.beam((1.86+dx,0,.74+dz), (1.96+dx,0,1.28+dz*.5), 2*w, .13, up=(1,0,0), m=IN); s.box((1.36+dx,-w+.05,.47+dz), (1.84+dx,w-.05,.60+dz), BK); s.to(part)
@@ -268,13 +273,13 @@ def pickup_bed(part, L):
     for sd, _ in SIDES:
         X = colsx(a, 0, W); lo = lower(W); b = Soup(); side(X, lo, lambda x: BELT, sd, b, wide=1)
         b.add([(a,sd*.94,BELT),(0,sd*.94,BELT),(0,sd*.80,BELT),(a,sd*.80,BELT)], [(0,1,2,3)])
-        Xi = colsx(a, 0, W, crossings(W,.68)); li = lambda x: max(.68, lo(x))
+        Xi = colsx(a, 0, W, crossings(W,.68,TUB), TUB); lt = lower(W, TUB); li = lambda x: max(.68, lt(x))
         b.add([(x,sd*.80,li(x)) for x in Xi]+[(x,sd*.80,BELT) for x in Xi], [(i,i+1,len(Xi)+i+1,len(Xi)+i) for i in range(len(Xi)-1)])
         for z0, z1, m in ((.47,.73,PB),(.73,.95,PA),(.95,BELT,PA)):
             for x in (0, a): quad(b, (x,sd*.80,z0), (x,sd*hw(1,z0),z0), (x,sd*hw(1,z1),z1), (x,sd*.80,z1), m)
-        tub(b, W, sd, .58, PA, wide=1); b.to(part, solid=.008, face_dir=(0,sd,0))
+        tub(b, W, sd, .58, PA, wide=1, P=arcpts(W, TUB)); b.to(part, solid=.008, face_dir=(0,sd,0))
     s = Soup(); taillights(s); s.to(part)
-    s = Soup(); s.add([(a,-.58,.68),(0,-.58,.68),(0,.58,.68),(a,.58,.68)], [(0,1,2,3)]); c0, c1 = crossings(W,.68)
+    s = Soup(); s.add([(a,-.58,.68),(0,-.58,.68),(0,.58,.68),(a,.58,.68)], [(0,1,2,3)]); c0, c1 = crossings(W,.68,TUB)
     for sd in (-1, 1):
         for p, q in ((a,c0),(c1,0)): s.add([(p,sd*.58,.68),(q,sd*.58,.68),(q,sd*.80,.68),(p,sd*.80,.68)], [(0,1,2,3)])
     s.to(part, solid=.012, face_dir=(0,0,1)); s = Soup()
@@ -365,7 +370,8 @@ def fifthbed():
         s.box((a+.05,sd*.50,DECK), (a+.42,sd*.97,DECK+.30), PA); s.box((a+.42,sd*.55,DECK+.05), (a+.428,sd*.92,DECK+.25), PB)
         s.box((-.01,sd*.42,DECK-.088), (.022,sd*.68,DECK-.012), RD); s.box((-.40,sd*.62,.36), (-.385,sd*.94,DECK-.10), RB)
     rack(s, a, DECK, 1.72)
-    # plate: a flat octagon with a V throat at the back, on a stand
+    # plate: a flat octagon with a V throat at the back, on a stand; its own mesh, it sits lower behind a lifted cab
+    s.to(p); p = 'fifth_plate'; TAIL.add(p); s = Soup()
     z = FW_Z; x = FW_X
     s.plate([(x-.36,-.22),(x-.22,-.42),(x+.16,-.42),(x+.40,-.26),(x+.40,-.17),(x+.10,-.045),(x-.02,-.045),(x-.05,0),(x-.05,0.0001),(x-.02,.045),(x+.10,.045),(x+.40,.17),(x+.40,.26),(x+.16,.42),(x-.22,.42),(x-.36,.22)], z-.05, z, BK)
     for sd in (-1, 1): s.prism([(x-.26,DECK),(x+.26,DECK),(x+.09,z-.05),(x-.09,z-.05)], sd*.32, sd*.38, FR)
@@ -387,7 +393,7 @@ def frame(n):
         s.box((0,sd*.30,.50), (.12,sd*.41,.56), FR)                                  # engine mount
         for x in (.86, XBK(0)-.14): z = rail_z(n, x); s.box((x-.05,sd*.47,z-.03), (x+.05,sd*.84,z+.03), FR)         # cab outriggers
         for q in (-1, 1): x = e-1.08+q*.68; z = rail_z(n, x); s.box((x-.045,sd*.47,.50), (x+.045,sd*.58,max(z,.56)+.03), FR)   # spring hangers
-        s.box((e-1.08+.10,sd*.40,.62), (e-1.08+.18,sd*.475,.72), FR)                 # shock mount
+        s.box((e-1.08+.10,sd*.40,.62), (e-1.08+.18,sd*.475,.676), FR)                 # shock mount
     s.box((-.50,.475,.70), (-.22,.74,.725), FR); s.beam((-.36,.44,.54), (-.36,.50,.71), .10, .04, up=(1,0,0), m=FR)       # battery tray
     s.box((-.84,-.05,.41), (-.70,.05,.45), FR); s.box((-.86,-.05,.41), (-.82,.05,.52), YE)                                # front tow eye
     s.box((e-.02,-.10,.44), (e+.12,.10,.52), FR); s.tube([(e+.09,0,.52),(e+.09,0,.56)], .028, 8, CH)                         # hitch ball
@@ -519,4 +525,5 @@ def build():
     tailgate(); flatbed(); towbed(); tow_bar(); fifthbed(); trailer()
     for n in range(4): frame(n)
     engine_i4(); engine_v8(); driveline(); rear_end(); front_end(); wheel(); small()
+    import model_body; model_body.build()
     return parts
