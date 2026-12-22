@@ -28,6 +28,7 @@
 #include <angelscript.h>
 
 using namespace AngelScript;
+using namespace RoR;
 
 static void RigItSetPartDecals(Actor* a, std::string const& mesh, CScriptArray const& n, Ogre::Vector3 to_truck, float dirt)
 {
