@@ -105,8 +105,8 @@ def colsx(a, b, cx, extra=(), r=AR):
         if a <= x <= b and (not out or x-out[-1] > 1e-4): out.append(x)
     return out
 def tub(s, cx, sd, yi, m, wide=0, P=None):
-    P = P or arcpts(cx); n = len(P)
-    s.add([(x, sd*hw(wide or x, max(z,.47)), z) for x, z in P]+[(x, sd*yi, z) for x, z in P], [(i,i+1,n+i+1,n+i) for i in range(n-1)]+[tuple(range(n,2*n))], m)
+    in_ = .022 if P else 0; P = P or arcpts(cx); n = len(P)                   # a housing bigger than the arch ends behind the sheet metal
+    s.add([(x, sd*(hw(wide or x, max(z,.47))-in_), z) for x, z in P]+[(x, sd*yi, z) for x, z in P], [(i,i+1,n+i+1,n+i) for i in range(n-1)]+[tuple(range(n,2*n))], m)
 def row(x, z, k=1): return [(x, f*hw(x, z), z+r*k) for f, r in zip(F, RISE)]
 def strip(s, A, B, m=PA): n = len(A); s.add(A+B, [(i,i+1,n+i+1,n+i) for i in range(n-1)], m)
 SIDES = ((-1,'L'),(1,'R'))
