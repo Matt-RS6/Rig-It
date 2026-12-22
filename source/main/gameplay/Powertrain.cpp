@@ -63,9 +63,9 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
     {
         const float err = (idle - now) / idle;
         const float rich = 1.f / (1.f - spec.boost_share * (1.f - boost)); // a turbo engine without boost needs a bigger shot
-        m_idle_i = clampf(m_idle_i + err * dt * 0.9f, 0.f, 0.32f * rich);
+        m_idle_i = clampf(m_idle_i + err * dt * 0.9f, 0.f, (spec.diesel ? 0.45f : 0.32f) * rich);
         if (now > idle * 1.4f) m_idle_i = std::min(m_idle_i, 0.10f);
-        const float hold = now < idle * 1.25f ? clampf(m_idle_i + 1.1f * err, 0.f, std::min(0.8f, 0.48f * rich)) : 0.f;
+        const float hold = now < idle * 1.25f ? clampf(m_idle_i + (spec.diesel ? 2.2f : 1.1f) * err, 0.f, spec.diesel ? 1.f : 0.48f) : 0.f; // a diesel's governor doesn't give up easily: it walks away without any gas
         mixture = std::max(in.throttle, hold);
     }
     else { mixture = 0.f; m_idle_i = 0.10f; }
