@@ -123,7 +123,7 @@ def part(token, nodes, kg, inner=None, reach=99, tail=False, near=2, g='mount', 
 
 # ---------------------------------------------------------------- running gear
 # Everything that hangs on the axles comes once for each lift height (LIFT); the springs' travel stays about the same.
-BUMP, DROOP = (.145, .157), (.0966, .0966)                        # rear, front: metres until the rubber
+BUMP, DROOP = (.145, .0966), (.157, .0966)                        # rear, front: metres until the rubber
 def travel(a, b, k, L): d = math.dist(a, b); return f'{BUMP[k]/d:.3f}, {(DROOP[k]+L*.25)/d:.3f}'
 def tyre(s, slot, side, inner, outer, arm, driven, hang, place, grip):
     """The wheels that fit one hub. s: section condition around it; place(y out) = where a node that far out sits; hang: nodes that hold it"""

@@ -3531,8 +3531,8 @@ ax_LI, fr_A4Ld, i
 ax_DT, fr_A5Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.240, 0.160, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.240, 0.160, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.240, 0.260, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.240, 0.260, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -3654,8 +3654,8 @@ ax_LI, fr_A4Ld, i
 ax_DT, fr_A5Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.223, 0.168, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.223, 0.168, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.223, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.223, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -3780,8 +3780,8 @@ ax_LI, fr_A4Ld, i
 ax_DT, fr_A5Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.207, 0.175, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.207, 0.175, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.207, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.207, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -3906,8 +3906,8 @@ ax_LI, fr_A4Ld, i
 ax_DT, fr_A5Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.194, 0.180, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.194, 0.180, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.194, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.194, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -4468,8 +4468,8 @@ ax_LI, fr_A5Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.240, 0.160, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.240, 0.160, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.240, 0.260, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.240, 0.260, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -4591,8 +4591,8 @@ ax_LI, fr_A5Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.223, 0.168, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.223, 0.168, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.223, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.223, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -4717,8 +4717,8 @@ ax_LI, fr_A5Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.207, 0.175, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.207, 0.175, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.207, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.207, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -4843,8 +4843,8 @@ ax_LI, fr_A5Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.194, 0.180, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.194, 0.180, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.194, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.194, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -5405,8 +5405,8 @@ ax_LI, fr_M0Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.240, 0.160, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.240, 0.160, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.240, 0.260, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.240, 0.260, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -5528,8 +5528,8 @@ ax_LI, fr_M0Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.223, 0.168, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.223, 0.168, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.223, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.223, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -5654,8 +5654,8 @@ ax_LI, fr_M0Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.207, 0.175, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.207, 0.175, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.207, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.207, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -5780,8 +5780,8 @@ ax_LI, fr_M0Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.194, 0.180, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.194, 0.180, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.194, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.194, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -6342,8 +6342,8 @@ ax_LI, fr_M1Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.240, 0.160, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.240, 0.160, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.240, 0.260, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.240, 0.260, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -6465,8 +6465,8 @@ ax_LI, fr_M1Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.223, 0.168, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.223, 0.168, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.223, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.223, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -6591,8 +6591,8 @@ ax_LI, fr_M1Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.207, 0.175, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.207, 0.175, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.207, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.207, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -6717,8 +6717,8 @@ ax_LI, fr_M1Ld, i
 ax_DT, fr_B0Lu, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 100, 20, 0.194, 0.180, 1.0, i
-ax_LI, fr_RTL, 100, 20, 0.194, 0.180, 1.0, i
+ax_RI, fr_RTR, 100, 20, 0.194, 0.261, 1.0, i
+ax_LI, fr_RTL, 100, 20, 0.194, 0.261, 1.0, i
 contacters
 ax_RO
 ax_LO
@@ -7242,7 +7242,7 @@ hydros
 hR_SA, fr_RKR, 0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 100, 20, 0.228, 0.140, 1.0, i
+hR_BL, fr_STR, 100, 20, 0.140, 0.140, 1.0, i
 contacters
 hR_AO
 hR_BL
@@ -7300,7 +7300,7 @@ hydros
 hR_SA, fr_RKR, 0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 100, 20, 0.213, 0.148, 1.0, i
+hR_BL, fr_STR, 100, 20, 0.131, 0.148, 1.0, i
 contacters
 hR_AO
 hR_BL
@@ -7358,7 +7358,7 @@ hydros
 hR_SA, fr_RKR, 0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 100, 20, 0.199, 0.155, 1.0, i
+hR_BL, fr_STR, 100, 20, 0.123, 0.155, 1.0, i
 contacters
 hR_AO
 hR_BL
@@ -7416,7 +7416,7 @@ hydros
 hR_SA, fr_RKR, 0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 100, 20, 0.188, 0.161, 1.0, i
+hR_BL, fr_STR, 100, 20, 0.115, 0.161, 1.0, i
 contacters
 hR_AO
 hR_BL
@@ -7686,7 +7686,7 @@ hydros
 hL_SA, fr_RKL, -0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 100, 20, 0.228, 0.140, 1.0, i
+hL_BL, fr_STL, 100, 20, 0.140, 0.140, 1.0, i
 contacters
 hL_AO
 hL_BL
@@ -7744,7 +7744,7 @@ hydros
 hL_SA, fr_RKL, -0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 100, 20, 0.213, 0.148, 1.0, i
+hL_BL, fr_STL, 100, 20, 0.131, 0.148, 1.0, i
 contacters
 hL_AO
 hL_BL
@@ -7802,7 +7802,7 @@ hydros
 hL_SA, fr_RKL, -0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 100, 20, 0.199, 0.155, 1.0, i
+hL_BL, fr_STL, 100, 20, 0.123, 0.155, 1.0, i
 contacters
 hL_AO
 hL_BL
@@ -7860,7 +7860,7 @@ hydros
 hL_SA, fr_RKL, -0.290, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 100, 20, 0.188, 0.161, 1.0, i
+hL_BL, fr_STL, 100, 20, 0.115, 0.161, 1.0, i
 contacters
 hL_AO
 hL_BL
