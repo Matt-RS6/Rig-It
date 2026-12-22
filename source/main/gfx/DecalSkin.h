@@ -53,10 +53,12 @@ public:
 
     std::vector<Ogre::Vector3> pos, normals;   //!< all vertices, shared ones first, then submesh by submesh, as in FlexBody
     std::vector<Tri>           tris;
+    std::vector<int>           all;            //!< every triangle, painted or not, three numbers each
+    std::vector<int>           painted;        //!< for each of those: which of `tris`, or -1
     float                      radius = 0.f;
 
 private:
-    void                       FindVisible(std::vector<int> const& all);
+    void                       FindVisible();
 };
 
 /// The film on one panel
@@ -94,7 +96,8 @@ struct DecalHit
     float         distance = 1e9f;
 };
 
-/// Nearest painted triangle along a ray, on a panel in its present (bent) shape. Improves on `best`.
+/// What a ray meets first, on a panel in its present (bent) shape. Improves on `best`; glass, trim and hidden faces count as
+/// nothing painted, so you can't point through a window at the far door.
 void PickPanel(PaintPanel const& panel, Ogre::Vector3 const* pos, Ogre::Vector3 const& centre, Ogre::Vector3 const& to_truck,
                Ogre::Vector3 const& from, Ogre::Vector3 const& dir, DecalHit& best);
 

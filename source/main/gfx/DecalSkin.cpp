@@ -26,8 +26,8 @@ static const char* DECAL_RG = "RigItItemsRG";
 static const Vector3 FACE_A[DECAL_FACES] = { Vector3(1,0,0), Vector3(-1,0,0), Vector3(0,0,1), Vector3(0,0,1), Vector3(0,0,-1) };  // to the right as you look at it
 static const Vector3 FACE_B[DECAL_FACES] = { Vector3(0,1,0), Vector3(0,1,0), Vector3(1,0,0), Vector3(0,1,0), Vector3(0,1,0) };     // up
 static const Vector3 FACE_N[DECAL_FACES] = { Vector3(0,0,1), Vector3(0,0,-1), Vector3(0,1,0), Vector3(-1,0,0), Vector3(1,0,0) };   // towards you
-static const float   LEAN = 0.34f;   // panels turned away further than 70 degrees don't take a decal from this side
-static const float   LIFT = 0.0012f; // film thickness, metres
+static const float   LEAN[DECAL_FACES] = { 0.34f, 0.34f, 0.7f, 0.34f, 0.34f }; // panels turned away further than 70 degrees don't take a decal from this side; from above 45, so a stripe on the hood doesn't run up the windshield posts
+static const float   LIFT = 0.0002f; // film thickness, metres. More would open gaps along the creases; depth bias does the rest
 
 // ------------------------------------------------------------------ the painted part of a mesh
 
@@ -60,7 +60,7 @@ std::shared_ptr<const PaintPanel> PaintPanel::Get(std::string const& name, std::
 
     MeshPtr mesh = MeshManager::getSingleton().load(name, resource_group);
     auto panel = std::make_shared<PaintPanel>();
-    std::vector<Vector2> uv; std::vector<int> all;
+    std::vector<Vector2> uv; std::vector<int>& all = panel->all;
     if (mesh->sharedVertexData) ReadVertices(mesh->sharedVertexData, panel->pos, panel->normals, uv);
     for (SubMesh* sm : mesh->getSubMeshes())
     {
@@ -83,6 +83,7 @@ std::shared_ptr<const PaintPanel> PaintPanel::Get(std::string const& name, std::
             }
             if (!ok) continue;
             for (int k = 0; k < 3; k++) all.push_back(t.v[k]);
+            panel->painted.push_back(-1);
             // the first two swatches of the palette are the paint, everything else is trim, chrome, rubber...
             const Vector2 c = uv[t.v[0]];
             const int swatch = (int)(c.y * 4.f) * 4 + (int)(c.x * 4.f);
@@ -90,18 +91,19 @@ std::shared_ptr<const PaintPanel> PaintPanel::Get(std::string const& name, std::
             t.lower = swatch == 1; t.seen = 0;
             t.normal = (panel->pos[t.v[1]] - panel->pos[t.v[0]]).crossProduct(panel->pos[t.v[2]] - panel->pos[t.v[0]]);
             if (t.normal.normalise() < 1e-9f) continue;
+            panel->painted.back() = (int)panel->tris.size();
             panel->tris.push_back(t);
         }
     }
     for (Vector3 const& p : panel->pos) panel->radius = std::max(panel->radius, p.length());
-    panel->FindVisible(all);
+    panel->FindVisible();
     s_known[name] = panel;
     return panel;
 }
 
 /// Look at the part by itself from each side, in a coarse grid: what is hidden behind other metal (the inside of a
-/// bed wall, a wheel well) takes no decal from there. `all`: every triangle of the mesh, three numbers each.
-void PaintPanel::FindVisible(std::vector<int> const& all)
+/// bed wall, a wheel well) takes no decal from there.
+void PaintPanel::FindVisible()
 {
     for (int f = 0; f < DECAL_FACES && !tris.empty(); f++)
     {
@@ -128,12 +130,14 @@ void PaintPanel::FindVisible(std::vector<int> const& all)
         static const float SPOT[7][3] = { {.34f,.33f,.33f}, {.7f,.15f,.15f}, {.15f,.7f,.15f}, {.15f,.15f,.7f}, {.46f,.46f,.08f}, {.46f,.08f,.46f}, {.08f,.46f,.46f} };
         for (Tri& t : tris)
         {
-            if (t.normal.dotProduct(FACE_N[f]) < LEAN) continue;
+            if (t.normal.dotProduct(FACE_N[f]) < LEAN[f]) continue;
+            int clear = 0;
             for (int s = 0; s < 7; s++)
             {
                 const Vector3 p = q[t.v[0]] * SPOT[s][0] + q[t.v[1]] * SPOT[s][1] + q[t.v[2]] * SPOT[s][2];
-                if (p.z > top[(int)((p.y - lo.y) / cell) * W + (int)((p.x - lo.x) / cell)] - 0.025f) { t.seen |= 1 << f; break; }
+                if (p.z > top[(int)((p.y - lo.y) / cell) * W + (int)((p.x - lo.x) / cell)] - 0.025f) clear++;
             }
+            if (clear > 2) t.seen |= 1 << f; // one spot may peep past an edge
         }
     }
 }
@@ -270,18 +274,21 @@ MaterialPtr DecalSkin::GetMaterial()
 void RoR::PickPanel(PaintPanel const& panel, Vector3 const* pos, Vector3 const& centre, Vector3 const& to_truck, Vector3 const& from, Vector3 const& dir, DecalHit& best)
 {
     const Vector3 o = from - centre;
-    for (PaintPanel::Tri const& t : panel.tris)
+    for (size_t i = 0; i < panel.painted.size(); i++)
     {
-        if (!t.seen) continue;
-        const Vector3 a = pos[t.v[0]], e1 = pos[t.v[1]] - a, e2 = pos[t.v[2]] - a, h = dir.crossProduct(e2); const float det = e1.dotProduct(h);
+        const int* w = &panel.all[i * 3];
+        const Vector3 a = pos[w[0]], e1 = pos[w[1]] - a, e2 = pos[w[2]] - a, h = dir.crossProduct(e2); const float det = e1.dotProduct(h);
         if (det < 1e-9f) continue; // edge on, or seen from behind
         const Vector3 s = o - a, q = s.crossProduct(e1); const float u = s.dotProduct(h) / det, v = dir.dotProduct(q) / det, d = e2.dotProduct(q) / det;
         if (u < 0.f || v < 0.f || u + v > 1.f || d < 0.f || d >= best.distance) continue;
-        int face = -1; float most = LEAN;
-        for (int f = 0; f < DECAL_FACES; f++) if ((t.seen & (1 << f)) && t.normal.dotProduct(FACE_N[f]) > most) { most = t.normal.dotProduct(FACE_N[f]); face = f; }
-        if (face < 0) continue;
-        best.distance = d; best.face = face; best.normal = t.normal;
-        best.at = panel.pos[t.v[0]] * (1.f - u - v) + panel.pos[t.v[1]] * u + panel.pos[t.v[2]] * v + to_truck;
+        best.distance = d; best.face = -1; if (panel.painted[i] < 0) continue;
+        PaintPanel::Tri const& t = panel.tris[panel.painted[i]];
+        const Vector3 at = panel.pos[w[0]] * (1.f - u - v) + panel.pos[w[1]] * u + panel.pos[w[2]] * v + to_truck;
+        // the outside of the truck, not the far wall of the cab or the bed
+        const bool out[DECAL_FACES] = { at.z > 0.3f, at.z < -0.3f, at.y > 0.85f, at.x < 1.3f, at.x > 1.9f }; float most = 0.f;
+        for (int f = 0; f < DECAL_FACES; f++)
+            if (out[f] && (t.seen & (1 << f)) && t.normal.dotProduct(FACE_N[f]) > most) { most = t.normal.dotProduct(FACE_N[f]); best.face = f; }
+        best.normal = t.normal; best.at = at;
     }
 }
 

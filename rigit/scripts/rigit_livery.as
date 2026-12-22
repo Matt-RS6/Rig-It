@@ -82,7 +82,7 @@ void lvLetters(array<float>@ o, Decal@ d, int face, float ca, float cb, float ux
     for (uint i = 0; i < d.text.length(); i++)
     {
         int g = GL_CHARS.findFirst(d.text.substr(i, 1)); if (g < 0) { x += LV_SPACE; continue; } g += d.font * n;
-        lvQuad(o, face, ca, cb, ux, uy, vx, vy, x / w + dx / w, GL_Y[g*2] + dy, (x + GL_W[g]) / w + dx / w, GL_Y[g*2+1] + dy, lean, GL_UV, g * 4, c, lo, hi); x += GL_W[g] + GL_GAP[d.font];
+        lvQuad(o, face, ca, cb, ux, uy, vx, vy, (x - GL_EDGE + dx) / w, GL_Y[g*2] + dy, (x + GL_W[g] + GL_EDGE + dx) / w, GL_Y[g*2+1] + dy, lean, GL_UV, g * 4, c, lo, hi); x += GL_W[g] + GL_GAP[d.font];
     }
 }
 void lvStick(array<float>@ o, Decal@ d, int face, float a, float b, float turn, bool flip)
@@ -296,7 +296,7 @@ bool lvCtrl() { return ImGui::IsKeyDown(KC_LCTRL) || ImGui::IsKeyDown(KC_RCTRL);
 string lvType(string s, uint most)
 {
     if (ImGui::IsKeyPressed(KC_BACKSPACE, true) && s.length() > 0) return s.substr(0, s.length() - 1);
-    for (uint i = 0; i < LV_KEY.length() && s.length() < most; i++) if (ImGui::IsKeyPressed(LV_KEY[i], true)) { string c = LV_CHAR.substr(i, 1); if (lvShift()) c = c == "7" ? "&" : c == "1" ? "!" : c == "3" ? "#" : c; if (c != " " || s != "") s += c; }
+    for (uint i = 0; i < LV_KEY.length() && s.length() < most; i++) if (ImGui::IsKeyPressed(LV_KEY[i], false)) { string c = LV_CHAR.substr(i, 1); if (lvShift()) c = c == "7" ? "&" : c == "1" ? "!" : c == "3" ? "#" : c; if (c != " " || s != "") s += c; }
     return s;
 }
 bool lvField(int id, vector2 a, vector2 s, string v, string empty)                                 // click to type; the text itself is kept by the caller
@@ -311,7 +311,7 @@ const color LV_INK = rgb(0x1b2025, 0.95f), LV_GOLD = rgb(0xf5bd3a), LV_DIM = rgb
 /// A decal in a box on the screen, as big as fits
 void lvThumb(Decal@ d, vector2 a, vector2 s)
 {
-    float r = d.ratio(); if (r > 6.f) r = 6.f; vector2 z(s.x, s.x / r); if (z.y > s.y) z = vector2(s.y * r, s.y); vector2 o = a + (s - z) * 0.5f;
+    float r = d.ratio(); if (r > 6.f && d.kind != LV_TEXT) r = 6.f; vector2 z(s.x, s.x / r); if (z.y > s.y) z = vector2(s.y * r, s.y); vector2 o = a + (s - z) * 0.5f;
     if (d.kind == LV_TEXT)
     {
         int n = GL_CHARS.length(); float k = z.y;
@@ -320,7 +320,7 @@ void lvThumb(Decal@ d, vector2 a, vector2 s)
             float x = 0.f; vector2 by = pass == 1 ? vector2(0, 0) : d.edge == 2 ? vector2(0.07f, 0.07f) * k : vector2(cos(e * 0.785398f), sin(e * 0.785398f)) * 0.055f * k;
             for (uint i = 0; i < d.text.length(); i++)
             {
-                int g = GL_CHARS.findFirst(d.text.substr(i, 1)); if (g < 0) { x += LV_SPACE; continue; } g += d.font * n; vector2 p = o + vector2(x, 1.f - GL_Y[g*2+1]) * k + by; dl.AddImage(lvTex, p, p + vector2(GL_W[g], GL_Y[g*2+1] - GL_Y[g*2]) * k, vector2(GL_UV[g*4], GL_UV[g*4+1]), vector2(GL_UV[g*4+2], GL_UV[g*4+3]), d.col[1 - pass]); x += GL_W[g] + GL_GAP[d.font];
+                int g = GL_CHARS.findFirst(d.text.substr(i, 1)); if (g < 0) { x += LV_SPACE; continue; } g += d.font * n; vector2 p = o + vector2(x - GL_EDGE, 1.f - GL_Y[g*2+1]) * k + by; dl.AddImage(lvTex, p, p + vector2(GL_W[g] + 2.f * GL_EDGE, GL_Y[g*2+1] - GL_Y[g*2]) * k, vector2(GL_UV[g*4], GL_UV[g*4+1]), vector2(GL_UV[g*4+2], GL_UV[g*4+3]), d.col[1 - pass]); x += GL_W[g] + GL_GAP[d.font];
             }
         }
         return;
@@ -352,8 +352,9 @@ bool lvSwatches(vector2 a, float w, color now_, color &out picked)              
 const float LVL = 384.f, LVR = 372.f, LVB = 74.f;                                                  // widths of the two panels, height of the bar
 Decal@ lvNew(int kind)
 {
-    Decal d; d.kind = kind; d.d = 0.95f; if (kind == LV_TEXT) { d.text = lvText; d.font = lvFont; d.h = 0.22f; d.col[1] = rgb(0x16181b); return d; }
-    d.h = DK_H[kind]; for (int k = 0; k < 3; k++) d.col[k] = rgb(DK_COL[kind * 3 + k]); if (DK_GROUP[kind] == 1 || DK_ID[kind].findFirst("rac") == 0) d.wide = 6.2f / (d.h * d.ratio()); if (DK_ID[kind].findFirst("pin") == 0 && kind != DK_ID.find("pin_scroll")) d.wide = 3.f / (d.h * d.ratio()); return d;
+    Decal d; d.kind = kind; d.d = 0.95f; bool pale = @lvRig != null && lvC1.r * 0.3f + lvC1.g * 0.59f + lvC1.b * 0.11f > 0.55f; color dark = rgb(0x16181b), light = rgb(0xf2efe6);      // something you can see on this paint
+    if (kind == LV_TEXT) { d.text = lvText; d.font = lvFont; d.h = 0.22f; d.col[0] = pale ? dark : light; d.col[1] = pale ? light : dark; return d; }
+    d.h = DK_H[kind]; for (int k = 0; k < 3; k++) d.col[k] = rgb(DK_COL[kind * 3 + k]); if (DK_COLORS[kind] == 1 && (DK_COL[kind*3] == 0xf2efe6 || DK_COL[kind*3] == 0x16181b)) d.col[0] = pale ? dark : light; if (DK_GROUP[kind] == 1 || DK_ID[kind].findFirst("rac") == 0) d.wide = 6.2f / (d.h * d.ratio()); if (DK_ID[kind].findFirst("pin") == 0 && kind != DK_ID.find("pin_scroll")) d.wide = 3.f / (d.h * d.ratio()); return d;
 }
 void lvTake(Decal@ d) { if (int(lv.length()) >= LV_MAX) { tell("That's " + LV_MAX + " decals, the most a truck can wear", true); return; } if (lvHeld && lvSel >= 0) lv.removeAt(lvSel); lv.insertLast(d); lvSel = lv.length() - 1; lvHeld = true; lvGrabAt = vector2(0, 0); }
 void lvDrop() { if (!lvHeld) return; lvHeld = false; lv.removeAt(lvSel); lvSel = -1; lvDirty = true; }
@@ -512,7 +513,7 @@ void lvBody(vector2 p, float wd)
 float lvListY = 0.f;
 void lvLayers(vector2 a, vector2 s)
 {
-    color w(1,1,1,1); fillBox(a, s, LV_INK); float m = 16 * U, wd = s.x - 2 * m; txt(F_HEAD, 34, a + vector2(16, 10) * U, w, "On the truck"); txtRight(F_TEXT, 19, a + vector2(s.x - m, 24 * U), LV_DIM, lv.length() + " of " + LV_MAX); vector2 p = a + vector2(m, 56 * U); int n = lv.length(); bool some = lvSel >= 0; float rowH = 46 * U, room = some ? 5 * rowH : s.y - 56 * U - LVB * U - 60 * U;
+    color w(1,1,1,1); fillBox(a, s, LV_INK); float m = 16 * U, wd = s.x - 2 * m; txt(F_HEAD, 34, a + vector2(16, 10) * U, w, "On the truck"); txtRight(F_TEXT, 19, a + vector2(s.x - m, 24 * U), LV_DIM, lv.length() + " of " + LV_MAX); vector2 p = a + vector2(m, 56 * U); int n = lv.length(); bool some = lvSel >= 0; float rowH = 46 * U, room = some ? (n < 1 ? 1 : n > 8 ? 8 : n) * rowH : s.y - 56 * U - LVB * U - 60 * U;
     float wh = ImGui::GetMouseWheel(); if (wh != 0.f && over(p, vector2(wd, room))) lvListY -= wh * rowH; float most = n * rowH - room; lvListY = clamp(lvListY, 0.f, most > 0.f ? most : 0.f);
     if (n == 0) txt(F_TEXT, 20, p + vector2(0, 8 * U), LV_DIM, "Nothing yet. What is higher in this list lies on top.", wd);
     dl.PushClipRect(p, p + vector2(wd, room), true);
