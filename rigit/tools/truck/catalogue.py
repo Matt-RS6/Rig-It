@@ -27,12 +27,16 @@ slot('bumper_front','Front bumper',        'Body')
 slot('bumper_rear', 'Rear bumper',         'Body')
 slot('bed',         'Bed',                 'Beds',      'tailgate')
 slot('tailgate',    'Tailgate',            'Body',      '', 'bed')
-slot('engine',      'Engine',              'Engine bay','hood? oil coolant exhaust', use='Makes the power.')
+slot('engine',      'Engine',              'Engines',   'hood? oil coolant starter exhaust', use='Makes the power.')
+slot('head',        'Cylinder head',       'Engines',   'hood? coolant intake manifold', 'engine', ride='engine', use='Closes the cylinders. The valves are in it.')      # head, intake, manifold: only the ones made for the engine family, see rigit_motor.as
+slot('intake',      'Intake manifold',     'Engines',   'hood?', 'head', ride='engine', use='Feeds the cylinders.')
+slot('manifold',    'Exhaust manifold',    'Engines',   'hood? exhaust', 'head', ride='engine', use='Takes the fumes from the cylinders to the exhaust.')
+slot('starter',     'Starter motor',       'Engines',   '', 'engine trans', 'up', use='Turns the engine over until it catches.')
 slot('radiator',    'Radiator',            'Engine bay','hood? coolant', use="Gets rid of the engine's heat.")
 slot('battery',     'Battery',             'Engine bay','hood?', use='Turns the starter and feeds the lights.')
-slot('exhaust',     'Exhaust',             'Engine bay','', '', 'up', use='Takes the fumes to the tail and keeps the noise down.')
+slot('exhaust',     'Exhaust',             'Engine bay','', 'manifold', 'up', use='Takes the fumes to the tail and keeps the noise down.')
 slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up', use='Holds 60 liters. What is in it comes along.')
-slot('trans',       'Transmission',        'Drivetrain','fluid driveshaft exhaust', '', 'up', use='Passes the power on, one gear at a time.')
+slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaft exhaust', '', 'up', use='Passes the power on, one gear at a time.')
 slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up', use='Carries the power back to the axle.')
 slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up', use='Splits the power between the rear wheels.')
 slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up', use='Carries the rear wheels, the brakes and the differential.')
@@ -67,7 +71,7 @@ check()
 
 # kind (= item name), title, slots it fits, kg, price, meshes
 KINDS = []
-def kind(id, title, slots, kg, price, mesh=None, units=0, power=0): KINDS.append(dict(id=id, title=title, slots=slots.split(), kg=kg, price=price, mesh=id if mesh is None else mesh, units=units, power=power))
+def kind(id, title, slots, kg, price, mesh=None, units=0): KINDS.append(dict(id=id, title=title, slots=slots.split(), kg=kg, price=price, mesh=id if mesh is None else mesh, units=units))
 kind('cab_single', 'Single cab',   'cab', 300,  900, units=0)
 kind('cab_ext',    'Extended cab', 'cab', 360, 1300, units=1)
 kind('cab_crew',   'Crew cab',     'cab', 430, 1800, units=2)
@@ -86,8 +90,19 @@ kind('bed_flat',  'Flatbed',         'bed', 230,  750, units=1)
 kind('bed_tow',   'Tow bed with boom','bed', 420, 2400, units=1)
 kind('bed_fifth', 'Fifth wheel bed', 'bed', 300, 1600, units=1)
 kind('tailgate', 'Tailgate', 'tailgate', 24, 150)
-kind('engine_i4', '2.4 four-cylinder', 'engine', 135,  700, power=1)
-kind('engine_v8', '5.2 V8',            'engine', 250, 2200, power=2)
+# engines are the bare long block; what is bolted to it are parts of their own. d = diesel, t = turbo
+kind('engine_i4',  '2.4 four-cylinder',       'engine',  96,  440)
+kind('engine_v6',  '3.6 V6',                  'engine', 138,  880)
+kind('engine_v8',  '5.2 V8',                  'engine', 178, 1420)
+kind('engine_d4',  '2.8 diesel four',         'engine', 160,  860)
+kind('engine_d4t', '2.8 turbo diesel four',   'engine', 164, 1120)
+kind('engine_d6',  '4.2 diesel V6',           'engine', 222, 1480)
+kind('engine_d6t', '4.2 turbo diesel V6',     'engine', 226, 1860)
+for f, n, h, i, m in (('i4','four-cylinder',(18,130),(7,70),(8,60)), ('v6','V6',(28,240),(12,120),(11,95)), ('v8','V8',(38,380),(14,190),(14,120)), ('d4','diesel four',(30,220),(9,85),(10,75)), ('d6','diesel V6',(46,360),(14,140),(12,110))):
+    v = f[0] == 'v' or f == 'd6'
+    kind('head_'+f, ('Cylinder heads, ' if v else 'Cylinder head, ')+n, 'head', *h); kind('intake_'+f, 'Intake manifold, '+n, 'intake', *i); kind('manifold_'+f, ('Exhaust manifolds, ' if v else 'Exhaust manifold, ')+n, 'manifold', *m)
+kind('manifold_d4t', 'Turbo and manifold, diesel four', 'manifold', 24, 620); kind('manifold_d6t', 'Turbo and manifolds, diesel V6', 'manifold', 30, 820)
+kind('starter', 'Starter motor', 'starter', 6, 85)
 kind('radiator', 'Radiator', 'radiator', 14, 130); kind('battery', 'Battery', 'battery', 17, 70)
 kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)
 kind('trans', '4-speed automatic', 'trans', 70, 600); kind('trans_m5', '5-speed manual', 'trans', 48, 520); kind('driveshaft', 'Driveshaft', 'driveshaft', 14, 120, 'driveshaft_1')
@@ -106,13 +121,21 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     hood='One piece, no scoops.', nose='Grille, headlights and turn signals in one piece.', fender_L='Bolts on beside the hood, inner liner included.', fender_R='Bolts on beside the hood, inner liner included.',
     bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
     bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
-    engine_i4='What it left the factory with.', engine_v8='Much more pull, for towing and heavy loads.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
+    engine_i4='What it left the factory with. Bare block.', engine_v6='Smoother and stronger than the four, lighter than the V8. Bare block.', engine_v8='Much more pull, for towing and heavy loads. Bare block.',
+    engine_d4='Slow, steady and easy on fuel. Bare block.', engine_d4t='Pulls like a V8 from low down. Bare block, takes the turbo manifold.', engine_d6='Heavy and patient, strong off idle. Bare block.', engine_d6t='The strongest there is, made to tow. Bare block, takes the turbo manifolds.',
+    head_i4='Valves, cam and cover, ready to bolt on.', head_v6='Both sides, valves and covers included.', head_v8='Both sides, valves and covers included.', head_d4='Valves, injectors and fuel lines included.', head_d6='Both sides, with injectors and fuel lines.',
+    intake_i4='Log, carburetor and air cleaner.', intake_v6='Sits in the valley, with carburetor and air cleaner.', intake_v8='Sits in the valley, with carburetor and air cleaner.', intake_d4='Plain cast log. The air filter comes with it.', intake_d6='Sits in the valley. The air filter comes with it.',
+    manifold_i4='Cast iron, with the pipe down to the exhaust.', manifold_v6='Both sides, with the pipes down to the exhaust.', manifold_v8='Both sides, with the pipes down to the exhaust.', manifold_d4='Cast iron, with the pipe down to the exhaust.', manifold_d6='Both sides, with the pipes down to the exhaust.',
+    manifold_d4t='Turbo, manifold and boost pipe. Only for the turbo engine.', manifold_d6t='Turbo, manifolds and boost pipe. Only for the turbo engine.', starter='One fits every engine.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
     fuel_tank='60 liters, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
     diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
 assert set(ABOUT) == set(KIND)
 
 FOUR_DOORS = ('cab_crew', 'cab_suv4', 'cab_suvx')
+def FAMILY(engine):
+    """what bolts to an engine: engine_d4t -> head_d4, intake_d4, manifold_d4t"""
+    f = engine[7:]; b = f.rstrip('t'); return dict(head='head_'+b, intake='intake_'+b, manifold='manifold_'+f, starter='starter')
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
 def stock(**over):
     """slot -> kind for a complete truck"""
@@ -120,12 +143,14 @@ def stock(**over):
     for s in SLOTS:
         i = s['id']; k = over[i] if i in over else STOCK.get(i) or next(k['id'] for k in KINDS if i in k['slots'])
         if k: out[i] = k
+    for i, k in FAMILY(out['engine']).items() if 'engine' in out else ():
+        if i not in over: out[i] = k
     if out.get('cab', '').startswith('cab_suv'): out.pop('bed', 0)
     if out.get('cab') not in FOUR_DOORS: out.pop('door_RL', 0); out.pop('door_RR', 0)
     if out.get('bed') not in ('bed_short','bed_long','bed_xlong'): out.pop('tailgate', 0)
     return out
 def config(n, fitted): return '+'.join(['f%d' % n]+sorted(set(fitted) | set(fitted.values())))
 # ready-made trucks for the vehicle list and for traffic: name, frame, changes from stock
-PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),
-           ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong')), ('Flatbed', 1, dict(bed='bed_flat')),
-           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_v8', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS})]
+PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext', engine='engine_v6')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),
+           ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong', engine='engine_d6')), ('Flatbed', 1, dict(bed='bed_flat', engine='engine_d4t')),
+           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_d6t', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2', engine='engine_v6')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS})]

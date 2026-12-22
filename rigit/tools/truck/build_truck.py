@@ -150,8 +150,12 @@ for sd, g in SIDE:
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
-for k in ('engine_i4','engine_v8'):
-    for _ in part(k, E, KIND[k]['kg'], 'mount', opt='c', only=('A1','A2'), meshes=(k,)): pass
+ENGINES = [k['id'] for k in KINDS if 'engine' in k['slots']]
+for k in ENGINES:                                         # the block carries the weight of everything that is bolted to it
+    for _ in part(k, E, KIND[k]['kg']+sum(KIND[q]['kg'] for q in FAMILY(k).values()), 'mount', opt='c', only=('A1','A2'), meshes=(k,)): pass
+for k in KINDS:
+    if k['slots'][0] in ('head','intake','manifold','starter'): section(k['id']+'&engine').body(k['id'], list(E))
+for f in ('d4','d6'): section(f'intake_{f}&engine&!manifold_{f}t').body('airfilter_'+f, list(E))      # a turbo breathes through its own
 T = {'tr_L':(.52,.56,.15),'tr_K':(.52,.56,-.15),'tr_T':(1.0,.62,0),'tr_R':(1.27,.47,0)}
 TX = 'fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld'
 for _ in part('trans', T, 60, 'mount', opt='c', only=('A2','A3','A4')): pass
@@ -298,7 +302,7 @@ def tension(cfg):
         for (a, b), g in s.beams.items(): k[a] += G[g][0]; k[b] += G[g][0]
     return N_, k
 need = collections.Counter()
-for c, ch in [(n, stock(**ch)) for _, n, ch in PRESETS]+[(n, stock(engine='engine_v8')) for n in range(4)]:
+for c, ch in [(n, stock(**ch)) for _, n, ch in PRESETS]+[(n, stock(engine=e)) for n in range(4) for e in ENGINES]:
     N_, k = tension(config(c, ch))
     for q in N_: need[q] = max(need[q], k[q]*.25e-6/LIMIT)
 for s in SEC:
@@ -316,19 +320,33 @@ for sd in 'RL':
 
 # ---------------------------------------------------------------- engines and gearing
 GEARS = '2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0'         # a four-speed automatic with a long top gear for the highway
-# engoption for our own drivetrain (gameplay/Powertrain): inertia, a = automatic / m = manual, converter stall rpm, converter torque ratio, oil and coolant litres, stall and idle rpm, idle mixtures
-ENG = {'engine_i4': ('1250, 4800, 262.0', '0.18, a, 2050, 2.1, 4.7, 10.0, 350, 780, 0.12, 0.06', '0.20, m, 0, 0, 4.7, 10.0, 350, 780, 0.12, 0.06'),
-       'engine_v8': ('1150, 4500, 455.0', '0.30, a, 1750, 1.9, 5.7, 15.0, 320, 680, 0.14, 0.07', '0.32, m, 0, 0, 5.7, 15.0, 320, 680, 0.14, 0.07')}
 GEARS5 = '3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0'  # the five-speed manual
-CURVE = {'engine_i4': (.55,.68,.80,.88,.94,.98,1.,.98,.92,.82,.68,.50), 'engine_v8': (.60,.78,.90,.97,1.,.99,.96,.90,.80,.67,.52,.36)}      # share of full torque every 500 rpm: they pull from low down and run out of breath up top
-for e, (line, auto, man) in ENG.items():
-    for t, g, opt in (('!trans_m5', GEARS, auto), ('trans_m5', GEARS5, man)):
+# For our own drivetrain (gameplay/Powertrain). shift = the automatic's light-foot shift points come from this (rpm / 1.6), red = redline, Nm = most torque,
+# drag = engine braking at the redline, J = inertia, stall/ratio = torque converter, oil and coolant litres, die = stalls below, turbo = seconds to spool, share of the torque that is boost, rpm with full boost
+# curve = share of full torque every 500 rpm. The gas engines pull from low down and run out of breath up top; the diesels are done by 4000
+def eng(shift, red, Nm, drag, J, stall, ratio, oil, water, die, curve, diesel=0, turbo=None): return dict(locals())
+ENG = dict(
+    engine_i4 = eng(1250, 4800, 262, 52.4, .18, 2050, 2.1, 4.7, 10.0, 350, (.55,.68,.80,.88,.94,.98,1.,.98,.92,.82,.68,.50)),
+    engine_v6 = eng(1180, 4800, 350, 66,   .24, 1900, 2.0, 5.2, 12.5, 330, (.56,.72,.85,.93,.98,1.,.99,.95,.88,.77,.62,.45)),
+    engine_v8 = eng(1090, 4500, 455, 91,   .30, 1750, 1.9, 5.7, 15.0, 320, (.60,.78,.90,.97,1.,.99,.96,.90,.80,.67,.52,.36)),
+    engine_d4 = eng(1120, 3900, 232, 46,   .30, 1700, 2.2, 6.6, 11.5, 380, (.62,.84,.95,1.,.99,.95,.89,.80,.62,.30,.0,.0), 1),
+    engine_d4t = eng(1060, 3900, 430, 50,  .32, 1750, 2.0, 7.0, 13.0, 380, (.42,.62,.84,1.,1.,.96,.89,.79,.60,.28,.0,.0), 1, (1.1, .46, 1500)),
+    engine_d6 = eng(1040, 3800, 372, 70,   .42, 1600, 2.0, 8.6, 16.5, 360, (.62,.85,.96,1.,.99,.94,.87,.76,.56,.25,.0,.0), 1),
+    engine_d6t = eng(1000, 3700, 640, 76,  .46, 1650, 1.9, 9.2, 18.5, 360, (.42,.62,.85,1.,1.,.95,.87,.75,.52,.22,.0,.0), 1, (1.3, .46, 1450)))
+IDLE, COLD_IDLE = 700, 1500                               # warm, and until the coolant is at 55 C
+assert list(ENG) == ENGINES
+for e, q in ENG.items():
+    k = e[7:]; line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {IDLE}, 0.12, 0.06, {q['drag']}, {q['diesel']}, {COLD_IDLE}"
+    for t, g, opt in (('!trans_m5', GEARS, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans_m5', GEARS5, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")):
         for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}&{t}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {g}')
         s = section(f'{e}&!diff&{t}'); s.line('engine', f'{line}, 3.42, {g}'); section(f'{e}&{t}').line('engoption', opt)
-    s = section(e); [s.line('torquecurve', f'{k*500}, {q:.2f}') for k, q in enumerate(CURVE[e])]
-for e, k in (('engine_i4', 'i4'), ('engine_v8', 'v8')):   # with the exhaust off it's a different animal
-    section(e).line('soundsources', f'en_T, rigit/starter_{k}'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_on'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_off')
-    section(e+'&!exhaust').line('soundsources', f'en_T, rigit/{k}_open'); section(e+'&!exhaust').line('soundsources', f'en_T, rigit/{k}_off')
+    s = section(e); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]
+    s.line('soundsources', f'en_T, rigit/starter_{k}'); s.line('soundsources', f'en_T, rigit/{k}_turn')
+    for c, at, w in (('&exhaust&manifold', 'fr_A5Rd', 'on'), ('&exhaust&manifold', 'fr_A5Rd', 'off'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
+        section(e+c).line('soundsources', f'{at}, rigit/{k}_{w}')
+    if q['diesel']: s.line('soundsources', f'en_T, rigit/{k.rstrip("t")}_clatter')
+    if q['turbo']: t = section(e+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f'en_T, rigit/{k}_whistle')
+    if q['turbo']: section(e+'&!manifold').line('engturbo', f"3, 1, 1, {q['turbo'][1]}, 99999")          # nothing to spin
 section('!engine').line('engine', f'1500, 4300, 50.0, 3.42, {GEARS}')
 
 # ---------------------------------------------------------------- write
@@ -424,4 +442,9 @@ def trailer():
         for q in (a, b): k[q] += G[g][0]; d[q] += G[g][1]
     w = sorted(((k[q]*.25e-6/s.nodes[q][3], d[q]*.5e-3/s.nodes[q][3], q) for q in s.nodes), reverse=True)[:4]
     print(f'trailer {len(s.nodes)} nodes {len(s.beams)} beams {sum(v[3] for v in s.nodes.values()):.0f} kg  stiffest', ', '.join(f'{q} {a:.2f}/{b:.2f}' for a, b, q in w))
-if __name__ == '__main__': main(); trailer()
+if __name__ == '__main__':
+    import sys
+    if 'engines' in sys.argv:                              # the numbers for tools/drivetrain/sim.cpp
+        for e, q in ENG.items():
+            kg = KIND[e]['kg']+sum(KIND[k]['kg'] for k in FAMILY(e).values()); print(e[7:], *(q[k] for k in ('shift','red','Nm','drag','J','stall','ratio','oil','water','die')), kg, q['diesel'], *((q['turbo']) or (1, 0, 1500)), *q['curve'])
+    else: main(); trailer()

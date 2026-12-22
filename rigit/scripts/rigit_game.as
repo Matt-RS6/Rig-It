@@ -12,6 +12,7 @@
 #include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
 #include "rigit_truck.as"
+#include "rigit_motor.as"
 #include "rigit_wrench.as"        // markers, what blocks what, engines off the truck
 #include "rigit_engine.as"
 #include "rigit_sound.as"
@@ -117,6 +118,7 @@ void startStory()
         {
             string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k));
             ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
+            if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece
             if (@a != null && db.exists(k + "eng")) { @info(a).eng = unpackEngine(db.getString(k + "eng")); dressItem(a); }
             if (@a == null || kindOf(kind) < 0) continue;
             if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } }
@@ -182,6 +184,7 @@ void load()
             array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
+        if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
     }
     else loadOld();
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }

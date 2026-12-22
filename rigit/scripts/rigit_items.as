@@ -42,6 +42,7 @@ string lower(string s)
     string o = "";
     for (uint i = 0; i < s.length(); i++) { uint8 c = s[i]; if (c >= 65 && c <= 90) c += 32; string ch = " "; ch[0] = c; o += ch; }
     int u = o.findFirst("suv"); if (u >= 0) o = o.substr(0, u) + "SUV" + o.substr(u + 3);
+    u = o.findFirst("v6"); if (u < 0) u = o.findFirst("v8"); if (u >= 0) o = o.substr(0, u) + "V" + o.substr(u + 1);
     return o;
 }
 /// at = the spot on the floor under its middle
@@ -49,7 +50,7 @@ ItemClass@ spawnItem(string kind, vector3 at, float yawDeg, float cond = 1.f)
 {
     ItemClass@ a = game.spawnItem(kind, at, yawDeg);
     if (@a == null) { game.log("[RigIt] could not spawn " + kind); return null; }
-    Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it); if (isEngine(kind)) { @it.eng = wholeEngine(kind, cond); dressItem(a); }
+    Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it); if (isEngine(kind)) { @it.eng = bareEngine(kind, cond); }
     @things = game.getAllItems();
     return a;
 }
@@ -196,7 +197,7 @@ void offerItems()
         if (it.kind == "wheel" || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
         if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + f1(it.cond * JUG) + " L)";
         if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
-        if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on the engine stand to take parts off it";
+        if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";
         offer("pick:" + best.getId(), (it.kind == "engine_stand" ? "Push the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
     }
 }

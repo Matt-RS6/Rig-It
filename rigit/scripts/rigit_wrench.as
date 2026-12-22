@@ -9,7 +9,7 @@
 
 const int F_OIL = 1000, F_WATER = 1001, F_TRANS = 1002, F_HOOD = 1003;      // where a list of slots says something else than a slot
 const array<string> F_KEY = {"oil", "coolant", "fluid", "hood?"};
-const array<string> F_DONE = {"Oil drained", "Coolant drained", "Fluid drained", "Hood off"}, F_TITLE = {"Engine oil", "Coolant", "Transmission fluid"}, F_ITEM = {"oil", "coolant", "atf"};
+const array<string> F_DONE = {"Oil drained", "Coolant drained", "Fluid drained", "Hood open or off"}, F_TITLE = {"Engine oil", "Coolant", "Transmission fluid"}, F_ITEM = {"oil", "coolant", "atf"};
 array<int> SL_RIDEI;                      // the slot a part stays on when that comes out, -1 = none
 array<int> SL_FIRST;                      // the first kind that fits, to know how big an empty place is
 void initWrench()
@@ -17,7 +17,7 @@ void initWrench()
     SL_RIDEI.resize(NS); SL_FIRST.resize(NS);
     for (uint i = 0; i < NS; i++) { SL_RIDEI[i] = slotOf(SL_RIDE[i]); SL_FIRST[i] = 0; for (int k = int(KD_ID.length()) - 1; k >= 0; k--) if (KD_FIT[k].find(i) >= 0) SL_FIRST[i] = k; }
 }
-bool bayPart(int s) { return SL_GROUP[s] == 3 && SL_OFFI[s].find(F_HOOD) >= 0; }
+bool bayPart(int s) { return SL_OFFI[s].find(F_HOOD) >= 0 && SL_ID[s] != "nose"; }
 /// Hood off, or standing open
 bool bayOpen(Rig@ r, BeamClass@ t) { return !r.has(S_HOOD); }
 float fluidCap(Rig@ r, int f) { if (f == F_TRANS) return r.kind[S_TRANS] == "trans_m5" ? 2.6f : 4.6f; BeamClass@ t = actorById(r.id); EngineClass@ e = null; if (@t != null) @e = t.getEngine(); return @e == null || !e.hasPowertrain() ? 5.f : f == F_OIL ? e.getOilCapacity() : e.getCoolantCapacity(); }
@@ -40,25 +40,13 @@ void moveOver(Rig@ from, Rig@ to, int s)
 {
     for (uint i = 0; i < NS; i++) if ((int(i) == s || SL_RIDEI[i] == s) && from.has(i)) { to.set(i, from.kind[i], from.cond[i]); to.c1[i] = from.c1[i]; to.c2[i] = from.c2[i]; to.dirt[i] = from.dirt[i]; from.kind[i] = ""; }
 }
-string famOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i + 1); }
-/// Heads, intakes and manifolds are made for one engine. "" if this one goes on, or what it is made for
-string wrongEngine(Rig@ r, int s, string k)
-{
-    if (SL_RIDEI[s] != S_ENGINE || S_ENGINE < 0 || !r.has(S_ENGINE)) return ""; string e = famOf(r.kind[S_ENGINE]), f = famOf(k); if (e == f) return "";
-    if (e.length() == 3 && e.substr(0, 2) == f) return "";                                              // the turbo diesel shares its parts with the plain one
-    if (f.length() == 3 && f.substr(0, 2) == e) return "";
-    int i = kindOf("engine_" + f); return "it is made for the " + (i < 0 ? "other engine" : lower(KD_TITLE[i]));
-}
 /// The part that belongs in a place, given what is there already
-string stockKind(Rig@ r, int s)
-{
-    if (SL_RIDEI[s] == S_ENGINE && r.has(S_ENGINE)) for (int pass = 0; pass < 2; pass++) for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && (pass == 1 ? wrongEngine(r, s, KD_ID[k]) == "" : famOf(KD_ID[k]) == famOf(r.kind[S_ENGINE]))) return KD_ID[k];
-    return KD_ID[SL_FIRST[s]];
-}
-/// A complete engine: the block and everything that rides on it
+string stockKind(Rig@ r, int s) { return onMotor(s) ? motorPart(r.has(S_ENGINE) ? r.kind[S_ENGINE] : "engine_i4", s) : KD_ID[SL_FIRST[s]]; }
+Rig@ bareEngine(string k, float cond) { Rig e; e.set(S_ENGINE, k, cond); return @e; }
+/// A complete one: the block and everything that rides on it
 Rig@ wholeEngine(string k, float cond)
 {
-    Rig e; e.set(S_ENGINE, k, cond); for (uint s = 0; s < NS; s++) if (SL_RIDEI[s] == S_ENGINE) e.set(s, stockKind(e, s), cond); return @e;
+    Rig@ e = bareEngine(k, cond); for (uint s = 0; s < NS; s++) if (SL_RIDEI[s] == S_ENGINE) e.set(s, stockKind(e, s), cond); return @e;
 }
 bool isEngine(string k) { int i = kindOf(k); return i >= 0 && KD_FIT[i].find(S_ENGINE) >= 0; }
 const vector3 STAND_AT(0.70f, 0.86f, 0.40f), BELL(0.36f, 0.60f, 0.f);         // where the back of an engine sits: on the stand, and on the truck
@@ -80,13 +68,8 @@ Rig@ unpackEngine(string p)
     for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
     if (!e.has(S_ENGINE)) return null; return @e;
 }
-/// What an engine is worth with these parts on it: it is sold complete, so what's missing comes off the price
-float engineCost(Rig@ e)
-{
-    int i = kindOf(e.kind[S_ENGINE]); float all = KD_PRICE[i], v = 0.f, parts = 0.f;
-    for (uint s = 0; s < NS; s++) if (SL_RIDEI[s] == S_ENGINE) { parts += kindCost(stockKind(e, s)); if (e.has(s)) v += kindCost(e.kind[s]) * e.cond[s]; }
-    float block = all - parts; if (block < all * 0.3f) block = all * 0.3f; return block * e.cond[S_ENGINE] + v;
-}
+/// What an engine and everything on it is worth
+float engineCost(Rig@ e) { float v = 0.f; for (uint s = 0; s < NS; s++) if (e.has(s)) v += kindCost(e.kind[s]) * e.cond[s]; return v; }
 
 /// How far what is bolted to an engine sticks out above the block
 float topOver(Rig@ e)
@@ -159,7 +142,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         }
         if (!done) { ok = false; if (@list == null) return false; }
     }
-    string q = !off ? wrongEngine(r, s, k) : ""; if (q == "" && @t != null) q = off ? offProblem(r, t, s) : onProblem(r, t, s, k);
+    string q = !off && !suitsMotor(r.kind[S_ENGINE], k) ? "it doesn't fit the " + lower(kindTitle(r.kind[S_ENGINE])) : ""; if (q == "" && @t != null) q = off ? offProblem(r, t, s) : onProblem(r, t, s, k);
     if (q != "") { ok = false; if (@list != null) list.insertLast(Need(upper1(q), false)); }
     return ok;
 }
@@ -234,7 +217,7 @@ ItemClass@ lyingFor(Host@ h, int s)
     for (uint i = 0; i < things.length(); i++)
     {
         string k = things[i].getKind(); if (kindOf(k) < 0 || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
-        if (@h.t != null && inBed(h.t, things[i].getPosition()) && SL_ID[s] == "bed") continue; if (@h.r != null && wrongEngine(h.r, s, k) != "") continue;
+        if (@h.t != null && inBed(h.t, things[i].getPosition()) && SL_ID[s] == "bed") continue; if (@h.r != null && !suitsMotor(h.r.kind[S_ENGINE], k)) continue;
         float v = info(things[i]).cond - flat(things[i].getPosition(), pos) * 0.05f; if (v > bs) { bs = v; @b = things[i]; }
     }
     return b;
@@ -274,7 +257,7 @@ void drainSpot(Host@ h, int f)
 string drainProblem(Host@ h, int f)
 {
     if (stRuns) return "Turn the engine off"; if (f != F_WATER && !stUp) return "Truck raised";
-    if (f == F_WATER) { EngineClass@ e = h.t.getEngine(); if (@e != null && e.hasPowertrain() && e.getCoolantTemp() > 80.f) return "Let it cool first, " + temp(e.getCoolantTemp()); } return "";
+    if (f == F_WATER) { EngineClass@ e = h.t.getEngine(); if (@e != null && e.hasPowertrain() && e.getCoolantTemp() > 101.f) return "Let it cool first, " + temp(e.getCoolantTemp()); } return "";
 }
 
 /// Every frame: where the markers are on the screen, and which one the crosshair means
@@ -380,7 +363,7 @@ void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
 void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
 {
     Item@ it = info(a); string k = it.kind; float fuel = it.fuel; bool mount = @stand != null && s == S_ENGINE;
-    Rig@ e = it.eng; if (s == S_ENGINE && @e == null) @e = wholeEngine(k, it.cond);
+    Rig@ e = it.eng; if (s == S_ENGINE && @e == null) @e = bareEngine(k, it.cond);
     if (mount) { @info(stand).eng = e; @r = e; }
     else if (s == S_ENGINE) { moveOver(e, r, s); r.oil = r.water = 0.f; r.oilLife = 1.f; }
     else { r.set(s, k, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; if (s == S_TRANS) { r.fluid = 0.f; r.clutch = fuel > 0.f ? fuel : 1.f; } }
@@ -445,7 +428,7 @@ string spotNote(Spot@ p)
     {
         if (w >= 0) return "The tread is gone"; if (id.findFirst("pads") == 0) return "Down to the metal"; if (id.findFirst("shock") == 0) return "Leaking, it bounces"; if (id.findFirst("coil") == 0 || id.findFirst("leaf") == 0) return "Tired and sagging"; if (p.s == S_RADIATOR) return "It leaks"; if (p.s == S_ENGINE) return "Worn out, down on power"; if (p.s == S_TRANS) return "Slips and grinds"; return "Worn out";
     }
-    return SL_GROUP[p.s] >= 3 && SL_GROUP[p.s] <= 6 ? (SL_USE[p.s] != "" ? SL_USE[p.s] : KD_ABOUT[kindOf(r.kind[p.s])]) : "";
+    return SL_USE[p.s];
 }
 /// Where to buy what is missing
 string soldAt(int s) { initComputer(); for (uint i = 0; i < stores.length(); i++) if (stores[i].groups.find(SL_GROUP[s]) >= 0) return stores[i].name; return "Corner Supply"; }
