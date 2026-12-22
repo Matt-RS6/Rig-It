@@ -91,7 +91,7 @@ def turn(kind):
         if clat: at(buf, clat*click(r, 1, .05, ((1180,.005,.9),(1730,.004,1.),(2480,.003,.7),(640,.006,.6)), .6, (900, 6500), .003), at_)
     rate = 200/60*cyls/2; k = 0
     while t < (.75 if diesel else .5):                     # fires unevenly at first, then it pulls itself up to speed
-        bang(a, t, (.55+.45*min(1, k/4))*r.uniform(.6, 1.1)*math.exp(-max(0, t-.35)/.18), (.75 if diesel else .10)*r.uniform(.6, 1.)*math.exp(-max(0, t-.35)/.20)); t += 1/rate; rate *= 1.16 if diesel else 1.28; k += 1
+        bang(a, t, (.55+.45*min(1, k/4))*r.uniform(.6, 1.1)*math.exp(-max(0, t-.35)/.18), (.75 if diesel else .10)*r.uniform(.6, 1.)*math.exp(-max(0, t-.35)/.20)); t += 1/rate; rate = min(rate*(1.16 if diesel else 1.28), 1100/60*cyls/2); k += 1
     x = filt(r.normal(0, 1, N), bp(200, 1800, 1)); e = np.arange(N)/SR; a += .16*x/np.std(x)*np.exp(-((e-.25)/.16)**2); save(f'rigit_{kind}_catch', a*np.minimum(1, (N/SR-e)/.1), .62)
     N = int((1.5 if kind.endswith('t') else 1.15 if diesel else .8)*SR); a = np.zeros(N); t = .02; rate = 700/60*cyls/2; g = 1.                            # running down: slower and slower, a diesel shakes to a stop
     while t < N/SR-.15 and rate > cyls*.5: bang(a, t, g*r.uniform(.75, 1.), (.32 if diesel else .05)*g); t += 1/rate; rate *= .80 if diesel else .84; g *= .86
