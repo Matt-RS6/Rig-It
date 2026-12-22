@@ -371,6 +371,15 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
         float curspeed = fabs(relspeed);
         float wheel_slip = fabs(ar_wheels[i].wh_speed - relspeed) / std::max(1.0f, curspeed);
 
+        // Rig It: a wheel here is a polygon of 16 tread segments that each slap the road, which wastes far more than a round tyre and
+        // grows with the square of speed: 1160 N at 64 mph for a pickup that should need about 350. Measured in coast-downs; given back
+        // to a wheel that is rolling along with the road.
+        if (curspeed > 4.f && wheel_slip < 0.12f && ar_wheels[i].wh_num_nodes > 0)
+        {
+            const float give = 0.225f * curspeed * curspeed * ar_wheels[i].wh_radius;
+            ar_wheels[i].wh_torque += relspeed > 0.f ? give : -give;
+        }
+
         // traction control
         if (tc_mode && fabs(ar_wheels[i].wh_torque) > 0.0f && fabs(ar_wheels[i].wh_speed) > curspeed && wheel_slip > tc_wheelslip_constant)
         {

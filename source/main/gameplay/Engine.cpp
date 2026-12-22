@@ -222,7 +222,12 @@ void Engine::SetEngineOptions(float einertia, char etype, float eclutch, float c
 
     m_engine_stall_rpm = Math::Clamp(m_engine_stall_rpm, 0.0f, 0.9f * m_engine_idle_rpm);
 
-    if (etype == 'c')
+    if (etype == 'a' || etype == 'm') // Rig It: torque converter or friction clutch, heat, oil. Attributes 3-6 mean something else here.
+    {
+        m_shift_time = 0.5f; m_post_shift_time = 0.2f; m_clutch_time = 0.2f; m_clutch_force = 5000.f;
+        this->SetupPowertrain(etype == 'm', eclutch, ctime, stime, pstime);
+    }
+    else if (etype == 'c')
     {
         // it's a car!
         m_engine_has_air = false;
@@ -257,6 +262,12 @@ void Engine::SetEngineOptions(float einertia, char etype, float eclutch, float c
 
 void Engine::UpdateEngine(float dt, int doUpdate)
 {
+    if (m_power)
+    {
+        this->StepPowertrain(dt, doUpdate);
+        return;
+    }
+
     float acc = m_cur_acc;
 
     acc = std::max(getIdleMixture(), acc);
@@ -827,6 +838,12 @@ void Engine::UpdateEngineAudio()
 
 void Engine::toggleAutoMode()
 {
+    if (m_power)
+    {
+        if (m_power->spec.manual) // computer's foot, own foot, or a real shifter
+            this->setAutoMode(m_auto_mode == SimGearboxMode::SEMI_AUTO ? SimGearboxMode::MANUAL : m_auto_mode == SimGearboxMode::MANUAL ? SimGearboxMode::MANUAL_STICK : SimGearboxMode::SEMI_AUTO);
+        return;
+    }
     m_auto_mode = static_cast<SimGearboxMode>(
         (static_cast<int>(m_auto_mode) + 1) % (static_cast<int>(SimGearboxMode::MANUAL_RANGES) + 1));
 
@@ -857,6 +874,12 @@ RoR::SimGearboxMode Engine::getAutoMode()
 
 void Engine::setAutoMode(RoR::SimGearboxMode mode)
 {
+    if (m_power)
+    {
+        mode = this->PowertrainMode(mode);
+        if (m_power->spec.manual) m_autoselect = MANUALMODE;
+        else if (m_autoselect == MANUALMODE) m_autoselect = PARK;
+    }
     this->m_auto_mode = mode;
 }
 
@@ -909,6 +932,11 @@ void Engine::pushNetworkState(float rpm, float acc, float clutch, int gear, bool
     {
         m_autoselect = (autoswitch)autoselect;
     }
+    if (m_power)
+    {
+        this->setAutoMode(m_auto_mode);
+        this->SyncPowertrain();
+    }
 }
 
 float Engine::getSmoke()
@@ -929,6 +957,7 @@ float Engine::getTorque()
 void Engine::setRPM(float rpm)
 {
     m_cur_engine_rpm = rpm;
+    if (m_power) m_power->w_engine = rpm / 9.5492966f;
 }
 
 void Engine::setPrime(bool p)
@@ -962,6 +991,7 @@ void Engine::setTCaseRatio(float ratio)
     {
         (*it) *= m_tcase_ratio;
     }
+    if (m_power) m_power->spec.ratios = m_gear_ratios;
 }
 
 float Engine::getGearRatio(int pos)
@@ -1027,6 +1057,13 @@ void Engine::startEngine()
     {
         m_autoselect = DRIVE;
     }
+    if (m_power)
+    {
+        this->setAutoMode(m_auto_mode);
+        if (!m_power->spec.manual) m_autoselect = DRIVE;
+        m_cur_gear = 0;
+        this->SyncPowertrain();
+    }
     SOUND_START(m_actor, SS_TRIG_IGNITION);
     SOUND_START(m_actor, SS_TRIG_ENGINE);
 }
@@ -1047,8 +1084,9 @@ void Engine::offStart()
     m_shift_val = 0;
     if (m_auto_mode == SimGearboxMode::AUTO)
     {
-        m_autoselect = NEUTRAL;
+        m_autoselect = m_power && !m_start_blocked ? PARK : NEUTRAL;
     }
+    if (m_power) this->SyncPowertrain();
     for (int i = 0; i < m_num_turbos; i++)
     {
         m_cur_turbo_rpm[i] = 0.0f;
@@ -1101,6 +1139,7 @@ void Engine::stopEngine()
         return;
 
     m_engine_is_running = false;
+    if (m_power) m_power->running = false;
     TRIGGER_EVENT_ASYNC(SE_TRUCK_ENGINE_DIED, m_actor->ar_instance_id);
     SOUND_STOP(m_actor, SS_TRIG_ENGINE);
 }
@@ -1118,6 +1157,7 @@ void Engine::takeOver(Engine& old)
 {
     this->switchOff();
     this->setFuel(old.getFuel());
+    if (m_power) this->takeOverPowertrain(old);
     if (old.isRunning()) SOUND_START(m_actor, SS_TRIG_ENGINE);
     this->pushNetworkState(old.getRPM(), old.getAcc(), old.getClutch(), old.getGear(), old.isRunning(), old.hasContact(), (char)old.getAutoMode(), (char)old.getAutoShift());
 }
@@ -1139,6 +1179,11 @@ void Engine::autoSetAcc(float val)
 
 void Engine::shift(int val)
 {
+    if (m_power)
+    {
+        if (val) this->ShiftPowertrain(m_power->wantedGear() + val); // may still be on its way to the last one
+        return;
+    }
     if (!val || m_cur_gear + val < -1 || m_cur_gear + val > getNumGears())
         return;
     if (m_auto_mode < SimGearboxMode::MANUAL)
@@ -1163,6 +1208,11 @@ void Engine::shift(int val)
 
 void Engine::shiftTo(int newGear)
 {
+    if (m_power)
+    {
+        this->ShiftPowertrain(newGear);
+        return;
+    }
     shift(newGear - m_cur_gear);
 }
 
@@ -1209,6 +1259,12 @@ void Engine::updateShifts()
 
 void Engine::autoShiftSet(int mode)
 {
+    if (m_power)
+    {
+        if (!m_power->spec.manual) this->SelectPowertrain(mode);
+        else if (mode == NEUTRAL) m_power->ShiftTo(0);
+        return;
+    }
     m_autoselect = (autoswitch)mode;
     if (m_engine_is_electric && m_autoselect > DRIVE)
         m_autoselect = DRIVE;
@@ -1241,6 +1297,7 @@ int Engine::getAutoShift()
 
 void Engine::setManualClutch(float val)
 {
+    if (m_power) return; // see PowertrainInputs()
     if (m_auto_mode >= SimGearboxMode::MANUAL)
     {
         val = std::max(0.0f, val);
@@ -1349,8 +1406,14 @@ void Engine::UpdateInputEvents(float dt)
         brake *= brakeModifier;
     }
 
+    if (m_power)
+    {
+        this->PowertrainInputs(dt, accl, brake);
+        this->autoSetAcc(accl);
+        m_actor->ar_brake = brake;
+    }
     // arcade controls are only working with auto-clutch!
-    if (!App::io_arcade_controls->getBool() || (this->getAutoMode() >= SimGearboxMode::MANUAL))
+    else if (!App::io_arcade_controls->getBool() || (this->getAutoMode() >= SimGearboxMode::MANUAL))
     {
         // classic mode, realistic
         this->autoSetAcc(accl);
@@ -1407,14 +1470,14 @@ void Engine::UpdateInputEvents(float dt)
     }
 
     // Rig It: off both pedals at walking pace, hold still instead of creeping away on idle
-    if (App::io_arcade_controls->getBool() && this->getAutoMode() == SimGearboxMode::AUTO &&
+    if (!m_power && App::io_arcade_controls->getBool() && this->getAutoMode() == SimGearboxMode::AUTO &&
         accl < 0.02f && brake < 0.02f && fabs(m_actor->ar_avg_wheel_speed) < 2.5f)
     {
         m_actor->ar_brake = 0.4f;
     }
 
     // gear management
-    if (this->getAutoMode() == SimGearboxMode::AUTO)
+    if (!m_power && this->getAutoMode() == SimGearboxMode::AUTO)
     {
         if (App::GetInputEngine()->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_UP))
         {
@@ -1475,6 +1538,11 @@ void Engine::UpdateInputEvents(float dt)
         clutch *= clutchModifier;
     }
     this->setManualClutch(clutch);
+
+    if (m_power && !m_power->spec.manual)
+    {
+        return; // the lever was dealt with above
+    }
 
     SimGearboxMode shiftmode = this->getAutoMode();
 

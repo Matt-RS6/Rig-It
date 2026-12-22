@@ -90,6 +90,8 @@ enum class ManagedMaterialType
 enum class EngineType
 {
     c_CAR                    = 'c',
+    a_AUTOMATIC              = 'a', //!< Rig It: torque converter, heat, oil
+    m_MANUAL                 = 'm', //!< Rig It: friction clutch, heat, oil
     e_ECAR                   = 'e',
     t_TRUCK                  = 't',
 };

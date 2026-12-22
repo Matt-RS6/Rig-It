@@ -551,7 +551,7 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
         {
             prev_player_actor->setParkingBrake(true);
             if (prev_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
-                prev_player_actor->ar_engine->autoShiftSet(Engine::NEUTRAL); // or it creeps away against the brake
+                prev_player_actor->ar_engine->autoShiftSet(prev_player_actor->ar_engine->hasPowertrain() && !prev_player_actor->ar_engine->isStartBlocked() ? Engine::PARK : Engine::NEUTRAL); // or it creeps away against the brake
         }
 
         App::GetAppContext()->GetForceFeedback().SetEnabled(false);
@@ -564,7 +564,7 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
         if (App::rigit_story->getBool() && m_player_actor->ar_engine)
         {
             m_player_actor->setParkingBrake(false);
-            if (m_player_actor->ar_engine->isRunning() && m_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
+            if (m_player_actor->ar_engine->isRunning() && !m_player_actor->ar_engine->hasPowertrain() && m_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
                 m_player_actor->ar_engine->autoShiftSet(Engine::DRIVE);
         }
 

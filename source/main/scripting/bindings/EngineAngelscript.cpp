@@ -33,6 +33,7 @@ void RoR::RegisterEngine(asIScriptEngine* engine)
     int r;
 
     r = engine->RegisterEnum("autoswitch"); ROR_ASSERT(r >= 0);
+    r = engine->RegisterEnumValue("autoswitch", "AUTOSWITCH_PARK", Engine::PARK); ROR_ASSERT(r >= 0);
     r = engine->RegisterEnumValue("autoswitch", "AUTOSWITCH_REAR", Engine::REAR); ROR_ASSERT(r >= 0);
     r = engine->RegisterEnumValue("autoswitch", "AUTOSWITCH_NEUTRAL", Engine::NEUTRAL); ROR_ASSERT(r >= 0);
     r = engine->RegisterEnumValue("autoswitch", "AUTOSWITCH_DRIVE", Engine::DRIVE); ROR_ASSERT(r >= 0);
@@ -88,6 +89,29 @@ void RoR::RegisterEngine(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("EngineClass", "int getGear()", asMETHOD(Engine, getGear), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "int getGearRange()", asMETHOD(Engine, getGearRange), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "bool isRunning()", asMETHOD(Engine, isRunning), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    // Rig It: heat, oil and wear
+    r = engine->RegisterObjectMethod("EngineClass", "bool hasPowertrain()", asMETHOD(Engine, hasPowertrain), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "bool isManual()", asMETHOD(Engine, isManual), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getCoolantTemp()", asMETHOD(Engine, getCoolantTemp), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getOilTemp()", asMETHOD(Engine, getOilTemp), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getTransmissionTemp()", asMETHOD(Engine, getTransmissionTemp), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getClutchTemp()", asMETHOD(Engine, getClutchTemp), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getOilPressure()", asMETHOD(Engine, getOilPressure), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getOil()", asMETHOD(Engine, getOil), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getOilCapacity()", asMETHOD(Engine, getOilCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getCoolant()", asMETHOD(Engine, getCoolant), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getCoolantCapacity()", asMETHOD(Engine, getCoolantCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getLockup()", asMETHOD(Engine, getLockup), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getTurbineRPM()", asMETHOD(Engine, getTurbineRPM), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float addOil(float)", asMETHOD(Engine, addOil), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float addCoolant(float)", asMETHOD(Engine, addCoolant), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "void setTemperatures(float coolant, float oil, float trans)", asMETHOD(Engine, setTemperatures), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "void setHealth(float engine, float trans, float clutch, float radiator)", asMETHOD(Engine, setHealth), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float takeWearEngine()", asMETHOD(Engine, takeWearEngine), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float takeWearTransmission()", asMETHOD(Engine, takeWearTransmission), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float takeWearClutch()", asMETHOD(Engine, takeWearClutch), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "int takeDriveEvents()", asMETHOD(Engine, takeDriveEvents), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getClutchPedal()", asMETHOD(Engine, getClutchPedal), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     // Rig It: fuel
     r = engine->RegisterObjectMethod("EngineClass", "float getFuel()", asMETHOD(Engine, getFuel), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getFuelCapacity()", asMETHOD(Engine, getFuelCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);

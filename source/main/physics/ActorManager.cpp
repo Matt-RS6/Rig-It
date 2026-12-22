@@ -1566,7 +1566,7 @@ void ActorManager::UpdateTruckFeatures(ActorPtr vehicle, float dt)
 
     EnginePtr engine = vehicle->ar_engine;
 
-    if (engine && engine->hasContact() &&
+    if (engine && engine->hasContact() && !engine->hasPowertrain() && // Rig It: a real gearbox holds or rolls by itself
         engine->getAutoMode() == SimGearboxMode::AUTO &&
         engine->getAutoShift() != Engine::NEUTRAL)
     {

@@ -150,6 +150,13 @@ rigit/shift
 	start_sound unpitched rigit_shift.wav
 }
 
+rigit/grind
+{
+	trigger_source gear_slide
+	gain_source none
+	start_sound unpitched rigit_grind.wav
+}
+
 rigit/step_hard_0
 {
 	trigger_source repair
@@ -376,6 +383,12 @@ rigit/fuel
 {
 	trigger_source repair
 	sound unpitched rigit_fuel.wav
+}
+
+rigit/glug
+{
+	trigger_source repair
+	sound unpitched rigit_glug.wav
 }
 
 rigit/lift_up

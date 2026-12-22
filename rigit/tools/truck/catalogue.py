@@ -65,7 +65,7 @@ kind('engine_i4', '2.4 four-cylinder', 'engine', 135,  700, power=1)
 kind('engine_v8', '5.2 V8',            'engine', 250, 2200, power=2)
 kind('radiator', 'Radiator', 'radiator', 14, 130); kind('battery', 'Battery', 'battery', 17, 70)
 kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)
-kind('trans', '4-speed transmission', 'trans', 70, 600); kind('driveshaft', 'Driveshaft', 'driveshaft', 14, 120, 'driveshaft_1')
+kind('trans', '4-speed automatic', 'trans', 70, 600); kind('trans_m5', '5-speed manual', 'trans', 48, 520); kind('driveshaft', 'Driveshaft', 'driveshaft', 14, 120, 'driveshaft_1')
 kind('diff_273', 'Highway differential, 2.73', 'diff', 32, 350, 'diff'); kind('diff_342', 'Differential, 3.42', 'diff', 32, 260, 'diff'); kind('diff_410', 'Towing differential, 4.10', 'diff', 32, 350, 'diff')
 kind('axle', 'Rear axle housing', 'axle', 78, 380)
 kind('hub', 'Front arms and hub', 'hub_L hub_R', 24, 160, 'hub'); kind('coil', 'Front spring and shock', 'coil_L coil_R', 9, 95, 'coil_L')
@@ -82,7 +82,7 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
     bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
     engine_i4='What it left the factory with.', engine_v8='Much more pull, for towing and heavy loads.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
-    fuel_tank='60 liters, straps included.', trans='Four-speed automatic.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
+    fuel_tank='60 liters, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
     diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
 assert set(ABOUT) == set(KIND)

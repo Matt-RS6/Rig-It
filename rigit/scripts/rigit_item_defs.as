@@ -32,6 +32,7 @@ void defineItems()
     game.defineItem("exhaust", "rigit_item_exhaust.mesh", vector3(3.484, 0.324, 0.833), 0, 20);
     game.defineItem("fuel_tank", "rigit_item_fuel_tank.mesh", vector3(0.650, 0.380, 0.575), 0, 22);
     game.defineItem("trans", "rigit_item_trans.mesh", vector3(0.939, 0.397, 0.366), 0, 70);
+    game.defineItem("trans_m5", "rigit_item_trans_m5.mesh", vector3(0.938, 0.398, 0.419), 0, 48);
     game.defineItem("driveshaft", "rigit_item_driveshaft.mesh", vector3(1.860, 0.137, 0.090), 0, 14);
     game.defineItem("diff_273", "rigit_item_diff_273.mesh", vector3(0.185, 0.292, 0.292), 0, 32);
     game.defineItem("diff_342", "rigit_item_diff_342.mesh", vector3(0.185, 0.292, 0.292), 0, 32);
@@ -50,6 +51,9 @@ void defineItems()
     game.defineItem("crate_heavy", "rigit_crate_heavy.mesh", vector3(0.700, 0.500, 0.600), 0, 90);
     game.defineItem("crate_blast", "rigit_crate_blast.mesh", vector3(0.600, 0.400, 0.450), 0, 35);
     game.defineItem("drum", "rigit_drum.mesh", vector3(0.460, 0.600, 0.460), 1, 60);
+    game.defineItem("oil", "rigit_oil.mesh", vector3(0.120, 0.300, 0.190), 0, 5);
+    game.defineItem("coolant", "rigit_coolant.mesh", vector3(0.120, 0.300, 0.190), 0, 5);
+    game.defineItem("clutch_kit", "rigit_clutch_kit.mesh", vector3(0.340, 0.112, 0.340), 0, 9);
     game.defineItem("gascan", "rigit_gascan.mesh", vector3(0.180, 0.470, 0.350), 0, 17);
 }
-array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "seat", "door_FL", "door_FR", "door_RL", "door_RR", "hood", "nose", "fender_L", "fender_R", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "tailgate", "engine_i4", "engine_v8", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "brake_front", "brake_rear", "wheel", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "gascan"};
+array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "seat", "door_FL", "door_FR", "door_RL", "door_RR", "hood", "nose", "fender_L", "fender_R", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "tailgate", "engine_i4", "engine_v8", "radiator", "battery", "exhaust", "fuel_tank", "trans", "trans_m5", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "brake_front", "brake_rear", "wheel", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "oil", "coolant", "clutch_kit", "gascan"};

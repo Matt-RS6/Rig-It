@@ -153,7 +153,9 @@ E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR
 for k in ('engine_i4','engine_v8'):
     for _ in part(k, E, KIND[k]['kg'], 'mount', opt='c', only=('A1','A2'), meshes=(k,)): pass
 T = {'tr_L':(.52,.56,.15),'tr_K':(.52,.56,-.15),'tr_T':(1.0,.62,0),'tr_R':(1.27,.47,0)}
-for _ in part('trans', T, 70, 'mount', opt='c', only=('A2','A3','A4'), meshes=('trans',), extra='fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld'): pass
+TX = 'fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld'
+for _ in part('trans', T, 60, 'mount', opt='c', only=('A2','A3','A4')): pass
+section('trans&!trans_m5').body('trans', list(T)+TX.split()); section('trans_m5').body('trans_m5', list(T)+TX.split())
 Q = {f'ra_{v}{sd}': (-.57, y, .40*g) for v, y in (('B',.57),('T',.99)) for sd, g in SIDE}
 for _ in part('radiator', Q, 14, 'light', opt='c', only=('A0','A1'), g='light', meshes=('radiator',)): pass
 section('battery').body('battery', ['fr_A0Ru','fr_A0Rd','fr_A1Ru','fr_A1Rd','fr_UFR'])
@@ -182,6 +184,11 @@ def cockpit(s, xr):
     """Dashboard, steering wheel and the driver's place, hung on the cage of the cab (made by tools/person/build_cockpit.py)"""
     at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {(x-.76)/(xr-.76):.5f}, {(z+.88)/1.76:.5f}, {y-.47:.4f}'
     s.line('props', at(1.71, .86, .40)+', 0, 0, 0, seat2_rigit.mesh'); s.line('props', at(1.0, 1.0, 0)+', 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300')
+    for x, y, r, link in ((.505,.105,.056,'engine_speed'), (.345,.105,.056,'engine_tacho'), (.425,.148,.0185,'engine_water'), (.425,.105,.0185,'engine_oil_pressure'), (.425,.062,.0185,'engine_fuel')):
+        w = 240 if r > .03 else 110                      # same dials as in tools/person/build_cockpit.py
+        s.line('props', at(1.0575, 1+y, x)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); s.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
+    q = section(f'{s.cond}&!trans_m5'); q.line('props', at(1.2143, 1.0985, .40)+', 14, 0, 31, rigit_lever_col.mesh'); q.line('props', 'add_animation -7, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-rotation')      # P R N D 2 1
+    q = section(f'{s.cond}&trans_m5'); q.line('props', at(1.36, .60, 0)+', 8, 0, -12, rigit_lever_floor.mesh'); q.line('props', 'add_animation 7, 0, 0, source: shifterman1, mode: x-rotation'); q.line('props', 'add_animation 24, 0, 0, source: shifterman2, mode: z-rotation')
 # ---------------------------------------------------------------- cabs
 for c, k in CABS.items():
     xs = [('F',.76)]+([('M',XC_)] if (XC_ := 1.87) and k else [])+[('R',XBK(k)-.05)]; C = {}
@@ -309,11 +316,15 @@ for sd in 'RL':
 
 # ---------------------------------------------------------------- engines and gearing
 GEARS = '2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0'         # a four-speed automatic with a long top gear for the highway
-ENG = {'engine_i4': ('1250, 4800, 262.0', '0.16, c, 3600, 0.35, 0.45, 0.25, 350, 780, 0.12, 0.06'), 'engine_v8': ('1150, 4500, 455.0', '0.26, c, 6000, 0.35, 0.50, 0.25, 320, 680, 0.14, 0.07')}
+# engoption for our own drivetrain (gameplay/Powertrain): inertia, a = automatic / m = manual, converter stall rpm, converter torque ratio, oil and coolant litres, stall and idle rpm, idle mixtures
+ENG = {'engine_i4': ('1250, 4800, 262.0', '0.18, a, 2050, 2.1, 4.7, 10.0, 350, 780, 0.12, 0.06', '0.20, m, 0, 0, 4.7, 10.0, 350, 780, 0.12, 0.06'),
+       'engine_v8': ('1150, 4500, 455.0', '0.30, a, 1750, 1.9, 5.7, 15.0, 320, 680, 0.14, 0.07', '0.32, m, 0, 0, 5.7, 15.0, 320, 680, 0.14, 0.07')}
+GEARS5 = '3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0'  # the five-speed manual
 CURVE = {'engine_i4': (.55,.68,.80,.88,.94,.98,1.,.98,.92,.82,.68,.50), 'engine_v8': (.60,.78,.90,.97,1.,.99,.96,.90,.80,.67,.52,.36)}      # share of full torque every 500 rpm: they pull from low down and run out of breath up top
-for e, (line, opt) in ENG.items():
-    for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {GEARS}')
-    s = section(f'{e}&!diff'); s.line('engine', f'{line}, 3.42, {GEARS}'); section(e).line('engoption', opt)
+for e, (line, auto, man) in ENG.items():
+    for t, g, opt in (('!trans_m5', GEARS, auto), ('trans_m5', GEARS5, man)):
+        for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}&{t}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {g}')
+        s = section(f'{e}&!diff&{t}'); s.line('engine', f'{line}, 3.42, {g}'); section(f'{e}&{t}').line('engoption', opt)
     s = section(e); [s.line('torquecurve', f'{k*500}, {q:.2f}') for k, q in enumerate(CURVE[e])]
 for e, k in (('engine_i4', 'i4'), ('engine_v8', 'v8')):   # with the exhaust off it's a different animal
     section(e).line('soundsources', f'en_T, rigit/starter_{k}'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_on'); section(e+'&exhaust').line('soundsources', f'fr_A5Rd, rigit/{k}_off')
@@ -347,7 +358,7 @@ def write(s):
     return o
 def main():
     L = ['Solide U1500','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','', 'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 2','author chassis -1 Rig_It','author texture -1 Rig_It','',
-         'brakes','3200, 6000','','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+         'brakes','3200, 6000','','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Rd','rigit/grind'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
     for name, n, ch in PRESETS: L += [f'section -1 {name}={config(n, stock(**ch))}','end_section']
     for s in SEC: L += ['', f'section -1 {s.cond}']+write(s)+['end_section']
     open(os.path.join(OUT, 'rigit_pickup.truck'), 'w').write('\n'.join(L+['','end','']))

@@ -21,6 +21,8 @@ set(SOURCE_FILES
         gameplay/ChatSystem.{h,cpp}
         gameplay/CruiseControl.cpp
         gameplay/Engine.{h,cpp}
+        gameplay/EnginePowertrain.cpp
+        gameplay/Powertrain.{h,cpp}
         gameplay/Landusemap.{h,cpp}
         gameplay/RaceSystem.{h,cpp}
         gameplay/RepairMode.{h,cpp}

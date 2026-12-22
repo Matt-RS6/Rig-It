@@ -25,6 +25,9 @@ string itemTitle(string kind)
     if (kind == "wheel") return "wheel";
     if (kind == "pads") return "brake pads";
     if (kind == "gascan") return "gas can";
+    if (kind == "oil") return "jug of oil";
+    if (kind == "coolant") return "jug of coolant";
+    if (kind == "clutch_kit") return "clutch kit";
     if (kind == "crate") return "supply crate";
     if (kind == "crate_fragile") return "fragile crate";
     if (kind == "crate_heavy") return "machine parts";
@@ -186,6 +189,7 @@ void offerItems()
     {
         Item@ it = info(best); string extra = "";
         if (it.kind == "wheel" || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
+        if (it.kind == "oil" || it.kind == "coolant") extra = " (" + f1(it.cond * JUG) + " L)";
         if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
         offer("pick:" + best.getId(), (heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
     }

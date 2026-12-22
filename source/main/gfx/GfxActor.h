@@ -197,6 +197,7 @@ private:
     
     // Particles
     DustPool*                   m_particles_drip = nullptr;
+    float                       m_steam_clock = 0.f;    // Rig It
     DustPool*                   m_particles_dust = nullptr; // dust, vapour and tyre smoke
     DustPool*                   m_particles_splash = nullptr;
     DustPool*                   m_particles_ripple = nullptr;

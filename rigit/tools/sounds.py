@@ -145,6 +145,12 @@ def truck():
 def misc():
     r = seed('cash'); a = np.zeros(int(1.*SR)); at(a, click(r, .6, .3, ((310,.03,1),(840,.02,.7)), .6), 0); [at(a, click(r, g, .8, ((2093,.22,1),(4190,.12,.5),(6270,.07,.25)), .1), w) for w, g in ((.12,1),(.21,.7))]; save('rigit_cash', a, .36)
     r = seed('ui'); save('rigit_click', click(r, 1, .06, ((1700,.004,1),(3400,.002,.5)), .3, (2000, 8000), .001), .22)
+    r = seed('glug'); N = int(1.6*SR); a = np.zeros(N)                                     # pouring from a jug: big bubbles going up, a thin stream
+    for w in np.arange(0, 1.6, .2):
+        n = int(.16*SR); q = np.arange(n)/SR; f = r.uniform(170, 230)*(1+1.4*q/.16); b = np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*q/.16)**1.5; i = (int(w*SR)+np.arange(n)) % N; a[i] += r.uniform(.6, 1.)*b
+    x = filt(r.normal(0, 1, N), bp(700, 3600, 1)); save('rigit_glug', a+.16*x/np.std(x), rms=.10)
+    r = seed('grind'); N = int(.6*SR); q = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(900, 5200, 1)); g = np.abs(np.sin(2*np.pi*96*q+.8*np.sin(2*np.pi*7*q)))**3          # gear teeth skating over each other
+    save('rigit_grind', (x/np.std(x)*(.25+g)+.8*sum(np.sin(2*np.pi*f*q+k) for k, f in enumerate((620, 1130, 1710, 2480)))*g)*np.minimum(1, q/.02)*np.minimum(1, (.6-q)/.10), .6)
     r = seed('switch'); a = np.zeros(int(.12*SR)); at(a, click(r, 1, .1, ((1100,.005,1),(2600,.003,.7),(400,.01,.5)), .6), 0); at(a, click(r, .5, .05, ((1500,.004,1),), .4), .022); save('rigit_switch', a, .4)
     r = seed('pump'); N = int(1.*SR); t = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(300, 2400, 1)); save('rigit_fuel', .6*np.sin(2*np.pi*98*t)+.5*np.sin(2*np.pi*196*t+1)+.25*np.sin(2*np.pi*588*t)+.8*x/np.std(x)*(1+.4*np.sin(2*np.pi*14*t)), rms=.11)
     a = np.zeros(int(.4*SR)); [at(a, click(r, g, .3, ((f,.06,1),(f*1.51,.04,.6),(f*2.24,.03,.3)), .1, (3000, 9000), .002), w) for w, f, g in ((0,3900,1),(.05,4700,.7),(.09,4200,.8),(.16,5100,.5),(.22,4400,.3))]; save('rigit_keys_up', a, .3)

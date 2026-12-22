@@ -34,7 +34,7 @@ vector3 ear() { return @me == null ? pos + vector3(0, 1.2f, 0) : game.getCameraP
 string dropSound(string kind)
 {
     if (kind == "wheel") return "drop_tyre";
-    if (kind == "gascan" || kind == "drum") return "drop_can";
+    if (kind == "gascan" || kind == "drum" || kind == "oil" || kind == "coolant") return "drop_can";
     if (kind == "pads" || kind == "seat" || kind.findFirst("crate") == 0) return "drop_light";
     int k = kindOf(kind); return k >= 0 && KD_KG[k] > 60 ? "drop_heavy" : k >= 0 ? "drop_metal" : "drop_light";
 }

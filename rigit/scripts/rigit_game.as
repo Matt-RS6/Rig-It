@@ -12,6 +12,7 @@
 #include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
 #include "rigit_truck.as"
+#include "rigit_engine.as"
 #include "rigit_sound.as"
 #include "rigit_lights.as"
 #include "rigit_person.as"
@@ -146,7 +147,9 @@ void save()
     // where its front axle stands; on the lift it goes back to its place on the floor
     bool onLift = flat(t.getVehiclePosition(), gLift) < 6.f;
     db.setVector3("truckPos", onLift ? garagePoint(-1.42f, 0) : fromTruck(t, vector3(0, 0, 0))); db.setFloat("truckYaw", onLift ? GARAGE_YAW : truckYaw(t));
-    db.setFloat("fuel", fuelIn(t));
+    db.setFloat("fuel", fuelIn(t)); EngineClass@ en = t.getEngine();
+    db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
+    if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
     db.setVector3("playerPos", @me == null ? pos : fromTruck(t, vector3(1.3f, 0, 1.6f)));
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
     db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
@@ -179,6 +182,7 @@ void load()
         }
     }
     else loadOld();
+    if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
     for (uint i = 0; i < rep.length(); i++) rep[i] = db.getInt("rep" + i);
     job.type = db.getInt("jobType"); job.src = db.getInt("jobSrc"); job.dst = db.getInt("jobDst"); job.count = db.getInt("jobCount"); job.cargo = db.getString("jobCargo"); if (job.cargo == "none") job.cargo = "";
     job.pay = db.getFloat("jobPay"); job.limit = db.getFloat("jobLimit"); timeLeft = db.getFloat("jobLeft"); job.first = db.getBool("jobFirst"); stage = db.getInt("jobStage");
@@ -226,6 +230,7 @@ void frameStep(float dt)
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
     BeamClass@ t = @me == null ? workTruck() : actorById(truckId);
+    for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i])) { EngineClass@ en = actors[i].getEngine(); if (@en != null && (en.isRunning() || en.getCoolantTemp() > 40.f)) engineFrame(rigOf(actors[i]), actors[i], frameTime); }
 
     if (story) stationCans();
     ItemClass@ c = carried();
@@ -256,11 +261,11 @@ void frameStep(float dt)
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
         }
         updateTutorial(dt); updateJob(dt);
-        gasCan(t, dt);
+        gasCan(t, dt); serviceEngine(t, dt);
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
         if (act != "") { doAction(act, t); @t = workTruck(); }
-        walkHints(t); drawNear(); drawBar();
+        walkHints(t); drawNear(); drawBar(); drawDip();
     }
     else
     {
@@ -268,7 +273,7 @@ void frameStep(float dt)
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt);
         updateTutorial(dt); updateJob(dt);
         string act = takeAction(dt); if (act != "") hitchAction(act, me);
-        if (screen == SCR_NONE) drawDash(me);
+        if (screen == SCR_NONE) { drawDash(me); drawCluster(me); }
         if (story) towHome(me, dt);
     }
     if (screen == SCR_MAP) runMap(dt); else { drawTop(); drawMark(); drawPrompt(); drawMini(); }
@@ -293,6 +298,7 @@ void doAction(string id, BeamClass@ t)
     else if (houseAction(id)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}
+    else if (engineAction(id, t)) {}
     else if (@t != null) truckAction(t, id);
 }
 void menuChoice(int n)

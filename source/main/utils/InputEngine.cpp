@@ -414,7 +414,7 @@ using namespace std;
 using namespace Ogre;
 using namespace OIS;
 
-const std::string InputEngine::DEFAULT_MAPFILE = "rigit_keys_2.map";
+const std::string InputEngine::DEFAULT_MAPFILE = "rigit_keys_3.map";
 
 InputEngine::InputEngine() :
      free_joysticks(0)

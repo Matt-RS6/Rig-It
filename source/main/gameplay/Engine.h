@@ -23,6 +23,8 @@
 
 /// @file
 
+#include "Powertrain.h"
+#include <memory>
 #include "Application.h"
 #include "RefCountingObject.h"
 
@@ -177,6 +179,7 @@ public:
 
     enum autoswitch
     {
+        PARK = -1, //!< Rig It: only engines with a powertrain
         REAR,
         NEUTRAL,
         DRIVE,
@@ -191,7 +194,48 @@ public:
         NEW
     };
 
+    /// @name Rig It: engines of type 'a' and 'm' (see EnginePowertrain.cpp and Powertrain.h). Everything is harmless on other engines.
+    /// @{
+    bool           hasPowertrain() const { return m_power != nullptr; }
+    bool           isManual() const { return m_power && m_power->spec.manual; }
+    float          getCoolantTemp() const { return m_power ? m_power->t_block : 20.f; }
+    float          getOilTemp() const { return m_power ? m_power->t_oil : 20.f; }
+    float          getTransmissionTemp() const { return m_power ? m_power->t_trans : 20.f; }
+    float          getClutchTemp() const { return m_power ? m_power->t_clutch : 20.f; }
+    float          getOilPressure() const { return m_power ? m_power->oil_pressure : 0.f; } //!< kPa
+    float          getOil() const { return m_power ? m_power->oil : 0.f; }                  //!< litres
+    float          getOilCapacity() const { return m_power ? m_power->spec.oil_capacity : 0.f; }
+    float          getCoolant() const { return m_power ? m_power->coolant : 0.f; }
+    float          getCoolantCapacity() const { return m_power ? m_power->spec.coolant_capacity : 0.f; }
+    float          getLockup() const { return m_power ? m_power->lockup : 0.f; }
+    float          getTurbineRPM() const { return m_power ? m_power->w_input * 9.5492966f : 0.f; }
+    float          addOil(float litres);
+    float          addCoolant(float litres);
+    void           setTemperatures(float coolant, float oil, float trans);
+    void           setHealth(float engine, float trans, float clutch, float radiator); //!< 0..1 each; radiator 0 = taken out
+    float          takeWearEngine();        //!< wear since the last call
+    float          takeWearTransmission();
+    float          takeWearClutch();
+    int            takeDriveEvents();       //!< Powertrain::Event bits since the last call
+    float          getClutchPedal() const { return m_clutch_pedal; }
+    /// @}
+
 private:
+
+    void           SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant);
+    void           PowertrainReady();
+    void           StepPowertrain(float dt, int doUpdate);
+    void           SelectPowertrain(int mode);
+    void           SyncPowertrain();
+    void           takeOverPowertrain(Engine& old);
+    void           PowertrainInputs(float dt, float& accl, float& brake);
+    bool           ShiftPowertrain(int gear);
+    SimGearboxMode PowertrainMode(SimGearboxMode wanted) const;
+
+    std::unique_ptr<Powertrain> m_power;
+    bool           m_power_ready = false, m_gas_key = false, m_clutch_key = false, m_s_was_down = false;
+    float          m_gas = 0.f, m_foot_brake = 0.f, m_clutch_pedal = 0.f, m_s_released = 9.f;
+    int            m_power_events = 0;
 
     // Vehicle
     ActorPtr         m_actor;

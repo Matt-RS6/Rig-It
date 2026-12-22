@@ -4012,6 +4012,18 @@ void Actor::updateDashBoards(float dt)
         bool batt = (ar_engine->hasContact() && !ar_engine->isRunning());
         ar_dashboard->setBool(DD_ENGINE_BATTERY, batt);
 
+        // Rig It: needles. The gauges are electric, so they drop when the ignition goes off; the two big dials are cable driven.
+        if (ar_engine->hasPowertrain())
+        {
+            const bool on = ar_engine->hasContact();
+            const auto needle = [this, dt](int id, float to) { float v = ar_dashboard->_getFloat(id); v += (to - v) * std::min(1.f, dt * 4.f); ar_dashboard->setFloat(id, v); };
+            needle(DD_ENGINE_WATER, on ? Math::Clamp((ar_engine->getCoolantTemp() - 40.f) / 90.f, 0.f, 1.f) : 0.f);
+            needle(DD_ENGINE_OIL_PRESSURE, on ? Math::Clamp(ar_engine->getOilPressure() / 550.f, 0.f, 1.f) : 0.f);
+            needle(DD_ENGINE_FUEL, on ? Math::Clamp(ar_engine->getFuel() / ar_engine->getFuelCapacity(), 0.f, 1.f) : 0.f);
+            ar_dashboard->setFloat(DD_ENGINE_TACHO, Math::Clamp(rpm / 6000.f, 0.f, 1.f));
+            ar_dashboard->setFloat(DD_ENGINE_SPEED, Math::Clamp(std::fabs(ar_wheel_speed) * 2.23694f / 100.f, 0.f, 1.f));
+        }
+
         // clutch warning
         bool cw = (fabs(ar_engine->getTorque()) >= ar_engine->getClutchForce() * 10.0f);
         ar_dashboard->setBool(DD_ENGINE_CLUTCH_WARNING, cw);

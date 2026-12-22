@@ -168,7 +168,12 @@ void Actor::setStartBlocked(bool blocked)
     if (!ar_engine) return;
     ar_engine->setStartBlocked(blocked);
     // a dead vehicle is in neutral, so it can be pushed and towed; otherwise the automatic's hill hold clamps its brakes
-    if (blocked) { ar_engine->autoShiftSet(Engine::NEUTRAL); ar_brake = 0.f; }
+    if (ar_engine->hasPowertrain())
+    {
+        if (blocked) { ar_engine->autoShiftSet(Engine::NEUTRAL); ar_brake = 0.f; }
+        else if (ar_engine->getAutoShift() == Engine::NEUTRAL && !ar_engine->isRunning()) ar_engine->autoShiftSet(Engine::PARK);
+    }
+    else if (blocked) { ar_engine->autoShiftSet(Engine::NEUTRAL); ar_brake = 0.f; }
     else if (ar_engine->getAutoShift() == Engine::NEUTRAL) ar_engine->autoShiftSet(Engine::DRIVE);
 }
 

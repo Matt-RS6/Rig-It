@@ -45,7 +45,8 @@ void initParts()
 /// One vehicle: its frame length and what is bolted to it
 class Rig
 {
-    int id = -1; int frame = 1; float odo = 0.f, heat = 0.f, dirtShown = -1.f;
+    int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
+    float oil = -1.f, oilLife = 1.f, water = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres, 0..1 of its life, and temperatures; see rigit_engine.as
     array<string> kind; array<float> cond, dirt; array<color> c1, c2;
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); wipe(); }
     void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; } }
@@ -142,7 +143,7 @@ string startProblem(Rig@ r)
     if (!r.has(S_TRANS)) return "No transmission";
     if (!r.has(S_SHAFT)) return "No driveshaft";
     if (!r.has(S_AXLE) || !r.has(S_DIFF)) return "No differential";
-    if (r.heat >= 1.f) return "Overheated, let it cool";
+    if (seized(r)) return "The engine has seized, it needs replacing";
     return "";
 }
 int wheelNo(BeamClass@ t, int i) { return t.getWheelByNode(HUB_NODE[i]); }
@@ -150,7 +151,7 @@ int wheelNo(BeamClass@ t, int i) { return t.getWheelByNode(HUB_NODE[i]); }
 void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
-    applySprings(r, t); paintRig(r, t);
+    applySprings(r, t); paintRig(r, t); pourIn(r, t);
     bool ghost = @r != @rig && r.id == wreckId;
     t.setDoorsLocked(ghost || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT)); t.setStartBlocked(ghost || startProblem(r) != "");
 }
@@ -187,15 +188,11 @@ vector3 lastPos; bool lastPosOk = false; float shownTimer = 0.f; vector3 vel;
 void wearTruck(BeamClass@ t, float dt)
 {
     Rig@ r = rigOf(t); EngineClass@ e = t.getEngine();
-    bool hot = @e != null && e.isRunning() && !r.has(S_RADIATOR);
-    r.heat = clamp(r.heat + (hot ? dt / 50.f : -dt / 90.f), 0.f, 1.f);
-    if (hot && r.heat >= 1.f) { r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - 0.15f, 0.05f, 1.f); e.switchOff(); t.setStartBlocked(true); bad("Overheated. It needs a radiator"); }
-    if (r.heat > 0.f && r.heat < 0.5f && startProblem(r) == "") t.setStartBlocked(false);
     vector3 p = t.getVehiclePosition();
     if (!lastPosOk || p.distance(lastPos) > 40.f) { lastPos = p; lastPosOk = true; return; }
     float m = flat(p, lastPos); lastPos = p;
     if (m <= 0.f) return;
-    float km = m / 1000.f; r.odo += km; if (@r == @rig) odo = r.odo;
+    float km = m / 1000.f; r.odo += km; if (@e != null) agedBy(r, e, km); if (@r == @rig) odo = r.odo;
     float speed = abs(t.getSpeed());
     bool braking = inputs.isKeyDown(KC_S) || inputs.isKeyDown(KC_DOWN);
     for (int i = 0; i < 4; i++)
@@ -466,21 +463,20 @@ void drawDash(BeamClass@ t)
     EngineClass@ e = t.getEngine(); if (@e == null) return;
     if (panel("rigit_dash", 0.5f, 0.98f, 0.5f, 1.f, 1.1f))
     {
-        float f = e.getFuel() / e.getFuelCapacity();
-        ImGui::TextColored(f < 0.15f ? C_RED : C_WHITE, "Fuel " + barText(f) + " " + f0(e.getFuel()) + " L");
-        ImGui::SameLine(0, 24); ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   M: map");
+        ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   M: map");
         if (hasFrame(t))
         {
             Rig@ r = rigOf(t); string w = "", p = startProblem(r);
             for (int i = 0; i < 4; i++) { if (r.has(S_WHEEL[i]) && r.cond[S_WHEEL[i]] < 0.2f) w = "Tyres worn"; }
             for (int i = 0; i < 4; i++) { if (!r.has(S_PADS[i]) || r.cond[S_PADS[i]] < 0.2f) w = "Brakes worn"; }
             for (int i = 0; i < 4; i++) if (!r.has(S_WHEEL[i])) w = "The " + W_NAME[i] + " wheel is missing";
-            if (r.heat > 0.4f) w = "Engine hot  " + barText(r.heat);
+            string hot = engineWarning(r, e); if (hot != "") w = hot;
             if (e.getFuel() <= 0.f) w = "Out of gas";
             else if (p != "") w = p;
             else if (!e.hasContact() && !e.isRunning()) w = "V: turn the key";
             else if (!e.isRunning()) w = "Ignition on. Hold F to start";
-            if (w != "") ImGui::TextColored(C_GOLD, w);
+            if (w == "" && e.isRunning() && !e.isManual() && int(e.getAutoShift()) == -1) { w = "In park. W: drive   S: reverse"; }
+            if (w != "") ImGui::TextColored(hot != "" ? C_RED : C_GOLD, w);
             else if (t.isCruising()) ImGui::TextColored(C_GREEN, "Cruise control " + speedText(t.getCruiseSpeed()) + "   Space or brake: off");
             else if (t.getSpeed() > 13.f) ImGui::TextColored(C_DIM, "Space: hold this speed");
         }

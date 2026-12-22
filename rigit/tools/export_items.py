@@ -151,6 +151,18 @@ crate('crate_blast', 'Blasting supplies', 35, .60, .40, .45, 'yellow', 'dark')
 sub = {}; cyl(sub, M('blue'), .22, [(0, 0), (.22, 0), (.22, .27), (.23, .28), (.23, .30), (.22, .31), (.22, .60), (0, .60)], 20, 'y', c=(.22, 0, .22))
 write_mesh(os.path.join(IT, 'rigit_drum.mesh'), sub); item('drum', 'rigit_drum.mesh', (.46, .60, .46), 60, DRUM)
 
+# fluids: a jug with a handle and a cap, one shape in three colours; a clutch kit in its box, disc on top
+def jug(key, body, cap, kg):
+    sub = {}; w, h, d = .12, .30, .19
+    box(sub, M(body), (0, w, 0, .20, 0, d)); vs, fs = sub[M(body)]                                       # sloped shoulder, spout at the front, handle at the back
+    for n, q in [((0,.6,.8),[(0,.20,d),(w,.20,d),(w-.03,.255,.075),(.03,.255,.075)]), ((0,.6,-.8),[(w,.20,0),(0,.20,0),(.03,.255,.025),(w-.03,.255,.025)]), ((.87,.5,0),[(w,.20,d),(w,.20,0),(w-.03,.255,.025),(w-.03,.255,.075)]), ((-.87,.5,0),[(0,.20,0),(0,.20,d),(.03,.255,.075),(.03,.255,.025)]), ((0,1,0),[(.03,.255,.075),(w-.03,.255,.075),(w-.03,.255,.025),(.03,.255,.025)])]:
+        k = len(vs); vs += [(p, n, (.5, .5)) for p in q]; fs += [(k, k+1, k+2), (k, k+2, k+3)]
+    box(sub, M(body), (.045, .075, .225, .285, .150, .175)); box(sub, M(body), (.045, .075, .262, .285, .060, .175)); cyl(sub, M(cap), .02, [(0, .255), (.020, .255), (.020, .300), (0, .300)], 10, 'y', c=(w/2, 0, .050))
+    box(sub, M('white'), (-.001, w+.001, .055, .150, .025, d-.025)); write_mesh(os.path.join(IT, f'rigit_{key}.mesh'), sub); item(key, f'rigit_{key}.mesh', (w, h, d), kg)
+jug('oil', 'yellow', 'dark', 5); jug('coolant', 'green', 'dark', 5)
+sub = {}; box(sub, M('slat'), (0, .34, 0, .08, 0, .34)); cyl(sub, M('steel'), .15, [(0, .08), (.150, .08), (.150, .092), (0, .092)], 20, 'y', c=(.17, 0, .17)); cyl(sub, M('dark'), .14, [(.075, .093), (.142, .093), (.142, .098), (.075, .098)], 20, 'y', c=(.17, 0, .17)); cyl(sub, M('steel'), .05, [(0, .092), (.045, .092), (.045, .112), (0, .112)], 12, 'y', c=(.17, 0, .17))
+write_mesh(os.path.join(IT, 'rigit_clutch_kit.mesh'), sub); item('clutch_kit', 'rigit_clutch_kit.mesh', (.34, .112, .34), 9)
+
 # gas can: the first item made for the game, its mesh is kept as is
 GC = os.path.join(HERE, 'source_gascan')
 shutil.copy(os.path.join(GC, 'rigit_gascan.png'), IT); write_mesh(os.path.join(IT, 'rigit_gascan.mesh'), own(load_mesh('rigit_gascan.mesh', GC)))

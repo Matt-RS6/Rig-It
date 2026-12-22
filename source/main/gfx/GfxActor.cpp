@@ -597,6 +597,20 @@ void RoR::GfxActor::UpdateParticles(float dt)
         water_height = App::GetGameContext()->GetTerrain()->getWater()->GetStaticWaterHeight();
     }
 
+    // Rig It: steam from under the hood of an engine that's boiling
+    if (m_actor->ar_engine && m_actor->ar_engine->getCoolantTemp() > 116.f && m_actor->ar_engine->getCoolant() > 0.05f && m_particles_dust != nullptr)
+    {
+        const int at = m_actor->getNodeByName("en_T");
+        m_steam_clock += dt * std::min(1.f, (m_actor->ar_engine->getCoolantTemp() - 116.f) / 8.f);
+        if (at >= 0 && m_steam_clock > 0.05f)
+        {
+            m_steam_clock = 0.f;
+            const node_t& n = m_actor->ar_nodes[at];
+            const Ogre::Vector3 off(frand_11() * 0.35f, 0.15f, frand_11() * 0.35f);
+            m_particles_dust->allocVapour(n.AbsPosition + off, n.Velocity * 0.6f + Ogre::Vector3(0.f, 1.6f, 0.f), 1.2f);
+        }
+    }
+
     for (NodeGfx& nfx: m_gfx_nodes)
     {
         const node_t& n = m_actor->ar_nodes[nfx.nx_node_idx];
