@@ -202,7 +202,7 @@ void save()
 }
 void load()
 {
-    loadLook(db); loadHouse(db); money = db.getFloat("money"); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
+    loadLook(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     odo = rig.odo = db.getFloat("odo");
     if (db.exists("bar0")) { shopLight = db.getBool("shopLight"); yardLight = db.getBool("yardLight"); for (int i = 0; i < BAR_N; i++) { bar_[i] = db.getString("bar" + i); if (bar_[i] == "-") bar_[i] = ""; } }
     if (db.exists("way")) { vector3 w = db.getVector3("way"); hasWay = w.x > 0.f; way = v2(w); }

@@ -10,7 +10,7 @@ void endTutorial()
 {
     tutStep = -1; unmark();
     openMenu("done", "OPEN FOR BUSINESS");
-    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTyres, brakes and shocks wear out, so keep an eye on them. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.";
+    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTires, brakes and shocks wear out, and tires lose air, so keep an eye on them: the compressor is by the paint shelf. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.\n\nWhen the garage gets too small: grey houses on the map (M) are for sale, orange bags are stores you can walk into.";
     saveSoon();
 }
 void setupTutorial()
@@ -127,7 +127,7 @@ bool tutorialAction(string id)
     if (id == "note")
     {
         openMenu("note", "A NOTE, IN PENCIL");
-        menuNote = "Kid,\n\nThe garage is yours now, and so is the old Solide U1500. It ran when I parked it. Then I started on the front left brakes and got distracted for about six years.\n\nWheel's on the floor. Pads you'll have to buy, I left $120 in the drawer. Gas can's by the bench, probably still good.\n\nThe depot down the road always needs a driver. Halvorsen pays on time and talks too much.\n\nDon't sell the truck.\n\n- Uncle Ray";
+        menuNote = "Kid,\n\nThe garage is yours now, and so is the old Solide U1500. It ran when I parked it. Then I started on the front left brakes and got distracted for about six years.\n\nWheel's on the floor. Pads you'll have to buy, I left $120 in the drawer. Gas can's by the bench, probably still good.\n\nThe depot down the road always needs a driver. Halvorsen pays on time and talks too much.\n\nThere's a bed in the corner. The roof only leaks when it rains.\n\nDon't sell the truck.\n\n- Uncle Ray";
         nextStep(); return true;
     }
     if (id == "keys")
