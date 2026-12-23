@@ -1,47 +1,48 @@
-"""Picks gas station spots beside main roads in every town and city."""
-import numpy as np, json, math
+"""Picks gas station spots beside main roads in every town and levels the ground there. A station stands on a level lot that
+starts right behind the sidewalk; two driveways lead down to the edge of the road (lots.py makes that surface).
+Station frame: +x along the road, +z away from it, middle of the canopy at z = -3, the lot from z = LOT0 on.
+python3 stations.py  (after finish5.py and tunnels.py)  ->  stations.json, height_roads.npy"""
+import numpy as np, json, math, pickle
 from common import *
-H = np.load('height_roads.npy'); RM = np.load('roadmask.npy'); px = W/(N-1)
-import cv2
-road_d = cv2.distanceTransform((RM == 0).astype(np.uint8), cv2.DIST_L2, 5)*px
-R = json.load(open('roads.json'))
-want = {'metro': 6, 'capital': 3, 'town': 2}
-out = []
+from scipy.spatial import cKDTree as KD
+import lots
+H = np.load('height_roads.npy').astype(np.float64); px = W/(N-1); R = pickle.load(open('roads5.pkl', 'rb'))
+arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+RP = np.vstack([r['xz'] for r in R]); RI = np.concatenate([np.full(len(r['xz']), i) for i, r in enumerate(R)]); RT = KD(RP)
+SITES = json.load(open('sites.json')) if __import__('os').path.exists('sites.json') else []
+def hs(p): q = np.clip(np.atleast_2d(p)/px, 0, N-1.001); i = q[:, 0].astype(int); j = q[:, 1].astype(int); a = q[:, 0]-i; b = q[:, 1]-j; return H[j, i]*(1-a)*(1-b)+H[j, i+1]*a*(1-b)+H[j+1, i]*(1-a)*b+H[j+1, i+1]*a*b
+want = {'metro': 6, 'capital': 3, 'town': 2}; out = []
 for name, (cu, cv, kind, r) in CITIES.items():
-    c = np.array([cu, cv])*W; got = []
-    cands = []
-    for rd in R:
-        if rd['cls'] not in (('state', 'arterial', 'street') if kind == 'town' else ('state', 'arterial')): continue
-        xz = np.array(rd['xz'])
-        for i in range(2, len(xz)-2, 3):
-            d = np.linalg.norm(xz[i]-c)
+    c = np.array([cu, cv])*W; cands = []
+    for i, rd in enumerate(R):
+        if rd['cls'] not in ('state', 'arterial') + (('street',) if kind == 'town' else ()) or 'exit' in rd['name']: continue
+        xz, y = rd['xz'], rd['y']; s = arclen(xz); m = np.linalg.norm(xz-c, axis=1)
+        if s[-1] < 70 or m.min() > 1.9*r*W: continue
+        jn = s[rd['jn']] if rd['jn'] is not None else s[[0, -1]]; jn = np.r_[jn, 0, s[-1]]
+        for q in np.arange(34, s[-1]-34, 9.):
+            if np.abs(jn-q).min() < 34: continue                       # a junction in front of it
+            k = [np.interp(q+d, s, xz[:, 0]) for d in (-24, 0, 24)], [np.interp(q+d, s, xz[:, 1]) for d in (-24, 0, 24)]; a, p, b = np.stack(k, 1); d = np.linalg.norm(p-c)
             if not (0.1*r*W < d < 1.8*r*W): continue
-            t = xz[i+1]-xz[i-1]; t /= np.linalg.norm(t); n = np.array([-t[1], t[0]])
+            t = (b-a)/np.linalg.norm(b-a)
+            if abs((p-a)@np.array([-t[1], t[0]])) > .5: continue        # in a bend
+            yy = np.interp(q+np.arange(-22, 23, 4.), s, y); fall = np.ptp(yy); w = np.flatnonzero((s > q-30) & (s < q+30))
+            if fall > .75 or (len(w) and rd['bridge'][w].any()): continue
+            edge = rd['width']/2+rd['bwidth']
             for side in (1, -1):
-                p = xz[i] + n*side*24
-                j, k = int(p[1]/px+.5), int(p[0]/px+.5)
-                win = H[j-4:j+5, k-4:k+5]
-                if win.size == 0 or win.min() < 1.0 or np.ptp(win) > 3.0: continue
-                if road_d[j, k] < 11: continue
-                cands.append((abs(d-0.6*r*W), p, t, side))
-    cands.sort(key=lambda a: a[0])
-    for _, p, t, side in cands:
-        if all(np.linalg.norm(p-q[0]) > 900 for q in got):
-            got.append((p, t, side))
-        if len(got) >= want[kind]: break
-    for p, t, side in got:
-        j, k = int(p[1]/px+.5), int(p[0]/px+.5)
-        out.append(dict(town=name, x=float(p[0]), z=float(p[1]), y=float(H[j-4:j+5, k-4:k+5].max()), dirx=float(t[0]), dirz=float(t[1]), side=side))
-json.dump(out, open('stations.json', 'w'), indent=1)
-print(len(out), 'gas stations:', ', '.join(s['town'] for s in out))
-
-# flatten a pad under each station
-px = W/(N-1); Hn = H.copy(); RMd = cv2.dilate(RM, np.ones((7, 7), np.uint8))
-for s in out:
-    c = np.array([s['x'], s['z']]); r0, r1 = 26, 46
-    i0, i1 = int((c[0]-r1)/px), int((c[0]+r1)/px)+1; j0, j1 = int((c[1]-r1)/px), int((c[1]+r1)/px)+1
-    jj, ii = np.mgrid[j0:j1, i0:i1]; d = np.hypot(ii*px-c[0], jj*px-c[1])
-    w = np.clip((r1-d)/(r1-r0), 0, 1); w = w*w*(3-2*w)
-    keep = RMd[j0:j1, i0:i1] > 0         # don't touch road surfaces or their edges
-    Hn[j0:j1, i0:i1] = np.where(keep, Hn[j0:j1, i0:i1], Hn[j0:j1, i0:i1]*(1-w) + s['y']*w)
-np.save('height_roads.npy', Hn.astype(np.float32))
+                n = np.array([-t[1], t[0]])*side; e = np.array([n[1], -n[0]]); D = edge+lots.WALK-lots.LOT0; O = p+n*D
+                G = np.array([O+e*x+n*z for x in (-22, -11, 0, 11, 22) for z in (-15, -6, 4, 14, 23)]); g = hs(G)
+                if g.min() < 2.0 or g.max()-g.min() > 6: continue
+                dd, kk = RT.query(G, 6)                                  # no other road on it
+                if any(RI[k2] != i and d2 < 13 for a2, b2 in zip(dd, kk) for d2, k2 in zip(a2, b2)) or (dd[5:] < edge+1).any(): continue
+                if any(math.hypot(O[0]-q_['x'], O[1]-q_['z']) < 120 for q_ in SITES) or min(math.hypot(O[0]-a_, O[1]-b_) for a_, b_ in ((21036.28, 20816.02), (26370.30, 16400.50))) < 75: continue       # the livery shops
+                cost = abs(d-.6*r*W)/(r*W)*4+fall*4+np.abs(g-yy.mean()).max()*.8+(1.5 if rd['cls'] == 'street' else 0)
+                cands.append((cost, O, e, n, i, float(q), float(np.interp(q, s, y)), fall, D, edge))
+    cands.sort(key=lambda a: a[0]); got = []
+    for gap in (900, 500):
+        for q in cands:
+            if len(got) < want[kind] and all(np.linalg.norm(q[1]-g[1]) > gap for g in got): got.append(q)
+    for cost, O, e, n, i, q, yr, fall, D, edge in got: out.append(dict(town=name, x=float(O[0]), z=float(O[1]), y=yr+.06, yaw=math.degrees(math.atan2(-e[1], e[0])), road=i, at=q, D=float(D), edge=float(edge), fall=round(float(fall), 2)))
+    if len(got) < want[kind]: print('  only', len(got), 'of', want[kind], 'in', name)
+K = np.load('roadmask.npy') > 0                         # ground nothing later may touch: roads and these lots
+for s in out: lots.level(H, lots.frame(s), lots.STATION, s['y'], R[s['road']], s['at'], s['D'], RT, RP, RI, R, K)
+json.dump(out, open('stations.json', 'w'), indent=1); np.save('height_roads.npy', H.astype(np.float32)); np.save('keepmask.npy', K.astype(np.uint8)); print(len(out), 'gas stations, road falls at most %.2f m along the front' % max(s['fall'] for s in out))

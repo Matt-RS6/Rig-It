@@ -95,3 +95,7 @@ ROUTE_WAYPOINTS = {
     'I-80':  [(0.245, 0.735), (0.33, 0.795), (0.42, 0.815), JCT['I-80/I-75'], (0.62, 0.785), (0.72, 0.735), JCT['I-95/I-80']],
     'I-195': [JCT['I-95/I-195'], (0.70, 0.578), JCT['I-75/I-195'], (0.48, 0.575), (0.40, 0.595), (0.155, 0.585)],
 }
+
+import os
+WORLD = os.environ.get('RIGIT_WORLD', '/home/claude/world6')       # the work folder with the in-between files
+RIGIT = os.environ.get('RIGIT_SRC', '/home/claude/rig-it')         # the game

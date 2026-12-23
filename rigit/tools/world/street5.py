@@ -91,6 +91,16 @@ print(nj, 'junctions,', nz, 'crossings,', ns, 'signals, %.0f s' % (time.time()-T
 # ------------------------------------------------------------------ sidewalks in the middle of towns
 nw = 0
 CUT = KD(JP)
+import lots
+DRIVES = {}                                          # (road, side) -> where driveways cross the sidewalk
+for k, r in enumerate(ROADS): r['k'] = k
+for st in ST:
+    O, ex, ez = lots.frame(st); r = ROADS[st['road']]; p = r['xz']; s = arclen(p); i = int(np.clip(np.searchsorted(s, st['at']), 1, len(s)-1)); t = (p[i]-p[i-1])/np.linalg.norm(p[i]-p[i-1]); sd = 1 if ez@np.array([-t[1], t[0]]) > 0 else -1; g = 1 if ex@t > 0 else -1
+    DRIVES.setdefault((st['road'], sd), []).extend(sorted((st['at']+g*a, st['at']+g*b)) for a, b in lots.STATION['drives'])
+def gaps(f0, f1, s0, L, cuts):
+    o = [(f0, f1)]
+    for a, b in cuts: a, b = (a-.2-s0)/L, (b+.2-s0)/L; o = [q for u, v in o for q in (((u, v),) if b <= u or a >= v else ((u, a), (b, v)))]
+    return [q for q in o if q[1] > q[0]]
 for r in ROADS:
     if r['cls'] not in ('street', 'arterial') or r['zone'] > 2 or (r['zone'] == 2 and r['cls'] == 'street'): continue
     p = r['xz']; s = arclen(p); 
@@ -103,10 +113,11 @@ for r in ROADS:
             f0, f1 = 0., 1.; L = s[i+1]-s[i]
             if near[i] < 1.5: f0 = min(.9, 8.8/L)
             if near[i+1] < 1.5: f1 = max(.1, 1-8.8/L)
-            if (f1-f0)*L < 1.5: continue
-            a0, a1 = p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0; b0, b1 = p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1; y0, y1 = r['y'][i]+.20, r['y'][i+1]+.20; lp = lambda A, B, f: A+(B-A)*f
-            A0, A1, B0, B1 = lp(a0, a1, f0), lp(a0, a1, f1), lp(b0, b1, f0), lp(b0, b1, f1); Y0, Y1 = lp(y0, y1, f0), lp(y0, y1, f1); P = [(A0[0], Y0, A0[1]), (A1[0], Y1, A1[1]), (B1[0], Y1, B1[1]), (B0[0], Y0, B0[1])]; K = [(A0[0], Y0-.35, A0[1]), (A1[0], Y1-.35, A1[1]), (A1[0], Y1, A1[1]), (A0[0], Y0, A0[1])]; uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
-            add('walk', P[::-1] if sd > 0 else P, uv, True); add('found', K if sd < 0 else [K[1], K[0], K[3], K[2]], uv); nw += 1
+            for f0, f1 in gaps(f0, f1, s[i], L, DRIVES.get((r['k'], sd), ())):
+                if (f1-f0)*L < 1.: continue
+                a0, a1 = p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0; b0, b1 = p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1; y0, y1 = r['y'][i]+.20, r['y'][i+1]+.20; lp = lambda A, B, f: A+(B-A)*f
+                A0, A1, B0, B1 = lp(a0, a1, f0), lp(a0, a1, f1), lp(b0, b1, f0), lp(b0, b1, f1); Y0, Y1 = lp(y0, y1, f0), lp(y0, y1, f1); P = [(A0[0], Y0, A0[1]), (A1[0], Y1, A1[1]), (B1[0], Y1, B1[1]), (B0[0], Y0, B0[1])]; K = [(A0[0], Y0-.35, A0[1]), (A1[0], Y1-.35, A1[1]), (A1[0], Y1, A1[1]), (A0[0], Y0, A0[1])]; uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+                add('walk', P[::-1] if sd > 0 else P, uv, True); add('found', K if sd < 0 else [K[1], K[0], K[3], K[2]], uv); nw += 1
 print(nw, 'pieces of sidewalk, %.0f s' % (time.time()-T0))
 # ------------------------------------------------------------------ signs along the way
 def roadsign(cell, r, q, side, w, h, y=1.9, out=2.2, facing=1, posts=2):
@@ -157,8 +168,12 @@ def boxes(L):
     for b in L: o += ['beginbox', 'boxcoords %.2f, %.2f, %.2f, %.2f, %.2f, %.2f' % tuple(b[:6])]+(['rotate 0, %.2f, 0' % b[6]] if len(b) > 6 and abs(b[6]) > .05 else [])+['stdfriction concrete', 'endbox']
     return o
 g, _ = arch.gas(rng, SG['civ gas']); export('rigit_gas_station.mesh', *of_kit(g)); open(OUT+'rigit_gas_station.odef', 'w').write('\n'.join(['rigit_gas_station.mesh', '1, 1, 1', 'standard']+boxes(g.c)+['end'])+'\n')
-for i, st in enumerate(ST):
-    yaw = math.degrees(math.atan2(-st['dirz'], st['dirx']))+(0 if st['side'] > 0 else 180); tobj.append(f"{st['x']:.2f}, {st['y']+OFF:.2f}, {st['z']:.2f}, 0, {yaw:.1f}, 0, rigit_gas_station station_{i}"); a = math.radians(yaw); ex = np.array([math.cos(a), -math.sin(a)]); pool(np.array([st['x'], st['z']])+np.array([math.sin(a), math.cos(a)])*-3, surface, 14, ex)
+for i, st in enumerate(ST):                           # the lot of each one fits its own bit of street, so it has its own mesh, the same one for the wheels
+    fr = lots.frame(st); r = ROADS[st['road']]; O, ex, ez = fr; front = -st['D']+r['width']/2-.35; ey = lambda x: float(lots.along(r, st['at'], O+ex*x+ez*front)[0])+.05+LIFT[r['cls']]-.012
+    Q, side = lots.surface(fr, lots.STATION, st['y'], ey, front); loc = lambda q: [(v[0], v[1]-st['y'], v[2]) for v in q]; m = np.array([MIDX['asphalt']]*len(Q)+[MIDX['found']]*len(side), np.uint8); P = np.array([loc(q[::-1]) for q in Q]+[loc(q) for q in side], np.float32); U = np.array([[(v[0]/8, v[2]/8) for v in q[::-1]] for q in Q]+[[(0, 0), (1, 0), (1, .3), (0, .3)]]*len(side), np.float32)
+    n = f'rigit_gas_lot_{i}'; export(n+'.mesh', m, P, U); open(OUT+n+'.odef', 'w').write(f'{n}.mesh\n1, 1, 1\nstandard\nbeginmesh\nmesh {n}.mesh\nstdfriction asphalt\nendmesh\nend\n')
+    for o_, nm in (('rigit_gas_station', f'station_{i}'), (n, '')): tobj.append(f"{st['x']:.2f}, {st['y']+OFF:.3f}, {st['z']:.2f}, 0, {st['yaw']:.2f}, 0, {o_} {nm}".rstrip())
+    pool(O-ez*3, surface, 14, ex)
 # ------------------------------------------------------------------ tiles
 for (i, j, big), L in raw.items():
     c = np.array([(i+.5)*TILE, 0, (j+.5)*TILE]); t = tiles.setdefault((i, j), dict(q=[], d=[], c=[])); P = np.array([q[1] for q in L], np.float32)-c.astype(np.float32); t['q' if big else 'd'].append((np.array([q[0] for q in L], np.uint8), P, np.array([q[2] for q in L], np.float32)))
@@ -182,7 +197,7 @@ for (i, j), L in PT.items():
     c = np.array([(i+.5)*TILE, (j+.5)*TILE]); P = np.concatenate([np.stack([V[:, 0]-c[0], Y, V[:, 1]-c[1]], 1) for V, Y, U in L]); U = np.concatenate([q[2] for q in L]); T = np.concatenate([tri+25*k for k in range(len(L))]); n = f'rigit_glow_{i}_{j}'; ogremesh.write(OUT+n+'.mesh', [('rigit_lamp_pool', np.round(P*64)/64, np.tile([0., 1, 0], (len(P), 1)), None, U, T)]); size += os.path.getsize(OUT+n+'.mesh'); open(OUT+n+'.odef', 'w').write(n+'.mesh\n1, 1, 1\nstandard\nend\n'); near.append(f'{c[0]}, {OFF}, {c[1]}, 0, 0, 0, {n}')
 print('%d tiles, %.0f MB of meshes, %.0f s' % (len(tiles), size/1e6, time.time()-T0))
 tobj += far+['set_default_rendering_distance 850']+near+['set_default_rendering_distance 0']
-sys.path.insert(0, '/home/claude/rig-it/rigit/tools'); import build_places; build_places.build(OUT)
+sys.path.insert(0, RIGIT+'/rigit/tools'); import build_places; build_places.build(OUT)
 for st in SITES:
     o = {'garage': 'rigit_garage', 'depot': 'rigit_depot', 'farm': 'rigit_farm'}[st['kind']]; tobj.append(f"{st['x']:.2f}, {st['y']+OFF:.2f}, {st['z']:.2f}, 0, {st['yaw']:.2f}, 0, {o} {o}_{st['town'].replace(' ', '_')}")
     if st['kind'] == 'garage': tobj.append(f"{st['x']:.2f}, {st['y']+OFF+0.02:.2f}, {st['z']:.2f}, 0, {st['yaw']:.2f}, 0, truck rigit_lift.truck")

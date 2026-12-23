@@ -230,7 +230,7 @@ void stationCans()
         for (int k = 0; k < 2; k++)
         {
             int id = canId[i * 2 + k]; vector3 spot = GAS_STATIONS[i] + yawV(GAS_YAW[i], k == 0 ? -6.f : 6.f, 2.f);
-            if (d < 200.f && id == -1) { spot.y = game.getGroundHeight(vector3(spot.x, spot.y + 1.f, spot.z)); ItemClass@ c = spawnItem("gascan", spot, GAS_YAW[i]); if (@c != null) canId[i * 2 + k] = c.getId(); }
+            if (d < 200.f && id == -1) { spot.y = game.getSurfaceHeight(vector3(spot.x, spot.y + 1.f, spot.z)); ItemClass@ c = spawnItem("gascan", spot, GAS_YAW[i]); if (@c != null) canId[i * 2 + k] = c.getId(); }
             else if (d > 320.f && id >= 0) { ItemClass@ c = itemById(id); if (@c != null && flat(c.getPosition(), spot) < 4.f) dropItem(id); canId[i * 2 + k] = -1; }
         }
     }
