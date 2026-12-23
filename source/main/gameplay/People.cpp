@@ -50,11 +50,11 @@ void People::Load(std::string const& group)
     catch (std::exception& e) { LOG(std::string("[RigIt|People] ") + e.what()); m_walks.clear(); m_grid.clear(); }
 }
 
-void People::SetClerk(bool on, Vector3 const& pos, float yaw)
+void People::SetClerk(bool on, Vector3 const& pos, float yaw, std::string const& look)
 {
     if (!on) { m_clerk.reset(); return; }
     if (m_clerk && m_clerk_pos.squaredDistance(pos) < 0.01f) return;
-    m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(this->Look()); m_clerk->SetGlow(0.35f); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
+    m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(look.empty() ? this->Look() : look); m_clerk->SetGlow(0.35f); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
 }
 
 void People::Clear() { m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }

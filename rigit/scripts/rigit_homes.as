@@ -24,7 +24,8 @@ void listHomes()
 {
     homes.resize(0); @homeIn = null; @homeNear = null; @clerkAt = null; lampN.resize(0); @lampAt2 = null; glowK = -1.f;
     if (story) for (uint i = 0; i < LOT_KIND.length(); i++) addHome(LOT_KIND[i], LOT_AT[i], LOT_YAW[i], LOT_TOWN[i], int(HK_PRICE[LOT_KIND[i]] * LOT_COST[i] / 50.f + 0.5f) * 50, "rigit_lot_" + i);
-    else if (gLift.x != 0.f) { addHome(HK_COTTAGE, vector3(430, 0.05f, 462), 0, "the test yard", 850, ""); addHome(HK_GARAGE, vector3(430, 0.05f, 485), 0, "the test yard", 280, ""); addHome(HK_HOUSE, vector3(430, 0.05f, 430), 0, "the test yard", 1950, ""); addHome(HK_WAREHOUSE, vector3(430, 0.05f, 395), 0, "the test yard", 4800, ""); addHome(HK_SUPPLY, vector3(430, 0.05f, 360), 0, "the test yard", 0, ""); addHome(HK_OUTFIT, vector3(430, 0.05f, 340), 0, "the test yard", 0, ""); addHome(HK_FLATS, vector3(430, 0.05f, 315), 0, "the test yard", 460, ""); }
+    if (story) listMarts();
+    else if (gLift.x != 0.f) { addHome(HK_COTTAGE, vector3(430, 0.05f, 462), 0, "the test yard", 850, ""); addHome(HK_GARAGE, vector3(430, 0.05f, 485), 0, "the test yard", 280, ""); addHome(HK_HOUSE, vector3(430, 0.05f, 430), 0, "the test yard", 1950, ""); addHome(HK_WAREHOUSE, vector3(430, 0.05f, 395), 0, "the test yard", 4800, ""); addHome(HK_SUPPLY, vector3(430, 0.05f, 360), 0, "the test yard", 0, ""); addHome(HK_OUTFIT, vector3(430, 0.05f, 340), 0, "the test yard", 0, ""); addHome(HK_FLATS, vector3(430, 0.05f, 315), 0, "the test yard", 460, ""); addHome(HK_BARN, vector3(430, 0.05f, 290), 0, "the test yard", 0, ""); addHome(HK_DINER, vector3(430, 0.05f, 265), 0, "the test yard", 0, ""); addHome(HK_SHERIFF, vector3(430, 0.05f, 243), 0, "the test yard", 0, ""); addHome(HK_MART, vector3(430, 0.05f, 220), 0, "the test yard", 0, ""); }
     if (gLift.x != 0.f) { Place a; a.kind = HK_ANNEX; a.at = gLift - vector3(0, 0.02f, 0); a.yaw = gYaw; a.town = "Redfield"; a.price = HK_PRICE[HK_ANNEX]; a.annex = true; a.id = "annex"; homes.insertLast(a); }
 }
 void addHome(int kind, vector3 at, float yaw, string town, int price, string shell)
@@ -94,7 +95,7 @@ void homesFrame(float dt)
     if (homesTick == 0.35f)          // someone behind the counter
     {
         Place@ c = @homeNear != null && homeNear.pub && flat(homeNear.at, eye) < 45.f ? homeNear : null;
-        if (@c != @clerkAt) { @clerkAt = c; if (@c != null) { vector3 t = HK_TILL[c.kind], f = c.p(1, 0) - c.p(0, 0); game.setClerk(true, c.p(t.x - 0.78f, t.z, 0.02f), atan2(f.z, f.x)); } else game.setClerk(false, vector3(0, 0, 0), 0.f); }
+        if (@c != @clerkAt) { @clerkAt = c; if (@c != null) { vector3 t = HK_TILL[c.kind], f = c.p(1, 0) - c.p(0, 0); game.setClerk(true, c.p(t.x - 0.78f, t.z, 0.02f), atan2(f.z, f.x), clerkLook(c.kind)); } else game.setClerk(false, vector3(0, 0, 0), 0.f); }
     }
     for (uint i = 0; i < homes.length(); i++)
     {
@@ -171,6 +172,7 @@ void offerHomes()
         if (some(HK_BED[a.kind]) && empty && flat(pos, a.p(HK_BED[a.kind])) < 1.5f && facing(a.p(HK_BEDHEAD[a.kind].x + 0.8f, HK_BEDHEAD[a.kind].z), 0.2f)) offer("home:" + i + ":sleep", "Sleep until morning", 0.3f);
         q = a.p(HK_STORE[a.kind]); if (some(HK_STORE[a.kind]) && flat(pos, q) < 1.2f && facing(a.p(HK_STORELOOK[a.kind]), 0.4f)) { if (empty) offer("home:" + i + ":store", "Open the storage cabinet", 0.2f); else if (storable(info(carried()))) offer("home:" + i + ":storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
         // stores
+        if (a.pub) offerShops(a, i);
         if (a.kind == HK_SUPPLY)
         {
             if (flat(pos, a.p(HK_COUNTER[a.kind])) < 1.5f && facing(a.p(HK_TILL[a.kind]), 0.3f)) { ItemClass@ c = carried(); if (@c == null) offer("home:" + i + ":buyat", "See what they have", 0.2f); else { float v = sellValue(info(c)); if (v >= 0.5f) offer("home:" + i + ":sellat", "Sell the " + itemTitle(info(c).kind) + " for " + cash(v), 0.05f, 1.0f); } }
@@ -189,6 +191,7 @@ bool homeAction(string id)
     else if (w == "ward") { wardSpot = a.p(HK_WARD[a.kind], 0.03f); wardFront = a.p(HK_WARD[a.kind]) - a.p(HK_WARDLOOK[a.kind]); @wardHome = a; openWardrobe(); }
     else if (w == "sleep") { vector3 b = HK_BEDHEAD[a.kind]; float sd = HK_BED[a.kind].z > b.z ? 1.f : -1.f; bedFoot = a.p(b.x + 1.62f, b.z + 0.38f * sd, 0.67f); bedDir = a.p(-1, 0) - a.p(0, 0); bedSide = a.p(0, sd) - a.p(0, 0); startNap(1, null); }
     else if (w == "store") { @stored = a.store; play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
+    else if (shopsAction(a, w)) return true;
     else if (w == "buyat") openCounter(a);
     else if (w == "sellat") shopAction("sell");
     else if (w == "paint") openPaint();

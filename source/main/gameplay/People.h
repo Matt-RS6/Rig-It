@@ -28,7 +28,7 @@ public:
     void Clear();                                                       //!< Before the scene is wiped
     void Update(float dt);
     void PushOut(Ogre::Vector3& pos) const;                             //!< The player's feet: not inside anyone
-    void SetClerk(bool on, Ogre::Vector3 const& pos, float yaw);        //!< Someone behind the counter of the store nearby, looks your way
+    void SetClerk(bool on, Ogre::Vector3 const& pos, float yaw, std::string const& look = "");        //!< Someone behind the counter of the store nearby, looks your way
     int  Count() const { return (int)m_people.size(); }
 
     // people the scripts direct: owners who want their truck back, someone who jumped bail, a passenger

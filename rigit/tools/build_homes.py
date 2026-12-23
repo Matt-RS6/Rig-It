@@ -3,10 +3,11 @@ first garage. build(outdir) writes for each: rigit_home_<kind>.* (the shell, alw
 nobody owns it) and _in.* (floors, inner walls, furniture: placed by scripts/rigit_homes.as when you are near and it is yours).
 Frame: +x towards the road, y up, floor at 0.02, the front wall at x = 0 (the annex: the frame of the garage, see build_places.py).
 HOMES holds what the scripts need to know (written to scripts/rigit_home_kinds.as). All sizes in metres."""
-import os, math
+import os, sys, math
 import numpy as np
 from PIL import Image
 from build_places import Mesh, odef, sign, compressor, FLOOR
+import build_shops
 
 HERE = os.path.dirname(os.path.abspath(__file__)); HOMES = {}                                                          # kind -> dict of points, filled while building
 T = .20; OUT = 3.0                                               # driveways run on over the shoulder, up to the edge of the road
@@ -33,7 +34,7 @@ def materials(out):
     M = ['// Written by rigit/tools/build_homes.py']+[f'material rigit_hx_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {c[0]} {c[1]} {c[2]}\n      diffuse {c[0]} {c[1]} {c[2]}\n      texture_unit\n      {{\n        texture rigit_hx_{t}.png\n        filtering trilinear\n      }}\n    }}\n  }}\n}}' for n, (t, c) in SKIN.items()]
     # the inside of the first garage: the shop lights work on it, like on every rigit_gi_ colour
     M += [f'material rigit_gi_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient .55 .55 .55\n      diffuse .25 .25 .25\n      emissive .06 .06 .06\n      texture_unit\n      {{\n        texture rigit_hx_{n}.png\n        filtering trilinear\n      }}\n    }}\n  }}\n}}' for n in ('oldwall', 'oldfloor', 'oldroof')]
-    M += [f'material rigit_sign_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient 1 1 1\n      diffuse 1 1 1\n      emissive .12 .12 .12\n      texture_unit\n      {{\n        texture rigit_sign_{n}.png\n      }}\n    }}\n  }}\n}}' for n in ('sale', 'build', 'supply', 'outfit', 'flats', 'flat')]
+    M += [f'material rigit_sign_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient 1 1 1\n      diffuse 1 1 1\n      emissive .12 .12 .12\n      texture_unit\n      {{\n        texture rigit_sign_{n}.png\n      }}\n    }}\n  }}\n}}' for n in ('sale', 'build', 'supply', 'outfit', 'flats', 'flat')+build_shops.SIGNS]
     open(os.path.join(out, 'rigit_homes.material'), 'w').write('\n'.join(M)+'\n')
 
 P = lambda n: 'rigit_pl_'+n; HI = lambda n: 'rigit_hi_'+n; HX = lambda n: 'rigit_hx_'+n
@@ -189,18 +190,18 @@ def shed(out, kind, x0, x1, z0, z1, H, rolls, siding, roof, price, racks, frame_
     c, w, h = rolls[0]; HOMES[kind] = dict(price=price, back=D+5.5, door=None, roll=[(c, z1+.08) if side_roll else (x1+.08, c) for c, _, _ in rolls], rollw=w, rollh=h, air=(ax+.75, z0+1.2), sign=(x1+.6, (frame_door[0]+frame_door[1])/2) if frame_door else (3.2, gd[-1][1]+1.6), bed=None, ward=None, store=(x0+1.35, cz+.65), storelook=(x0+.3, cz+.65), light=(lx-.35, lz+.06), box=(x0-T, x1+T, z0-T, z1+T), size=(D, max(-z0, z1)+2), sideroll=side_roll, drives=[(a-.5, b+.5) for a, b, _, _ in gd])
     HOMES[kind]['panels'] = rollup(w, h, P('steel') if len(rolls) > 1 or side_roll else P('white'), kind, out, len(rolls) == 1 and not side_roll)
 
-TITLE = dict(cottage='Cottage', house='House', garage='Garage', warehouse='Warehouse', annex='Warehouse behind the garage', supply='Corner Supply', outfit='Calder Outfitters', flats='Flat')
+TITLE = dict(cottage='Cottage', house='House', garage='Garage', warehouse='Warehouse', annex='Warehouse behind the garage', supply='Corner Supply', outfit='Calder Outfitters', flats='Flat', barn='Torque Barn', diner='Blue Heron Diner', mart='Gas station shop', sheriff="Sheriff's office")
 def write_as(path):
     """what rigit_homes.as has to know, in each building's own frame"""
     K = list(HOMES); v = lambda q: 'vector3(%.2ff, 0, %.2ff)' % tuple(q) if q else 'vector3(0, 0, 0)'; L = ['// Written by rigit/tools/build_homes.py: the kinds of places you can buy, in their own frame: +x to the road, the front wall at x = 0. All zero: it has none.', '']
     L += ['const int '+', '.join(f'HK_{k.upper()} = {i}' for i, k in enumerate(K))+';', 'const array<string> HK_ID = {'+', '.join(f'"{k}"' for k in K)+'}, HK_NAME = {'+', '.join(f'"{TITLE[k]}"' for k in K)+'};', 'const array<int> HK_PRICE = {'+', '.join(str(HOMES[k]['price']) for k in K)+'}, HK_ROLLS = {'+', '.join(str(len(HOMES[k]['roll'])) for k in K)+'}, HK_PANELS = {'+', '.join(str(HOMES[k]['panels']) for k in K)+'}, HK_SIDE = {'+', '.join(str(int(HOMES[k].get('sideroll', False))) for k in K)+'}, HK_PUBLIC = {'+', '.join(str(HOMES[k].get('public', 0)) for k in K)+'}, HK_TURN = {'+', '.join(str(HOMES[k].get('turn', 0)) for k in K)+'};']
     L += ['const array<float> HK_ROLLW = {'+', '.join('%.2ff' % HOMES[k]['rollw'] for k in K)+'}, HK_ROLLH = {'+', '.join('%.2ff' % HOMES[k]['rollh'] for k in K)+'};']
-    for f in ('door', 'sign', 'bed', 'bedhead', 'ward', 'wardlook', 'store', 'storelook', 'light', 'counter', 'till', 'paint', 'air'): L.append(f'const array<vector3> HK_{f.upper()} = {{'+', '.join(v(HOMES[k].get(f)) for k in K)+'};')
+    for f in ('door', 'sign', 'bed', 'bedhead', 'ward', 'wardlook', 'store', 'storelook', 'light', 'counter', 'till', 'paint', 'air', 'out'): L.append(f'const array<vector3> HK_{f.upper()} = {{'+', '.join(v(HOMES[k].get(f)) for k in K)+'};')
     L.append('// lamps, three for each'); L.append('const array<vector3> HK_LAMP = {'+', '.join('vector3(%.2ff, %.2ff, %.2ff)' % tuple(q) for k in K for q in (HOMES[k]['lamps']+[(0, 0, 0)]*3)[:3])+'};')
     L.append('const array<vector3> HK_ROLL1 = {'+', '.join(v(HOMES[k]['roll'][0] if HOMES[k]['roll'] else None) for k in K)+'}, HK_ROLL2 = {'+', '.join(v(HOMES[k]['roll'][-1] if HOMES[k]['roll'] else None) for k in K)+'};'); L.append('const array<float> '+', '.join('HK_%s = {' % n+', '.join('%.2ff' % HOMES[k]['box'][i] for k in K)+'}' for i, n in enumerate(('X0', 'X1', 'Z0', 'Z1')))+';')
     open(path, 'w').write('\n'.join(L)+'\n')
 
-def shopfront(out, kind, z0, z1, x0, H, skin, sgn, D=11.5):
+def shopfront(out, kind, z0, z1, x0, H, skin, sgn, D=11.5, desk=True, pad=True):
     """a shop anyone can walk into: glass on both sides of the door, a sign over it, a few parking places in front"""
     s, i = Part(), Part(); S = HX(skin); W_ = HI('white'); mid = (z0+z1)/2; do = (mid-.5, mid+.5, 0, 2.12); w = [(z0+.6, mid-1.1, .55, 2.45), (mid+1.1, z1-.6, .55, 2.45)]; e = .012
     s.sol(P('wall'), x0-T, T, -.5, FLOOR, z0-T, z1+T); s.wall('z', 0, T, z0-T, z1+T, w+[do], S, H, tile=2.4); s.wall('z', x0-T, x0, z0-T, z1+T, [], S, H, tile=2.4); s.wall('x', z0-T, z0, x0, 0, [], S, H, tile=2.4); s.wall('x', z1, z1+T, x0, 0, [], S, H, tile=2.4)
@@ -209,14 +210,15 @@ def shopfront(out, kind, z0, z1, x0, H, skin, sgn, D=11.5):
     for a, b in ((do[0]-.07, do[0]), (do[1], do[1]+.07)): s.box(P('white'), -.03, T+.03, 0, 2.19, a, b)
     s.box(P('white'), -.03, T+.03, 2.12, 2.19, do[0], do[1]); s.box(P('roof'), x0-T, T, H, H+.12, z0-T, z1+T); s.c.append((x0-T, T, H, H+.12, z0-T, z1+T))
     for b in ((x0-T, T+.02, z0-T-.02, z0), (x0-T, T+.02, z1, z1+T+.02), (x0-T-.02, x0, z0, z1), (0, T+.02, z0, z1)): s.box(P('white'), b[0], b[1], H+.12, H+.55, b[2], b[3])
-    s.box(P('dark'), T, T+.12, H-.62, H+.32, mid-3.1, mid+3.1); s.m.box(f'rigit_sign_{sgn}', T+.12, T+.16, H-.55, H+.25, mid-3.0, mid+3.0); col = 'red' if sgn == 'supply' else 'blue'
+    s.box(P('dark'), T, T+.12, H-.62, H+.32, mid-3.1, mid+3.1); s.m.box(f'rigit_sign_{sgn}', T+.12, T+.16, H-.55, H+.25, mid-3.0, mid+3.0); col = {'supply': 'red', 'barn': 'yellow', 'mart': 'red', 'sheriff': 'green'}.get(sgn, 'blue')
     for a, b, _, y1 in w: s.m.quad(P(col), (T, y1+.35, b+.1), (T+1.1, y1+.02, b+.1), (T+1.1, y1+.02, a-.1), (T, y1+.35, a-.1)); s.m.quad(P('white'), (T, y1+.34, a-.1), (T+1.1, y1+.01, a-.1), (T+1.1, y1+.01, b+.1), (T, y1+.34, b+.1))
-    s.sol(P('floor'), T, 1.7, -.5, .015, z0-T, z1+T); s.sol(P('asphalt'), 1.7, D+OUT, -.5, .010, z0-1.6, z1+1.6); [s.box(P('white'), 2.0, 6.8, .010, .014, z-.05, z+.05) for z in np.arange(z0-1.2, z1+1.3, 3.0)]; [s.sol(P('yellow'), 2.05, 2.25, 0, .14, z+.6, z+2.4) for z in np.arange(z0-1.2, z1-1.5, 3.0)]
+    if pad: s.sol(P('floor'), T, 1.7, -.5, .015, z0-T, z1+T); s.sol(P('asphalt'), 1.7, D+OUT, -.5, .010, z0-1.6, z1+1.6); [s.box(P('white'), 2.0, 6.8, .010, .014, z-.05, z+.05) for z in np.arange(z0-1.2, z1+1.3, 3.0)]; [s.sol(P('yellow'), 2.05, 2.25, 0, .14, z+.6, z+2.4) for z in np.arange(z0-1.2, z1-1.5, 3.0)]
     c = HI('cream'); i.sol(HI('tile'), x0, 0, FLOOR-.002, FLOOR+.002, z0, z1); i.box('rigit_hi_ceil', x0, 0, H-e, H, z0, z1); [i.wall(*q, c, H, hit=False) for q in (('z', -e, 0, z0, z1, w+[do]), ('z', x0, x0+e, z0, z1, []), ('x', z0, z0+e, x0, 0, []), ('x', z1-e, z1, x0, 0, []))]
     LAMPS.extend((x0*f, H-.5, mid+d) for f, d in ((.3, 2.), (.7, 0.), (.3, -2.5)))
     for x in (x0*.28, x0*.72): i.m.box('rigit_hi_lamp', x-.10, x+.10, H-.09, H-.03, z0+1.2, z1-1.2); i.box(W_, x-.15, x+.15, H-.03, H, z0+1., z1-1.)
     # counter with a till, at the right when you come in
-    cx, cz = x0+1.9, z0+1.5; i.sol(HI('oak'), cx-.35, cx+.35, .02, .98, z0+.4, z0+3.4); i.box(HI('counter'), cx-.40, cx+.40, .98, 1.02, z0+.35, z0+3.45); i.box(HI('dark'), cx-.22, cx+.12, 1.02, 1.20, cz-.55, cz-.15); i.box(HI('mirror'), cx+.02, cx+.06, 1.20, 1.42, cz-.52, cz-.18); i.box(W_, cx-.1, cx+.2, 1.02, 1.06, cz+.4, cz+.7); r = np.random.default_rng(len(kind)); C5 = ('quilt', 'sofa', 'book2', 'book3', 'plant', 'white', 'rug', 'book1')
+    cx, cz = x0+1.9, z0+1.5; r = np.random.default_rng(len(kind)); C5 = ('quilt', 'sofa', 'book2', 'book3', 'plant', 'white', 'rug', 'book1')
+    if desk: i.sol(HI('oak'), cx-.35, cx+.35, .02, .98, z0+.4, z0+3.4); i.box(HI('counter'), cx-.40, cx+.40, .98, 1.02, z0+.35, z0+3.45); i.box(HI('dark'), cx-.22, cx+.12, 1.02, 1.20, cz-.55, cz-.15); i.box(HI('mirror'), cx+.02, cx+.06, 1.20, 1.42, cz-.52, cz-.18); i.box(W_, cx-.1, cx+.2, 1.02, 1.06, cz+.4, cz+.7)
     HOMES[kind] = dict(price=0, back=D+5.5, door=(.10, do[0]), roll=[], rollw=0., rollh=H, sign=None, bed=None, ward=None, store=None, light=None, box=(x0-T, T, z0-T, z1+T), size=(D, max(-z0, z1)+2.4), panels=0, public=1, drives=[(z0-1.6, z1+1.6)], counter=(cx+1.0, cz), till=(cx, cz)); return s, i, r, C5, cx, cz
 def supply(out):
     """tools, oil, tires and paint"""
@@ -296,6 +298,8 @@ def build(out):
     LAMPS.clear(); shed(out, 'warehouse', -26., 0, -10., 10., 6.4, [(-4.6, 4.6, 4.6), (4.6, 4.6, 4.6)], 'corr', 'corr_d', 48000, [(-1, -23., -6.), (1, -23., -6.)], D=16., rise=1.9); HOMES['warehouse']['lamps'] = LAMPS[:3]
     LAMPS.clear(); shed(out, 'annex', -31., -9.3, -9.0, 9.0, 5.0, [(-19., 4.6, 4.3)], 'corr_r', 'corr_d', 60000, [(-1, -29., -13.)], frame_door=(-6.6, -5.65, 0, 2.15), side_roll=True); HOMES['annex']['lamps'] = LAMPS[:3]
     for f, n in ((supply, 'supply'), (outfit, 'outfit'), (flats, 'flats')): LAMPS.clear(); f(out); HOMES[n]['lamps'] = LAMPS[:3]
+    build_shops.pictures(out)
+    for n in ('barn', 'diner', 'mart', 'sheriff'): LAMPS.clear(); getattr(build_shops, n)(out, sys.modules[__name__]); HOMES[n]['lamps'] = LAMPS[:3]
     write_as(os.path.join(HERE, '..', 'scripts', 'rigit_home_kinds.as')); return HOMES
 if __name__ == '__main__':
     import sys; [print(k, v) for k, v in build(sys.argv[1]).items()]

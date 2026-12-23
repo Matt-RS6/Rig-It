@@ -665,10 +665,12 @@ bool GameScript::placeObject(const String& objectName, const String& instanceNam
     return App::GetGameContext()->GetTerrain()->getObjectManager()->placeObject(objectName, instanceName, pos, yaw);
 }
 
-void GameScript::setClerk(bool on, const Vector3& pos, float yaw)
+void GameScript::setPersonPace(float pace) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->SetPace(pace); }
+
+void GameScript::setClerk(bool on, const Vector3& pos, float yaw, const std::string& look)
 {
     if (this->HaveSimTerrain(__FUNCTION__))
-        App::GetGfxScene()->GetPeople().SetClerk(on, pos, yaw);
+        App::GetGfxScene()->GetPeople().SetClerk(on, pos, yaw, look);
 }
 
 int GameScript::addPerson(const std::string& look, const Vector3& pos, float yaw) { return this->HaveSimTerrain(__FUNCTION__) ? App::GetGfxScene()->GetPeople().Enter(look, pos, yaw) : -1; }

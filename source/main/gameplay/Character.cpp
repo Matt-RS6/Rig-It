@@ -219,7 +219,7 @@ void Character::update(float dt)
         // Rig It: crouch for as long as left Ctrl is held
         const float down = RoR::App::GetInputEngine()->isKeyDown(OIS::KC_LCONTROL) ? 1.f : 0.f;
         m_crouch += (down - m_crouch) * (1.f - std::exp(-dt / 0.09f));
-        const float pace = 1.f - 0.58f * m_crouch;
+        const float pace = m_pace * (1.f - 0.58f * m_crouch);
 
         // gravity force is always on
         position.y += m_character_v_speed * dt;

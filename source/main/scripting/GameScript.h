@@ -394,7 +394,8 @@ public:
     /** Rig It: puts down an object from an .odef, 'yaw' in degrees. False if that name is taken already or there is no such object */
     bool placeObject(const Ogre::String& objectName, const Ogre::String& instanceName, const Ogre::Vector3& pos, float yaw);
     /** Rig It: someone behind the counter of the store nearby; yaw in radians, like a person's rotation */
-    void setClerk(bool on, const Ogre::Vector3& pos, float yaw);
+    void setClerk(bool on, const Ogre::Vector3& pos, float yaw, const std::string& look);
+    void setPersonPace(float pace);
 
     /// Rig It: people a script directs (gameplay/People). Yaw in radians like a person's rotation. way: 0 stand (speed = yaw), 1 go to a place,
     /// 2 follow the player, 3 run from the player along the sidewalks, 4 ride beside the driver of actor `to.x`

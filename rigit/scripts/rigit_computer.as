@@ -22,12 +22,12 @@ void initComputer()
     stores.insertLast(Store("Color Shack", "Spray paint for the body, dye for the inside", "colorshack.com/cans", rgb(0x54307a), w, rgb(0xe4d8f0), f, ""));
     stores.insertLast(Store("My U1500", "What is on your truck, and what it needs", "garage/my-truck", rgb(0x1f3a44), w, rgb(0xcfdde2), g, "truck"));
 }
-void openComputer() { initComputer(); openScreen(SCR_SHOP); goSite(-1); }
+void openComputer() { inStore = -1; initComputer(); openScreen(SCR_SHOP); goSite(-1); }
 void goSite(int s, int c = 0) { site = s; chip = c; scrollY = scrollTo = 0.f; }
 /// Open the store that sells this and point at it
 void goPart(string k)
 {
-    int g = SUPPLY.find(k) >= 0 ? GRP_SUPPLY : KD_GROUP[kindOf(k)]; for (uint i = 0; i < stores.length(); i++) if (stores[i].groups.find(g) >= 0) { goSite(i); glow = k; glowTime = 2.6f; }
+    int g = SUPPLY.find(k) >= 0 ? GRP_SUPPLY : KD_GROUP[kindOf(k)]; for (uint i = 0; i < stores.length(); i++) if (stores[i].groups.find(g) >= 0) { if (inStore >= 0 && int(i) != inStore) { tell("They don't carry that here. The computer in your garage finds it", true); return; } goSite(i); glow = k; glowTime = 2.6f; }
 }
 
 // ---------------------------------------------------------------- what it knows about your truck
@@ -52,7 +52,7 @@ void fitState(string k, string &out t, color &out c)
     if (behindSeat(KD_FIT[i][0])) { insideState(k, t, c); return; }
     int miss = 0, on = 0, used = 0, first = -1; float worst = 1.f;
     for (uint n = 0; n < KD_FIT[i].length(); n++) { int s = KD_FIT[i][n]; if (first < 0) first = s; if (!slotUsed(s)) continue; used++; if (!rig.has(s)) miss++; else if (rig.kind[s] == k) { on++; if (rig.cond[s] < worst) worst = rig.cond[s]; } }
-    int have = lying(k); string spare = have > 0 ? ", " + have + " waiting in the garage" : "";
+    int have = lying(k); string spare = have > 0 ? ", " + have + " on hand" : "";
     string no = closedBody(rig.kind[S_CAB]) && first == S_BED ? "your " + bodyWord(rig.kind[S_CAB]) + " takes the whole frame" : !suits(rig, k) && !(first == S_TAILGATE && !rig.has(S_BED)) ? needText(rig, k) : isWheel(k) ? wheelNeed(rig, k) : "";
     if ((used == 0 || no != "") && on == 0) { t = no == "" ? "Your truck has no place for it" : upper(no.substr(0, 1)) + no.substr(1); c = isWheel(k) ? S_WARN : S_DIM; return; }
     if (first == S_CAB || first == S_BED) { string f = fitNote(i); if (f != "" && on == 0) { t = f.substr(3, f.length() - 4); t = upper(t.substr(0, 1)) + t.substr(1); c = S_WARN; return; } }
@@ -65,7 +65,7 @@ void fitState(string k, string &out t, color &out c)
 /// Rear seats, the bed, the hatch: which bodies they are for, and whether they are in
 void insideState(string k, string &out t, color &out c)
 {
-    int have = lying(k), at = -1, on = -1; for (uint n = 0; n < KD_FIT[kindOf(k)].length(); n++) { int s = KD_FIT[kindOf(k)][n]; if (roomFor(rig.kind[S_CAB], s).find(k) >= 0) at = s; if (rig.kind[s] == k) on = s; } string spare = have > 0 ? ", " + have + " waiting in the garage" : "";
+    int have = lying(k), at = -1, on = -1; for (uint n = 0; n < KD_FIT[kindOf(k)].length(); n++) { int s = KD_FIT[kindOf(k)][n]; if (roomFor(rig.kind[S_CAB], s).find(k) >= 0) at = s; if (rig.kind[s] == k) on = s; } string spare = have > 0 ? ", " + have + " on hand" : "";
     if (on >= 0) { t = "In your truck, " + pct(rig.cond[on]) + spare; c = S_OK; return; }
     if (at < 0) { t = (KD_FIT[kindOf(k)][0] == S_HATCH ? "For SUV bodies" : KD_FIT[kindOf(k)][0] == S_SLEEPER ? "Needs an SUV or van body" : "Doesn't fit your " + lower(kindTitle(rig.kind[S_CAB]))) + spare; c = S_DIM; return; }
     t = (rig.has(at) ? "Fits. You have the " + lower(kindTitle(rig.kind[at])) : at == S_SLEEPER && (rig.has(S_SEAT2) || rig.has(S_SEAT3)) ? "Fits with the rear seats out" : "Fits, that place is empty") + spare; c = S_OK;
@@ -80,10 +80,10 @@ void findNeeds()
 
 void buyPart(string k)
 {
-    float c = kindCost(k); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
-    money -= c; saveSoon(); if (!deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
+    float c = floor(kindCost(k) * storeCut() + 0.5f); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
+    money -= c; saveSoon(); if (inStore >= 0 ? !handOver(k) : !deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
     play("cash");
-    tell(kindName(k) + (pocketThing(k) ? " is in your pocket" : onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
+    tell(kindName(k) + (pocketThing(k) ? " is in your pocket" : inStore >= 0 ? " is waiting out front" : onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
 }
 void buyFrame(int n)
 {
@@ -124,6 +124,7 @@ void runShop(float dt)
     float y = 24 * U; color w(1, 1, 1, 1);
     for (int i = 0; i < int(stores.length()); i++)
     {
+        if (inStore >= 0 && i != inStore && i != 6) continue;
         if (i == 6) { dl.AddLine(vector2(30 * U, y + 5 * U), vector2(dock - 30 * U, y + 5 * U), color(1, 1, 1, 0.22f), U); y += 18 * U; }
         vector2 a(14 * U, y), s(dock - 28 * U, 98 * U); bool on = site == i, h = over(a, s); if (on || h) fillBox(a, s, color(1, 1, 1, on ? 0.20f : 0.10f), 10);
         siteIcon(i, a + vector2(10, 12) * U, 74); array<string>@ q = stores[i].name.split(" "); string l1 = q[0], l2 = ""; for (uint n = 1; n < q.length(); n++) { if (l2 == "" && (l1 + " " + q[n]).length() < 12 && q.length() > 2) l1 += " " + q[n]; else l2 += (l2 == "" ? "" : " ") + q[n]; }
@@ -131,10 +132,10 @@ void runShop(float dt)
         if (i == 6 && needs.length() > 0) { vector2 c = a + vector2(80, 18) * U; dl.AddCircleFilled(c, 13 * U, rgb(0xd8402c), 20); txtMid(F_BOLD, 17, c, w, "" + needs.length()); }
         if (hit(a, s)) goSite(i); y += 104 * U;
     }
-    if (site < 0) home(win, wins); else { window(win, wins); }
+    if (site < 0 && inStore >= 0) { closeScreen(); endScreen(); return; } if (site < 0) home(win, wins); else { window(win, wins); }
     // task bar
     vector2 tb(0, DS.y - bar); fillBox(tb, vector2(DS.x, bar), rgb(0x12191d)); if (button(tb + vector2(14, 9) * U, vector2(170, 44) * U, "Log off", rgb(0x33424b), w)) closeScreen();
-    txt(F_TEXT, 20, tb + vector2(204, 20) * U, rgb(0x8d9aa3), "Redfield Garage, parts computer"); string clock = clockText();
+    txt(F_TEXT, 20, tb + vector2(204, 20) * U, rgb(0x8d9aa3), inStore >= 0 ? stores[inStore].name + ", " + storeOf.town + ". Eight percent off if you haul it yourself" : "Redfield Garage, parts computer"); string clock = clockText();
     txtRight(F_BOLD, 22, tb + vector2(DS.x - 22 * U, 18 * U), w, clock); float cx = DS.x - 22 * U - wide(F_BOLD, 22, clock) - 30 * U; txtRight(F_HEAD, 34, tb + vector2(cx, 10 * U), rgb(0x8be39b), cash(money));
     if (screenTime > 0.3f && ImGui::IsKeyPressed(KC_Q, false)) closeScreen();
     endScreen();
@@ -148,7 +149,7 @@ void home(vector2 a, vector2 s)
     if (n == 0) txt(F_TEXT, 21, r, S_DIM, "Every part is on and in good shape.");
     for (int i = 0; i < n; i++)
     {
-        int q = needs[i]; string k = wantFor(q); bool have = lying(k) > 0; txt(F_BOLD, 22, r + vector2(0, 3) * U, rgb(0x20282d), SL_TITLE[q]); txt(F_TEXT, 19, r + vector2(0, 28) * U, have ? S_OK : rig.has(q) ? S_WARN : S_BAD, have ? "New one waiting in the garage" : rig.has(q) ? "Worn, " + pct(rig.cond[q]) + " left" : "Missing");
+        int q = needs[i]; string k = wantFor(q); bool have = lying(k) > 0; txt(F_BOLD, 22, r + vector2(0, 3) * U, rgb(0x20282d), SL_TITLE[q]); txt(F_TEXT, 19, r + vector2(0, 28) * U, have ? S_OK : rig.has(q) ? S_WARN : S_BAD, have ? "New one on hand" : rig.has(q) ? "Worn, " + pct(rig.cond[q]) + " left" : "Missing");
         if (!have && button(r + vector2(306, 5) * U, vector2(130, 42) * U, "Find it", rgb(0x1f5a78), w)) goPart(k); r.y += 58 * U;
     }
     if (int(needs.length()) > n && button(r + vector2(0, -2) * U, vector2(240, 30) * U, "See all " + needs.length(), rgb(0xf6f4ee, 0), rgb(0x1f5a78))) goSite(6);
@@ -207,7 +208,7 @@ void goods(vector2 o, vector2 ps, Store@ st)
         else for (uint q = 0; q < KD_ID.length() * 2; q++)            // first what goes on this truck, then the parts for other engines and bodies
         {
             uint i = q % KD_ID.length(); if (KD_GROUP[i] != g || (suitsMotor(rig.kind[S_ENGINE], KD_ID[i]) && suits(rig, KD_ID[i])) != (q < KD_ID.length())) continue; string k = KD_ID[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); int rowNo = n / cols; n++;
-            if (glow == k && glowTime > 2.4f) scrollTo = (rowNo * (z.y + gap)); if (!shown(a, z.y)) continue; fitState(k, t, c); if (card(a, z, k, KD_TITLE[i], KD_ABOUT[i], t, c, cash(KD_PRICE[i]), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k);
+            if (glow == k && glowTime > 2.4f) scrollTo = (rowNo * (z.y + gap)); if (!shown(a, z.y)) continue; fitState(k, t, c); if (card(a, z, k, KD_TITLE[i], KD_ABOUT[i], t, c, cash(floor(KD_PRICE[i] * storeCut() + 0.5f)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k);
         }
     }
     pageH = 8 * U + ((n + cols - 1) / cols) * (z.y + gap) + 10 * U;

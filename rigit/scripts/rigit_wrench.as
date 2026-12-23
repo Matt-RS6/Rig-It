@@ -350,7 +350,7 @@ void askFor(Spot@ p)
         else { cardVerb = (@p.h.r == null ? "bolt the " : "fit the ") + itemTitle(k) + (@p.h.r == null ? " to it" : ""); askId = "fit:" + p.s + ":" + who + ":" + p.fit.getId(); }
     }
     if (askId == "") return; bool sure = p.off < 58.f || p.hit; if (!p.reach) { askId = ""; return; }
-    offer(askId, upper1(cardVerb), sure ? 0.15f : 0.85f, kg <= 0.f ? 0.4f : 1.6f + (kg > 60 ? 2.f : kg / 30.f));
+    offer(askId, upper1(cardVerb), sure ? 0.15f : 0.85f, kg <= 0.f ? 0.4f : (1.6f + (kg > 60 ? 2.f : kg / 30.f)) * quick());
 }
 
 // ---------------------------------------------------------------- doing it

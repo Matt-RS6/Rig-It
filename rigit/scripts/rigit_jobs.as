@@ -103,13 +103,17 @@ void openBoard(int depot)
         if (jobsDone() >= 2) kinds.insertLast(J_CLEAR); if (jobsDone() >= 3) kinds.insertLast(J_REPO); if (jobsDone() >= 4) kinds.insertLast(J_BOUNTY);
         for (uint i = 0; i < kinds.length(); i++) { Job@ j = makeJob(kinds[i], depot); if (j.type != J_NONE) board.insertLast(j); }
     }
-    openMenu("board", "JOB BOARD   " + DEPOT_TOWN[depot]);
+    showBoard("JOB BOARD   " + DEPOT_TOWN[depot]);
+}
+void showBoard(string title)
+{
+    openMenu("board", title);
     if (job.type != J_NONE) { menuNote = "You already have a job: " + job.title() + " to " + dstName() + "."; menuLine("Give up this job", "no pay"); return; }
     menuNote = "Trucking " + stars(0) + "   Taxi " + stars(1) + "   Recovery " + stars(2) + "   Hazard " + stars(3) + "   Law " + stars(4);
     for (uint i = 0; i < board.length(); i++)
     {
         Job@ j = board[i]; Job keep = job; job = j; string to = dstName(); job = keep;
-        string where = to; if (j.type == J_REPO || j.type == J_CLEAR) where = homes[j.src].town; menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + (j.type == J_REPO || j.type == J_CLEAR || j.type == J_BOUNTY ? " in " + (j.type == J_BOUNTY ? POLICE_TOWN[j.src] : where) : " to " + to) + (bedMissing(j.type) == "" ? "" : "  (" + bedMissing(j.type) + ")"), kmText(j.km * 1000.f) + "   " + cash(j.pay));
+        string where = to; if (j.type == J_REPO || j.type == J_CLEAR) where = homes[j.src].town; menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + (j.type == J_REPO || j.type == J_CLEAR || j.type == J_BOUNTY ? " in " + (j.type == J_BOUNTY ? POLICE_TOWN[j.src] : where) : " to " + to) + (bedMissing(j.type) == "" ? "" : "  (" + bedMissing(j.type) + ")"), kmText(j.km * 1000.f) + "   " + cash(j.pay * tipOf(j.type)));
     }
     if (tutStep < 0 && jobsDone() < 3) menuLine("(Recovery work opens after 3 jobs)", "");
     else if (tutStep < 0 && jobsDone() < 6) menuLine("(Hazard work opens after 6 jobs)", "");
@@ -335,7 +339,7 @@ void clearJob()
 void failJob(string why) { bool f = job.first; clearJob(); bad(why); if (f && tutStep >= 0) { tutStep = 12; } }
 void finishJob(float pay, string how)
 {
-    int path = pathOf(job.type); int before = level(path); rep[path]++; bool f = job.first; clearJob();
+    int path = pathOf(job.type); int before = level(path); if (tipPath == path && !job.first) { pay *= 1.25f; how += ", with Darlene's tip"; tipPath = -1; } rep[path]++; bool f = job.first; clearJob();
     earn(floor(pay + 0.5f), how);
     if (level(path) > before) good("+" + cash(pay) + "  " + how + ".  " + PATH_NAME[path] + " reputation up!");
     if (f && tutStep >= 0) nextStep();
