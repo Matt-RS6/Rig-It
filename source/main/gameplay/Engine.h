@@ -228,6 +228,7 @@ public:
     float          getClutchPedal() const { return m_clutch_pedal; }
     void           stopToLeave() { m_leaving = true; } //!< Brake to a stop and put it in park; the gas pedal cancels it
     bool           isLeaving() const { return m_leaving; }
+    void           getSettled() { m_leaving = false; } //!< Somebody got in: the lever is theirs
     /// @}
 
 private:

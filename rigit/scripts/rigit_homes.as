@@ -131,7 +131,7 @@ void opener(Place@ a)
     for (int d = 0; d < HK_ROLLS[a.kind]; d++)
     {
         vector3 r = a.roll(d); bool side = HK_SIDE[a.kind] == 1; float ahead = side ? l.z - r.z : l.x - r.x, off = side ? l.x - r.x : l.z - r.z;
-        if (a.upTo[d] == 0.f && abs(off) < 2.6f && ahead > -9.f && ahead < 13.f) { vector3 v = me.getOrientation() * vector3(0, 0, -1), o = side ? a.p(r.x, r.z + 1.f) - a.p(r) : a.p(r.x + 1.f, r.z) - a.p(r); if (abs(v.dotProduct(o)) > 0.75f) { a.upTo[d] = 1.f; play("switch", pos, 0.4f); } }
+        if (a.upTo[d] == 0.f && abs(off) < 2.6f && ahead > -9.f && ahead < 16.f) { vector3 v = me.getOrientation() * vector3(0, 0, -1), o = side ? a.p(r.x, r.z + 1.f) - a.p(r) : a.p(r.x + 1.f, r.z) - a.p(r); if (abs(v.dotProduct(o)) > 0.75f) { a.upTo[d] = 1.f; play("switch", pos, 0.4f); } }
     }
 }
 

@@ -493,6 +493,7 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
 {
     ActorPtr prev_player_actor = m_player_actor;
     m_player_actor = actor;
+    if (actor && actor->ar_engine && actor != prev_player_actor) actor->ar_engine->getSettled(); // Rig It
 
     // hide any old dashes
     if (prev_player_actor && prev_player_actor->ar_dashboard)

@@ -215,7 +215,7 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     {
         if (up && p.selector > Powertrain::PARK) this->SelectPowertrain((int)p.selector - 1);
         if (down && p.selector < Powertrain::FIRST) this->SelectPowertrain((int)p.selector + 1);
-        if (up || down) m_hold = false; // someone who works the lever wants it to creep
+        if (up || down) m_hold = m_leaving = false; // someone who works the lever wants it to creep, and is not on the way out
         if (m_starter && p.selector > Powertrain::PARK && std::fabs(speed) < 0.5f) this->SelectPowertrain(PARK); // the starter only turns in park
     }
 
