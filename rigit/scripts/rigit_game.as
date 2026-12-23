@@ -131,11 +131,20 @@ void startStory()
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
             if (insideKind(kind) && !db.exists("trim")) paintItem(a, coverOf(kind, TRIM_STOCK), secondOf(kind, TRIM_STOCK), 0.f);
         }
+        if (onLift) clearUnder(t);
         if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER) spawnCargo(true);
         if (job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER) stage = 1;
     }
     console.cVarSet("gfx_sky_time_speed", "24"); console.cVarSet("gfx_sky_time_cycle", "true");          // a day goes by in an hour
     game.setHour(!isNew && db.exists("hour") ? db.getFloat("hour") : 9.5f);
+}
+
+/// A truck saved up on the lift comes back down on the floor: move whoever and whatever stood under it out of the way
+void clearUnder(BeamClass@ t)
+{
+    vector3 p = game.getPersonPosition(), l = toTruck(t, p); if (underTruck(rig, l, 0.3f) && p.y < gLift.y + 0.5f) { vector3 g = toGarage(p); game.setPersonPosition(garagePoint(g.x, g.z < 0.f ? -3.f : 3.f)); }
+    @things = game.getAllItems(); array<ItemClass@> low; for (uint i = 0; i < things.length(); i++) { vector3 h = things[i].getHalfSize(); if (h.y > 0.15f && things[i].getPosition().y - h.y < gLift.y + 0.25f && underTruck(rig, toTruck(t, things[i].getPosition()), h.z)) low.insertLast(things[i]); }
+    for (uint i = 0; i < low.length(); i++) { int f = freeSpot(); vector3 g = toGarage(low[i].getPosition()), w = f >= 0 ? garagePoint(FLOOR_SPOT[f].x, FLOOR_SPOT[f].z) : garagePoint(g.x, g.z < 0.f ? -3.4f : 3.4f); w.y = low[i].getPosition().y; low[i].carryTo(w, low[i].getRotation()); }
 }
 
 // ---------------------------------------------------------------- saving

@@ -196,6 +196,11 @@ void boxOf(Rig@ r, int s, string k, vector3 &out lo, vector3 &out hi)
     if (SL_TAIL[s]) { lo.x += r.tail(); hi.x += r.tail(); }
     if (SL_ID[s] == "driveshaft" || SL_ID[s] == "exhaust") hi.x += 0.48f * (r.frame - 1);
     float down = r.lift() * SL_DROP[s]; lo.y -= down; hi.y -= down;
+    int p = panelNo(SL_ID[s]); if ((p == PN_HOOD || p == PN_GATE || p == PN_HATCH) && r.gap[p] > 0.1f)      // standing open: the space it takes is up there, not where it shuts
+    {
+        vector3 a, b; float turn; hingeOf(r, p, r.gap[p], a, b, turn); vector3 l = lo, h = hi; array<vector3> c = {turnZ(l, a, turn), turnZ(vector3(l.x, h.y, l.z), a, turn), turnZ(vector3(h.x, l.y, l.z), a, turn), turnZ(vector3(h.x, h.y, l.z), a, turn)}; lo = hi = c[0];
+        for (uint i = 1; i < 4; i++) { if (c[i].x < lo.x) lo.x = c[i].x; if (c[i].x > hi.x) hi.x = c[i].x; if (c[i].y < lo.y) lo.y = c[i].y; if (c[i].y > hi.y) hi.y = c[i].y; } lo.z = l.z; hi.z = h.z;
+    }
 }
 float slide(float want, float lo, float hi, float keep) { float m = (lo + hi) * 0.5f, w = (hi - lo) * 0.5f * keep; return clamp(want, m - w, m + w); }
 float beyond(float v, float lo, float hi) { return v < lo ? lo - v : v > hi ? v - hi : 0.f; }
@@ -205,7 +210,7 @@ const float SEE = 3.3f, ARM = 1.15f, LOOSE_REACH = 3.2f;
 /// Which places are worth a marker. A few times a second, or right after something changed
 void scanSpots(BeamClass@ t)
 {
-    spots.resize(0); hosts.resize(0); string k = carriedKind(); ItemClass@ held = carried(); bool wrench = tool == T_WRENCH && held is null, part = kindOf(k) >= 0;
+    spots.resize(0); hosts.resize(0); string k = carriedKind(); ItemClass@ held = carried(); bool wrench = tool == T_WRENCH && held is null, part = kindOf(k) >= 0 && !tutScrap(held);
     if (!wrench && !part) return;
     if (@t != null && hasFrame(t)) { Host h; @h.r = rigOf(t); @h.t = t; h.place(); vector3 l = h.local(pos); if (l.x > -4.5f && l.x < h.r.tail() + 3.5f && abs(l.z) < 4.5f) { lookAtTruck(h.r, t); hosts.insertLast(h); truckSpots(h, k, held, wrench); } }
     for (uint i = 0; i < things.length(); i++) if (isStand(things[i]) && things[i].getId() != carryId && flat(things[i].getPosition(), pos) < SEE + 1.f)
@@ -227,7 +232,7 @@ ItemClass@ lyingFor(Host@ h, int s)
     ItemClass@ b = null; float bs = -9.f;
     for (uint i = 0; i < things.length(); i++)
     {
-        string k = things[i].getKind(); if (kindOf(k) < 0 || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
+        string k = things[i].getKind(); if (kindOf(k) < 0 || tutScrap(things[i]) || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
         if (@h.t != null && inBed(h.t, things[i].getPosition()) && SL_ID[s] == "bed") continue; if (@h.r != null && !suitsMotor(h.r.kind[S_ENGINE], k)) continue;
         float v = info(things[i]).cond - flat(things[i].getPosition(), pos) * 0.05f - (@h.r != null && !suits(h.r, k) ? 2.f : 0.f); if (v > bs) { bs = v; @b = things[i]; }
     }

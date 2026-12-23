@@ -246,6 +246,7 @@ void Character::update(float dt)
             {
                 if (actor->ar_bounding_box.contains(position))
                 {
+                    const float climb = actor->ar_filename.find("rigit_lift") != std::string::npos ? 0.45f : 1.8f; // Rig It: step over the arms of the lift, but don't get carried up by them when they hang overhead
                     for (RigItWall const& w : actor->rigitWalls()) if (w.floor) // Rig It
                     {
                         Vector3 q[4]; for (int k = 0; k < 4; k++) q[k] = w.p[k].Where([&](int n) { return actor->ar_nodes[n].AbsPosition; });
@@ -259,7 +260,7 @@ void Character::update(float dt)
                         Vector3 b = actor->ar_nodes[actor->ar_cabs[tmpv + 1]].AbsPosition;
                         Vector3 c = actor->ar_nodes[actor->ar_cabs[tmpv + 2]].AbsPosition;
                         auto result = Math::intersects(Ray(position, Vector3::UNIT_Y), a, b, c);
-                        if (result.first && result.second < 1.8f)
+                        if (result.first && result.second < climb)
                         {
                             depth = std::max(depth, result.second);
                         }
