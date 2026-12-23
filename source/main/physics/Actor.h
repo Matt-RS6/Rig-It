@@ -314,6 +314,7 @@ public:
     bool              rigitMuted(int collcab) const { return collcab < (int)m_rigit_muted.size() && m_rigit_muted[collcab]; }
     std::vector<RigItWall> const& rigitWalls() const { return m_rigit_walls; }
     void              rigitApplyWheels();
+    void              rigitUntangleTires(float dt); //!< puts tread nodes back that a hard knock left in the wrong place
     float             rigitBrakes(int wheel) const { return wheel < (int)m_rigit_wheels.size() ? m_rigit_wheels[wheel].brakes : 1.f; }
     /// @}
     std::string       getTruckFileName() { return ar_filename; }
@@ -661,7 +662,7 @@ private:
     std::vector<std::shared_ptr<Task>> m_flexbody_tasks;   //!< Gfx state
     std::unique_ptr<GfxActor>          m_gfx_actor;
 
-    struct RigItWheel { bool removed = false; float grip = 1.f; float brakes = 1.f; float friction = 1.f; float air = 1.f; std::vector<int> beams; std::vector<std::pair<float, float>> stiff; };
+    struct RigItWheel { bool removed = false; float grip = 1.f; float brakes = 1.f; float friction = 1.f; float air = 1.f; float tangled = 0.f; std::vector<int> beams; std::vector<std::pair<float, float>> stiff; };
     void              rigitInitWheels();
     std::vector<RigItWheel>               m_rigit_wheels;            //!< Rig It: empty until first used
     std::vector<std::pair<float, float>>  m_rigit_shocks;            //!< Rig It: spring and damping as new

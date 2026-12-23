@@ -64,6 +64,48 @@ void Actor::rigitApplyWheels() // also called after a reset, which knows nothing
     }
 }
 
+void Actor::rigitUntangleTires(float dt)
+{
+    this->rigitInitWheels();
+    for (int i = 0; i < ar_num_wheels; i++)
+    {
+        wheel_t& w = ar_wheels[i]; RigItWheel& own = m_rigit_wheels[i]; const int n = w.wh_num_nodes;
+        if (own.removed || n < 16 || n > 50 || !w.wh_axis_node_0 || !w.wh_axis_node_1) continue;
+
+        // neighbours on one edge of the tread keep their distance, whatever the tire goes through
+        const float gap = 2.f * w.wh_radius * std::sin(Math::TWO_PI / n);
+        bool wrong = false;
+        for (int j = 0; j < n && !wrong; j++)
+        {
+            const float d = w.wh_nodes[j]->RelPosition.distance(w.wh_nodes[(j + 2) % n]->RelPosition);
+            wrong = !(d > gap * 0.62f && d < gap * 1.45f);
+        }
+        own.tangled = wrong ? own.tangled + dt : 0.f;
+        if (own.tangled < 1.f) continue;
+        own.tangled = 0.f;
+
+        // where each node would be on a round tire that has turned as far as this one, by the vote of all of them
+        const Vector3 hub = w.wh_axis_node_0->RelPosition, axis = (w.wh_axis_node_1->RelPosition - hub).normalisedCopy(), u = axis.perpendicular(), v = axis.crossProduct(u);
+        float turn = 0.f, way = 1.f, best = -1.f, side[2] = {0.f, 0.f}; Vector3 vel = Vector3::ZERO;
+        for (int s = -1; s <= 1; s += 2)
+        {
+            float x = 0.f, y = 0.f;
+            for (int j = 0; j < n; j++) { const Vector3 d = w.wh_nodes[j]->RelPosition - hub; const float a = std::atan2(d.dotProduct(v), d.dotProduct(u)) - s * j * Math::TWO_PI / n; x += std::cos(a); y += std::sin(a); }
+            if (x * x + y * y > best) { best = x * x + y * y; turn = std::atan2(y, x); way = (float)s; }
+        }
+        for (int j = 0; j < n; j++) { side[j % 2] += (w.wh_nodes[j]->RelPosition - hub).dotProduct(axis) * 2.f / n; vel += w.wh_nodes[j]->Velocity / (float)n; }
+        int put = 0;
+        for (int j = 0; j < n; j++)
+        {
+            const float a = turn + way * j * Math::TWO_PI / n;
+            const Vector3 at = hub + axis * side[j % 2] + (u * std::cos(a) + v * std::sin(a)) * w.wh_radius;
+            if (at.squaredDistance(w.wh_nodes[j]->RelPosition) < gap * gap * 0.2f) continue;
+            w.wh_nodes[j]->RelPosition = at; w.wh_nodes[j]->AbsPosition = ar_origin + at; w.wh_nodes[j]->Velocity = vel; w.wh_nodes[j]->Forces = Vector3::ZERO; put++;
+        }
+        LOG(fmt::format("[RigIt] tire {} of {} was tangled, {} nodes put back", i, ar_filename, put));
+    }
+}
+
 bool Actor::isWheelOnGround(int wheel) const
 {
     if (wheel < 0 || wheel >= ar_num_wheels) return false;

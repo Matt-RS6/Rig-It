@@ -121,14 +121,15 @@ void openMenu(string id, string title)
 }
 void menuLine(string s, string right = "") { menuItems.insertLast(s); menuRight.insertLast(right); }
 void closeMenu() { if (menuId != "") eSpent = true; menuId = ""; }
+int menuWay = 0; float menuNext = 0.f;
 /// Returns the chosen line, or -1
 int runMenu()
 {
     if (menuId == "") return -1;
     standStill();
     int n = int(menuItems.length());
-    if (n > 0 && inputs.isKeyDownValueBounce(KC_DOWN, 0.18f)) menuSel = (menuSel + 1) % n;
-    if (n > 0 && inputs.isKeyDownValueBounce(KC_UP, 0.18f)) menuSel = (menuSel + n - 1) % n;
+    int way_ = (inputs.isKeyDown(KC_DOWN) ? 1 : 0) - (inputs.isKeyDown(KC_UP) ? 1 : 0); // one line per press; it runs on when the key stays down
+    if (way_ != menuWay) { menuWay = way_; menuNext = now + 0.42f; if (n > 0 && way_ != 0) menuSel = (menuSel + n + way_) % n; } else if (n > 0 && way_ != 0 && now > menuNext) { menuNext = now + 0.09f; menuSel = (menuSel + n + way_) % n; }
     if (menuSel >= n) menuSel = 0;
     if (inputs.isKeyDownValueBounce(KC_Q, 0.3f)) { closeMenu(); return -1; }
     drawMenu();

@@ -163,7 +163,9 @@ bool CameraManager::EvaluateSwitchBehavior()
         else // first person
         {
             m_charactercam_is_3rdperson = true;
-            return true;
+            if (m_cct_player_actor != nullptr) return true;
+            this->ResetCurrentBehavior(); // Rig It: on foot there are two views; a camera on a tripod somewhere is no way to walk
+            return false;
         }
     }
     case CAMERA_BEHAVIOR_STATIC:          return true;

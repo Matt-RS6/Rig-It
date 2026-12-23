@@ -302,7 +302,8 @@ void Character::update(float dt)
 
         if (position.y < pheight)
         {
-            position.y = pheight;
+            const float step = pheight - position.y; // Rig It: a curb is walked up, not teleported onto
+            position.y = step > 0.06f && step < 0.7f && m_character_v_speed > -2.f ? position.y + std::max(0.03f, 3.f * dt) : pheight;
             if (m_character_v_speed < 1.f) m_air_time = 0.f;
             m_character_v_speed = 0.0f;
             m_can_jump = true;

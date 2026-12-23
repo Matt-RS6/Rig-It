@@ -411,6 +411,12 @@ float GameScript::getGroundHeight(Vector3& v)
     return result;
 }
 
+bool GameScript::isPaved(Vector3& v) // Rig It: on a sidewalk or a lot?
+{
+    const TerrainPtr& t = App::GetGameContext()->GetTerrain();
+    return t && std::abs(t->GetPavedHeight(v.x, v.z) - v.y) < 0.4f;
+}
+
 float GameScript::getSurfaceHeight(Vector3& v)
 {
     return App::GetGameContext()->GetTerrain() ? App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(v.x, v.z, v.y) : -1.f;

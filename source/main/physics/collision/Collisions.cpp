@@ -1304,6 +1304,14 @@ bool Collisions::isInside(Ogre::Vector3 pos, collision_box_t *cbox, float border
 
 bool Collisions::groundCollision(node_t *node, float dt)
 {
+    // Rig It: sidewalks and lots. They only push up, and gently: a tread node that comes in from the side is under the surface at once
+    Ogre::Vector3 paved_normal; const float paved = App::GetGameContext()->GetTerrain()->GetPavedHeight(node->AbsPosition.x, node->AbsPosition.z, &paved_normal, node->AbsPosition.y);
+    if (paved > node->AbsPosition.y && paved < node->AbsPosition.y + 0.7f)
+    {
+        node->Forces += primitiveCollision(node, node->Velocity, node->mass, paved_normal, dt, defaultgm, std::min(paved - node->AbsPosition.y, node->nd_loose_item ? 0.03f : 0.002f));
+        node->nd_last_collision_gm = defaultgm;
+        return true;
+    }
     Real v = App::GetGameContext()->GetTerrain()->getGroundHeightAt(node->AbsPosition);
     if (v > node->AbsPosition.y)
     {

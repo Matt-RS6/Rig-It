@@ -211,6 +211,7 @@ bool RoR::Terrain::initialize()
     this->m_geometry_manager->UpdateMainLightPosition(); // Initial update takes a while
     this->m_collisions->finishLoadingTerrain();
 
+    this->LoadPavedGround(); // Rig It: after the roads, which are laid on the bare land
     this->LoadTelepoints(); // *.terrn2 file feature
 
     App::GetGfxScene()->CreateDustPools(); // Particle effects
@@ -512,7 +513,68 @@ Ogre::Vector3 RoR::Terrain::getMaxTerrainSize()
 
 float RoR::Terrain::getHeightAt(float x, float z)
 {
-    return m_geometry_manager->getHeightAt(x, z);
+    const float y = m_geometry_manager->getHeightAt(x, z), h = this->GetPavedHeight(x, z);
+    return h > y && h < y + 1.5f ? h : y;
+}
+
+// ---- Rig It: sidewalks and lots ------------------------------------------------------------------
+// Drawn as part of the towns, up to a curb's height above the land. As collision meshes they would take
+// more memory than all the roads, so they are a table: "RITG", count, then per piece four corners (x y z).
+void RoR::Terrain::LoadPavedGround()
+{
+    if (!Ogre::ResourceGroupManager::getSingleton().resourceExists(this->getTerrainFileResourceGroup(), "rigit_ground.bin")) return;
+    Ogre::DataStreamPtr f = Ogre::ResourceGroupManager::getSingleton().openResource("rigit_ground.bin", this->getTerrainFileResourceGroup());
+    char tag[4]; uint32_t n = 0; f->read(tag, 4); f->read(&n, 4);
+    if (std::memcmp(tag, "RITG", 4) != 0 || n > 4000000u) { LOG("[RigIt] rigit_ground.bin is not what it should be"); return; }
+    std::vector<float> d(n * 12); f->read(d.data(), d.size() * sizeof(float));
+    const float side = std::max(this->getMaxTerrainSize().x, this->getMaxTerrainSize().z); m_paved_side = (int)(side / 128.f) + 1;
+    m_paved.resize(n); m_paved_blocks.assign(m_paved_side * m_paved_side, {});
+    std::vector<std::pair<uint32_t, uint32_t>> in; in.reserve(n * 4); // cell number, quad
+    for (uint32_t k = 0; k < n; k++)
+    {
+        const float* v = &d[k * 12]; PavedQuad& q = m_paved[k]; float turn = 0.f;
+        for (int i = 0; i < 4; i++) { const int j = (i + 1) % 4; turn += v[i * 3] * v[j * 3 + 2] - v[j * 3] * v[i * 3 + 2]; }
+        for (int i = 0; i < 4; i++) { const float* c = v + 3 * (turn > 0 ? i : 3 - i); q.x[i] = c[0]; q.z[i] = c[2]; }
+        q.cx = (v[0] + v[3] + v[6] + v[9]) / 4; q.y = (v[1] + v[4] + v[7] + v[10]) / 4; q.cz = (v[2] + v[5] + v[8] + v[11]) / 4;
+        const Ogre::Vector3 a(v[6] - v[0], v[7] - v[1], v[8] - v[2]), b(v[9] - v[3], v[10] - v[4], v[11] - v[5]); Ogre::Vector3 m = a.crossProduct(b); if (m.y < 0) m = -m;
+        q.gx = m.y > 1e-4f ? -m.x / m.y : 0.f; q.gz = m.y > 1e-4f ? -m.z / m.y : 0.f;
+        const int x0 = (int)(std::min({v[0], v[3], v[6], v[9]}) / 8.f), x1 = (int)(std::max({v[0], v[3], v[6], v[9]}) / 8.f), z0 = (int)(std::min({v[2], v[5], v[8], v[11]}) / 8.f), z1 = (int)(std::max({v[2], v[5], v[8], v[11]}) / 8.f);
+        for (int x = std::max(0, x0); x <= std::min(x1, m_paved_side * 16 - 1); x++)
+            for (int z = std::max(0, z0); z <= std::min(z1, m_paved_side * 16 - 1); z++)
+            {
+                bool out = false; // the whole cell on the outer side of one edge
+                for (int i = 0; i < 4 && !out; i++)
+                {
+                    const int j = (i + 1) % 4; const float ex = q.x[j] - q.x[i], ez = q.z[j] - q.z[i];
+                    const float px = x * 8.f + (ez < 0 ? 8.f : 0.f), pz = z * 8.f + (ex > 0 ? 8.f : 0.f); out = ex * (pz - q.z[i]) - ez * (px - q.x[i]) < 0;
+                }
+                if (!out) in.push_back({(uint32_t)((z / 16 * m_paved_side + x / 16) * 256 + (z % 16) * 16 + x % 16), k});
+            }
+    }
+    std::sort(in.begin(), in.end()); m_paved_list.resize(in.size());
+    for (uint32_t i = 0; i < in.size(); i++)
+    {
+        std::vector<PavedCell>& b = m_paved_blocks[in[i].first / 256]; if (b.empty()) b.resize(256);
+        PavedCell& c = b[in[i].first % 256]; if (c.count == 0) c.first = i; c.count++; m_paved_list[i] = in[i].second;
+        const PavedQuad& q = m_paved[in[i].second]; for (int j = 0; j < 4; j++) c.top = std::max(c.top, q.y + q.gx * (q.x[j] - q.cx) + q.gz * (q.z[j] - q.cz));
+    }
+    LOG(fmt::format("[RigIt] {} pieces of sidewalk and paving, {} entries", n, in.size()));
+}
+
+float RoR::Terrain::GetPavedHeight(float x, float z, Ogre::Vector3* normal, float above) const
+{
+    float best = -1e9f; const float size = m_paved_side * 128.f; if (m_paved.empty() || !(x >= 0.f && z >= 0.f && x < size && z < size)) return best; // also when x is not a number
+    const int i = (int)(x * 0.125f), j = (int)(z * 0.125f);
+    const std::vector<PavedCell>& b = m_paved_blocks[(j >> 4) * m_paved_side + (i >> 4)]; if (b.empty()) return best;
+    const PavedCell& c = b[(j & 15) * 16 + (i & 15)]; if (c.count == 0 || c.top < above) return best;
+    for (uint32_t k = c.first; k < c.first + c.count; k++)
+    {
+        const PavedQuad& q = m_paved[m_paved_list[k]]; const float y = q.y + q.gx * (x - q.cx) + q.gz * (z - q.cz); if (y <= best || y < above) continue;
+        bool in = true; for (int e = 0; e < 4 && in; e++) { const int f = (e + 1) & 3; in = (q.x[f] - q.x[e]) * (z - q.z[e]) - (q.z[f] - q.z[e]) * (x - q.x[e]) >= 0.f; }
+        if (!in) continue;
+        best = y; if (normal) *normal = Ogre::Vector3(-q.gx, 1.f, -q.gz).normalisedCopy();
+    }
+    return best;
 }
 
 // ---- Rig It tunnels ----------------------------------------------------------------------------
@@ -587,7 +649,8 @@ bool RoR::Terrain::IsInTunnel(Ogre::Vector3 const& p) const
 float RoR::Terrain::getGroundHeightAt(Ogre::Vector3 const& p)
 {
     if (this->IsInTunnel(p)) return -10000.f;
-    return m_geometry_manager->getHeightAt(p.x, p.z);
+    const float y = m_geometry_manager->getHeightAt(p.x, p.z), h = this->GetPavedHeight(p.x, p.z);
+    return h > y && h < y + 1.5f ? h : y;
 }
 
 Ogre::Vector3 RoR::Terrain::GetNormalAt(float x, float y, float z)

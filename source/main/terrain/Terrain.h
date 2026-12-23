@@ -72,6 +72,8 @@ public:
     /// objects inside the tunnel carry it instead.
     float                   getGroundHeightAt(Ogre::Vector3 const& p);
     bool                    IsInTunnel(Ogre::Vector3 const& p) const;
+    /// Rig It: sidewalks and lots lie a little above the land and count as ground; the height of the one at x, z, or a very low value
+    float                   GetPavedHeight(float x, float z, Ogre::Vector3* normal = nullptr, float above = -1e9f) const;
     Ogre::Vector3           getSpawnPos();
     Ogre::Degree            getSpawnRot();
     /// @}
@@ -127,6 +129,13 @@ public:
 private:
     struct TunnelSeg { Ogre::Vector3 a, b; float hw, height; };
     void                    LoadTunnels();
+    void                    LoadPavedGround();             //!< Rig It: "rigit_ground.bin"
+    struct PavedQuad { float x[4], z[4]; float cx, cz, y, gx, gz; };
+    struct PavedCell { uint32_t first = 0; uint16_t count = 0; float top = -1e9f; };
+    std::vector<PavedQuad>  m_paved;
+    std::vector<uint32_t>   m_paved_list;                  //!< quads, cell after cell
+    std::vector<std::vector<PavedCell>> m_paved_blocks;    //!< 128 m squares of 16 x 16 cells; empty where nothing is paved
+    int                     m_paved_side = 0;
     std::vector<TunnelSeg>  m_tunnels;
     std::unordered_map<int64_t, std::vector<int>> m_tunnel_grid; ///< 64 m cells -> segment indices
 

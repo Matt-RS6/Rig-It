@@ -819,7 +819,7 @@ void InputEngine::updateKeyBounces(float dt)
     }
     // Rig It: let go of keys that nobody asked about this frame, or their next press would be missed
     for (auto& held : event_held)
-        if (held.second && !getEventBoolValue(held.first))
+        if (held.second && !(held.first < 0 ? isKeyDown(static_cast<OIS::KeyCode>(-held.first - 1000)) : getEventBoolValue(held.first)))
             held.second = false;
 }
 
@@ -1216,15 +1216,14 @@ bool InputEngine::isKeyDownEffective(OIS::KeyCode mod)
 
 bool InputEngine::isKeyDownValueBounce(OIS::KeyCode mod, float time)
 {
-    if (event_times[-mod] > 0)
+    // Rig It: once per press, like the events above; a finger resting on Shift moved the gear lever two steps
+    const int id = -static_cast<int>(mod) - 1000;
+    const bool down = isKeyDown(mod), was_down = event_held[id];
+    event_held[id] = down;
+    if (!down || was_down || event_times[id] > 0)
         return false;
-    else
-    {
-        bool res = isKeyDown(mod);
-        if (res)
-            event_times[-mod] = time;
-        return res;
-    }
+    event_times[id] = time;
+    return true;
 }
 
 String InputEngine::getDeviceName(event_trigger_t const& evt)

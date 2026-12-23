@@ -56,7 +56,7 @@ vector3 stepPos; float stepLeft = 0.4f; bool aloft = false; float fallen = 0.f, 
 string underfoot()
 {
     BeamClass@ t = workTruck(); if (@t != null && pos.y - game.getGroundHeight(pos) > 0.35f && flat(t.getVehiclePosition(), pos) < 6.f) return "metal";
-    if (abs(pos.y - game.getGroundHeight(pos)) > 0.05f || inGarage(pos)) return "hard";         // floors, roads and pavements sit on top of the land
+    if (abs(pos.y - game.getGroundHeight(pos)) > 0.05f || inGarage(pos) || game.isPaved(pos)) return "hard";         // floors, roads and pavements sit on top of the land
     return pos.y < 52.f || pos.y > 420.f ? "dirt" : "grass";
 }
 void feet(float dt)
