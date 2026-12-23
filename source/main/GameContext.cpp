@@ -185,6 +185,7 @@ void GameContext::UnloadTerrain()
 {
     if (m_terrain != nullptr)
     {
+        App::GetGfxScene()->GetPeople().Clear(); // Rig It: first, the map takes every model in the scene down with it
         // dispose(), do not `delete` - script may still hold reference to the object.
         m_terrain->dispose();
         // release local reference - object will be deleted when all references are released.

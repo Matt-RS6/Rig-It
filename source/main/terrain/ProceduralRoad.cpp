@@ -29,11 +29,121 @@
 #include "Terrain.h"
 
 #include <Ogre.h>
+#include <OgreLodStrategy.h>
+#include <map>
 
 using namespace Ogre;
 using namespace RoR;
 
 static int id_counter = 0;
+
+// ---- Rig It: roads in tiles ----------------------------------------------------------------------
+namespace {
+struct RoadCorner { Vector3 at, normal; Vector2 uv; };
+struct RoadTile   { std::vector<RoadCorner> corners; std::vector<uint32> all, far_; bool bridge = false; };
+struct RoadPiece  { Entity* entity; SceneNode* node; MeshPtr mesh; };
+struct RoadSquare { int far_ = -1; std::vector<int> near_; AxisAlignedBox box; int shown = -1; };      // 16 tiles, or one mesh of their surfaces
+}
+static bool s_collecting = false;
+static std::map<std::pair<int, int>, RoadTile> s_tiles;
+static std::vector<RoadPiece> s_pieces;
+static std::vector<RoadSquare> s_squares; static Vector3 s_road_eye;
+static const float ROAD_TILE = 512.f, ROAD_FAR = 900.f;
+
+void ProceduralRoad::beginTiles()
+{
+    dropTiles(); s_tiles.clear(); s_collecting = true;
+}
+
+/// Hand the quads over to the tiles they lie in
+void ProceduralRoad::toTiles()
+{
+    AxisAlignedBox box;
+    for (size_t q = 0; q * 4 + 3 < vertex.size(); q++)
+    {
+        const Vector3* v = &vertex[q * 4]; const uint16_t* t = &tris[q * 6]; const Vector3 mid_ = (v[0] + v[1] + v[2] + v[3]) * 0.25f; for (int i = 0; i < 4; i++) box.merge(v[i]);
+        Vector3 n[4] = { Vector3::ZERO, Vector3::ZERO, Vector3::ZERO, Vector3::ZERO }; float area = 0.f;
+        for (int k = 0; k < 2; k++) { const int a = t[k * 3] - (int)q * 4, b = t[k * 3 + 1] - (int)q * 4, c = t[k * 3 + 2] - (int)q * 4; Vector3 m = (v[b] - v[a]).crossProduct(v[c] - v[a]); area += m.normalise(); n[a] += m; n[b] += m; n[c] += m; }
+        if (area < 1e-4f) continue;
+        RoadTile& tile = s_tiles[{ (int)std::floor(mid_.x / ROAD_TILE), (int)std::floor(mid_.z / ROAD_TILE) }]; const uint32 base = (uint32)tile.corners.size();
+        for (int i = 0; i < 4; i++) tile.corners.push_back({ v[i], n[i].normalisedCopy(), tex[q * 4 + i] });
+        const TextureFit fit = quadfit[q]; const bool trim = fit == TextureFit::TEXFIT_ROADS1 || fit == TextureFit::TEXFIT_ROADS2 || fit == TextureFit::TEXFIT_ROADS3 || fit == TextureFit::TEXFIT_ROADS4 || fit == TextureFit::TEXFIT_BRICKWALL || fit == TextureFit::TEXFIT_NONE;
+        if (!trim && fit != TextureFit::TEXFIT_ROAD) tile.bridge = true;
+        for (int i = 0; i < 6; i++) { const uint32 k = base + t[i] - (uint32)q * 4; tile.all.push_back(k); if (!trim) tile.far_.push_back(k); }
+    }
+    if (collision && !registeredCollTris.empty())
+        App::GetGameContext()->GetTerrain()->GetCollisions()->registerCollisionMesh("RoadSystem", "RoadSystem-" + StringConverter::toString(mid), box.getCenter(), box, nullptr, registeredCollTris[0], (int)registeredCollTris.size());
+    vertex = {}; tex = {}; tris = {}; quadfit = {}; vertexcount = tricount = 0;
+}
+
+static IndexData* RoadIndex(std::vector<uint32> const& list, size_t corners)
+{
+    IndexData* d = OGRE_NEW IndexData(); static const uint32 none[3] = { 0, 0, 0 }; const uint32* from = list.empty() ? none : list.data(); const size_t n = list.empty() ? 3 : list.size(); d->indexStart = 0; d->indexCount = n;
+    if (corners < 65536)
+    {
+        std::vector<uint16> half(from, from + n); d->indexBuffer = HardwareBufferManager::getSingleton().createIndexBuffer(HardwareIndexBuffer::IT_16BIT, n, HardwareBuffer::HBU_STATIC_WRITE_ONLY); d->indexBuffer->writeData(0, d->indexBuffer->getSizeInBytes(), half.data(), true);
+    }
+    else { d->indexBuffer = HardwareBufferManager::getSingleton().createIndexBuffer(HardwareIndexBuffer::IT_32BIT, n, HardwareBuffer::HBU_STATIC_WRITE_ONLY); d->indexBuffer->writeData(0, d->indexBuffer->getSizeInBytes(), from, true); }
+    return d;
+}
+
+static int MakeRoadPiece(String const& name, RoadTile& t, SceneNode* parent, bool lod, AxisAlignedBox& box)
+{
+    for (RoadCorner const& c : t.corners) box.merge(c.at);
+    const Vector3 mid_ = box.getCenter(); for (RoadCorner& c : t.corners) c.at -= mid_;
+    MeshPtr mesh = MeshManager::getSingleton().createManual(name, ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME); SubMesh* sub = mesh->createSubMesh(); sub->setMaterialName("road2"); sub->useSharedVertices = true;
+    mesh->sharedVertexData = OGRE_NEW VertexData(); mesh->sharedVertexData->vertexCount = t.corners.size(); VertexDeclaration* decl = mesh->sharedVertexData->vertexDeclaration;
+    decl->addElement(0, 0, VET_FLOAT3, VES_POSITION); decl->addElement(0, 12, VET_FLOAT3, VES_NORMAL); decl->addElement(0, 24, VET_FLOAT2, VES_TEXTURE_COORDINATES, 0);
+    HardwareVertexBufferSharedPtr buf = HardwareBufferManager::getSingleton().createVertexBuffer(sizeof(RoadCorner), t.corners.size(), HardwareBuffer::HBU_STATIC_WRITE_ONLY); buf->writeData(0, buf->getSizeInBytes(), t.corners.data(), true); mesh->sharedVertexData->vertexBufferBinding->setBinding(0, buf);
+    OGRE_DELETE sub->indexData; sub->indexData = RoadIndex(t.all, t.corners.size());
+    const AxisAlignedBox local(box.getMinimum() - mid_, box.getMaximum() - mid_); mesh->_setBounds(local, false); mesh->_setBoundingSphereRadius(local.getHalfSize().length());
+    if (lod) { mesh->_setLodInfo(2); MeshLodUsage usage; usage.userValue = ROAD_FAR; usage.value = mesh->getLodStrategy()->transformUserValue(ROAD_FAR); usage.edgeData = nullptr; mesh->_setLodUsage(1, usage); mesh->_setSubMeshLodFaceList(0, 1, RoadIndex(t.far_, t.corners.size())); }
+    mesh->load();
+    Entity* e = App::GetGfxScene()->GetSceneManager()->createEntity(name, mesh); e->setCastShadows(lod && t.bridge); SceneNode* node = parent->createChildSceneNode(); node->setPosition(mid_); node->attachObject(e); s_pieces.push_back({ e, node, mesh });
+    return (int)s_pieces.size() - 1;
+}
+
+void ProceduralRoad::endTiles(SceneNode* parent)
+{
+    s_collecting = false; std::map<std::pair<int, int>, RoadTile> wide; std::map<std::pair<int, int>, std::vector<int>> in; std::map<std::pair<int, int>, AxisAlignedBox> boxes;
+    for (auto& entry : s_tiles)
+    {
+        RoadTile& t = entry.second; if (t.all.empty()) continue;
+        const std::pair<int, int> key(entry.first.first >> 2, entry.first.second >> 2); RoadTile& w = wide[key];
+        for (size_t i = 0; i + 5 < t.far_.size(); i += 6) // quad by quad
+        {
+            const uint32 q = t.far_[i] / 4 * 4, base = (uint32)w.corners.size(); for (int k = 0; k < 4; k++) w.corners.push_back(t.corners[q + k]); for (int k = 0; k < 6; k++) w.all.push_back(base + t.far_[i + k] - q);
+        }
+        AxisAlignedBox box; in[key].push_back(MakeRoadPiece(fmt::format("RoadTile-{}-{}", entry.first.first, entry.first.second), t, parent, true, box)); boxes[key].merge(box);
+    }
+    s_tiles.clear();
+    for (auto& entry : wide)
+    {
+        RoadSquare r; r.near_ = in[entry.first]; r.box = boxes[entry.first]; AxisAlignedBox box; if (!entry.second.all.empty()) r.far_ = MakeRoadPiece(fmt::format("RoadSquare-{}-{}", entry.first.first, entry.first.second), entry.second, parent, false, box); s_squares.push_back(r);
+    }
+    s_road_eye = Vector3(-1e6f, 0.f, -1e6f); LOG(fmt::format("[RigIt] roads: {} tiles in {} squares", s_pieces.size() - s_squares.size(), s_squares.size()));
+}
+
+/// Tiles nearby, whole squares farther out
+void ProceduralRoad::updateTiles(Vector3 const& eye)
+{
+    if (s_squares.empty() || eye.squaredDistance(s_road_eye) < 30.f * 30.f) return;
+    s_road_eye = eye;
+    for (RoadSquare& r : s_squares)
+    {
+        const float d = r.box.distance(eye); const int want = r.far_ < 0 || d < ROAD_FAR + (r.shown == 1 ? 100.f : 0.f) ? 1 : 0; if (want == r.shown) continue;
+        r.shown = want; for (int i : r.near_) s_pieces[i].entity->setVisible(want == 1); if (r.far_ >= 0) s_pieces[r.far_].entity->setVisible(want == 0);
+    }
+}
+
+void ProceduralRoad::dropTiles()
+{
+    for (RoadPiece& p : s_pieces)
+    {
+        App::GetGfxScene()->GetSceneManager()->destroyEntity(p.entity); App::GetGfxScene()->GetSceneManager()->destroySceneNode(p.node); MeshManager::getSingleton().remove(p.mesh->getName());
+    }
+    s_pieces.clear(); s_squares.clear();
+}
 
 ProceduralRoad::ProceduralRoad()
 {
@@ -66,6 +176,7 @@ void ProceduralRoad::finish(Ogre::SceneNode* groupingSceneNode)
     addQuad(pts[7], pts[4], pts[3], pts[0], TextureFit::TEXFIT_NONE, lastpos, lastpos, lastwidth);
     addQuad(pts[3], pts[2], pts[1], pts[0], TextureFit::TEXFIT_NONE, lastpos, lastpos, lastwidth);
 
+    if (s_collecting) { this->toTiles(); return; }
     createMesh();
     String entity_name = String("RoadSystem_Instance-").append(StringConverter::toString(mid));
     String mesh_name = String("RoadSystem-").append(StringConverter::toString(mid));
@@ -365,6 +476,7 @@ void ProceduralRoad::addQuad(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4, Tex
         return;
     Vector2 texf[4];
     textureFit(p1, p2, p3, p4, texfit, texf, pos, lastpos, width);
+    vertex.resize(vertexcount + 4); tex.resize(vertexcount + 4); tris.resize(tricount * 3 + 6); quadfit.push_back(texfit);
     //vertexes
     vertex[vertexcount] = p1;
     tex[vertexcount] = texf[0];
@@ -664,7 +776,7 @@ void ProceduralRoad::createMesh()
             HardwareBuffer::HBU_STATIC_WRITE_ONLY);
 
     /// Upload the index data to the card
-    ibuf->writeData(0, ibuf->getSizeInBytes(), tris, true);
+    ibuf->writeData(0, ibuf->getSizeInBytes(), tris.data(), true);
 
     /// Set parameters of the submesh
     mainsub->useSharedVertices = true;

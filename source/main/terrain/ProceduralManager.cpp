@@ -68,6 +68,7 @@ ProceduralManager::ProceduralManager(Ogre::SceneNode* groupingSceneNode)
 
 ProceduralManager::~ProceduralManager()
 {
+    ProceduralRoad::dropTiles(); // Rig It
     this->removeAllObjects();
 }
 

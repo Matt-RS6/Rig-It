@@ -200,6 +200,25 @@ void GameScript::glowMaterial(const std::string& name, float strength)
     Ogre::MaterialPtr mat = Ogre::MaterialManager::getSingleton().getByName(name);
     if (!mat)
         return;
+    // By day the lit windows are a picture of nothing drawn over every building again: take that pass out until dusk
+    const std::string kept = name + "_glowkeep";
+    if (strength <= 0.001f)
+    {
+        for (Ogre::Technique* tech : mat->getTechniques())
+            for (int i = (int)tech->getNumPasses() - 1; i > 0; i--)
+                if (tech->getPass(i)->getName().compare(0, 4, "glow") == 0)
+                {
+                    if (!Ogre::MaterialManager::getSingleton().getByName(kept)) mat->clone(kept);
+                    tech->removePass(i);
+                }
+    }
+    else if (Ogre::MaterialPtr full = Ogre::MaterialManager::getSingleton().getByName(kept))
+    {
+        for (unsigned short t = 0; t < std::min(mat->getNumTechniques(), full->getNumTechniques()); t++)
+            for (unsigned short i = mat->getTechnique(t)->getNumPasses(); i < full->getTechnique(t)->getNumPasses(); i++)
+                *mat->getTechnique(t)->createPass() = *full->getTechnique(t)->getPass(i);
+    }
+    if (!mat->isLoaded()) { mat->compile(); mat->load(); }
     for (Ogre::Technique* tech : mat->getTechniques())
     {
         bool special = false; // a pass called 'glow' is there for just this: lit windows, signs

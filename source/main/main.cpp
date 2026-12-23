@@ -353,10 +353,6 @@ int main(int argc, char *argv[])
                 {
                     try
                     {
-                        if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
-                        {
-                            App::GetGameContext()->SaveScene("autosave.sav");
-                        }
                         App::GetConsole()->saveConfig(); // RoR.cfg
                         App::GetDiscordRpc()->Shutdown();
     #ifdef USE_SOCKETW
@@ -1045,7 +1041,7 @@ int main(int argc, char *argv[])
                         {
                             App::GetGameContext()->GetTerrain()->GetTerrainEditor()->WriteSeparateOutputFile();
                         }
-                        App::GetGameContext()->SaveScene("autosave.sav");
+                        // Rig It: the engine's autosave is gone, it brought trucks back without their parts
                         App::GetGameContext()->ChangePlayerActor(nullptr);
                         App::GetGameContext()->GetActorManager()->CleanUpSimulation();
                         App::GetGameContext()->GetCharacterFactory()->DeleteAllCharacters();

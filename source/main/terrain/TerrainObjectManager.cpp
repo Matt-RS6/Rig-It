@@ -74,8 +74,28 @@ TerrainObjectManager::TerrainObjectManager(Terrain* terrainManager) :
     m_procedural_manager = new ProceduralManager(m_terrn2_grouping_node->createChildSceneNode("Procedural Roads"));
 }
 
+// Rig It: a square kilometre of town is one object with a dozen materials. Nobody sees crossings and shop signs from miles away.
+struct TownTile { Entity* entity; SceneNode* node; int level; };
+static std::vector<TownTile> s_towns; static Vector3 s_town_eye(-1e6f, 0.f, -1e6f);
+static void UpdateTowns(Vector3 const& eye)
+{
+    if (s_towns.empty() || eye.squaredDistance(s_town_eye) < 30.f * 30.f) return;
+    s_town_eye = eye;
+    for (TownTile& t : s_towns)
+    {
+        AxisAlignedBox box = t.entity->getBoundingBox(); box.transform(t.node->_getFullTransform()); const float d = box.distance(eye); const int level = d > 3600.f ? 2 : d > 2300.f ? 1 : 0; if (level == t.level) continue;
+        t.level = level;
+        for (unsigned i = 0; i < t.entity->getNumSubEntities(); i++)
+        {
+            const String& m = t.entity->getSubEntity(i)->getMaterialName(); const bool small_ = m == "rigit_b_parts" || m == "rigit_b_signs", lots = m == "rigit_b_asph" || m == "rigit_b_rib";
+            if (small_ || lots) t.entity->getSubEntity(i)->setVisible(level == 0 || (lots && level == 1));
+        }
+    }
+}
+
 TerrainObjectManager::~TerrainObjectManager()
 {
+    ProceduralRoad::dropTiles(); s_towns.clear(); s_town_eye = Vector3(-1e6f, 0.f, -1e6f); // before all entities go, below
     m_forest.reset();
     for (MeshObject* mo : m_mesh_objects)
     {
@@ -559,6 +579,7 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
             if (name.compare(0, 11, "rigit_home_") != 0 && name != "rigit_garage") // those are built for it, in small squares
             mo->getEntity()->setLightMask(~GameScript::LAMP_LIGHT_MASK); // Rig It: big flat walls can't show a lamp's pool of light, their materials glow instead
             m_mesh_objects.push_back(mo);
+            if (name.compare(0, 10, "rigit_bld_") == 0) s_towns.push_back({ mo->getEntity(), tenode, -1 });
         }
         else
         {
@@ -1016,6 +1037,7 @@ void TerrainObjectManager::LoadPredefinedActors()
 
 bool TerrainObjectManager::UpdateTerrainObjects(float dt)
 {
+    ProceduralRoad::updateTiles(App::GetCameraManager()->GetCameraNode()->getPosition()); UpdateTowns(App::GetCameraManager()->GetCameraNode()->getPosition()); // Rig It
     if (m_forest) m_forest->Update(App::GetCameraManager()->GetCameraNode()->getPosition(), App::gfx_sight_range->getFloat() >= 4999.f ? 1e6f : App::gfx_sight_range->getFloat());
 #ifdef USE_PAGED
     for (auto geom : m_paged_geometry)

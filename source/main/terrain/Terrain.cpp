@@ -31,6 +31,7 @@
 #include "ContentManager.h"
 #include "Renderdash.h"
 #include "GfxScene.h"
+#include "ProceduralRoad.h"
 #include "GUIManager.h"
 #include "GUI_LoadingWindow.h"
 #include "GUI_SurveyMap.h"
@@ -446,10 +447,12 @@ void RoR::Terrain::initShadows()
 
 void RoR::Terrain::loadTerrainObjects()
 {
+    ProceduralRoad::beginTiles(); // Rig It
     for (std::string tobj_filename : m_def->tobj_files)
     {
         m_object_manager->LoadTObjFile(tobj_filename);
     }
+    ProceduralRoad::endTiles(App::GetGfxScene()->GetSceneManager()->getRootSceneNode());
 }
 
 void RoR::Terrain::initTerrainCollisions()

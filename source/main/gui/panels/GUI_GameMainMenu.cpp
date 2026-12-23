@@ -220,10 +220,6 @@ void GameMainMenu::DrawMenuPanel()
         title = GAME_NAME;
         m_num_buttons = 8; // incl. Rig It "Test level"
         if (!m_saves.empty()) m_num_buttons += 2; // continue, load
-        if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "autosave.sav")))
-        {
-            m_num_buttons++;
-        }
     }
     else
     {
@@ -289,8 +285,8 @@ void GameMainMenu::DrawMenuPanel()
             if (HighlightButton(_LC("MainMenu", "Test level"), btn_size, button_index++))
             {
                 this->SetVisible(false);
-                App::diag_preset_vehicle->setStr(GAME_START_VEHICLE);
-                App::diag_preset_veh_enter->setVal(true);
+                App::diag_preset_vehicle->setStr(""); // the level's script brings its own trucks
+                App::diag_preset_veh_enter->setVal(false);
                 App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_TEST_MAP));
             }
 
@@ -301,15 +297,6 @@ void GameMainMenu::DrawMenuPanel()
                 RoR::Message m(MSG_GUI_OPEN_SELECTOR_REQUESTED);
                 m.payload = reinterpret_cast<void*>(new LoaderType(LT_Terrain));
                 App::GetGameContext()->PushMessage(m);
-            }
-
-            if (FileExists(PathCombine(App::sys_savegames_dir->getStr(), "autosave.sav")))
-            {
-                if ( HighlightButton(_LC("MainMenu", "Resume game"), btn_size, button_index++))
-                {
-                    App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_SAVEGAME_REQUESTED, "autosave.sav"));
-                    this->SetVisible(false);
-                }
             }
         }
         else if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)

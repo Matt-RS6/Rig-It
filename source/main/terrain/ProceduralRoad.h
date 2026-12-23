@@ -20,6 +20,7 @@
 
 #pragma once
 
+#include <vector>
 #include <Ogre.h>
 
 #include "Application.h"
@@ -76,6 +77,18 @@ public:
     void finish(Ogre::SceneNode* snode);
     void setCollisionEnabled(bool v) { collision = v; }
 
+    /// @name Rig It: all roads of a map in square tiles instead of an object each, and only their surface from far away
+    /// @{
+    static void beginTiles();
+    static void endTiles(Ogre::SceneNode* parent);
+    static void dropTiles();
+    static void updateTiles(Ogre::Vector3 const& eye);
+    /// @}
+
+private:
+    void toTiles();
+public:
+
     static const unsigned int MAX_VERTEX = 50000;
     static const unsigned int MAX_TRIS = 50000;
 
@@ -95,11 +108,13 @@ private:
     Ogre::MeshPtr msh;
     Ogre::SubMesh* mainsub = nullptr;
 
-    Ogre::Vector2 tex[MAX_VERTEX] = {};
-    Ogre::Vector3 vertex[MAX_VERTEX] = {};
+    // Rig It: these were arrays for 50000 corners in every road, 1.6 GB for our map
+    std::vector<Ogre::Vector2> tex;
+    std::vector<Ogre::Vector3> vertex;
+    std::vector<TextureFit> quadfit;
     int tricount = 0;
     int vertexcount = 0;
-    uint16_t tris[MAX_TRIS * 3] = {};
+    std::vector<uint16_t> tris;
 
     Ogre::Quaternion lastrot;
     Ogre::SceneNode* snode = nullptr;

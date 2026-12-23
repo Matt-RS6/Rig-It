@@ -18,11 +18,14 @@
 #include "Engine.h"
 #include "GameBrand.h"
 #include "GameContext.h"
+#include "GfxScene.h"
 #include "GUIManager.h"
 #include "GUIUtils.h"
 #include "PlatformUtils.h"
 
+#include <cstdlib>
 #include <deque>
+#include <map>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreTextureManager.h>
@@ -94,8 +97,32 @@ struct Pace { float fps, slowest; size_t batches, triangles; float x, z; };
 static std::deque<Pace> s_pace; static Pace s_pace_low = { 1e9f, 0.f, 0, 0, 0.f, 0.f };
 static std::string PaceText(Pace const& p) { return fmt::format("{:.0f} fps, slowest picture {:.0f} ms, {} batches, {:.2f} M triangles at {:.0f}, {:.0f}", p.fps, p.slowest, p.batches, p.triangles / 1e6f, p.x, p.z); }
 
+// For us: what a picture is made of. Start the game with RIGIT_COUNT=1 in the environment
+struct DrawCount : public Ogre::RenderObjectListener
+{
+    std::map<std::string, std::pair<int, size_t>> seen; std::map<Ogre::Renderable*, int> one; bool on = false;
+    void notifyRenderSingleObject(Ogre::Renderable* r, const Ogre::Pass* pass, const Ogre::AutoParamDataSource*, const Ogre::LightList*, bool) override
+    {
+        if (!on) return;
+        Ogre::RenderOperation op; r->getRenderOperation(op); const size_t n = op.useIndexes && op.indexData ? op.indexData->indexCount : op.vertexData ? op.vertexData->vertexCount : 0;
+        auto& e = seen[(r->getMaterial() ? r->getMaterial()->getName() : std::string("?")) + " / " + (pass->getParent()->getParent()->getName() == (r->getMaterial() ? r->getMaterial()->getName() : std::string()) ? "" : "shadow") + fmt::format(" pass {}", pass->getIndex())]; e.first++; e.second += n / 3; one[r]++;
+    }
+};
+
 void BugReport::NotePace(float dt)
 {
+    static const bool counting = std::getenv("RIGIT_COUNT") != nullptr;
+    if (counting)
+    {
+        static DrawCount* count = nullptr; static int wait = 0;
+        if (!count) { count = new DrawCount; App::GetGfxScene()->GetSceneManager()->addRenderObjectListener(count); }
+        if (count->on)
+        {
+            count->on = false; std::vector<std::pair<int, std::string>> top; for (auto& e : count->seen) top.push_back({ e.second.first, fmt::format("{} {:.0f}k {}", e.second.first, e.second.second / 1e3f, e.first) });
+            std::sort(top.rbegin(), top.rend()); std::string o; for (size_t i = 0; i < top.size() && i < 22; i++) o += "\n      " + top[i].second; int most = 0; for (auto& e : count->one) most = std::max(most, e.second); LOG(fmt::format("[RigIt] drawn: {} things, one up to {} times", count->one.size(), most) + o); count->seen.clear(); count->one.clear(); wait = 0;
+        }
+        else if (++wait > 100) count->on = true;
+    }
     static float time = 0.f, slowest = 0.f; static int frames = 0, skip = 0;
     if (App::app_state->getEnum<AppState>() != AppState::SIMULATION || App::sim_state->getEnum<SimState>() != SimState::RUNNING) { time = slowest = 0.f; frames = 0; skip = 60; return; }
     if (skip > 0) { skip--; return; } // the first pictures after loading say nothing
