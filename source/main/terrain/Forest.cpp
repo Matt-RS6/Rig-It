@@ -233,6 +233,7 @@ Forest::Patch Forest::Sow(int sx, int sz, SceneNode* node)
             if (left == 0 || right == 0) { paved = true; break; }
         }
         if (paved) continue;
+        if (m_terrain->GetPavedHeight(x, z) > -1e8f) continue;
         const float y = m_terrain->getHeightAt(x, z);
         const int ri = (int)((x - sx * SOD) / 2.f) + 1, rj = (int)((z - sz * SOD) / 2.f) + 1; if (blocked[rj][ri] || blocked[rj][ri + 1] || blocked[rj + 1][ri] || blocked[rj + 1][ri + 1]) continue;
         const float e = 1.5f, gx = (m_terrain->getHeightAt(x + e, z) - y) / e, gz = (m_terrain->getHeightAt(x, z + e) - y) / e; if (std::abs(gx) + std::abs(gz) > 1.1f) continue;

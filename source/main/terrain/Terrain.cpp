@@ -21,6 +21,9 @@
 
 #include "Terrain.h"
 
+#include <algorithm>
+#include <cstring>
+
 #include "Actor.h"
 #include "ActorManager.h"
 #include "CacheSystem.h"

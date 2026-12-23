@@ -127,6 +127,9 @@ float4 rigit_ps(float4 c : COLOR0, float4 uv : TEXCOORD0, float3 n_ : TEXCOORD1,
     // all three maps are asked: shader model 3 forbids look-ups like these inside a branch
     float a0 = lit(map0, s0, px0.xy), a1 = lit(map1, s1, px1.xy), a2 = lerp(lit(map2, s2, px2.xy), 1.0, saturate((uv.z - splits.w * 0.8) / (splits.w * 0.18)));
     float in0 = step(uv.z, splits.y), in1 = step(uv.z, splits.z); s = lerp(lerp(a2, a1, in1), a0, in0);
+#ifdef GRASS
+    s = 0.4 + 0.6 * s;                                                                         // blades in the shade: no black tufts on lighter ground
+#endif
 #endif
     float3 o = t.rgb * (ka * sky + kd * (sun * (nl * s) + lamps) + matEmi.rgb);
 #ifndef LEAF
