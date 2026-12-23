@@ -22,6 +22,7 @@
 #include "GUIUtils.h"
 #include "PlatformUtils.h"
 
+#include <deque>
 #include <OgreRenderWindow.h>
 #include <OgreRoot.h>
 #include <OgreTextureManager.h>
@@ -88,6 +89,25 @@ void BugReport::Close()
     m_paused = false;
 }
 
+// ---- How it runs: a line every 20 seconds of play, the last ones and the slowest one go into a report ----
+struct Pace { float fps, slowest; size_t batches, triangles; float x, z; };
+static std::deque<Pace> s_pace; static Pace s_pace_low = { 1e9f, 0.f, 0, 0, 0.f, 0.f };
+static std::string PaceText(Pace const& p) { return fmt::format("{:.0f} fps, slowest picture {:.0f} ms, {} batches, {:.2f} M triangles at {:.0f}, {:.0f}", p.fps, p.slowest, p.batches, p.triangles / 1e6f, p.x, p.z); }
+
+void BugReport::NotePace(float dt)
+{
+    static float time = 0.f, slowest = 0.f; static int frames = 0, skip = 0;
+    if (App::app_state->getEnum<AppState>() != AppState::SIMULATION || App::sim_state->getEnum<SimState>() != SimState::RUNNING) { time = slowest = 0.f; frames = 0; skip = 60; return; }
+    if (skip > 0) { skip--; return; } // the first pictures after loading say nothing
+    time += dt; frames++; slowest = std::max(slowest, dt);
+    if (time < 20.f) return;
+    ActorPtr t = App::GetGameContext()->GetPlayerActor(); Character* c = App::GetGameContext()->GetPlayerCharacter(); const Ogre::Vector3 at = t ? t->getPosition() : c ? c->getPosition() : Ogre::Vector3::ZERO;
+    const Ogre::RenderTarget::FrameStats& now = App::GetAppContext()->GetRenderWindow()->getStatistics();
+    const Pace p = { frames / time, slowest * 1000.f, (size_t)now.batchCount, (size_t)now.triangleCount, at.x, at.z };
+    s_pace.push_back(p); if (s_pace.size() > 15) s_pace.pop_front(); if (p.fps < s_pace_low.fps) s_pace_low = p;
+    LOG("[RigIt] pace: " + PaceText(p)); time = slowest = 0.f; frames = 0;
+}
+
 std::string BugReport::Details(bool all) const
 {
     std::stringstream o; o << std::fixed << std::setprecision(1);
@@ -105,6 +125,8 @@ std::string BugReport::Details(bool all) const
     Ogre::RenderSystem* rs = App::GetAppContext()->GetOgreRoot()->getRenderSystem(); Ogre::RenderWindow* win = App::GetAppContext()->GetRenderWindow();
     if (rs && rs->getCapabilities()) o << "\n- " << rs->getCapabilities()->getDeviceName() << ", " << rs->getName();
     o << "\n- " << win->getWidth() << " x " << win->getHeight() << ", " << win->getStatistics().avgFPS << " fps";
+    if (!s_pace.empty()) o << "\n- Slowest stretch: " << PaceText(s_pace_low);
+    if (all) for (Pace const& p : s_pace) o << "\n    " << PaceText(p);
     return o.str();
 }
 

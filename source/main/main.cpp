@@ -2180,6 +2180,7 @@ int main(int argc, char *argv[])
                 {
                     render_window->update(); // update even when in background !
                 }
+                GUI::BugReport::NotePace(dt); // Rig It
             } // Render block
 
             App::GetGuiManager()->ApplyGuiCaptureKeyboard();

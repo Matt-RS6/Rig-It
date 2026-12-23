@@ -25,6 +25,7 @@ public:
     void Draw();
     void Close();
     bool IsVisible() const { return m_is_visible; }
+    static void NotePace(float dt);                                    //!< Every frame: how fast it runs, for the report
 
 private:
     void Save();                                                       //!< Picture, text and the end of the log
