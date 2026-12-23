@@ -13,6 +13,7 @@
 #include "rigit_items.as"
 #include "rigit_truck.as"
 #include "rigit_motor.as"
+#include "rigit_tires.as"          // air, tread, tires off their rims
 #include "rigit_wrench.as"        // markers, what blocks what, engines off the truck
 #include "rigit_panels.as"         // hood, tailgate, hatch, doors
 #include "rigit_inside.as"         // seats, cargo behind them, the bed in the back
@@ -138,8 +139,8 @@ void startStory()
             if (@a != null && db.exists(k + "seat") && db.getInt(k + "seat") >= 0) onSeat_.insertLast(OnSeat(a.getId(), -1, db.getInt(k + "seat"), 0.f));
             if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece
             if (@a != null && db.exists(k + "eng")) { @info(a).eng = unpackEngine(db.getString(k + "eng")); dressItem(a); }
-            if (@a == null || kindOf(kind) < 0) continue;
-            if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = parseFloat(f[3]); } if (db.exists(k + "deco")) lvDressItem(a, lvPooled(db.getInt(k + "deco"))); }
+            if (@a == null || (kindOf(kind) < 0 && !isRim(kind) && !isTire(kind))) continue;
+            if (db.exists(k + "look")) { array<string>@ f = db.getString(k + "look").split("|"); if (f.length() >= 4) { paintItem(a, unColor(f[0]), unColor(f[1]), parseFloat(f[2])); info(a).fuel = isWheel(kind) && !db.exists("psi0") ? PSI_GOOD : float(parseFloat(f[3])); } if (db.exists(k + "deco")) lvDressItem(a, lvPooled(db.getInt(k + "deco"))); }
             else paintItem(a, rig.c1[S_CAB], rig.c2[S_CAB], rig.dirt[S_CAB]);
             if (insideKind(kind) && !db.exists("trim")) paintItem(a, coverOf(kind, TRIM_STOCK), secondOf(kind, TRIM_STOCK), 0.f);
         }
@@ -183,6 +184,7 @@ void save()
     db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("transFluid", rig.fluid); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
     if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
     db.setVector3("playerPos", @me == null ? pos : fromTruck(t, vector3(1.3f, 0, 1.6f)));
+    for (int i = 0; i < 4; i++) db.setFloat("psi" + i, rig.psi[i]);
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
     db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
@@ -206,7 +208,7 @@ void load()
     if (db.exists("way")) { vector3 w = db.getVector3("way"); hasWay = w.x > 0.f; way = v2(w); }
     if (db.getInt("version") >= 2)
     {
-        rig.wipe(); rig.frame = db.getInt("frame");
+        rig.wipe(); rig.frame = db.getInt("frame"); if (db.exists("psi0")) for (int i = 0; i < 4; i++) rig.psi[i] = db.getFloat("psi" + i);
         for (uint i = 0; i < NS; i++)
         {
             if (!db.exists("slot_" + SL_ID[i])) continue; array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
@@ -292,13 +294,14 @@ void frameStep(float dt)
     bool controls = updateLift(dt);
     if (@me == null)
     {
-        if (@t != null) updateTool(t); leanIn(t);
-        if (controls) { if (spots.length() > 0) forgetSpots(); }
+        if (@t != null) updateTool(t); leanIn(t); tiresFrame(t, dt); bool airing = runAir(dt);
+        if (airing) { if (spots.length() > 0) forgetSpots(); eSpent = true; }
+        else if (controls) { if (spots.length() > 0) forgetSpots(); }
         else
         {
             aimSpots(t);
             offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse(); lvOffer();
-            if (tool == T_NONE || tool == T_WRENCH) offerItems();
+            if (tool == T_NONE || tool == T_WRENCH) { offerItems(); offerTires(); }
             BeamClass@ at = story ? truckHere() : t; if (@at != null) { panelOn = at.getInstanceId(); offerPanels(at); }          // the doors of any truck, not just your own
             if (@t != null) { offerNap(t); offerSeat(t); }
         }
@@ -312,7 +315,7 @@ void frameStep(float dt)
     else
     {
         if (tool != T_NONE) tool = T_NONE;
-        if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt); lvOffer();
+        if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) { wearTruck(me, dt); tiresFrame(me, dt); } lvOffer();
         updateTutorial(dt); updateJob(dt); offerNap(me);
         string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act)) hitchAction(act, me);
         if (screen == SCR_NONE) { drawDash(me); drawCluster(me); cabFrame(me, dt); }
@@ -339,6 +342,7 @@ void doAction(string id, BeamClass@ t)
     else if (id == "light") { game.personTouch(switchPos() + vector3(0, 1.25f, 0), 0.6f); flipLights(); }
     else if (shopAction(id)) {}
     else if (houseAction(id)) {}
+    else if (tireAction(id)) {}
     else if (seatAction(id, t)) {}
     else if (lvAction(id)) {}
     else if (panelAction(id, actorById(panelOn))) {}

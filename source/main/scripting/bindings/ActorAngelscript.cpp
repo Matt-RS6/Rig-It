@@ -239,6 +239,8 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "bool isWheelOnGround(int)", asMETHOD(Actor,isWheelOnGround), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelCount()", asMETHOD(Actor,getWheelCount), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "vector3 getWheelCentre(int)", asMETHOD(Actor,getWheelCentre), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setWheelPressure(int, float)", asMETHOD(Actor,setWheelPressure), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getWheelSpin(int)", asMETHOD(Actor,getWheelSpin), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setWheelCondition(int, float, float)", asMETHOD(Actor,setWheelCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setShockCondition(int, float, float)", asMETHOD(Actor,setShockCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setPartHidden(const string &in, bool)", asMETHOD(Actor,setPartHidden), asCALL_THISCALL); ROR_ASSERT(result>=0);

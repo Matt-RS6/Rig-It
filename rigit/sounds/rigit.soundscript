@@ -813,6 +813,18 @@ rigit/part_on
 	start_sound unpitched rigit_part_on.wav
 }
 
+rigit/hiss
+{
+	trigger_source repair
+	start_sound unpitched rigit_hiss.wav
+}
+
+rigit/tire_pop
+{
+	trigger_source repair
+	start_sound unpitched rigit_tire_pop.wav
+}
+
 rigit/can_shake
 {
 	trigger_source repair
@@ -973,6 +985,18 @@ rigit/garage_door
 {
 	trigger_source repair
 	sound unpitched rigit_garage_door.wav
+}
+
+rigit/air
+{
+	trigger_source repair
+	sound unpitched rigit_air.wav
+}
+
+rigit/compressor
+{
+	trigger_source repair
+	sound unpitched rigit_compressor.wav
 }
 
 rigit/bird_robin

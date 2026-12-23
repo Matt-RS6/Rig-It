@@ -281,6 +281,8 @@ public:
     int               getWheelCount() const { return ar_num_wheels; }
     Ogre::Vector3     getWheelCentre(int wheel) const;
     void              setWheelCondition(int wheel, float grip, float brakes); //!< 1 = as new
+    void              setWheelPressure(int wheel, float pressure);             //!< Air in the tire: 1 = as much as it should have, 0 = flat, it rides on its rim
+    float             getWheelSpin(int wheel) const { return wheel >= 0 && wheel < ar_num_wheels ? ar_wheels[wheel].wh_speed : 0.f; } //!< m/s at the tread
     void              setShockCondition(int shock, float spring, float damping); //!< 1 = as new
     void              setPartHidden(std::string const& mesh, bool hidden);
     void              setPartPaint(std::string const& mesh, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt); //!< Rig It: colour one body part; empty name = all
@@ -659,7 +661,7 @@ private:
     std::vector<std::shared_ptr<Task>> m_flexbody_tasks;   //!< Gfx state
     std::unique_ptr<GfxActor>          m_gfx_actor;
 
-    struct RigItWheel { bool removed = false; float grip = 1.f; float brakes = 1.f; float friction = 1.f; };
+    struct RigItWheel { bool removed = false; float grip = 1.f; float brakes = 1.f; float friction = 1.f; float air = 1.f; std::vector<int> beams; std::vector<std::pair<float, float>> stiff; };
     void              rigitInitWheels();
     std::vector<RigItWheel>               m_rigit_wheels;            //!< Rig It: empty until first used
     std::vector<std::pair<float, float>>  m_rigit_shocks;            //!< Rig It: spring and damping as new

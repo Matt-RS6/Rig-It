@@ -371,7 +371,7 @@ void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
 {
     string k = r.kind[s], name = partName(r, s); bool heavy = heavyKind(k); vector3 at = heavy && @aim != null ? aim.h.world((aim.lo + aim.hi) * 0.5f) : pickPos;
     ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), @t != null ? truckYaw(t) : 0.f, r.cond[s]); if (@a == null) return;
-    Item@ it = info(a); paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); lvDressItem(a, r.deco[s]); r.deco[s] = ""; if (s == S_TANK && @t != null) { it.fuel = fuelIn(t); setFuel(t, 0.f); }
+    Item@ it = info(a); paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); lvDressItem(a, r.deco[s]); r.deco[s] = ""; if (s == S_TANK && @t != null) { it.fuel = fuelIn(t); setFuel(t, 0.f); } if (S_WHEEL.find(s) >= 0) it.fuel = r.psi[S_WHEEL.find(s)];
     if (s == S_ENGINE) { Rig e; moveOver(r, e, s); @it.eng = e; dressItem(a); if (@t != null) { r.oil = r.water = 0.f; r.oilLife = 1.f; } } else r.kind[s] = "";
     if (s == S_TRANS && @t != null) { r.fluid = 0.f; it.fuel = r.clutch; }                      // the clutch goes along with it
     if (@t != null) refit(r); else { if (s == S_ENGINE) @info(stand).eng = null; dressItem(stand); }
@@ -384,7 +384,7 @@ void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
     Rig@ e = it.eng; if (s == S_ENGINE && @e == null) @e = bareEngine(k, it.cond);
     if (mount) { @info(stand).eng = e; @r = e; }
     else if (s == S_ENGINE) { moveOver(e, r, s); r.oil = r.water = 0.f; r.oilLife = 1.f; }
-    else { r.set(s, k, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; r.deco[s] = it.deco; if (s == S_TRANS) { r.fluid = 0.f; r.clutch = fuel > 0.f ? fuel : 1.f; } }
+    else { r.set(s, k, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; r.deco[s] = it.deco; if (s == S_TRANS) { r.fluid = 0.f; r.clutch = fuel > 0.f ? fuel : 1.f; } if (S_WHEEL.find(s) >= 0) r.psi[S_WHEEL.find(s)] = fuel; }
     if (a.getId() == carryId) destroyCarried(); else dropItem(a.getId());
     if (@t != null) { BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel); } else dressItem(stand);
     play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pickPos, 0.6f); game.log("[RigIt] fit: " + k + " in " + SL_ID[s] + (@stand != null ? " on the stand" : ""));
@@ -441,7 +441,7 @@ string spotNote(Spot@ p)
     if (!p.have) return ""; string id = SL_ID[p.s]; float c = p.cond; bool on = @p.h.t != null;
     if (on && p.s == S_ENGINE) { if (drained(r, F_OIL)) return "No oil in it"; if (r.has(S_RADIATOR) && drained(r, F_WATER)) return "No coolant in it"; if (seized(r)) return "Seized. It needs replacing"; if (r.oilLife < 0.2f) return "The oil is " + oilLook(r.oilLife); }
     if (on && p.s == S_TRANS) { if (drained(r, F_TRANS)) return "No fluid in it"; if (r.kind[p.s] == "trans_m5" && r.clutch < 0.3f) return "The clutch is down to " + pct(r.clutch); }
-    int w = S_WHEEL.find(p.s); if (w >= 0) { if (!r.has(S_PADS[w])) return "No brake pads behind it"; if (r.cond[S_PADS[w]] < 0.2f) return "The brake pads behind it are worn out"; }
+    int w = S_WHEEL.find(p.s); if (w >= 0) { string l = airLook(r.psi[w]); if (l != "" || (holed(r.psi[w]) && psiOf(r.psi[w]) < 33.f)) return (l == "" ? "Something is stuck in the tread" : l + (holed(r.psi[w]) ? ". Something is stuck in the tread" : "")); if (!r.has(S_PADS[w])) return "No brake pads behind it"; if (r.cond[S_PADS[w]] < 0.2f) return "The brake pads behind it are worn out"; }
     if (c < 0.25f)
     {
         if (w >= 0) return "The tread is gone"; if (id.findFirst("pads") == 0) return "Down to the metal"; if (id.findFirst("shock") == 0) return "Leaking, it bounces"; if (id.findFirst("coil") == 0 || id.findFirst("leaf") == 0) return "Tired and sagging"; if (p.s == S_RADIATOR) return "It leaks"; if (p.s == S_ENGINE) return "Worn out, down on power"; if (p.s == S_TRANS) return "Slips and grinds"; return "Worn out";

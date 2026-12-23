@@ -139,7 +139,7 @@ kind('lift_2', '2-inch lift kit', 'lift', 24, 420, units=2); kind('lift_4', '4-i
 kind('brake_front', 'Disc brake', 'brake_FR brake_FL', 12, 85, 'brake_FL'); kind('brake_rear', 'Drum brake', 'brake_RR brake_RL', 12, 75, 'brake_RL')
 kind('pads', 'Brake pads, one wheel', 'pads_FR pads_FL pads_RR pads_RL', 3, 45)
 WHEEL_SLOTS = 'wheel_FR wheel_FL wheel_RR wheel_RL'
-kind('wheel', 'Wheel with new tyre', WHEEL_SLOTS, 26, 140)
+kind('wheel', 'Wheel with new tire', WHEEL_SLOTS, 26, 140)
 kind('wheel_wide', 'Wide wheel, 31x12.5', WHEEL_SLOTS, 32, 230); kind('wheel_33', 'All-terrain wheel, 33x10', WHEEL_SLOTS, 34, 240); kind('wheel_35', 'Mud wheel, 35x12.5', WHEEL_SLOTS, 42, 320)
 SLOT = {s['id']: s for s in SLOTS}; KIND = {k['id']: k for k in KINDS}
 # one line for the shop

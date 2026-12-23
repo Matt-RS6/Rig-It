@@ -24,7 +24,7 @@ string itemTitle(string kind)
 {
     if (kind == "wheel") return "wheel";
     if (isWheel(kind)) return lower(kindTitle(kind));
-    if (kind == "pads") return "brake pads";
+    if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) return "rim, " + sizeName(kind); if (kind == "compressor") return "air compressor";
     if (kind == "gascan") return "gas can";
     if (kind == "oil") return "jug of oil";
     if (kind == "coolant") return "jug of coolant";
@@ -51,7 +51,7 @@ ItemClass@ spawnItem(string kind, vector3 at, float yawDeg, float cond = 1.f)
 {
     ItemClass@ a = game.spawnItem(kind, at, yawDeg);
     if (@a == null) { game.log("[RigIt] could not spawn " + kind); return null; }
-    Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it); if (isEngine(kind)) { @it.eng = bareEngine(kind, cond); }
+    Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it); if (isWheel(kind)) it.fuel = PSI_GOOD; if (isEngine(kind)) { @it.eng = bareEngine(kind, cond); }
     @things = game.getAllItems();
     return a;
 }
@@ -66,7 +66,7 @@ bool isCargo(string k) { return k.findFirst("crate") == 0 || k == "drum"; }
 
 // ---- in your hands, or on the garage's chain hoist when it is too heavy for that ----
 vector3 hoistAt, hoistWas; float hoistYaw = 0.f; Ogre::SceneNode@ chainTop = null; Ogre::SceneNode@ chainLow = null;
-const float ROOF = 4.9f;
+const float ROOF = 4.45f;
 void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
 {
     string k = info(a).kind;
@@ -212,6 +212,7 @@ void offerItems()
     {
         Item@ it = info(best); string extra = "";
         if (isWheel(it.kind) || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
+        if (isWheel(it.kind) || isTire(it.kind)) { string l = isWheel(it.kind) ? lower(airLook(it.fuel)) : ""; extra = " (" + pct(it.cond) + " tread" + (l == "" ? "" : ", " + l) + (holed(it.fuel) ? ", has a hole" : "") + ")"; }
         if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + qt(it.cond * JUG) + ")";
         if (it.kind == "gascan") extra = " (" + gal(it.cond * 20.f) + ")";
         if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";

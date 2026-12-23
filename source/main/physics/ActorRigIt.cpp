@@ -88,6 +88,28 @@ void Actor::setWheelCondition(int wheel, float grip, float brakes)
     this->rigitApplyWheels();
 }
 
+void Actor::setWheelPressure(int wheel, float pressure)
+{
+    if (wheel < 0 || wheel >= ar_num_wheels) return;
+    this->rigitInitWheels();
+    RigItWheel& w = m_rigit_wheels[wheel]; const wheel_t& on = ar_wheels[wheel];
+    if (w.beams.empty() && on.wh_num_nodes > 0)
+    {
+        // the air is in the beams between the hub and the tread
+        auto tread = [&on](const node_t* n) { for (int j = 0; j < on.wh_num_nodes; j++) if (on.wh_nodes[j] == n) return true; return false; };
+        for (int i = 0; i < ar_num_beams; i++)
+        {
+            const beam_t& b = ar_beams[i]; const bool a1 = b.p1 == on.wh_axis_node_0 || b.p1 == on.wh_axis_node_1, a2 = b.p2 == on.wh_axis_node_0 || b.p2 == on.wh_axis_node_1;
+            if (b.bm_type == BEAM_VIRTUAL || a1 == a2 || !tread(a1 ? b.p2 : b.p1)) continue;
+            w.beams.push_back(i); w.stiff.push_back(std::make_pair(b.k, b.d));
+        }
+    }
+    pressure = Math::Clamp(pressure, 0.f, 1.6f); if (std::abs(pressure - w.air) < 0.004f) return;
+    w.air = pressure; const float k = 0.012f + 0.988f * std::pow(pressure, 1.4f), d = 1.f + 0.5f * std::max(0.f, 1.f - pressure);
+    for (size_t i = 0; i < w.beams.size(); i++) { ar_beams[w.beams[i]].k = w.stiff[i].first * k; ar_beams[w.beams[i]].d = w.stiff[i].second * d; }
+    this->rigitStir();
+}
+
 void Actor::setShockCondition(int shock, float spring, float damping)
 {
     if (shock < 0 || shock >= ar_num_shocks) return;

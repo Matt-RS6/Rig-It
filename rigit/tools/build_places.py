@@ -9,7 +9,7 @@ import os, subprocess
 from PIL import Image, ImageDraw, ImageFont
 
 GARAGE = dict(control=(0.65, 2.05), shop=(4.0, -5.3), board=(4.0, 5.4), keys=(-7.7, 4.0), paint=(-3.6, -5.3),
-              wash=(13.0, 6.3), bench=(-7.4, -1.5), start=(-5.6, 2.6), truck=(-0.36, -0.95), outside=(16.0, 0.0), wheel=(-4.2, 4.0), can=(-7.0, -4.6), parts=(-3.0, 5.0))
+              wash=(13.0, 6.3), bench=(-7.4, -1.5), start=(-5.6, 2.6), truck=(-0.36, -0.95), outside=(16.0, 0.0), wheel=(-4.2, 4.0), can=(-7.0, -4.6), parts=(-3.0, 5.0), air=(-1.0, -5.5))
 DEPOT = dict(board=(-3.2, 6.4), zone=(8.0, 0.0), stock=(-1.4, -4.2), park=(16.0, 0.0))
 FLOOR = 0.02
 
@@ -50,6 +50,13 @@ class Mesh:
         """Any flat four-cornered (or three-cornered) face, corners counterclockwise seen from outside"""
         a, b, c = q[:3]; u = [b[i]-a[i] for i in range(3)]; v = [c[i]-a[i] for i in range(3)]; n = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]); l = sum(k*k for k in n)**.5; n = tuple(k/l for k in n)
         vs, fs = s.sub.setdefault(mat, ([], [])); k = len(vs); vs += [(t, n, (0, 0)) for t in q]; fs += [(k, k+i, k+i+1) for i in range(1, len(q)-1)]
+    def drum(s, mat, x0, x1, y, z, r, n=12, up=False):
+        """A tank lying along x (or standing: x0..x1 is its height, y and z where it stands)"""
+        import math
+        c = [(r*math.cos(a*2*math.pi/n), r*math.sin(a*2*math.pi/n)) for a in range(n)]; P = (lambda h, q: (y+q[0], h, z-q[1])) if up else (lambda h, q: (h, y+q[0], z+q[1])); e = min(r*.35, (x1-x0)*.2); ring = [(x0, .55), (x0+e, 1.), (x1-e, 1.), (x1, .55)]
+        for (h0, k0), (h1, k1) in zip(ring, ring[1:]):
+            for i in range(n): a, b = c[i], c[(i+1) % n]; s.quad(mat, P(h0, (a[0]*k0, a[1]*k0)), P(h0, (b[0]*k0, b[1]*k0)), P(h1, (b[0]*k1, b[1]*k1)), P(h1, (a[0]*k1, a[1]*k1)))
+        for h, o in ((x0, -1), (x1, 1)): q = [P(h, (a[0]*.55, a[1]*.55)) for a in c]; s.quad(mat, *(q if o > 0 else q[::-1]))
     def write(s, path):
         x = ['<mesh><submeshes>']
         for mat, (vs, fs) in s.sub.items():
@@ -106,6 +113,14 @@ def pools(out):
         k = np.clip(k, 0, 1); Image.fromarray((np.dstack([k, k*0.96, k*0.86])*255).astype('uint8')).save(os.path.join(out, f'rigit_{n}.png'))
     b = np.clip(1-r, 0, 1)**1.6; Image.fromarray((np.dstack([b*.40, b*.30, b*.17])*255).astype('uint8')).save(os.path.join(out, 'rigit_lampglow.png'))
 
+def compressor(m, C, IN, x, z):
+    """1.5 m long, 0.6 deep, its back against a wall at z"""
+    m.drum(IN('red'), x, x+1.45, .50, z+.30, .25); [m.box(IN('dark'), a, a+.06, .02, .32, z+.10, z+.50) for a in (x+.18, x+1.20)]; m.box(IN('dark'), x+.10, x+1.30, .75, .79, z+.08, z+.52); m.box(IN('blue'), x+.12, x+.60, .79, 1.06, z+.14, z+.46); m.box(IN('steel'), x+.72, x+1.22, .79, 1.18, z+.12, z+.48); [m.box(IN('dark'), x+.76+i*.09, x+.80+i*.09, 1.18, 1.26, z+.16, z+.44) for i in range(5)]; m.box(IN('yellow'), x+.60, x+.72, .82, 1.10, z+.10, z+.50)
+    m.box(IN('white'), x+1.27, x+1.38, .80, .91, z+.40, z+.44); C.append((x, x+1.45, 0, 1.2, z, z+.6))
+    n = 14; import math                                              # the hose, wound up on the wall
+    for r in (.17, .20): [m.quad(IN('dark'), *[(x+1.85+q*math.cos(b), 1.45+q*math.sin(b), z+.02) for q, b in ((r-.014, a), (r+.014, a), (r+.014, a+2*math.pi/n), (r-.014, a+2*math.pi/n))]) for a in [i*2*math.pi/n for i in range(n)]]
+    m.box(IN('steel'), x+1.80, x+1.90, 1.60, 1.64, z-.05, z+.10)
+
 def corner(m, C, IN):
     """Where the player lives to begin with: a narrow bed and a tired wardrobe in the back corner of the garage, and a steel cabinet by the door"""
     def sol(mat, *b): m.box(IN(mat), *b); C.append(b)
@@ -159,6 +174,8 @@ def build(out):
     C.append((-5.0, -2.2, 0, 1.75, -Z, -Z+0.5))
     for i in range(12): m.box(IN(('red', 'blue', 'green', 'yellow', 'white', 'dark')[i % 6]), -4.8+(i % 6)*0.45, -4.6+(i % 6)*0.45, 0.54+(i//6)*0.6, 0.80+(i//6)*0.6, -Z+0.12, -Z+0.32)
     m.box('rigit_sign_paint', -4.5, -2.7, 2.0, 2.45, -Z+0.01, -Z+0.05)
+    # the shop's air compressor: a tank on feet, motor and pump on top, the hose on a hook beside it
+    compressor(m, C, IN, -1.75, -Z+.08)
     # parts rack: three shelves deep enough for body panels, each one solid by itself so parts can lie on them
     for y in (0.30, 1.10, 1.90): solid_in('steel', -6.4, -0.4, y, y+0.05, Z-1.0, Z); m.box(IN('yellow'), -6.4, -0.4, y-0.05, y+0.05, Z-1.02, Z-1.0)
     for x in (-6.44, -3.43, -0.42):

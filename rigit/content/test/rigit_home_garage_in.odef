@@ -45,4 +45,8 @@ beginbox
 boxcoords -9.15, -8.55, 0.02, 2.00, 1.75, 3.05
 stdfriction concrete
 endbox
+beginbox
+boxcoords -2.35, -0.90, 0.00, 1.20, -3.68, -3.08
+stdfriction concrete
+endbox
 end

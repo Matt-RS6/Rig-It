@@ -51,10 +51,11 @@ class Rig
     int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
     float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
     // deco: the livery each part was given, see rigit_livery.as
+    array<float> psi = {PSI_GOOD, PSI_GOOD, PSI_GOOD, PSI_GOOD};                                                                                 // air in the tires, by corner; see rigit_tires.as
     array<string> kind, deco; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
     array<float> gap(PN_N, 0.f), gapTo(PN_N, 0.f);                                                                                              // how far hood, hatch and so on are open, 0..1; see rigit_panels.as
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); deco.resize(NS); wipe(); }
-    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; deco[i] = ""; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; }
+    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; deco[i] = ""; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; for (int i = 0; i < 4; i++) psi[i] = PSI_GOOD; }
     bool has(int s) const { return s >= 0 && kind[s] != ""; }
     void set(int s, string k, float c = 1.f) { kind[s] = k; cond[s] = c; }
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
@@ -172,7 +173,7 @@ void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id ==
 void applyWheel(Rig@ r, BeamClass@ t, int i)
 {
     int w = wheelNo(t, i); if (w < 0) return;
-    t.setWheelCondition(w, 0.55f + 0.45f * r.cond[S_WHEEL[i]], r.has(S_PADS[i]) && r.has(S_BRAKE[i]) ? 0.15f + 0.85f * r.cond[S_PADS[i]] : 0.f);
+    t.setWheelPressure(w, psiOf(r.psi[i]) / PSI_GOOD); t.setWheelCondition(w, (0.55f + 0.45f * r.cond[S_WHEEL[i]]) * airGrip(r.psi[i]), r.has(S_PADS[i]) && r.has(S_BRAKE[i]) ? 0.15f + 0.85f * r.cond[S_PADS[i]] : 0.f);
 }
 void applySprings(Rig@ r, BeamClass@ t)
 {
@@ -211,10 +212,10 @@ void wearTruck(BeamClass@ t, float dt)
     bool braking = inputs.isKeyDown(KC_S) || inputs.isKeyDown(KC_DOWN);
     for (int i = 0; i < 4; i++)
     {
-        int w = S_WHEEL[i], b = S_PADS[i];
-        if (r.has(w)) r.cond[w] = clamp(r.cond[w] - km * 0.0035f - (braking && speed > 5.f ? km * 0.02f : 0.f), 0.f, 1.f);
+        int b = S_PADS[i];
         if (r.has(b) && braking && speed > 1.f) r.cond[b] = clamp(r.cond[b] - km * (i < 2 ? 0.08f : 0.05f), 0.f, 1.f);
     }
+    wearTires(r, t, km, speed, braking);
     for (uint i = 0; i < NS; i++)
     {
         r.dirt[i] = clamp(r.dirt[i] + km * 0.03f, 0.f, 1.f);
@@ -232,7 +233,7 @@ float odo = 0.f;                                 // km, the player's truck
 
 // ---------------------------------------------------------------- tools
 
-enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH }
+enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE }
 int tool = T_NONE; bool rDown = false;
 color sprayColor; array<color> sprayFrom; string sprayName = ""; float sprayed = 0.f, sprayStep = 0.f;
 void updateTool(BeamClass@ t)
@@ -399,7 +400,7 @@ void drawDash(BeamClass@ t)
         if (hasFrame(t))
         {
             Rig@ r = rigOf(t); string w = "", p = startProblem(r);
-            for (int i = 0; i < 4; i++) { if (r.has(S_WHEEL[i]) && r.cond[S_WHEEL[i]] < 0.2f) w = "Tyres worn"; }
+            for (int i = 0; i < 4; i++) { if (r.has(S_WHEEL[i]) && r.cond[S_WHEEL[i]] < 0.2f) w = "Tires worn"; if (r.has(S_WHEEL[i]) && psiOf(r.psi[i]) < 20.f) w = "The " + W_NAME[i] + " tire is " + (psiOf(r.psi[i]) < 5.f ? "flat" : "low on air"); }
             for (int i = 0; i < 4; i++) { if (!r.has(S_PADS[i]) || r.cond[S_PADS[i]] < 0.2f) w = "Brakes worn"; }
             for (int i = 0; i < 4; i++) if (!r.has(S_WHEEL[i])) w = "The " + W_NAME[i] + " wheel is missing";
             string hot = engineWarning(r, e); if (hot != "") w = hot;

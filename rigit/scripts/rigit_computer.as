@@ -48,7 +48,7 @@ string wantFor(int s)                                    // what to put back in 
 const color S_OK = rgb(0x2f8f5b), S_WARN = rgb(0xb8740c), S_BAD = rgb(0xc03a26), S_DIM = rgb(0x6b747c);
 void fitState(string k, string &out t, color &out c)
 {
-    int i = kindOf(k); if (i < 0) { t = lying(k) > 0 ? "You have " + lying(k) + " at the garage" : "Fits any truck"; c = S_DIM; return; }
+    int i = kindOf(k); if (i < 0) { t = lying(k) > 0 ? "You have " + lying(k) + " at the garage" : isTire(k) ? (rig.kind[S_WHEEL[0]] == "wheel" + sizeOf(k) ? "Fits the rims on your truck" : "For " + sizeName(k) + " rims") : pocketThing(k) ? "Goes in your pocket" : "Fits any truck"; c = isTire(k) && rig.kind[S_WHEEL[0]] == "wheel" + sizeOf(k) ? S_OK : S_DIM; return; }
     if (behindSeat(KD_FIT[i][0])) { insideState(k, t, c); return; }
     int miss = 0, on = 0, used = 0, first = -1; float worst = 1.f;
     for (uint n = 0; n < KD_FIT[i].length(); n++) { int s = KD_FIT[i][n]; if (first < 0) first = s; if (!slotUsed(s)) continue; used++; if (!rig.has(s)) miss++; else if (rig.kind[s] == k) { on++; if (rig.cond[s] < worst) worst = rig.cond[s]; } }
@@ -83,7 +83,7 @@ void buyPart(string k)
     float c = kindCost(k); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; saveSoon(); if (!deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
     play("cash");
-    tell(kindName(k) + (onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
+    tell(kindName(k) + (pocketThing(k) ? " is in your pocket" : onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
 }
 void buyFrame(int n)
 {
@@ -202,7 +202,7 @@ void goods(vector2 o, vector2 ps, Store@ st)
             vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; int need = units(rig.kind[S_CAB]) + units(rig.kind[S_BED]); bool on = f == rig.frame, fits = closedBody(rig.kind[S_CAB]) ? need == f : need <= f;
             if (card(a, z, "frame_" + f, FRAME_TITLE[f] + " frame", "Room for a " + room(f) + ".", on ? "Under your truck" : fits ? "Fits what you have" : "Too short for your cab and bed", on || fits ? S_OK : S_WARN, on ? "" : cash(frameCost(f)), on ? "Fitted" : "Swap", !on, st.bg, st.fg, false)) buyFrame(f);
         }
-        else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : k == "atf" ? "For automatics and manuals. Goes in at the hood." : k == "engine_stand" ? "Holds an engine at working height. Rolls on four casters." : "Five gallons. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
+        else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : isTire(k) ? "Just the tire. Off with the wheel, let the air out, and the old one comes off its rim with the wrench." : k == "air_gauge" ? "Hold it to a tire to read the pressure. 35 psi is right for a U1500." : k == "patch" ? "For a tire with a nail in it. Goes on from the inside, off the rim." : k == "compressor" ? "Runs off its own battery. Slower than the one in the shop, but it comes along." : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : k == "atf" ? "For automatics and manuals. Goes in at the hood." : k == "engine_stand" ? "Holds an engine at working height. Rolls on four casters." : "Five gallons. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
         else if (KD_FIT[kindOf("bed_long")][0] == S_BED && SL_GROUP[S_BED] == g && closedBody(rig.kind[S_CAB])) { noBeds(vector2(o.x + m, o.y + 8 * U), ps.x - 2 * m); n = cols; }
         else for (uint q = 0; q < KD_ID.length() * 2; q++)            // first what goes on this truck, then the parts for other engines and bodies
         {

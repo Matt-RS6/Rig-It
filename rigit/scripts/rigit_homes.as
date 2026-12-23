@@ -188,14 +188,14 @@ Place@ counterOf = null; array<string> onCounter;
 void openCounter(Place@ a)
 {
     @counterOf = a; onCounter.resize(0); openMenu("counter", upper(HK_NAME[a.kind])); menuNote = "Cash only. They buy used parts too: carry them to the counter.";
-    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") { onCounter.insertLast(SUPPLY[i]); int q = kindOf(SUPPLY[i]); menuLine(q >= 0 ? kindTitle(SUPPLY[i]) : upper1(itemTitle(SUPPLY[i])), cash(kindCost(SUPPLY[i]))); }
+    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") { onCounter.insertLast(SUPPLY[i]); int q = kindOf(SUPPLY[i]); menuLine(q >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), cash(kindCost(SUPPLY[i]))); }
 }
 void counterChoice(int n)
 {
-    if (@counterOf == null || n >= int(onCounter.length())) { closeMenu(); return; } string k = onCounter[n]; if (!spend(kindCost(k), lower(menuItems[n]))) return; closeMenu();
+    if (@counterOf == null || n >= int(onCounter.length())) { closeMenu(); return; } string k = onCounter[n]; if (!spend(kindCost(k), lower(menuItems[n]))) return; if (pocketThing(k)) { if (!toPocket(k)) money += kindCost(k); else { good(kindName(k) + " in your pocket"); closeMenu(); } saveSoon(); return; } closeMenu();
     vector3 c = HK_TILL[counterOf.kind]; float side = 0.75f; for (uint i = 0; i < things.length(); i++) if (flat(things[i].getPosition(), counterOf.p(c.x, c.z + side)) < 0.3f) side = side > 0.f ? -1.0f : 0.75f;
     ItemClass@ a = spawnItem(k, counterOf.p(c.x, c.z + side, 1.06f), counterOf.yaw); if (@a == null) { bad("Out of stock"); return; }
-    if (kindOf(k) >= 0) paintItem(a, isWheel(k) ? STOCK1 : PRIMER, isWheel(k) ? STOCK2 : PRIMER, 0.f); if (heavyKind(k) || isWheel(k)) { vector3 f = counterOf.p(HK_COUNTER[counterOf.kind].x + 0.9f, HK_COUNTER[counterOf.kind].z + 1.2f, 0.f) + vector3(0, 0.05f + a.getHalfSize().y, 0); a.carryTo(f, a.getRotation()); }
+    if (kindOf(k) >= 0) paintItem(a, isWheel(k) ? STOCK1 : PRIMER, isWheel(k) ? STOCK2 : PRIMER, 0.f); if (heavyKind(k) || isWheel(k) || isTire(k) || k == "compressor") { vector3 f = counterOf.p(HK_COUNTER[counterOf.kind].x + 0.9f, HK_COUNTER[counterOf.kind].z + 1.2f, 0.f) + vector3(0, 0.05f + a.getHalfSize().y, 0); a.carryTo(f, a.getRotation()); }
 }
 void buyHome(Place@ a)
 {

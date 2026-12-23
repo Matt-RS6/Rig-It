@@ -89,6 +89,11 @@ for w, (R, W) in WHEELS.items():
     sub = load_mesh(f'pickup_rim{w[5:]}.mesh'); HW = W/2
     cyl(sub, 'pickup_tire', R, [(0.236, .015-HW), (0.30, -HW), (R-.02, .012-HW), (R, .04-HW), (R, HW-.04), (R-.02, HW-.012), (0.30, HW), (0.236, HW-.015)], 28, 'x')
     write_mesh(os.path.join(IT, f'rigit_item_{w}.mesh'), own(sub)); item(w, f'rigit_item_{w}.mesh', (2*HW, 2*R, 2*R), KIND[w]['kg'], WHEEL)
+# and the two apart: a bare rim, and a tire with nothing in it (scripts/rigit_tires.as takes them off each other)
+for w, (R, W) in WHEELS.items():
+    HW = W/2; write_mesh(os.path.join(IT, f'rigit_item_rim{w[5:]}.mesh'), own(load_mesh(f'pickup_rim{w[5:]}.mesh'))); item('rim'+w[5:], f'rigit_item_rim{w[5:]}.mesh', (2*HW, .48, .48), round(KIND[w]['kg']*.44), WHEEL); sub = {}
+    cyl(sub, 'pickup_tire', R, [(0.236, .015-HW), (0.30, -HW), (R-.02, .012-HW), (R, .04-HW), (R, HW-.04), (R-.02, HW-.012), (0.30, HW), (0.236, HW-.015)], 28, 'x'); cyl(sub, 'pickup_tire', R, [(0.236, HW-.015), (0.30, HW-.025), (R-.03, HW-.04), (R-.03, .04-HW), (0.30, .025-HW), (0.236, .015-HW)], 28, 'x')
+    write_mesh(os.path.join(IT, f'rigit_item_tire{w[5:]}.mesh'), own(sub)); item('tire'+w[5:], f'rigit_item_tire{w[5:]}.mesh', (2*HW, 2*R, 2*R), round(KIND[w]['kg']*.56), WHEEL)
 # brake pads: a pair of pads on backing plates
 sub = {}; box(sub, 'pickup_palette', (0, .16, 0, .07, 0, .012), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .012, .026), (.375, .375))
 box(sub, 'pickup_palette', (0, .16, 0, .07, .05, .062), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .036, .05), (.375, .375))
@@ -185,6 +190,12 @@ for y in (-1, 1):
     for z in (-1, 1): box(sub, D, (.76, .785, .86+y*.09-.02, .86+y*.09+.02, .40+z*.09-.05, .40+z*.09+.05)); cyl(sub, S_, .014, [(0, .70), (.014, .70), (.014, .765), (0, .765)], 8, 'x', c=(0, .86+y*.09, .40+z*.125))
 lo, hi = bounds(sub); sub = shift(sub, (0, lo[1], 0)); print('stand', lo, hi)
 write_mesh(os.path.join(IT, 'rigit_engine_stand.mesh'), sub); item('engine_stand', 'rigit_engine_stand.mesh', (hi[0]+lo[0], hi[1]-lo[1], hi[2]+lo[2]), 45)
+
+# a small compressor you can take along: tank, motor, handle, two feet; and the air hose, a metre of it (the script stretches it)
+sub = {}; cyl(sub, M('red'), .12, [(0, .03), (.07, .02), (.12, .06), (.12, .48), (.07, .52), (0, .51)], 16, 'x', c=(0, .17, .14)); box(sub, M('dark'), (.12, .40, .28, .40, .05, .23)); box(sub, M('steel'), (.07, .13, .30, .38, .08, .20)); [box(sub, M('steel'), (.41+i*.018, .418+i*.018, .29, .39, .06, .22)) for i in range(3)]
+for x in (.14, .38): box(sub, M('dark'), (x-.02, x+.02, 0, .08, .03, .25)); box(sub, M('steel'), (x-.012, x+.012, .39, .47, .13, .15))
+box(sub, M('dark'), (.12, .40, .455, .485, .125, .155)); box(sub, M('white'), (.225, .295, .30, .37, .23, .245)); write_mesh(os.path.join(IT, 'rigit_compressor.mesh'), sub); item('compressor', 'rigit_compressor.mesh', (.52, .485, .28), 14)
+sub = {}; cyl(sub, M('red'), .011, [(.011, 0), (.011, 1.)], 8, 'x'); write_mesh(os.path.join(IT, 'rigit_hose.mesh'), sub)
 
 # gas can: the first item made for the game, its mesh is kept as is
 GC = os.path.join(HERE, 'source_gascan')

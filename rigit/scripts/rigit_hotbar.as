@@ -29,6 +29,8 @@ void useBar(int i)
     if (h == "") return;
     if (h == "wrench") { if (tool == T_WRENCH) tool = T_NONE; else { tool = T_WRENCH; play("step_metal_2", pos, 0.25f); } }
     else if (h == "light") toggleTorch();
+    else if (h == "gauge") { tool = tool == T_GAUGE ? T_NONE : T_GAUGE; play("pick", pos, 0.4f); }
+    else if (h == "patch") say("For a tire with a hole: take it off its rim, then hold E at it", 4.f);
     else if (h == "brush") { tool = tool == T_BRUSH ? T_NONE : T_BRUSH; if (tool == T_BRUSH) say("Hold E beside the truck to scrub it"); }
     else if (h == "spray")
     {
@@ -60,6 +62,14 @@ void toolPic(string h, vector2 c, float s)
         dl.AddLine(c + vector2(-0.34f, 0.20f) * s, c + vector2(0.08f, -0.05f) * s, d, s * 0.17f); dl.AddLine(c + vector2(0.06f, -0.04f) * s, c + vector2(0.20f, -0.12f) * s, m, s * 0.28f);
         if (torchOn) for (int k = -1; k <= 1; k++) dl.AddLine(c + vector2(0.29f, -0.17f + 0.13f * k) * s, c + vector2(0.44f, -0.26f + 0.20f * k) * s, rgb(0xffe08a), 2.2f * U);
     }
+    else if (h == "gauge")
+    {
+        dl.AddLine(c + vector2(-0.38f, 0.38f) * s, c + vector2(-0.06f, 0.06f) * s, m, s * 0.10f); dl.AddCircleFilled(c + vector2(0.12f, -0.12f) * s, s * 0.27f, rgb(0xb03428), 20); dl.AddCircleFilled(c + vector2(0.12f, -0.12f) * s, s * 0.20f, w, 20); dl.AddLine(c + vector2(0.12f, -0.12f) * s, c + vector2(0.20f, -0.26f) * s, rgb(0x14181b), s * 0.045f);
+    }
+    else if (h == "patch")
+    {
+        dl.AddCircleFilled(c, s * 0.34f, rgb(0xc8502a), 22); dl.AddCircleFilled(c, s * 0.25f, rgb(0x22262a), 22); dl.AddCircle(c, s * 0.13f, d, 16, s * 0.03f);
+    }
     else if (h == "brush")
     {
         dl.AddLine(c + vector2(-0.34f, -0.10f) * s, c + vector2(0.34f, -0.10f) * s, rgb(0xb98548), s * 0.17f); for (int k = -4; k <= 4; k++) dl.AddLine(c + vector2(0.072f * k, 0.0f) * s, c + vector2(0.078f * k, 0.25f) * s, w, s * 0.045f);
@@ -83,7 +93,7 @@ void drawBar()
     // pockets
     for (int i = 0; i < BAR_N; i++)
     {
-        vector2 p = a + vector2(i * (s + gap), 0); string h = barHead(bar_[i]); bool on = (h == "wrench" && tool == T_WRENCH) || (h == "light" && torchOn) || (h == "brush" && tool == T_BRUSH) || (tool == T_SPRAY && sprayAt == i);
+        vector2 p = a + vector2(i * (s + gap), 0); string h = barHead(bar_[i]); bool on = (h == "wrench" && tool == T_WRENCH) || (h == "light" && torchOn) || (h == "brush" && tool == T_BRUSH) || (h == "gauge" && tool == T_GAUGE) || (tool == T_SPRAY && sprayAt == i);
         dl.AddRectFilled(p, p + vector2(s, s), rgb(0x11161a, h == "" ? 0.45f : 0.72f), 7 * U); dl.AddRect(p, p + vector2(s, s), on ? color(1, 0.82f, 0.32f, 1) : color(1, 1, 1, h == "" ? 0.12f : 0.25f), 7 * U, 15, on ? 3 * U : 1.5f * U);
         vector2 m = p + vector2(s, s) * 0.5f;
         if (h == "spray") sprayCan(m, 44.f, canColor(parseInt(barPart(bar_[i], 1))));
@@ -91,6 +101,7 @@ void drawBar()
         else if (h != "") toolPic(h, m, s * 0.86f);
         dl.AddTextSized(F_BOLD, 17 * U, p + vector2(6, 3) * U, color(1, 1, 1, h == "" ? 0.35f : 0.8f), "" + (i + 1));
         if (kindOf(h) >= 0) { float q = clamp(parseFloat(barPart(bar_[i], 1)), 0, 1); dl.AddRectFilled(p + vector2(6 * U, s - 8 * U), p + vector2(6 * U + (s - 12 * U) * q, s - 5 * U), q < 0.25f ? C_RED : q < 0.5f ? C_GOLD : C_GREEN); }
+        if (h == "patch") dl.AddTextSized(F_BOLD, 17 * U, p + vector2(s - 16 * U, s - 21 * U), C_WHITE, barPart(bar_[i], 1));
         if (h == "spray") { float q = 1.f - parseFloat(barPart(bar_[i], 2)); if (sprayAt == i) q = 1.f - sprayed; dl.AddRectFilled(p + vector2(6 * U, s - 8 * U), p + vector2(6 * U + (s - 12 * U) * clamp(q, 0, 1), s - 5 * U), C_WHITE); }
     }
     dl.PopClipRect(); ImGui::End();
