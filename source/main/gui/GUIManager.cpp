@@ -195,7 +195,8 @@ void GUIManager::DrawSimGuiBuffered(GfxActor* player_gfx_actor)
 {
     this->DrawCommonGui();
 
-    if (player_gfx_actor && !this->GameMainMenu.IsVisible() && !App::rigit_story->getBool())
+    static const bool engine_panel = std::getenv("RIGIT_DEV") != nullptr;                    // Rig It has its own gauges, also on the test level
+    if (player_gfx_actor && !this->GameMainMenu.IsVisible() && !App::rigit_story->getBool() && engine_panel)
     {
         this->VehicleInfoTPanel.Draw(player_gfx_actor);
     }
