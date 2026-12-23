@@ -64,6 +64,7 @@ private:
     int                 m_named = 0;
     struct Part { int id = 0; std::unique_ptr<Person> body; int way = STAND, pose = -1, state = 0, walk = -1, dir = 1; Ogre::Vector3 pos, to; float yaw = 0.f, speed = 0.f, pace = 0.f, s = 0.f, side = 0.4f, turned = 0.f; std::deque<Ogre::Vector3> trail; };
     void  Play(Part& a, float dt);
+    Ogre::Vector3 Around(Ogre::Vector3 const& from, Ogre::Vector3 const& to) const; //!< Where to head for if a truck stands in between
     Part const* Find(int id) const { for (Part const& a : m_cast) if (a.id == id) return &a; return nullptr; }
     std::vector<Part>   m_cast; int m_cast_id = 1;
     std::unique_ptr<Person> m_clerk; Ogre::Vector3 m_clerk_pos = Ogre::Vector3::ZERO; float m_clerk_yaw = 0.f, m_clerk_turn = 0.f; //!< see SetClerk()

@@ -216,6 +216,24 @@ int People::Hit(Vector3 const& from, Vector3 const& dir, float& dist, bool strik
     return who;
 }
 
+Vector3 People::Around(Vector3 const& from, Vector3 const& to) const
+{
+    for (ActorPtr const& t : App::GetGameContext()->GetActorManager()->GetActors())
+    {
+        if (Flat(t->getPosition(), from) > 14.f || t->ar_num_nodes < 8) continue; Vector3 f = t->getDirection(); f.y = 0.f; if (f.normalise() < 0.5f) continue; const Vector3 c = t->getPosition(); const float R = 0.32f; // seen from above a truck is a box, and people have width
+        float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; for (int i = 0; i < t->ar_num_nodes; i += 2) { const Vector3 d = t->ar_nodes[i].AbsPosition - c; if (d.squaredLength() > 81.f) continue; const float x = d.x * f.x + d.z * f.z, z = -d.x * f.z + d.z * f.x; x0 = std::min(x0, x); x1 = std::max(x1, x); z0 = std::min(z0, z); z1 = std::max(z1, z); }
+        x0 -= R; x1 += R; z0 -= R; z1 += R; auto in = [&](Vector3 const& p) { const Vector3 d = p - c; return Vector2(d.x * f.x + d.z * f.z, -d.x * f.z + d.z * f.x); }; auto out = [&](Vector2 const& q) { return Vector3(c.x + f.x * q.x - f.z * q.y, from.y, c.z + f.z * q.x + f.x * q.y); };
+        auto cut = [&](Vector2 const& a, Vector2 const& b) { float s = 0.f, e = 1.f; const float o[2] = { a.x, a.y }, v[2] = { b.x - a.x, b.y - a.y }, lo[2] = { x0 + 0.06f, z0 + 0.06f }, hi[2] = { x1 - 0.06f, z1 - 0.06f }; for (int k = 0; k < 2; k++) { if (std::abs(v[k]) < 1e-5f) { if (o[k] <= lo[k] || o[k] >= hi[k]) return false; continue; } float p = (lo[k] - o[k]) / v[k], q = (hi[k] - o[k]) / v[k]; if (p > q) std::swap(p, q); s = std::max(s, p); e = std::min(e, q); } return s < e; };
+        auto held = [&](Vector2 const& p) { return p.x > x0 + 0.05f && p.x < x1 - 0.05f && p.y > z0 + 0.05f && p.y < z1 - 0.05f; };
+        auto shove = [&](Vector2 const& p) { const float l = p.x - x0, r = x1 - p.x, n = p.y - z0, m = z1 - p.y, k = std::min(std::min(l, r), std::min(n, m)); return k == n ? Vector2(p.x, z0) : k == m ? Vector2(p.x, z1) : k == l ? Vector2(x0, p.y) : Vector2(x1, p.y); };
+        const Vector2 a = in(from); if (held(a)) return out(shove(a) * 1.02f); Vector2 b = in(to); const bool into = held(b); if (into) b = shove(b); if (!cut(a, b)) { if (into) return out(b); continue; }
+        float best = 1e9f; Vector2 go = b; const Vector2 K[4] = { { x0, z0 }, { x1, z0 }, { x1, z1 }, { x0, z1 } };
+        for (Vector2 const& k : K) { if (cut(a, k)) continue; const float way = (k - a).length() + (b - k).length() + (cut(k, b) ? 1.5f : 0.f); if (way < best && (k - a).length() > 0.25f) { best = way; go = k; } }
+        return out(go);
+    }
+    return to;
+}
+
 void People::Play(Part& a, float dt)
 {
     Character* you = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); const Vector3 me = mine ? mine->getPosition() : you ? you->getPosition() : a.pos; Collisions* land = App::GetGameContext()->GetTerrain()->GetCollisions();
@@ -226,7 +244,7 @@ void People::Play(Part& a, float dt)
         if (t && t->GetGfxActor()) { Vector3 seat; Quaternion rot; t->GetGfxActor()->CalculateDriverPos(seat, rot); a.pos = seat + rot * Vector3(0.f, 0.f, 0.82f); now.seated = true; now.pos = a.pos; now.rot = rot; a.state = 2; if (a.pose >= 0) a.body->Pose(a.pose); a.body->SetVisible(true); a.body->Update(now, dt); return; }
         a.way = STAND;
     }
-    if (a.way == GO) { goal = a.to; if (Flat(goal, a.pos) < 0.35f) { a.state = 2; pace = 0.f; } }
+    if (a.way == GO) { goal = a.to; if (Flat(goal, a.pos) < 0.45f) { a.state = 2; pace = 0.f; } }
     else if (a.way == FOLLOW)
     {
         if (!mine && (a.trail.empty() || Flat(a.trail.back(), me) > 0.3f)) a.trail.push_back(me); if (a.trail.size() > 400) a.trail.pop_front();
@@ -253,6 +271,7 @@ void People::Play(Part& a, float dt)
         }
     }
     else { pace = 0.f; fixed = true; }
+    if (!fixed) goal = this->Around(a.pos, goal);
     a.speed += Math::Clamp(pace - a.speed, -9.f * dt, 6.f * dt); Vector3 go = goal - a.pos; go.y = 0.f; const float far_ = go.length(); if (far_ > 0.02f && a.speed > 0.01f) a.pos += go / far_ * std::min(far_, a.speed * dt);
     const float heading = !fixed && far_ > 0.1f && a.speed > 0.25f ? std::atan2(go.z, go.x) : !fixed && a.state != 0 ? std::atan2(me.z - a.pos.z, me.x - a.pos.x) : a.yaw; a.yaw += Math::Clamp((float)std::remainder(heading - a.yaw, Math::TWO_PI), -6.f * dt, 6.f * dt);
     if (land) { const float y = land->getSurfaceHeightBelow(a.pos.x, a.pos.z, a.pos.y + 0.9f); if (std::abs(y - a.pos.y) > 1.5f) a.pos.y = y; else a.pos.y += Math::Clamp(y - a.pos.y, -4.f * dt, 4.f * dt); }

@@ -248,6 +248,8 @@ void mark(vector3 at, string label)
     markAt = at; markLabel = label;
     placeMarker(at, true);
 }
+/// Name and distance only, for what moves or stands right there
+void tag(vector3 at, string label) { markAt = at; markLabel = label; placeMarker(at, false); }
 void unmark() { markLabel = ""; placeMarker(vector3(0, -500, 0), false); }
 void placeMarker(vector3 at, bool on)
 {
