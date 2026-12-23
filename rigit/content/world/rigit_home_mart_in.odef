@@ -1,0 +1,48 @@
+rigit_home_mart_in.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -11.80, 0.00, 0.02, 0.02, -8.80, 8.80
+stdfriction concrete
+endbox
+beginbox
+boxcoords -10.25, -9.55, 0.02, 0.98, -8.40, -5.40
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -2.40, 0.02, 1.45, -0.95, -0.85
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -2.40, 0.02, 0.16, -1.35, -0.45
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -2.40, 0.02, 1.45, 1.65, 1.75
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -2.40, 0.02, 0.16, 1.25, 2.15
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -2.40, 0.02, 1.45, 4.25, 4.35
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -2.40, 0.02, 0.16, 3.85, 4.75
+stdfriction concrete
+endbox
+beginbox
+boxcoords -11.78, -11.00, 0.02, 2.25, -3.40, 7.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.40, -3.40, 0.02, 0.90, 8.08, 8.78
+stdfriction concrete
+endbox
+beginbox
+boxcoords -1.60, -0.40, 0.02, 0.95, 7.80, 8.70
+stdfriction concrete
+endbox
+end

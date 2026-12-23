@@ -2,122 +2,113 @@ rigit_bld_5_22.mesh
 1, 1, 1
 standard
 beginbox
-boxcoords 250.49, 261.42, 83.32, 91.92, 406.87, 416.04
+boxcoords 250.55, 261.49, 82.72, 91.32, 411.87, 421.03
 rotate 0, -89.22, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 248.35, 258.88, 81.30, 89.90, 426.00, 434.79
+boxcoords 248.40, 258.93, 80.48, 89.08, 431.00, 439.79
 rotate 0, -89.46, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 291.10, 300.39, 83.84, 89.74, 373.60, 381.81
+boxcoords 291.50, 301.79, 84.23, 90.13, 372.07, 380.49
 rotate 0, 91.35, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 314.14, 323.64, 82.97, 88.87, 371.43, 380.90
+boxcoords 295.18, 298.78, 84.23, 88.73, 366.12, 372.54
+rotate 0, 91.35, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 309.95, 320.95, 83.19, 91.79, 372.21, 381.50
 rotate 0, 0.11, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 339.08, 349.49, 80.99, 86.89, 371.66, 379.93
-stdfriction concrete
-endbox
-beginbox
-boxcoords 363.93, 372.98, 78.74, 87.34, 371.26, 379.86
+boxcoords 369.48, 379.66, 78.23, 86.83, 371.14, 379.92
 rotate 0, -0.15, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 383.07, 392.15, 76.81, 82.71, 372.28, 380.76
+boxcoords 389.21, 398.24, 76.23, 84.83, 372.24, 381.16
 rotate 0, -0.28, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 399.15, 408.50, 75.30, 83.90, 371.88, 380.51
+boxcoords 403.72, 414.33, 74.89, 80.79, 371.97, 380.90
 rotate 0, -0.41, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 408.50, 412.10, 75.30, 79.80, 373.43, 380.06
-rotate 0, -0.41, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 418.79, 429.40, 73.51, 82.11, 371.69, 380.04
+boxcoords 420.24, 430.62, 73.37, 81.97, 371.98, 380.46
 rotate 0, -0.57, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 429.39, 432.99, 73.51, 78.01, 373.26, 379.61
+boxcoords 436.31, 447.36, 71.91, 80.51, 373.41, 382.26
 rotate 0, -0.57, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 438.03, 447.85, 71.72, 80.32, 374.30, 382.41
+boxcoords 447.36, 450.96, 71.91, 76.41, 374.98, 381.83
+rotate 0, -0.57, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 457.09, 468.52, 70.19, 78.79, 374.58, 382.86
 rotate 0, -0.73, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 447.84, 451.44, 71.72, 76.22, 375.88, 382.00
-rotate 0, -0.73, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 457.87, 467.72, 70.15, 78.75, 373.79, 382.51
-rotate 0, -0.73, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 473.30, 484.16, 69.01, 74.91, 372.79, 380.92
+boxcoords 478.12, 487.95, 68.64, 77.24, 374.82, 384.09
 rotate 0, -0.91, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 484.15, 487.75, 69.01, 73.51, 374.41, 380.53
-rotate 0, -0.91, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 493.25, 503.83, 67.48, 76.08, 372.93, 382.38
+boxcoords 496.86, 507.75, 67.20, 75.80, 374.02, 382.52
 rotate 0, -1.11, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 404.92, 415.92, 76.58, 85.18, 337.13, 345.94
-rotate 0, 179.59, 0
+boxcoords 507.74, 511.34, 67.20, 71.70, 375.66, 382.17
+rotate 0, -1.11, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 419.95, 429.39, 75.14, 81.04, 337.31, 345.53
+boxcoords 396.15, 405.50, 77.51, 86.11, 336.90, 346.20
+rotate 0, 179.72, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 434.30, 444.20, 73.92, 82.52, 336.82, 346.30
 rotate 0, 179.43, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 460.62, 472.02, 71.51, 77.41, 338.59, 346.86
+boxcoords 448.90, 458.13, 72.80, 81.40, 336.20, 345.39
+rotate 0, 179.27, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 466.75, 476.10, 71.25, 77.15, 336.30, 344.38
 rotate 0, 179.09, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 457.03, 460.63, 71.51, 76.01, 338.97, 345.24
-rotate 0, 179.09, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 478.98, 488.02, 70.06, 75.96, 337.29, 345.62
-rotate 0, 179.09, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 500.14, 509.30, 68.21, 76.81, 339.10, 347.23
+boxcoords 486.88, 497.27, 69.52, 75.42, 336.87, 345.60
 rotate 0, 178.89, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 496.55, 500.15, 68.21, 72.71, 339.48, 345.61
-rotate 0, 178.89, 0
+boxcoords 506.86, 517.64, 68.08, 76.68, 337.21, 346.05
+rotate 0, 178.75, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 503.27, 506.87, 68.08, 72.58, 337.56, 344.39
+rotate 0, 178.75, 0
 stdfriction concrete
 endbox
 end

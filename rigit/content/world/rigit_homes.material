@@ -354,3 +354,99 @@ material rigit_sign_flat
     }
   }
 }
+material rigit_sign_barn
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_barn.png
+      }
+    }
+  }
+}
+material rigit_sign_diner
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_diner.png
+      }
+    }
+  }
+}
+material rigit_sign_sheriff
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_sheriff.png
+      }
+    }
+  }
+}
+material rigit_sign_mart
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_mart.png
+      }
+    }
+  }
+}
+material rigit_sign_menu
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_menu.png
+      }
+    }
+  }
+}
+material rigit_sign_wanted
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_wanted.png
+      }
+    }
+  }
+}
