@@ -939,6 +939,60 @@ rigit/lift_off
 	start_sound unpitched rigit_lift_off.wav
 }
 
+rigit/gun
+{
+	trigger_source repair
+	start_sound unpitched rigit_gun.wav
+}
+
+rigit/shotgun
+{
+	trigger_source repair
+	start_sound unpitched rigit_shotgun.wav
+}
+
+rigit/gun_click
+{
+	trigger_source repair
+	start_sound unpitched rigit_gun_click.wav
+}
+
+rigit/gun_pump
+{
+	trigger_source repair
+	start_sound unpitched rigit_gun_pump.wav
+}
+
+rigit/gun_load
+{
+	trigger_source repair
+	start_sound unpitched rigit_gun_load.wav
+}
+
+rigit/cuffs
+{
+	trigger_source repair
+	start_sound unpitched rigit_cuffs.wav
+}
+
+rigit/swing
+{
+	trigger_source repair
+	start_sound unpitched rigit_swing.wav
+}
+
+rigit/thump
+{
+	trigger_source repair
+	start_sound unpitched rigit_thump.wav
+}
+
+rigit/clang
+{
+	trigger_source repair
+	start_sound unpitched rigit_clang.wav
+}
+
 rigit/ratchet
 {
 	trigger_source repair

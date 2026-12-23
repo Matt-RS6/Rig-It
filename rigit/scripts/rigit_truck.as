@@ -161,7 +161,7 @@ string startProblem(Rig@ r)
 }
 int wheelNo(BeamClass@ t, int i) { return t.getWheelByNode(HUB_NODE[i]); }
 /// Nobody gets into a truck without a seat, without the key, or two metres up. Kept current while you stand next to it
-void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == wreckId) || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT) || upOnLift(t)); }
+void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == wreckId && !repoReady()) || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT) || upOnLift(t)); }
 /// Condition, paint and locks: everything about the parts that isn't their shape
 void applyRig(Rig@ r, BeamClass@ t)
 {
@@ -169,7 +169,7 @@ void applyRig(Rig@ r, BeamClass@ t)
     applySprings(r, t); paintRig(r, t); lvDress(r, t); pourIn(r, t); applyPanels(r, t);
     lockDoors(r, t); blockStart(r, t);
 }
-void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id == wreckId) || startProblem(r) != ""); }
+void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id == wreckId && !repoReady()) || startProblem(r) != ""); }
 void applyWheel(Rig@ r, BeamClass@ t, int i)
 {
     int w = wheelNo(t, i); if (w < 0) return;
@@ -233,13 +233,13 @@ float odo = 0.f;                                 // km, the player's truck
 
 // ---------------------------------------------------------------- tools
 
-enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE }
+enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE, T_BAT, T_GUN, T_CUFFS, T_KEY }
 int tool = T_NONE; bool rDown = false;
 color sprayColor; array<color> sprayFrom; string sprayName = ""; float sprayed = 0.f, sprayStep = 0.f;
 void updateTool(BeamClass@ t)
 {
     bool r = inputs.isKeyDown(KC_R);
-    if (r && !rDown && menuId == "")
+    if (r && !rDown && menuId == "" && tool != T_GUN)          // with a gun in hand R reloads it
     {
         if (tool != T_NONE) { if (tool == T_SPRAY) say("Put the spray can away"); tool = T_NONE; }
         else if (carryId >= 0) say("Put that down first");

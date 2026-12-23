@@ -293,7 +293,7 @@ void Person::Update(Moment const& now, float dt)
             case GRIP_AIM: case GRIP_LONG: // the goal is what is aimed at: the barrel points there, the other hand steadies it
             {
                 const V3 from_ = m_pos[iC] + chest * (V3(0.f, 0.17f, 0.f)); V3 d = goal[R] - from_; if (d.length() < 0.5f || gw[R] < 0.01f) d = V3::UNIT_X; d.normalise(); V3 across(-d.z, 0, d.x); across.normalise(); const V3 over = across.crossProduct(d) * -1.f, up_ = over.y < 0.f ? -over : over;
-                d = (d + up_ * (m_kick * (grip == GRIP_AIM ? 0.55f : 0.30f))).normalisedCopy(); const V3 grip_at = grip == GRIP_AIM ? from_ + d * (0.52f - 0.10f * m_kick) + up_ * 0.06f + across * 0.05f : from_ + d * (0.17f - 0.08f * m_kick) + up_ * 0.02f + across * 0.17f;
+                d = (d + up_ * (m_kick * (grip == GRIP_AIM ? 0.55f : 0.30f))).normalisedCopy(); const V3 eye = now.inside_view ? up_ * (grip == GRIP_AIM ? 0.095f : 0.105f) - across * (grip == GRIP_AIM ? 0.03f : 0.05f) : V3::ZERO; const V3 grip_at = eye + (grip == GRIP_AIM ? from_ + d * (0.52f - 0.10f * m_kick) + up_ * 0.06f + across * 0.05f : from_ + d * (0.17f - 0.08f * m_kick) + up_ * 0.02f + across * 0.17f);
                 if (s == R) { want.at = grip_at; want.dir = d; want.thumb = up_; want.curl = 1.35f; pole = V3(-0.3f, -1.f, 0.5f); }
                 else if (grip == GRIP_AIM) { want.at = grip_at - up_ * 0.035f - across * 0.045f; want.dir = (d * 0.8f + across * 0.5f).normalisedCopy(); want.thumb = up_; want.curl = 1.2f; pole = V3(-0.3f, -1.f, -0.5f); }
                 else { want.at = grip_at + d * 0.36f + up_ * 0.02f; want.dir = (across * 0.75f + d * 0.4f).normalisedCopy(); want.thumb = d; want.curl = 0.9f; pole = V3(-0.1f, -1.f, -0.4f); }

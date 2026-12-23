@@ -82,8 +82,8 @@ void randomLook()
 
 const int STORE_N = 32; const float STORE_KG = 40.f;
 bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" || isTire(it.kind) || isRim(it.kind) || it.kind == "compressor" : KD_KG[k] <= STORE_KG; }
-string storeTitle(string s) { string h = barHead(s); return h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : h == "gauge" ? "Tire pressure gauge" : h == "patch" ? "Tire patches" : upper1(itemTitle(h)); }
-string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" || h == "gauge" ? "" : h == "patch" ? barPart(s, 1) + " left" : h == "gascan" ? gal(parseFloat(barPart(s, 1)) * 20.f) + " in it" : pct(parseFloat(barPart(s, 1))); }
+string storeTitle(string s) { string h = barHead(s); return h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : h == "gauge" ? "Tire pressure gauge" : h == "patch" ? "Tire patches" : gearKind(h) ? (h == "key" ? barPart(s, 1) : kindName(h)) : upper1(itemTitle(h)); }
+string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" || h == "gauge" ? "" : gearKind(h) ? (isGun(h) ? barPart(s, 1) + " loaded, " + barPart(s, 2) + " spare" : "") : h == "patch" ? barPart(s, 1) + " left" : h == "gascan" ? gal(parseFloat(barPart(s, 1)) * 20.f) + " in it" : pct(parseFloat(barPart(s, 1))); }
 bool putAway()
 {
     ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); if (!storable(it)) { bad("That doesn't fit in the cabinet"); return false; }
@@ -93,7 +93,7 @@ bool putAway()
 void takeOut(int i)
 {
     string s = stored[i], h = barHead(s); int f = barFree();
-    if (h == "spray" || h == "brush" || h == "gauge" || h == "patch") { if (f < 0) { tell("Your pockets are full", true); return; } bar_[f] = s; stored.removeAt(i); tell(storeTitle(s) + " is in pocket " + (f + 1)); play("pick", pos); saveSoon(); return; }
+    if (h == "spray" || h == "brush" || h == "gauge" || h == "patch" || gearKind(h)) { if (f < 0) { tell("Your pockets are full", true); return; } bar_[f] = s; stored.removeAt(i); tell(storeTitle(s) + " is in pocket " + (f + 1)); play("pick", pos); saveSoon(); return; }
     if (carryId >= 0) { tell("Your hands are full", true); return; }
     ItemClass@ a = spawnItem(h, pos + fwd * 0.6f + vector3(0, 1.1f, 0), 0, parseFloat(barPart(s, 1))); if (@a == null) return;
     if (barPart(s, 5) != "") { paintItem(a, unColor(barPart(s, 2)), unColor(barPart(s, 3)), parseFloat(barPart(s, 4))); info(a).fuel = parseFloat(barPart(s, 5)); lvDressItem(a, barPart(s, 6)); }

@@ -4,7 +4,7 @@
 
 class Place
 {
-    int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false;
+    int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false, guest = false;
     float swing = 0.f; array<float> up = {0.f, 0.f}, upTo = {0.f, 0.f}; array<Ogre::SceneNode@> pan, leaf; array<string> store;
     vector3 p(float x, float z, float h = 0.f) { float a = yaw * 0.0174533f; return vector3(at.x + x * cos(a) + z * sin(a), at.y + h, at.z - x * sin(a) + z * cos(a)); }
     vector3 p(vector3 q, float h = 0.f) { return p(q.x, q.z, h); }
@@ -12,7 +12,7 @@ class Place
     bool has(vector3 w, float m = 0.f) { if (built == false) return false; vector3 l = local(w); return l.x > HK_X0[kind] - m && l.x < HK_X1[kind] + m && l.z > HK_Z0[kind] - m && l.z < HK_Z1[kind] + m && l.y > -1.f && l.y < HK_ROLLH[kind] + 3.f; }
     /// next to the front door: metres along it from the hinge, metres out of it
     vector3 dp(float along, float o, float h = 0.f) { vector3 d = HK_DOOR[kind]; return HK_TURN[kind] == 90 ? p(d.x + along, d.z - o, h) : p(d.x + o, d.z + along, h); }
-    bool open_() { return mine || pub; }
+    bool open_() { return mine || pub || guest; }
     string name() { return annex ? "warehouse behind the garage" : pub ? HK_NAME[kind] : lower(HK_NAME[kind]) + " in " + town; }
     vector3 roll(int i) { return i == 0 ? HK_ROLL1[kind] : HK_ROLL2[kind]; }
 }
@@ -56,7 +56,7 @@ void furnish(Place@ a) { if (a.inPut) return; a.inPut = true; game.placeObject("
 /// Brings what you see in line with what is so
 void showHome(Place@ a)
 {
-    if (!a.built) return; bool shut = !a.mine && (!a.annex || a.near_);
+    if (!a.built) return; bool shut = !a.mine && !a.guest && (!a.annex || a.near_);
     if (a.annex) { game.setObjectState(a.id, a.mine, a.mine); shut = !a.mine; }
     if (!a.pub) game.setObjectState(a.id + "_shut", shut && a.near_, shut);
     for (int d = 0; d < HK_ROLLS[a.kind]; d++) { bool there = !a.annex || a.mine; game.setObjectState(a.id + "_roll" + d, false, there && a.up[d] < 0.85f); rollPanels(a, d, there && a.near_); }
@@ -165,7 +165,7 @@ void offerHomes()
             vector3 r = a.roll(d); bool side = HK_SIDE[a.kind] == 1; float off = side ? l.x - r.x : l.z - r.z, w = HK_ROLLW[a.kind] * 0.5f; vector3 c = side ? a.p(r.x + clamp(off, -w, w), r.z) : a.p(r.x, r.z + clamp(off, -w, w)); float t = flat(pos, c);
             if (t < 1.7f && t > 0.05f && facing(c, 0.5f)) offer("home:" + i + ":roll" + d, a.upTo[d] > 0.5f ? "Close the garage door" : "Open the garage door", 0.55f);
         }
-        if (!a.has(pos)) continue;
+        if (!a.has(pos) || (a.guest && !a.mine)) continue;
         vector3 q = a.p(HK_LIGHT[a.kind]); if (some(HK_LIGHT[a.kind]) && empty && flat(pos, q) < 1.1f) offer("home:" + i + ":light", a.light ? "Lights off" : "Lights on", 0.30f);
         if (some(HK_WARD[a.kind]) && empty && flat(pos, a.p(HK_WARD[a.kind])) < 1.25f && facing(a.p(HK_WARDLOOK[a.kind]), 0.3f)) offer("home:" + i + ":ward", a.pub ? "Try something on" : "Open the wardrobe", 0.2f);
         if (some(HK_BED[a.kind]) && empty && flat(pos, a.p(HK_BED[a.kind])) < 1.5f && facing(a.p(HK_BEDHEAD[a.kind].x + 0.8f, HK_BEDHEAD[a.kind].z), 0.2f)) offer("home:" + i + ":sleep", "Sleep until morning", 0.3f);
@@ -201,6 +201,7 @@ void openCounter(Place@ a)
 {
     @counterOf = a; onCounter.resize(0); openMenu("counter", upper(HK_NAME[a.kind])); menuNote = "Cash only. They buy used parts too: carry them to the counter.";
     for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") { onCounter.insertLast(SUPPLY[i]); int q = kindOf(SUPPLY[i]); menuLine(q >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), cash(kindCost(SUPPLY[i]))); }
+    for (uint i = 0; i < GEAR.length(); i++) { onCounter.insertLast(GEAR[i]); menuLine(GEAR_NAME[i], cash(GEAR_COST[i])); }
 }
 void counterChoice(int n)
 {

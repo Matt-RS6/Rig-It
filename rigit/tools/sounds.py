@@ -241,6 +241,17 @@ def panels():
     def roll(r, sec): q = np.arange(int(sec*SR))/SR; x = filt(r.normal(0, 1, len(q)), bp(180, 1700, 1)); return .10*x/np.std(x)*(1+.5*np.sin(2*np.pi*31*q))*np.sin(np.pi*q/sec)**.5      # rollers in a rail
     r = seed('slideo'); a = np.zeros(int(.95*SR)); at(a, latch(r), 0); at(a, roll(r, .55), .08); at(a, click(r, .5, .25, SOFT, .4, (250, 2500), .01), .60); save('rigit_slide_open', a, .5)
     r = seed('slides'); a = np.zeros(int(1.0*SR)); at(a, roll(r, .22), 0); at(a, click(r, 1, .7, GATE, .7, (250, 3600), .012), .18); at(a, latch(r, .7), .21); save('rigit_slide_shut', a, .7)
+def gear():
+    def bang(r, sec, low, crack, tail): n = int(sec*SR); q = np.arange(n)/SR; x = r.normal(0, 1, n); return crack*x*np.exp(-q/.006)+1.1*np.sin(2*np.pi*(low+low*1.6*np.exp(-q/.02))*q)*np.exp(-q/.06)+.55*filt(x, bp(180, 2600, 1))*np.exp(-q/.045)+tail*filt(r.normal(0, 1, n), bp(120, 1500, 1))*np.exp(-q/(sec*.28))
+    r = seed('revolver'); save('rigit_gun', bang(r, 1.5, 95, 1.0, .10), .95)
+    r = seed('shotgun'); save('rigit_shotgun', bang(r, 1.9, 62, .9, .17), .98)
+    r = seed('gunclick'); save('rigit_gun_click', click(r, 1, .08, ((2300,.006,1),(5100,.003,.6)), .3, (2000, 9000), .001), .30)
+    r = seed('pump'); a = np.zeros(int(.7*SR)); at(a, click(r, .8, .2, ((900,.012,1),(2100,.008,.7)), .7, (600, 7000), .006), .04); at(a, click(r, 1, .2, ((760,.014,1),(1800,.009,.7)), .7, (600, 7000), .006), .26); save('rigit_gun_pump', a, .55)
+    r = seed('reload'); a = np.zeros(int(1.1*SR)); [at(a, click(r, r.uniform(.5, .9), .12, ((1500,.010,1),(3600,.006,.6)), .4, (1200, 9000), .002), .06+.15*k) for k in range(5)]; at(a, click(r, 1, .15, ((800,.014,1),(1900,.008,.7)), .6, (600, 7000), .004), .92); save('rigit_gun_load', a, .45)
+    r = seed('cuffs'); a = np.zeros(int(.8*SR)); [at(a, click(r, .5+.04*k, .05, ((3100,.004,1),(5600,.003,.6)), .2, (2500, 10000), .001), .05+.028*k) for k in range(12)]; at(a, click(r, 1, .12, ((1700,.010,1),(3900,.006,.7)), .3, (1500, 9000), .002), .42); save('rigit_cuffs', a, .45)
+    r = seed('swing'); n = int(.45*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(260, 1500, 1)); save('rigit_swing', x*np.sin(np.pi*np.clip(q/.45, 0, 1))**3, .30)
+    r = seed('thump'); save('rigit_thump', click(r, 1, .30, ((95,.05,1.2),(190,.03,.6)), .7, (120, 1400), .015), .7)
+    r = seed('batmetal'); save('rigit_clang', click(r, 1, .6, ((430,.12,1),(910,.10,.7),(1730,.06,.5),(2950,.04,.3)), .5, (300, 6000), .004), .65)
 def misc():
     r = seed('cash'); a = np.zeros(int(1.*SR)); at(a, click(r, .6, .3, ((310,.03,1),(840,.02,.7)), .6), 0); [at(a, click(r, g, .8, ((2093,.22,1),(4190,.12,.5),(6270,.07,.25)), .1), w) for w, g in ((.12,1),(.21,.7))]; save('rigit_cash', a, .36)
     r = seed('ui'); save('rigit_click', click(r, 1, .06, ((1700,.004,1),(3400,.002,.5)), .3, (2000, 8000), .001), .22)
@@ -296,4 +307,4 @@ def nature():
     r = seed('by'); N = int(3*SR); T = np.arange(N)/SR; x = filt(r.normal(0, 1, N), lambda f: bp(120, 1500, 1)(f)*peak(720, 1.2, 1.4)(f)); h = sum(np.sin(2*np.pi*round(52*k*3)/3*T+r.uniform(0, 6))/k for k in range(1, 9)); save('rigit_car_by', x/np.std(x)+.28*h/np.std(h), rms=.16)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'nature'): g[f]()
+    for f in sys.argv[1:] or ('engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature'): g[f]()

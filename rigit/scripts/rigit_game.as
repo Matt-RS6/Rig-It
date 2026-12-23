@@ -28,6 +28,7 @@
 #include "rigit_homes.as"
 #include "rigit_house.as"
 #include "rigit_hotbar.as"
+#include "rigit_gear.as"           // bat, guns, handcuffs, keys
 #include "rigit_lift.as"
 #include "rigit_tow.as"
 #include "rigit_shop.as"
@@ -35,6 +36,7 @@
 #include "rigit_computer.as"
 #include "rigit_livery.as"        // the decal shop
 #include "rigit_jobs.as"
+#include "rigit_law.as"            // repo work, bail jumpers, house clear-outs
 #include "rigit_tutorial.as"
 
 bool ready = false; string mapName = ""; float recover = 0.f; bool enterTold = false;
@@ -45,7 +47,7 @@ void main() {}
 void endGame()
 {
     ready = false; story = false; closeMenu(); screen = SCR_NONE; mapReady = false; hasWay = false; @wayNode = null; routeP.resize(0); console.cVarSet("rigit_screen", "false"); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
-    cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
+    forgetGear(); manId = -1; riderId = -1; goingAway.resize(0); leftHere.resize(0); cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
     onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
@@ -68,9 +70,9 @@ void begin()
     if (story) startStory();
     else if (mapName == "Rig It Test Level") 
     {
-        gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999; listHomes();
-        for (uint i = 0; i < ITEM_KINDS.length(); i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
-        for (uint p = 0; p < PRESET_NAME.length(); p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + (p % 13) * 3.6f, 0, p < 13 ? 440 : 425), 90); }
+        gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999; listHomes(); bar_[2] = "bat"; bar_[3] = "revolver|6|60"; bar_[4] = "shotgun|4|40"; bar_[5] = "cuffs";
+        for (uint i = 0; i < 0; i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
+        for (uint p = 0; p < 0; p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + (p % 13) * 3.6f, 0, p < 13 ? 440 : 425), 90); }
         BeamClass@ tr = game.spawnRig("rigit_trailer.truck", vector3(575, 0, 440), 0, ""); if (@tr != null) tr.setParkingBrake(true);
         BeamClass@ t = spawnRigAt(rig, garagePoint(-1.42f, 0), gYaw); if (@t != null) { truckId = rig.id; setFuel(t, 40); }
     }
@@ -145,7 +147,7 @@ void startStory()
             if (insideKind(kind) && !db.exists("trim")) paintItem(a, coverOf(kind, TRIM_STOCK), secondOf(kind, TRIM_STOCK), 0.f);
         }
         if (onLift) clearUnder(t);
-        if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER) spawnCargo(true);
+        if (job.type != J_NONE && job.cargo != "" && stage == 2 && job.type != J_TRAILER && job.type != J_CLEAR) spawnCargo(true);
         if (job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER) stage = 1;
     }
     console.cVarSet("gfx_sky_time_speed", "24"); console.cVarSet("gfx_sky_time_cycle", "true");          // a day goes by in an hour
@@ -186,7 +188,7 @@ void save()
     db.setVector3("playerPos", @me == null ? pos : fromTruck(t, vector3(1.3f, 0, 1.6f)));
     for (int i = 0; i < 4; i++) db.setFloat("psi" + i, rig.psi[i]);
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
-    db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
+    db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setString("jobHome", @jobHome() == null ? "none" : jobHome().id); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
     int n = 0; lvPool.resize(0);
     for (uint i = 0; i < things.length() && n < 160; i++)
@@ -222,9 +224,14 @@ void load()
     dyeRig(rig, db.exists("trim") ? unColor(db.getString("trim")) : TRIM_STOCK); if (db.exists("panels")) panelsFrom(rig, db.getString("panels"));
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
     rig.fluid = db.exists("transFluid") ? db.getFloat("transFluid") : -1.f;
-    for (uint i = 0; i < rep.length(); i++) rep[i] = db.getInt("rep" + i);
+    for (uint i = 0; i < rep.length(); i++) rep[i] = db.exists("rep" + i) ? db.getInt("rep" + i) : 0;
     job.type = db.getInt("jobType"); job.src = db.getInt("jobSrc"); job.dst = db.getInt("jobDst"); job.count = db.getInt("jobCount"); job.cargo = db.getString("jobCargo"); if (job.cargo == "none") job.cargo = "";
     job.pay = db.getFloat("jobPay"); job.limit = db.getFloat("jobLimit"); timeLeft = db.getFloat("jobLeft"); job.first = db.getBool("jobFirst"); stage = db.getInt("jobStage");
+    if (job.type == J_REPO || job.type == J_CLEAR || job.type == J_BOUNTY)          // begun again where it starts, everything is still there
+    {
+        stage = 1; string h = db.exists("jobHome") ? db.getString("jobHome") : ""; if (job.type != J_BOUNTY) { job.src = -1; for (uint i = 0; i < homes.length(); i++) if (homes[i].id == h) job.src = i; } if (job.src < 0 || (job.type == J_BOUNTY && job.src >= int(POLICE_AT.length()))) { Job none; job = none; stage = 0; } else { dropKeys(); startLawJob(); }
+    }
+    else dropKeys();
 }
 
 /// A save from before the ladder-frame truck: same truck, same wear, whatever was off stays off
@@ -265,7 +272,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
@@ -317,7 +324,7 @@ void frameStep(float dt)
         if (tool != T_NONE) tool = T_NONE;
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) { wearTruck(me, dt); tiresFrame(me, dt); } lvOffer();
         updateTutorial(dt); updateJob(dt); offerNap(me);
-        string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act)) hitchAction(act, me);
+        string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act) && !lawAction(act)) hitchAction(act, me);
         if (screen == SCR_NONE) { drawDash(me); drawCluster(me); cabFrame(me, dt); }
         if (story) towHome(me, dt);
     }
