@@ -1,15 +1,36 @@
 material rigit_tunnel_wall
 {
+  receive_shadows off
   technique
   {
     pass
     {
-      ambient 0.55 0.55 0.52
-      diffuse 0.70 0.70 0.66
+      lighting off
       cull_hardware none
       texture_unit
       {
-        texture rigit_world_urban_ds.png
+        texture rigit_tunnel_conc.png
+        filtering anisotropic
+        max_anisotropy 8
+      }
+    }
+  }
+}
+material rigit_tunnel_pool
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      scene_blend add
+      depth_write off
+      depth_bias 4 2
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_tunnel_conc.png
       }
     }
   }
@@ -25,7 +46,7 @@ material rigit_tunnel_portal
       cull_hardware none
       texture_unit
       {
-        texture rigit_world_urban_ds.png
+        texture rigit_tunnel_conc.png
       }
     }
   }

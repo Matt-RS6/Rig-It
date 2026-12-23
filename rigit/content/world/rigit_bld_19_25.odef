@@ -2,38 +2,8 @@ rigit_bld_19_25.mesh
 1, 1, 1
 standard
 beginbox
-boxcoords -287.37, -277.89, 140.60, 146.50, 233.91, 243.38
-rotate 0, 55.43, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -280.31, -276.71, 140.60, 145.10, 229.81, 237.28
-rotate 0, 55.43, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -255.58, -242.58, 140.60, 149.60, 223.60, 242.60
-rotate 0, 55.43, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -267.67, -257.67, 140.60, 145.00, 277.38, 279.38
-rotate 0, 55.43, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -118.71, -107.50, 132.12, 140.72, 40.24, 48.80
-rotate 0, 45.70, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -85.91, -72.91, 132.12, 141.12, 37.16, 56.16
-rotate 0, 45.70, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -90.85, -86.94, 132.12, 147.61, 49.42, 53.33
-rotate 0, 45.70, 0
+boxcoords -94.11, -86.11, 133.78, 139.28, -51.26, -44.76
+rotate 0, -122.73, 0
 stdfriction concrete
 endbox
 end

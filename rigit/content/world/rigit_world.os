@@ -9,7 +9,7 @@ caelum_sky_system rigit_world.os
 
     sun {
         ambient_multiplier 0.5 0.5 0.5
-        diffuse_multiplier 1.55 1.5 1.36
+        diffuse_multiplier 1.38 1.31 1.16
         specular_multiplier 0.35 0.35 0.35
 
         auto_disable_threshold 0.05

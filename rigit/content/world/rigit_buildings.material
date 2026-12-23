@@ -343,3 +343,35 @@ material rigit_b_signs
     }
   }
 }
+
+material rigit_b_siga
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        anim_texture rigit_sig_g.png rigit_sig_g.png rigit_sig_g.png rigit_sig_y.png rigit_sig_r.png rigit_sig_r.png rigit_sig_r.png rigit_sig_r.png 40
+        filtering trilinear
+      }
+    }
+  }
+}
+
+material rigit_b_sigb
+{
+  technique
+  {
+    pass
+    {
+      lighting off
+      texture_unit
+      {
+        anim_texture rigit_sig_r.png rigit_sig_r.png rigit_sig_r.png rigit_sig_r.png rigit_sig_g.png rigit_sig_g.png rigit_sig_g.png rigit_sig_y.png 40
+        filtering trilinear
+      }
+    }
+  }
+}
