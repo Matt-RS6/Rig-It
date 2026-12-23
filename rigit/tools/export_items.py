@@ -4,7 +4,7 @@ scripts/rigit_item_defs.as with each one's shape, size and weight (see source/ma
 Also writes scripts/rigit_parts_data.as: where each part sits on the truck."""
 import os, sys, shutil, subprocess, math, xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__)); C = os.path.join(HERE, '..', 'content')
-PK = os.path.join(C, 'pickup'); IT = os.path.join(HERE, '..', 'items'); shutil.rmtree(IT, ignore_errors=True); os.makedirs(IT)
+PK = os.path.join(C, 'pickup'); IT = os.path.join(HERE, '..', 'items'); os.makedirs(IT, exist_ok=True); [os.remove(os.path.join(IT, f)) for f in os.listdir(IT) if not f.startswith('rigit_car')]      # the cars come from tools/traffic
 
 def load_mesh(name, folder=None):
     p = '/tmp/_m.xml'; subprocess.run(['OgreXMLConverter', '-q', '-log', '/tmp/ogx.log', os.path.join(folder or PK, name), p], check=True)
@@ -80,7 +80,7 @@ def merged(names):
 BOUNDS = {}
 for k in KINDS:
     if k['id'] in WHEELS or k['id'] == 'pads': continue
-    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else ['sleeper','sleeper_legs'] if k['id'] == 'sleeper' else ['bed_fifth','fifth_plate'] if k['id'] == 'bed_fifth' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['mesh']]
+    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else ['sleeper','sleeper_legs'] if k['id'] == 'sleeper' else ['bed_fifth','fifth_plate'] if k['id'] == 'bed_fifth' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['id'], 'airfilter'+k['id'][6:9]] if k['id'] in ('intake_d4_s','intake_d6_s') else [k['mesh']]
     sub = merged(names); lo, hi = bounds(sub); size = [max(0.08, b-a) for a, b in zip(lo, hi)]; BOUNDS[k['id']] = (lo, hi)
     write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", size, k['kg'])
 for k in LIFTS: BOUNDS[k] = bounds(load_mesh(f'pickup_{k}_f.mesh'))      # on the truck it is not the kit from the box
@@ -215,7 +215,7 @@ def of(slot):
     i = slot['id']; ks = [k for k in KINDS if i in k['slots']]; side = i[-1]
     if i.startswith('wheel') or i.startswith('pads'): b = of(next(s for s in SLOTS if s['id'] == 'brake_'+i[-2:])); return '', b[1], b[2]
     if i.startswith('hub'): m = [f'{a}_{side}' for a in ('arm_low','arm_up','knuckle','tierod')]
-    elif i in ('driveshaft','exhaust'): m = [i+'_#'+('~' if i == 'driveshaft' else '')]
+    elif i in ('driveshaft','exhaust'): m = [i+'_#'+('~' if i == 'driveshaft' else '')]+(['exhaust_s_#'] if i == 'exhaust' else [])
     elif i[:-1] in ('coil_','leaf_','shock_'): m = [i+'~']
     elif i == 'lift': return 'pickup_@_f pickup_@_r', (.02, .30, 0.), False
     elif i == 'sleeper': m = ['sleeper', 'sleeper_legs']

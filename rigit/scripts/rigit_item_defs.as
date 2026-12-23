@@ -76,10 +76,28 @@ void defineItems()
     game.defineItem("manifold_d6", "rigit_item_manifold_d6.mesh", vector3(0.804, 0.447, 0.687), 0, 12);
     game.defineItem("manifold_d4t", "rigit_item_manifold_d4t.mesh", vector3(0.934, 0.723, 0.598), 0, 24);
     game.defineItem("manifold_d6t", "rigit_item_manifold_d6t.mesh", vector3(0.794, 0.739, 0.687), 0, 30);
+    game.defineItem("head_i4_s", "rigit_item_head_i4_s.mesh", vector3(0.510, 0.214, 0.313), 0, 15);
+    game.defineItem("intake_i4_s", "rigit_item_intake_i4_s.mesh", vector3(0.480, 0.251, 0.197), 0, 9);
+    game.defineItem("manifold_i4_s", "rigit_item_manifold_i4_s.mesh", vector3(0.824, 0.487, 0.167), 0, 6);
+    game.defineItem("head_v6_s", "rigit_item_head_v6_s.mesh", vector3(0.458, 0.248, 0.630), 0, 23);
+    game.defineItem("intake_v6_s", "rigit_item_intake_v6_s.mesh", vector3(0.423, 0.196, 0.337), 0, 13);
+    game.defineItem("manifold_v6_s", "rigit_item_manifold_v6_s.mesh", vector3(0.790, 0.442, 0.660), 0, 9);
+    game.defineItem("head_v8_s", "rigit_item_head_v8_s.mesh", vector3(0.578, 0.248, 0.631), 0, 31);
+    game.defineItem("intake_v8_s", "rigit_item_intake_v8_s.mesh", vector3(0.507, 0.196, 0.338), 0, 15);
+    game.defineItem("manifold_v8_s", "rigit_item_manifold_v8_s.mesh", vector3(0.910, 0.442, 0.660), 0, 11);
+    game.defineItem("head_d4_s", "rigit_item_head_d4_s.mesh", vector3(0.530, 0.263, 0.323), 0, 28);
+    game.defineItem("intake_d4_s", "rigit_item_intake_d4_s.mesh", vector3(0.570, 0.249, 0.184), 0, 9);
+    game.defineItem("manifold_d4_s", "rigit_item_manifold_d4_s.mesh", vector3(0.844, 0.512, 0.154), 0, 8);
+    game.defineItem("head_d6_s", "rigit_item_head_d6_s.mesh", vector3(0.488, 0.237, 0.670), 0, 43);
+    game.defineItem("intake_d6_s", "rigit_item_intake_d6_s.mesh", vector3(0.404, 0.249, 0.351), 0, 13);
+    game.defineItem("manifold_d6_s", "rigit_item_manifold_d6_s.mesh", vector3(0.820, 0.450, 0.661), 0, 10);
+    game.defineItem("manifold_d4t_s", "rigit_item_manifold_d4t_s.mesh", vector3(0.942, 0.741, 0.628), 0, 27);
+    game.defineItem("manifold_d6t_s", "rigit_item_manifold_d6t_s.mesh", vector3(0.798, 0.743, 0.687), 0, 34);
     game.defineItem("starter", "rigit_item_starter.mesh", vector3(0.202, 0.106, 0.106), 0, 6);
     game.defineItem("radiator", "rigit_item_radiator.mesh", vector3(0.168, 0.460, 0.840), 0, 14);
     game.defineItem("battery", "rigit_item_battery.mesh", vector3(0.250, 0.230, 0.190), 0, 17);
     game.defineItem("exhaust", "rigit_item_exhaust.mesh", vector3(3.484, 0.324, 0.833), 0, 20);
+    game.defineItem("exhaust_s", "rigit_item_exhaust_s.mesh", vector3(3.498, 0.310, 0.832), 0, 17);
     game.defineItem("fuel_tank", "rigit_item_fuel_tank.mesh", vector3(0.650, 0.380, 0.575), 0, 22);
     game.defineItem("trans", "rigit_item_trans.mesh", vector3(0.939, 0.397, 0.366), 0, 70);
     game.defineItem("trans_m5", "rigit_item_trans_m5.mesh", vector3(0.928, 0.397, 0.383), 0, 48);
@@ -123,4 +141,4 @@ void defineItems()
     game.defineItem("compressor", "rigit_compressor.mesh", vector3(0.520, 0.485, 0.280), 0, 14);
     game.defineItem("gascan", "rigit_gascan.mesh", vector3(0.180, 0.470, 0.350), 0, 17);
 }
-array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "cab_van_panel", "cab_van_panelx", "cab_van_pass", "cab_van_passx", "seat", "seat_cloth", "seat_bucket", "seat_bucket_cloth", "rear_bench", "rear_bench_cloth", "rear_captain", "bench_narrow", "bench_narrow_cloth", "seat_jump", "sleeper", "door_FL", "door_FR", "door_RL", "door_RR", "door_FL_van", "door_FR_van", "door_RR_vanp", "door_RR_van", "door_BL_van", "door_BR_van", "hatch", "hood", "nose", "fender_L", "fender_R", "flare_front", "flare_rear", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "bed_step_short", "bed_step_long", "bed_step_xlong", "tailgate", "tailgate_step", "engine_i4", "engine_v6", "engine_v8", "engine_d4", "engine_d4t", "engine_d6", "engine_d6t", "head_i4", "intake_i4", "manifold_i4", "head_v6", "intake_v6", "manifold_v6", "head_v8", "intake_v8", "manifold_v8", "head_d4", "intake_d4", "manifold_d4", "head_d6", "intake_d6", "manifold_d6", "manifold_d4t", "manifold_d6t", "starter", "radiator", "battery", "exhaust", "fuel_tank", "trans", "trans_m5", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "lift_2", "lift_4", "lift_6", "brake_front", "brake_rear", "wheel", "wheel_wide", "wheel_33", "wheel_35", "rim", "tire", "rim_wide", "tire_wide", "rim_33", "tire_33", "rim_35", "tire_35", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "oil", "coolant", "atf", "clutch_kit", "engine_stand", "compressor", "gascan"};
+array<string> ITEM_KINDS = {"cab_single", "cab_ext", "cab_crew", "cab_suv2", "cab_suv4", "cab_suvx", "cab_van_panel", "cab_van_panelx", "cab_van_pass", "cab_van_passx", "seat", "seat_cloth", "seat_bucket", "seat_bucket_cloth", "rear_bench", "rear_bench_cloth", "rear_captain", "bench_narrow", "bench_narrow_cloth", "seat_jump", "sleeper", "door_FL", "door_FR", "door_RL", "door_RR", "door_FL_van", "door_FR_van", "door_RR_vanp", "door_RR_van", "door_BL_van", "door_BR_van", "hatch", "hood", "nose", "fender_L", "fender_R", "flare_front", "flare_rear", "bumper_front", "bumper_rear", "bed_short", "bed_long", "bed_xlong", "bed_flat", "bed_tow", "bed_fifth", "bed_step_short", "bed_step_long", "bed_step_xlong", "tailgate", "tailgate_step", "engine_i4", "engine_v6", "engine_v8", "engine_d4", "engine_d4t", "engine_d6", "engine_d6t", "head_i4", "intake_i4", "manifold_i4", "head_v6", "intake_v6", "manifold_v6", "head_v8", "intake_v8", "manifold_v8", "head_d4", "intake_d4", "manifold_d4", "head_d6", "intake_d6", "manifold_d6", "manifold_d4t", "manifold_d6t", "head_i4_s", "intake_i4_s", "manifold_i4_s", "head_v6_s", "intake_v6_s", "manifold_v6_s", "head_v8_s", "intake_v8_s", "manifold_v8_s", "head_d4_s", "intake_d4_s", "manifold_d4_s", "head_d6_s", "intake_d6_s", "manifold_d6_s", "manifold_d4t_s", "manifold_d6t_s", "starter", "radiator", "battery", "exhaust", "exhaust_s", "fuel_tank", "trans", "trans_m5", "driveshaft", "diff_273", "diff_342", "diff_410", "axle", "hub", "coil", "leaf", "shock", "lift_2", "lift_4", "lift_6", "brake_front", "brake_rear", "wheel", "wheel_wide", "wheel_33", "wheel_35", "rim", "tire", "rim_wide", "tire_wide", "rim_33", "tire_33", "rim_35", "tire_35", "pads", "crate", "crate_fragile", "crate_heavy", "crate_blast", "drum", "oil", "coolant", "atf", "clutch_kit", "engine_stand", "compressor", "gascan"};

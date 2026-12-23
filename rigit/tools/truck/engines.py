@@ -187,6 +187,97 @@ def starter():
     s.tube([(.205,y-.040,z+.040),(.300,y-.040,z+.040)], .023, 10, ST); s.tube([(.195,y-.040,z+.040),(.205,y-.040,z+.040)], .015, 8, BK); s.tube([(.188,y-.040,z+.046),(.196,y-.040,z+.046)], .006, 6, CH)
     s.box((.342,y-.062,z-.030), (.357,y+.010,z+.062), AL); s.to('starter', smooth=True)
 
+# ---------------------------------------------------------------- upgrades: the same places, more of it. Called <part>_s
+def fins(s, x0, x1, y0, y1, z, n, m, h=.010):
+    """cooling fins along the top of a valve cover"""
+    for i in range(n): y = lerp(y0, y1, i/(n-1)); s.box((x0,y-.0035,z), (x1,y+.0035,z+h), m)
+def oval_filter(s, a, b, y, z, r, top=CH, body=RD):
+    """one low air cleaner over two carburettors: pleated red element between two plates"""
+    def oval(q, n=8): return [(b+q*math.cos(-math.pi/2+math.pi*i/n), y+q*math.sin(-math.pi/2+math.pi*i/n)) for i in range(n+1)]+[(a+q*math.cos(math.pi/2+math.pi*i/n), y+q*math.sin(math.pi/2+math.pi*i/n)) for i in range(n+1)]
+    s.plate(oval(r), z, z+.012, BK); s.plate(oval(r-.012), z+.012, z+.056, body); s.plate(oval(r), z+.056, z+.066, top)
+    for x in (a, b): s.tube([(x,y,z+.066),(x,y,z+.076)], .012, 6, top)
+def sport_inline(f, a, b, X, port, gas):
+    """i4 and d4: x of the ends, of the cylinders, height of the ports"""
+    s = Soup(); w, z0, z1, z2 = (.115,.735,.84,.905) if gas else (.128,.755,.862,.930); lid = .085 if gas else .080
+    s.box((a+.005,-w,z0), (b-.005,w,z1), AL); s.box((a+.02,-lid,z1), (b-.02,lid,z2), RD if gas else BK); s.box((a+.012,-lid-.008,z1), (b-.012,lid+.008,z1+.010), CH); fins(s, a+.045, b-.045, -lid+.018, lid-.018, z2, 6, AL)
+    s.tube([(a+.10,0,z2),(a+.10,0,z2+.032)], .026, 8, CH)
+    if gas:
+        for x in X: s.tube([(b-.06,-.19,.735),(lerp(x,b-.06,.4),-.155,.90),(x,-.095,.935),(x,-.088,.850)], .008, 5, RD)
+    else:
+        for i, x in enumerate(X):
+            s.tube([(x,-.104,z1),(x,-.104,z1+.036)], .015, 6, RD); q = x+.062 if i < 3 else x-.050; u = a+.145+i*.040
+            s.tube([(u,-.188,.700),(u,-.182,.735),(q,-.160,.775),(q,-.160,.872),(x,-.120,.910),(x,-.104,.896)], .0085, 5, CH)
+    s.to(f'head_{f}_s', smooth=True)
+    s = Soup()
+    if gas:                                                                                                                                    # one straight runner per cylinder from a fat log, a carburettor at each end
+        for x in X: s.tube([(x,-w,port),(x,-.170,port+.004),(x,-.200,port+.008)], [.026,.026,.030], 8, AL)
+        s.tube([(a+.02,-.222,port+.008),(b-.02,-.222,port+.008)], .044, 10, AL); xx = (a+.125, b-.135)
+        for x in xx: s.box((x-.050,-.270,port+.044), (x+.050,-.176,port+.128), ST); s.tube([(x,-.222,port+.128),(x,-.222,port+.140)], .044, 10, CH); s.tube([(x-.05,-.277,port+.075),(x+.05,-.277,port+.075)], .010, 6, CH)
+        oval_filter(s, *xx, -.212, port+.140, .098)
+    else:                                                                                                                                      # big plenum, short runners
+        for x in X: s.beam((x,-.124,port), (x,-.200,port+.008), .060, .050, m=CH)
+        s.tube([(a+.045,-.238,port+.010),(b-.025,-.238,port+.010)], .056, 12, CH); s.tube([(a+.045,-.231,port+.009),(a+.025,-.231,port+.009)], .034, 8, AL); s.tube([(a+.025,-.231,port+.009),(a+.018,-.231,port+.009)], .040, 8, RD)
+    s.to(f'intake_{f}_s', smooth=True)
+    s = Soup(); s.box((a+.03,w,port-.030), (b-.03,w+.010,port+.030), ST); j = V((b+.020,.238,.600))                                                # headers: a pipe of its own for each cylinder, all to one collector
+    for i, x in enumerate(X):
+        k = i-1.5; o = V((0,(.016 if i%2 else -.016),(.016 if i > 1 else -.016))); s.tube([(x,w+.004,port),(x+.006,w+.058,port-.004),(x+.030,.212+.010*(i%2),port-.052),(lerp(x,b,.55),.226+.014*(i%2),lerp(port-.10,.66,.5)-.014*k),j+o], .0205, 8, CH)
+    s.tube([j-V((.010,0,0)),j+V((.030,.001,-.028)),j+V((.075,.002,-.075))], [.044,.042,.032], 10, CH); s.tube([j+V((.075,.002,-.075)),(.52,.243,.42),(.64,.24,.36)], .031, 8, ST)
+    s.to(f'manifold_{f}_s', smooth=True)
+
+def sport_vee(f, v, gas):
+    s = Soup()
+    for sd in (-1, 1):
+        x0, x1 = v.x0+.006, v.x1-.006; v.bank(s, sd, x0, x1, v.deck, v.top, v.w, v.w, AL); v.bank(s, sd, x0+.006, x1-.006, v.top, v.top+.009, v.w*.80, v.w*.80, CH); v.bank(s, sd, x0+.012, x1-.012, v.top+.009, v.lid, v.w*.74, v.w*.62, RD if gas else BK)
+        for i in range(5): o = lerp(-v.w*.46, v.w*.46, i/4); v_ = [v.at(sd,v.lid,o-.0035),v.at(sd,v.lid+.010,o-.0035),v.at(sd,v.lid+.010,o+.0035),v.at(sd,v.lid,o+.0035)]; xprism(s, v_ if sd > 0 else v_[::-1], x0+.035, x1-.035, AL)
+        if sd == 1: s.tube([v.p(x0+.060,sd,v.lid-.004,0),v.p(x0+.060,sd,v.lid+.034,0)], .026, 8, CH)
+        cap = (v.x1-.055,0,.935); pump = (v.x0+.095,0,.850)
+        for i, x in enumerate(v.X[sd]):
+            if gas: s.tube([V(cap)+V((0,sd*.028,.0)), v.p(lerp(x,cap[0],.55), sd, v.lid+.018, -v.w*.55), v.p(x+.02, sd, v.lid+.018, v.w*.40), v.p(x+.02, sd, v.top+.004, v.w*.88)], .008, 5, RD); continue
+            e = v.p(x, sd, v.top, -v.w*.86); e1 = v.p(x, sd, v.top+.032, -v.w*.86); s.tube([e,e1], .015, 6, RD); o = V(pump)+V((0,sd*(.036+.005*i),.022-.018*i)); y = .108+.016*(v.n-1-i)
+            s.tube([o,o+V((.022,0,0)),(pump[0]+.045,sd*y,.905),(x-.03,sd*y,.928),e1+V((0,0,.008)),e1-V((0,0,.004))], .0085, 5, CH)
+    s.to(f'head_{f}_s', smooth=True)
+    s = Soup()
+    if gas:                                                                                                                                    # two four-barrels in a row on an open runner intake
+        x0, x1 = v.x0+.02, v.x1-.115; s.box((x0+.01,-.062,.842), (x1-.01,.062,.880), AL)
+        for sd in (-1, 1):
+            for x in v.X[sd]: xx = min(max(x,x0+.03), x1-.030); s.tube([(xx,sd*.040,.868),(xx,sd*.095,.862),v.p(x,sd,lerp(v.deck,v.top,.55),-v.w+.006)], .023, 8, AL)
+        m = (x0+x1)/2+.005; d = min(.090, (x1-x0)/2-.055); xx = (m-d, m+d)
+        for x in xx: s.box((x-.052,-.060,.880), (x+.052,.060,.938), CH); s.box((x-.040,-.068,.892), (x+.040,.068,.920), ST)
+        oval_filter(s, *xx, 0, .938, .112)
+    else:
+        x0, x1 = .020, .258; s.tube([(x0,0,.878),(x1,0,.878)], .066, 14, CH)
+        for sd in (-1, 1):
+            for x in v.X[sd]: xx = min(max(x, x0+.032), x1-.032); s.beam((xx,sd*.040,.872), v.p(x,sd,v.deck+.046,-v.w+.006), .058, .050, m=CH)
+        s.tube([(x0,0,.882),(x0-.012,0,.882)], .034, 8, AL); s.tube([(x0-.012,0,.882),(x0-.019,0,.882)], .040, 8, RD)
+    s.to(f'intake_{f}_s', smooth=True)
+    s = Soup(); up = lerp(v.deck,v.top,.48)
+    for sd in (-1, 1):
+        j = v.p(v.x1+.018, sd, up-.112, v.w+.042); xprism(s, [v.at(sd,up-.026,v.w-.002),v.at(sd,up+.026,v.w-.002),v.at(sd,up+.026,v.w+.008),v.at(sd,up-.026,v.w+.008)], v.x0+.02, v.x1-.02, ST)
+        for i, x in enumerate(v.X[sd]):
+            o = V((0,sd*(.012 if i%2 else -.012),(.012 if i > (v.n-1)/2 else -.012))); s.tube([v.p(x,sd,up,v.w),v.p(x+.004,sd,up-.002,v.w+.044),v.p(x+.028,sd,up-.036,v.w+.066+.006*(i%2)),v.p(lerp(x,v.x1,.6),sd,up-.088-.006*(i%2),v.w+.056),j+o], .0190, 8, CH)
+        e = j+V((.050,-sd*.004,-.020)); s.tube([j-V((.008,0,0)),j+V((.026,-sd*.001,-.008)),e], [.040,.038,.031], 10, CH)
+        s.tube([e,(.45,sd*.300,.520),(.56,sd*(.246 if sd > 0 else .215),.405 if sd > 0 else .365)]+([(.64,.24,.36)] if sd > 0 else [(.600,-.04,.335),(.625,.13,.337),(.64,.225,.352)]), .031, 8, ST)
+    s.to(f'manifold_{f}_s', smooth=True)
+
+def big_turbos():
+    a, b = -.22, .32; X = [a+.085+i*.127 for i in range(4)]; s = Soup()
+    for x in X: s.tube([(x,.124,.815),(x+.01,.185,.808),(x+.02,.212,.758)], .029, 8, CH)
+    s.tube([(a+.070,.218,.745),(b-.015,.218,.735)], .040, 10, CH); c = V((.098,.268,.925)); s.box((.128,.228,.765), (.196,.300,.852), ST); turbo(s, c, (-1,0,0), (0,.0,1), .092)
+    s.tube([c+V((.080,0,0)),c+V((.115,0,0)),(.275,.282,.865),(.330,.285,.735),(.43,.274,.55),(.55,.246,.42),(.64,.24,.36)], .038, 8, CH)
+    s.tube([c+V((-.046,0,.086)),c+V((-.046,-.012,.112)),(.040,.200,1.034),(-.02,.110,1.034),(-.12,.0,1.030),(-.20,-.110,1.016),(-.245,-.205,.960),(-.250,-.231,.880),(-.230,-.231,.832),(a+.018,-.231,.824)], .032, 10, CH)
+    for q in ((.040,.200,1.034),(-.12,.0,1.030)): s.tube([V(q)+V((.012,.014,0)),V(q)-V((.012,.014,0))], .037, 8, BK)
+    s.to('manifold_d4t_s', smooth=True)
+    v = Vee(-.17, .33, 3, .250, .105, .062, .088); up = v.deck+.048; s = Soup(); vee_logs(s, v, .031, up); c = V((.335,.012,.962)); turbo(s, c, (0,-1,0), (-.6,0,.8), .088)
+    for sd in (-1, 1):
+        e = v.p(v.x1-.030, sd, up-.006, v.w+.050); s.tube([e,e+V((.050,-sd*.010,.004)),(.400,sd*.235,.785),(.408,sd*.120 if sd > 0 else -.075,.846),(.376,.060,.892)], .033, 8, CH)
+    s.tube([c+V((0,.080,0)),c+V((.002,.114,0)),(.400,.194,.955),(.474,.264,.880),(.508,.292,.720),(.522,.274,.530),(.577,.246,.410),(.64,.24,.36)], .038, 8, CH)
+    q = c+V((0,-.046,0))+V((-.6,0,.8))*.090; s.tube([q,q+V((-.040,.004,.010)),(.180,-.020,1.036),(.070,-.004,1.032),(-.005,0,1.008),(-.044,0,.955),(-.036,0,.900),(.030-.029,0,.882)], .031, 10, CH); s.to('manifold_d6t_s', smooth=True)
+
+def upgrades():
+    sport_inline('i4', -.20, .32, [-.20+.075+i*.125 for i in range(4)], .79, True); sport_inline('d4', -.22, .32, [-.22+.085+i*.127 for i in range(4)], .815, False)
+    sport_vee('v6', Vee(-.14, .33, 3, .235, .095, .055, .080), True); sport_vee('v8', Vee(-.26, .33, 4, .235, .095, .055, .080), True); sport_vee('d6', Vee(-.17, .33, 3, .250, .105, .062, .088), False); big_turbos()
+
 def build():
+    upgrades()
     inline4(); diesel4(); starter()
     gas_v('v6', Vee(-.14, .33, 3, .235, .095, .055, .080), ER, .140); gas_v('v8', Vee(-.26, .33, 4, .235, .095, .055, .080), CH, .172); diesel_v()

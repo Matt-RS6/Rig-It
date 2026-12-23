@@ -106,6 +106,8 @@ void RoR::RegisterEngine(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("EngineClass", "bool isGlowing()", asMETHOD(Engine, isGlowing), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getLockup()", asMETHOD(Engine, getLockup), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getTurbineRPM()", asMETHOD(Engine, getTurbineRPM), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "void setTune(float, float, float, float)", asMETHOD(Engine, setTune), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getTorqueAt(float)", asMETHOD(Engine, getTorqueAt), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addOil(float)", asMETHOD(Engine, addOil), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addCoolant(float)", asMETHOD(Engine, addCoolant), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addTransFluid(float)", asMETHOD(Engine, addTransFluid), asCALL_THISCALL); ROR_ASSERT(r >= 0);

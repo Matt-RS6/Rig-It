@@ -1,6 +1,6 @@
 // Rig It: engine families. The engine itself is a bare long block; head, intake, exhaust manifold and starter are parts of their own.
 // engine_i4, v6, v8 burn gas, d4 and d6 are diesels, t = turbo. A turbo block takes the plain head and intake but its own manifold,
-// the one with the turbo on it. Included by rigit_game.as.
+// the one with the turbo on it. Upgrades are the same parts with _s behind the name. Included by rigit_game.as.
 
 int S_HEAD = -1, S_INTAKE = -1, S_MANIFOLD = -1, S_STARTER = -1;
 void initMotor() { S_HEAD = slotOf("head"); S_INTAKE = slotOf("intake"); S_MANIFOLD = slotOf("manifold"); S_STARTER = slotOf("starter"); }
@@ -17,10 +17,26 @@ string motorPart(string engine, int s)
     if (s == S_STARTER) return "starter"; if (engine == "" || !onMotor(s)) return "";
     string f = motorOf(engine); if (s != S_MANIFOLD && isTurbo(engine)) f = f.substr(0, 2); return SL_ID[s] + "_" + f;
 }
+/// The better one is called the same with _s behind it
+string plainPart(string k) { return k.length() > 2 && k.substr(k.length() - 2) == "_s" ? k.substr(0, k.length() - 2) : k; }
+bool sporty(Rig@ r, int s) { return s >= 0 && r.has(s) && plainPart(r.kind[s]) != r.kind[s]; }
+/// What the upgrades make of the engine: torque down low and up top, a higher redline, the turbo's patience
+void tuneOf(Rig@ r, float &out low, float &out top, float &out revs, float &out lag)
+{
+    low = 1.f; top = 1.f; revs = 0.f; lag = 1.f; if (!r.has(S_ENGINE)) return; string e = r.kind[S_ENGINE]; bool d = isDiesel(e), t = isTurbo(e);
+    if (sporty(r, S_HEAD)) { low *= d ? 1.05f : 1.02f; top *= d ? 1.05f : 1.06f; revs += d ? 100.f : 450.f; }
+    if (sporty(r, S_INTAKE)) { low *= d ? 1.02f : 0.985f; top *= d ? 1.04f : 1.05f; revs += d ? 0.f : 200.f; }
+    if (sporty(r, S_MANIFOLD)) { if (t) { low *= 0.96f; top *= 1.16f; lag *= 1.55f; revs += 100.f; } else { low *= 1.02f; top *= 1.04f; } }
+    if (sporty(r, slotOf("exhaust"))) { top *= t ? 1.04f : 1.02f; if (t) lag *= 0.85f; }
+}
+void applyTune(Rig@ r, BeamClass@ t)
+{
+    EngineClass@ e = t.getEngine(); if (@e == null || !r.has(S_ENGINE)) return; float a, b, c, d; tuneOf(r, a, b, c, d); e.setTune(a, b, c, d);
+}
 /// Does this head, intake or manifold go on this engine? Anything that isn't one fits as far as the engine is concerned
 bool suitsMotor(string engine, string k)
 {
-    int i = kindOf(k); if (i < 0 || engine == "") return true; int s = KD_FIT[i][0]; return !onMotor(s) || motorPart(engine, s) == k;
+    int i = kindOf(k); if (i < 0 || engine == "") return true; int s = KD_FIT[i][0]; return !onMotor(s) || motorPart(engine, s) == plainPart(k);
 }
 /// Put everything on a bare engine, as worn, painted and dirty as the block: for trucks from before these were separate parts
 void dressMotor(Rig@ r)

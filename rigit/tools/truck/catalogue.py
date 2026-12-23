@@ -127,9 +127,14 @@ for f, n, h, i, m in (('i4','four-cylinder',(18,130),(7,70),(8,60)), ('v6','V6',
     v = f[0] == 'v' or f == 'd6'
     kind('head_'+f, ('Cylinder heads, ' if v else 'Cylinder head, ')+n, 'head', *h); kind('intake_'+f, 'Intake manifold, '+n, 'intake', *i); kind('manifold_'+f, ('Exhaust manifolds, ' if v else 'Exhaust manifold, ')+n, 'manifold', *m)
 kind('manifold_d4t', 'Turbo and manifold, diesel four', 'manifold', 24, 620); kind('manifold_d6t', 'Turbo and manifolds, diesel V6', 'manifold', 30, 820)
+# upgrades: <part>_s goes where the plain one goes. What they do to the engine: scripts/rigit_motor.as
+for f, n, h, i, m in (('i4','four-cylinder',(15,420),(9,310),(6,240)), ('v6','V6',(23,780),(13,420),(9,330)), ('v8','V8',(31,1150),(15,560),(11,390)), ('d4','diesel four',(28,690),(9,260),(8,230)), ('d6','diesel V6',(43,1050),(13,380),(10,330))):
+    v = f[0] == 'v' or f == 'd6'
+    kind(f'head_{f}_s', ('Ported heads, ' if v else 'Ported head, ')+n, 'head', *h); kind(f'intake_{f}_s', ('Big plenum intake, ' if f[0] == 'd' else 'Twin carburetors, ')+n, 'intake', *i); kind(f'manifold_{f}_s', 'Headers, '+n, 'manifold', *m)
+kind('manifold_d4t_s', 'Big turbo, diesel four', 'manifold', 27, 1480); kind('manifold_d6t_s', 'Big turbo, diesel V6', 'manifold', 34, 1950)
 kind('starter', 'Starter motor', 'starter', 6, 85)
 kind('radiator', 'Radiator', 'radiator', 14, 130); kind('battery', 'Battery', 'battery', 17, 70)
-kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)
+kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('exhaust_s', 'Sport exhaust', 'exhaust', 17, 340, 'exhaust_s_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)
 kind('trans', '4-speed automatic', 'trans', 70, 600); kind('trans_m5', '5-speed manual', 'trans', 48, 520); kind('driveshaft', 'Driveshaft', 'driveshaft', 14, 120, 'driveshaft_1')
 kind('diff_273', 'Highway differential, 2.73', 'diff', 32, 350, 'diff'); kind('diff_342', 'Differential, 3.42', 'diff', 32, 260, 'diff'); kind('diff_410', 'Towing differential, 4.10', 'diff', 32, 350, 'diff')
 kind('axle', 'Rear axle housing', 'axle', 78, 380)
@@ -166,6 +171,12 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     fuel_tank='60 liters, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
     diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
+for f in ('i4','v6','v8','d4','d6'):
+    ABOUT[f'head_{f}_s'] = 'Bigger injectors, better breathing. Pulls harder everywhere.' if f[0] == 'd' else 'Bigger valves, smoother ports. More up top, and revs higher.'
+    ABOUT[f'intake_{f}_s'] = 'Wider and shorter. More air, more pull at speed.' if f[0] == 'd' else 'Two carburetors under one filter. Strong up top, a little lazier down low.'
+    ABOUT[f'manifold_{f}_s'] = 'A pipe of its own for every cylinder. A bit more of everything, and a better sound.'
+for f in ('d4t','d6t'): ABOUT[f'manifold_{f}_s'] = 'A lot more pull once it spins, and a longer wait until it does.'
+ABOUT['exhaust_s'] = 'Straight through, two tips. A little more power, a lot more noise.'
 assert set(ABOUT) == set(KIND)
 
 def FAMILY(engine):

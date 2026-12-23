@@ -54,6 +54,31 @@ void Engine::PowertrainReady()
     m_power->oil = keep.oil; m_power->coolant = keep.coolant; m_power->fluid = keep.fluid; m_power->selector = keep.selector;
 }
 
+void Engine::setTune(float low, float top, float more_rpm, float lag)
+{
+    if (!m_power) return;
+    this->PowertrainReady();
+    PowertrainSpec& s = m_power->spec;
+    if (m_tune_red <= 0.f) { m_tune_red = s.max_rpm; m_tune_lag = s.boost_lag; }
+    const float red = m_tune_red, now = red + more_rpm;
+    s.max_rpm = m_engine_max_rpm = now; s.boost_lag = m_tune_lag * lag;
+    // an engine that breathes better has the same curve, stretched to the right from the middle up
+    s.curve = [this, red, now, low, top](float rpm)
+    {
+        const float x = Math::Clamp((rpm / now - 0.35f) / 0.45f, 0.f, 1.f), k = x * x * (3.f - 2.f * x);
+        return m_engine_torque * (m_torque_curve ? m_torque_curve->getEngineTorque(rpm * (1.f + k * (red / now - 1.f))) : 1.f) * (low + (top - low) * k);
+    };
+    float peak = 0.f; for (float r = 500.f; r <= now; r += 100.f) peak = std::max(peak, s.curve(r));
+    s.peak_torque = peak;
+}
+
+float Engine::getTorqueAt(float rpm)
+{
+    if (!m_power) return 0.f;
+    this->PowertrainReady();
+    return m_power->spec.curve(rpm);
+}
+
 /// Which modes make sense: an automatic is always automatic; a manual's clutch is worked by the computer or by the player.
 SimGearboxMode Engine::PowertrainMode(SimGearboxMode wanted) const
 {

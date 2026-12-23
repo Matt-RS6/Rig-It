@@ -3968,6 +3968,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_drive
 forset names tr_R tr_T tr_L tr_K ax_DB ax_DT ax_RI ax_LI ax_RU ax_LU fr_A3Rd fr_A3Ld fr_A4Rd fr_A4Ld fr_A5Rd fr_A5Ld
 end_section
 
+section -1 exhaust&!exhaust_s&f0
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_0.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 exhaust_s&f0
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_s_0.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
 section -1 exhaust&f0
 nodes2
 ex_T, 3.640, 0.410, -0.970, l, 2.0
@@ -3989,9 +4001,6 @@ ex_D, fr_B2Ld, i
 ex_D, fr_B3Ld, i
 exhausts
 ex_T, ex_D, 1, default
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_0.mesh
-forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
 end_section
 
 section -1 fuel_tank&f0
@@ -4925,6 +4934,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_drive
 forset names tr_R tr_T tr_L tr_K ax_DB ax_DT ax_RI ax_LI ax_RU ax_LU fr_A3Rd fr_A3Ld fr_A4Rd fr_A4Ld fr_B0Rd fr_B0Ld
 end_section
 
+section -1 exhaust&!exhaust_s&f1
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_1.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 exhaust_s&f1
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_s_1.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
 section -1 exhaust&f1
 nodes2
 ex_T, 4.120, 0.410, -0.970, l, 2.0
@@ -4946,9 +4967,6 @@ ex_D, fr_B2Ld, i
 ex_D, fr_B3Ld, i
 exhausts
 ex_T, ex_D, 1, default
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_1.mesh
-forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
 end_section
 
 section -1 fuel_tank&f1
@@ -5882,6 +5900,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_drive
 forset names tr_R tr_T tr_L tr_K ax_DB ax_DT ax_RI ax_LI ax_RU ax_LU fr_A3Rd fr_A3Ld fr_A4Rd fr_A4Ld fr_B0Rd fr_B0Ld
 end_section
 
+section -1 exhaust&!exhaust_s&f2
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_2.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_M0Ru fr_M0Rd fr_M0Lu fr_M0Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 exhaust_s&f2
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_s_2.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_M0Ru fr_M0Rd fr_M0Lu fr_M0Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
 section -1 exhaust&f2
 nodes2
 ex_T, 4.600, 0.410, -0.970, l, 2.0
@@ -5903,9 +5933,6 @@ ex_D, fr_B2Ld, i
 ex_D, fr_B3Ld, i
 exhausts
 ex_T, ex_D, 1, default
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_2.mesh
-forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_M0Ru fr_M0Rd fr_M0Lu fr_M0Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
 end_section
 
 section -1 fuel_tank&f2
@@ -6839,6 +6866,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_drive
 forset names tr_R tr_T tr_L tr_K ax_DB ax_DT ax_RI ax_LI ax_RU ax_LU fr_A3Rd fr_A3Ld fr_A4Rd fr_A4Ld fr_B0Rd fr_B0Ld
 end_section
 
+section -1 exhaust&!exhaust_s&f3
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_3.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_M0Ru fr_M0Rd fr_M0Lu fr_M0Ld fr_M1Ru fr_M1Rd fr_M1Lu fr_M1Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 exhaust_s&f3
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_s_3.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_M0Ru fr_M0Rd fr_M0Lu fr_M0Ld fr_M1Ru fr_M1Rd fr_M1Lu fr_M1Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
 section -1 exhaust&f3
 nodes2
 ex_T, 5.080, 0.410, -0.970, l, 2.0
@@ -6860,9 +6899,6 @@ ex_D, fr_B2Ld, i
 ex_D, fr_B3Ld, i
 exhausts
 ex_T, ex_D, 1, default
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_exhaust_3.mesh
-forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_M0Ru fr_M0Rd fr_M0Lu fr_M0Ld fr_M1Ru fr_M1Rd fr_M1Lu fr_M1Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
 end_section
 
 section -1 fuel_tank&f3
@@ -9853,19 +9889,133 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manif
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 head_i4_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_i4_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_i4_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_i4_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_i4_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_i4_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_v6_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_v6_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v6_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v6_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_v6_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_v6_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_v8_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_v8_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v8_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v8_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_v8_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_v8_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_d4_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_d4_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d4_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_d4_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d4_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d4_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_d6_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_head_d6_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d6_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_d6_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d6_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d6_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d4t_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d4t_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_d6t_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_manifold_d6t_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 starter&engine
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_starter.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
-section -1 intake_d4&engine&!manifold_d4t
+section -1 intake_d4&engine&!manifold_d4t&!manifold_d4t_s
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d4.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
-section -1 intake_d6&engine&!manifold_d6t
+section -1 intake_d4_s&engine&!manifold_d4t&!manifold_d4t_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d6&engine&!manifold_d6t&!manifold_d6t_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_d6_s&engine&!manifold_d6t&!manifold_d6t_s
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d6.mesh
 forset names en_FL en_FR en_RL en_RR en_T
@@ -46792,6 +46942,16 @@ soundsources
 en_T, rigit/i4_off
 end_section
 
+section -1 engine_i4&exhaust_s&manifold
+soundsources
+ex_T, rigit/i4_sport
+end_section
+
+section -1 engine_i4&intake_i4_s
+soundsources
+en_T, rigit/i4_in2
+end_section
+
 section -1 engine_v6&diff_273&!trans_m5
 engine
 1180, 4800, 350.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
@@ -46895,6 +47055,16 @@ end_section
 section -1 engine_v6&exhaust&!manifold
 soundsources
 en_T, rigit/v6_off
+end_section
+
+section -1 engine_v6&exhaust_s&manifold
+soundsources
+ex_T, rigit/v6_sport
+end_section
+
+section -1 engine_v6&intake_v6_s
+soundsources
+en_T, rigit/v6_in2
 end_section
 
 section -1 engine_v8&diff_273&!trans_m5
@@ -47002,6 +47172,16 @@ soundsources
 en_T, rigit/v8_off
 end_section
 
+section -1 engine_v8&exhaust_s&manifold
+soundsources
+ex_T, rigit/v8_sport
+end_section
+
+section -1 engine_v8&intake_v8_s
+soundsources
+en_T, rigit/v8_in2
+end_section
+
 section -1 engine_d4&diff_273&!trans_m5
 engine
 1120, 3900, 232.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
@@ -47107,6 +47287,16 @@ soundsources
 en_T, rigit/d4_off
 end_section
 
+section -1 engine_d4&exhaust_s&manifold
+soundsources
+ex_T, rigit/d4_sport
+end_section
+
+section -1 engine_d4&intake_d4_s
+soundsources
+en_T, rigit/d4_in2
+end_section
+
 section -1 engine_d4t&diff_273&!trans_m5
 engine
 1060, 3900, 430.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
@@ -47210,6 +47400,16 @@ end_section
 section -1 engine_d4t&exhaust&!manifold
 soundsources
 en_T, rigit/d4t_off
+end_section
+
+section -1 engine_d4t&exhaust_s&manifold
+soundsources
+ex_T, rigit/d4t_sport
+end_section
+
+section -1 engine_d4t&intake_d4_s
+soundsources
+en_T, rigit/d4t_in2
 end_section
 
 section -1 engine_d4t&manifold
@@ -47329,6 +47529,16 @@ soundsources
 en_T, rigit/d6_off
 end_section
 
+section -1 engine_d6&exhaust_s&manifold
+soundsources
+ex_T, rigit/d6_sport
+end_section
+
+section -1 engine_d6&intake_d6_s
+soundsources
+en_T, rigit/d6_in2
+end_section
+
 section -1 engine_d6t&diff_273&!trans_m5
 engine
 1070, 3700, 600.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
@@ -47432,6 +47642,16 @@ end_section
 section -1 engine_d6t&exhaust&!manifold
 soundsources
 en_T, rigit/d6t_off
+end_section
+
+section -1 engine_d6t&exhaust_s&manifold
+soundsources
+ex_T, rigit/d6t_sport
+end_section
+
+section -1 engine_d6t&intake_d6_s
+soundsources
+en_T, rigit/d6t_in2
 end_section
 
 section -1 engine_d6t&manifold

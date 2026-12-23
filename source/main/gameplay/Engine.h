@@ -215,6 +215,9 @@ public:
     float          getLockup() const { return m_power ? m_power->lockup : 0.f; }
     float          getTurbineRPM() const { return m_power ? m_power->w_input * 9.5492966f : 0.f; }
     float          addOil(float litres);
+    /// Upgrades: torque at the bottom and at the top of the range times this, redline up by so many rpm, the turbo's lag times this
+    void           setTune(float low, float top, float more_rpm, float lag);
+    float          getTorqueAt(float rpm);     //!< N*m at full throttle, with full boost
     float          addCoolant(float litres);
     float          addTransFluid(float litres);
     float          getTransFluid() const { return m_power ? m_power->fluid : 0.f; }
@@ -244,6 +247,7 @@ private:
     SimGearboxMode PowertrainMode(SimGearboxMode wanted) const;
 
     std::unique_ptr<Powertrain> m_power;
+    float          m_tune_red = 0.f, m_tune_lag = 0.f; //!< as built
     bool           m_power_ready = false, m_gas_key = false, m_clutch_key = false, m_s_was_down = false, m_hold = false, m_leaving = false;
     float          m_gas = 0.f, m_foot_brake = 0.f, m_clutch_pedal = 0.f, m_s_released = 9.f;
     int            m_power_events = 0;

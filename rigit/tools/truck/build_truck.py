@@ -158,7 +158,7 @@ for n in range(4):
         section(f'diff&f{n}&{c}').body('diff', ['ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU'], XR(n), -L)
         section(f'driveshaft&f{n}&{c}').body(f'driveshaft_{n}{q}', ['tr_R','tr_T','tr_L','tr_K','ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU','fr_A3Rd','fr_A3Ld','fr_A4Rd','fr_A4Ld']+[f"fr_{F['back']}{sd}d" for sd in 'RL'])
     fr = [f'fr_{k}{sd}{v}' for k, _ in F['st'] for sd in 'RL' for v in 'ud']
-    q = section(f'exhaust&f{n}'); q.body('exhaust_%d' % n, fr); pipe = {'ex_T': (XR(n)-.30,.41,TIP*.97), 'ex_D': (XR(n)-.42,.41,TIP*.70)}       # the end of the tailpipe, where the smoke comes out
+    section(f'exhaust&!exhaust_s&f{n}').body('exhaust_%d' % n, fr); section(f'exhaust_s&f{n}').body('exhaust_s_%d' % n, fr); q = section(f'exhaust&f{n}'); pipe = {'ex_T': (XR(n)-.30,.41,TIP*.97), 'ex_D': (XR(n)-.42,.41,TIP*.70)}       # the end of the tailpipe, where the smoke comes out
     for k, at in pipe.items(): q.node(k, *at, 2)
     q.beam('ex_T','ex_D','mount'); bolt(n, q, pipe); q.line('exhausts', 'ex_T, ex_D, 1, default'); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
     for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.1))
@@ -181,7 +181,8 @@ for k in ENGINES:                                         # the block carries th
     for _ in part(k, E, KIND[k]['kg']+sum(KIND[q]['kg'] for q in FAMILY(k).values()), 'mount', opt='c', only=('A1','A2'), meshes=(k,)): pass
 for k in KINDS:
     if k['slots'][0] in ('head','intake','manifold','starter'): section(k['id']+'&engine').body(k['id'], list(E))
-for f in ('d4','d6'): section(f'intake_{f}&engine&!manifold_{f}t').body('airfilter_'+f, list(E))      # a turbo breathes through its own
+for f in ('d4','d6'):
+    for q in ('', '_s'): section(f'intake_{f}{q}&engine&!manifold_{f}t&!manifold_{f}t_s').body('airfilter_'+f, list(E))      # a turbo breathes through its own
 T = {'tr_L':(.52,.56,.15),'tr_K':(.52,.56,-.15),'tr_T':(1.0,.62,0),'tr_R':(1.27,.47,0)}
 TX = 'fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld'
 for _ in part('trans', T, 60, 'mount', opt='c', only=('A2','A3','A4')): pass
@@ -410,6 +411,7 @@ for e, q in ENG.items():
     s.line('soundsources', f'en_T, rigit/starter_{k}'); s.line('soundsources', f'en_T, rigit/{k}_turn')
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
         section(e+c).line('soundsources', f'{at}, rigit/{k}_{w}')
+    section(e+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); section(f"{e}&intake_{k.rstrip('t')}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
     if not q['diesel']: s.line('soundsources', f'en_T, rigit/{k}_mech')
     if q['diesel']: s.line('soundsources', f'en_T, rigit/{k.rstrip("t")}_clatter')
     if q['turbo']: t = section(e+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f'en_T, rigit/{k}_whistle')

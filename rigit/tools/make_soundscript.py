@@ -11,6 +11,8 @@ for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6
     t(f'rigit/{k}_off', *eng, f'gain_factors {.55*d:.3f} {-.38*d:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{b}_off_{r}.wav' for r in pts))
     t(f'rigit/{k}_open', *eng, f'gain_factors {.75*d:.3f} {.60*d:.3f}', 'near 4', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))
     t(f'rigit/{k}_in', *eng, 'gain_factors '+('0.06 0.80' if k[0] != 'd' else '0.07 0.34'), 'near 1.4', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))   # at the intake
+    t(f'rigit/{k}_sport', *eng, f'gain_factors {.30*d:.3f} {.42*d:.3f}', 'near 3.6', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))        # on top of the other one, with the sport exhaust
+    t(f'rigit/{k}_in2', *eng, 'gain_factors '+('0.05 0.62' if k[0] != 'd' else '0.05 0.30'), 'near 1.6', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))
     if k[0] != 'd': t(f'rigit/{k}_mech', *eng, 'gain_factors 0.34 0.10', 'near 1.2', *(f'sound {r}.0 rigit_{k}_mech_{r}.wav' for r in pts))
     t(f'rigit/starter_{k}', 'trigger_source starter', f'start_sound unpitched rigit_starter_{b}_in.wav', f'sound unpitched rigit_starter_{b}.wav', f'stop_sound unpitched rigit_starter_{b}_out.wav')
     t(f'rigit/{k}_turn', 'trigger_source engine', 'gain_source none', f'start_sound unpitched rigit_{k}_catch.wav', f'stop_sound unpitched rigit_{k}_stop.wav')

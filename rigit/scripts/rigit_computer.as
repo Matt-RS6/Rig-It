@@ -267,7 +267,7 @@ void truckPage(vector2 o, vector2 ps)
     for (uint i = 0; i < pieces.length(); i++)
     {
         Piece@ p = pieces[i]; if (p.s >= 0 && (!slotUsed(p.s) || (SL_OPT[p.s] && !rig.has(p.s) && (p.s2 < 0 || !rig.has(p.s2))) || (p.lay == "door_RR_van" && !isVan(rig.kind[S_CAB])))) continue; gone[i] = p.s >= 0 && !rig.has(p.s); string k = p.lay;
-        if (k.substr(0, 1) == "@") k = (rig.has(p.s) ? rig.kind[p.s] : wantFor(p.s)) + k.substr(1); else if (k == "wheel") k = rig.has(p.s) ? rig.kind[p.s] : k; else if (k == "frame" || k == "exhaust" || k == "driveshaft") k += "_" + rig.frame; int j = LAY.find(k); if (j < 0) continue; li[i] = j; j *= 7;
+        if (k.substr(0, 1) == "@") k = (rig.has(p.s) ? rig.kind[p.s] : wantFor(p.s)) + k.substr(1); else if (k == "wheel") k = rig.has(p.s) ? rig.kind[p.s] : k; else if (k == "exhaust") k = (rig.has(p.s) ? rig.kind[p.s] : k) + "_" + rig.frame; else if (k == "frame" || k == "driveshaft") k += "_" + rig.frame; int j = LAY.find(k); if (j < 0) continue; li[i] = j; j *= 7;
         float x = LAYR[j+4] + (LAYR[j+6] > 0.5f ? rig.tail() : 0.f), y = LAYR[j+5]; if (p.lay == "wheel") { x += p.s == S_WHEEL[1] || p.s == S_WHEEL[0] ? 0.f : rig.tail() - 1.08f; y += wheelR(k); } else { if (k.findFirst("bench_narrow") == 0) { x += seatEnd(rig, p.s) - 0.73f; y += 0.70f; } y += rig.rideUp() - (p.s >= 0 ? rig.lift() * SL_DROP[p.s] : 0.f); }
         pa[i] = vector2(org.x + x * P, org.y - y * P - LAYR[j+3] / ART_PPM * P); pb[i] = pa[i] + vector2(LAYR[j+2], LAYR[j+3]) / ART_PPM * P;
         if (p.s >= 0 && p.body != xray && over(pa[i], pb[i] - pa[i])) { float ar = (pb[i].x - pa[i].x) * (pb[i].y - pa[i].y); if (ar < bestArea) { bestArea = ar; best = i; } }
