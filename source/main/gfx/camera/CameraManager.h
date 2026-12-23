@@ -132,8 +132,8 @@ protected:
     bool                 m_staticcam_force_update;
     float                m_staticcam_fov_exponent;
     Ogre::Radian         m_staticcam_previous_fov;
-    Ogre::Vector3        m_staticcam_look_at;
-    Ogre::Vector3        m_staticcam_position;
+    Ogre::Vector3        m_staticcam_look_at = Ogre::Vector3::ZERO;
+    Ogre::Vector3        m_staticcam_position = Ogre::Vector3::ZERO; // Rig It: it was never set, and a garbage value could end the game
     Ogre::Timer          m_staticcam_update_timer;
     // Character cam attributes
     bool                 m_charactercam_is_3rdperson;
