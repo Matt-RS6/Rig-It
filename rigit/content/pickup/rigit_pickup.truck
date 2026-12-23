@@ -15537,9 +15537,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -16025,9 +16027,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -16513,9 +16517,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -17001,9 +17007,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -17574,9 +17582,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -18161,9 +18171,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -18748,9 +18760,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -19335,9 +19349,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -19908,9 +19924,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -20481,9 +20499,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -21054,9 +21074,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -21627,9 +21649,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -22291,9 +22315,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -22959,9 +22985,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -23627,9 +23655,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -24295,9 +24325,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -24923,9 +24955,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -25551,9 +25585,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -26179,9 +26215,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -26807,9 +26845,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -27475,9 +27515,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -28143,9 +28185,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -28811,9 +28855,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -29479,9 +29525,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -30107,9 +30155,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -30735,9 +30785,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -31363,9 +31415,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -31991,9 +32045,11 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
+cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, t
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
 cb_R0R, cb_R1R, cb_R0L, 0.6800, 0.0030, R
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, b
+cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.7200, t
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6300, l
 cb_R0L, cb_R0R, cb_R1L, 0.0030, 0.6800, R
 flexbodies
@@ -32891,9 +32947,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -33184,9 +33242,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -33477,9 +33537,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -33770,9 +33832,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -34069,9 +34133,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -34332,9 +34398,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -34595,9 +34663,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -34858,9 +34928,11 @@ bd_20L, bd_22L, i
 bd_21L, bd_22L, i
 flares
 bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, b
+bd_20R, bd_21R, bd_20L, 0.7200, 0.0139, t
 bd_20R, bd_21R, bd_20L, 0.6300, 0.0139, r
 bd_20R, bd_21R, bd_20L, 0.6800, 0.0139, R
 bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, b
+bd_20L, bd_20R, bd_21L, 0.0139, 0.7200, t
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6300, l
 bd_20L, bd_20R, bd_21L, 0.0139, 0.6800, R
 flexbodies
@@ -35282,9 +35354,11 @@ bd_30L, bd_32L, i
 bd_31L, bd_32L, i
 flares
 bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, b
+bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, t
 bd_30R, bd_31R, bd_30L, 0.6300, 0.0139, r
 bd_30R, bd_31R, bd_30L, 0.6800, 0.0139, R
 bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, b
+bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, t
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6300, l
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6800, R
 flexbodies
@@ -35682,9 +35756,11 @@ bd_30L, bd_32L, i
 bd_31L, bd_32L, i
 flares
 bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, b
+bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, t
 bd_30R, bd_31R, bd_30L, 0.6300, 0.0139, r
 bd_30R, bd_31R, bd_30L, 0.6800, 0.0139, R
 bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, b
+bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, t
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6300, l
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6800, R
 flexbodies
@@ -36082,9 +36158,11 @@ bd_30L, bd_32L, i
 bd_31L, bd_32L, i
 flares
 bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, b
+bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, t
 bd_30R, bd_31R, bd_30L, 0.6300, 0.0139, r
 bd_30R, bd_31R, bd_30L, 0.6800, 0.0139, R
 bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, b
+bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, t
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6300, l
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6800, R
 flexbodies
@@ -36482,9 +36560,11 @@ bd_30L, bd_32L, i
 bd_31L, bd_32L, i
 flares
 bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, b
+bd_30R, bd_31R, bd_30L, 0.7200, 0.0139, t
 bd_30R, bd_31R, bd_30L, 0.6300, 0.0139, r
 bd_30R, bd_31R, bd_30L, 0.6800, 0.0139, R
 bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, b
+bd_30L, bd_30R, bd_31L, 0.0139, 0.7200, t
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6300, l
 bd_30L, bd_30R, bd_31L, 0.0139, 0.6800, R
 flexbodies
@@ -36985,9 +37065,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -37447,9 +37529,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -37909,9 +37993,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -38371,9 +38457,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -38845,9 +38933,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -39283,9 +39373,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -39721,9 +39813,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -40159,9 +40253,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, b
+bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, t
 bd_20R, bd_21R, bd_20L, 0.5600, -0.0664, r
 bd_20R, bd_21R, bd_20L, 0.4400, -0.0664, R
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, b
+bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, t
 bd_20L, bd_20R, bd_21L, -0.0664, 0.5600, l
 bd_20L, bd_20R, bd_21L, -0.0664, 0.4400, R
 contacters
@@ -40778,9 +40874,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, b
+bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, t
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, r
 bd_30R, bd_31R, bd_30L, 0.4400, -0.0664, R
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, b
+bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, t
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, l
 bd_30L, bd_30R, bd_31L, -0.0664, 0.4400, R
 contacters
@@ -41373,9 +41471,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, b
+bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, t
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, r
 bd_30R, bd_31R, bd_30L, 0.4400, -0.0664, R
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, b
+bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, t
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, l
 bd_30L, bd_30R, bd_31L, -0.0664, 0.4400, R
 contacters
@@ -41968,9 +42068,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, b
+bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, t
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, r
 bd_30R, bd_31R, bd_30L, 0.4400, -0.0664, R
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, b
+bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, t
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, l
 bd_30L, bd_30R, bd_31L, -0.0664, 0.4400, R
 contacters
@@ -42563,9 +42665,11 @@ bd_wFL, bd_wRL, i
 bd_wTL, bd_wRL, i
 flares
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, b
+bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, t
 bd_30R, bd_31R, bd_30L, 0.5600, -0.0664, r
 bd_30R, bd_31R, bd_30L, 0.4400, -0.0664, R
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, b
+bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, t
 bd_30L, bd_30R, bd_31L, -0.0664, 0.5600, l
 bd_30L, bd_30R, bd_31L, -0.0664, 0.4400, R
 contacters
@@ -42847,9 +42951,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -43058,9 +43164,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -43269,9 +43377,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -43480,9 +43590,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -43797,9 +43909,11 @@ tb_T, fr_B3Rd, i
 tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
 hooks
@@ -44155,9 +44269,11 @@ tb_T, fr_B3Rd, i
 tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
 hooks
@@ -44513,9 +44629,11 @@ tb_T, fr_B3Rd, i
 tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
 hooks
@@ -44871,9 +44989,11 @@ tb_T, fr_B3Rd, i
 tb_T, fr_B3Ld, i
 flares
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 1.0000, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 1.0000, R
 hooks
@@ -45123,9 +45243,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -45482,9 +45604,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -45841,9 +45965,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies
@@ -46200,9 +46326,11 @@ dk_sR, dk_sL, i
 dk_rR, dk_rL, i
 flares
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, b
+dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, t
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, r
 dk_sR, dk_2oR, dk_sL, 0.8472, -0.0278, R
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, b
+dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, t
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, l
 dk_sL, dk_sR, dk_2oL, -0.0278, 0.8472, R
 flexbodies

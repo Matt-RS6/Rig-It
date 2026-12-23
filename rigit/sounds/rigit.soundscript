@@ -1053,60 +1053,95 @@ rigit/compressor
 	sound unpitched rigit_compressor.wav
 }
 
-rigit/bird_robin
+rigit/bird_thrush_1
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_robin.wav
+	start_sound unpitched rigit_bird_thrush_1.wav
 }
 
-rigit/bird_chickadee
+rigit/bird_thrush_2
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_chickadee.wav
+	start_sound unpitched rigit_bird_thrush_2.wav
 }
 
-rigit/bird_sparrow
+rigit/bird_chirp_1
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_sparrow.wav
+	start_sound unpitched rigit_bird_chirp_1.wav
 }
 
-rigit/bird_cardinal
+rigit/bird_chirp_2
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_cardinal.wav
+	start_sound unpitched rigit_bird_chirp_2.wav
 }
 
-rigit/bird_dove
+rigit/bird_song_1
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_dove.wav
+	start_sound unpitched rigit_bird_song_1.wav
 }
 
-rigit/bird_warbler
+rigit/bird_song_2
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_warbler.wav
+	start_sound unpitched rigit_bird_song_2.wav
 }
 
-rigit/bird_crow
+rigit/bird_garden_1
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_crow.wav
+	start_sound unpitched rigit_bird_garden_1.wav
 }
 
-rigit/bird_gull
+rigit/bird_garden_3
 {
 	trigger_source repair
 	near 7
-	start_sound unpitched rigit_bird_gull.wav
+	start_sound unpitched rigit_bird_garden_3.wav
+}
+
+rigit/bird_mixed_1
+{
+	trigger_source repair
+	near 7
+	start_sound unpitched rigit_bird_mixed_1.wav
+}
+
+rigit/bird_crow_1
+{
+	trigger_source repair
+	near 7
+	start_sound unpitched rigit_bird_crow_1.wav
+}
+
+rigit/bird_crow_2
+{
+	trigger_source repair
+	near 7
+	start_sound unpitched rigit_bird_crow_2.wav
+}
+
+rigit/bird_crow_3
+{
+	trigger_source repair
+	near 7
+	start_sound unpitched rigit_bird_crow_3.wav
+}
+
+rigit/bird_rooster
+{
+	trigger_source repair
+	near 7
+	start_sound unpitched rigit_bird_rooster.wav
 }
 
 rigit/nature_crickets

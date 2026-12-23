@@ -1485,12 +1485,15 @@ void GameScript::removeItem(int id)
     App::GetGameContext()->GetActorManager()->GetLooseItems().Remove(id);
 }
 
-AngelScript::CScriptArray* GameScript::getAllItems()
+AngelScript::CScriptArray* GameScript::getAllItems() { return this->ItemsWhere(false); }
+AngelScript::CScriptArray* GameScript::getTrafficCars() { return this->ItemsWhere(true); }
+
+AngelScript::CScriptArray* GameScript::ItemsWhere(bool traffic)
 {
     auto& items = App::GetGameContext()->GetActorManager()->GetLooseItems().GetItems();
     // the cars of the traffic are loose items too, but nobody picks those up or puts them in a saved game
     static std::vector<int> mine; mine.clear();
-    for (int i = 0; i < (int)items.size(); i++) if (items[i]->getKind().compare(0, 4, "car_") != 0) mine.push_back(i);
+    for (int i = 0; i < (int)items.size(); i++) if ((items[i]->getKind().compare(0, 4, "car_") == 0) == traffic) mine.push_back(i);
     AngelScript::CScriptArray* arr = AngelScript::CScriptArray::Create(AngelScript::asGetActiveContext()->GetEngine()->GetTypeInfoByDecl("array<ItemClass@>"), (AngelScript::asUINT)mine.size());
     for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++)
         arr->SetValue(i, &items[mine[i]]);

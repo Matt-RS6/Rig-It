@@ -463,9 +463,11 @@ tl_uR, tl_fR, 0.22, 0.22, 0.46, 1.04, 1, 2, n, Landing_legs
 tl_uL, tl_fL, 0.22, 0.22, 0.46, 1.04, 1, 2, n, Landing_legs
 flares
 tl_e4R, tl_t4R, tl_e4L, -0.1600, 0.0980, b
+tl_e4R, tl_t4R, tl_e4L, -0.1600, 0.0980, t
 tl_e4R, tl_t4R, tl_e4L, -0.1600, 0.0980, r
 tl_e4R, tl_t4R, tl_e4L, -0.1600, 0.0980, R
 tl_e4L, tl_e4R, tl_t4L, 0.0980, -0.1600, b
+tl_e4L, tl_e4R, tl_t4L, 0.0980, -0.1600, t
 tl_e4L, tl_e4R, tl_t4L, 0.0980, -0.1600, l
 tl_e4L, tl_e4R, tl_t4L, 0.0980, -0.1600, R
 contacters

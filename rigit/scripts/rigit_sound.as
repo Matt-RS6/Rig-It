@@ -40,14 +40,14 @@ string dropSound(string kind)
 }
 
 // ---- birds by day, crickets by night, all of it quiet ----
-const array<string> BIRDS = {"robin", "sparrow", "chickadee", "cardinal", "warbler", "robin", "dove", "crow", "sparrow"}; float birdWait = 4.f; uint birdSeed = 91; int birdLast = -1;
+const array<string> BIRDS = {"thrush_1", "thrush_2", "chirp_1", "chirp_2", "song_1", "song_2", "garden_1", "garden_3", "mixed_1", "crow_1", "crow_2", "crow_3"}; float birdWait = 4.f; uint birdSeed = 91; int birdLast = -1;
 float chance() { birdSeed = birdSeed * 1103515245 + 12345; return float((birdSeed >> 8) & 0xffff) / 65536.f; }
 void natureFrame(float dt)
 {
     if (dt <= 0.f || dt > 0.5f) return; bool in_ = inGarage(pos), aboard = @me != null; float h = game.getHour(), hush = in_ ? 0.30f : aboard ? (abs(me.getSpeed()) > 9.f ? 0.f : 0.40f) : 1.f;
     if (isDark()) { if (hush > 0.f && pos.y < 700.f) playLoop("nature_crickets", ear() + vector3(5, 0, 3), 0.16f * hush); return; }
     birdWait -= dt; if (birdWait > 0.f) return; birdWait = 2.5f + 9.f * chance() * (h > 5.f && h < 9.f ? 0.5f : 1.f); if (hush <= 0.f || pos.y > 1100.f) return;
-    bool sea = pos.y < 62.f; int k = int(chance() * BIRDS.length()) % int(BIRDS.length()); if (k == birdLast) k = (k + 1) % int(BIRDS.length()); birdLast = k; string b = sea && chance() < 0.6f ? "gull" : BIRDS[k];
+    bool sea = pos.y < 62.f; int k = int(chance() * BIRDS.length()) % int(BIRDS.length()); if (k == birdLast) k = (k + 1) % int(BIRDS.length()); birdLast = k; string b = h > 5.f && h < 7.6f && !sea && chance() < 0.10f ? "rooster" : BIRDS[k];
     float a = chance() * 6.283f, d = 9.f + 20.f * chance(); play("bird_" + b, ear() + vector3(cos(a) * d, 4.f + 6.f * chance(), sin(a) * d), (0.22f + 0.16f * chance()) * hush);
 }
 

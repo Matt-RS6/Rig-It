@@ -272,38 +272,7 @@ def outdoors(a, name, far=.35):
     """the woods answer a little, high tones less"""
     r = seed(name+'air'); n = int(.55*SR); t = np.arange(n)/SR; h = r.normal(0, 1, n)*np.exp(-t/.13); h = filt(h, bp(500, 5200, 1)); h /= np.sqrt((h**2).sum()); L = len(a)+n; w = np.fft.irfft(np.fft.rfft(a, L)*np.fft.rfft(h, L), L); return np.r_[a, np.zeros(n)]+far*w
 def nature():
-    def bird(name, sec, song, peak=.6, far=.35): r = seed(name); a = np.zeros(int(sec*SR)); song(a, r); save('rigit_bird_'+name, outdoors(a, name, far), peak)
-    def robin(a, r):
-        t = .02
-        for _ in range(3):
-            for f in [[(2100, 2900, 2500), (2700, 2100, 2350), (2300, 3100), (2900, 2450, 2800)][i] for i in r.permutation(4)[:3]]: note(a, t, .19, [x*r.uniform(.96, 1.04) for x in f], r.uniform(.7, 1)); t += .23
-            t += .32
-    bird('robin', 3.6, robin)
-    def feebee(a, r): note(a, .02, .38, (3920, 3880), .9); note(a, .46, .20, (3430, 3410), .9); note(a, .69, .24, (3420, 3390), .8)
-    bird('chickadee', 1.3, feebee, .5)
-    def sparrow(a, r):
-        t = .02
-        for _ in range(7): note(a, t, .055, (3600, 5200, 3300), r.uniform(.6, 1), (1, .3, .1)); t += r.uniform(.16, .42)
-    bird('sparrow', 2.4, sparrow, .45)
-    def cardinal(a, r):
-        for i in range(3): note(a, .02+i*.42, .33, (4300, 2700, 2050), .9)
-        for i in range(7): note(a, 1.36+i*.15, .11, (1900, 2700, 2200), .85)
-    bird('cardinal', 2.7, cardinal, .55)
-    def dove(a, r): note(a, .02, .30, (470, 480), .5, (1, .06)); note(a, .32, .42, (520, 680, 560), .9, (1, .06)); [note(a, 1.05+i*.62, .46, (510, 520, 500), .75, (1, .06)) for i in range(3)]
-    bird('dove', 3.0, dove, .55, .25)
-    def warbler(a, r): [note(a, .02+i*.068, .05, (4300+22*i, 5700+18*i, 4500+20*i), .4+.6*math.sin(math.pi*(i+1)/19)) for i in range(18)]
-    bird('warbler', 1.5, warbler, .4)
-    def crow(a, r):
-        for i in range(3):
-            n = int(.30*SR); q = np.arange(n)/n; f = np.interp(q, (0, .2, 1), (980, 1180, 900)); ph = 2*np.pi*np.cumsum(f*.5)/SR; x = sum(np.sin(k*ph+r.uniform(0, 6))/k**.35 for k in range(1, 15))*(1+.5*np.sin(2*np.pi*92*q*.3))+r.normal(0, .9, n); at(a, filt(x*np.sin(np.pi*q**.6)**.7, bp(850, 2600, 2)), .02+i*.52)
-    bird('crow', 1.8, crow, .5, .5)
-    def gull(a, r):
-        for i in range(5): note(a, .02+i*.36, .30, (1150, 1750, 1500, 1200), .6+.4*(i in (1, 2)), (1, .6, .35, .2), .2)
-    bird('gull', 2.2, gull, .5, .4)
-    r = seed('crickets'); N = int(4*SR); a = np.zeros(N); T = np.arange(N)/SR                    # loops: every cricket chirps a whole number of times
-    for f, per, amp in ((4350, 5, 1.), (4620, 6, .6), (4120, 4, .7), (4880, 7, .35)):
-        o = r.uniform(0, 1); c = (T*per/4+o) % 1; e = sum(np.exp(-((c*4/per-.10-.045*k)/.013)**2) for k in range(4)); a += amp*np.sin(2*np.pi*round(f*4)/4*T)*e
-    save('rigit_nature_crickets', a, rms=.05)
+    # birds and crickets are recordings now: sounds_nature.py
     r = seed('by'); N = int(3*SR); T = np.arange(N)/SR; x = filt(r.normal(0, 1, N), lambda f: bp(120, 1500, 1)(f)*peak(720, 1.2, 1.4)(f)); h = sum(np.sin(2*np.pi*round(52*k*3)/3*T+r.uniform(0, 6))/k for k in range(1, 9)); save('rigit_car_by', x/np.std(x)+.28*h/np.std(h), rms=.16)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()

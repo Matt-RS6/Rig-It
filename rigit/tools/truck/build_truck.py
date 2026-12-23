@@ -256,7 +256,7 @@ for c, f in {**SUVS, **VANS}.items():
         s.line('cinecam', '1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900')
         cockpit(s, xs[-1][1])
         for sd, o in (('R','L'),('L','R')):
-            for fy, t in ((.72,'b'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')): lamp(s, 'flares', 'cb_R0'+sd, 'cb_R0'+o, 'cb_R1'+sd, sd == 'L', .003, fy, t)
+            for fy, t in ((.72,'b'),(.72,'t'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')): lamp(s, 'flares', 'cb_R0'+sd, 'cb_R0'+o, 'cb_R1'+sd, sd == 'L', .003, fy, t)
     for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=2.05 if van else 1.95, meshes=('cab_'+c,), shape=shape): pass
 CN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01']+['cb_TF'+sd, 'cb_TR'+sd]
 for sd in 'RL': section(f'door_F{sd}&!door_F{sd}_van').body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
@@ -292,7 +292,7 @@ for b in PICKUP+STEPSIDE:
             s.quad(f'bd_{i}2R', f'bd_{i}2L', f'bd_{i+1}2L', f'bd_{i+1}2R')
         s.quad('bd_00R','bd_00L','bd_01L','bd_01R')
         for sd, o in (('R','L'),('L','R')):
-            for fy, t in ((.72,'b'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')) if not step else ((.56,'b'),(.56,'r' if sd == 'R' else 'l'),(.44,'R')): lamp(s, 'flares', f'bd_{m}0{sd}', f'bd_{m}0{o}', f'bd_{m}1{sd}', sd == 'L', .0139 if not step else -.0664, fy, t)
+            for fy, t in ((.72,'b'),(.72,'t'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')) if not step else ((.56,'b'),(.56,'t'),(.56,'r' if sd == 'R' else 'l'),(.44,'R')): lamp(s, 'flares', f'bd_{m}0{sd}', f'bd_{m}0{o}', f'bd_{m}1{sd}', sd == 'L', .0139 if not step else -.0664, fy, t)
         if step:
             for sd in 'RL':
                 for a in 'FTR': s.contact.append(f'bd_w{a}{sd}')
@@ -320,7 +320,7 @@ for b, y in (('flat',.96),('tow',.93),('fifth',.96)):
         up = lambda sd: f'dk_2o{sd}'
         for sd, o in (('R','L'),('L','R')):                 # tail lamps between the skirt and the deck corner
             fy = (.905-.60)/(y-.60) if b != 'tow' else (.93-.60)/(y-.60); fx = (-.04)/(1.44)
-            for t in ('b', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'dk_s'+sd, 'dk_s'+o, up(sd), sd == 'L', fx, fy, t)
+            for t in ('b', 't', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'dk_s'+sd, 'dk_s'+o, up(sd), sd == 'L', fx, fy, t)
     for n, s, at in part('bed_'+b, D, KIND['bed_'+b]['kg']-(60 if b == 'fifth' else 0), 'body', reach=1.75, tail=True, meshes=('bed_'+b,), shape=shape, weights=W, opts=O):
         if b == 'fifth':                                   # the plate grabs a trailer's kingpin; on a lifted truck it sits lower on its stand, trailers don't grow
             for c, L, _ in LIFT:
@@ -499,7 +499,7 @@ def trailer():
     s.quad('tl_e0R','tl_e0L','tl_t0L','tl_t0R'); s.quad('tl_e4R','tl_e4L','tl_t4L','tl_t4R')
     s.lock[5] = ['tl_K']; s.body('trailer', [k for k in P if k[3] in 'ernKs']+[f'tx_{a}{sd}{v}' for a in (0,1) for sd in 'RL' for v in 'IP'])
     for sd, o in (('R','L'),('L','R')):
-        for t in ('b', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'tl_e4'+sd, 'tl_e4'+o, 'tl_t4'+sd, sd == 'L', .098, -.16, t)
+        for t in ('b', 't', 'r' if sd == 'R' else 'l', 'R'): lamp(s, 'flares', 'tl_e4'+sd, 'tl_e4'+o, 'tl_t4'+sd, sd == 'L', .098, -.16, t)
     FLEXREF = ('tl_r0R, tl_r1R, tl_r0L', 2.4, 1.5, .66)
     L = ['Solide Gooseneck Trailer','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','','guid 1f7d2a90-0c4b-4e63-a1c5-93d0c2b6e2f4','fileinfo RITRL1, 151, 1','author chassis -1 Rig_It','','brakes','4200','',
          'cameras','tl_r0R, tl_r1R, tl_r0L','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
