@@ -1,8 +1,8 @@
-// Rig It: written by hand once, eight variants of one pair of programs. Applied by source/main/gfx/LitMaterials.cpp
+// Written by rigit/tools/lit_programs.py. Applied by source/main/gfx/LitMaterials.cpp
 vertex_program rigit_lit_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	default_params
 	{
@@ -47,10 +47,10 @@ fragment_program rigit_lit_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
-		param_named_auto matSpec surface_specular_colour
-		param_named_auto shininess surface_shininess
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
+		param_named_auto matSpec surface_specular_colour
+		param_named_auto shininess surface_shininess
 		param_named_auto matAmb surface_ambient_colour
 		param_named_auto matDif surface_diffuse_colour
 	}
@@ -58,7 +58,7 @@ fragment_program rigit_lit_ps cg
 vertex_program rigit_lit_vc_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DVC
 	default_params
@@ -105,16 +105,16 @@ fragment_program rigit_lit_vc_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
-		param_named_auto matSpec surface_specular_colour
-		param_named_auto shininess surface_shininess
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
+		param_named_auto matSpec surface_specular_colour
+		param_named_auto shininess surface_shininess
 	}
 }
 vertex_program rigit_lit_tex_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DTEX
 	default_params
@@ -161,10 +161,10 @@ fragment_program rigit_lit_tex_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
-		param_named_auto matSpec surface_specular_colour
-		param_named_auto shininess surface_shininess
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
+		param_named_auto matSpec surface_specular_colour
+		param_named_auto shininess surface_shininess
 		param_named_auto matAmb surface_ambient_colour
 		param_named_auto matDif surface_diffuse_colour
 	}
@@ -172,7 +172,7 @@ fragment_program rigit_lit_tex_ps cg
 vertex_program rigit_lit_tex_vc_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DTEX -DVC
 	default_params
@@ -219,8 +219,99 @@ fragment_program rigit_lit_tex_vc_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
+		param_named_auto matEmi surface_emissive_colour
+		param_named_auto fogCol fog_colour
 		param_named_auto matSpec surface_specular_colour
 		param_named_auto shininess surface_shininess
+	}
+}
+vertex_program rigit_lit_tex_vc_leaf_vs cg
+{
+	source rigit_lit.cg
+	profiles vs_3_0 vs_2_x arbvp1
+	entry_point rigit_vs
+	compile_arguments -DTEX -DVC -DLEAF
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto world world_matrix
+		param_named_auto fog fog_params
+		param_named_auto eye camera_position
+		param_named_auto lp0 light_position 0
+		param_named_auto lc0 light_diffuse_colour 0
+		param_named_auto la0 light_attenuation 0
+		param_named_auto ld0 light_direction 0
+		param_named_auto ls0 spotlight_params 0
+		param_named_auto lp1 light_position 1
+		param_named_auto lc1 light_diffuse_colour 1
+		param_named_auto la1 light_attenuation 1
+		param_named_auto ld1 light_direction 1
+		param_named_auto ls1 spotlight_params 1
+		param_named_auto lp2 light_position 2
+		param_named_auto lc2 light_diffuse_colour 2
+		param_named_auto la2 light_attenuation 2
+		param_named_auto ld2 light_direction 2
+		param_named_auto ls2 spotlight_params 2
+		param_named_auto wind time_0_x 1000
+	}
+}
+fragment_program rigit_lit_tex_vc_leaf_ps cg
+{
+	source rigit_lit.cg
+	profiles ps_3_0 ps_2_x arbfp1
+	entry_point rigit_ps
+	compile_arguments -DTEX -DVC -DLEAF
+	default_params
+	{
+		param_named_auto ambient ambient_light_colour
+		param_named_auto sun light_diffuse_colour 0
+		param_named_auto sunDir light_position 0
+		param_named_auto matEmi surface_emissive_colour
+		param_named_auto fogCol fog_colour
+	}
+}
+vertex_program rigit_lit_tex_vc_grass_vs cg
+{
+	source rigit_lit.cg
+	profiles vs_3_0 vs_2_x arbvp1
+	entry_point rigit_vs
+	compile_arguments -DTEX -DVC -DLEAF -DGRASS
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto world world_matrix
+		param_named_auto fog fog_params
+		param_named_auto eye camera_position
+		param_named_auto lp0 light_position 0
+		param_named_auto lc0 light_diffuse_colour 0
+		param_named_auto la0 light_attenuation 0
+		param_named_auto ld0 light_direction 0
+		param_named_auto ls0 spotlight_params 0
+		param_named_auto lp1 light_position 1
+		param_named_auto lc1 light_diffuse_colour 1
+		param_named_auto la1 light_attenuation 1
+		param_named_auto ld1 light_direction 1
+		param_named_auto ls1 spotlight_params 1
+		param_named_auto lp2 light_position 2
+		param_named_auto lc2 light_diffuse_colour 2
+		param_named_auto la2 light_attenuation 2
+		param_named_auto ld2 light_direction 2
+		param_named_auto ls2 spotlight_params 2
+		param_named_auto wind time_0_x 1000
+		param_named reach float4 60 1.2 0 0
+	}
+}
+fragment_program rigit_lit_tex_vc_grass_ps cg
+{
+	source rigit_lit.cg
+	profiles ps_3_0 ps_2_x arbfp1
+	entry_point rigit_ps
+	compile_arguments -DTEX -DVC -DLEAF -DGRASS
+	default_params
+	{
+		param_named_auto ambient ambient_light_colour
+		param_named_auto sun light_diffuse_colour 0
+		param_named_auto sunDir light_position 0
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
 	}
@@ -228,7 +319,7 @@ fragment_program rigit_lit_tex_vc_ps cg
 vertex_program rigit_lit_shadow_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DSHADOW
 	default_params
@@ -279,10 +370,10 @@ fragment_program rigit_lit_shadow_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
-		param_named_auto matSpec surface_specular_colour
-		param_named_auto shininess surface_shininess
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
+		param_named_auto matSpec surface_specular_colour
+		param_named_auto shininess surface_shininess
 		param_named_auto matAmb surface_ambient_colour
 		param_named_auto matDif surface_diffuse_colour
 		param_named_auto px0 inverse_texture_size 0
@@ -294,7 +385,7 @@ fragment_program rigit_lit_shadow_ps cg
 vertex_program rigit_lit_shadow_vc_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DSHADOW -DVC
 	default_params
@@ -345,10 +436,10 @@ fragment_program rigit_lit_shadow_vc_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
-		param_named_auto matSpec surface_specular_colour
-		param_named_auto shininess surface_shininess
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
+		param_named_auto matSpec surface_specular_colour
+		param_named_auto shininess surface_shininess
 		param_named_auto px0 inverse_texture_size 0
 		param_named_auto px1 inverse_texture_size 1
 		param_named_auto px2 inverse_texture_size 2
@@ -358,7 +449,7 @@ fragment_program rigit_lit_shadow_vc_ps cg
 vertex_program rigit_lit_shadow_tex_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DSHADOW -DTEX
 	default_params
@@ -409,10 +500,10 @@ fragment_program rigit_lit_shadow_tex_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
-		param_named_auto matSpec surface_specular_colour
-		param_named_auto shininess surface_shininess
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
+		param_named_auto matSpec surface_specular_colour
+		param_named_auto shininess surface_shininess
 		param_named_auto matAmb surface_ambient_colour
 		param_named_auto matDif surface_diffuse_colour
 		param_named_auto px0 inverse_texture_size 1
@@ -424,7 +515,7 @@ fragment_program rigit_lit_shadow_tex_ps cg
 vertex_program rigit_lit_shadow_tex_vc_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_vs
 	compile_arguments -DSHADOW -DTEX -DVC
 	default_params
@@ -475,8 +566,115 @@ fragment_program rigit_lit_shadow_tex_vc_ps cg
 		param_named_auto ambient ambient_light_colour
 		param_named_auto sun light_diffuse_colour 0
 		param_named_auto sunDir light_position 0
+		param_named_auto matEmi surface_emissive_colour
+		param_named_auto fogCol fog_colour
 		param_named_auto matSpec surface_specular_colour
 		param_named_auto shininess surface_shininess
+		param_named_auto px0 inverse_texture_size 1
+		param_named_auto px1 inverse_texture_size 2
+		param_named_auto px2 inverse_texture_size 3
+		param_named splits float4 0.1 16 75 350
+	}
+}
+vertex_program rigit_lit_shadow_tex_vc_leaf_vs cg
+{
+	source rigit_lit.cg
+	profiles vs_3_0 vs_2_x arbvp1
+	entry_point rigit_vs
+	compile_arguments -DSHADOW -DTEX -DVC -DLEAF
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto world world_matrix
+		param_named_auto fog fog_params
+		param_named_auto eye camera_position
+		param_named_auto lp0 light_position 0
+		param_named_auto lc0 light_diffuse_colour 0
+		param_named_auto la0 light_attenuation 0
+		param_named_auto ld0 light_direction 0
+		param_named_auto ls0 spotlight_params 0
+		param_named_auto lp1 light_position 1
+		param_named_auto lc1 light_diffuse_colour 1
+		param_named_auto la1 light_attenuation 1
+		param_named_auto ld1 light_direction 1
+		param_named_auto ls1 spotlight_params 1
+		param_named_auto lp2 light_position 2
+		param_named_auto lc2 light_diffuse_colour 2
+		param_named_auto la2 light_attenuation 2
+		param_named_auto ld2 light_direction 2
+		param_named_auto ls2 spotlight_params 2
+		param_named_auto texWvp0 texture_worldviewproj_matrix 0
+		param_named_auto texWvp1 texture_worldviewproj_matrix 1
+		param_named_auto texWvp2 texture_worldviewproj_matrix 2
+		param_named_auto wind time_0_x 1000
+		param_named slack float4 0.03 0.10 0.40 0
+	}
+}
+fragment_program rigit_lit_shadow_tex_vc_leaf_ps cg
+{
+	source rigit_lit.cg
+	profiles ps_3_0 ps_2_x arbfp1
+	entry_point rigit_ps
+	compile_arguments -DSHADOW -DTEX -DVC -DLEAF
+	default_params
+	{
+		param_named_auto ambient ambient_light_colour
+		param_named_auto sun light_diffuse_colour 0
+		param_named_auto sunDir light_position 0
+		param_named_auto matEmi surface_emissive_colour
+		param_named_auto fogCol fog_colour
+		param_named_auto px0 inverse_texture_size 1
+		param_named_auto px1 inverse_texture_size 2
+		param_named_auto px2 inverse_texture_size 3
+		param_named splits float4 0.1 16 75 350
+	}
+}
+vertex_program rigit_lit_shadow_tex_vc_grass_vs cg
+{
+	source rigit_lit.cg
+	profiles vs_3_0 vs_2_x arbvp1
+	entry_point rigit_vs
+	compile_arguments -DSHADOW -DTEX -DVC -DLEAF -DGRASS
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto world world_matrix
+		param_named_auto fog fog_params
+		param_named_auto eye camera_position
+		param_named_auto lp0 light_position 0
+		param_named_auto lc0 light_diffuse_colour 0
+		param_named_auto la0 light_attenuation 0
+		param_named_auto ld0 light_direction 0
+		param_named_auto ls0 spotlight_params 0
+		param_named_auto lp1 light_position 1
+		param_named_auto lc1 light_diffuse_colour 1
+		param_named_auto la1 light_attenuation 1
+		param_named_auto ld1 light_direction 1
+		param_named_auto ls1 spotlight_params 1
+		param_named_auto lp2 light_position 2
+		param_named_auto lc2 light_diffuse_colour 2
+		param_named_auto la2 light_attenuation 2
+		param_named_auto ld2 light_direction 2
+		param_named_auto ls2 spotlight_params 2
+		param_named_auto texWvp0 texture_worldviewproj_matrix 0
+		param_named_auto texWvp1 texture_worldviewproj_matrix 1
+		param_named_auto texWvp2 texture_worldviewproj_matrix 2
+		param_named_auto wind time_0_x 1000
+		param_named slack float4 0.03 0.10 0.40 0
+		param_named reach float4 60 1.2 0 0
+	}
+}
+fragment_program rigit_lit_shadow_tex_vc_grass_ps cg
+{
+	source rigit_lit.cg
+	profiles ps_3_0 ps_2_x arbfp1
+	entry_point rigit_ps
+	compile_arguments -DSHADOW -DTEX -DVC -DLEAF -DGRASS
+	default_params
+	{
+		param_named_auto ambient ambient_light_colour
+		param_named_auto sun light_diffuse_colour 0
+		param_named_auto sunDir light_position 0
 		param_named_auto matEmi surface_emissive_colour
 		param_named_auto fogCol fog_colour
 		param_named_auto px0 inverse_texture_size 1
@@ -488,7 +686,7 @@ fragment_program rigit_lit_shadow_tex_vc_ps cg
 vertex_program rigit_lit_glow_vs cg
 {
 	source rigit_lit.cg
-	profiles vs_3_0 vs_2_0 arbvp1
+	profiles vs_3_0 vs_2_x arbvp1
 	entry_point rigit_glow_vs
 	default_params
 	{

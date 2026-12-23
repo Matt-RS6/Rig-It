@@ -1,3 +1,4 @@
+import os
 """Tileable ground textures (original, procedurally made) and the layer blend maps."""
 import numpy as np, cv2
 from PIL import Image
@@ -77,4 +78,9 @@ layers = [field, rock, sand, snow, urban]
 img = lambda a: (np.clip(a, 0, 1)*255).astype(np.uint8)
 Image.fromarray(np.dstack([img(field), img(rock), img(sand), img(snow)]), 'RGBA').save(OUT+'rigit_world_blend_a.png')
 Image.fromarray(np.dstack([img(urban)]*3), 'RGB').save(OUT+'rigit_world_blend_b.png')
+# where grass stands (terrain/Forest.cpp, Sow): green = grass, red = dry stalks
+_open = np.clip(1-np.clip(urban-np.clip(roadm*1.5, 0, 1)*.8, 0, 1)-snow-rock*1.2-sand*1.3, 0, 1); _w = np.load('woods.npy') if os.path.exists('woods.npy') else np.zeros((2048, 2048), np.float32); _w = cv2.resize(_w, _open.shape[::-1]); _patch = cv2.resize(np.random.default_rng(8).random((512, 512)).astype(np.float32), _open.shape[::-1], interpolation=cv2.INTER_CUBIC)
+_crop = np.clip((field-.42)/.5, 0, 1); _g = _open*(1-_crop*.62)*(.62+.30*_patch)*(1-.45*np.clip(_w, 0, 1)); _d = _open*(_crop*.34+.05+.08*(_patch > .7))
+_h = np.zeros((2048, 2048), np.float32); _q = W/2048; [cv2.rectangle(_h, (int(x0/_q), int(z0/_q)), (int(x1/_q), int(z1/_q)), 1., -1) for x0, x1, z0, z1, *_ in np.load('buildings.npy')]; _lawn = S(.05, .16, cv2.resize(cv2.GaussianBlur(_h, (0, 0), 3), _open.shape[::-1]))      # close to houses: mown, no stalks
+_d *= 1-_lawn; _g = np.maximum(_g, _open*_lawn*.95); Image.fromarray(np.dstack([img(_d), img(_g), img(_lawn)]), 'RGB').resize((2048, 2048), Image.BILINEAR).save(OUT+'rigit_meadow.png')
 print('textures and blend maps written')

@@ -36,7 +36,8 @@ bool RoR::LightUpMaterial(MaterialPtr const& mat)
     for (unsigned short i = 1; i < plain->getNumPasses(); i++) if (plain->getPass(i)->isProgrammable() || plain->getPass(i)->getNumTextureUnitStates() != 1) return false;
 
     const bool shadow = App::gfx_shadow_type->getEnum<GfxShadowType>() == GfxShadowType::PSSM, tex = p->getNumTextureUnitStates() == 1, vc = (p->getVertexColourTracking() & TVC_DIFFUSE) != 0;
-    const std::string name = std::string("rigit_lit") + (shadow ? "_shadow" : "") + (tex ? "_tex" : "") + (vc ? "_vc" : "");
+    const std::string kind = mat->getName() == "rigit_leaf" ? "_leaf" : mat->getName() == "rigit_grass" ? "_grass" : "";
+    const std::string name = std::string("rigit_lit") + (shadow ? "_shadow" : "") + (tex ? "_tex" : "") + (vc ? "_vc" : "") + kind;
     HighLevelGpuProgramPtr vs = HighLevelGpuProgramManager::getSingleton().getByName(name + "_vs"), ps = HighLevelGpuProgramManager::getSingleton().getByName(name + "_ps"); if (!vs || !ps) return false;
 
     Technique* second = mat->createTechnique(); *second = *plain; second->setName("plain");
@@ -46,6 +47,12 @@ bool RoR::LightUpMaterial(MaterialPtr const& mat)
         TextureUnitState* t = p->createTextureUnitState(); t->setContentType(TextureUnitState::CONTENT_SHADOW); t->setTextureAddressingMode(TextureUnitState::TAM_BORDER); t->setTextureBorderColour(ColourValue::White); t->setTextureFiltering(TFO_NONE);
     }
     for (unsigned short i = 1; i < plain->getNumPasses(); i++) { plain->getPass(i)->setVertexProgram("rigit_lit_glow_vs"); plain->getPass(i)->setFragmentProgram("rigit_lit_glow_ps"); }
+    if (shadow && tex && p->getAlphaRejectFunction() != CMPF_ALWAYS_PASS)                      // holes in the leaves are holes in the shadow
+    {
+        const std::string cn = mat->getName() + "_caster"; MaterialPtr c = MaterialManager::getSingleton().getByName(cn, mat->getGroup());
+        if (!c) { c = MaterialManager::getSingleton().getByName("Ogre/shadow/depth/caster")->clone(cn, true, mat->getGroup()); TextureUnitState* t = c->getTechnique(0)->getPass(0)->createTextureUnitState(p->getTextureUnitState(0)->getTextureName()); t->setTextureAddressingMode(TextureUnitState::TAM_CLAMP); }
+        plain->setShadowCasterMaterial(c); second->setShadowCasterMaterial(c);
+    }
     mat->compile(); mat->load();
     if (mat->getNumSupportedTechniques() == 0 || mat->getSupportedTechnique(0) != mat->getTechnique(0)) { static bool said = false; if (!said) { LOG("[RigIt|Light] this graphics card draws the plain materials: " + mat->getUnsupportedTechniquesExplanation()); said = true; } }
     return true;

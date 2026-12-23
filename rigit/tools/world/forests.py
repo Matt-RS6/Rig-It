@@ -9,7 +9,6 @@ H = np.load('height_roads.npy'); RM = np.load('roadmask.npy'); px = W/(N-1)
 PAL = {'bark': (104, 76, 54), 'pine': (46, 80, 48), 'spruce': (36, 66, 50), 'leaf': (86, 120, 52), 'leaf2': (110, 136, 58), 'birch': (206, 202, 190), 'leaf3': (134, 152, 66), 'bush': (78, 104, 50)}
 names = list(PAL); pal = Image.new('RGB', (128, 16))
 for i, n in enumerate(names): pal.paste(PAL[n], (i*12, 0, i*12+12, 16))
-pal.save(OUT+'rigit_tree_palette.png')
 uv = {n: ((i*12+6)/128, 0.5) for i, n in enumerate(names)}
 
 class M:
@@ -44,33 +43,9 @@ class M:
         p = OUT+name; open(p+'.xml', 'w').write(''.join(x))
         subprocess.run(['OgreXMLConverter', '-q', '-log', '/tmp/ogx.log', p+'.xml', p], check=True); os.remove(p+'.xml')
 
-pine = M(); pine.prism(0, 3, 0.32, 0.22, 6, 'bark')
-for i, (y0, y1, r) in enumerate([(2.2, 8.0, 2.6), (5.0, 10.5, 2.0), (7.8, 13.0, 1.4)]): pine.cone(y0, y1, r, 7, 'pine', rot=i*0.4)
-pine.write('rigit_tree_pine.mesh', 'rigit_tree')
-spruce = M(); spruce.prism(0, 2, 0.3, 0.2, 6, 'bark')
-for i, (y0, y1, r) in enumerate([(1.4, 6.0, 2.2), (3.6, 8.2, 1.8), (5.8, 10.4, 1.4), (8.0, 12.6, 0.9), (10.0, 14.2, 0.5)]): spruce.cone(y0, y1, r, 6, 'spruce', rot=i*0.5)
-spruce.write('rigit_tree_spruce.mesh', 'rigit_tree')
-oak = M(); oak.prism(0, 4.5, 0.38, 0.26, 6, 'bark'); oak.blob(6.5, 3.6, 'leaf', 3); oak.blob(8.0, 2.4, 'leaf2', 4)
-oak.write('rigit_tree_oak.mesh', 'rigit_tree')
-birch = M(); birch.prism(0, 6.0, 0.2, 0.13, 5, 'birch'); birch.blob(7.0, 2.3, 'leaf3', 7); birch.blob(9.3, 1.7, 'leaf3', 8)
-birch.write('rigit_tree_birch.mesh', 'rigit_tree')
-bush = M(); bush.blob(0.75, 1.25, 'bush', 11); bush.blob(0.6, 0.9, 'leaf', 12); bush.f = bush.f
-bush.write('rigit_tree_bush.mesh', 'rigit_tree')
-class F(M):
-    """Far shapes: few corners, soft normals, shared vertices."""
-    def shell(s, V, T, col, mid):
-        k = len(s.v)
-        for p in V: n = np.subtract(p, mid); n = n/(np.linalg.norm(n)+1e-9); s.v.append((*p, *n, *uv[col]))
-        s.f += [(k+a, k+b, k+c) for a, b, c in T]
-    def spire(s, y0, y1, r, col): s.shell([(r, y0, 0), (0, y0, r), (-r, y0, 0), (0, y0, -r), (0, y1, 0)], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0)], col, (0, y0-r*.4, 0))
-    def gem(s, y, r, h, col): s.shell([(r, y, 0), (0, y, r), (-r, y, 0), (0, y, -r), (0, y+h, 0), (0, y-h, 0)], [(0, 4, 1), (1, 4, 2), (2, 4, 3), (3, 4, 0), (1, 5, 0), (2, 5, 1), (3, 5, 2), (0, 5, 3)], col, (0, y, 0))
-    def stem(s, y1, r, col): s.shell([(r, 0, 0), (-r*.5, 0, r*.87), (-r*.5, 0, -r*.87), (0, y1, 0)], [(0, 3, 1), (1, 3, 2), (2, 3, 0)], col, (0, 0, 0))
-for n_, make in (('pine', lambda m: m.spire(2.0, 13.0, 2.5, 'pine')), ('spruce', lambda m: m.spire(1.3, 14.2, 2.05, 'spruce')), ('oak', lambda m: (m.gem(6.9, 3.5, 3.6, 'leaf'), m.stem(6, .5, 'bark'))),
-                 ('birch', lambda m: (m.gem(7.9, 2.1, 3.2, 'leaf3'), m.stem(7, .3, 'birch'))), ('bush', lambda m: m.shell([(0, 0, 0), (.01, 0, 0), (0, .01, 0)], [(0, 1, 2)], 'bush', (0, -1, 0)))):
-    m_ = F(); make(m_); m_.write(f'rigit_tree_{n_}_far.mesh', 'rigit_tree')
+import runpy; runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trees.py'), run_name='__main__')      # the trees themselves
 col = M(); col.prism(0, 3.0, 0.45, 0.45, 4, 'bark')          # trunk-only collision, 4 sides
-col.write('rigit_tree_coll.mesh', 'rigit_tree')
-open(OUT+'rigit_trees.material', 'w').write("material rigit_tree\n{\n  technique\n  {\n    pass\n    {\n      ambient vertexcolour\n      diffuse vertexcolour\n      texture_unit\n      {\n        texture rigit_tree_palette.png\n        filtering none\n      }\n    }\n  }\n}\n")
+col.write('rigit_tree_coll.mesh', 'rigit_leaf')
 
 # ---------- where forests grow ----------
 B = 2048; hb = cv2.resize(H, (B, B), interpolation=cv2.INTER_AREA); bpx = W/B
@@ -115,4 +90,10 @@ for name, d in layers.items():
         n = float(dd.sum()*bpx*bpx/100*(HD if name != 'bush' else 1.1)); print('  %-7s %-5s %8.0f' % (name, part, n)); total += n; coll += n if cm else 0
         tobj.append(f'trees 0, 360, 0.7, 1.4, {HD if name != 'bush' else 1.1}, 120, 1600, rigit_tree_{name}.mesh none rigit_forest_{name}_{part}.png -10 {cm}'.rstrip())
 print('approx trees %.0f, with collisions %.0f' % (total, coll))
+# trees in gardens, parks and yards, placed with the houses: x z scale species, see terrain/Forest.cpp
+import pickle as _pk, struct as _st
+_sp = ['oak', 'oak_2', 'oak_3', 'birch', 'spruce', 'spruce_2', 'bush_2']; _ht = [11., 13.5, 10.5, 12., 15., 12., 2.2]; _rg = np.random.default_rng(5); _g = _pk.load(open('gardens.pkl', 'rb')) if os.path.exists('gardens.pkl') else []
+with open(OUT+'rigit_gardens.bin', 'wb') as _f:
+    _f.write(b'RITG'+_st.pack('<I', len(_g)))
+    for _x, _z, _h, _k in _g: _s = int(_rg.choice([4, 5]) if _k == 'leafP' else _rg.choice([0, 1, 2, 3], p=[.34, .22, .26, .18])); _f.write(_st.pack('<fffI', _x, _z, float(np.clip(_h*1.12/_ht[_s], .36, 1.3)), _s))
 open('forests.tobj', 'w').write('\n'.join(tobj)+'\n')

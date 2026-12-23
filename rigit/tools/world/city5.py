@@ -44,13 +44,14 @@ EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arr
 BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
 sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
-TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []
+TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []
 MIDX = {m: i for i, m in enumerate(sheets5.MAT)}
 def emit(b, O, ex, ez, y0, tag=''):
     key = (int(O[0]//TILE), int(O[1]//TILE)); t = tiles.setdefault(key, dict(q=[], d=[], c=[])); c = np.array([(key[0]+.5)*TILE, (key[1]+.5)*TILE])
     for L, src in ((t['q'], b.q), (t['d'], b.d)):
         if not src: continue
         P = np.array([q[1] for q in src], np.float32); G = np.empty_like(P); G[..., 0] = O[0]-c[0]+P[..., 0]*ex[0]+P[..., 2]*ez[0]; G[..., 1] = y0+P[..., 1]; G[..., 2] = O[1]-c[1]+P[..., 0]*ex[1]+P[..., 2]*ez[1]; L.append((np.array([MIDX[q[0]] for q in src], np.uint8), G, np.array([q[2] for q in src], np.float32)))
+    GARD.extend((O[0]+x*ex[0]+z*ez[0], O[1]+x*ex[1]+z*ez[1], h, k) for x, z, h, k in getattr(b, 'trees', ()))
     yaw = math.degrees(math.atan2(-ex[1], ex[0]))
     for x0, x1, a, h, z0, z1 in b.c:
         m = O+ex*(x0+x1)/2+ez*(z0+z1)/2-c; t['c'].append((m[0]-(x1-x0)/2, m[0]+(x1-x0)/2, y0+a, y0+h, m[1]-(z1-z0)/2, m[1]+(z1-z0)/2, yaw)); P = poly(O, ex, ez, x0, x1, z0, z1)
@@ -208,5 +209,5 @@ for f in FR:
         if not br and sl < .07: high = yr > 430; k = ('cabin', 24, 28) if high or rng.random() < .3 else ('farm', 62, 66); b, ext = build(*k, O); place(b, (k[1], k[2]), O+ez*(6 if k[0] == 'cabin' else 3), ex, ez, yr, k[0], tol=2.2)
         q += rng.uniform(260, 760)
 np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w'))
-pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); sheets5.materials()
+pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); sheets5.materials()
 print('done, %.0f s' % (time.time()-T0), sum(count.values()), 'buildings,', sum(len(q[0]) for t in tiles.values() for q in t['q']), 'quads,', sum(len(q[0]) for t in tiles.values() for q in t['d']), 'detail quads,', sum(len(t['c']) for t in tiles.values()), 'boxes,', S.n, 'signs')

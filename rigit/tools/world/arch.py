@@ -3,7 +3,7 @@ x along the street, y up, z away from the street (the front is at z = 0 and face
 import math, numpy as np
 
 class B:
-    def __init__(s): s.q = []; s.d = []; s.c = []; s.lamps = []; s.h = 0.
+    def __init__(s): s.q = []; s.d = []; s.c = []; s.lamps = []; s.trees = []; s.h = 0.
     def quad(s, mat, P, uv, detail=False): (s.d if detail else s.q).append((mat, P, uv))
     def solid(s, *b): s.c.append(b); s.h = max(s.h, b[3])
     def walls(s, mat, x0, x1, y0, y1, z0, z1, tu, tv, faces='fbrl', detail=False, yb=None, off=0.):
@@ -50,15 +50,9 @@ class B:
             for i in range(1, n-1, 2):
                 P = [(cx+r1*math.cos(2*math.pi*k/n), y1, cz+r1*math.sin(2*math.pi*k/n)) for k in (0, i, i+1, min(i+2, n-1))]; s.quad(mat, P[::-1], ((0, 0), (1, 0), (1, 1), (0, 1)), detail)
     def tree(s, x, z, h, rng, kind=None):
-        """A small street or garden tree."""
-        m = kind or rng.choice(['leafA', 'leafB', 'leafC']); r = h*rng.uniform(.26, .34); y = h*.62; s.prism('bark', x, z, -.3, y, .17, .12, 3)
-        if m == 'leafP':
-            for a, b, q in ((.18, .62, .30), (.42, .84, .22), (.66, 1.0, .13)): s.prism('leafP', x, z, h*a, h*b, h*q, .02, 6)
-            return
-        t = rng.uniform(0, 1.5); R = [(y-r*.75, .5), (y+r*.05, 1.), (y+r*1.05, .10)]
-        for (ya, ra), (yb, rb) in zip(R, R[1:]):
-            for i in range(5):
-                a, b = t+2*math.pi/5*i, t+2*math.pi/5*(i+1); s.quad(m, ((x+r*ra*math.cos(b), ya, z+r*ra*math.sin(b)), (x+r*ra*math.cos(a), ya, z+r*ra*math.sin(a)), (x+r*rb*math.cos(a), yb, z+r*rb*math.sin(a)), (x+r*rb*math.cos(b), yb, z+r*rb*math.sin(b))), ((0, 0), (1, 0), (1, 1), (0, 1)), True)
+        """A small street or garden tree: only its place; the engine's forest plants it (forests.py, rigit_gardens.bin)."""
+        s.trees.append((x, z, h, kind or rng.choice(['leafA', 'leafB', 'leafC']))); [rng.uniform() for _ in range(2)]
+
     def lot(s, x0, x1, z0, z1, mat='asphalt', y=.07): s.quad(mat, ((x1, y, z0), (x0, y, z0), (x0, y, z1), (x1, y, z1)), ((x1/8, z0/8), (x0/8, z0/8), (x0/8, z1/8), (x1/8, z1/8)))
     def bays(s, x0, x1, z0, z1, y=.10):
         """Painted parking bays between x0 and x1, 2.7 m each."""
@@ -230,6 +224,7 @@ def park(rng, w, d):
 def farmstead(rng, w, d):
     b, _ = house(rng, 17, 30); q = B(); q.q, q.d, q.c = [], [], []
     def add(o, dx, dz):
+        b.trees += [(x+dx, z+dz, h, k) for x, z, h, k in o.trees]
         for L, src in ((b.q, o.q), (b.d, o.d)): L += [(m, tuple((p[0]+dx, p[1], p[2]+dz) for p in P), uv) for m, P, uv in src]
         b.c.extend((c[0]+dx, c[1]+dx, c[2], c[3], c[4]+dz, c[5]+dz) for c in o.c)
     o = B(); m = rng.choice(['barnr', 'barnr', 'barnw']); x0, x1, z1 = -6.5, 6.5, 19.; o.base(x0, x1, 0, z1); o.walls(m, x0, x1, .3, 5., 0, z1, 4., 4.); o.solid(x0, x1, -1, 8, 0, z1)      # a barn with a broken roof line
