@@ -15,7 +15,7 @@ for k, lk in enumerate(L):
             x0, x1 = r[0]*px - px/2, r[-1]*px + px/2; z0, z1 = j*px - px/2, j*px + px/2; b = len(vs)
             vs += [(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)]; fs += [(b, b+2, b+1), (b, b+3, b+2)]
     name = f'rigit_lake_{k}.mesh'
-    x = [f'<mesh><submeshes><submesh material="rigit_lake" usesharedvertices="false" use32bitindexes="true" operationtype="triangle_list"><faces count="{len(fs)}">']
+    x = [f'<mesh><submeshes><submesh material="rigit_sea" usesharedvertices="false" use32bitindexes="true" operationtype="triangle_list"><faces count="{len(fs)}">']
     x += [f'<face v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in fs]
     x.append(f'</faces><geometry vertexcount="{len(vs)}"><vertexbuffer positions="true" normals="true" texture_coords="1" texture_coord_dimensions_0="2">')
     x += [f'<vertex><position x="{a:.2f}" y="{b:.2f}" z="{c:.2f}"/><normal x="0" y="1" z="0"/><texcoord u="{a/12:.3f}" v="{c/12:.3f}"/></vertex>' for a, b, c in vs]
@@ -24,19 +24,4 @@ for k, lk in enumerate(L):
     open(OUT+f'rigit_lake_{k}.odef', 'w').write(f'{name}\n1, 1, 1\nstandard\nend\n')
     tobj.append(f'0, {OFF}, 0, 0, 0, 0, rigit_lake_{k}')
     print(lk['name'], 'water at %.1f m, %d triangles' % (lk['level'], len(fs)))
-open(OUT+'rigit_lakes.material', 'w').write("""material rigit_lake
-{
-  technique
-  {
-    pass
-    {
-      scene_blend alpha_blend
-      depth_write off
-      ambient 0.20 0.33 0.42
-      diffuse 0.18 0.32 0.42 0.82
-      specular 0.6 0.6 0.6 1 60
-    }
-  }
-}
-""")
 open('lakes.tobj', 'w').write('\n'.join(tobj)+'\n')

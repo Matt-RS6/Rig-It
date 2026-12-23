@@ -130,9 +130,10 @@ void GfxWater::PrepareWater()
     m_water_plane.d = 0;
 
     const auto type = App::gfx_water_mode->getEnum<GfxWaterMode>();
-    const bool full_gfx = type == GfxWaterMode::FULL_HQ || type == GfxWaterMode::FULL_FAST;
+    const bool full_gfx = false; // Rig It: our own water (rigit_sea.cg) needs a picture of the shore at most, never one of the sea floor
+    const bool mirror = type == GfxWaterMode::REFLECT || type == GfxWaterMode::FULL_HQ || type == GfxWaterMode::FULL_FAST;
 
-    if (full_gfx || type == GfxWaterMode::REFLECT)
+    if (mirror)
     {
         // Check prerequisites first
         const RenderSystemCapabilities* caps = Root::getSingleton().getRenderSystem()->getCapabilities();
@@ -248,7 +249,7 @@ void GfxWater::PrepareWater()
         if (full_gfx)
             m_waterplane_entity->setMaterialName("Examples/FresnelReflectionRefraction");
         else
-            m_waterplane_entity->setMaterialName("Examples/FresnelReflection");
+            m_waterplane_entity->setMaterialName("rigit_sea_mirror");
     }
     else
     {
@@ -257,7 +258,7 @@ void GfxWater::PrepareWater()
             m_water_plane,
             m_map_size.x * m_waterplane_mesh_scale, m_map_size.z * m_waterplane_mesh_scale, WAVEREZ, WAVEREZ, true, 1, 50, 50, Vector3::UNIT_Z, HardwareBuffer::HBU_DYNAMIC_WRITE_ONLY_DISCARDABLE);
         m_waterplane_entity = App::GetGfxScene()->GetSceneManager()->createEntity("plane", "WaterPlane");
-        m_waterplane_entity->setMaterialName("tracks/basicwater");
+        m_waterplane_entity->setMaterialName("rigit_sea");
     }
 
     m_waterplane_entity->setCastShadows(false);
@@ -400,36 +401,7 @@ void GfxWater::UpdateWater()
     }
 
     m_frame_counter++;
-    if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::FULL_FAST)
-    {
-        if (m_frame_counter % 2 == 1 || m_waterplane_force_update_pos)
-        {
-            m_reflect_cam->setOrientation(camera_rot);
-            m_reflect_cam->setPosition(camera_pos);
-            m_reflect_cam->setFOVy(camera_fov);
-            m_reflect_rtt_target->update();
-        }
-        if (m_frame_counter % 2 == 0 || m_waterplane_force_update_pos)
-        {
-            m_refract_cam->setOrientation(camera_rot);
-            m_refract_cam->setPosition(camera_pos);
-            m_refract_cam->setFOVy(camera_fov);
-            m_refract_rtt_target->update();
-        }
-    }
-    else if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::FULL_HQ)
-    {
-        m_reflect_cam->setOrientation(camera_rot);
-        m_reflect_cam->setPosition(camera_pos);
-        m_reflect_cam->setFOVy(camera_fov);
-        m_reflect_rtt_target->update();
-
-        m_refract_cam->setOrientation(camera_rot);
-        m_refract_cam->setPosition(camera_pos);
-        m_refract_cam->setFOVy(camera_fov);
-        m_refract_rtt_target->update();
-    }
-    else if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::REFLECT)
+    if (m_reflect_rtt_target) // Rig It: the one picture our water uses, see there
     {
         m_reflect_cam->setOrientation(camera_rot);
         m_reflect_cam->setPosition(camera_pos);

@@ -106,7 +106,7 @@ void RigItSettings::Preset(int level)
     App::gfx_shadow_type->setVal((int)(level == 0 ? GfxShadowType::NONE : GfxShadowType::PSSM)); App::gfx_shadow_quality->setVal(shadow[level]);
     App::gfx_texture_filter->setVal((int)(level == 0 ? GfxTexFilter::TRILINEAR : GfxTexFilter::ANISOTROPIC)); App::gfx_anisotropy->setVal(aniso[level]);
     App::gfx_envmap_enabled->setVal(level > 0); App::gfx_envmap_rate->setVal(level);
-    App::gfx_water_mode->setVal((int)(level == 0 ? GfxWaterMode::BASIC : level == 1 ? GfxWaterMode::REFLECT : GfxWaterMode::FULL_FAST));
+    App::gfx_water_mode->setVal((int)GfxWaterMode::BASIC);
     m_restart = true; m_new_map = true;
 }
 
@@ -128,7 +128,7 @@ void RigItSettings::DrawDisplay()
     this->Row("Shadows");                                                    this->Choice("##shadow", App::gfx_shadow_type, {{(int)GfxShadowType::NONE, "Off"}, {(int)GfxShadowType::PSSM, "On"}}, true);
     this->Row("Shadow quality");                                             this->Choice("##shq", App::gfx_shadow_quality, {{0, "Low"}, {1, "Medium"}, {2, "High"}, {3, "Very high"}}, true);
     this->Row("Trees and bushes");                                           this->Choice("##veg", App::gfx_vegetation_mode, {{(int)GfxVegetation::NONE, "None"}, {(int)GfxVegetation::x20PERC, "Few"}, {(int)GfxVegetation::x50PERC, "Half"}, {(int)GfxVegetation::FULL, "All"}}, false, true);
-    this->Row("Water");                                                      this->Choice("##water", App::gfx_water_mode, {{(int)GfxWaterMode::BASIC, "Simple"}, {(int)GfxWaterMode::REFLECT, "Reflections"}, {(int)GfxWaterMode::FULL_FAST, "Good"}, {(int)GfxWaterMode::FULL_HQ, "Best"}}, false, true);
+    this->Row("Water");                                                      this->Choice("##water", App::gfx_water_mode, {{(int)GfxWaterMode::BASIC, "Simple"}, {(int)GfxWaterMode::REFLECT, "Mirrors the shore"}}, false, true);
     this->Row("Texture sharpness");                                          this->Choice("##aniso", App::gfx_anisotropy, {{1, "Low"}, {4, "Medium"}, {8, "High"}, {16, "Best"}}, true);
     this->Row("Reflections on paint");                                       this->Toggle("##env", App::gfx_envmap_enabled, true);
     this->Row("Smoke, dust and steam");                                      { bool on = App::gfx_particles_mode->getInt() != 0; if (ImGui::Checkbox("##part", &on)) App::gfx_particles_mode->setVal(on ? 1 : 0); ImGui::PopItemWidth(); }

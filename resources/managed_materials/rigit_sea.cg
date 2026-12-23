@@ -1,0 +1,36 @@
+// Rig It: the sea, the lakes and the river: moving waves, the sky in them, the sun on them. MIRROR: with a real picture of the shore
+void sea_vs(float4 p : POSITION, out float4 oP : POSITION, out float4 oW : TEXCOORD0, out float4 oA : TEXCOORD1, out float2 oB : TEXCOORD2
+#ifdef MIRROR
+    , out float4 oS : TEXCOORD3
+#endif
+    , uniform float4x4 wvp, uniform float4x4 world, uniform float4 fog, uniform float3 eye, uniform float t)
+{
+    oP = mul(wvp, p); float3 w = mul(world, p).xyz; oW = float4(w - eye, saturate(fog.x * (oP.z - fog.y) * fog.w));
+    float2 q = w.xz - floor(eye.xz / 1024.0) * 1024.0;             // small numbers near the eye, or the waves would shake far out on the map; 1024 m holds whole pictures of every layer
+    oA = float4(q / 8.0 + float2(0.021, 0.013) * t, q / 32.0 - float2(0.0082, 0.0113) * t); oB = q / 128.0 + float2(-0.0031, 0.0026) * t;
+#ifdef MIRROR
+    oS = float4(0.5 * (oP.x + oP.w), 0.5 * (oP.w - oP.y), oP.z, oP.w);
+#endif
+}
+
+float4 sea_ps(float4 w : TEXCOORD0, float4 a : TEXCOORD1, float2 b : TEXCOORD2
+#ifdef MIRROR
+    , float4 s : TEXCOORD3
+#endif
+    , uniform sampler2D waves : TEXUNIT0
+#ifdef MIRROR
+    , uniform sampler2D mirror : TEXUNIT1
+#endif
+    , uniform float3 ambient, uniform float3 sun, uniform float4 sunDir, uniform float3 fogCol) : COLOR0
+{
+    float dist = length(w.xyz); float3 v = -w.xyz / dist;
+    float2 n2 = (tex2D(waves, a.xy).xy * 2 - 1) * saturate(1 - dist / 260) * 0.55 + (tex2D(waves, a.zw).xy * 2 - 1) * (0.25 + 0.75 * saturate(1 - dist / 1100)) * 0.65 + (tex2D(waves, b).xy * 2 - 1) * 0.50;
+    float3 n = normalize(float3(n2.x * 0.42, 1, n2.y * 0.42)); float nv = saturate(dot(n, v)); float f = 1 - nv; f = 0.03 + 0.90 * f * f * f * f * f;
+    float3 r = reflect(-v, n); float up = saturate(r.y * 1.6 + 0.04); float3 sky = lerp(fogCol * 0.97, ambient * float3(0.46, 0.78, 1.30), sqrt(up));
+#ifdef MIRROR
+    float3 seen = tex2D(mirror, s.xy / s.w + n.xz * 0.06).rgb; sky = lerp(seen, sky, 0.15);
+#endif
+    float day = saturate(sunDir.y * 2.2); float3 deep = ambient * float3(0.050, 0.150, 0.185) + sun * day * float3(0.012, 0.050, 0.058);
+    float3 h = normalize(v + sunDir.xyz); float glint = pow(saturate(dot(n, h)), 340) * 1.8 + pow(saturate(dot(n, h)), 60) * 0.10; float3 c = lerp(deep, sky, f) + sun * (glint * (1 - sunDir.w) * saturate(sunDir.y * 8));
+    return float4(lerp(c, fogCol, w.w), saturate(0.80 + f + dist / 400));
+}
