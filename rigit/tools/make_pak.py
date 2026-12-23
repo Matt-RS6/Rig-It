@@ -10,15 +10,16 @@ def pack(files):
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name in sorted(files):
             info = zipfile.ZipInfo(name, EPOCH); info.compress_type = zipfile.ZIP_DEFLATED; info.external_attr = 0o644 << 16
+            if name.endswith("/"): info.compress_type = zipfile.ZIP_STORED; info.external_attr = 0o755 << 16 | 0x10
             z.writestr(info, files[name])
     return buf.getvalue()
 
 def folder(path):  # files directly in the folder, not deeper
     return {f: open(os.path.join(path, f), "rb").read() for f in os.listdir(path) if os.path.isfile(os.path.join(path, f))}
 
-def again(path):  # the same archive with fixed dates
+def again(path):  # the same archive with fixed dates; empty folders count (skeleton.zip)
     with zipfile.ZipFile(path) as z:
-        return pack({n: z.read(n) for n in z.namelist() if not n.endswith("/")})
+        return pack({n: z.read(n) for n in z.namelist()})
 
 def main(resources, out):
     parts = {}
