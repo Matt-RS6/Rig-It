@@ -84,6 +84,10 @@ public:
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
     void               setDecals(std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< see DecalSkin.h
     void               setVisible(bool visible);
+    void               Drive(Ogre::Vector3 centre, Ogre::Quaternion rot, Ogre::Vector3 velocity, float yaw_rate); //!< Rig It: moved along a road by a driver (gameplay/Traffic). A knock makes it a loose thing again
+    bool               isDriven() const { return m_driven; }
+    void               setMaterial(int part, std::string const& name, std::string const& group);
+    void               setViewDistance(float metres);
     void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
     void               detachAll();
 
@@ -114,6 +118,7 @@ private:
     float              m_hit = 0.f, m_shock = 0.f, m_jolt = 0.f;
     int                m_held = 0;                                          //!< frames it stays put after carryTo()
     bool               m_asleep = false;
+    bool               m_driven = false; Ogre::Vector3 m_drive_vel = Ogre::Vector3::ZERO, m_drive_spin = Ogre::Vector3::ZERO, m_shoved = Ogre::Vector3::ZERO;
     bool               m_removed = false;
     Ogre::SceneNode*   m_node = nullptr;
     Ogre::Entity*      m_entity = nullptr;

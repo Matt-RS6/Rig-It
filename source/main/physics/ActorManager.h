@@ -27,6 +27,7 @@
 #include "Application.h"
 #include "CmdKeyInertia.h"
 #include "LooseItem.h"
+#include "Traffic.h"
 #include "Network.h"
 #include "RigDef_Prerequisites.h"
 #include "ScriptEvents.h"
@@ -127,6 +128,7 @@ public:
 
     ActorPtrVec& GetActors() { return m_actors; };
     LooseItemManager& GetLooseItems() { return m_loose_items; }
+    Traffic&          GetTraffic() { return m_traffic; }
     std::vector<ActorPtr> GetLocalActors();
 
     std::pair<ActorPtr, float> GetNearestActor(Ogre::Vector3 position);
@@ -154,6 +156,7 @@ private:
     Ogre::Timer         m_net_timer;
 
     // Physics
+    Traffic             m_traffic;                        //!< Rig It: the other cars
     LooseItemManager    m_loose_items;                    //!< Rig It: crates, cans, parts - not vehicles
     ActorPtrVec         m_actors;                         //!< Use `MSG_SIM_{SPAWN/DELETE}_ACTOR_REQUESTED`
     ActorInstanceID_t   m_actor_next_instance_id          = 1;     //!< Unique sequential ID for each Actor

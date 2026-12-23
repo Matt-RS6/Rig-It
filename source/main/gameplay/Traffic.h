@@ -1,0 +1,64 @@
+/*
+    This source file is part of Rig It, a game built on Rigs of Rods.
+    Licensed under the GNU General Public License version 3, like the rest.
+*/
+
+/// @file
+/// @brief Rig It: the other cars. They follow the lanes in rigit_traffic.bin (rigit/tools/world/traffic.py), keep their distance, stop at signs
+///        and lights and for you. Hit one hard enough and its driver lets go: from then on it is a loose thing with a car's weight.
+
+#pragma once
+
+#include "Application.h"
+#include "LooseItem.h"
+
+#include <OgreVector3.h>
+#include <deque>
+#include <random>
+#include <unordered_map>
+#include <vector>
+
+namespace RoR {
+
+class Traffic
+{
+public:
+    void Load(std::string const& resource_group);                       //!< The lanes of this map, if it has any
+    void Clear();
+    void Update(ActorPtrVec& actors, float dt);                         //!< main thread, vehicles halted, before LooseItemManager::PrepareFrame()
+    int  CountCars() const { return (int)m_cars.size(); }
+    bool IsLoaded() const { return !m_lanes.empty(); }
+
+private:
+    struct Lane { unsigned char cls, speed, control, zone; int node; std::vector<Ogre::Vector3> p; std::vector<unsigned> next; float length; };
+    struct Piece { std::vector<Ogre::Vector3> p; std::vector<float> s, cap; int lane, control, node, turn; float length, limit; };       //!< lane -1: the way across a junction; turn: -1 left, 0, 1 right
+    struct Obstacle { Ogre::Vector3 at, dir, vel; float half_length, half_width; int car; };
+    struct Car
+    {
+        LooseItemPtr       body;
+        std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
+        float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
+        Ogre::Vector3      pos, dir; float brake = 0.f;
+    };
+
+    Piece        MakePiece(std::vector<Ogre::Vector3> const& p, float limit, float manner) const;
+    void         Extend(Car& c);                                        //!< Decide where it goes next, far enough ahead
+    Ogre::Vector3 Along(Car const& c, float ds) const;                  //!< The place ds metres further along its way
+    float        Gap(Car const& c, int index, float shift, float reach, Obstacle const*& who) const; //!< Metres free ahead when it drives `shift` metres right of its lane
+    float        Pilot(Car& c, int index, float dt);                    //!< The speed change its driver wants
+    bool         Spawn(Ogre::Vector3 const& around, Ogre::Vector3 const& eye, Ogre::Vector3 const& look);
+    void         Place(Car& c, float dt);
+    int          Light(int control) const;                              //!< 0 red, 1 yellow, 2 green
+    float        Rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(m_rng); }
+
+    std::vector<Lane>  m_lanes;
+    std::unordered_map<int, std::vector<std::pair<unsigned, unsigned>>> m_grid;     //!< cell -> (lane, point)
+    std::vector<std::pair<float, std::pair<unsigned, unsigned>>> m_near;            //!< running sum of cars wanted -> (lane, point), around the player
+    std::vector<Car>   m_cars;
+    std::vector<Obstacle> m_obstacles;
+    std::mt19937       m_rng{ 1967 };
+    float              m_next_spawn = 0.f, m_target = 0.f, m_count_t = 0.f, m_took = 0.f;
+    bool               m_defined = false;
+};
+
+} // namespace RoR

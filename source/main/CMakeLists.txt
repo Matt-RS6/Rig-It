@@ -32,6 +32,7 @@ set(SOURCE_FILES
         gameplay/TorqueCurve.{h,cpp}
         gameplay/TyrePressure.{h,cpp}
         gameplay/VehicleAI.{h,cpp}
+        gameplay/Traffic.{h,cpp}
         gfx/AdvancedScreen.h
         gfx/ColoredTextAreaOverlayElement.{h,cpp}
         gfx/ColoredTextAreaOverlayElementFactory.h

@@ -165,6 +165,8 @@ bool GameContext::LoadTerrain(std::string const& filename_part)
         return false; // Message box already displayed
     }
 
+    m_actor_manager.GetTraffic().Load(m_terrain->getTerrainFileResourceGroup());
+
     // Initialize envmap textures by rendering center of map
     Ogre::Vector3 center = m_terrain->getMaxTerrainSize() / 2;
     center.y = m_terrain->getHeightAt(center.x, center.z) + 1.0f;

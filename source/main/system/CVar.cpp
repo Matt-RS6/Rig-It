@@ -154,6 +154,8 @@ void Console::cVarSetupBuiltins()
     App::io_outgauge_id          = this->cVarCreate("io_outgauge_id",          "OutGauge ID",                CVAR_ARCHIVE | CVAR_TYPE_INT);
     App::io_discord_rpc          = this->cVarCreate("io_discord_rpc",          "Discord Rich Presence",      CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
     App::io_invert_orbitcam      = this->cVarCreate("io_invert_orbitcam",      "Invert orbit camera",        CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
+    App::rigit_traffic = this->cVarCreate("rigit_traffic", "Rig It traffic", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::rigit_people = this->cVarCreate("rigit_people", "Rig It people", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_speed = this->cVarCreate("io_look_speed", "Rig It mouse speed", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_smooth = this->cVarCreate("io_look_smooth", "Rig It camera smoothing", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_invert = this->cVarCreate("io_look_invert", "Rig It mouse upside down", CVAR_ARCHIVE | CVAR_TYPE_BOOL, "false");

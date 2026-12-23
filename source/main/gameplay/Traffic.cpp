@@ -1,0 +1,300 @@
+/*
+    This source file is part of Rig It, a game built on Rigs of Rods.
+    Licensed under the GNU General Public License version 3, like the rest.
+*/
+
+#include "Traffic.h"
+
+#include "Actor.h"
+#include "ActorManager.h"
+#include "CameraManager.h"
+#include "Character.h"
+#include "GameContext.h"
+
+#include <OgreDataStream.h>
+#include <OgreMaterialManager.h>
+#include <OgreResourceGroupManager.h>
+#include <OgreTechnique.h>
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdlib>
+
+using namespace Ogre;
+using namespace RoR;
+
+static const float CELL = 128.f, MPH = 0.44704f, SEE = 95.f;           // SEE: how far a driver plans ahead
+static const char* const GROUP = "RigItItemsRG";
+struct Model { const char* name; float l, h, w, kg; float share; int colours; };
+static const Model MODELS[] = { { "sedan", 4.75f, 1.42f, 1.84f, 1350.f, 30.f, 14 }, { "hatch", 4.05f, 1.43f, 1.74f, 1050.f, 17.f, 14 }, { "wagon", 4.8f, 1.46f, 1.84f, 1450.f, 12.f, 14 }, { "suv", 4.8f, 1.78f, 1.94f, 1950.f, 13.f, 14 },
+    { "pickup", 5.45f, 1.74f, 1.98f, 1900.f, 15.f, 14 }, { "van", 5.15f, 2.02f, 2.0f, 1950.f, 7.f, 14 }, { "boxtruck", 7.2f, 3.05f, 2.34f, 5200.f, 4.f, 4 }, { "bus", 10.9f, 3.02f, 2.52f, 11000.f, 2.f, 3 } };
+
+static int CellOf(float x, float z) { return (int)std::floor(x / CELL) * 4096 + (int)std::floor(z / CELL); }
+static float Flat(Vector3 const& a, Vector3 const& b) { return std::hypot(a.x - b.x, a.z - b.z); }
+
+void Traffic::Load(std::string const& group)
+{
+    this->Clear(); m_lanes.clear(); m_grid.clear();
+    try
+    {
+        if (!ResourceGroupManager::getSingleton().resourceExists(group, "rigit_traffic.bin")) return;
+        DataStreamPtr f = ResourceGroupManager::getSingleton().openResource("rigit_traffic.bin", group);
+        struct { char tag[4]; uint32 version, count; } head; if (f->read(&head, 12) != 12 || memcmp(head.tag, "RITR", 4) != 0 || head.version != 1 || head.count > 200000) { LOG("[RigIt|Traffic] unknown file"); return; }
+        m_lanes.resize(head.count);
+        for (Lane& l : m_lanes)
+        {
+            unsigned char a[4]; uint16 n[2]; int32 node; f->read(a, 4); f->read(n, 4); if (f->read(&node, 4) != 4) throw std::runtime_error("cut short");
+            l.cls = a[0]; l.speed = a[1]; l.control = a[2]; l.zone = a[3]; l.node = node; l.p.resize(n[0]); l.next.resize(n[1]); l.length = 0.f;
+            for (Vector3& p : l.p) { float q[3]; f->read(q, 12); p = Vector3(q[0], q[1], q[2]); }
+            for (unsigned& k : l.next) { uint32 q; f->read(&q, 4); k = q; }
+            for (size_t i = 1; i < l.p.size(); i++) l.length += (l.p[i] - l.p[i - 1]).length();
+        }
+        for (Lane& l : m_lanes) l.next.erase(std::remove_if(l.next.begin(), l.next.end(), [&](unsigned k) { return k >= m_lanes.size() || m_lanes[k].p.size() < 2; }), l.next.end());
+        for (unsigned i = 0; i < m_lanes.size(); i++) if (m_lanes[i].p.size() > 1) for (unsigned k = 0; k + 1 < m_lanes[i].p.size(); k++) m_grid[CellOf(m_lanes[i].p[k].x, m_lanes[i].p[k].z)].push_back({ i, k });
+        LOG("[RigIt|Traffic] " + TOSTRING(m_lanes.size()) + " lanes");
+    }
+    catch (std::exception& e) { LOG(std::string("[RigIt|Traffic] ") + e.what()); m_lanes.clear(); m_grid.clear(); }
+}
+
+void Traffic::Clear()
+{
+    LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems();
+    for (Car& c : m_cars) if (c.body && !c.body->isRemoved()) items.Remove(c.body->getId());
+    m_cars.clear(); m_target = 0.f; m_count_t = 0.f;
+}
+
+/// 40 seconds round: see sheets5.py. The lamps are an animated texture; ask it which picture is up, so the drivers see what you see
+int Traffic::Light(int control) const
+{
+    MaterialPtr m = MaterialManager::getSingleton().getByName(control == 2 ? "rigit_b_siga" : "rigit_b_sigb"); if (!m || m->getNumTechniques() == 0) return 2;
+    Pass* p = m->getTechnique(0)->getPass(0); if (!p || p->getNumTextureUnitStates() == 0) return 2;
+    const int k = ((int)p->getTextureUnitState(0)->getCurrentFrame() + (control == 2 ? 0 : 4)) % 8; return k < 3 ? 2 : k == 3 ? 1 : 0;
+}
+
+Traffic::Piece Traffic::MakePiece(std::vector<Vector3> const& p, float limit, float manner) const
+{
+    Piece q; q.p = p; q.lane = -1; q.control = 0; q.node = -1; q.turn = 0; q.limit = limit; q.s.assign(p.size(), 0.f); q.cap.assign(p.size(), limit);
+    for (size_t i = 1; i < p.size(); i++) q.s[i] = q.s[i - 1] + (p[i] - p[i - 1]).length();
+    q.length = q.s.back();
+    for (size_t i = 1; i + 1 < p.size(); i++)                           // slower round bends
+    {
+        const Vector3 a = p[i] - p[i - 1], b = p[i + 1] - p[i]; const float turn = std::abs(std::remainder(std::atan2(b.z, b.x) - std::atan2(a.z, a.x), Math::TWO_PI)), len = 0.5f * (std::hypot(a.x, a.z) + std::hypot(b.x, b.z));
+        if (turn > 0.01f && len > 0.1f) q.cap[i] = std::min(limit, std::max(3.2f, std::sqrt(2.3f * manner * len / turn)));
+    }
+    return q;
+}
+
+void Traffic::Extend(Car& c)
+{
+    while (true)
+    {
+        float ahead = -c.s; for (size_t i = c.at; i < c.way.size(); i++) ahead += c.way[i].length;
+        if (ahead > SEE + 25.f || c.way.size() > 40) break;
+        const Piece& last = c.way.back(); if (last.lane < 0) break;
+        const Lane& from = m_lanes[last.lane]; if (from.next.empty()) break;
+        const Vector3 A = last.p.back(), da = (last.p.back() - last.p[last.p.size() - 2]).normalisedCopy();
+        // straight on more often than not, big roads rather than small ones, and off the highway now and then
+        std::vector<float> w; float sum = 0.f;
+        for (unsigned k : from.next)
+        {
+            const Lane& to = m_lanes[k]; const float along = da.dotProduct((to.p[1] - to.p[0]).normalisedCopy());
+            float x = 0.25f + 1.6f * std::max(0.f, along) * std::max(0.f, along); if (to.cls == 3 && from.cls != 3) x *= 0.3f; if (to.cls == 2 && from.cls == 3) x *= 3.f; if (to.cls == 3 && to.zone == 4) x *= 0.3f; if (to.cls == 4 && from.cls == 0) x *= 0.30f; if (to.cls == 4 && from.cls != 0 && from.cls != 4) x *= 0.8f; if (along < -0.5f && from.next.size() > 1) x *= 0.05f;
+            w.push_back(x); sum += x;
+        }
+        float r = this->Rnd(0.f, sum); size_t pick = 0; while (pick + 1 < w.size() && r > w[pick]) { r -= w[pick]; pick++; }
+        const unsigned k = from.next[pick]; const Lane& to = m_lanes[k]; const Vector3 B = to.p[0], db = (to.p[1] - to.p[0]).normalisedCopy(); const float gap = (B - A).length();
+        const float side = da.x * db.z - da.z * db.x, straight = da.dotProduct(db);
+        if (gap > 1.5f)
+        {
+            const float h = gap * (straight < -0.3f ? 0.62f : 0.39f); std::vector<Vector3> p; const int n = std::max(4, std::min(14, (int)(gap / 2.2f)));
+            for (int i = 0; i <= n; i++) { const float t = (float)i / n, u = 1.f - t; p.push_back(A * (u * u * u) + (A + da * h) * (3.f * u * u * t) + (B - db * h) * (3.f * u * t * t) + B * (t * t * t)); }
+            Piece q = this->MakePiece(p, std::min(from.speed, to.speed) * MPH * c.manner, c.manner); q.node = from.node; q.turn = straight > 0.8f ? 0 : side > 0.f ? 1 : -1; c.way.back().turn = q.turn; c.way.push_back(q);
+        }
+        Piece q = this->MakePiece(to.p, to.speed * MPH * c.manner, c.manner); q.lane = (int)k; q.control = to.control; q.node = to.node; c.way.push_back(q);
+    }
+    while (c.at > 1) { c.way.pop_front(); c.at--; }
+}
+
+Vector3 Traffic::Along(Car const& c, float ds) const
+{
+    int i = c.at; float s = c.s + ds;
+    while (s < 0.f && i > 0) { i--; s += c.way[i].length; }
+    while (s > c.way[i].length && i + 1 < (int)c.way.size()) { s -= c.way[i].length; i++; }
+    const Piece& q = c.way[i];
+    if (s <= 0.f) return q.p[0] + (q.p[0] - q.p[1]).normalisedCopy() * -s;
+    if (s >= q.length) return q.p.back() + (q.p.back() - q.p[q.p.size() - 2]).normalisedCopy() * (s - q.length);
+    const size_t k = std::upper_bound(q.s.begin(), q.s.end(), s) - q.s.begin(); const float f = (s - q.s[k - 1]) / std::max(1e-4f, q.s[k] - q.s[k - 1]); return q.p[k - 1] + (q.p[k] - q.p[k - 1]) * f;
+}
+
+float Traffic::Gap(Car const& c, int index, float shift, float reach, Obstacle const*& who) const
+{
+    float gap = 1e4f; const float front = c.len;
+    for (Obstacle const& o : m_obstacles)
+    {
+        if (o.car == index) continue; if (c.ghost > 0.f && o.car >= 0 && m_cars[o.car].crashed < 0.f) continue; const Vector3 to = o.at - c.pos; const float far_ = std::hypot(to.x, to.z); if (far_ > reach + o.half_length + 6.f || std::abs(to.y) > 4.5f || to.dotProduct(c.dir) < -1.f) continue;
+        Vector3 was = this->Along(c, front * 0.5f - 2.2f);
+        for (float d = front * 0.5f; d < reach + front; d += 2.2f)
+        {
+            const Vector3 at = this->Along(c, d); Vector3 p = at; if (shift != 0.f) { const Vector3 u = (at - was).normalisedCopy(); const float k = d < front + 3.f ? c.shift + (shift - c.shift) * std::max(0.f, d - front) / 3.f : shift; p += Vector3(-u.z, 0.f, u.x) * k; } was = at;
+            const Vector3 q = p - o.at; const float along = q.x * o.dir.x + q.z * o.dir.z, across = std::abs(q.x * o.dir.z - q.z * o.dir.x);
+            if (std::abs(along) < o.half_length + 0.4f && across < o.half_width + c.wid + 0.35f) { const float g = d - front - 0.6f; if (g < gap) { gap = g; who = &o; } break; }
+        }
+    }
+    return gap;
+}
+
+float Traffic::Pilot(Car& c, int index, float dt)
+{
+    const float COMFORT = 2.4f; float free = 40.f; const float v = c.v;
+    // the road itself: limits and bends, as far ahead as it takes to slow down for them
+    float base = -c.s; const float look = std::min(SEE, 14.f + v * v / (2.f * COMFORT) + v);
+    for (int i = c.at; i < (int)c.way.size() && base < look; base += c.way[i].length, i++)
+    {
+        const Piece& q = c.way[i]; if (i > c.at) free = std::min(free, std::sqrt(q.limit * q.limit + 2.f * COMFORT * std::max(0.f, base))); else free = std::min(free, q.limit);
+        for (size_t k = 0; k < q.s.size(); k++) { const float d = base + q.s[k]; if (d > -1.f && d < look && q.cap[k] < free) free = std::min(free, std::sqrt(q.cap[k] * q.cap[k] + 2.f * COMFORT * std::max(0.f, d - 1.f))); }
+    }
+    // who is in the way
+    const float reach = std::min(70.f, 9.f + v * 2.6f + v * v / 6.f), front = c.len; Obstacle const* who = nullptr; float gap = this->Gap(c, index, c.shift, reach, who), lead = 0.f; const bool player = who && who->car == -2;
+    if (who) lead = std::max(0.f, who->vel.dotProduct(this->Along(c, front + gap + 2.f) - this->Along(c, front + gap + 1.f)));
+    // something stands there and stays there: go round it, on the left, when nobody comes the other way
+    const Piece& on = c.way[c.at]; const bool fixed = who && who->vel.squaredLength() < 0.2f && (who->car < 0 || m_cars[who->car].crashed >= 0.f); if (fixed && c.shift_to == 0.f) gap = std::max(0.f, gap - 3.f);   // room to steer out
+    if (c.shift_to == 0.f && fixed && v < 0.4f && gap < 9.f && c.stood > (player ? 9.f : 4.f) && (on.lane < 0 || on.control < 2 || on.length - c.s > 30.f || c.stood > 45.f))
+    {
+        Obstacle const* w2 = nullptr; const float need = -(who->half_width + c.wid + 0.75f) - (0.f); const float side = std::max(-4.2f, std::min(-3.f, need));
+        if (this->Gap(c, index, side, 42.f, w2) > 38.f) c.shift_to = side; else if (c.stood > 25.f && this->Gap(c, index, 3.f, 25.f, w2) > 20.f) c.shift_to = 3.f;
+    }
+    else if (c.shift_to != 0.f) { Obstacle const* w2 = nullptr; free = std::min(free, 5.5f); if (this->Gap(c, index, 0.f, 13.f, w2) > 12.f && v > 0.5f) c.shift_to = 0.f; }
+    const float slide = std::min(1.8f, v * 0.75f) * dt; c.shift += Math::Clamp(c.shift_to - c.shift, -slide, slide); c.shift_r += (c.shift - c.shift_r) * std::min(1.f, v * dt / (c.len * 1.1f));
+    // the end of this lane: signs and lights
+    const Piece& here = c.way[c.at];
+    if (here.lane >= 0 && here.control > 0 && c.cleared_node != here.node)
+    {
+        const float d = here.length - c.s - front; bool stop = false;
+        if (d < 60.f)
+        {
+            const Vector3 end = here.p.back(); const Vector3 ed = (here.p.back() - here.p[here.p.size() - 2]).normalisedCopy(); bool busy = false, crossing = false;
+            for (int k = 0; k < (int)m_cars.size(); k++)
+            {
+                if (k == index || m_cars[k].crashed >= 0.f) continue; Car const& o = m_cars[k]; Piece const& w = o.way[o.at]; if (std::abs(o.pos.y - end.y) > 5.f) continue;
+                if (w.lane < 0 && w.node == here.node && Flat(o.pos, end) < 45.f) { if (o.dir.dotProduct(ed) < 0.93f || o.v < 1.f) busy = true; }                                       // someone is on the crossing
+                else if (w.lane >= 0 && w.node == here.node)
+                {
+                    if (o.cleared_node == here.node && o.dir.dotProduct(ed) < 0.93f) { busy = true; continue; }                                                             // and someone else is just setting off
+                    const float od = w.length - o.s - o.len, t = od / std::max(1.5f, o.v); const float facing = o.dir.dotProduct(ed); const bool runs = w.control == 0 || (w.control >= 2 && w.control <= 3 && this->Light(w.control) == 2);
+                    if (runs && t < 4.2f && (here.control == 1 || here.control == 4 || (here.turn < 0 && facing < -0.7f && w.turn >= 0))) crossing = true;                      // they have the right of way
+                    if (here.control == 1 && w.control == 1 && od < 4.f && o.wait > c.wait + 0.05f) crossing = true;                                                         // first come, first served
+                }
+            }
+            if (here.control == 1) stop = c.wait < 1.1f || (busy && c.stood < 14.f) || (crossing && c.stood < 11.f);
+            else if (here.control == 4) stop = crossing && c.stood < 9.f;
+            else { const int l = this->Light(here.control); stop = l == 0 || (l == 1 && d > v * v / (2.f * 3.4f)) || (here.turn < 0 && crossing) || (busy && d < 3.f && c.stood < 6.f); }
+            if (d < 2.6f && v < 0.4f) c.wait += dt;
+        }
+        if (stop) { if (d - 0.3f < gap) { gap = std::max(0.f, d - 0.3f); lead = 0.f; } }
+        else if (d < 1.5f) { c.cleared_node = here.node; c.wait = 0.f; }
+    }
+    if (here.lane < 0) c.cleared_node = -1;
+
+    free = std::max(1.5f, free); const float A = 1.9f, B = 2.6f, closing = v - lead, want = 1.6f + std::max(0.f, v * 1.05f + v * closing / (2.f * std::sqrt(A * B)));
+    float a = A * (1.f - std::pow(v / free, 4.f)); if (v > free) a = std::max(-3.5f, (free - v) * 1.4f);
+    if (gap < 1e3f) a = std::min(a, A * (1.f - std::pow(v / free, 4.f) - (want / std::max(0.25f, gap)) * (want / std::max(0.25f, gap))));
+    if (gap < 0.4f) a = -8.f;
+    if (v < 0.25f) c.stood += dt; else if (v > 2.f) c.stood = 0.f;
+    // stuck behind each other for good: one of them squeezes past
+    if (c.stood > (here.lane < 0 ? 3.f + (index % 5) * 1.1f : 80.f + (index % 7) * 5.f) && !player && !(here.control >= 2 && here.control <= 3 && this->Light(here.control) != 2)) { c.ghost = 5.f; c.stood = 0.f; }
+    c.ghost = std::max(0.f, c.ghost - dt); return Math::Clamp(a, -8.f, A);
+}
+
+void Traffic::Place(Car& c, float dt)
+{
+    // it stands on its axles: the rear follows the front round corners
+    const float half = c.len * 0.60f; Vector3 f = this->Along(c, half), r = this->Along(c, -half); if (c.shift != 0.f || c.shift_r != 0.f) { const Vector3 u = (f - r).normalisedCopy(), n(-u.z, 0.f, u.x); f += n * c.shift; r += n * c.shift_r; } Vector3 d = f - r; if (d.squaredLength() < 0.01f) return; d.normalise();
+    const Vector3 side = d.crossProduct(Vector3::UNIT_Y).normalisedCopy(), up = side.crossProduct(d); const Quaternion q(d, up, side); const Vector3 at = (f + r) * 0.5f + up * c.body->getHalfSize().y;
+    const Vector3 before = c.dir; c.dir = d; c.pos = (f + r) * 0.5f; const float yaw = dt > 1e-4f ? std::remainder(std::atan2(before.z, before.x) - std::atan2(d.z, d.x), Math::TWO_PI) / dt : 0.f;
+    c.body->Drive(at, q, d * c.v, Math::Clamp(yaw, -2.f, 2.f));
+}
+
+bool Traffic::Spawn(Vector3 const& around, Vector3 const& eye, Vector3 const& look)
+{
+    for (int tries = 0; tries < 6; tries++)
+    {
+        if (m_near.empty()) return false; const float a = this->Rnd(0.f, m_near.back().first);      // by the metre, busy roads first
+        const auto pick = std::lower_bound(m_near.begin(), m_near.end(), a, [](std::pair<float, std::pair<unsigned, unsigned>> const& q, float x) { return q.first < x; })->second; const Lane& l = m_lanes[pick.first]; if (l.length < 14.f) continue;
+        const Vector3 p = l.p[pick.second]; const float d = Flat(p, eye); if (d < 125.f || d > 400.f) continue;
+        const Vector3 to = p - eye; if (d < 240.f && to.normalisedCopy().dotProduct(look) > 0.35f) continue;      // not out of thin air
+        bool free = true; for (Obstacle const& o : m_obstacles) if (o.at.squaredDistance(p) < 17.f * 17.f) { free = false; break; } if (!free) continue;
+        float sum = 0.f; for (Model const& m : MODELS) sum += m.share; float x = this->Rnd(0.f, sum); int k = 0; while (k + 1 < 8 && x > MODELS[k].share) { x -= MODELS[k].share; k++; } if (k == 7 && (l.cls == 3 || l.zone > 3)) k = 0; const Model& m = MODELS[k];
+        Car c; c.manner = this->Rnd(0.86f, 1.12f); c.len = m.l * 0.5f; c.wid = m.w * 0.5f; float s = 0.f; for (unsigned i = 1; i <= pick.second; i++) s += (l.p[i] - l.p[i - 1]).length(); if (l.length - s < 8.f || s < 1.f) continue;
+        std::vector<Vector3> lead = { l.p[0] - (l.p[1] - l.p[0]).normalisedCopy() * 12.f, l.p[0] }; c.way.push_back(this->MakePiece(lead, l.speed * MPH, 1.f));
+        Piece q = this->MakePiece(l.p, l.speed * MPH * c.manner, c.manner); q.lane = (int)pick.first; q.control = l.control; q.node = l.node; c.way.push_back(q); c.at = 1; c.s = s; c.v = std::min(q.limit * 0.8f, std::sqrt(2.f * 2.f * std::max(0.f, l.length - s - 6.f)));
+        LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems(); c.body = items.Spawn(std::string("car_") + m.name, p, 0.f); if (!c.body) return false;
+        const int col = std::uniform_int_distribution<int>(0, m.colours - 1)(m_rng); c.body->setMaterial(0, "rigit_car_paint_" + TOSTRING(k == 7 ? 10 : col), GROUP); c.body->setViewDistance(420.f);
+        this->Extend(c); c.dir = (l.p[pick.second + 1] - p).normalisedCopy(); this->Place(c, 0.f); m_cars.push_back(c); return true;
+    }
+    return false;
+}
+
+void Traffic::Update(ActorPtrVec& actors, float dt)
+{
+    struct Took { float& t; std::chrono::steady_clock::time_point a; ~Took() { t = t * 0.95f + 0.05f * std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - a).count(); } } took{ m_took, std::chrono::steady_clock::now() };
+    if (m_lanes.empty() || dt <= 0.f) return;
+    LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems(); const float wanted = App::rigit_traffic->getFloat();
+    if (!m_defined) { for (Model const& m : MODELS) items.Define(std::string("car_") + m.name, std::string("rigit_car_") + m.name + ".mesh", Vector3(m.l, m.h, m.w), 0, m.kg); m_defined = true; }
+    Character* person = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); if (!person && !mine) return;
+    const Vector3 me = mine ? mine->getPosition() : person->getPosition(); SceneNode* cam = App::GetCameraManager()->GetCameraNode(); const Vector3 eye = cam->getPosition(), look = cam->getOrientation() * Vector3::NEGATIVE_UNIT_Z;
+
+    // what there is to look out for
+    m_obstacles.clear();
+    for (int i = 0; i < (int)m_cars.size(); i++)
+    {
+        Car& c = m_cars[i]; if (!c.body || c.body->isRemoved()) { c.crashed = 1e6f; continue; }
+        if (c.crashed < 0.f && !c.body->isDriven()) { c.crashed = 0.f; c.v = 0.f; c.way.clear(); }                   // someone ran into it
+        if (c.crashed >= 0.f) { c.pos = c.body->getPosition(); c.dir = c.body->getRotation() * Vector3::UNIT_X; }
+        m_obstacles.push_back({ c.pos, c.dir, c.crashed >= 0.f ? c.body->getVelocity() : c.dir * c.v, c.len, c.wid, i });
+    }
+    for (ActorPtr& a : actors)
+    {
+        if (a->ar_state == ActorState::DISPOSED || a->ar_state == ActorState::NETWORKED_HIDDEN || a->ar_num_nodes == 0) continue; const Vector3 p = a->getPosition(); if (Flat(p, me) > 420.f) continue;
+        const AxisAlignedBox& b = a->ar_bounding_box; Vector3 d = a->getDirection(); d.y = 0.f; if (d.normalise() < 0.1f) d = Vector3::UNIT_X; const Vector3 mid = b.getCenter(), s = b.getHalfSize(); if (s.x + s.z > 14.f) continue;
+        // its box lies along the map; the car in it lies along its own direction
+        const float cx = std::abs(d.x), cz = std::abs(d.z), den = std::max(0.2f, std::abs(cx * cx - cz * cz)); float hl, hw; if (std::abs(cx - cz) > 0.35f) { hl = (s.x * cx - s.z * cz) / (cx * cx - cz * cz); hw = (s.z * cx - s.x * cz) / (cx * cx - cz * cz); } else { hl = std::max(s.x, s.z) * 0.95f; hw = 1.0f; } (void)den;
+        m_obstacles.push_back({ Vector3(mid.x, b.getMinimum().y, mid.z), d, a->ar_nodes[0].Velocity, Math::Clamp(hl, 0.6f, 9.f), Math::Clamp(hw, 0.6f, 1.5f), a == mine ? -2 : -1 });
+    }
+    if (person && !mine) m_obstacles.push_back({ person->getPosition(), Vector3::UNIT_X, Vector3::ZERO, 0.45f, 0.45f, -2 });
+
+    // drive
+    for (int i = 0; i < (int)m_cars.size(); i++)
+    {
+        Car& c = m_cars[i]; if (c.crashed >= 0.f) { c.crashed += dt; continue; }
+        this->Extend(c); const float a = this->Pilot(c, i, dt); const float was = c.v; c.v = std::max(0.f, c.v + a * dt); if (c.v < 0.05f && a < 0.f) c.v = 0.f; c.brake = a; c.s += 0.5f * (was + c.v) * dt;
+        while (c.s > c.way[c.at].length && c.at + 1 < (int)c.way.size()) { c.s -= c.way[c.at].length; c.at++; }
+        if (c.s > c.way[c.at].length) { c.s = c.way[c.at].length; c.v = 0.f; }
+        this->Place(c, dt);
+    }
+
+    // come and go
+    const float far_ = 430.f;
+    for (size_t i = 0; i < m_cars.size();)
+    {
+        Car& c = m_cars[i]; const float d = Flat(c.pos, me); const bool seen = (c.pos - eye).normalisedCopy().dotProduct(look) > 0.4f;
+        const bool lost = c.crashed < 0.f && c.at + 1 >= (int)c.way.size() && c.v < 0.1f && c.stood > 4.f;
+        if (d > far_ || c.crashed > 1e5f || (c.crashed > 60.f && (d > 160.f || (!seen && d > 45.f))) || (lost && !seen) || (wanted <= 0.f && !seen && d > 30.f)) { if (c.body && !c.body->isRemoved()) items.Remove(c.body->getId()); if (i + 1 < m_cars.size()) std::swap(m_cars[i], m_cars.back()); m_cars.pop_back(); }
+        else i++;
+    }
+    Vector3 going = mine ? mine->ar_nodes[0].Velocity * 5.f : Vector3::ZERO; if (going.length() > 150.f) going *= 150.f / going.length();                  // more of them where you are heading
+    m_count_t -= dt;
+    if (m_count_t <= 0.f)                                               // how many belong here: by the metres of road around, and what kind
+    {
+        m_count_t = 2.f; float sum = 0.f; m_near.clear(); const Vector3 mid = me + going; static const float PER_M[5] = { .0090f, .0055f, .0125f, .0011f, .002f };
+        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++)
+        {
+            auto cell = m_grid.find(CellOf(mid.x + x * CELL, mid.z + z * CELL)); if (cell == m_grid.end()) continue;
+            for (auto& q : cell->second) { const Lane& l = m_lanes[q.first]; const float len = (l.p[q.second + 1] - l.p[q.second]).length(); if (Flat(l.p[q.second], mid) > 380.f) continue; sum += len * PER_M[l.cls] * (l.cls == 3 ? (l.zone <= 1 ? 1.5f : l.zone == 2 ? 1.f : l.zone == 3 ? .5f : .15f) : l.zone >= 4 && l.cls != 0 ? .7f : 1.f); m_near.push_back({ sum, q }); }
+        }
+        m_target = std::min(54.f, sum) * wanted;
+    }
+    if (std::getenv("RIGIT_TRAFFIC_LOG")) { static float t = 0.f; t -= dt; if (t <= 0.f) { t = 2.f; int st = 0, cr = 0, red = 0; float v = 0.f; for (Car& c : m_cars) { if (c.crashed >= 0.f) cr++; else { v += c.v; if (c.v < 0.2f) { st++; if (c.way[c.at].control > 0) red++; } } } int laps = 0; for (size_t i = 0; i < m_cars.size(); i++) for (size_t j = 0; j < i; j++) { Car &a = m_cars[i], &b = m_cars[j]; if (a.crashed >= 0.f || b.crashed >= 0.f || std::abs(a.pos.y - b.pos.y) > 2.f) continue; bool hit = false; for (int u = -4; u <= 4 && !hit; u++) for (int w = -1; w <= 1; w++) { const Vector3 p = a.pos + a.dir * (a.len * u / 4.f) + Vector3(-a.dir.z, 0, a.dir.x) * (a.wid * w) - b.pos; if (std::abs(p.dotProduct(b.dir)) < b.len && std::abs(p.x * b.dir.z - p.z * b.dir.x) < b.wid) hit = true; } if (hit) { laps++; auto say = [](Car& c) { Piece& q = c.way[c.at]; return std::string(" lane ") + TOSTRING(q.lane) + " node " + TOSTRING(q.node) + " ctl " + TOSTRING(q.control) + " v " + TOSTRING(c.v) + " ghost " + TOSTRING(c.ghost) + " dir " + TOSTRING(c.dir); }; LOG("[RigIt|Traffic] overlap " + TOSTRING(a.pos) + say(a) + " |" + say(b)); } }
+        LOG("[RigIt|Traffic] "+ std::string("took ") + TOSTRING(m_took) + " us, laps " + TOSTRING(laps) + " cars " + TOSTRING(m_cars.size()) + " of " + TOSTRING(m_target) + ", standing " + TOSTRING(st) + " (at a sign or light " + TOSTRING(red) + "), crashed " + TOSTRING(cr) + ", mean " + TOSTRING(v / std::max<size_t>(1, m_cars.size()) / MPH) + " mph"); Car* near_ = nullptr; for (Car& c : m_cars) if (!near_ || c.pos.squaredDistance(me) < near_->pos.squaredDistance(me)) near_ = &c; if (near_) { int sh = 0; for (Car& c : m_cars) if (c.shift_to != 0.f) sh++; if (sh) LOG("[RigIt|Traffic] going round: " + TOSTRING(sh)); } if (near_) LOG("[RigIt|Traffic] nearest " + near_->body->getKind() + " at " + TOSTRING(near_->pos) + " ground " + TOSTRING(App::GetGameContext()->GetTerrain()->getHeightAt(near_->pos.x, near_->pos.z)) + " centre " + TOSTRING(near_->body->getPosition()) + " me " + TOSTRING(me) + " v " + TOSTRING(near_->v)); for (Car& c : m_cars) if (c.crashed >= 0.f && c.crashed < 5.f) LOG("[RigIt|Traffic] crash at " + TOSTRING(c.pos)); } }
+    m_next_spawn -= dt;
+    if (m_next_spawn <= 0.f && m_cars.size() < m_target) { m_next_spawn = this->Spawn(me + going, eye, look) ? 0.12f : 0.05f; }
+}

@@ -211,6 +211,8 @@ CVar* io_outgauge_id;
 CVar* io_discord_rpc;
 CVar* io_invert_orbitcam;
 CVar* io_look_speed;
+CVar* rigit_traffic;
+CVar* rigit_people;
 CVar* io_look_smooth;
 CVar* io_look_invert;
 CVar* audio_volume_engine;

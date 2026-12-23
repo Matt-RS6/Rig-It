@@ -78,6 +78,18 @@ void LooseItem::carryTo(Vector3 centre, Quaternion rot)
     m_vel = m_spin = Vector3::ZERO; m_held = 1; m_hit = 0.f; this->wakeUp();
 }
 
+void LooseItem::Drive(Vector3 centre, Quaternion rot, Vector3 velocity, float yaw_rate)
+{
+    if (m_removed) return;
+    m_pos = DVec3(centre); m_rot = rot; m_rot.normalise(); m_rot.ToRotationMatrix(m_axes); m_vel = m_drive_vel = velocity; m_spin = m_drive_spin = Vector3(0.f, yaw_rate, 0.f);
+    m_jolt = m_shock = 0.f; m_asleep = false; m_still = 0.f; m_driven = true;
+}
+void LooseItem::setMaterial(int part, std::string const& name, std::string const& group)
+{
+    if (m_entity && part < (int)m_entity->getNumSubEntities()) m_entity->getSubEntity(part)->setMaterialName(name, group);
+}
+void LooseItem::setViewDistance(float metres) { if (m_entity) m_entity->setRenderingDistance(metres); }
+
 float LooseItem::InverseMassAt(Vector3 const& r, Vector3 const& n) const
 {
     const Vector3 c = m_axes.transpose() * r.crossProduct(n);
@@ -291,7 +303,7 @@ void LooseItemManager::Step(float dt)
         LooseItem& it = *p.GetRef();
         if (it.m_asleep || !it.m_near_ground) continue;
         for (auto& c : it.m_points) c.r = it.m_axes * c.local;
-        it.m_vel.y -= GRAV * dt;
+        if (!it.m_driven) it.m_vel.y -= GRAV * dt;
         this->StepActors(it, dt);
     }
     for (auto& pr : m_pairs) this->StepPair(*m_items[pr.first].GetRef(), *m_items[pr.second].GetRef(), dt);
@@ -299,6 +311,13 @@ void LooseItemManager::Step(float dt)
     {
         LooseItem& it = *p.GetRef();
         if (it.m_asleep || !it.m_near_ground) continue;
+        if (it.m_driven)
+        {
+            // the driver holds it on the road through a nudge, not through a crash
+            const Vector3 dv = it.m_vel - it.m_drive_vel; it.m_shoved = (it.m_shoved + dv) * (1.f - dt * 5.f);          // what it took in the last fifth of a second
+            if (it.m_jolt > 0.35f || dv.squaredLength() > 0.35f * 0.35f || it.m_shoved.squaredLength() > 0.55f * 0.55f) { it.m_driven = false; it.m_vel = it.m_drive_vel + it.m_shoved; it.m_shoved = Vector3::ZERO; }
+            else { it.m_vel = it.m_drive_vel; it.m_spin = it.m_drive_spin; it.m_jolt = 0.f; it.m_pos.add(it.m_vel * dt); continue; }
+        }
         this->StepStatic(it, dt);
         this->Integrate(it, dt);
     }
@@ -434,6 +453,7 @@ void LooseItemManager::StepActors(LooseItem& it, float dt)
 
 void LooseItemManager::StepPair(LooseItem& a, LooseItem& b, float dt)
 {
+    if (a.m_driven && b.m_driven) return;                                         // their drivers see to that
     const Vector3 d = a.m_pos.minus(b.m_pos);                                     // from b to a
     if (d.squaredLength() > (a.m_radius + b.m_radius) * (a.m_radius + b.m_radius)) return;
     Vector3 n = Vector3::UNIT_Y; float least = 1e9f;
