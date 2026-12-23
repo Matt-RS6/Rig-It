@@ -40,13 +40,15 @@ private:
         LooseItemPtr       body;
         std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
         float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
-        Ogre::Vector3      pos, dir; float brake = 0.f;
+        Ogre::Vector3      pos, dir; float brake = 0.f; std::vector<Ogre::Vector3> look; bool committed = false, seen = true;       //!< look: where it will be, every 2 m, when a junction is near
     };
 
     Piece        MakePiece(std::vector<Ogre::Vector3> const& p, float limit, float manner) const;
     void         Extend(Car& c);                                        //!< Decide where it goes next, far enough ahead
     Ogre::Vector3 Along(Car const& c, float ds) const;                  //!< The place ds metres further along its way
     float        Gap(Car const& c, int index, float shift, float reach, Obstacle const*& who) const; //!< Metres free ahead when it drives `shift` metres right of its lane
+    void         LookAhead(Car& c) const;
+    float        Cross(Car const& c, int index, float& lead) const;     //!< Metres free until its way crosses that of someone who gets there first
     float        Pilot(Car& c, int index, float dt);                    //!< The speed change its driver wants
     void         Hush();
     void         Sounds(Ogre::Vector3 const& ear, float dt);
