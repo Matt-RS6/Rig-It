@@ -66,7 +66,7 @@ section -1 SUV_long=f3+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brak
 end_section
 section -1 Bare_frame=f1
 end_section
-section -1 Step_side=f0+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Step_side=f0+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6s+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
 section -1 Step_side_long=f1+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
@@ -8440,6 +8440,230 @@ en_T, fr_A1Lu, i
 en_T, fr_A1Ld, i
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_i4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6s&f0
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 37.8
+en_FR, -0.150, 0.560, -0.220, lc, 37.8
+en_RL, 0.300, 0.560, 0.220, lc, 37.8
+en_RR, 0.300, 0.560, -0.220, lc, 37.8
+en_T, 0.060, 0.900, 0.000, lc, 37.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6s&f1
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 37.8
+en_FR, -0.150, 0.560, -0.220, lc, 37.8
+en_RL, 0.300, 0.560, 0.220, lc, 37.8
+en_RR, 0.300, 0.560, -0.220, lc, 37.8
+en_T, 0.060, 0.900, 0.000, lc, 37.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6s&f2
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 37.8
+en_FR, -0.150, 0.560, -0.220, lc, 37.8
+en_RL, 0.300, 0.560, 0.220, lc, 37.8
+en_RR, 0.300, 0.560, -0.220, lc, 37.8
+en_T, 0.060, 0.900, 0.000, lc, 37.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 engine_v6s&f3
+nodes2
+en_FL, -0.150, 0.560, 0.220, lc, 37.8
+en_FR, -0.150, 0.560, -0.220, lc, 37.8
+en_RL, 0.300, 0.560, 0.220, lc, 37.8
+en_RR, 0.300, 0.560, -0.220, lc, 37.8
+en_T, 0.060, 0.900, 0.000, lc, 37.8
+beams
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A2Rd, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A1Rd, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Lu, i
+en_T, fr_A2Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Lu, i
+en_T, fr_A1Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_engine_v6s.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
@@ -46839,22 +47063,22 @@ end_section
 
 section -1 engine_i4&diff_273&!trans_m5
 engine
-1250, 4800, 262.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1250, 4800, 283.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&diff_342&!trans_m5
 engine
-1250, 4800, 262.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1250, 4800, 283.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&diff_410&!trans_m5
 engine
-1250, 4800, 262.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1250, 4800, 283.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&!diff&!trans_m5
 engine
-1250, 4800, 262.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1250, 4800, 283.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_i4&!trans_m5
@@ -46864,22 +47088,22 @@ end_section
 
 section -1 engine_i4&diff_273&trans_m5
 engine
-1250, 4800, 262.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1250, 4800, 283.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_i4&diff_342&trans_m5
 engine
-1250, 4800, 262.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1250, 4800, 283.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_i4&diff_410&trans_m5
 engine
-1250, 4800, 262.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1250, 4800, 283.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_i4&!diff&trans_m5
 engine
-1250, 4800, 262.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1250, 4800, 283.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_i4&trans_m5
@@ -46952,24 +47176,139 @@ soundsources
 en_T, rigit/i4_in2
 end_section
 
+section -1 engine_v6s&diff_273&!trans_m5
+engine
+1260, 5200, 302.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6s&diff_342&!trans_m5
+engine
+1260, 5200, 302.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6s&diff_410&!trans_m5
+engine
+1260, 5200, 302.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6s&!diff&!trans_m5
+engine
+1260, 5200, 302.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+end_section
+
+section -1 engine_v6s&!trans_m5
+engoption
+0.21, a, 2050, 2.0, 4.9, 11.5, 340, 700, 0.12, 0.06, 58, 0, 1500
+end_section
+
+section -1 engine_v6s&diff_273&trans_m5
+engine
+1260, 5200, 302.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6s&diff_342&trans_m5
+engine
+1260, 5200, 302.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6s&diff_410&trans_m5
+engine
+1260, 5200, 302.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6s&!diff&trans_m5
+engine
+1260, 5200, 302.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+end_section
+
+section -1 engine_v6s&trans_m5
+engoption
+0.23, m, 0, 0, 4.9, 11.5, 340, 700, 0.12, 0.06, 58, 0, 1500
+end_section
+
+section -1 engine_v6s
+torquecurve
+0, 0.52
+500, 0.66
+1000, 0.78
+1500, 0.88
+2000, 0.95
+2500, 0.99
+3000, 1.00
+3500, 0.99
+4000, 0.95
+4500, 0.87
+5000, 0.75
+5500, 0.58
+soundsources
+en_T, rigit/starter_v6
+en_T, rigit/v6_turn
+en_T, rigit/v6_mech
+end_section
+
+section -1 engine_v6s&exhaust&manifold
+soundsources
+ex_T, rigit/v6_on
+end_section
+
+section -1 engine_v6s&exhaust&manifold
+soundsources
+ex_T, rigit/v6_off
+end_section
+
+section -1 engine_v6s&intake
+soundsources
+en_T, rigit/v6_in
+end_section
+
+section -1 engine_v6s&!exhaust
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_v6s&!exhaust
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_v6s&exhaust&!manifold
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_v6s&exhaust&!manifold
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_v6s&exhaust_s&manifold
+soundsources
+ex_T, rigit/v6_sport
+end_section
+
+section -1 engine_v6s&intake_v6_s
+soundsources
+en_T, rigit/v6_in2
+end_section
+
 section -1 engine_v6&diff_273&!trans_m5
 engine
-1180, 4800, 350.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1180, 4800, 378.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v6&diff_342&!trans_m5
 engine
-1180, 4800, 350.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1180, 4800, 378.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v6&diff_410&!trans_m5
 engine
-1180, 4800, 350.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1180, 4800, 378.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v6&!diff&!trans_m5
 engine
-1180, 4800, 350.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1180, 4800, 378.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v6&!trans_m5
@@ -46979,22 +47318,22 @@ end_section
 
 section -1 engine_v6&diff_273&trans_m5
 engine
-1180, 4800, 350.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1180, 4800, 378.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v6&diff_342&trans_m5
 engine
-1180, 4800, 350.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1180, 4800, 378.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v6&diff_410&trans_m5
 engine
-1180, 4800, 350.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1180, 4800, 378.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v6&!diff&trans_m5
 engine
-1180, 4800, 350.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1180, 4800, 378.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v6&trans_m5
@@ -47069,22 +47408,22 @@ end_section
 
 section -1 engine_v8&diff_273&!trans_m5
 engine
-1090, 4500, 455.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 491.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&diff_342&!trans_m5
 engine
-1090, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 491.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&diff_410&!trans_m5
 engine
-1090, 4500, 455.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 491.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&!diff&!trans_m5
 engine
-1090, 4500, 455.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1090, 4500, 491.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_v8&!trans_m5
@@ -47094,22 +47433,22 @@ end_section
 
 section -1 engine_v8&diff_273&trans_m5
 engine
-1090, 4500, 455.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 491.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&diff_342&trans_m5
 engine
-1090, 4500, 455.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 491.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&diff_410&trans_m5
 engine
-1090, 4500, 455.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 491.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&!diff&trans_m5
 engine
-1090, 4500, 455.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1090, 4500, 491.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_v8&trans_m5
@@ -47184,22 +47523,22 @@ end_section
 
 section -1 engine_d4&diff_273&!trans_m5
 engine
-1120, 3900, 232.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1120, 3900, 251.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4&diff_342&!trans_m5
 engine
-1120, 3900, 232.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1120, 3900, 251.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4&diff_410&!trans_m5
 engine
-1120, 3900, 232.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1120, 3900, 251.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4&!diff&!trans_m5
 engine
-1120, 3900, 232.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1120, 3900, 251.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4&!trans_m5
@@ -47209,22 +47548,22 @@ end_section
 
 section -1 engine_d4&diff_273&trans_m5
 engine
-1120, 3900, 232.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1120, 3900, 251.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4&diff_342&trans_m5
 engine
-1120, 3900, 232.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1120, 3900, 251.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4&diff_410&trans_m5
 engine
-1120, 3900, 232.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1120, 3900, 251.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4&!diff&trans_m5
 engine
-1120, 3900, 232.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1120, 3900, 251.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4&trans_m5
@@ -47299,22 +47638,22 @@ end_section
 
 section -1 engine_d4t&diff_273&!trans_m5
 engine
-1060, 3900, 430.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1060, 3900, 464.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4t&diff_342&!trans_m5
 engine
-1060, 3900, 430.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1060, 3900, 464.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4t&diff_410&!trans_m5
 engine
-1060, 3900, 430.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1060, 3900, 464.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4t&!diff&!trans_m5
 engine
-1060, 3900, 430.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1060, 3900, 464.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d4t&!trans_m5
@@ -47324,22 +47663,22 @@ end_section
 
 section -1 engine_d4t&diff_273&trans_m5
 engine
-1060, 3900, 430.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1060, 3900, 464.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4t&diff_342&trans_m5
 engine
-1060, 3900, 430.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1060, 3900, 464.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4t&diff_410&trans_m5
 engine
-1060, 3900, 430.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1060, 3900, 464.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4t&!diff&trans_m5
 engine
-1060, 3900, 430.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1060, 3900, 464.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d4t&trans_m5
@@ -47426,22 +47765,22 @@ end_section
 
 section -1 engine_d6&diff_273&!trans_m5
 engine
-1070, 3800, 372.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3800, 402.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6&diff_342&!trans_m5
 engine
-1070, 3800, 372.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3800, 402.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6&diff_410&!trans_m5
 engine
-1070, 3800, 372.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3800, 402.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6&!diff&!trans_m5
 engine
-1070, 3800, 372.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3800, 402.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6&!trans_m5
@@ -47451,22 +47790,22 @@ end_section
 
 section -1 engine_d6&diff_273&trans_m5
 engine
-1070, 3800, 372.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3800, 402.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6&diff_342&trans_m5
 engine
-1070, 3800, 372.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3800, 402.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6&diff_410&trans_m5
 engine
-1070, 3800, 372.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3800, 402.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6&!diff&trans_m5
 engine
-1070, 3800, 372.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3800, 402.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6&trans_m5
@@ -47541,22 +47880,22 @@ end_section
 
 section -1 engine_d6t&diff_273&!trans_m5
 engine
-1070, 3700, 600.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3700, 648.0, 2.73, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6t&diff_342&!trans_m5
 engine
-1070, 3700, 600.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3700, 648.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6t&diff_410&!trans_m5
 engine
-1070, 3700, 600.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3700, 648.0, 4.10, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6t&!diff&!trans_m5
 engine
-1070, 3700, 600.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
+1070, 3700, 648.0, 3.42, 2.60, 0.0, 3.06, 1.63, 1.00, 0.70, -1.0
 end_section
 
 section -1 engine_d6t&!trans_m5
@@ -47566,22 +47905,22 @@ end_section
 
 section -1 engine_d6t&diff_273&trans_m5
 engine
-1070, 3700, 600.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3700, 648.0, 2.73, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6t&diff_342&trans_m5
 engine
-1070, 3700, 600.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3700, 648.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6t&diff_410&trans_m5
 engine
-1070, 3700, 600.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3700, 648.0, 4.10, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6t&!diff&trans_m5
 engine
-1070, 3700, 600.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
+1070, 3700, 648.0, 3.42, 3.35, 0.0, 3.83, 2.33, 1.44, 1.00, 0.79, -1.0
 end_section
 
 section -1 engine_d6t&trans_m5

@@ -1,5 +1,5 @@
 // Rig It: engine families. The engine itself is a bare long block; head, intake, exhaust manifold and starter are parts of their own.
-// engine_i4, v6, v8 burn gas, d4 and d6 are diesels, t = turbo. A turbo block takes the plain head and intake but its own manifold,
+// engine_i4, v6s (the small V6, takes what the big one takes), v6, v8 burn gas, d4 and d6 are diesels, t = turbo. A turbo block takes the plain head and intake but its own manifold,
 // the one with the turbo on it. Upgrades are the same parts with _s behind the name. Included by rigit_game.as.
 
 int S_HEAD = -1, S_INTAKE = -1, S_MANIFOLD = -1, S_STARTER = -1;
@@ -15,7 +15,7 @@ bool onMotor(int s) { return s >= 0 && (s == S_HEAD || s == S_INTAKE || s == S_M
 string motorPart(string engine, int s)
 {
     if (s == S_STARTER) return "starter"; if (engine == "" || !onMotor(s)) return "";
-    string f = motorOf(engine); if (s != S_MANIFOLD && isTurbo(engine)) f = f.substr(0, 2); return SL_ID[s] + "_" + f;
+    string f = motorOf(engine); if (f == "v6s") f = "v6"; if (s != S_MANIFOLD && isTurbo(engine)) f = f.substr(0, 2); return SL_ID[s] + "_" + f;
 }
 /// The better one is called the same with _s behind it
 string plainPart(string k) { return k.length() > 2 && k.substr(k.length() - 2) == "_s" ? k.substr(0, k.length() - 2) : k; }

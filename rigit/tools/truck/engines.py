@@ -163,6 +163,13 @@ def vee_pipes(s, v, r, up):
     for sd in (-1, 1):
         e = v.p(v.x1-.030, sd, up-.006, v.w+.050); s.tube([e,e+V((.045,sd*.002,-.012)),(.43,sd*.305,.545),(.56,sd*(.246 if sd > 0 else .215),.405 if sd > 0 else .365)]+([(.64,.24,.36)] if sd > 0 else [(.600,-.04,.335),(.625,.13,.337),(.64,.225,.352)]), r, 8, ST)
 
+def small_v6():
+    """the 2.8: the block of the 3.6 with smaller bores and a rib down each side"""
+    v = Vee(-.14, .33, 3, .235, .095, .055, .080); s = Soup(); v.k *= .86; vee_block(s, v, ST, False, None, v.x0-.16, .385)
+    for sd in (-1, 1):
+        a, b = V((0,sd*.146,.592)), V((0,*v.at(sd,v.deck,v.w-.005))); c = a+(b-a)*.93; s.beam(V((v.x0+.012,*c[1:])), V((v.x1-.012,*c[1:])), .016, .016, up=(b-a), m=ST)
+    s.tube([(v.x1-.055,0,.73),(v.x1-.055,0,.895)], .028, 8, FR); s.tube([(v.x1-.055,0,.895),(v.x1-.055,0,.935)], [.050,.042], 10, RD); s.tube([(v.x0+.09,.12,.545),(v.x0+.09,.215,.525)], .045, 8, RD)
+    vee_stamp(s, v, CODE['v6s'], (v.x0+v.x1)/2, .046); s.to('engine_v6s', smooth=True)
 def gas_v(f, v, cover, air):
     p = 'engine_'+f; s = Soup(); vee_block(s, v, AL, False, None, v.x0-.13 if f == 'v8' else v.x0-.16, .375)
     s.tube([(v.x1-.055,0,.73),(v.x1-.055,0,.895)], .028, 8, FR); cap = (v.x1-.055,0,.935); s.tube([(v.x1-.055,0,.895),cap], [.050,.042], 10, RD)                   # distributor at the back of the valley
@@ -298,5 +305,5 @@ def upgrades():
 
 def build():
     upgrades()
-    inline4(); diesel4(); starter()
+    inline4(); diesel4(); starter(); small_v6()
     gas_v('v6', Vee(-.14, .33, 3, .235, .095, .055, .080), ER, .140); gas_v('v8', Vee(-.26, .33, 4, .235, .095, .055, .080), CH, .172); diesel_v()

@@ -114,6 +114,6 @@ elif what == 'wall':                                  # desktop picture for the 
     bg.inputs[0].default_value = (.055,.105,.115,1); bg.inputs[1].default_value = 1.15; l.energy = 3.4; l.color = (1,.80,.58); o.rotation_euler = (math.radians(58),math.radians(-24),math.radians(-62))
     truck(1,'single','long'); S.cycles.samples = 48; cam.shift_x = -.10; cam.shift_y = .06; shot(out, (-6.6,-6.3,1.75), (1.85,0,.80), 52, size=(1920,1080))
 elif what == 'codes':                                 # bare blocks, both sides
-    fs = ['i4','v6','v8','d4','d4t','d6','d6t']
+    fs = ['i4','v6s','v6','v8','d4','d4t','d6']
     for i, f in enumerate(fs): put('engine_'+f, (i*.95, 0, 0))
     for k, y in (('', -4), ('b', 4)): shot(out.replace('.png', k+'.png'), (2.9,y,.45), (2.9,0,.62), 50, 6.9, size=(2600,420))
