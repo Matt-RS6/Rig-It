@@ -134,7 +134,7 @@ void startStory()
         int n = db.getInt("items");
         for (int i = 0; i < n; i++)
         {
-            string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k));
+            string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k)); if (kind.findFirst("car_") == 0) continue;
             ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
             if (@a != null && db.exists(k + "seat") && db.getInt(k + "seat") >= 0) onSeat_.insertLast(OnSeat(a.getId(), -1, db.getInt(k + "seat"), 0.f));
             if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece

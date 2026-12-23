@@ -186,7 +186,7 @@ bool card(vector2 a, vector2 s, string pic_, string title, string about, string 
 {
     if (!shown(a, s.y)) return false;
     fillBox(a + vector2(0, 3) * U, s, color(0, 0, 0, 0.10f), 9); fillBox(a, s, color(1, 1, 1, 1), 9); if (lit) edgeBox(a - vector2(3, 3) * U, s + vector2(6, 6) * U, bg, 11, 5.f * clamp(glowTime, 0.f, 1.f) + 0.5f);
-    float ih = 176 * U; fillBox(a, vector2(s.x, ih), rgb(0xe9e7e0), 9, 3); if (pic_ != "") artPic(pic_, a + vector2(0, 4) * U, vector2(s.x, ih - 8 * U));
+    float ih = 176 * U; fillBox(a, vector2(s.x, ih), rgb(0xe9e7e0), 9, 3); if (pocketThing(pic_)) toolPic(pic_ == "patch" ? "patch" : "gauge", a + vector2(s.x, ih) * 0.5f, 120 * U); else if (pic_ != "") artPic(pic_, a + vector2(0, 4) * U, vector2(s.x, ih - 8 * U));
     vector2 p = a + vector2(18 * U, ih + 12 * U); txt(F_BOLD, 23, p, rgb(0x1f272c), title); txt(F_TEXT, 19, p + vector2(0, 31) * U, rgb(0x5c666e), about, s.x - 34 * U);
     dl.AddCircleFilled(p + vector2(6, 95) * U, 6 * U, sc, 16); txt(F_BOLD, 18, p + vector2(19, 83) * U, sc, state, s.x - 54 * U);
     txt(F_HEAD, 38, vector2(p.x, a.y + s.y - 54 * U), rgb(0x1f272c), price); vector2 b(126 * U, 44 * U); return button(a + s - b - vector2(16, 13) * U, b, act, bg, fg, can);

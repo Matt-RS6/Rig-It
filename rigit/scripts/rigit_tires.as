@@ -30,7 +30,7 @@ void wearTires(Rig@ r, BeamClass@ t, float km, float speed, bool braking)
     for (int i = 0; i < 4; i++)
     {
         int s = S_WHEEL[i]; if (!r.has(s)) continue; float p = psiOf(r.psi[i]), k = p < 28.f ? 1.f + (28.f - p) * 0.10f : p > 42.f ? 1.4f : 1.f; int w = wheelNo(t, i);
-        float slip = w >= 0 ? abs(abs(t.getWheelSpin(w)) - speed) : 0.f; if (slip < 1.2f) slip = 0.f;
+        float slip = w >= 0 && t.isWheelOnGround(w) ? clamp(abs(abs(t.getWheelSpin(w)) - speed), 0.f, 30.f) : 0.f; if (slip < 1.2f) slip = 0.f;
         r.cond[s] = clamp(r.cond[s] - km * 0.0035f * k - (braking && speed > 5.f ? km * 0.02f : 0.f) - slip * frameTime * 0.00022f - (p < 6.f && speed > 4.f ? km * 0.45f : 0.f), 0.f, 1.f);
         // a nail, a shard, a pothole. A bald tire finds them all
         float bald = 1.f - r.cond[s], risk = km * (0.0035f + 0.05f * bald * bald * bald) * (p < 20.f ? 2.5f : 1.f);

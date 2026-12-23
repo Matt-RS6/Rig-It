@@ -2086,7 +2086,7 @@ void RoR::GfxActor::UpdateExhausts()
             {
                 const float grey = 0.86f - 0.35f * std::min(1.f, soot), thick = cold * (0.13f + 0.09f * std::min(1.f, soot));
                 exhaust.smoker->getEmitter(0)->setColour(Ogre::ColourValue(grey, grey, grey + 0.03f, 0.02f + thick));
-                exhaust.smoker->getEmitter(0)->setTimeToLive(0.5f + 0.9f * cold, 0.9f + 1.5f * cold);
+                exhaust.smoker->getEmitter(0)->setTimeToLive(0.4f + 0.5f * cold, 0.7f + 0.9f * cold);
                 exhaust.smoker->getEmitter(0)->setParticleVelocity(0.7f + soot, 1.5f + 2.f * soot);
                 exhaust.smoker->getEmitter(0)->setEmissionRate(55.f);
             }
