@@ -196,6 +196,11 @@ void boxOf(Rig@ r, int s, string k, vector3 &out lo, vector3 &out hi)
     if (SL_TAIL[s]) { lo.x += r.tail(); hi.x += r.tail(); }
     if (SL_ID[s] == "driveshaft" || SL_ID[s] == "exhaust") hi.x += 0.48f * (r.frame - 1);
     float down = r.lift() * SL_DROP[s]; lo.y -= down; hi.y -= down;
+    int p = panelNo(SL_ID[s]); if ((p == PN_HOOD || p == PN_GATE || p == PN_HATCH) && r.gap[p] > 0.1f)      // standing open: the space it takes is up there, not where it shuts
+    {
+        vector3 a, b; float turn; hingeOf(r, p, r.gap[p], a, b, turn); vector3 l = lo, h = hi; array<vector3> c = {turnZ(l, a, turn), turnZ(vector3(l.x, h.y, l.z), a, turn), turnZ(vector3(h.x, l.y, l.z), a, turn), turnZ(vector3(h.x, h.y, l.z), a, turn)}; lo = hi = c[0];
+        for (uint i = 1; i < 4; i++) { if (c[i].x < lo.x) lo.x = c[i].x; if (c[i].x > hi.x) hi.x = c[i].x; if (c[i].y < lo.y) lo.y = c[i].y; if (c[i].y > hi.y) hi.y = c[i].y; } lo.z = l.z; hi.z = h.z;
+    }
 }
 float slide(float want, float lo, float hi, float keep) { float m = (lo + hi) * 0.5f, w = (hi - lo) * 0.5f * keep; return clamp(want, m - w, m + w); }
 float beyond(float v, float lo, float hi) { return v < lo ? lo - v : v > hi ? v - hi : 0.f; }

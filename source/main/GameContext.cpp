@@ -547,7 +547,7 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
             }
         }
 
-        if (App::rigit_story->getBool() && prev_player_actor && prev_player_actor->ar_engine)
+        if (prev_player_actor && prev_player_actor->ar_engine && (App::rigit_story->getBool() || prev_player_actor->ar_engine->hasPowertrain()))
         {
             prev_player_actor->setParkingBrake(true);
             if (prev_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
@@ -561,7 +561,7 @@ void GameContext::ChangePlayerActor(ActorPtr actor)
     else
     {
         // getting inside
-        if (App::rigit_story->getBool() && m_player_actor->ar_engine)
+        if (m_player_actor->ar_engine && (App::rigit_story->getBool() || m_player_actor->ar_engine->hasPowertrain()))
         {
             m_player_actor->setParkingBrake(false);
             if (m_player_actor->ar_engine->isRunning() && !m_player_actor->ar_engine->hasPowertrain() && m_player_actor->ar_engine->getAutoMode() == SimGearboxMode::AUTO)
