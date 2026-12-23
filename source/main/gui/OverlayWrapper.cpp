@@ -373,7 +373,7 @@ void OverlayWrapper::ToggleDashboardOverlays(ActorPtr actor)
 
 void OverlayWrapper::showDashboardOverlays(bool show, ActorPtr actor)
 {
-    if (actor && actor->ar_engine && actor->ar_engine->hasPowertrain()) show = false; // Rig It: these have a cluster of their own (rigit_engine.as)
+    if (actor && ((actor->ar_engine && actor->ar_engine->hasPowertrain()) || actor->ar_filename.find("rigit_") != std::string::npos)) show = false; // Rig It: these have a cluster of their own (rigit_engine.as), also with the engine out
     m_dashboard_visible = show;
 
     // check if we use the new style dashboards

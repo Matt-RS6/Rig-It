@@ -205,7 +205,7 @@ const float SEE = 3.3f, ARM = 1.15f, LOOSE_REACH = 3.2f;
 /// Which places are worth a marker. A few times a second, or right after something changed
 void scanSpots(BeamClass@ t)
 {
-    spots.resize(0); hosts.resize(0); string k = carriedKind(); ItemClass@ held = carried(); bool wrench = tool == T_WRENCH && held is null, part = kindOf(k) >= 0;
+    spots.resize(0); hosts.resize(0); string k = carriedKind(); ItemClass@ held = carried(); bool wrench = tool == T_WRENCH && held is null, part = kindOf(k) >= 0 && !tutScrap(held);
     if (!wrench && !part) return;
     if (@t != null && hasFrame(t)) { Host h; @h.r = rigOf(t); @h.t = t; h.place(); vector3 l = h.local(pos); if (l.x > -4.5f && l.x < h.r.tail() + 3.5f && abs(l.z) < 4.5f) { lookAtTruck(h.r, t); hosts.insertLast(h); truckSpots(h, k, held, wrench); } }
     for (uint i = 0; i < things.length(); i++) if (isStand(things[i]) && things[i].getId() != carryId && flat(things[i].getPosition(), pos) < SEE + 1.f)
@@ -227,7 +227,7 @@ ItemClass@ lyingFor(Host@ h, int s)
     ItemClass@ b = null; float bs = -9.f;
     for (uint i = 0; i < things.length(); i++)
     {
-        string k = things[i].getKind(); if (kindOf(k) < 0 || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
+        string k = things[i].getKind(); if (kindOf(k) < 0 || tutScrap(things[i]) || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
         if (@h.t != null && inBed(h.t, things[i].getPosition()) && SL_ID[s] == "bed") continue; if (@h.r != null && !suitsMotor(h.r.kind[S_ENGINE], k)) continue;
         float v = info(things[i]).cond - flat(things[i].getPosition(), pos) * 0.05f - (@h.r != null && !suits(h.r, k) ? 2.f : 0.f); if (v > bs) { bs = v; @b = things[i]; }
     }

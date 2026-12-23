@@ -89,13 +89,14 @@ bool shopAction(string id)
     return true;
 }
 array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 5.4f), vector3(6.6f, 0.02f, -5.4f), vector3(-5.6f, 0.02f, -4.9f), vector3(3.6f, 0.02f, 5.0f)};
+/// A place on the shop floor with nothing on it, -1 if there is none
+int freeSpot() { for (uint i = 0; i < FLOOR_SPOT.length(); i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); bool free = true; for (uint j = 0; j < things.length() && free; j++) free = flat(things[j].getPosition(), w) >= 1.9f; if (free) return i; } return -1; }
 bool deliver(string k, bool primer = true)
 {
     vector3 at;
     if (onFloor(k))
     {
-        int free = -1;
-        for (uint i = 0; i < FLOOR_SPOT.length() && free < 0; i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); free = i; for (uint j = 0; j < things.length(); j++) if (flat(things[j].getPosition(), w) < 1.9f) { free = -1; break; } }
+        int free = freeSpot();
         if (free < 0) { bad("No room on the shop floor. Sell or move something first"); return false; }
         at = garagePoint(FLOOR_SPOT[free].x, FLOOR_SPOT[free].z, 0.02f);
     }

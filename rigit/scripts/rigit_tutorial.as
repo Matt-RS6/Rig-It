@@ -23,6 +23,8 @@ void setupTutorial()
     rig.dirtAll(0.9f); rig.kind[S_WHEEL[1]] = ""; money = 120.f; hasKeys = false; tutStep = 0; odo = rig.odo = 88412.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
 }
+/// The old pads are scrap: while the tour is about new ones, nothing offers to put them back on
+bool tutScrap(ItemClass@ a) { return story && tutStep >= 0 && tutStep <= 6 && @a != null && a.getKind() == "pads" && info(a).cond < 0.8f; }
 bool ownsGoodPads() { for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "pads" && info(things[i]).cond > 0.8f) return true; return false; }
 
 void updateTutorial(float dt)
