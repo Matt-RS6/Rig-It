@@ -625,7 +625,22 @@ void Actor::CalcShocks(bool doUpdate, int num_steps)
 void Actor::CalcHydros()
 {
     //direction
-    if (ar_hydro_dir_state != 0 || ar_hydro_dir_command != 0)
+    if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling)
+    {
+        // Rig It: a key is all or nothing, a driver isn't. Full lock at walking pace; faster than that no further than the front tires can
+        // still bite (0.7 g), plus whatever it takes to catch a slide. The wheel goes over smoothly and comes back by itself
+        const float v = ar_nodes[0].Velocity.length(), LOCK = 36.f, BASE = 3.1f;
+        float most = Math::ATan2(BASE * 7.f, std::max(1.f, v * v)).valueDegrees() * 1.25f;
+        if (v > 4.f)
+        {
+            const Vector3 ahead = this->getDirection(), going = ar_nodes[0].Velocity / v, right = ahead.crossProduct(Vector3::UNIT_Y); const float along = Math::Clamp(ahead.dotProduct(going), -1.f, 1.f);
+            if (along > 0.f && right.dotProduct(going) * ar_hydro_dir_command > 0.f) most += Math::ACos(along).valueDegrees() * 1.2f; // into the slide, not further round
+        }
+        const float want = ar_hydro_dir_command * Math::Clamp(most / LOCK, 0.03f, 1.f), diff = want - ar_hydro_dir_state;
+        const float rate = std::abs(want) > std::abs(ar_hydro_dir_state) && want * ar_hydro_dir_state >= 0.f ? 1.9f : 2.4f;
+        ar_hydro_dir_state += Math::Clamp(diff * 7.f, -rate, rate) * PHYSICS_DT; if (std::abs(ar_hydro_dir_state) < 1e-4f && want == 0.f) ar_hydro_dir_state = 0.f;
+    }
+    else if (ar_hydro_dir_state != 0 || ar_hydro_dir_command != 0)
     {
         if (!ar_hydro_speed_coupling)
         {

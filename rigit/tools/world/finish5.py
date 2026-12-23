@@ -110,36 +110,17 @@ def put(name, cls_, xz, y, bridge, tunnel, zone=5, town='', jn=None, divided=Fal
 grow = lambda b: b | np.r_[b[1:], False] | np.r_[False, b[:-1]]
 for n, (c, yy, br, tu) in LINE.items():
     w = CLASS['interstate']['width']; o = 3+w/2
-    for off, rev in ((-o, 1), (o, -1)): put(n, 'interstate', offset(c, off)[::rev], yy[::rev].copy(), br[::rev].copy(), tu[::rev].copy(), divided=True)
+    for off, rev in ((-o, 1), (o, -1)): put(n.rstrip('N'), 'interstate', offset(c, off)[::rev], yy[::rev].copy(), br[::rev].copy(), tu[::rev].copy(), divided=True)
 for k, r in enumerate(RD):
     a, b = n0[k], n0[k+1]; yy = y[a:b]; gg = ground[a:b]; br = wet[a:b] | (over[a:b] & (yy-gg > 2.5)) | (yy-gg > 9.5); put(r['name'], r['cls'], r['xz'], yy.copy(), grow(br), np.zeros(b-a, bool), r['zone'], r['town'], r['jn'])
 def yline(n, p): c, yy, *_ = LINE[n]; G = LineString(c); s = arclen(c); from shapely.geometry import Point as Pt; return np.interp([G.project(Pt(q)) for q in p], s, yy)
 HA = np.vstack([v[0] for v in LINE.values()]); HY = np.concatenate([v[1] for v in LINE.values()]); HK = KD(HA); HI = np.concatenate([np.full(len(v[0]), i) for i, v in enumerate(LINE.values())])
-def smooth_ramp(p, y0):
-    """The old interchange ramps had steps in their height: fit a flowing one that starts and ends level with the roads it joins."""
-    n = len(p); d = np.linalg.norm(np.diff(p, axis=0), axis=1).clip(.5); D2 = np.zeros((n-2, n)); 
-    for i in range(n-2): D2[i, i:i+3] = 1/d[i], -(1/d[i]+1/d[i+1]), 1/d[i+1]
-    w = np.full(n, .02); t = cv2.GaussianBlur(y0.astype(np.float32).reshape(-1, 1), (1, 0), sigmaX=1, sigmaY=5, borderType=cv2.BORDER_REPLICATE).ravel().astype(float); lo = np.full(n, -1e9)
-    hd, hk = HK.query(p, 2); s = arclen(p)
-    for e, k in ((0, slice(0, 4)), (-1, slice(-4, None))):
-        q = p[e]; dd = np.linalg.norm(HA-q, axis=1); i = np.argmin(dd+np.abs(HY-y0[e])*2); 
-        if dd[i] < 40: t[k] = HY[i]; w[k] = 60.
-    for i in range(n):                                 # over a highway: stay up
-        for dq, kq in zip(HK.query(p[i], 6)[0], HK.query(p[i], 6)[1]):
-            if dq < 13 and min(s[i], s[-1]-s[i]) > 60 and y0[i] > HY[kq]+3.2: lo[i] = max(lo[i], HY[kq]+6.4)
-    y = t.copy()
-    for _ in range(12):
-        m = y < lo; A = np.vstack([D2*55**2/8, np.diag(np.sqrt(w)), np.diag(np.where(m, 20., 0))]); b = np.r_[np.zeros(n-2), np.sqrt(w)*t, np.where(m, 20.*(lo+.05), 0)]; y = np.linalg.lstsq(A, b, rcond=None)[0]
-    return y
-for r in SYSR:
-    y0 = r['y'].copy(); r['y'] = smooth_ramp(r['xz'], y0); d = np.linalg.norm(np.diff(r['xz'], axis=0), axis=1).clip(.5); gg = hsample(r['xz']); hd = HK.query(r['xz'])
-    print('  %-15s steepest %.1f%% (was %.0f%%), moved up to %.1f m' % (r['name'], 100*np.abs(np.diff(r['y'])/d).max(), 100*np.abs(np.diff(y0)/d).max(), np.abs(r['y']-y0).max()))
-    put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10) | ((hd[0] < 15) & (r['y']-HY[hd[1]] > 4))), np.zeros(len(r['xz']), bool))
+for r in SYSR: put(r['name'], 'ramp', r['xz'], r['y'], grow(r['bridge']), r['tunnel'])          # their heights come with them, see interchange.py
 for r in RAMPS:
     s = arclen(r['xz']); i0 = int(np.argmin(np.abs(s-100))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
     m0 = (yy[i0]-yy[max(i0-6, 0)])/max(s[i0]-s[max(i0-6, 0)], 1); m1 = m0+(yT-y0-m0*L_)/(L_-55); e = y0+m0*q+(m1-m0)*np.where(q < 110, q*q/220, q-55); r['y'] = np.where(s < s[i0], yy, e); gg = hsample(r['xz']); put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10)), np.zeros(len(s), bool))
 for r in ENDS:
-    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
+    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
 print(len(ROADS), 'roads, %.0f km, %d points; steepest exit ramp %.1f%%' % (sum(arclen(r['xz'])[-1] for r in ROADS)/1000, sum(len(r['xz']) for r in ROADS), 100*max(np.abs(np.gradient(r['y'])/8).max() for r in RAMPS)))
 
 # ------------------------------------------------------------------ the ground
@@ -151,7 +132,7 @@ np.array(segs, np.float32).tofile('segs.f32'); H0.astype(np.float32).tofile('hca
 HF = np.fromfile('hcarve.f32', np.float32).reshape(N, N); np.save('height_roads.npy', HF); np.save('roadmask.npy', np.fromfile('roadmask.u8', np.uint8).reshape(N, N))
 
 # ------------------------------------------------------------------ files. Roads that cross lie a finger's width apart, so nothing flickers: the bigger one on top
-LIFT = {'street': .0, 'arterial': .030, 'state': .045, 'interstate': .0, 'ramp': .015}; out = ['// Rig It world roads, generated by net5.py and finish5.py', '']
+LIFT = {'street': .0, 'arterial': .030, 'state': .045, 'interstate': .0, 'ramp': -.012}; out = ['// Rig It world roads, generated by net5.py and finish5.py', '']
 for r in ROADS:
     p, yy = r['xz'], r['y']; gf = HF[np.clip((p[:, 1]/px+.5).astype(int), 0, N-1), np.clip((p[:, 0]/px+.5).astype(int), 0, N-1)]; br = (r['bridge'] | (yy-gf > 3.0)) & ~r['tunnel']; br = br | np.r_[br[1:], False] | np.r_[False, br[:-1]]
     a_ = np.zeros_like(p); a_[1:-1] = p[2:]-p[:-2]; a_[0] = p[1]-p[0]; a_[-1] = p[-1]-p[-2]; east = abs(p[-1, 0]-p[0, 0]) > abs(p[-1, 1]-p[0, 1]); li = LIFT[r['cls']]+(.012 if east else 0)

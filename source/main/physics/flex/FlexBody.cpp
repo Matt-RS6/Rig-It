@@ -435,6 +435,8 @@ FlexBody::FlexBody(
                 closest_node_distance = std::numeric_limits<float>::max();
                 closest_node_index = -1;
                 Vector3 vx = (nodes[m_locators[i].nx].Local - nodes[m_locators[i].ref].Local).normalisedCopy();
+                for (float limit : { std::sqrt(2.0f) / 2.0f, 0.90f, 0.985f }) // Rig It: small parts have few nodes; a slanted one beats none
+                if (closest_node_index == -1)
                 for (auto node_index : node_indices)
                 {
                     if (node_index == m_locators[i].ref || node_index == m_locators[i].nx)
@@ -446,7 +448,7 @@ FlexBody::FlexBody(
                     {
                         Vector3 vt = (nodes[node_index].Local - nodes[m_locators[i].ref].Local).normalisedCopy();
                         float cost = vx.dotProduct(vt);
-                        if (std::abs(cost) > std::sqrt(2.0f) / 2.0f)
+                        if (std::abs(cost) > limit)
                         {
                             continue; //rejection, fails the orthogonality criterion (+-45 degree)
                         }

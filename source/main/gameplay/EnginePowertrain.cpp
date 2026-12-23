@@ -122,7 +122,7 @@ void Engine::StepPowertrain(float dt, int doUpdate)
 
     if (doUpdate)
     {
-        SOUND_MODULATE(m_actor, SS_MOD_INJECTOR, p.mixture);
+        SOUND_MODULATE(m_actor, SS_MOD_INJECTOR, p.fuel_cut ? 0.f : p.mixture);
         if (p.spec.boost_share > 0.f) SOUND_MODULATE(m_actor, SS_MOD_TURBO, 100.f * p.turboSpeed());
     }
 }

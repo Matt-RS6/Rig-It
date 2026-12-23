@@ -15,7 +15,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'cont
 G = dict(chord=(1.0e7, 1200, 2.2e5, 2.5e6), frame=(3.6e6, 800, 1.6e5, 1.8e6), mount=(1.1e6, 450, 1.2e5, 1.5e6), body=(1.8e6, 600, 9.0e4, 1.2e6), panel=(5.0e5, 150, 2.6e4, 6.0e5),
          susp=(5.0e6, 1000, 1.5e6, 6.0e6), light=(8.0e5, 250, 6.0e4, 8.0e5), wheel=(7.0e5, 40, 1.5e6, 4.0e6))
 T_ = lambda k, d: type(d)(os.environ.get('RIG_'+k, d))      # to try numbers from the shell
-WHEEL_K, WHEEL_D, RAYS, WHEEL_KG = T_('WK', 400000), T_('WD', 80), T_('RAYS', 16), T_('WM', 30)      # tyre spokes, 32 of them end on each axle node; the tread is light, or it wastes half the engine hitting the road
+WHEEL_K, WHEEL_D, RAYS, WHEEL_KG = T_('WK', 250000), T_('WD', 80), T_('RAYS', 16), T_('WM', 30)      # tyre spokes, 32 of them end on each axle node; the tread is light, or it wastes half the engine hitting the road
 if 'RIG_RIM' in os.environ: G['wheel'] = (float(os.environ['RIG_RIM']), T_('RIMD', 500), 1.5e6, 4.0e6)
 SIDE = (('R', -1), ('L', 1))
 
@@ -34,6 +34,7 @@ class Section:
     def body(s, mesh, nodes, dx=0., dy=0.): s.flex.append((mesh, list(nodes), dx, dy))
 
 SEC = []
+LOCK = float(os.environ.get('RIG_LOCK', .245))                      # how far the steering arms travel: 38 degrees at the inner wheel
 def section(cond): s = Section(cond); SEC.append(s); return s
 
 # ---------------------------------------------------------------- the frame, four lengths
@@ -160,18 +161,18 @@ for n in range(4):
     q = section(f'exhaust&f{n}'); q.body('exhaust_%d' % n, fr); pipe = {'ex_T': (XR(n)-.30,.41,TIP*.97), 'ex_D': (XR(n)-.42,.41,TIP*.70)}       # the end of the tailpipe, where the smoke comes out
     for k, at in pipe.items(): q.node(k, *at, 2)
     q.beam('ex_T','ex_D','mount'); bolt(n, q, pipe); q.line('exhausts', 'ex_T, ex_D, 1, default'); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
-    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.65))
+    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.1))
 for sd, g in SIDE:
     for c, L, q in LIFT:
         s = section(f'hub_{sd}&{c}'); H = {}
-        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70-T_('ACK', 0.))): H[f'h{sd}_{k}'] = (x, y-L, z*g)
+        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70-T_('ACK', .036))): H[f'h{sd}_{k}'] = (x, y-L, z*g)
         for k, p in H.items(): s.node(k, *p, 14 if k[-2:] in ('AI','AO') else 9)
         s.mesh(H, 'susp')
         for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
-        s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
+        s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-LOCK*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
         s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL'], dy=-L); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU'], dy=-L); s.body('knuckle_'+sd, H, dy=-L); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'], dy=-L)
         section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']+([f'fr_UR{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'] if L else [])); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
-    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', 1.3))
+    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', .95))
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
@@ -442,7 +443,7 @@ def write(s):
     return o
 def main():
     L = ['Solide U1500','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','', 'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 2','author chassis -1 Rig_It','author texture -1 Rig_It','',
-         'brakes','3200, 6000','','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Rd','rigit/grind'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+         'brakes','3200, 6000','','AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Rd','rigit/grind'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
     for name, n, ch in PRESETS: L += [f'section -1 {name}={config(n, stock(**ch))}','end_section']
     for s in SEC: L += ['', f'section -1 {s.cond}']+write(s)+['end_section']
     open(os.path.join(OUT, 'rigit_pickup.truck'), 'w').write('\n'.join(L+['','end','']))

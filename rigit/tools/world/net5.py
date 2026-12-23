@@ -1,5 +1,5 @@
 """The road network, second version: every road is part of one connected net.
-Interstates and their interchanges stay where they were. Everything else is new: each town is a street lattice, bent a little
+Interstates stay where they were, their junctions come from interchange.py. Everything else is new: each town is a street lattice, bent a little
 with distance, where every line ends at another road; state routes run from town to town through the exits; heights come from
 one big fit, so crossings are level and there are no kinks.  python3 net5.py  ->  net5.pkl (then finish5.py)"""
 import sys, pickle, time
@@ -32,7 +32,7 @@ for n, (a, b) in HW.items():
     # take the kinks out: where it turns tighter than 280 m, and no interchange or tunnel is near
     for _ in range(60):
         v1 = np.diff(c, axis=0); h = np.unwrap(np.arctan2(v1[:, 1], v1[:, 0])); k = np.r_[0, np.abs(np.diff(h)), 0]/25
-        w = np.convolve((k > 1/300).astype(float), np.ones(25)/6, 'same').clip(0, 1); w *= (KD(sysp).query(c)[0] > 260)*(~tu); w[:3] = w[-3:] = 0
+        w = np.convolve((k > 1/300).astype(float), np.ones(25)/6, 'same').clip(0, 1); w *= ~tu; w[:3] = w[-3:] = 0
         if w.max() < .1: break
         m = c.copy(); m[1:-1] = (c[:-2]+2*c[1:-1]+c[2:])/4; c = c*(1-w[:, None])+m*w[:, None]
     # in Harbor City it runs in a cutting, so the avenues pass over it at street level
@@ -42,9 +42,11 @@ for n, (a, b) in HW.items():
         dip = dip*dip*(3-2*dip); y = y-6.3*dip
     LINE[n] = (c, y, br, tu)
 for n in LINE:                                        # one flowing height line each: gentle where it is free, unchanged at the interchanges and in tunnels
-    c, y, br, tu = LINE[n]; free = np.clip(np.linalg.norm(c-np.array(JCT['I-75/I-195'])*W, axis=1)/500-.35, .0, 1); free[tu] = 0; free = np.minimum(free, np.convolve(free, np.ones(9)/9, 'same')); q = y.copy()
+    c, y, br, tu = LINE[n]; free = np.ones(len(c)); free[tu] = 0; free = np.minimum(free, np.convolve(free, np.ones(9)/9, 'same')); q = y.copy()
     for _ in range(70): z = q.copy(); z[1:-1] = (q[:-2]+2*q[1:-1]+q[2:])/4; q = q+(z-q)*free
     LINE[n] = (c, q, br, tu); s_ = arclen(c); print('  %s steepest %.1f%%, sharpest change %.1f%% (was %.1f%%)' % (n, 100*np.abs(np.diff(q)/np.diff(s_)).max(), 100*np.abs(np.diff(np.diff(q)/np.diff(s_))).max(), 100*np.abs(np.diff(np.diff(y)/np.diff(s_))).max()))
+import interchange; SYSRAMPS = interchange.build(LINE); sysp = np.vstack([r['xz'] for r in SYSRAMPS]); ST = KD(sysp)
+if 'junctions' in sys.argv: pickle.dump((LINE, SYSRAMPS), open('junctions.pkl', 'wb')); sys.exit()
 CENTER.clear(); CENTER.update({n: (v[0], v[1]) for n, v in LINE.items()})
 HWT = {n: KD(v[0]) for n, v in LINE.items()}; ALLH = np.vstack([v[0] for v in LINE.values()]); HT = KD(ALLH)
 JX = [np.array(p)*W for p in JCT.values()]
@@ -110,6 +112,7 @@ def lattice(name):
             keep &= land & ((sl < ((.22 if hill else .17) if ave else (.19 if hill else .125))) | (over & ave))
             if cap: keep &= np.hypot(*(p-c).T) > 225 if not (k == 0) else np.hypot(*(p-c).T) > 140      # the capitol's park
             dh = HT.query(p)[0]                       # side streets end before the interstate; avenues cross it
+            keep &= ST.query(p)[0] > 34               # and nothing runs through a junction
             if not ave: keep &= dh > 62
             else:
                 # an avenue that runs along the interstate instead of across it gives way
@@ -335,7 +338,7 @@ STATE.append(dict(name='SR-7', cls='state', xz=resample(np.vstack([line[:-1], up
 
 # ------------------------------------------------------------------ where an interstate ends the two halves join and go on as a state road
 TERM = []; ENDS = []
-for n, start in (('I-95', True), ('I-95', False), ('I-75', False), ('I-80', True), ('I-195', False)):
+for n, start in (('I-95', True), ('I-95', False), ('I-75N', False), ('I-80', True), ('I-195', False)):
     c, y, br, tu = LINE[n]
     if n == 'I-195':                                  # out of the mountain high over the coast: end it where the land has its height, turn along the slope
         g = hsample(c); j = len(c)-1
