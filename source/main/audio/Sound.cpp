@@ -69,19 +69,19 @@ void Sound::computeAudibility(Vector3 pos)
         return;
     }
 
-    float distance = (pos - position).length();
+    float distance = (pos - position).length(); const float full = near_distance > 0.f ? near_distance : sound_manager->REFERENCE_DISTANCE;
 
     if (distance > sound_manager->MAX_DISTANCE)
     {
         audibility = 0.0f;
     }
-    else if (distance < sound_manager->REFERENCE_DISTANCE)
+    else if (distance < full)
     {
         audibility = gain;
     }
     else
     {
-        audibility = gain * (sound_manager->REFERENCE_DISTANCE / (sound_manager->REFERENCE_DISTANCE + (sound_manager->ROLLOFF_FACTOR * (distance - sound_manager->REFERENCE_DISTANCE))));
+        audibility = gain * (full / (full + (sound_manager->ROLLOFF_FACTOR * (distance - full))));
     }
 }
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Makes the Rig It sounds from scratch (all but the few in sounds_recorded.py) and writes rigit/sounds/*.wav.
-Engines are built the way they make noise: one pressure pulse per firing, through the exhaust pipe and muffler, plus
-intake, valve train and fan. TARGET is the balance between deep and high tones each one should end up with."""
+Engines are built the way they make noise: one pressure pulse per firing, through the exhaust pipe and muffler (heard at the
+tailpipe), the gulps of air each cylinder takes (heard at the intake), and valve train and fan (heard at the engine).
+TARGET is the balance between deep and high tones each one should end up with."""
 import os, sys, math, wave, zlib
 import numpy as np
 SR = 44100; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sounds')
@@ -23,13 +24,14 @@ def bp(lo, hi, n=2): return lambda f: lp(hi, n)(f)*hp(lo, n)(f)
 def peak(fc, q, gain): return lambda f: 1+gain/(1+(q*(f/fc-fc/np.maximum(f, 1e-3)))**2)
 def balance(a, target, amount=.8):
     """nudge each octave towards the wanted level"""
+    if target is None: return a
     A = np.fft.rfft(a); f = np.fft.rfftfreq(len(a), 1/SR); P = abs(A)**2; have = np.array([P[(f > c/1.414) & (f <= c*1.414)].sum()+1e-12 for c in OCT]); have = 10*np.log10(have/have.sum())
     t = np.array(target, float); t -= 10*np.log10((10**(t/10)).sum()); d = np.clip(t-have, -30, 30)*amount
     g = np.interp(np.log2(np.maximum(f, 1)), np.log2(OCT), d); return np.fft.irfft(A*10**(g/20), len(a))
 
 # ---------------------------------------------------------------- engines
 # i4, v8: gas. v6: gas, a bang every 120 degrees from alternate sides. d4, d6: diesels. t on the end: turbo, which swallows most of the bark
-def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2):
+def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2, part='exhaust'):
     turbo = kind.endswith('t'); kind = kind.rstrip('t'); diesel = kind[0] == 'd'; four = kind[1] == '4'
     r = seed(name); cyc = 120/rpm; n = max(4, round(sec/cyc)); N = int(round(n*cyc*SR)); T = N/SR/n; t = np.arange(N)/SR
     if four: fire = [(k*180, k % 4, 0) for k in range(4)]
@@ -55,8 +57,19 @@ def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2):
     else: ex = np.tanh(ex*1.5); ex = filt(ex, lp(2300, 1)); g = .4
     iv = filt(intake, bp(90, 700, 1)); iv = filt(iv, peak(320, 3, 1.5)); hiss = filt(r.normal(0, 1, N), bp(900, 5000, 1))*(1+.6*np.clip(-intake, 0, 1))
     fan = filt(r.normal(0, 1, N), bp(250, 1800, 1)); ph = 2*np.pi*round(rpm/60*.95*7*N/SR)*t/(N/SR); fan = fan*(1+.35*np.sin(ph))
-    s = ex/np.std(ex)+g*gas*(1.3 if load else .7)+(.55 if load else .18)*iv/np.std(iv)+(.10 if load else .05)*hiss/np.std(hiss)+.09*tick/np.std(tick)+.05*(rpm/3000)**1.2*fan/np.std(fan)
-    save(name, balance(s, target), rms=rms)
+    unit = lambda a: a/np.std(a)
+    if part == 'intake':                                    # honk of the pipes at the gulps, air rushing past the throttle; a turbo's is mostly rush
+        runner = filt(iv, peak(dict(i4=300, v6=260, v8=215, d4=190, d6=165)[kind]*(.8+.2*rpm/2500), 4, 2.2)); s = unit(runner)+(.55 if turbo else .30 if diesel else .22)*unit(hiss)*(1+.4*rpm/3000)
+    elif part == 'mech': s = unit(tick)+.55*(rpm/2000)**1.1*unit(fan)
+    else: s = unit(ex)+g*gas*(1.3 if load else .7)+(0 if muffled else .35*unit(iv)+.05*unit(hiss))
+    save(name, balance(s, target, .8 if part != 'mech' else 0), rms=rms)
+def env_in(rpm, kind):
+    """the intake: a honk a bit above the firing note, then air"""
+    turbo = kind.endswith('t'); kind = kind.rstrip('t'); f0 = rpm/{'4': 30, '6': 20, '8': 15}[kind[1]]; main = min(max(f0*(2.1 if kind[1] == '4' else 1.6), 120), 420); o = []
+    for c in OCT:
+        x = np.log2(c/main); y = -1-7*x*x if x < 0 else -1-min(4.5*x*x, 8+3.2*x)
+        o.append(max(y+(4 if turbo and c >= 1000 else 0), -45))
+    return o
 def env(rpm, kind, load, muffled):
     """octave levels: a hump round the firing note, a plateau a dozen dB down, then falling away"""
     turbo = kind.endswith('t'); kind = kind.rstrip('t'); f0 = rpm/{'4': 30, '6': 20, '8': 15}[kind[1]]; o = []
@@ -66,6 +79,7 @@ def env(rpm, kind, load, muffled):
         if x < 0: y = max(y, -1+14*x if load else -1+11*x)
         if c >= 500: y = min(y, -11-(4 if not load else 0)-dict(v8=3, v6=1.5, d6=1).get(kind, 0)-(2 if turbo and c < 1000 else 0)-(6 if rpm < 1200 else 0)-1.5*np.log2(c/500))
         if c > 2000: y -= (6 if load else 8)*np.log2(c/2000)
+        if muffled and c >= 500: y -= 4                    # what the intake and the engine itself add is heard over there
         if not muffled and c >= 250: y += min(8, 4+2*np.log2(c/250))
         o.append(y)
     return o
@@ -100,11 +114,16 @@ def turn(kind):
     e = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(250, 1300, 1)); a += .10*x/np.std(x)*np.exp(-e/.16)
     if kind.endswith('t'): f = (3300 if cyls == 4 else 2600)*np.exp(-e/.55); w = np.sin(2*np.pi*np.cumsum(f)/SR); y = filt(r.normal(0, 1, N), bp(700, 3800, 1)); a += (.10*w+.07*y/np.std(y))*np.exp(-e/.5)*np.minimum(1, e/.05)          # the turbo coasting down
     save(f'rigit_{kind}_stop', np.tanh(a/np.std(a)*.55)*np.minimum(1, (N/SR-e)/.12), .62)
+def near(kind, rpm):
+    """what you hear with your head under the hood: intake, and for gas engines valves and fan (a diesel has its clatter)"""
+    engine(f'rigit_{kind}_in_{rpm}', kind, rpm, 1, env_in(rpm, kind), .24, sec=1.7, part='intake')
+    if kind[0] != 'd': engine(f'rigit_{kind}_mech_{rpm}', kind, rpm, 0, None, .14, sec=1.7, part='mech')
 def engines():
     for kind, pts in (('i4', I4), ('v8', V8)):
         for rpm in pts:
             for load in (1, 0): engine(f'rigit_{kind}_{"on" if load else "off"}_{rpm}', kind, rpm, load, env(rpm, kind, load, True), .30 if load else .24)
             engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False)
+            near(kind, rpm)
     for kind in ('i4', 'v8'): starter(kind)
     more_engines()
 def more_engines():
@@ -113,6 +132,8 @@ def more_engines():
             for load in (1, 0): engine(f'rigit_{kind}_{"on" if load else "off"}_{rpm}', kind, rpm, load, env(rpm, kind, load, True), .30 if load else .24, sec=1.7)
             engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False, sec=1.7)
             if kind != 'v6': engine(f'rigit_{kind}t_on_{rpm}', kind+'t', rpm, 1, env(rpm, kind+'t', 1, True), .28, sec=1.7)
+            near(kind, rpm)
+            if kind != 'v6': near(kind+'t', rpm)
         starter(kind)
     for kind in ('d4', 'd6'):
         for rpm in CLATTER: clatter(f'rigit_{kind}_clatter_{rpm}', kind, rpm, .20)

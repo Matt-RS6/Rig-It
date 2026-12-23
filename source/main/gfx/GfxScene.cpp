@@ -86,7 +86,7 @@ void GfxScene::Init()
 {
     ROR_ASSERT(!m_scene_manager);
     m_scene_manager = App::GetAppContext()->GetOgreRoot()->createSceneManager();
-    m_scene_manager->setCameraRelativeRendering(getenv("CAMREL") != nullptr); // TEST
+    m_scene_manager->setCameraRelativeRendering(true); // Rig It: 20 km from the middle of the map a float is 2 mm coarse, and the picture trembled with it
     m_gfx_freebeams_grouping_node = m_scene_manager->getRootSceneNode()->createChildSceneNode("FreeBeam Visuals");
 
     m_skidmark_conf.LoadDefaultSkidmarkDefs();

@@ -1437,6 +1437,7 @@ void SoundManager::assign(int source_index, int hardware_index)
     alSourcei(hw_source, AL_BUFFER, audio_source->buffer);
     alSourcef(hw_source, AL_GAIN, audio_source->gain * App::audio_master_volume->getFloat());
     alSourcei(hw_source, AL_LOOPING, (audio_source->loop) ? AL_TRUE : AL_FALSE);
+    alSourcef(hw_source, AL_REFERENCE_DISTANCE, audio_source->near_distance > 0.f ? audio_source->near_distance : REFERENCE_DISTANCE);
     alSourcef(hw_source, AL_PITCH, audio_source->pitch);
     alSource3f(hw_source, AL_POSITION, audio_source->position.x, audio_source->position.y, audio_source->position.z);
     alSource3f(hw_source, AL_VELOCITY, audio_source->velocity.x, audio_source->velocity.y, audio_source->velocity.z);

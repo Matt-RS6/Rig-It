@@ -6,14 +6,16 @@ o = ['// Written by rigit/tools/make_soundscript.py']
 def t(name, *lines): o.extend(['', name, '{']+['\t'+l for l in lines]+['}'])
 for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6', D6), ('d6t', D6)):
     b = k.rstrip('t')                                      # a turbo sounds the same with your foot off or the exhaust off
-    eng = ('trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio')
-    t(f'rigit/{k}_on', *eng, 'gain_factors 0.10 0.80', *(f'sound {r}.0 rigit_{k}_on_{r}.wav' for r in pts))
-    t(f'rigit/{k}_off', *eng, 'gain_factors 0.50 -0.35', *(f'sound {r}.0 rigit_{b}_off_{r}.wav' for r in pts))
-    t(f'rigit/{k}_open', *eng, 'gain_factors 0.75 0.60', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    eng = ('trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio'); d = .58 if k[0] == 'd' else 1.   # diesels: all block, little bark
+    t(f'rigit/{k}_on', *eng, f'gain_factors {.12*d:.3f} {.88*d:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{k}_on_{r}.wav' for r in pts))             # at the end of the tailpipe
+    t(f'rigit/{k}_off', *eng, f'gain_factors {.55*d:.3f} {-.38*d:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{b}_off_{r}.wav' for r in pts))
+    t(f'rigit/{k}_open', *eng, f'gain_factors {.75*d:.3f} {.60*d:.3f}', 'near 4', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    t(f'rigit/{k}_in', *eng, 'gain_factors '+('0.06 0.80' if k[0] != 'd' else '0.07 0.34'), 'near 1.4', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))   # at the intake
+    if k[0] != 'd': t(f'rigit/{k}_mech', *eng, 'gain_factors 0.34 0.10', 'near 1.2', *(f'sound {r}.0 rigit_{k}_mech_{r}.wav' for r in pts))
     t(f'rigit/starter_{k}', 'trigger_source starter', f'start_sound unpitched rigit_starter_{b}_in.wav', f'sound unpitched rigit_starter_{b}.wav', f'stop_sound unpitched rigit_starter_{b}_out.wav')
     t(f'rigit/{k}_turn', 'trigger_source engine', 'gain_source none', f'start_sound unpitched rigit_{k}_catch.wav', f'stop_sound unpitched rigit_{k}_stop.wav')
-for k in ('d4', 'd6'): t(f'rigit/{k}_clatter', 'trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio', 'gain_factors 0.34 0.26', *(f'sound {r}.0 rigit_{k}_clatter_{r}.wav' for r in CLATTER))
-for k in ('d4t', 'd6t'): t(f'rigit/{k}_whistle', 'trigger_source engine', 'pitch_source turbo_rpm', 'gain_source turbo_rpm', 'gain_factors 0 0 0.000042', *(f'sound {v}.0 rigit_{k}_whistle_{v}.wav' for v in (45, 90)))
+for k in ('d4', 'd6'): t(f'rigit/{k}_clatter', 'trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio', 'gain_factors 0.19 0.13', 'near 1.8', *(f'sound {r}.0 rigit_{k}_clatter_{r}.wav' for r in CLATTER))
+for k in ('d4t', 'd6t'): t(f'rigit/{k}_whistle', 'trigger_source engine', 'pitch_source turbo_rpm', 'gain_source turbo_rpm', 'gain_factors 0 0 0.000042', 'near 1.8', *(f'sound {v}.0 rigit_{k}_whistle_{v}.wav' for v in (45, 90)))
 t('rigit/key', 'trigger_source ignition', 'start_sound unpitched rigit_key_on.wav', 'stop_sound unpitched rigit_key_off.wav')
 t('rigit/tyres', 'trigger_source always_on', 'pitch_source wheel_speed_kmph', 'pitch_factors 34 0.42', 'gain_source wheel_speed_kmph', 'gain_factors 0 0.0036', 'sound 60 rigit_tyres.wav')
 t('rigit/wind', 'trigger_source always_on', 'pitch_source air_speed_knots', 'pitch_factors 36 0.45', 'gain_source air_speed_knots', 'gain_factors 0 0 0.000016', 'sound 60 rigit_wind.wav')

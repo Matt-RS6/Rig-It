@@ -76,6 +76,8 @@ public:
         REASON_VLCT
     };
 
+    float near_distance = 0.f; //!< Rig It: how close you have to be to hear it at its full level. 0 = the usual 7.5 m
+
     friend class SoundScriptManager;
 private:
     void computeAudibility(Ogre::Vector3 pos);

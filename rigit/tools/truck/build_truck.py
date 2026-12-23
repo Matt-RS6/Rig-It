@@ -407,8 +407,9 @@ for e, q in ENG.items():
         s = section(f'{e}&!diff&{t}'); s.line('engine', f'{line}, 3.42, {g}'); section(f'{e}&{t}').line('engoption', opt)
     s = section(e); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]
     s.line('soundsources', f'en_T, rigit/starter_{k}'); s.line('soundsources', f'en_T, rigit/{k}_turn')
-    for c, at, w in (('&exhaust&manifold', 'fr_A5Rd', 'on'), ('&exhaust&manifold', 'fr_A5Rd', 'off'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
+    for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
         section(e+c).line('soundsources', f'{at}, rigit/{k}_{w}')
+    if not q['diesel']: s.line('soundsources', f'en_T, rigit/{k}_mech')
     if q['diesel']: s.line('soundsources', f'en_T, rigit/{k.rstrip("t")}_clatter')
     if q['turbo']: t = section(e+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f'en_T, rigit/{k}_whistle')
     if q['turbo']: section(e+'&!manifold').line('engturbo', f"3, 1, 1, {q['turbo'][1]}, 99999")          # nothing to spin

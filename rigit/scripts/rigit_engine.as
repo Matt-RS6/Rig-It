@@ -60,7 +60,7 @@ string oilLook(float life) { return life > 0.75f ? "clean" : life > 0.45f ? "get
 
 // ---------------------------------------------------------------- on foot, at the truck
 
-float dipTime = 0.f; Rig@ dipRig = null; float dipOil = 0.f, dipWater = 0.f, dipTrans = 0.f;
+float dipTime = 0.f; Rig@ dipRig = null; float dipOil = 0.f, dipWater = 0.f, dipTrans = 0.f, dipHeat = 0.f; bool dipAuto = false; // dipAuto: the transmission's own stick, read with the engine running
 /// Jugs, dipstick, clutch kit (the drain plugs are markers, see rigit_wrench.as)
 void serviceEngine(BeamClass@ t, float dt)
 {
@@ -72,7 +72,7 @@ void serviceEngine(BeamClass@ t, float dt)
     {
         if (!bay) return; Item@ it = info(c); f += 1000; bool oil = f == F_OIL; string what = lower(F_TITLE[f - 1000]); float left = it.cond * JUG, have = fluidIn(r, f), cap = fluidCap(r, f);
         if (!r.has(f == F_TRANS ? S_TRANS : S_ENGINE)) { sideHint = f == F_TRANS ? "There's no transmission to put it in" : "There's no engine to put it in"; return; }
-        if (runs) { sideHint = "Turn the engine off first"; return; }
+        if (runs && (f != F_TRANS || e.isManual())) { sideHint = "Turn the engine off first"; return; } // an automatic is topped up with the engine running, down the tube of its dipstick
         if (!raised(t) && askPanel(t, "hood")) { sideHint = "The " + (oil ? "oil" : what) + " goes in under the hood"; return; }
         if (f == F_WATER && !r.has(S_RADIATOR)) { sideHint = "It would run straight out: there's no radiator"; return; }
         if (f == F_WATER && e.getCoolantTemp() > 101.f) { sideHint = "Too hot to open, " + temp(e.getCoolantTemp()) + ". Let it cool"; return; }
@@ -95,12 +95,20 @@ void serviceEngine(BeamClass@ t, float dt)
         offer("clutchkit", "Fit the clutch kit (clutch at " + pct(r.clutch) + ")", 0.05f, 4.f); return;
     }
     if (k != "") return;
-    if (tool == T_NONE && !raised(t) && panelClear(t, "hood") && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && !e.isRunning()) offer("dip", "Check the oil and fluids", 0.75f);
+    if (tool == T_NONE && !raised(t) && panelClear(t, "hood") && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f)
+    {
+        bool own = r.has(S_TRANS) && !e.isManual();
+        if (!e.isRunning()) { offer("dip", e.isManual() ? "Check the oil and fluids" : "Check the oil and coolant", 0.75f); if (own) sideHint = "Transmission fluid: check it with the engine running"; }
+        else if (!own) sideHint = "Turn the engine off to check the oil";
+        else if (int(e.getAutoShift()) != -1) sideHint = "Transmission fluid: put it in park first";
+        else { offer("dip_trans", "Check the transmission fluid", 0.75f); sideHint = "Turn the engine off to check the oil"; }
+    }
 }
 bool engineAction(string id, BeamClass@ t)
 {
     if (@t == null) return false; Rig@ r = rigOf(t); EngineClass@ e = t.getEngine(); if (@e == null) return false;
-    if (id == "dip") { dipTime = 8.f; @dipRig = r; dipOil = e.getOil() / e.getOilCapacity(); dipWater = e.getCoolant() / e.getCoolantCapacity(); dipTrans = r.has(S_TRANS) ? fluidIn(r, F_TRANS) / fluidCap(r, F_TRANS) : -1.f; play("click", pos, 0.5f); return true; }
+    if (id == "dip_trans") { dipTime = 9.f; @dipRig = r; dipAuto = true; dipTrans = fluidIn(r, F_TRANS) / fluidCap(r, F_TRANS); dipHeat = e.getTransmissionTemp(); play("click", pos, 0.5f); return true; }
+    if (id == "dip") { dipTime = 8.f; dipAuto = false; @dipRig = r; dipOil = e.getOil() / e.getOilCapacity(); dipWater = e.getCoolant() / e.getCoolantCapacity(); dipTrans = r.has(S_TRANS) && e.isManual() ? fluidIn(r, F_TRANS) / fluidCap(r, F_TRANS) : -1.f; play("click", pos, 0.5f); return true; }
     if (id == "clutchkit") { ItemClass@ c = carried(); if (@c != null) { int k = c.getId(); carryId = -1; dropItem(k); } r.clutch = 1.f; healthOf(r, e); play("part_on", pos, 0.9f); good("New clutch fitted"); saveSoon(); return true; }
     return false;
 }
@@ -108,9 +116,10 @@ bool engineAction(string id, BeamClass@ t)
 void drawDip()
 {
     if (dipTime <= 0.f || @me != null || screen != SCR_NONE || menuId != "" || @dipRig == null) return;
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 a(DS.x * 0.5f + 210.f * U, DS.y * 0.5f - 150.f * U), z = vector2(400, dipTrans < 0.f ? 330 : 446) * U; float in_ = clamp((8.f - dipTime) * 5.f, 0.f, 1.f) * clamp(dipTime * 3.f, 0.f, 1.f);
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 a(DS.x * 0.5f + 210.f * U, DS.y * 0.5f - 150.f * U), z = vector2(400, dipAuto ? 372 : dipTrans < 0.f ? 330 : 446) * U; float in_ = clamp((8.f - dipTime) * 5.f, 0.f, 1.f) * clamp(dipTime * 3.f, 0.f, 1.f);
     ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dip", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
     dl.AddRectFilled(a, a + z, rgb(0x11161a, 0.86f * in_), 10 * U);
+    if (dipAuto) { drawTransStick(a, in_); dl.PopClipRect(); ImGui::End(); return; }
     // dipstick: a strip of steel with a hatched band between MIN and MAX, wet up to the level
     vector2 s = a + vector2(60, 24) * U; float h = 280.f * U; dl.AddRectFilled(s, s + vector2(16 * U, h), rgb(0xb9bec4, in_), 3 * U);
     float y1 = s.y + h * 0.45f, y0 = s.y + h * 0.88f, lv = s.y + h * (0.97f - 0.52f * clamp(dipOil, 0, 1.15f)); color oil = mix(rgb(0x1c1510, in_), rgb(0xd9a02c, in_), clamp(dipRig.oilLife * 1.1f, 0, 1));
@@ -123,6 +132,25 @@ void drawDip()
     if (dipTrans >= 0.f) { p.y += 116 * U; txt(F_HEAD, 30, p, wh, "Transmission"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipTrans < 0.5f ? rd : dipTrans < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipTrans)); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250, 88) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250.f * clamp(dipTrans, 0.02f, 1), 88) * U, rgb(0xe0625a, in_), 4 * U); }
     txt(F_TEXT, 20, p + vector2(0, 104) * U, dim, dipOil < 0.75f || dipWater < 0.8f || (dipTrans >= 0.f && dipTrans < 0.8f) ? "Corner Supply sells jugs" : "All good", 260.f * U);
     dl.PopClipRect(); ImGui::End();
+}
+/// The stick of an automatic: fluid swells as it warms, so it has a range for cold and one for hot
+void drawTransStick(vector2 a, float in_)
+{
+    color wh = rgb(0xffffff, in_), dim = rgb(0xb8bdc7, in_), rd = rgb(0xff735a, in_), gn = rgb(0x8cf08c, in_), yl = rgb(0xffd152, in_); float hot = clamp((dipHeat - 30.f) / 45.f, 0.f, 1.f), fill = dipTrans;
+    vector2 s = a + vector2(74, 24) * U; float h = 322.f * U, at_ = clamp(0.60f - 0.26f * hot - (fill - 1.f) * 1.5f, 0.06f, 1.f), lv = s.y + h * at_;
+    dl.AddRectFilled(s, s + vector2(18 * U, h), rgb(0xb9bec4, in_), 3 * U); if (at_ < 0.97f) dl.AddRectFilled(vector2(s.x, lv), vector2(s.x + 18 * U, s.y + h), rgb(0xb3262b, 0.88f * in_), 2 * U);
+    array<float> lo = {0.28f, 0.54f}, hi = {0.40f, 0.66f}; array<string> name = {"HOT", "COLD"};
+    for (uint i = 0; i < 2; i++)
+    {
+        bool now_ = (i == 0) == (hot > 0.5f); float y0 = s.y + h * lo[i], y1 = s.y + h * hi[i]; for (int k = 0; k <= 5; k++) { float y = y0 + (y1 - y0) * k / 5.f; dl.AddLine(vector2(s.x, y), vector2(s.x + 18 * U, y), rgb(0x23292e, in_), 1.6f * U); }
+        dl.AddRect(vector2(s.x - 2 * U, y0), vector2(s.x + 20 * U, y1), now_ ? yl : rgb(0x23292e, in_), 2 * U, 0, (now_ ? 2.5f : 1.5f) * U); txt(F_BOLD, 17, vector2(s.x - 54 * U, (y0 + y1) * 0.5f - 9 * U), now_ ? yl : rgb(0xffffff, 0.6f * in_), name[i]);
+    }
+    float ya = s.y + h * 0.82f; dl.AddLine(vector2(s.x - 4 * U, ya), vector2(s.x + 22 * U, ya), rd, 2.5f * U); txt(F_BOLD, 17, vector2(s.x - 54 * U, ya - 9 * U), rd, "ADD");
+    float cap = fluidCap(dipRig, F_TRANS), miss = (1.f - fill) * cap; vector2 p = a + vector2(128, 26) * U; txt(F_HEAD, 30, p, wh, "Transmission fluid");
+    string v = fill < 0.03f ? "The stick is dry" : fill > 1.06f ? "Too full" : fill > 0.96f ? "Full" : fill > 0.86f ? "A bit low" : "Low"; txt(F_BOLD, 27, p + vector2(0, 44) * U, fill > 1.06f || fill < 0.86f ? rd : fill > 0.96f ? gn : yl, v);
+    if (miss > 0.12f) txt(F_TEXT, 22, p + vector2(0, 82) * U, wh, "It takes " + qt(miss) + " more");
+    txt(F_TEXT, 21, p + vector2(0, 122) * U, dim, "The fluid is at " + temp(dipHeat) + ", so read the " + (hot > 0.5f ? "HOT" : "COLD") + " range.", 250.f * U);
+    txt(F_TEXT, 20, p + vector2(0, 200) * U, dim, miss > 0.12f ? "Corner Supply sells it. Pour it in under the hood, engine running." : "Nothing to do here", 250.f * U);
 }
 string temp(float c) { return imperial() ? f0(c * 1.8f + 32.f) + " F" : f0(c) + " C"; }
 

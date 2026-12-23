@@ -216,6 +216,7 @@ private:
 
     float        gain_multiplier;
     float        gain_offset;
+    float        near_distance = 0.f; //!< Rig It, see `Sound::near_distance`
     float        gain_square;
     int          gain_source;
 
