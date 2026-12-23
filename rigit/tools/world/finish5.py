@@ -126,10 +126,10 @@ for r in RAMPS:
     s = arclen(r['xz']); r['xz'], i0 = beside(r['hw'], r['xz'], s); s = arclen(r['xz']); i0 = max(i0, int(np.argmin(np.abs(s-100)))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
     m0 = (yy[i0]-yy[max(i0-6, 0)])/max(s[i0]-s[max(i0-6, 0)], 1); m1 = m0+(yT-y0-m0*L_)/(L_-55); e = y0+m0*q+(m1-m0)*np.where(q < 110, q*q/220, q-55); r['y'] = np.where(s < s[i0], yy, e); gg = hsample(r['xz']); put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10)), np.zeros(len(s), bool))
 for r in ENDS:
-    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; h_ = TERM[r['term']][1]-LINE[n][0][0 if np.linalg.norm(LINE[n][0][0]-TERM[r['term']][1]) < np.linalg.norm(LINE[n][0][-1]-TERM[r['term']][1]) else -1]; u_ = ((r['xz']-TERM[r['term']][1])@h_)/(h_@h_)+1; e = r['y0']+(yT-r['y0'])*np.clip(u_, 0, 1); put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
+    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
 print(len(ROADS), 'roads, %.0f km, %d points; steepest exit ramp %.1f%%' % (sum(arclen(r['xz'])[-1] for r in ROADS)/1000, sum(len(r['xz']) for r in ROADS), 100*max(np.abs(np.gradient(r['y'])/8).max() for r in RAMPS)))
 
-import planes; JUNC = planes.tilt(ROADS)
+import planes; JUNC = planes.tilt(ROADS); pickle.dump(JUNC, open('plates.pkl', 'wb'))
 # ------------------------------------------------------------------ the ground
 order = {'street': 0, 'arterial': 1, 'state': 2, 'interstate': 3, 'ramp': 4}; segs = []
 for r in sorted(ROADS, key=lambda r: order[r['cls']]):

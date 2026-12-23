@@ -42,7 +42,7 @@ def junctions(R):
 
 def tilt(R):
     for r in R: r['s'] = arclen(r['xz']); r['at'] = []; r['bank'] = np.zeros(len(r['xz'])); r['flat'] = np.zeros(len(r['xz']), bool)
-    J = junctions(R); lean = []
+    J = junctions(R); lean = []; plates = []
     for p, m in J:
         E = []
         for k, s, end in m:
@@ -51,7 +51,7 @@ def tilt(R):
         if R[top[0]]['cls'] == 'interstate': G = top[2]*top[3]; y0 = top[5]                                  # nobody tilts an interstate
         else:
             n = np.array([-top[2][1], top[2][0]]); A = np.vstack([t*np.sqrt(W)[:, None], n*np.sqrt(W.max()*.02)]); G = np.linalg.lstsq(A, np.r_[g*np.sqrt(W), 0], rcond=None)[0]; G *= min(1, .085/max(1e-9, np.linalg.norm(G))); y0 = (W*[e[5] for e in E]).sum()/W.sum()
-        lean.append(np.linalg.norm(G))
+        lean.append(np.linalg.norm(G)); plates.append((p, y0, G))
         for k, s, tt, _, _, _ in E:
             w = R[k]['width']; z = 5.
             for k2, s2, t2, *_ in E:
@@ -79,4 +79,4 @@ def tilt(R):
         r['bridge'] = nb(r['bridge']); r['tunnel'] = nb(r['tunnel']); r['y'] = (own*c+Y)/np.where(WW < 1, 1., WW); r['bank'] = K/D; j = np.zeros(len(s), bool); j[[int(np.argmin(np.abs(s-a[0]))) for a in r['at']]] = True; r['jn'] = j if r['jn'] is not None else None; r['xz'] = P; r['flat'] = fl; r['s'] = s
     print('%d junctions, leaning %.1f%% on average, 99%% under %.1f%%' % (len(J), 100*np.mean(lean), 100*np.percentile(lean, 99)))
     for r in R: r.pop('at')
-    return J
+    return plates                             # place, height, and how it rises to the east and south

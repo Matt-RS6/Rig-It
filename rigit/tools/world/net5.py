@@ -2,7 +2,7 @@
 Interstates stay where they were, their junctions come from interchange.py. Everything else is new: each town is a street lattice, bent a little
 with distance, where every line ends at another road; state routes run from town to town through the exits; heights come from
 one big fit, so crossings are level and there are no kinks.  python3 net5.py  ->  net5.pkl (then finish5.py)"""
-import sys, pickle, time
+import sys, os, json, pickle, time
 from roadlib import *; from roadlib import _KD
 from scipy.spatial import cKDTree as KD
 from shapely.geometry import LineString, Point, MultiLineString
@@ -72,7 +72,7 @@ def noise2(seed, wl):
         q = np.clip(p, 0, W)/wl+1; i = q[:, 0].astype(int); j = q[:, 1].astype(int); a = q[:, 0]-i; b = q[:, 1]-j; a = a*a*(3-2*a); b = b*b*(3-2*b)
         return np.stack([z[k][j, i]*(1-a)*(1-b)+z[k][j, i+1]*a*(1-b)+z[k][j+1, i]*(1-a)*b+z[k][j+1, i+1]*a*b for k in (0, 1)], 1)
     return f
-WARP1, WARP2 = noise2(5, 2300.), noise2(6, 800.)
+WARP1, WARP2, WARP3, WARP4 = noise2(5, 2300.), noise2(6, 800.), noise2(11, 1700.), noise2(12, 520.)
 # town: angle, block along main street, block across, avenue every n blocks (a, b), radii (core, urban, suburb, farm) in metres
 R_ = lambda n: CITIES[n][3]*W
 TOWN = {'Harbor City': (0, 200, 100, 4, 8, (0, 1.0, 1.75, 2.35)), 'Westfield': (0, 150, 150, 4, 4, (.25, .62, 1.25, 2.0)),
@@ -80,7 +80,11 @@ TOWN = {'Harbor City': (0, 200, 100, 4, 8, (0, 1.0, 1.75, 2.35)), 'Westfield': (
         'Elk Ridge': (-.1, 130, 110, 3, 4, (.35, 1., 1.8, 2.8)), 'Dunmore': (.55, 130, 110, 3, 4, (.35, 1., 1.8, 3.4)), 'Fairhaven': (.1, 130, 110, 3, 4, (.35, 1.05, 1.9, 3.2)),
         'Southport': (-.55, 130, 110, 3, 4, (.35, 1., 1.8, 2.9)), 'Redfield': (.03, 140, 115, 3, 4, (.35, 1.05, 2.0, 4.4)), 'Seabright': (.15, 130, 110, 3, 4, (.35, 1., 1.8, 3.0)),
         'Gull Bay': (.05, 130, 110, 3, 4, (.35, 1., 1.7, 2.6)), 'Sandhaven': (-.1, 130, 110, 3, 4, (.35, 1., 1.7, 2.6)), 'Cedar Point': (-.3, 130, 110, 3, 4, (.35, 1., 1.8, 3.0))}
+# in metres along the two directions of the grid, from the middle of town
+DIAGONAL = {'Harbor City': [(-200, -400, -4600, -4800), (-400, -200, -5200, -2600), (-200, 600, -3800, 4200), (-600, 1000, -5000, 3200), (600, -300, 2000, -3100), (600, 600, 1800, 3000)],
+            'Westfield': [(75, 75, 1500, 1500), (-75, 75, -1500, 1500), (75, -75, 1500, -1500), (-75, -75, -1500, -1500)]}
 CORE = (0.795, 0.905, 0.445, 0.60)
+FIXED = KD(np.array([[q['x'], q['z']] for q in json.load(open(os.path.join(os.path.dirname(os.path.realpath(__file__)), 'sites_fixed.json')))]))
 def lattice(name):
     th, dx, dz, ax, az, rad = TOWN[name]; cu, cv = CITIES[name][:2]; c = np.array([cu, cv])*W; Rr = R_(name); ex, ez = np.array([math.cos(th), math.sin(th)]), np.array([-math.sin(th), math.cos(th)])
     metro = name == 'Harbor City'; cap = name == 'Westfield'; wob = np.random.default_rng(sum(map(ord, name))); ph = wob.uniform(0, 6.28, 3)
@@ -92,42 +96,49 @@ def lattice(name):
         return np.where(r < rad[0], 1, np.where(r < rad[1], 2, np.where(r < rad[2], 3, np.where(r < rad[3], 4, 0))))
     def at(a, b):                                    # lattice coordinates -> metres, bending more the further out
         p = c+np.outer(a, ex)+np.outer(b, ez); r = np.hypot(*(p-c).T)/Rr; k = np.clip((r-(1.0 if metro else .7))/(1.2 if metro else 1.4), 0, 1)
-        w1 = WARP1(p)*(170 if metro else 120)*k[:, None]**1.3+WARP2(p)*(34*np.clip((r-.8)/.6, 0, 1))[:, None]; return p+w1
+        w1 = WARP1(p)*(170 if metro else 120)*k[:, None]**1.3+WARP2(p)*(34*np.clip((r-.8)/.6, 0, 1))[:, None]
+        calm = np.clip((FIXED.query(p)[0]-170)/330, 0, 1)[:, None]                                     # the streets the garage and the depots stand on don't move
+        return p+w1+calm*(WARP3(p)*36+WARP4(p)*11 if metro else WARP3(p)*13+WARP4(p)*7)             # nobody laid these streets out with a ruler
     # every n-th line stays when the net gets wider
     step = {1: (1, 1), 2: (1, 2) if metro else (1, 1), 3: (2, 4) if metro else (3, 2), 4: (8, 16) if metro else (6, 8)}
     if cap: step = {1: (1, 1), 2: (1, 1), 3: (2, 2), 4: (8, 8)}
     Rm = Rr*rad[3]*1.25
+    def lay(p, lv, ave, every, main=False):                # what is left of a line once water, cliffs, the park and the interstates had their say
+        inside = (p.min(1) > 300) & (p.max(1) < W-300); p = np.clip(p, 1, W-2); g = hsample(p); s = 20.; gs = cv2.GaussianBlur(g.astype(np.float32).reshape(-1, 1), (1, 0), sigmaX=1, sigmaY=2.2, borderType=cv2.BORDER_REPLICATE).ravel()
+        slope = np.abs(np.gradient(gs))/s; keep = inside & (lv > 0) & every(lv)
+        wet = g < .9; land = ~wet
+        # avenues bridge the river, side streets stop at it
+        mb = 420 if ave else 0
+        for run in np.split(np.flatnonzero(wet), np.flatnonzero(np.diff(np.flatnonzero(wet)) > 1)+1) if wet.any() else []:
+            if len(run)*s <= mb and run[0] > 3 and run[-1] < len(p)-4: land[run] = True
+        sl = np.convolve(slope, np.ones(4)/4, 'same'); hill = name in ('Northshore', 'Millbrook'); over = np.convolve((wet & land).astype(float), np.ones(9), 'same') > 0      # a bridge takes its banks with it
+        keep &= land & ((sl < ((.22 if hill else .17) if ave else (.19 if hill else .125))) | (over & ave))
+        if cap: keep &= np.hypot(*(p-c).T) > 225 if not main else np.hypot(*(p-c).T) > 140      # the capitol's park
+        dh = HT.query(p)[0]                       # side streets end before the interstate; avenues cross it
+        keep &= ST.query(p)[0] > 34               # and nothing runs through a junction
+        if not ave: keep &= dh > 62
+        else:
+            # an avenue that runs along the interstate instead of across it gives way
+            tn = np.gradient(p, axis=0); tn /= np.linalg.norm(tn, axis=1)[:, None]
+            for nm, (hc, *_r) in LINE.items():
+                d_, kk = HWT[nm].query(p); th_ = np.gradient(hc, axis=0); th_ /= np.linalg.norm(th_, axis=1)[:, None]; keep &= ~((d_ < 75) & (np.abs((tn*th_[kk]).sum(1)) > .72))
+        lv = np.where(keep, lv, 0); zone = np.where(lv == 0, 0, np.where(lv <= 2, 2, lv)); zone = np.where(lv == 1, 1, zone)
+        ch = np.flatnonzero(np.diff(zone) != 0)+1
+        for a0, a1 in zip(np.r_[0, ch], np.r_[ch, len(zone)]):
+            z = zone[a0]; 
+            if z == 0: continue
+            a1 = min(a1+1, len(zone)) if a1 < len(zone) and zone[a1] > 0 else a1          # share the point where the zone changes
+            if a1-a0 < 3: continue
+            cls = 'arterial' if ave and z < 4 else 'street'; q = p[a0:a1]
+            RD.append(dict(name=f'{name} '+('avenue' if cls == 'arterial' else {1: 'streets', 2: 'streets', 3: 'suburbs', 4: 'farm roads'}[z]), cls=cls, xz=q, town=name, zone=int(z)))
     for axis in (0, 1):                              # axis 0: lines across (a fixed), axis 1: along the main street
         d0, d1 = (dx, dz) if axis == 0 else (dz, dx); n = int(Rm/d0)+1; av = ax if axis == 0 else az
         for k in range(-n, n+1):
             t = np.arange(-Rm, Rm+1, 20.); a = np.full(len(t), k*d0*1.); p = at(a, t) if axis == 0 else at(t, a); lv = level(p); ave = k % av == 0
-            inside = (p.min(1) > 300) & (p.max(1) < W-300); p = np.clip(p, 1, W-2); g = hsample(p); s = 20.; gs = cv2.GaussianBlur(g.astype(np.float32).reshape(-1, 1), (1, 0), sigmaX=1, sigmaY=2.2, borderType=cv2.BORDER_REPLICATE).ravel()
-            slope = np.abs(np.gradient(gs))/s; keep = inside & (lv > 0) & np.array([k % step[max(1, q)][axis] == 0 for q in lv])
-            wet = g < .9; land = ~wet
-            # avenues bridge the river, side streets stop at it
-            mb = 420 if ave else 0
-            for run in np.split(np.flatnonzero(wet), np.flatnonzero(np.diff(np.flatnonzero(wet)) > 1)+1) if wet.any() else []:
-                if len(run)*s <= mb and run[0] > 3 and run[-1] < len(t)-4: land[run] = True
-            sl = np.convolve(slope, np.ones(4)/4, 'same'); hill = name in ('Northshore', 'Millbrook'); over = np.convolve((wet & land).astype(float), np.ones(9), 'same') > 0      # a bridge takes its banks with it
-            keep &= land & ((sl < ((.22 if hill else .17) if ave else (.19 if hill else .125))) | (over & ave))
-            if cap: keep &= np.hypot(*(p-c).T) > 225 if not (k == 0) else np.hypot(*(p-c).T) > 140      # the capitol's park
-            dh = HT.query(p)[0]                       # side streets end before the interstate; avenues cross it
-            keep &= ST.query(p)[0] > 34               # and nothing runs through a junction
-            if not ave: keep &= dh > 62
-            else:
-                # an avenue that runs along the interstate instead of across it gives way
-                tn = np.gradient(p, axis=0); tn /= np.linalg.norm(tn, axis=1)[:, None]
-                for nm, (hc, *_r) in LINE.items():
-                    d_, kk = HWT[nm].query(p); th_ = np.gradient(hc, axis=0); th_ /= np.linalg.norm(th_, axis=1)[:, None]; keep &= ~((d_ < 75) & (np.abs((tn*th_[kk]).sum(1)) > .72))
-            lv = np.where(keep, lv, 0); zone = np.where(lv == 0, 0, np.where(lv <= 2, 2, lv)); zone = np.where(lv == 1, 1, zone)
-            ch = np.flatnonzero(np.diff(zone) != 0)+1
-            for a0, a1 in zip(np.r_[0, ch], np.r_[ch, len(zone)]):
-                z = zone[a0]; 
-                if z == 0: continue
-                a1 = min(a1+1, len(zone)) if a1 < len(zone) and zone[a1] > 0 else a1          # share the point where the zone changes
-                if a1-a0 < 3: continue
-                cls = 'arterial' if ave and z < 4 else 'street'; q = p[a0:a1]
-                RD.append(dict(name=f'{name} '+('avenue' if cls == 'arterial' else {1: 'streets', 2: 'streets', 3: 'suburbs', 4: 'farm roads'}[z]), cls=cls, xz=q, town=name, zone=int(z)))
+            lay(p, lv, ave, lambda q: np.array([k % step[max(1, v)][axis] == 0 for v in q]), k == 0)
+    # avenues that cut across the grid, from crossing to crossing, the way old roads out of town do
+    for a0, b0, a1, b1 in DIAGONAL.get(name, ()):
+        n_ = int(max(abs(a1-a0), abs(b1-b0))/10); u = np.linspace(0, 1, n_+1); p = at(a0+(a1-a0)*u, b0+(b1-b0)*u); q = resample(p, 20.); lv = level(q); lay(q, np.where(lv > 3, 0, lv), True, lambda v: np.ones(len(v), bool))
 for n in TOWN: lattice(n)
 # Westfield: the circle round the capitol
 _c = np.array(CAPITOL)*W; _t = np.linspace(0, 2*math.pi, 61); RD.append(dict(name='Capitol Circle', cls='arterial', xz=np.stack([_c[0]+150*np.cos(_t), _c[1]+150*np.sin(_t)], 1), town='Westfield', zone=1))
@@ -258,6 +269,12 @@ LEGS = [  # route, from, to, points on the way; ('I-80', u, v) crosses that inte
     ('SR-58', 'Sandhaven', ('Redfield', .65, .69), [('I-80', .607, .789)]),
     ('SR-60', 'Southport', 'Redfield', []),
     ('SR-40', 'Redfield', 'Harbor City', [('I-195', .700, .584)]),
+    # county roads: neighbours have more than one way to each other
+    ('CR-2', ('Westfield', .215, .745), ('Dunmore', .275, .795), []), ('CR-3', ('Westfield', .285, .72), ('Dunmore', .32, .795), []), ('CR-4', ('Dunmore', .30, .835), ('Seabright', .36, .885), []),
+    ('CR-5', ('Seabright', .405, .875), ('Gull Bay', .452, .885), []), ('CR-6', ('Fairhaven', .475, .85), ('Gull Bay', .455, .88), []), ('CR-7', ('Fairhaven', .53, .845), ('Sandhaven', .55, .885), []),
+    ('CR-8', ('Seabright', .39, .855), ('Fairhaven', .46, .825), []), ('CR-9', ('Sandhaven', .575, .905), ('Cedar Point', .615, .90), []), ('CR-10', ('Gull Bay', .49, .905), ('Sandhaven', .54, .915), []),
+    ('CR-11', ('Cedar Point', .65, .87), ('Southport', .72, .76), [(.665, .815)]), ('CR-12', ('Redfield', .665, .68), ('Southport', .72, .70), []), ('CR-14', ('Redfield', .67, .625), ('Harbor City', .72, .615), []),
+    ('CR-15', ('Southport', .765, .705), ('Harbor City', .79, .655), []), ('CR-16', ('Elk Ridge', .27, .625), ('Westfield', .245, .68), []), ('CR-17', ('Redfield', .605, .66), ('Fairhaven', .52, .80), []),
 ]
 from route import PRESET
 PRESET['route'] = dict(PRESET['connector'], blur=110, smax=.095, turn_w=.9, slope_w=1.2, side_w=.7, viaduct_max=450, kmax=30); PRESET['steep'] = dict(PRESET['route'], smax=.13)
@@ -505,15 +522,16 @@ def square(RD):
                 w = np.linspace(0, 1, max(5, int(D/7)))[:, None]; c = (1-w)**3*Q+3*(1-w)**2*w*(Q+hq*D*.4)+3*(1-w)*w*w*(T+nn*D*.5)+w**3*T; q2 = np.vstack([q[:m], c]); j2 = np.r_[j[:m+1], np.zeros(len(c)-1, bool)]; j2[-1] = True; RD[k] = dict(RD[k], xz=q2 if e else q2[::-1], jn=j2 if e else j2[::-1]); n += 1; break
     print(n, 'roads bent to come in squarely'); return RD
 EK = KD(np.vstack([r['xz'] for r in ENDS])); TK = KD(np.array([t[1] for t in TERM]))
+def box(a, n): a = np.asarray(a, float); return np.convolve(a, np.ones(n), 'same') if len(a) >= n else np.full(len(a), a.sum())
 def doubles(RD):
     """Two lattices sometimes put streets on top of each other: the smaller one gives way there"""
     rank = {'street': 0, 'arterial': 1, 'state': 2}; Q = [resample(r['xz'], 5) for r in RD]; P = np.vstack(Q); O_ = np.concatenate([np.full(len(q), k) for k, q in enumerate(Q)]); H_ = np.vstack([np.gradient(q, axis=0) for q in Q]); H_ /= np.linalg.norm(H_, axis=1)[:, None]+1e-9; T = KD(P); out = []; n = 0; n0_ = np.r_[0, np.cumsum([len(q) for q in Q])]
     for k, r in enumerate(RD):
         bad = np.zeros(len(Q[k]), bool)
-        if r['cls'] == 'street':
-            for i, nb in enumerate(T.query_ball_point(Q[k], 8.)): bad[i] = any(O_[b] != k and abs(H_[b]@H_[n0_[k]+i]) > .86 and (rank[RD[O_[b]]['cls']], -O_[b]) > (0, -k) for b in nb)
-        if r['cls'] == 'street': bad |= np.convolve((EK.query(Q[k])[0] < 15) & (TK.query(Q[k])[0] > 26), np.ones(7), 'same') > 0          # nor across the end of an interstate
-        run = np.flatnonzero(np.convolve(bad.astype(float), np.ones(6), 'same') >= 5)
+        if r['cls'] != 'state':
+            for i, nb in enumerate(T.query_ball_point(Q[k], 8. if r['cls'] == 'street' else 11.)): bad[i] = any(O_[b] != k and abs(H_[b]@H_[n0_[k]+i]) > .86 and (rank[RD[O_[b]]['cls']], -O_[b]) > (rank[r['cls']], -k) for b in nb)
+        if r['cls'] == 'street': bad |= box((EK.query(Q[k])[0] < 15) & (TK.query(Q[k])[0] > 26), 7) > 0          # nor across the end of an interstate
+        run = np.flatnonzero(box(bad, 6) >= 5)
         if not len(run): out.append(r); continue
         s = arclen(r['xz']); s5 = arclen(Q[k]); js = np.unique(np.r_[0, np.flatnonzero(r['jn']), len(s)-1]); keep = np.ones(len(js)-1, bool)
         for a in range(len(js)-1): keep[a] = not ((s5[run] > s[js[a]]+1) & (s5[run] < s[js[a+1]]-1)).any()

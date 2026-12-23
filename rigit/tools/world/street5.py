@@ -17,12 +17,14 @@ LIFT = {'street': .0, 'arterial': .030, 'state': .045}
 POOL = []
 def pool(P, y_of, r, ex):
     n = 4; ez = np.array([-ex[1], ex[0]]); g = np.linspace(-1, 1, n+1); V = np.array([P+ex*a*r+ez*b*r for b in g for a in g]); Y = y_of(V)+.24; POOL.append((V, Y, np.array([(a*.5+.5, b*.5+.5) for b in g for a in g])))
-RP = np.vstack([r['xz'] for r in ROADS]); RY = np.concatenate([r['y'] for r in ROADS]); RT = KD(RP); RHW = np.concatenate([np.full(len(r['xz']), r['width']/2+1.5) for r in ROADS])
+RP = np.vstack([r['xz'] for r in ROADS]); RY = np.concatenate([r['y'] for r in ROADS]); RT = KD(RP); RHW = np.concatenate([np.full(len(r['xz']), r['width']/2+1.5) for r in ROADS]); RB = np.concatenate([r['bank'] for r in ROADS])
+def side_(p): t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-9; return np.c_[-t[:, 1], t[:, 0]]
+RN = np.vstack([side_(r['xz']) for r in ROADS]); PLATES = pickle.load(open('plates.pkl', 'rb')); PT = KD(np.array([q[0] for q in PLATES]))      # the tilted plane of every junction, planes.py
 SEGS = None
 def surface(V):
     """The height a wheel would stand on: land, or the road where there is one."""
     y = hs(V); d, k = RT.query(V, 3)
-    for c in range(3): m = d[:, c] < np.maximum(RHW[k[:, c]], 11); y = np.where(m, np.maximum(y, RY[k[:, c]]-.02-.0*d[:, c]), y)
+    for c in range(3): m = d[:, c] < np.maximum(RHW[k[:, c]], 11); y = np.where(m, np.maximum(y, RY[k[:, c]]+RB[k[:, c]]*((V-RP[k[:, c]])*RN[k[:, c]]).sum(1)-.02), y)
     return y
 LAMP = arch.B(); LAMP.prism('metal', 0, 0, -.5, 7.2, .10, .06, 4); LAMP.box('metal', -.05, .05, 7.0, 7.1, -2.1, 0); LAMP.box('metal', -.16, .16, 6.92, 7.08, -2.6, -1.9); L_ = C(4, 4); LAMP.quad('parts', ((-.14, 6.9, -2.55), (.14, 6.9, -2.55), (.14, 6.9, -1.95), (-.14, 6.9, -1.95)), ((L_[0], L_[1]), (L_[2], L_[1]), (L_[2], L_[3]), (L_[0], L_[3])))
 LOTL = arch.B(); LOTL.prism('metal', 0, 0, -.5, 6.2, .10, .07, 4); LOTL.box('metal', -.9, .9, 6.1, 6.24, -.16, .16); [LOTL.quad('parts', ((s_*.6-.26, 6.08, -.14), (s_*.6+.26, 6.08, -.14), (s_*.6+.26, 6.08, .14), (s_*.6-.26, 6.08, .14)), ((L_[0], L_[1]), (L_[2], L_[1]), (L_[2], L_[3]), (L_[0], L_[3]))) for s_ in (-1, 1)]
@@ -39,7 +41,7 @@ for r in ROADS:
     metro = r['town'] == 'Harbor City'; gap = 44. if r['cls'] == 'arterial' else 52. if r['zone'] == 1 else 74.; s = arclen(r['xz']); e = r['width']/2+r['bwidth']+.55; side = 1
     for q in np.arange(gap*.4, s[-1]-6, gap):
         k = int(np.clip(np.searchsorted(s, q), 1, len(s)-1)); a, b = r['xz'][k-1], r['xz'][k]; f = (q-s[k-1])/max(s[k]-s[k-1], 1e-6); t = (b-a)/max(np.linalg.norm(b-a), 1e-6); nn = np.array([-t[1], t[0]])*side; p = a+(b-a)*f; y = r['y'][k-1]+(r['y'][k]-r['y'][k-1])*f; side = -side if r['cls'] == 'arterial' or r['zone'] == 1 else side
-        O = p+nn*e
+        O = p+nn*e; y += (r['bank'][k-1]+(r['bank'][k]-r['bank'][k-1])*f)*e*(nn@np.array([-t[1], t[0]]))
         if (RT.query(O, 6)[0] < e-.4).any() or r['bridge'][k]: continue
         kit(LAMP, O, np.array([nn[1], -nn[0]]), nn, y); nl += 1; pool(p+nn*(e-2.4), surface, 9.5, t)
 for O, y, ex, kind in WARM: kit(LOTL, O, ex, np.array([-ex[1], ex[0]]), y-.1); pool(O, surface, 10., ex); nl += 1
@@ -54,8 +56,10 @@ for a, b in KD(JP).query_pairs(9.6):
 groups = {}
 for i in range(len(J)): groups.setdefault(f_(i), []).append(i)
 STOP = arch.B(); STOP.prism('metal', 0, 0, -.4, 2.9, .035, .035, 3); STOP.pic(C(0, 4), 'f', 0, 0, 2.15, .75, .75, e=.04); STOP.quad('metal', ((-.37, 2.15, -.02), (.37, 2.15, -.02), (.37, 2.9, -.02), (-.37, 2.9, -.02)), ((0, 0), (1, 0), (1, 1), (0, 1)))
-SIG = arch.B(); SIG.prism('metal', 0, 0, -.5, 6.0, .13, .09, 5); SIG.box('metal', -.06, 6.4, 5.7, 5.84, -.06, .06); [SIG.pic(C(5, 3), 'f', -.14, x, 4.75, .42, 1.05) for x in (3.4, 6.1)]; [SIG.box('metal', x-.21, x+.21, 4.75, 5.8, -.14, .10) for x in (3.4, 6.1)]; SIG.pic(C(5, 3), 'f', -.16, 0, 2.6, .36, .9)
-ZEB, PLA = C(1, 4, 2), C(3, 4); nj = 0; nz = 0; ns = 0
+SIG = arch.B(); SIG.prism('metal', 0, 0, -.5, 6.0, .13, .09, 5); SIG.box('metal', -.06, 6.4, 5.7, 5.84, -.06, .06); [SIG.box('metal', x-.21, x+.21, 4.75, 5.8, -.14, .10) for x in (3.4, 6.1)]
+LENS = {}
+for m_ in ('siga', 'sigb'): LENS[m_] = arch.B(); [LENS[m_].pic((0., 0., 1., 1.), 'f', -.15, x, 4.75, .42, 1.05, m_, .0) for x in (3.4, 6.1)]; LENS[m_].pic((0., 0., 1., 1.), 'f', -.16, 0, 2.6, .36, .9, m_, .0)
+ZEB, PLA = C(1, 4, 2), C(3, 4); nj = 0; nz = 0; ns = 0; nst = 0; LIGHTS = []; STOPS = []      # (road, point, which way the arm leaves, how far the stop line is, phase): the traffic reads them
 for g in groups.values():
     ap = []
     for i in g:                                      # the arms of the junction
@@ -69,25 +73,34 @@ for g in groups.values():
     if len(ap) < 3 or any(a[4]['zone'] > 3 and a[4]['cls'] != 'state' for a in ap): continue
     if all(a[4]['zone'] > 3 for a in ap): continue
     if any(a[4]['bridge'][a[1]] for a in ap): continue
-    c = np.mean([JP[i] for i in g], 0); y = max(ROADS[J[i][0]]['y'][J[i][1]] for i in g)+.05
+    c = np.mean([JP[i] for i in g], 0); pl = PLATES[PT.query(c)[1]]; flat_ = np.linalg.norm(pl[0]-c) < 9; y_ = max(ROADS[J[i][0]]['y'][J[i][1]] for i in g)+.05; lie = (lambda P: pl[1]+(P-pl[0])@pl[2]+.05) if flat_ else (lambda P: y_)          # the height of its surface anywhere in it
     main = max(ap, key=lambda a: a[4]['width']); u = main[3]; w = np.array([-u[1], u[0]]); hw = main[4]['width']/2; cr = [a for a in ap if abs(a[3]@u) < .5]
     if not cr: continue
     ho = max(a[4]['width'] for a in cr)/2; nj += 1
     sides = [any(a[3]@w > .5 for a in cr), any(a[3]@w < -.5 for a in cr)]; al = [any(a[3]@u > .5 for a in ap), any(a[3]@u < -.5 for a in ap)]
-    x1, x0 = ho+.9, -ho-.9; z1, z0 = (hw+(.9 if sides[0] else 0)), -(hw+(.9 if sides[1] else 0)); Y = y+.075; Q = [c+u*x0+w*z0, c+u*x1+w*z0, c+u*x1+w*z1, c+u*x0+w*z1]
-    add('parts', [(Q[i][0], Y, Q[i][1]) for i in (1, 0, 3, 2)][::-1] if False else [(Q[0][0], Y, Q[0][1]), (Q[3][0], Y, Q[3][1]), (Q[2][0], Y, Q[2][1]), (Q[1][0], Y, Q[1][1])], [(PLA[0], PLA[1]), (PLA[0], PLA[3]), (PLA[2], PLA[3]), (PLA[2], PLA[1])], True)
-    signal = sum(a[4]['cls'] == 'arterial' for a in ap) >= 3 and all(a[4]['zone'] <= 2 for a in ap)
+    x1, x0 = ho+.9, -ho-.9; z1, z0 = (hw+(.9 if sides[0] else 0)), -(hw+(.9 if sides[1] else 0)); Q = [c+u*x0+w*z0, c+u*x1+w*z0, c+u*x1+w*z1, c+u*x0+w*z1]; Y = [lie(q)+.075 for q in Q]
+    add('parts', [(Q[i][0], Y[i], Q[i][1]) for i in (0, 3, 2, 1)], [(PLA[0], PLA[1]), (PLA[0], PLA[3]), (PLA[2], PLA[3]), (PLA[2], PLA[1])], True)
+    big = sum(a[4]['cls'] in ('arterial', 'state') for a in ap); signal = big >= 3 and all(a[4]['zone'] <= 3 or a[4]['cls'] == 'state' for a in ap)       # lights where big roads cross, stop signs everywhere else
+    allway = big == 0 and (any(a[4]['zone'] == 1 for a in ap) or int(c[0]//200+c[1]//200) % 3 == 0)
     for k, v, d, dr, r in ap:
-        o = (ho if abs(dr@u) > .5 else hw)+1.0; h2 = r['width']/2-.35; sd = np.array([-dr[1], dr[0]]); s = r['s']; s0 = abs(o); 
+        o = 0.
+        for a_ in ap:                                # past the edge of every road that crosses this arm
+            sn, cs = abs(a_[3][0]*dr[1]-a_[3][1]*dr[0]), abs(a_[3]@dr)
+            if sn > .28: o = max(o, (a_[4]['width']/2+r['width']/2*cs)/sn)
+        o = min(o, 24.)+1.0; h2 = r['width']/2-.35; sd = np.array([-dr[1], dr[0]]); s = r['s']; s0 = abs(o); 
         if abs(s[-1 if d > 0 else 0]-s[v]) < o+7: continue
-        yy = lambda t: float(np.interp(s[v]+d*t, s, r['y']))+.05+.075; a, b = c+dr*o, c+dr*(o+4.6)
+        yy = lambda t, e=0.: float(np.interp(s[v]+d*t, s, r['y'])+np.interp(s[v]+d*t, s, r['bank'])*e*d)+.05+.075; a, b = c+dr*o, c+dr*(o+4.6)
         # stripes nearest the junction, the stop line for those who arrive: they keep to the right, that is the left side seen from the middle
-        E = [a-sd*h2, a+sd*h2, b+sd*h2, b-sd*h2]; ya, yb = yy(o), yy(o+4.6); add('parts', [(E[0][0], ya, E[0][1]), (E[1][0], ya, E[1][1]), (E[2][0], yb, E[2][1]), (E[3][0], yb, E[3][1])], [(ZEB[2], ZEB[1]), (ZEB[0], ZEB[1]), (ZEB[0], ZEB[3]), (ZEB[2], ZEB[3])], True); nz += 1
+        E = [a-sd*h2, a+sd*h2, b+sd*h2, b-sd*h2]; add('parts', [(E[0][0], yy(o, -h2), E[0][1]), (E[1][0], yy(o, h2), E[1][1]), (E[2][0], yy(o+4.6, h2), E[2][1]), (E[3][0], yy(o+4.6, -h2), E[3][1])], [(ZEB[2], ZEB[1]), (ZEB[0], ZEB[1]), (ZEB[0], ZEB[3]), (ZEB[2], ZEB[3])], True); nz += 1
         # seen from an arriving car: right-hand side
         rt = -sd; corner = c+dr*(o+5.2)+rt*(r['width']/2+r['bwidth']+.9)*1.; face = dr
-        if signal and r['cls'] == 'arterial': far = c-dr*(o+1.2)+rt*(r['width']/2+r['bwidth']+.6); kit(SIG, far, sd, -dr, float(surface(far[None])[0])); ns += 1
-        elif not signal and r['cls'] == 'street' and any(a_[4]['cls'] != 'street' for a_ in ap): kit(STOP, corner, sd, -dr, float(surface(corner[None])[0]))
-print(nj, 'junctions,', nz, 'crossings,', ns, 'signals, %.0f s' % (time.time()-T0))
+        if signal:
+            if r['cls'] == 'street': kit(STOP, corner, sd, -dr, float(surface(corner[None])[0])); continue
+            far = c-dr*(o+1.2)+rt*(r['width']/2+r['bwidth']+.6)
+            if (RT.query(far, 3)[0] < r['width']/2-.5).any(): far = corner-dr*.4
+            yf = float(surface(far[None])[0]); kit(SIG, far, sd, -dr, yf); kit(LENS['siga' if abs(dr@u) > .7 else 'sigb'], far, sd, -dr, yf); ns += 1; LIGHTS.append((k, v, d, float(o), 0 if abs(dr@u) > .7 else 1))
+        elif allway or (r['cls'] == 'street' and (big > 0 or abs(dr@u) < .7)): kit(STOP, corner, sd, -dr, float(surface(corner[None])[0])); nst += 1; STOPS.append((k, v, d, float(o)))
+pickle.dump((LIGHTS, STOPS), open('signals.pkl', 'wb')); print(nj, 'junctions,', nz, 'crossings,', ns, 'signals,', nst, 'stop signs, %.0f s' % (time.time()-T0))
 # ------------------------------------------------------------------ sidewalks in the middle of towns
 nw = 0
 CUT = KD(JP)
@@ -115,7 +128,7 @@ for r in ROADS:
             if near[i+1] < 1.5: f1 = max(.1, 1-8.8/L)
             for f0, f1 in gaps(f0, f1, s[i], L, DRIVES.get((r['k'], sd), ())):
                 if (f1-f0)*L < 1.: continue
-                a0, a1 = p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0; b0, b1 = p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1; y0, y1 = r['y'][i]+.20, r['y'][i+1]+.20; lp = lambda A, B, f: A+(B-A)*f
+                a0, a1 = p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0; b0, b1 = p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1; y0, y1 = r['y'][i]+r['bank'][i]*sd*(e0+1)+.20, r['y'][i+1]+r['bank'][i+1]*sd*(e0+1)+.20; lp = lambda A, B, f: A+(B-A)*f
                 A0, A1, B0, B1 = lp(a0, a1, f0), lp(a0, a1, f1), lp(b0, b1, f0), lp(b0, b1, f1); Y0, Y1 = lp(y0, y1, f0), lp(y0, y1, f1); P = [(A0[0], Y0, A0[1]), (A1[0], Y1, A1[1]), (B1[0], Y1, B1[1]), (B0[0], Y0, B0[1])]; K = [(A0[0], Y0-.35, A0[1]), (A1[0], Y1-.35, A1[1]), (A1[0], Y1, A1[1]), (A0[0], Y0, A0[1])]; uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
                 add('walk', P[::-1] if sd > 0 else P, uv, True); add('found', K if sd < 0 else [K[1], K[0], K[3], K[2]], uv); nw += 1
 print(nw, 'pieces of sidewalk, %.0f s' % (time.time()-T0))
