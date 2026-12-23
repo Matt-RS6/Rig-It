@@ -31,7 +31,6 @@
 #include "Collisions.h"
 #include "Console.h"
 #include "GameContext.h"
-#include "GfxActor.h"
 #include "GfxScene.h"
 #include "InputEngine.h"
 #include "Language.h"
