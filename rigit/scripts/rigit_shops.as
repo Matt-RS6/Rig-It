@@ -93,4 +93,4 @@ string clerkLook(int kind)
     return "";
 }
 /// The gas stations have no plot of their own in the list: their shop stands behind the pumps
-void listMarts() { for (uint i = 0; i < GAS_STATIONS.length(); i++) addHome(HK_MART, GAS_STATIONS[i] + yawV(GAS_YAW[i], 0.f, MART_BACK), GAS_YAW[i] + 90.f, stationName(i), 0, ""); }
+void listMarts() { for (uint i = 0; i < GAS_STATIONS.length(); i++) addHome(HK_MART, GAS_STATIONS[i] + yawV(GAS_YAW[i], 0.f, MART_BACK) + vector3(0, 0.14f, 0), GAS_YAW[i] + 90.f, stationName(i), 0, ""); }

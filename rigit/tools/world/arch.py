@@ -249,10 +249,9 @@ def watertower(rng, cell):
     for f, at in (('f', -r), ('b', r), ('l', -r), ('r', r)): b.pic(cell, f, at-.0 if f in 'fl' else at, 0, H+2., 8.4, 2.1, 'signs', .25)
     b.lamps = []; b.beacon = (0, H+10.6, 0); return b, (14, 14)
 def gas(rng, cell):
-    """The gas station. The scripts know its places: canopy x +-11, z -9..3, pumps at x +-4, shop z 6..18. The paved lot comes from lots.py."""
+    """The gas station. The scripts know its places: canopy x +-11, z -9..3, pumps at x +-4, room for the shop at z 6..18. The paved lot comes from lots.py."""
     b = B()
-    b.walls('stucco', -9, 9, -.6, 4.4, 6, 18, 4., 4.); b.walls('trimr', -9.15, 9.15, 3.5, 4.5, 5.85, 18.15, 4., 4.); b.top('roof', -9, 9, 4.2, 6, 18); b.solid(-9, 9, -1, 4.4, 6, 18); b.box('found', -9, 9, -.5, .16, 4.4, 6, roof='walk'); b.solid(-9, 9, -1, .16, 4.4, 6)
-    b.pic(SHOP[1], 'f', 6, -4.6, .2, 7.4, 2.9); b.pic(GLASSD, 'f', 6, .7, .16, 2.6, 2.8); b.pic(SHOP[2], 'f', 6, 5.4, .2, 6, 2.9); b.pic(DOOR, 'r', 9, 15, .1, 1.1, 2.2); b.sign(cell, 'f', 5.85, 0, 3.45, 8.4, 1.05)
+    b.box('found', -9.2, 9.2, -.5, .16, 4.4, 5.8, roof='walk'); b.solid(-9.2, 9.2, -1, .16, 4.4, 5.8)      # the shop itself is a place you can walk into: tools/build_shops.py, put here by scripts/rigit_shops.as
     b.walls('trimw', -11, 11, 5.2, 6.1, -9, 3, 4., 4.); b.walls('trimr', -11.04, 11.04, 5.5, 5.8, -9.04, 3.04, 4., 4.); b.top('roof', -11, 11, 6.05, -9, 3); b.under('trimw', -11, 11, 5.2, -9, 3); b.solid(-11, 11, 5.2, 6.1, -9, 3); L_ = C(4, 4); [b.quad('parts', ((x-1.6, 5.17, z-.7), (x+1.6, 5.17, z-.7), (x+1.6, 5.17, z+.7), (x-1.6, 5.17, z+.7)), ((L_[0], L_[1]), (L_[2], L_[1]), (L_[2], L_[3]), (L_[0], L_[3])), True) for x in (-6, 0, 6) for z in (-6, 0)]
     for x in (-9.6, 9.6):
         for z in (-6, 0): b.walls('trimw', x-.3, x+.3, -.4, 5.2, z-.3, z+.3, 4., 4.); b.box('trimr', x-.52, x+.52, -.4, 1.0, z-.52, z+.52); b.solid(x-.52, x+.52, -1, 1.0, z-.52, z+.52); b.solid(x-.3, x+.3, 1.0, 5.2, z-.3, z+.3)

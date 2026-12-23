@@ -42,6 +42,7 @@ WT = {t: S.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT
 SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state'}, key=lambda n: int(n[3:])); SHLD = {n: S.add('sr '+n, ('COUNTY ROAD ' if n[0] == 'C' else 'STATE ROUTE ')+n[3:], (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22)) for n in SR}
 EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arrow=True) for t in sorted({e['town'] for e in EXITS})}
 BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
+WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
 sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
 TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []
@@ -209,6 +210,12 @@ for t in CITIES:
     if n > 1 or t in ('Northshore', 'Southport', 'Seabright', 'Fairhaven', 'Millbrook'): [lot(t, 'outfit', .02, 1.1, A2, (1, 2)) for i in range(max(1, n-1))]
     if n > 1 or t in ('Northshore', 'Southport', 'Dunmore', 'Millbrook'): [lot(t, 'flats', .05, 1.3, A2, (1, 2, 3)) for i in range(n)]
 lot('Redfield', 'flats', 0, 3, A2, (1, 2, 3), GCEN)
+# walk-in places with something to do (tools/build_shops.py): after all the others, so those stay where they were
+for t in CITIES:
+    k = CITIES[t][2]; n = 3 if k == 'metro' else 2 if k == 'capital' else 1; c = GCEN if t == 'Redfield' else None; q = (0, 3.) if t == 'Redfield' else (.02, 1.6)
+    if n > 1 or t in ('Redfield', 'Northshore', 'Southport', 'Dunmore', 'Millbrook'): [lot(t, 'barn', *q, A2, (1, 2, 3), c) for i in range(max(1, n-1))]
+    [lot(t, 'diner', *q, A2, (1, 2, 3), c) for i in range(n)]
+    if n > 1 or t in ('Redfield', 'Pinecrest', 'Northshore', 'Elk Ridge', 'Fairhaven', 'Millbrook', 'Southport'): [lot(t, 'sheriff', *q, A2, (1, 2, 3), c) for i in range(max(1, n-1))]
 json.dump(LOTS, open('homes.json', 'w'), indent=1); print(len(LOTS), 'places for sale, %.0f s' % (time.time()-T0))
 print('not found:', '; '.join(MISS)); print('civic done, %.0f s' % (time.time()-T0), count)
 # ------------------------------------------------------------------ all the rest, street by street
