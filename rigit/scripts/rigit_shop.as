@@ -77,7 +77,7 @@ void openPaint()
 }
 bool shopAction(string id)
 {
-    if (id == "shop") { menuPin = game.getPersonPosition(); openComputer(); }
+    if (id == "shop") { menuPinned = false; openComputer(); }
     else if (id == "paint") openPaint();
     else if (id == "brush") { int i = barFree(); if (i >= 0) { bar_[i] = "brush"; useBar(i); play("pick", pos); saveSoon(); } }
     else if (id == "sell")

@@ -470,6 +470,32 @@ void InputEngine::destroy()
     }
 }
 
+/// Rig It: while you play, the mouse stays in the window. In a menu, or with another program in front, it is free, and the game's own cursor
+/// is where the real one is, so it can walk off to the other screen and come back
+void InputEngine::UpdateMouseCage(bool free)
+{
+#if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
+    size_t handle = 0; App::GetAppContext()->GetRenderWindow()->getCustomAttribute("WINDOW", &handle); HWND window = reinterpret_cast<HWND>(handle);
+    static bool caged = false; if (!window || !mMouse) return;
+    if (GetForegroundWindow() != window) { if (caged) { ClipCursor(nullptr); caged = false; } return; }
+    RECT area; GetClientRect(window, &area); POINT corner = { 0, 0 }; ClientToScreen(window, &corner);
+    if (!free)
+    {
+        RECT box = { corner.x, corner.y, corner.x + area.right, corner.y + area.bottom }; ClipCursor(&box); caged = true; return;
+    }
+    if (caged)
+    {
+        ClipCursor(nullptr); caged = false; // the real one comes to where the drawn one is
+        SetCursorPos(corner.x + mMouse->getMouseState().X.abs, corner.y + mMouse->getMouseState().Y.abs); return;
+    }
+    POINT at; if (!GetCursorPos(&at)) return;
+    OIS::MouseState& state = const_cast<OIS::MouseState&>(mMouse->getMouseState());
+    const int x = std::max(0, std::min((int)area.right - 1, (int)(at.x - corner.x))), y = std::max(0, std::min((int)area.bottom - 1, (int)(at.y - corner.y)));
+    if (state.X.abs == x && state.Y.abs == y) return;
+    state.X.abs = x; state.Y.abs = y; mouseState.X.abs = x; mouseState.Y.abs = y; ImGui::GetIO().MousePos = ImVec2((float)x, (float)y);
+#endif
+}
+
 void InputEngine::setup()
 {
     size_t hWnd = 0;
@@ -482,7 +508,12 @@ void InputEngine::setup()
 
     ParamList pl;
     pl.insert(OIS::ParamList::value_type("WINDOW", TOSTRING(hWnd)));
-    if (App::io_input_grab_mode->getEnum<IoInputGrabMode>() != RoR::IoInputGrabMode::ALL)
+#if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
+    const bool share = true; // Rig It: the game never owns the mouse, it only keeps it in the window while you look around (see UpdateMouseCage)
+#else
+    const bool share = App::io_input_grab_mode->getEnum<IoInputGrabMode>() != RoR::IoInputGrabMode::ALL;
+#endif
+    if (share)
     {
 #if OGRE_PLATFORM == OGRE_PLATFORM_LINUX
         pl.insert(OIS::ParamList::value_type("x11_mouse_hide", "true"));
@@ -498,14 +529,7 @@ void InputEngine::setup()
     }
 
 #if OGRE_PLATFORM == OGRE_PLATFORM_WIN32
-    if (App::io_input_grab_mode->getEnum<IoInputGrabMode>() != IoInputGrabMode::ALL)
-    {
-        ShowCursor(FALSE);
-    }
-    else
-    {
-        ShowCursor(TRUE); // To make `MSG_APP_REINIT_INPUT_REQUESTED` work correctly
-    }
+    while (ShowCursor(FALSE) >= 0) {} // over our own window only; there the game draws one
 #endif
 
     mInputManager = OIS::InputManager::createInputSystem(pl);

@@ -5,6 +5,7 @@ from roadlib import *; from roadlib import _KD
 from scipy.spatial import cKDTree as KD
 import scipy.sparse as sp, scipy.sparse.linalg as spl
 from shapely.geometry import LineString
+from scipy.spatial.transform import Rotation
 T0 = time.time(); arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
 RD, LINE, SYSR, _, _, RAMPS, TERM, ENDS, EXITS = pickle.load(open('stage3.pkl', 'rb'))
 CLASS['state'].update(width=8.0); CLASS['arterial'].update(width=13.0); CLASS['street'].update(width=8.6)
@@ -116,35 +117,45 @@ for k, r in enumerate(RD):
 def yline(n, p): c, yy, *_ = LINE[n]; G = LineString(c); s = arclen(c); from shapely.geometry import Point as Pt; return np.interp([G.project(Pt(q)) for q in p], s, yy)
 HA = np.vstack([v[0] for v in LINE.values()]); HY = np.concatenate([v[1] for v in LINE.values()]); HK = KD(HA); HI = np.concatenate([np.full(len(v[0]), i) for i, v in enumerate(LINE.values())])
 for r in SYSR: put(r['name'], 'ramp', r['xz'], r['y'], grow(r['bridge']), r['tunnel'])          # their heights come with them, see interchange.py
+def beside(n, p, s, least=13.8):
+    """An exit ramp never runs over the lanes it left: where the highway bends towards it, it bends along. Returns where it is clear of them"""
+    c = LINE[n][0]; g = LineString(c); sc = arclen(c); u = np.array([g.project(Point(q)) for q in p]); a = np.c_[np.interp(u-2, sc, c[:, 0]), np.interp(u-2, sc, c[:, 1])]; b = np.c_[np.interp(u+2, sc, c[:, 0]), np.interp(u+2, sc, c[:, 1])]; t = b-a; t /= np.linalg.norm(t, axis=1)[:, None]; nr = np.c_[-t[:, 1], t[:, 0]]; m = (a+b)/2; r = ((p-m)*nr).sum(1); sg = np.sign(np.median(r[len(r)//3:])); r = r*sg
+    want = np.maximum(r, np.where((s > 45) & (s < s[-1]-60), least, r)); k = np.ones(9)/9; pad = np.r_[np.full(4, want[0]-r[0]), want-r, np.full(4, want[-1]-r[-1])]; push = np.maximum(np.convolve(pad, k, 'valid'), want-r); push[0] = push[-1] = 0; q = p+nr*(push*sg)[:, None]; near = np.flatnonzero((r+push < 16.5) & (s < s[-1]*.7)); return q, int(near[-1]) if len(near) else 0
+from shapely.geometry import Point
 for r in RAMPS:
-    s = arclen(r['xz']); i0 = int(np.argmin(np.abs(s-100))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
+    s = arclen(r['xz']); r['xz'], i0 = beside(r['hw'], r['xz'], s); s = arclen(r['xz']); i0 = max(i0, int(np.argmin(np.abs(s-100)))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
     m0 = (yy[i0]-yy[max(i0-6, 0)])/max(s[i0]-s[max(i0-6, 0)], 1); m1 = m0+(yT-y0-m0*L_)/(L_-55); e = y0+m0*q+(m1-m0)*np.where(q < 110, q*q/220, q-55); r['y'] = np.where(s < s[i0], yy, e); gg = hsample(r['xz']); put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10)), np.zeros(len(s), bool))
 for r in ENDS:
-    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
+    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; h_ = TERM[r['term']][1]-LINE[n][0][0 if np.linalg.norm(LINE[n][0][0]-TERM[r['term']][1]) < np.linalg.norm(LINE[n][0][-1]-TERM[r['term']][1]) else -1]; u_ = ((r['xz']-TERM[r['term']][1])@h_)/(h_@h_)+1; e = r['y0']+(yT-r['y0'])*np.clip(u_, 0, 1); put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
 print(len(ROADS), 'roads, %.0f km, %d points; steepest exit ramp %.1f%%' % (sum(arclen(r['xz'])[-1] for r in ROADS)/1000, sum(len(r['xz']) for r in ROADS), 100*max(np.abs(np.gradient(r['y'])/8).max() for r in RAMPS)))
 
+import planes; JUNC = planes.tilt(ROADS)
 # ------------------------------------------------------------------ the ground
 order = {'street': 0, 'arterial': 1, 'state': 2, 'interstate': 3, 'ramp': 4}; segs = []
 for r in sorted(ROADS, key=lambda r: order[r['cls']]):
-    p, yy, br, tu = r['xz'], r['y'], r['bridge'], r['tunnel']
-    for i in range(len(p)-1): segs.append([p[i, 0], p[i, 1], yy[i]-.02, p[i+1, 0], p[i+1, 1], yy[i+1]-.02, r['carve_hw'], r['blend'], 2.0 if (tu[i] or tu[i+1]) else float(br[i] or br[i+1])])
+    p, yy, br, tu, bk = r['xz'], r['y'], r['bridge'], r['tunnel'], r['bank']
+    for i in range(len(p)-1): segs.append([p[i, 0], p[i, 1], yy[i]-.02, p[i+1, 0], p[i+1, 1], yy[i+1]-.02, r['carve_hw'], r['blend'], 2.0 if (tu[i] or tu[i+1]) else float(br[i] or br[i+1]), bk[i], bk[i+1]])
 np.array(segs, np.float32).tofile('segs.f32'); H0.astype(np.float32).tofile('hcarve.f32'); subprocess.run(['./carve', str(N), str(W), 'hcarve.f32', 'segs.f32', str(len(segs)), 'roadmask.u8'], check=True)
 HF = np.fromfile('hcarve.f32', np.float32).reshape(N, N); np.save('height_roads.npy', HF); np.save('roadmask.npy', np.fromfile('roadmask.u8', np.uint8).reshape(N, N))
 
 # ------------------------------------------------------------------ files. Roads that cross lie a finger's width apart, so nothing flickers: the bigger one on top
+def euler(yaw, bank):
+    """Turned to the compass, then leaned over about its own length: as the three angles the game wants (x, then y, then z)"""
+    if abs(bank) < 1e-4: return '0, %.2f, 0' % yaw
+    a, b = math.radians(yaw), math.atan(-bank); Y = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]]); X = np.array([[1, 0, 0], [0, math.cos(b), -math.sin(b)], [0, math.sin(b), math.cos(b)]]); return '%.3f, %.3f, %.3f' % tuple(Rotation.from_matrix(Y@X).as_euler('XYZ', degrees=True))
 LIFT = {'street': .0, 'arterial': .030, 'state': .045, 'interstate': .0, 'ramp': -.012}; out = ['// Rig It world roads, generated by net5.py and finish5.py', '']
 for r in ROADS:
-    p, yy = r['xz'], r['y']; gf = HF[np.clip((p[:, 1]/px+.5).astype(int), 0, N-1), np.clip((p[:, 0]/px+.5).astype(int), 0, N-1)]; br = (r['bridge'] | (yy-gf > 3.0)) & ~r['tunnel']; br = br | np.r_[br[1:], False] | np.r_[False, br[:-1]]
+    p, yy = r['xz'], r['y']; gf = HF[np.clip((p[:, 1]/px+.5).astype(int), 0, N-1), np.clip((p[:, 0]/px+.5).astype(int), 0, N-1)]; br = (r['bridge'] | (yy-gf > 3.0)) & ~r['tunnel']; br = (br | np.r_[br[1:], False] | np.r_[False, br[:-1]]) & ~r['flat']                 # no parapets across a junction
     a_ = np.zeros_like(p); a_[1:-1] = p[2:]-p[:-2]; a_[0] = p[1]-p[0]; a_[-1] = p[-1]-p[-2]; east = abs(p[-1, 0]-p[0, 0]) > abs(p[-1, 1]-p[0, 1]); li = LIFT[r['cls']]+(.012 if east else 0)
     out += ['begin_procedural_roads', '  smoothing_num_splits 0', '  collision_enabled true']
     for i in range(len(p)):
-        yaw = math.degrees(math.atan2(-a_[i, 1], a_[i, 0])); tail = '0.6, 0.9' if False else None
+        yaw = math.degrees(math.atan2(-a_[i, 1], a_[i, 0])); tip = euler(yaw, r['bank'][i])
         if r['tunnel'][i]: out.append('  %.2f, %.2f, %.2f, 0, %.2f, 0, %.1f, %.1f, %.2f, both' % (p[i, 0], yy[i]+.05, p[i, 1], yaw, r['width'], .6, .9))
-        else: out.append('  %.2f, %.3f, %.2f, 0, %.2f, 0, %.1f, %.1f, %.2f, %s' % (p[i, 0], yy[i]+.05+li, p[i, 1], yaw, r['width'], r['bwidth'], .6, 'bridge' if br[i] else 'flat'))
+        else: out.append('  %.2f, %.3f, %.2f, %s, %.1f, %.1f, %.2f, %s' % (p[i, 0], yy[i]+.05+li, p[i, 1], tip, r['width'], r['bwidth'], .6, 'bridge' if br[i] else 'flat'))
     out.append('end_procedural_roads')
 open('roads.tobj', 'w').write('\n'.join(out)+'\n')
 json.dump([dict(name=r['name'], cls=r['cls'], xz=np.round(r['xz'], 1).tolist(), divided=r['divided'], zone=int(r['zone']), town=r['town']) for r in ROADS], open('roads.json', 'w')); json.dump(EXITS, open('exits.json', 'w'))
-pickle.dump([{k: r[k] for k in ('name', 'cls', 'xz', 'y', 'width', 'bwidth', 'zone', 'town', 'bridge', 'jn')} for r in ROADS], open('roads5.pkl', 'wb'))
+pickle.dump([{k: r[k] for k in ('name', 'cls', 'xz', 'y', 'width', 'bwidth', 'zone', 'town', 'bridge', 'jn', 'bank')} for r in ROADS], open('roads5.pkl', 'wb'))
 bores = []
 for r in ROADS:
     i = np.flatnonzero(r['tunnel'])

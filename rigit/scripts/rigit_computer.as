@@ -116,7 +116,7 @@ void siteIcon(int i, vector2 a, float s)                 // rounded tile in the 
 void runShop(float dt)
 {
     if (!beginScreen(dt)) { endScreen(); return; }
-    if (@me == null) game.setPersonPosition(menuPin); if (glowTime > 0.f) glowTime -= dt; else glow = ""; findNeeds();
+    standStill(); if (glowTime > 0.f) glowTime -= dt; else glow = ""; findNeeds();
     // desktop
     float ar = DS.x / DS.y, cut = ar < 1.7778f ? (1.f - ar / 1.7778f) : 0.f; dl.AddImage(texDesk, vector2(0, 0), DS, vector2(cut, 0), vector2(1, ar > 1.7778f ? 1.7778f / ar : 1.f), color(1, 1, 1, 1));
     float bar = BARH * U, dock = DOCKW * U; vector2 win(dock, 24 * U), wins(DS.x - dock - 24 * U, DS.y - bar - 48 * U);

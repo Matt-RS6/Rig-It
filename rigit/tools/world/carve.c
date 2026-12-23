@@ -1,6 +1,6 @@
 // carve: shape the heightmap around roads like real roadwork.
 //   carve <N> <W> <height.f32> <segs.f32> <nseg> <mask_out.u8>
-// segment = x0 z0 y0 x1 z1 y1 halfwidth blend bridge(0/1)
+// segment = x0 z0 y0 x1 z1 y1 halfwidth blend bridge(0/1) bank0 bank1
 //
 // Around each road:
 //   - a level shoulder bench one terrain cell wider than the road, so the ground meets the
@@ -14,7 +14,7 @@
 #define FILL_RUN 1.5f    // metres sideways per metre down on an embankment
 #define CUT_RUN  1.0f    // metres sideways per metre up on a cut face
 #define REACH    160.f   // furthest a slope is shaped from the bench edge
-typedef struct { float x0,z0,y0,x1,z1,y1,hw,bl; int br; } Seg;
+typedef struct { float x0,z0,y0,x1,z1,y1,hw,bl; int br; float k0,k1; } Seg;   // k: rise per metre to the right
 static int N; static float px;
 static void bbox(Seg* s, float r, int* i0, int* i1, int* j0, int* j1){
     *i0=(int)floorf((fminf(s->x0,s->x1)-r)/px); *i1=(int)ceilf((fmaxf(s->x0,s->x1)+r)/px);
@@ -25,16 +25,17 @@ static float proj(Seg* s, float x, float z, float* y){
     float dx=s->x1-s->x0, dz=s->z1-s->z0, L2=dx*dx+dz*dz+1e-6f;
     float t=((x-s->x0)*dx+(z-s->z0)*dz)/L2; t=t<0?0:t>1?1:t;
     float ex=x-(s->x0+t*dx), ez=z-(s->z0+t*dz); *y=s->y0+t*(s->y1-s->y0);
+    float k=s->k0+t*(s->k1-s->k0); if(k!=0){ float l=sqrtf(L2), q=((z-s->z0-t*dz)*dx-(x-s->x0-t*dx)*dz)/l, m=s->hw+4; *y+=k*(q<-m?-m:q>m?m:q); }
     return sqrtf(ex*ex+ez*ez);
 }
 int main(int c, char** v){
     N = atoi(v[1]); float W = atof(v[2]); long NN = (long)N*N; px = W/(N-1);
     float* h = malloc(NN*4); FILE* f = fopen(v[3],"rb"); fread(h,4,NN,f); fclose(f);
-    int ns = atoi(v[5]); float* raw = malloc((long)ns*9*4); f = fopen(v[4],"rb"); fread(raw,4,(long)ns*9,f); fclose(f);
+    int ns = atoi(v[5]); float* raw = malloc((long)ns*11*4); f = fopen(v[4],"rb"); fread(raw,4,(long)ns*11,f); fclose(f);
     Seg* S = malloc(sizeof(Seg)*ns);
     int nk=0;
-    for(int k=0;k<ns;k++){ float* q=raw+(long)k*9; if((int)q[8]==2) continue;   // inside a tunnel: the mountain stays
-        S[nk++]=(Seg){q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],(int)q[8]}; }
+    for(int k=0;k<ns;k++){ float* q=raw+(long)k*11; if((int)q[8]==2) continue;   // inside a tunnel: the mountain stays
+        S[nk++]=(Seg){q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7],(int)q[8],q[9],q[10]}; }
     ns=nk;
     float* orig = malloc(NN*4); for(long i=0;i<NN;i++) orig[i]=h[i];
     float bench = px*1.25f;                         // extra level ground beyond the road edge

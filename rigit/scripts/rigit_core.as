@@ -103,13 +103,21 @@ string takeAction(float dt)
 string menuId = ""; string menuTitle = ""; string menuNote = "";
 array<string> menuItems, menuRight;
 int menuSel = 0;
-vector3 menuPin;
+vector3 menuPin; bool menuPinned = false;
+/// Stand still while a menu is open. The spot is taken once both feet are on the ground: while you sit in the truck the game still knows the place
+/// where you got in, and a menu that stayed open while getting out put you back there, miles away
+void standStill()
+{
+    if (@me != null || game.getPersonBoarding() != 0) { menuPinned = false; return; }
+    if (!menuPinned) { menuPin = game.getPersonPosition(); menuPinned = true; }
+    game.setPersonPosition(menuPin);
+}
 bool menuPressed = false;    // E was pressed on a line this frame
 
 void openMenu(string id, string title)
 {
     if (menuId != id) menuSel = 0;
-    menuId = id; menuTitle = title; menuNote = ""; menuItems.resize(0); menuRight.resize(0); menuPin = game.getPersonPosition();
+    menuId = id; menuTitle = title; menuNote = ""; menuItems.resize(0); menuRight.resize(0); menuPinned = false;
 }
 void menuLine(string s, string right = "") { menuItems.insertLast(s); menuRight.insertLast(right); }
 void closeMenu() { if (menuId != "") eSpent = true; menuId = ""; }
@@ -117,7 +125,7 @@ void closeMenu() { if (menuId != "") eSpent = true; menuId = ""; }
 int runMenu()
 {
     if (menuId == "") return -1;
-    if (@me == null) game.setPersonPosition(menuPin);
+    standStill();
     int n = int(menuItems.length());
     if (n > 0 && inputs.isKeyDownValueBounce(KC_DOWN, 0.18f)) menuSel = (menuSel + 1) % n;
     if (n > 0 && inputs.isKeyDownValueBounce(KC_UP, 0.18f)) menuSel = (menuSel + n - 1) % n;

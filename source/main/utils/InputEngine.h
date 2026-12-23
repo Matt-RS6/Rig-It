@@ -549,6 +549,7 @@ public:
     /// @{
     OIS::JoyStickState* getCurrentJoyState(int joystickNumber);
     OIS::MouseState     getMouseState();
+    void                UpdateMouseCage(bool free); //!< Rig It: call every frame; free = a menu is open
     bool                isKeyDown(OIS::KeyCode mod);                        //!< Asks OIS directly
     int                 getCurrentKeyCombo(Ogre::String* combo);            //!< Returns number of non-modifier keys pressed (or modifier count as negative number).
     int                 getCurrentJoyButton(int& joystickNumber, int& button);
