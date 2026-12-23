@@ -46753,16 +46753,22 @@ torquecurve
 soundsources
 en_T, rigit/starter_i4
 en_T, rigit/i4_turn
+en_T, rigit/i4_mech
 end_section
 
 section -1 engine_i4&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/i4_on
+ex_T, rigit/i4_on
 end_section
 
 section -1 engine_i4&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/i4_off
+ex_T, rigit/i4_off
+end_section
+
+section -1 engine_i4&intake
+soundsources
+en_T, rigit/i4_in
 end_section
 
 section -1 engine_i4&!exhaust
@@ -46852,16 +46858,22 @@ torquecurve
 soundsources
 en_T, rigit/starter_v6
 en_T, rigit/v6_turn
+en_T, rigit/v6_mech
 end_section
 
 section -1 engine_v6&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/v6_on
+ex_T, rigit/v6_on
 end_section
 
 section -1 engine_v6&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/v6_off
+ex_T, rigit/v6_off
+end_section
+
+section -1 engine_v6&intake
+soundsources
+en_T, rigit/v6_in
 end_section
 
 section -1 engine_v6&!exhaust
@@ -46951,16 +46963,22 @@ torquecurve
 soundsources
 en_T, rigit/starter_v8
 en_T, rigit/v8_turn
+en_T, rigit/v8_mech
 end_section
 
 section -1 engine_v8&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/v8_on
+ex_T, rigit/v8_on
 end_section
 
 section -1 engine_v8&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/v8_off
+ex_T, rigit/v8_off
+end_section
+
+section -1 engine_v8&intake
+soundsources
+en_T, rigit/v8_in
 end_section
 
 section -1 engine_v8&!exhaust
@@ -47055,12 +47073,17 @@ end_section
 
 section -1 engine_d4&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d4_on
+ex_T, rigit/d4_on
 end_section
 
 section -1 engine_d4&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d4_off
+ex_T, rigit/d4_off
+end_section
+
+section -1 engine_d4&intake
+soundsources
+en_T, rigit/d4_in
 end_section
 
 section -1 engine_d4&!exhaust
@@ -47155,12 +47178,17 @@ end_section
 
 section -1 engine_d4t&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d4t_on
+ex_T, rigit/d4t_on
 end_section
 
 section -1 engine_d4t&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d4t_off
+ex_T, rigit/d4t_off
+end_section
+
+section -1 engine_d4t&intake
+soundsources
+en_T, rigit/d4t_in
 end_section
 
 section -1 engine_d4t&!exhaust
@@ -47267,12 +47295,17 @@ end_section
 
 section -1 engine_d6&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d6_on
+ex_T, rigit/d6_on
 end_section
 
 section -1 engine_d6&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d6_off
+ex_T, rigit/d6_off
+end_section
+
+section -1 engine_d6&intake
+soundsources
+en_T, rigit/d6_in
 end_section
 
 section -1 engine_d6&!exhaust
@@ -47367,12 +47400,17 @@ end_section
 
 section -1 engine_d6t&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d6t_on
+ex_T, rigit/d6t_on
 end_section
 
 section -1 engine_d6t&exhaust&manifold
 soundsources
-fr_A5Rd, rigit/d6t_off
+ex_T, rigit/d6t_off
+end_section
+
+section -1 engine_d6t&intake
+soundsources
+en_T, rigit/d6t_in
 end_section
 
 section -1 engine_d6t&!exhaust

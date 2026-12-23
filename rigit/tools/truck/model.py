@@ -238,7 +238,7 @@ def cab(name, k, wagon=None):
 def front_seat_area(part):
     """Cowl and dash, the same in every cab. The steering wheel that turns is a prop of its own (tools/person/build_cockpit.py)"""
     h = Soup(); strip(h, row(XH,hood_z(XH)), row(XD,BELT), BK); h.to(part, solid=.012, face_dir=(0,0,1))
-    s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.72,1.13)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
+    s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.735,1.160),(.72,1.155)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
     s.to(part)
 
 def wagon_tail(part, x, name):
