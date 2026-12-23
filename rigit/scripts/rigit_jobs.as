@@ -182,7 +182,7 @@ void updateJob(float dt)
         int n = cargoIds.length() == 0 ? 0 : cargoInBed(t);
         if (loadRoom(t) < job.count) { objText = "This truck can't take " + job.count + " of those. It needs a pickup bed, a flatbed, or a van or SUV with seats out."; unmark(); return; }
         if (flat(tp, DEPOT_STOCK[job.src]) > 30.f) { objText = "Drive to the " + srcName() + " and park near the stacked cargo."; mark(DEPOT_PARK[job.src], srcName()); return; }
-        objText = (closedBody(rigOf(t).kind[S_CAB]) ? "Load the cargo in the back: " : "Load the cargo into the bed: ") + n + " of " + job.count + ". Pick one up with E, walk to the back of the truck and press E again.";
+        objText = (closedBody(rigOf(t).kind[S_CAB]) ? "Load the cargo in the back: " : "Load the cargo into the bed: ") + n + " of " + job.count + ". Pick one up with E, walk to the back of the truck, open it if it is shut, and press E to load.";
         mark(DEPOT_STOCK[job.src], "Cargo");
         if (n >= int(cargoIds.length()) && n > 0) { stage = 2; timeLeft = job.limit; good("All loaded. Drive like it's paid for by the piece"); saveSoon(); }
         else if (@me == null && carryId < 0 && !job.first && flat(pos, tp) < 6.f && offId == "") offer("crewload", "Have the dock crew load it, $10", 3.f, 1.5f);

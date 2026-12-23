@@ -281,7 +281,7 @@ void frameStep(float dt)
         gasCan(t, dt); serviceEngine(t, dt);
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
-        if (act != "") { doAction(act, t); @t = workTruck(); }
+        if (act != "") { doAction(act, t); forgetSpots(); @t = workTruck(); }      // the markers were about how it was before
         walkHints(t); drawSpots(); drawBar(); drawDip();
     }
     else
