@@ -7,7 +7,7 @@ class Store
 }
 const int GRP_FRAMES = 100, GRP_SUPPLY = 101, GRP_PAINT = 102, GRP_TRUCK = 103;
 array<Store@> stores; bool pcReady = false; Ogre::TexturePtr texParts, texLay, texDesk;
-int site = -1, chip = 0; float scrollY = 0.f, scrollTo = 0.f, pageH = 0.f; string glow = ""; float glowTime = 0.f; bool xray = false;
+int site = -1, chip = 0; float scrollY = 0.f, scrollTo = 0.f, pageH = 0.f; string glow = ""; float glowTime = 0.f; bool xray = false, engTab = false;
 array<string> siteWas; const float BARH = 62.f, DOCKW = 262.f;
 
 void initComputer()
@@ -259,6 +259,7 @@ void initPieces()
 color wearColor(float c) { return c < 0.f ? rgb(0xe2523b) : c < 0.25f ? rgb(0xf06a4e) : c < 0.5f ? rgb(0xf5b53c) : rgb(0xc4dbe4); }
 void truckPage(vector2 o, vector2 ps)
 {
+    if (engTab) { enginePage(o, ps); return; }
     if (pieces.length() == 0) initPieces(); color w(1, 1, 1, 1); float m = 34 * U; vector2 a(o.x + m, o.y + 4 * U), s(ps.x - 2 * m, 330 * U); fillBox(a, s, rgb(0x152a33), 10);
     for (float x = 40 * U; x < s.x; x += 40 * U) dl.AddLine(a + vector2(x, 0), a + vector2(x, s.y), color(1, 1, 1, 0.035f), U); for (float y = 40 * U; y < s.y; y += 40 * U) dl.AddLine(a + vector2(0, y), a + vector2(s.x, y), color(1, 1, 1, 0.035f), U);
     float len = rig.tail() + 1.15f + (rig.kind[S_BED] == "bed_tow" ? 1.25f : 0.f), P = (s.x - 150 * U) / len; if (P > 142.f * U) P = 142.f * U; vector2 org(a.x + s.x * 0.5f - (len * 0.5f - 1.0f) * P, a.y + s.y - 26 * U);
@@ -282,8 +283,7 @@ void truckPage(vector2 o, vector2 ps)
         dl.AddImage(texLay, pa[i], pb[i], u0, u1, t);
     }
     // which view
-    if (button(a + vector2(18, 16) * U, vector2(96, 38) * U, "Body", xray ? rgb(0x2b4651) : rgb(0xe8eef0), xray ? w : rgb(0x152a33), true, 6, 20)) xray = false;
-    if (button(a + vector2(120, 16) * U, vector2(150, 38) * U, "Mechanical", !xray ? rgb(0x2b4651) : rgb(0xe8eef0), !xray ? w : rgb(0x152a33), true, 6, 20)) xray = true;
+    truckTabs(a);
     if (xray) { vector2 q(a.x + s.x - 20 * U, a.y + 22 * U); array<string> N = {"Missing", "Worn", "Good"}; array<float> V = {-1.f, 0.4f, 1.f}; for (uint i = 0; i < 3; i++) { txtRight(F_TEXT, 19, q, rgb(0xcfdde2), N[i]); q.x -= wide(F_TEXT, 19, N[i]) + 14 * U; dl.AddCircleFilled(q + vector2(0, 12) * U, 7 * U, wearColor(V[i]), 16); q.x -= 28 * U; } }
     if (best >= 0)
     {
@@ -310,9 +310,47 @@ void truckPage(vector2 o, vector2 ps)
         }
         if (p.y - o.y > low) low = p.y - o.y;
     }
-    low += dynoCard(o + vector2(a.x - o.x, low + 8 * U), s.x);
     pageH = low + 10 * U;
 }
+
+void truckTabs(vector2 a)
+{
+    array<string> N = {"Body", "Mechanical", "Engine"}; array<float> W = {96, 150, 108}; float x = 18; color w(1, 1, 1, 1); int at_ = engTab ? 2 : xray ? 1 : 0;
+    for (int i = 0; i < 3; i++) { if (button(a + vector2(x, 16) * U, vector2(W[i], 38) * U, N[i], i == at_ ? rgb(0xe8eef0) : rgb(0x2b4651), i == at_ ? rgb(0x152a33) : w, true, 6, 20)) { engTab = i == 2; if (i < 2) xray = i == 1; scrollTo = 0.f; } x += W[i] + 6; }
+}
+
+// ---- the engine: what it is, how far it has run, what it makes ----
+const array<string> EF = {"i4", "v6s", "v6", "v8", "d4", "d4t", "d6", "d6t"}, EF_LAY = {"Four in a row", "V6, 90 degrees", "V6, 90 degrees", "V8, 90 degrees", "Four in a row", "Four in a row", "V6, 90 degrees", "V6, 90 degrees"}, EF_BORE = {"3.59 x 3.62 in", "3.50 x 2.96 in", "3.86 x 3.13 in", "3.91 x 3.31 in", "3.66 x 4.06 in", "3.66 x 4.06 in", "3.86 x 3.65 in", "3.86 x 3.65 in"}, EF_COMP = {"8.8 to 1", "8.9 to 1", "8.6 to 1", "8.4 to 1", "21 to 1", "19 to 1", "20.5 to 1", "18.5 to 1"};
+const array<int> EF_CI = {146, 171, 220, 318, 171, 171, 256, 256}, EF_CYL = {4, 6, 6, 8, 4, 4, 6, 6};
+string engineCode(string k) { string t = kindTitle(k); int i = t.findFirst(" "); return i < 0 ? t : t.substr(0, i); }
+string miles(double km) { return thousand(int(km / 1.609344)) + " mi"; }
+vector2 pen;
+void specLine(float cw, string n, string v, color c) { vector2 p = pen; txt(F_TEXT, 20, p, rgb(0x5c666e), n); txtRight(F_BOLD, 20, p + vector2(cw, 0), c, v); p.y += 27 * U; dl.AddLine(p, p + vector2(cw, 0), rgb(0xddd9cc), U); p.y += 6 * U; pen = p; }
+void enginePage(vector2 o, vector2 ps)
+{
+    float m = 34 * U; vector2 a(o.x + m, o.y + 4 * U), s(ps.x - 2 * m, 330 * U); color w(1, 1, 1, 1), dim = rgb(0x9fb3bc), ink = rgb(0x1f272c); fillBox(a, s, rgb(0x152a33), 10); truckTabs(a); pageH = s.y + 40 * U;
+    if (!rig.has(S_ENGINE)) { txt(F_HEAD, 44, a + vector2(30, 120) * U, w, "No engine in it"); txt(F_TEXT, 22, a + vector2(30, 176) * U, dim, "Torque Barn has a few that would fit."); return; }
+    string k = rig.kind[S_ENGINE], code = engineCode(k); int f = EF.find(motorOf(k)); if (f < 0) f = 0; bool d = isDiesel(k), t = isTurbo(k);
+    // the code and what each sign in it stands for
+    artPic(k, a + vector2(s.x - 470 * U, 34 * U), vector2(440, 262) * U); float x = a.x + 30 * U, y = a.y + 84 * U; array<string> L = {EF_CYL[f] + " cylinders", "2 valves", d ? "diesel" : "petrol", code.substr(3, 1) == "L" ? "large" : "small", "turbo"};
+    for (uint i = 0; i < code.length() && i < 5; i++) { float cw = 84 * U; if (wide(F_TEXT, 18, L[i]) + 20 * U > cw) cw = wide(F_TEXT, 18, L[i]) + 20 * U; txtMid(F_HEAD, 104, vector2(x + cw * 0.5f, y + 52 * U), w, code.substr(i, 1)); txtMid(F_TEXT, 18, vector2(x + cw * 0.5f, y + 116 * U), dim, L[i]); x += cw; }
+    string name = kindTitle(k); txt(F_HEAD, 34, a + vector2(34, 232) * U, w, "Solide " + name.substr(code.length() + 1)); txt(F_TEXT, 21, a + vector2(34, 276) * U, dim, miles(rig.eKm) + " on the engine, " + miles(rig.odo) + " on the truck");
+    // numbers
+    BeamClass@ tr = actorById(rig.id); EngineClass@ e = null; if (@tr != null) @e = tr.getEngine(); readDyno(); float hp = 0, hr = 0, tq = 0, qr = 0; for (uint i = 0; i < dyNow.length(); i++) { float r = 600.f + i * DY_STEP, l = dyNow[i] * 0.7376f, p = l * r / 5252.f; if (p > hp) { hp = p; hr = r; } if (l > tq) { tq = l; qr = r; } }
+    float gap = 30 * U, cw = (s.x - 2 * gap) / 3.f, y0 = a.y + s.y + 18 * U, low = 0.f, kg = 0.f; array<int> S = {S_ENGINE, S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER, slotOf("exhaust")}; for (uint i = 0; i < 5; i++) if (rig.has(S[i])) kg += KD_KG[kindOf(rig.kind[S[i]])];
+    pen = vector2(a.x, y0); txt(F_HEAD, 27, pen, rgb(0x1f3a44), "What it is"); pen.y += 38 * U;
+    specLine(cw, "Layout", EF_LAY[f], ink); specLine(cw, "Displacement", EF_CI[f] + " cubic inches", ink); specLine(cw, "Bore x stroke", EF_BORE[f], ink); specLine(cw, "Valves", EF_CYL[f] * 2 + ", two per cylinder", ink); specLine(cw, "Compression", EF_COMP[f], ink); specLine(cw, "Fuel", d ? "Diesel" : "Gasoline", ink);
+    specLine(cw, "Breathes through", !rig.has(S_INTAKE) ? "nothing" : d ? (t ? (sporty(rig, S_MANIFOLD) ? "a big turbo" : "a turbo") : sporty(rig, S_INTAKE) ? "a big plenum" : "a plain manifold") : sporty(rig, S_INTAKE) ? "two carburetors" : "one carburetor", ink); specLine(cw, "Weight", thousand(int(kg * 2.20462f)) + " lb", ink); low = pen.y;
+    pen = vector2(a.x + cw + gap, y0); txt(F_HEAD, 27, pen, rgb(0x1f3a44), "How it's doing"); pen.y += 38 * U;
+    specLine(cw, "Miles on the engine", miles(rig.eKm), ink); specLine(cw, "Condition", pct(rig.cond[S_ENGINE]), condInk(rig.cond[S_ENGINE])); specLine(cw, "Power", int(hp + 0.5f) + " hp at " + thousand(int(hr)), ink); specLine(cw, "Torque", int(tq + 0.5f) + " lb-ft at " + thousand(int(qr)), ink); specLine(cw, "Redline", thousand(int(dyRed)) + " rpm", ink);
+    if (@e != null) { float ol = fluidIn(rig, F_OIL) / fluidCap(rig, F_OIL), wa = fluidIn(rig, F_WATER) / fluidCap(rig, F_WATER); specLine(cw, "Oil", qtNum(fluidIn(rig, F_OIL)) + " of " + qt(fluidCap(rig, F_OIL)) + ", life " + pct(rig.oilLife), ol < 0.7f || rig.oilLife < 0.15f ? S_BAD : ink); specLine(cw, "Coolant", qtNum(fluidIn(rig, F_WATER)) + " of " + qt(fluidCap(rig, F_WATER)), wa < 0.7f ? S_BAD : ink); specLine(cw, "Right now", e.isRunning() ? "running, " + temp(e.getCoolantTemp()) + ", " + int(e.getOilPressure() * 0.145038f) + " psi" : "off, " + temp(e.getCoolantTemp()), ink); }
+    if (pen.y > low) low = pen.y;
+    pen = vector2(a.x + 2 * (cw + gap), y0); txt(F_HEAD, 27, pen, rgb(0x1f3a44), "Bolted to it"); pen.y += 38 * U;
+    for (uint i = 1; i < S.length(); i++) { bool on = rig.has(S[i]); vector2 q = pen; string n = on ? kindTitle(rig.kind[S[i]]) : SL_TITLE[S[i]]; int c = n.findFirst(","); if (c > 0) n = n.substr(0, c); specLine(cw, n, on ? pct(rig.cond[S[i]]) : "missing", on ? condInk(rig.cond[S[i]]) : S_BAD); if (hit(q, vector2(cw, 30 * U))) goPart(wantFor(S[i])); }
+    txt(F_TEXT, 19, pen + vector2(0, 8) * U, rgb(0x5c666e), "Ported heads, carburetors, headers and exhausts are at Torque Barn. Click a part to see it there.", cw); if (pen.y + 90 * U > low) low = pen.y + 90 * U;
+    low += 14 * U; pageH = low - o.y + dynoCard(vector2(a.x, low), s.x) + 10 * U;
+}
+color condInk(float c) { return c < 0.25f ? S_BAD : c < 0.5f ? S_WARN : S_OK; }
 
 /// What the engine makes at full throttle, as a dyno would draw it; dashed: the same engine with nothing but plain parts on it
 string dynoFor = "?"; array<float> dyNow, dyPlain; float dyRed = 0.f; const float DY_STEP = 100.f;

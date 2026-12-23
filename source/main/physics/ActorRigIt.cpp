@@ -9,6 +9,7 @@
 #include "Actor.h"
 
 #include "Application.h"
+#include "DashBoardManager.h"
 #include "Engine.h"
 #include "FlexBody.h"
 #include "GfxActor.h"
@@ -61,6 +62,19 @@ void Actor::rigitApplyWheels() // also called after a reset, which knows nothing
         }
         for (int j = 0; j < w.wh_num_rim_nodes; j++)
             w.wh_rim_nodes[j]->nd_no_ground_contact = gone;
+    }
+}
+
+void Actor::setOdometer(double miles)
+{
+    if (!ar_dashboard || miles < 0.0) return;
+    double below = std::fmod(miles * 10.0, 10.0); // tenths, turning all the time
+    ar_dashboard->setFloat(DD_ODOMETER_6, (float)below);
+    double unit = 1.0;
+    for (int i = 5; i >= 0; i--, unit *= 10.0) // the others move along while the one to their right goes from 9 to 0
+    {
+        const double own = std::fmod(std::floor(miles / unit), 10.0) + std::max(0.0, below - 9.0);
+        ar_dashboard->setFloat(DD_ODOMETER_0 + i, (float)own); below = own;
     }
 }
 

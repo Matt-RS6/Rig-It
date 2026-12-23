@@ -314,6 +314,7 @@ public:
     bool              rigitMuted(int collcab) const { return collcab < (int)m_rigit_muted.size() && m_rigit_muted[collcab]; }
     std::vector<RigItWall> const& rigitWalls() const { return m_rigit_walls; }
     void              rigitApplyWheels();
+    void              setOdometer(double miles);          //!< turns the number drums in the dashboard
     void              rigitUntangleTires(float dt); //!< puts tread nodes back that a hard knock left in the wrong place
     float             rigitBrakes(int wheel) const { return wheel < (int)m_rigit_wheels.size() ? m_rigit_wheels[wheel].brakes : 1.f; }
     /// @}

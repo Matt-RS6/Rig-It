@@ -12325,6 +12325,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12548,6 +12562,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12771,6 +12799,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12994,6 +13036,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.21188, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -13299,6 +13355,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -13614,6 +13684,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -13929,6 +14013,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14244,6 +14342,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15538, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14545,6 +14657,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14846,6 +14972,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -15147,6 +15287,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -15448,6 +15602,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.12267, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -15909,6 +16077,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -16397,6 +16579,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -16885,6 +17081,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -17373,6 +17583,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.08851, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -17946,6 +18170,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -18533,6 +18771,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -19120,6 +19372,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -19707,6 +19973,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -20280,6 +20560,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -20853,6 +21147,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -21426,6 +21734,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -21999,6 +22321,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -22663,6 +22999,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -23331,6 +23681,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -23999,6 +24363,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -24667,6 +25045,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -25295,6 +25687,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -25923,6 +26329,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -26551,6 +26971,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -27179,6 +27613,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -27847,6 +28295,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -28515,6 +28977,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -29183,6 +29659,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -29851,6 +30341,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06788, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -30479,6 +30983,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -31107,6 +31625,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -31735,6 +32267,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -32363,6 +32909,20 @@ cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_smal
 add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77818, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_0, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77409, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_1, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.77000, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_2, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76591, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_3, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.76182, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_4, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75773, 0.6035, 0, -90, 0, rigit_odo_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_5, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06080, 0.75364, 0.6035, 0, -90, 0, rigit_odo_tenth.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_6, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r

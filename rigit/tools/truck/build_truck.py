@@ -218,6 +218,8 @@ def cockpit(s, xr):
     for x, y, r, link in ((.468,.105,.056,'engine_speed'), (.332,.105,.056,'engine_tacho'), (.564,.138,.030,'engine_water'), (.564,.072,.030,'engine_oil_pressure'), (.236,.105,.030,'engine_fuel')):
         w = 240                                          # same dials as in tools/person/build_cockpit.py
         s.line('props', at(1.0575, 1+y, x)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .04 else 'small'}.mesh"); s.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
+    for i in range(7):                                   # odometer: number drums, the last one counts tenths of a mile
+        h = .0108; ap = h/2/math.tan(math.radians(18)); s.line('props', at(1.0563-ap, 1+.0735, .468+(3-i)*.0072)+f", 0, -90, 0, rigit_odo_{'tenth' if i == 6 else 'drum'}.mesh"); s.line('props', f'add_animation 36, 0, 0, source: dashboard, link: odometer_{i}, mode: x-rotation')
     q = section(f'{s.cond}&!trans_m5'); q.line('props', at(1.2143, 1.0985, .40)+', 14, 0, 31, rigit_lever_col.mesh'); q.line('props', 'add_animation -7, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-rotation')      # P R N D 2 1
     q = section(f'{s.cond}&trans_m5'); q.line('props', at(1.36, .60, 0)+', 8, 0, -12, rigit_lever_floor.mesh'); q.line('props', 'add_animation 7, 0, 0, source: shifterman1, mode: x-rotation'); q.line('props', 'add_animation 24, 0, 0, source: shifterman2, mode: z-rotation')
 # ---------------------------------------------------------------- cabs

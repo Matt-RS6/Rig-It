@@ -48,7 +48,7 @@ void initParts()
 /// One vehicle: its frame length and what is bolted to it
 class Rig
 {
-    int id = -1; int frame = 1; float odo = 0.f, dirtShown = -1.f;
+    int id = -1; int frame = 1; double odo = 0.0, eKm = 0.0; float dirtShown = -1.f;                                                                 // km: on the truck, and on the engine that is in it
     float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
     // deco: the livery each part was given, see rigit_livery.as
     array<float> psi = {PSI_GOOD, PSI_GOOD, PSI_GOOD, PSI_GOOD};                                                                                 // air in the tires, by corner; see rigit_tires.as
@@ -167,7 +167,7 @@ void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
     applySprings(r, t); paintRig(r, t); lvDress(r, t); pourIn(r, t); applyPanels(r, t);
-    lockDoors(r, t); blockStart(r, t); applyTune(r, t);
+    lockDoors(r, t); blockStart(r, t); applyTune(r, t); t.setOdometer(r.odo / 1.609344);
 }
 void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id == wreckId && !repoReady()) || startProblem(r) != ""); }
 void applyWheel(Rig@ r, BeamClass@ t, int i)
@@ -199,7 +199,7 @@ string swap(string s, string what, string by) { int i = s.findFirst(what); retur
 
 // ---------------------------------------------------------------- wear, once per frame while driving
 
-vector3 lastPos; bool lastPosOk = false; float shownTimer = 0.f; vector3 vel;
+vector3 lastPos; bool lastPosOk = false; float shownTimer = 0.f, agedM = 0.f; vector3 vel;    // agedM: the engine ages in steps of a few yards, single frames are too small to count
 void wearTruck(BeamClass@ t, float dt)
 {
     Rig@ r = rigOf(t); EngineClass@ e = t.getEngine();
@@ -207,7 +207,7 @@ void wearTruck(BeamClass@ t, float dt)
     if (!lastPosOk || p.distance(lastPos) > 40.f) { lastPos = p; lastPosOk = true; return; }
     float m = flat(p, lastPos); lastPos = p;
     if (m <= 0.f) return;
-    float km = m / 1000.f; r.odo += km; if (@e != null) agedBy(r, e, km); if (@r == @rig) odo = r.odo;
+    float km = m / 1000.f; r.odo += km; agedM += m; if (@e != null && agedM > 12.f) { agedBy(r, e, agedM / 1000.f); agedM = 0.f; } if (@e != null && e.isRunning()) r.eKm += km; if (@r == @rig) odo = r.odo; t.setOdometer(r.odo / 1.609344);
     float speed = abs(t.getSpeed());
     bool braking = inputs.isKeyDown(KC_S) || inputs.isKeyDown(KC_DOWN);
     for (int i = 0; i < 4; i++)
@@ -229,7 +229,7 @@ void wearTruck(BeamClass@ t, float dt)
         applySprings(r, t); if (abs(r.dirt[S_CAB] - r.dirtShown) > 0.04f) paintRig(r, t);
     }
 }
-float odo = 0.f;                                 // km, the player's truck
+double odo = 0.0;                                // km, the player's truck: a float would lose the few inches of one frame
 
 // ---------------------------------------------------------------- tools
 

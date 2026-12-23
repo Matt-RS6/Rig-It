@@ -20,7 +20,7 @@ void setupTutorial()
     for (uint i = 0; i < NS; i++) rig.cond[i] = 0.7f;
     array<float> ty = {0.55f, 0.5f, 0.6f, 0.6f}, pa = {0.45f, 0.04f, 0.6f, 0.6f};
     for (int i = 0; i < 4; i++) { rig.cond[S_WHEEL[i]] = ty[i]; rig.cond[S_PADS[i]] = pa[i]; }
-    rig.dirtAll(0.9f); rig.kind[S_WHEEL[1]] = ""; money = 120.f; hasKeys = false; tutStep = 0; odo = rig.odo = 88412.f;
+    rig.dirtAll(0.9f); rig.kind[S_WHEEL[1]] = ""; money = 120.f; hasKeys = false; tutStep = 0; odo = rig.odo = rig.eKm = 88412.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
 }
 /// The old pads are scrap: while the tour is about new ones, nothing offers to put them back on

@@ -174,10 +174,13 @@ string newName(string k)
     int i = A.find(k); return i >= 0 ? B[i] : k;
 }
 
+/// Miles in two parts: a float alone is only good to a few yards
+void saveKm(string k, double km) { int w = int(km); db.setFloat(k, w); db.setFloat(k + "M", float((km - w) * 1000.0)); }
+double loadKm(string k) { double v = double(db.getFloat(k)); if (db.exists(k + "M")) v += double(db.getFloat(k + "M")) / 1000.0; return v; }
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setFloat("odo", rig.odo); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
+    db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     bool onLift = flat(t.getVehiclePosition(), gLift) < 6.f;
@@ -205,7 +208,7 @@ void save()
 void load()
 {
     loadLook(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
-    odo = rig.odo = db.getFloat("odo");
+    odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
     if (db.exists("bar0")) { shopLight = db.getBool("shopLight"); yardLight = db.getBool("yardLight"); for (int i = 0; i < BAR_N; i++) { bar_[i] = db.getString("bar" + i); if (bar_[i] == "-") bar_[i] = ""; } }
     if (db.exists("way")) { vector3 w = db.getVector3("way"); hasWay = w.x > 0.f; way = v2(w); }
     if (db.getInt("version") >= 2)

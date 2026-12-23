@@ -209,6 +209,9 @@ enum DashData
     DD_SIGNAL_TURNRIGHT, //!< Right blinker is lit.
     DD_SIGNAL_WARNING,   //!< The warning-blink indicator is lit.
 
+    DD_ODOMETER_0, //!< Rig It: number drums, 0 to 10, the first is the hundred thousands
+    DD_ODOMETER_1, DD_ODOMETER_2, DD_ODOMETER_3, DD_ODOMETER_4, DD_ODOMETER_5, DD_ODOMETER_6,
+
     DD_MAX // This is the starting point for custom inputs
 };
 

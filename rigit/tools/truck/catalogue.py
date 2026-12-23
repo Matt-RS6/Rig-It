@@ -41,7 +41,7 @@ slot('starter',     'Starter motor',       'Engines',   '', 'engine trans', 'up'
 slot('radiator',    'Radiator',            'Engine bay','hood? coolant', use="Gets rid of the engine's heat.")
 slot('battery',     'Battery',             'Engine bay','hood?', use='Turns the starter and feeds the lights.')
 slot('exhaust',     'Exhaust',             'Engine bay','', 'manifold', 'up', use='Takes the fumes to the tail and keeps the noise down.')
-slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up', use='Holds 60 liters. What is in it comes along.')
+slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up', use='Holds 16 gallons. What is in it comes along.')
 slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaft exhaust', '', 'up', use='Passes the power on, one gear at a time.')
 slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up', use='Carries the power back to the axle.')
 slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up', use='Splits the power between the rear wheels.')
@@ -171,9 +171,9 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     intake_i4='Log, carburetor and air cleaner.', intake_v6='Sits in the valley, with carburetor and air cleaner.', intake_v8='Sits in the valley, with carburetor and air cleaner.', intake_d4='Plain cast log. The air filter comes with it.', intake_d6='Sits in the valley. The air filter comes with it.',
     manifold_i4='Cast iron, with the pipe down to the exhaust.', manifold_v6='Both sides, with the pipes down to the exhaust.', manifold_v8='Both sides, with the pipes down to the exhaust.', manifold_d4='Cast iron, with the pipe down to the exhaust.', manifold_d6='Both sides, with the pipes down to the exhaust.',
     manifold_d4t='Turbo, manifold and boost pipe. Only for the turbo engine.', manifold_d6t='Turbo, manifolds and boost pipe. Only for the turbo engine.', starter='One fits every engine.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
-    fuel_tank='60 liters, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
+    fuel_tank='16 gallons, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
     diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
-    leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tyre.')
+    leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tire.')
 for f in ('i4','v6','v8','d4','d6'):
     ABOUT[f'head_{f}_s'] = 'Bigger injectors, better breathing. Pulls harder everywhere.' if f[0] == 'd' else 'Bigger valves, smoother ports. More up top, and revs higher.'
     ABOUT[f'intake_{f}_s'] = 'Wider and shorter. More air, more pull at speed.' if f[0] == 'd' else 'Two carburetors under one filter. Strong up top, a little lazier down low.'

@@ -39,6 +39,7 @@ void setFluid(Rig@ r, int f, float litres)
 void moveOver(Rig@ from, Rig@ to, int s)
 {
     for (uint i = 0; i < NS; i++) if ((int(i) == s || SL_RIDEI[i] == s) && from.has(i)) { to.set(i, from.kind[i], from.cond[i]); to.c1[i] = from.c1[i]; to.c2[i] = from.c2[i]; to.dirt[i] = from.dirt[i]; from.kind[i] = ""; }
+    if (s == S_ENGINE) { to.eKm = from.eKm; from.eKm = 0.0; }          // its miles go with it
 }
 /// The part that belongs in a place, given what is there already
 string stockKind(Rig@ r, int s)
@@ -69,12 +70,12 @@ void dressItem(ItemClass@ a)
 /// For the save: slot=kind:condition:dirt, one after the other
 string packEngine(Rig@ e)
 {
-    string o = ""; if (@e != null) for (uint s = 0; s < NS; s++) if (e.has(s)) o += (o == "" ? "" : ";") + SL_ID[s] + "=" + e.kind[s] + ":" + num(e.cond[s]) + ":" + num(e.dirt[s]); return o == "" ? "none" : o;
+    string o = ""; if (@e != null) for (uint s = 0; s < NS; s++) if (e.has(s)) o += (o == "" ? "" : ";") + SL_ID[s] + "=" + e.kind[s] + ":" + num(e.cond[s]) + ":" + num(e.dirt[s]); return o == "" ? "none" : o + ";km=" + num(float(e.eKm));
 }
 Rig@ unpackEngine(string p)
 {
     Rig e; array<string>@ a = p.split(";");
-    for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
+    for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; if (f[0] == "km") { e.eKm = parseFloat(f[1]); continue; } array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
     if (!e.has(S_ENGINE)) return null; return @e;
 }
 /// What an engine and everything on it is worth

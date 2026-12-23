@@ -191,12 +191,25 @@ void drawCluster(BeamClass@ t)
         for (int i = 0; i < 6; i++) { vector2 p(c.x + (i - 2.5f) * 21.f * U, gy); if (i == s) dl.AddRectFilled(p - vector2(10, 13) * U, p + vector2(10, 13) * U, rgb(0xffb03a, 0.95f), 4 * U); txtMid(F_BOLD, i == s ? 21 : 18, p, i == s ? rgb(0x14181b) : rgb(0xffffff, 0.45f), L[i]); }
         if (s == 3 && e.getGear() > 0) txtMid(F_BOLD, 15, vector2(c.x, gy + 24 * U), rgb(0xffffff, 0.55f), "gear " + e.getGear() + (e.getLockup() > 0.9f ? ", locked" : ""));
     }
+    drawOdometer(c + vector2(0, 103) * U, rigOf(t).odo / 1.609344);
     // water, oil, fuel
     float w = e.getCoolantTemp() * 1.8f + 32.f, p = e.getOilPressure() * 0.145038f, f = e.getFuel() / e.getFuelCapacity(); float x = c.x - R - 64.f * U;
     smallDial(vector2(x, c.y - 96.f * U), on ? (w - 100.f) / 160.f : 0.f, 0.44f, 0.78f, "WATER F", on ? f0(w) : "-", {"100", "140", "180", "220", "260"}, on && w > 233.f);
     smallDial(vector2(x - 8.f * U, c.y), on ? p / 80.f : 0.f, 0.11f, 0.85f, "OIL PSI", on ? f0(p) : "-", {"0", "20", "40", "60", "80"}, e.isRunning() && e.getOilPressure() < P_LOW && rpm > 500.f);
     smallDial(vector2(x, c.y + 96.f * U), on ? f : 0.f, 0.15f, 1.f, "FUEL", on ? gal(e.getFuel()) : "-", {"E", "", "1/2", "", "F"}, on && f < 0.08f);
     dl.PopClipRect(); ImGui::End();
+}
+/// Six drums for the miles and a light one for the tenths, rolling over like the ones in the dash. m = middle
+void drawOdometer(vector2 m, double v)
+{
+    float z = 15.f * U, h = 19.f * U, x = m.x - 3.5f * z, below = 0.f; array<float> d(7);
+    double t10 = v * 10.0; below = float(t10 - floor(t10 / 10.0) * 10.0); d[6] = below; double unit = 1.0;
+    for (int i = 5; i >= 0; i--) { double q = floor(v / unit); float own = float(q - floor(q / 10.0) * 10.0) + (below > 9.f ? below - 9.f : 0.f); d[i] = own; below = own; unit *= 10.0; }
+    dl.AddRectFilled(vector2(x - 2 * U, m.y - h * 0.5f - 2 * U), vector2(x + 7 * z + 2 * U, m.y + h * 0.5f + 2 * U), rgb(0x05080a), 3 * U);
+    dl.AddRectFilled(vector2(x + 6 * z, m.y - h * 0.5f), vector2(x + 7 * z, m.y + h * 0.5f), rgb(0xd9d5c6), 2 * U);
+    dl.PushClipRect(vector2(x, m.y - h * 0.5f), vector2(x + 7 * z, m.y + h * 0.5f), true);
+    for (int i = 0; i < 7; i++) { int n = int(d[i]); float f = d[i] - n; color c = i == 6 ? rgb(0x14181b) : rgb(0xf2efe4); for (int k = 0; k < 2; k++) txtMid(F_BOLD, 17, vector2(x + (i + 0.5f) * z, m.y + (k - f) * h), c, "" + (n + k) % 10); if (i > 0) dl.AddLine(vector2(x + i * z, m.y - h * 0.5f), vector2(x + i * z, m.y + h * 0.5f), rgb(0x000000, 0.7f), U); }
+    dl.PopClipRect();
 }
 /// Something was never filled up again
 string dryWarning(Rig@ r)

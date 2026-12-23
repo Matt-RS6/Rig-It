@@ -286,7 +286,7 @@ string feet1(float m) { return f1(m * 3.28084f) + " ft"; }
 string feetIn(float m) { int i = int(m * 39.3701f + 0.5f); return "" + (i / 12) + "' " + (i % 12) + "\""; }
 string kmText(float m) { if (!imperial()) return m >= 1000.f ? f1(m / 1000.f) + " km" : f0(m) + " m"; return m >= 160.f ? f1(m / 1609.344f) + " mi" : f0(int(m * 0.32808f) * 10) + " ft"; }
 string speedText(float ms) { return imperial() ? f0(ms * 2.23694f) + " mph" : f0(ms * 3.6f) + " km/h"; }
-string odoText(float km) { return imperial() ? f0(km / 1.609344f) + " mi" : f0(km) + " km"; }
+string odoText(double km) { return imperial() ? f0(float(km / 1.609344)) + " mi" : f0(float(km)) + " km"; }
 string clockText() { float h = game.getHour(); int hh = int(h) % 24, mm = int((h - int(h)) * 60.f); return (hh % 12 == 0 ? 12 : hh % 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " AM" : " PM"); }
 bool isDark() { float h = game.getHour(); return h < 5.2f || h > 19.2f; }
 /// How far a point is from the line through the crosshair

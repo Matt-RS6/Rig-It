@@ -55,6 +55,7 @@ DashBoardManager::DashBoardManager(ActorPtr actor) : visible(true), m_actor(acto
     INITDATA(DD_ENGINE_NUM_GEAR         , DC_INT  , "engine_num_gear");
     INITDATA(DD_ENGINE_GEAR_STRING      , DC_CHAR , "engine_gear_string");
     INITDATA(DD_ENGINE_AUTOGEAR_STRING  , DC_CHAR , "engine_autogear_string");
+    for (int i = 0; i < 7; i++) { INITDATA(DD_ODOMETER_0 + i, DC_FLOAT, "odometer_" + TOSTRING(i)); }
     INITDATA(DD_ENGINE_AUTO_GEAR        , DC_INT  , "engine_auto_gear");
     INITDATA(DD_ENGINE_CLUTCH           , DC_FLOAT, "engine_clutch");
     INITDATA(DD_ENGINE_WATER            , DC_FLOAT, "engine_water");
