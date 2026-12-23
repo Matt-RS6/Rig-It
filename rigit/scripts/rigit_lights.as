@@ -21,7 +21,7 @@ void lightsFrame(float dt)
     float k = shopLight ? 1.f : 0.f; if (flicker > 0.f) { flicker -= dt; if (shopLight && int(flicker * 17.f) % 3 != 0) k = 0.12f; }
     if (k != shopK)
     {
-        shopK = k; for (uint i = 0; i < GI.length(); i++) game.glowMaterial("rigit_gi_" + GI[i], 0.10f + 1.05f * k);
+        shopK = k; for (uint i = 0; i < GI.length(); i++) game.glowMaterial("rigit_gi_" + GI[i], 0.10f + 0.92f * k);
         game.glowMaterial("rigit_gi_lamp", 0.10f + 0.90f * k); game.setLamp(lampA, k > 0.5f); game.setLamp(lampB, k > 0.5f);
     }
     float y = yardLight ? 1.f : 0.f; if (y != yardK) { yardK = y; game.glowMaterial("rigit_yard_lamp", 0.10f + 0.90f * y); game.setLamp(lampYard, yardLight); }
@@ -35,7 +35,7 @@ void lightsFrame(float dt)
     // the darker it is, the more a lamp does for the eye
     float dark = darkness(); if (abs(dark - lampTint) > 0.03f)
     {
-        lampTint = dark; float w = 0.42f + 0.45f * dark; color c(w, w * 0.95f, w * 0.84f, 1); game.tintLamp(lampA, c); game.tintLamp(lampB, c); game.tintLamp(lampYard, c);
+        lampTint = dark; float w = 0.60f + 0.32f * dark; color c(w, w * 0.95f, w * 0.84f, 1); game.tintLamp(lampA, c); game.tintLamp(lampB, c); game.tintLamp(lampYard, c);
     }
     game.lightPool("yard", "rigit_spot", garagePoint(11.5f, 0, 0.5f) - gx() * 11.f, gx(), 0.f, 22.f, 22.f, 22.f, yardLight ? dark * 0.6f : 0.f);
     // F on foot: flashlight

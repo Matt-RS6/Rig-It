@@ -22,7 +22,7 @@ bool some(vector3 v) { return v.x != 0.f || v.z != 0.f; }
 /// Where the places are: from the generated list, or a row of them on the test level
 void listHomes()
 {
-    homes.resize(0); @homeIn = null; @homeNear = null; @clerkAt = null; glowK = -1.f;
+    homes.resize(0); @homeIn = null; @homeNear = null; @clerkAt = null; lampN.resize(0); @lampAt2 = null; glowK = -1.f;
     if (story) for (uint i = 0; i < LOT_KIND.length(); i++) addHome(LOT_KIND[i], LOT_AT[i], LOT_YAW[i], LOT_TOWN[i], int(HK_PRICE[LOT_KIND[i]] * LOT_COST[i] / 50.f + 0.5f) * 50, "rigit_lot_" + i);
     else if (gLift.x != 0.f) { addHome(HK_COTTAGE, vector3(430, 0.05f, 462), 0, "the test yard", 850, ""); addHome(HK_GARAGE, vector3(430, 0.05f, 485), 0, "the test yard", 280, ""); addHome(HK_HOUSE, vector3(430, 0.05f, 430), 0, "the test yard", 1950, ""); addHome(HK_WAREHOUSE, vector3(430, 0.05f, 395), 0, "the test yard", 4800, ""); addHome(HK_SUPPLY, vector3(430, 0.05f, 360), 0, "the test yard", 0, ""); addHome(HK_OUTFIT, vector3(430, 0.05f, 340), 0, "the test yard", 0, ""); addHome(HK_FLATS, vector3(430, 0.05f, 315), 0, "the test yard", 460, ""); }
     if (gLift.x != 0.f) { Place a; a.kind = HK_ANNEX; a.at = gLift - vector3(0, 0.02f, 0); a.yaw = gYaw; a.town = "Redfield"; a.price = HK_PRICE[HK_ANNEX]; a.annex = true; a.id = "annex"; homes.insertLast(a); }
@@ -108,8 +108,20 @@ void homesFrame(float dt)
         if (moved_) showHome(a);
         if (a.mine) opener(a);
     }
-    glowAge2 += dt; if (glowAge2 > 2.5f) { glowAge2 = 0.f; glowK = -1.f; }
-    float k = @homeNear == null || homeNear.light ? 1.f : 0.f; if (k != glowK) { glowK = k; for (uint i = 0; i < HOME_MAT.length(); i++) game.glowMaterial("rigit_hi_" + HOME_MAT[i], 0.10f + 0.92f * k); game.glowMaterial("rigit_hi_lamp", 0.10f + 0.90f * k); }
+    roomLamps(); glowAge2 += dt; if (glowAge2 > 2.5f) { glowAge2 = 0.f; glowK = -1.f; }
+    float k = @homeNear == null || homeNear.light ? 1.f : 0.f; if (k != glowK) { glowK = k; for (uint i = 0; i < HOME_MAT.length(); i++) game.glowMaterial("rigit_hi_" + HOME_MAT[i], 0.10f + 0.74f * k); game.glowMaterial("rigit_hi_lamp", 0.10f + 0.90f * k); }
+}
+/// Three lamps go along to whichever of your places, or store, you are near
+array<int> lampN; Place@ lampAt2 = null; float lampW = -1.f;
+void roomLamps()
+{
+    if (lampN.length() == 0) { for (int i = 0; i < 3; i++) lampN.insertLast(game.addLamp(vector3(0, -900, 0), color(0.5f, 0.48f, 0.43f, 1), 11.f)); @lampAt2 = null; lampW = -1.f; for (int i = 0; i < 3; i++) game.setLamp(lampN[i], false); }
+    bool on = @homeNear != null && homeNear.light; Place@ a = on ? homeNear : null;
+    if (@a != @lampAt2)
+    {
+        @lampAt2 = a; for (int i = 0; i < 3; i++) { bool l = false; if (on) { vector3 q = HK_LAMP[a.kind * 3 + i]; l = q.y > 0.f; if (l) game.aimLamp(lampN[i], a.p(q.x, q.z, q.y), vector3(0, 0, 0)); } game.setLamp(lampN[i], l); }
+    }
+    float w = 0.40f + 0.26f * darkness(); if (abs(w - lampW) > 0.03f) { lampW = w; for (int i = 0; i < 3; i++) game.tintLamp(lampN[i], color(w, w * 0.94f, w * 0.82f, 1)); }
 }
 float min(float a, float b) { return a < b ? a : b; }
 float max(float a, float b) { return a > b ? a : b; }

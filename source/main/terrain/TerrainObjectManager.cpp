@@ -556,6 +556,7 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         {
             mo->getEntity()->setCastShadows(odef->header.cast_shadows);
             mo->getEntity()->setRenderingDistance(rendering_distance);
+            if (name.compare(0, 11, "rigit_home_") != 0 && name != "rigit_garage") // those are built for it, in small squares
             mo->getEntity()->setLightMask(~GameScript::LAMP_LIGHT_MASK); // Rig It: big flat walls can't show a lamp's pool of light, their materials glow instead
             m_mesh_objects.push_back(mo);
         }

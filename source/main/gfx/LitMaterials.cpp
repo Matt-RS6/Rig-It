@@ -42,6 +42,12 @@ bool RoR::LightUpMaterial(MaterialPtr const& mat)
 
     Technique* second = mat->createTechnique(); *second = *plain; second->setName("plain");
     p->setVertexProgram(name + "_vs"); p->setFragmentProgram(name + "_ps");
+    const bool rooms = (StringUtil::startsWith(mat->getName(), "rigit_gi_", true) || StringUtil::startsWith(mat->getName(), "rigit_hi_", true)) && mat->getName().find("_lamp") == std::string::npos;
+    if (rooms) // inside: less light from everywhere and nowhere, more from the lamps (see GameScript::addLamp)
+    {
+        const ColourValue a = p->getAmbient(); p->setDiffuse(std::min(1.f, a.r * 1.5f), std::min(1.f, a.g * 1.5f), std::min(1.f, a.b * 1.5f), 1.f); p->setAmbient(a.r * 0.62f, a.g * 0.62f, a.b * 0.62f);
+        if (!shadow) { GpuProgramParametersSharedPtr q = p->getFragmentProgramParameters(); q->clearNamedAutoConstant("sun"); q->setNamedConstant("sun", ColourValue::Black); } // nothing would stop the sun at the roof
+    }
     if (shadow) for (int i = 0; i < 3; i++)
     {
         TextureUnitState* t = p->createTextureUnitState(); t->setContentType(TextureUnitState::CONTENT_SHADOW); t->setTextureAddressingMode(TextureUnitState::TAM_BORDER); t->setTextureBorderColour(ColourValue::White); t->setTextureFiltering(TFO_NONE);

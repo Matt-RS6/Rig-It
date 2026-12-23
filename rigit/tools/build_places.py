@@ -37,7 +37,7 @@ class Mesh:
         for n, q in F:
             w = sum(abs(a-b) for a, b in zip(q[0], q[1])); h = sum(abs(a-b) for a, b in zip(q[1], q[2]))
             u, v = (w/tile, h/tile) if tile else (1, 1); k = len(vs)
-            if mat.startswith(('rigit_gi_', 'rigit_hi_')) and max(w, h) > 1.2 and min(w, h) > 0.3:      # indoor walls in small squares, so the flashlight has something to shine on
+            if mat.startswith(('rigit_gi_', 'rigit_hi_', 'rigit_hx_old')) and max(w, h) > 1.2 and min(w, h) > 0.3:      # indoor walls in small squares, so the flashlight has something to shine on
                 a, b = max(1, round(w/0.8)), max(1, round(h/0.8))
                 for j in range(b+1):
                     for i in range(a+1): vs.append((tuple(q[0][c]+(q[1][c]-q[0][c])*i/a+(q[3][c]-q[0][c])*j/b for c in range(3)), n, (u*i/a, v*(1-j/b))))
@@ -157,9 +157,11 @@ def build(out):
     m.box('rigit_sign_garage', X1+T, X1+T+0.08, DH+0.05, DH+0.75, -2.8, 2.8)
     # workbench, vice, drawers
     solid_in('wood', X0, X0+0.85, 0.86, 0.94, -5.5, 2.0); solid_in('dark', X0, X0+0.75, 0, 0.86, -5.4, 1.9)
-    m.box(IN('steel'), X0+0.45, X0+0.75, 0.94, 1.16, 0.9, 1.15)
+    for b in ((.42, .70, .94, .99, .88, 1.16), (.48, .64, .99, 1.10, .94, 1.10), (.36, .56, 1.08, 1.20, .93, 1.11), (.62, .74, 1.08, 1.20, .93, 1.11), (.56, .62, 1.11, 1.15, 1.00, 1.04), (.74, .90, 1.12, 1.15, 1.005, 1.035), (.89, .92, 1.03, 1.24, 1.00, 1.04)): m.box(IN('steel'), X0+b[0], X0+b[1], *b[2:])      # the vise
     for i, c in enumerate(('red', 'steel', 'blue', 'steel', 'yellow')): m.box(IN(c), X0+0.02, X0+0.06, 1.5, 1.5+0.12*(1+i % 3), -4.6+i*0.9, -4.5+i*0.9)  # tools on the wall
-    solid_in('red', X0, X0+0.6, 0, 1.15, 2.4, 3.5)                      # tool cabinet
+    solid_in('red', X0, X0+0.58, .10, 1.10, 2.4, 3.5)                      # tool chest: six drawers, a lid, wheels
+    for i, h_ in enumerate((.10, .27, .44, .61, .76, .91)): t_ = (.16, .16, .16, .14, .14, .14)[i]; m.box(IN('red'), X0+.58, X0+.60, h_+.01, h_+t_, 2.44, 3.46); m.box(IN('steel'), X0+.60, X0+.625, h_+t_-.045, h_+t_-.015, 2.56, 3.34)
+    m.box(IN('dark'), X0+.01, X0+.60, 1.10, 1.13, 2.38, 3.52); [m.box(IN('dark'), X0+a, X0+a+.08, .02, .10, z, z+.08) for a in (.05, .46) for z in (2.45, 3.37)]
     m.box(IN('wood'), X0+0.01, X0+0.05, 1.35, 1.75, 3.6, 4.4)         # key hooks
     for z in (3.75, 4.0, 4.25): m.box(IN('steel'), X0+0.05, X0+0.10, 1.55, 1.58, z-0.01, z+0.01)
     # shop computer on a desk
