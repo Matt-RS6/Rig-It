@@ -95,7 +95,7 @@ void homesFrame(float dt)
     if (homesTick == 0.35f)          // someone behind the counter
     {
         Place@ c = @homeNear != null && homeNear.pub && flat(homeNear.at, eye) < 45.f ? homeNear : null;
-        if (@c != @clerkAt) { @clerkAt = c; if (@c != null) { vector3 t = HK_TILL[c.kind], f = c.p(1, 0) - c.p(0, 0); game.setClerk(true, c.p(t.x - 0.78f, t.z, 0.02f), atan2(f.z, f.x), clerkLook(c.kind)); } else game.setClerk(false, vector3(0, 0, 0), 0.f); }
+        roomClerk(@c != null); if (@c != @clerkAt) { @clerkAt = c; if (@c != null) { vector3 t = HK_TILL[c.kind], f = c.p(1, 0) - c.p(0, 0); game.setClerk(true, c.p(t.x - 0.78f, t.z, 0.02f), atan2(f.z, f.x), clerkLook(c.kind)); } else if (clerkRoom < 0) game.setClerk(false, vector3(0, 0, 0), 0.f); }
     }
     for (uint i = 0; i < homes.length(); i++)
     {

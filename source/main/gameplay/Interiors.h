@@ -1,0 +1,109 @@
+/*
+    This source file is part of Rig It, a game built on Rigs of Rods.
+    Licensed under the GNU General Public License version 3, like the rest.
+*/
+
+/// @file
+/// Rig It: the rooms behind ordinary doors. Nearly every building on the island has them; the file rigit_rooms.bin (tools/interiors) says what is where.
+///
+/// Nothing of it exists until you come near. Then a building becomes "live": its solid block is swapped for walls with holes in them, and its rooms
+/// are modelled the first time somebody can see them. A facade stays the flat picture it is: what is inside is drawn before everything else, and an
+/// invisible sheet in front of each opening keeps the facade from covering it. So a room costs nothing unless an open door or a shop window shows it.
+
+#pragma once
+
+#include "Application.h"
+#include "ForwardDeclarations.h"
+
+#include <OgreVector2.h>
+#include <OgreVector3.h>
+#include <array>
+#include <memory>
+#include <string>
+#include <unordered_map>
+#include <vector>
+
+namespace RoR {
+
+class Interiors
+{
+public:
+    enum DoorKind { HOUSE = 1, SHOPFRONT = 2, SLIDE = 3, SWING = 4, ROLL = 5, BARN = 6, WINDOW = 7, STAINED = 8, PORCH = 9 };
+
+    ~Interiors();
+    void Load(std::string const& resource_group);
+    void Clear();
+    void Update(float dt);                                              //!< main thread, vehicles halted
+    bool IsLoaded() const { return !m_buildings.empty(); }
+
+    // For the scripts. A door is known by its building * 64 + its number there, a room (one shop, one flat) by its number in the file; -1 = none
+    int           NearDoor(Ogre::Vector3 const& at, Ogre::Vector3 const& look) const;       //!< One that is worked by hand, in reach
+    bool          IsDoorOpen(int door) const;
+    void          SetDoor(int door, bool open);
+    Ogre::Vector3 DoorAt(int door) const;
+    int           DoorKindOf(int door) const;
+    int           RoomAt(Ogre::Vector3 const& at) const;
+    std::string   KindOf(int room) const;
+    std::string   NameOf(int room) const;                               //!< What the sign says
+    Ogre::Vector3 PointOf(int room, std::string const& what) const;     //!< "clerk", "till", "sleep", "host", "lift"; zero if there is none
+    Ogre::Vector3 PointLook(int room, std::string const& what) const;   //!< Which way somebody there faces
+    int           NearRoom(Ogre::Vector3 const& at, float within, std::string const& what) const;   //!< The nearest room that has such a place
+    int           CountLive() const { return (int)m_live.size(); }
+
+private:
+    typedef std::array<Ogre::int16, 6> Box16;
+    struct Colour   { float r, g, b; bool glow; };
+    struct Surface  { Ogre::Vector3 a, b; int pattern; };
+    struct PieceQuad{ Ogre::uint8 colour; std::array<Ogre::int16, 12> p; };
+    struct Piece    { std::vector<PieceQuad> q; std::vector<Box16> hit; };
+    struct Rect     { Ogre::uint8 way, surface; std::array<Ogre::int16, 5> v; };
+    struct Prop     { Ogre::uint8 piece, turn; Ogre::int16 x, z; };
+    struct Opening  { Ogre::uint8 kind, side, var; Ogre::int16 c, w, y0, y1, plane, inner; };
+    struct Point    { Ogre::uint8 what, turn; Ogre::int16 x, z; };
+    struct Plan     { Ogre::uint8 kind; std::vector<Rect> q; std::vector<Box16> box; std::vector<Prop> props; std::vector<std::array<Ogre::int16, 3>> lamps; std::vector<Opening> open; std::vector<Point> pts; std::vector<std::array<Ogre::int16, 5>> rooms; };
+    struct Unit     { Ogre::uint16 plan, name; float x, y, z; };
+    struct Building { Ogre::Vector3 at; Ogre::Vector2 ex; Ogre::uint32 first; Ogre::uint8 count; std::vector<Ogre::Vector2> solids; std::vector<Box16> rest; };
+    struct Door
+    {
+        int unit = 0; Opening o; float pos = 0.f; bool open = false, by_hand = false; int box = -1;
+        Ogre::Vector3 at, out;                                          //!< middle of the sill, on the outside of the wall; pointing out (world)
+        Ogre::ManualObject* hole = nullptr; Ogre::SceneNode* leaf[2] = { nullptr, nullptr }; Ogre::ManualObject* mesh[2] = { nullptr, nullptr };
+        bool sees = false;                                              //!< somebody could look in through it right now
+    };
+    struct LiveUnit { int unit = 0; Ogre::SceneNode* node = nullptr; Ogre::ManualObject* room = nullptr; Ogre::ManualObject* glass = nullptr; bool built = false, shown = false, has_porch = false; Opening porch; Ogre::ManualObject* hole = nullptr; };
+    struct Live     { int building = -1; Ogre::SceneNode* root = nullptr; std::vector<LiveUnit> units; std::vector<Door> doors; std::vector<int> solids, walls; bool open = false; Ogre::ManualObject* steps = nullptr; std::vector<Box16> step_boxes; float d = 0.f; };
+
+    Ogre::Vector3 World(Building const& b, float x, float y, float z) const { return Ogre::Vector3(b.at.x + x * b.ex.x - z * b.ex.y, b.at.y + y, b.at.z + x * b.ex.y + z * b.ex.x); }
+    Ogre::Vector3 Local(Building const& b, Ogre::Vector3 const& w) const { const float dx = w.x - b.at.x, dz = w.z - b.at.z; return Ogre::Vector3(dx * b.ex.x + dz * b.ex.y, w.y - b.at.y, -dx * b.ex.y + dz * b.ex.x); }
+    float         YawOf(Building const& b) const { return std::atan2(-b.ex.y, b.ex.x); }
+    bool          Inside(Building const& b, Unit const& u, Ogre::Vector3 const& local, float margin) const;
+    void          Wake(int building);
+    void          Sleep(Live& l);
+    void          Open(Live& l, bool on);                               //!< The solid block, or walls with doors in them
+    void          Model(Live& l, LiveUnit& u);
+    void          ModelDoors(Live& l, LiveUnit& u);
+    void          Steps(Live& l, Door const& d);
+    float         Ground(Ogre::Vector3 const& at, float below) const;
+    void          MoveDoor(Live& l, Door& d);
+    int           AddBox(Building const& b, float x0, float x1, float y0, float y1, float z0, float z1);
+    int           SolidAt(Ogre::Vector2 const& at);
+    Live*         Find(int building);
+    Live const*   Find(int building) const { return const_cast<Interiors*>(this)->Find(building); }
+    Door const*   FindDoor(int door) const;
+
+    std::vector<Colour>      m_colours;
+    std::vector<Surface>     m_surfaces;
+    std::vector<Piece>       m_pieces;
+    std::vector<std::string> m_kinds, m_names;
+    std::vector<Plan>        m_plans;
+    std::vector<Building>    m_buildings;
+    std::vector<Unit>        m_units;
+    std::vector<Ogre::uint32> m_unit_building;
+    std::unordered_map<int, std::vector<Ogre::uint32>> m_grid;
+    std::unordered_map<Ogre::int64, int> m_solids;                      //!< where a collision box has its middle -> its number
+    std::vector<std::unique_ptr<Live>> m_live;
+    std::unordered_map<int, std::vector<int>> m_walls;                  //!< building -> collision boxes it already has, switched off while it sleeps
+    float                    m_look_t = 0.f, m_near_t = 0.f, m_took = 0.f, m_model_ms = 0.f; int m_named = 0, m_modelled = 0;
+};
+
+} // namespace RoR

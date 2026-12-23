@@ -53,7 +53,7 @@ void openSheriff(Place@ a)
         boardAt = 1000 + depot; boardSeed = jobsDone(); board.resize(0); array<int> kinds = {J_REPO, J_CLEAR, J_BOUNTY, J_REPO, J_BOUNTY}; if (jobsDone() < 3) { kinds.resize(2); }
         for (uint i = 0; i < kinds.length(); i++) { Job@ j = makeJob(kinds[i], depot); if (j.type != J_NONE) board.insertLast(j); }
     }
-    showBoard("SHERIFF'S OFFICE   " + a.town); if (job.type == J_NONE && jobsDone() < 4) menuNote = "Deputy: \"Bring in a few jobs first, then we talk about bail jumpers.\"";
+    showBoard("SHERIFF'S OFFICE   " + (@a == null ? DEPOT_TOWN[depot] : a.town)); if (job.type == J_NONE && jobsDone() < 4) menuNote = "Deputy: \"Bring in a few jobs first, then we talk about bail jumpers.\"";
 }
 
 // ---- Torque Barn: their own page on the counter's screen. A little cheaper than delivered, and it's put outside, next to your truck ----

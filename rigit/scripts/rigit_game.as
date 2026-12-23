@@ -36,6 +36,7 @@
 #include "rigit_computer.as"
 #include "rigit_livery.as"        // the decal shop
 #include "rigit_jobs.as"
+#include "rigit_rooms.as"          // every other building with a door
 #include "rigit_shops.as"          // Torque Barn, the diner, gas station shops, the sheriff
 #include "rigit_law.as"            // repo work, bail jumpers, house clear-outs
 #include "rigit_tutorial.as"
@@ -276,7 +277,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); shopsFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); shopsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
@@ -367,6 +368,7 @@ void menuChoice(int n)
 {
     if (menuId == "shop" || menuId == "paint") { if (n >= 0) shopChoice(n); }
     else if (menuId == "counter") { if (n >= 0) counterChoice(n); }
+    else if (menuId == "goods") goodsChoice(n);
     else if (menuId == "diner") dinerChoice(n);
     else if (menuId == "mart") martChoice(n);
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }

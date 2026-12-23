@@ -45,7 +45,7 @@ BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in e
 WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
 sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
-TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []
+TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []; ROOMS = []
 MIDX = {m: i for i, m in enumerate(sheets5.MAT)}
 def emit(b, O, ex, ez, y0, tag=''):
     key = (int(O[0]//TILE), int(O[1]//TILE)); t = tiles.setdefault(key, dict(q=[], d=[], c=[])); c = np.array([(key[0]+.5)*TILE, (key[1]+.5)*TILE])
@@ -56,6 +56,7 @@ def emit(b, O, ex, ez, y0, tag=''):
         for q in src:
             if q[0] in ('walk', 'asphalt', 'roof', 'found') and len(q[1]) == 4 and max(a[1] for a in q[1]) < .4 and max(a[1] for a in q[1])-min(a[1] for a in q[1]) < .2: PAVED.append([c_ for a in q[1] for c_ in (O[0]+a[0]*ex[0]+a[2]*ez[0], O[1]+a[0]*ex[1]+a[2]*ez[1])])
     GARD.extend((O[0]+x*ex[0]+z*ez[0], O[1]+x*ex[1]+z*ez[1], h, k) for x, z, h, k in getattr(b, 'trees', ()))
+    ROOMS.append((tag, tuple(map(float, O)), tuple(map(float, ex)), tuple(map(float, ez)), float(y0), b.p, [tuple(map(float, c)) for c in b.c]))
     yaw = math.degrees(math.atan2(-ex[1], ex[0]))
     for x0, x1, a, h, z0, z1 in b.c:
         m = O+ex*(x0+x1)/2+ez*(z0+z1)/2-c; t['c'].append((m[0]-(x1-x0)/2, m[0]+(x1-x0)/2, y0+a, y0+h, m[1]-(z1-z0)/2, m[1]+(z1-z0)/2, yaw)); P = poly(O, ex, ez, x0, x1, z0, z1)
@@ -292,7 +293,7 @@ for f in FR:
         side = 1 if rng.random() < .5 else -1; O, ex, ez, yr, br, sl = f.at(q, side)
         if not br and sl < .07: high = yr > 430; k = ('cabin', 24, 28) if high or rng.random() < .3 else ('farm', 62, 66); b, ext = build(*k, O); place(b, (k[1], k[2]), O+ez*(6 if k[0] == 'cabin' else 3), ex, ez, yr, k[0], tol=2.2)
         q += rng.uniform(260, 760)
-np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w'))
+np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w')); pickle.dump((ROOMS, S.cells, {k: getattr(arch, k) for k in ('WIN', 'WINW', 'WINB', 'WINSH', 'DOOR', 'DOORG', 'GAR', 'DOCK', 'GLASSD', 'BARN', 'SHOP', 'VENT')}), open('rooms_src.pkl', 'wb'))      # -> tools/interiors
 PAVED += [[c_ for a in q for c_ in a] for l in LOTS for q in l['paved']]; 
 for b_ in json.load(open('tunnels.json')) if os.path.exists('tunnels.json') else []:                 # the hill is cut away in the mouths of the tunnels: nothing grows there
     p_ = np.array(b_['xz'], float); w_ = b_['width']/2+4.4

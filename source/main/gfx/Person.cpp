@@ -122,6 +122,8 @@ void Person::SetTool(std::string const& mesh)
     m_pieces[0]->attachObjectToBone("hand_R", m_tool, Q4(V3::UNIT_X, ad, V3::UNIT_X.crossProduct(ad)), ad * 0.078f + palm * 0.034f); m_tool->setVisible(m_visible);
 }
 
+void Person::SetIndoors(bool in) { m_indoors = in; for (Entity* e : m_pieces) e->setRenderQueueGroup(in ? 11 : (uint8)RENDER_QUEUE_MAIN); }
+
 void Person::SetVisible(bool visible)
 {
     m_visible = visible; for (Entity* e : m_pieces) e->setVisible(visible); if (m_tool) m_tool->setVisible(visible);

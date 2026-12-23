@@ -665,6 +665,19 @@ bool GameScript::placeObject(const String& objectName, const String& instanceNam
     return App::GetGameContext()->GetTerrain()->getObjectManager()->placeObject(objectName, instanceName, pos, yaw);
 }
 
+static Interiors& Rooms() { return App::GetGameContext()->GetActorManager()->GetInteriors(); }
+int  GameScript::nearRoomDoor(const Vector3& pos, const Vector3& look) { return Rooms().NearDoor(pos, look); }
+bool GameScript::isRoomDoorOpen(int door) { return Rooms().IsDoorOpen(door); }
+void GameScript::setRoomDoor(int door, bool open) { Rooms().SetDoor(door, open); }
+int  GameScript::roomDoorKind(int door) { return Rooms().DoorKindOf(door); }
+Vector3 GameScript::roomDoorAt(int door) { return Rooms().DoorAt(door); }
+int  GameScript::roomAt(const Vector3& pos) { return Rooms().RoomAt(pos); }
+int  GameScript::nearRoom(const Vector3& pos, float within, const std::string& what) { return Rooms().NearRoom(pos, within, what); }
+std::string GameScript::roomKind(int room) { return Rooms().KindOf(room); }
+std::string GameScript::roomName(int room) { return Rooms().NameOf(room); }
+Vector3 GameScript::roomPoint(int room, const std::string& what) { return Rooms().PointOf(room, what); }
+Vector3 GameScript::roomPointLook(int room, const std::string& what) { return Rooms().PointLook(room, what); }
+
 void GameScript::setPersonPace(float pace) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->SetPace(pace); }
 
 void GameScript::setClerk(bool on, const Vector3& pos, float yaw, const std::string& look)

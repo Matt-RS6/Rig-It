@@ -4,6 +4,8 @@
 */
 
 #include "People.h"
+#include "ActorManager.h"
+#include "Interiors.h"
 
 #include "Actor.h"
 #include "ActorManager.h"
@@ -54,7 +56,7 @@ void People::SetClerk(bool on, Vector3 const& pos, float yaw, std::string const&
 {
     if (!on) { m_clerk.reset(); return; }
     if (m_clerk && m_clerk_pos.squaredDistance(pos) < 0.01f) return;
-    m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(look.empty() ? this->Look() : look); m_clerk->SetGlow(0.35f); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
+    m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(look.empty() ? this->Look() : look); m_clerk->SetGlow(0.35f); m_clerk->SetIndoors(App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(pos + Vector3(0.f, .3f, 0.f)) >= 0); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
 }
 
 void People::Clear() { m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
@@ -172,7 +174,7 @@ void People::Update(float dt)
 
 int People::Enter(std::string const& look, Vector3 const& pos, float yaw)
 {
-    Part a; a.id = m_cast_id++; a.pos = pos; a.to = pos; a.yaw = yaw; a.body.reset(new Person(fmt::format("Cast {}", a.id))); a.body->SetLook(look.empty() ? this->Look() : look); a.body->SetGlow(m_glow); m_cast.push_back(std::move(a)); return m_cast.back().id;
+    Part a; a.id = m_cast_id++; a.pos = pos; a.to = pos; a.yaw = yaw; a.body.reset(new Person(fmt::format("Cast {}", a.id))); a.body->SetLook(look.empty() ? this->Look() : look); a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); if (App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(pos + Vector3(0.f, .3f, 0.f)) >= 0) { a.body->SetIndoors(true); a.body->SetGlow(0.35f); } m_cast.push_back(std::move(a)); return m_cast.back().id;
 }
 void People::Leave(int id) { for (size_t i = 0; i < m_cast.size(); i++) if (m_cast[i].id == id) { m_cast.erase(m_cast.begin() + i); return; } }
 void People::Direct(int id, int way, Vector3 const& to, float speed)
@@ -276,5 +278,5 @@ void People::Play(Part& a, float dt)
     const float heading = !fixed && far_ > 0.1f && a.speed > 0.25f ? std::atan2(go.z, go.x) : !fixed && a.state != 0 ? std::atan2(me.z - a.pos.z, me.x - a.pos.x) : a.yaw; a.yaw += Math::Clamp((float)std::remainder(heading - a.yaw, Math::TWO_PI), -6.f * dt, 6.f * dt);
     if (land) { const float y = land->getSurfaceHeightBelow(a.pos.x, a.pos.z, a.pos.y + 0.9f); if (std::abs(y - a.pos.y) > 1.5f) a.pos.y = y; else a.pos.y += Math::Clamp(y - a.pos.y, -4.f * dt, 4.f * dt); }
     const float d = Flat(a.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); if (d > 260.f) { a.body->SetVisible(false); return; } a.body->SetVisible(true);
-    if (a.pose >= 0) a.body->Pose(a.pose); now.pos = a.pos; now.rot = Quaternion(Radian(-a.yaw), Vector3::UNIT_Y); now.crouch = a.pose == Person::GRIP_COWER ? 0.8f : 0.f; a.body->SetGlow(m_glow); a.body->Update(now, dt);
+    if (a.pose >= 0) a.body->Pose(a.pose); now.pos = a.pos; now.rot = Quaternion(Radian(-a.yaw), Vector3::UNIT_Y); now.crouch = a.pose == Person::GRIP_COWER ? 0.8f : 0.f; a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); a.body->Update(now, dt);
 }

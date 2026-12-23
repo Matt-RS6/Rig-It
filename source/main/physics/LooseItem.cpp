@@ -88,6 +88,12 @@ void LooseItem::setMaterial(int part, std::string const& name, std::string const
 {
     if (m_entity && part < (int)m_entity->getNumSubEntities()) m_entity->getSubEntity(part)->setMaterialName(name, group);
 }
+void LooseItem::SetIndoors(bool in)
+{
+    if (m_indoors == in) return; m_indoors = in; const uint8 q = in ? 11 : (uint8)RENDER_QUEUE_MAIN;
+    if (m_entity) m_entity->setRenderQueueGroup(q); for (Entity* e : m_extra) e->setRenderQueueGroup(q);
+}
+
 void LooseItem::setViewDistance(float metres) { if (m_entity) m_entity->setRenderingDistance(metres); }
 
 float LooseItem::InverseMassAt(Vector3 const& r, Vector3 const& n) const

@@ -3,7 +3,7 @@ x along the street, y up, z away from the street (the front is at z = 0 and face
 import math, numpy as np
 
 class B:
-    def __init__(s): s.q = []; s.d = []; s.c = []; s.lamps = []; s.trees = []; s.h = 0.
+    def __init__(s): s.q = []; s.d = []; s.c = []; s.lamps = []; s.trees = []; s.h = 0.; s.p = []                    # p: doors, windows and signs, for the rooms behind them (tools/interiors)
     def quad(s, mat, P, uv, detail=False): (s.d if detail else s.q).append((mat, P, uv))
     def solid(s, *b): s.c.append(b); s.h = max(s.h, b[3])
     def walls(s, mat, x0, x1, y0, y1, z0, z1, tu, tv, faces='fbrl', detail=False, yb=None, off=0.):
@@ -22,7 +22,7 @@ class B:
     def base(s, x0, x1, z0, z1, mat='found', deep=2.2): s.walls(mat, x0-.06, x1+.06, -deep, .32, z0-.06, z1+.06, 4., 4.)
     # a picture from the parts sheet on a wall. face f: front (z), b back, l/r sides. cx along the wall, y bottom
     def pic(s, cell, face, at, c, y, w, h, mat='parts', e=.05):
-        u0, v0, u1, v1 = cell
+        u0, v0, u1, v1 = cell; s.p.append((mat, tuple(cell), face, at, c, y, w, h))
         if face == 'f': P = ((c+w/2, y, at-e), (c-w/2, y, at-e), (c-w/2, y+h, at-e), (c+w/2, y+h, at-e))
         elif face == 'b': P = ((c-w/2, y, at+e), (c+w/2, y, at+e), (c+w/2, y+h, at+e), (c-w/2, y+h, at+e))
         elif face == 'l': P = ((at-e, y, c-w/2), (at-e, y, c+w/2), (at-e, y+h, c+w/2), (at-e, y+h, c-w/2))
@@ -226,7 +226,7 @@ def farmstead(rng, w, d):
     def add(o, dx, dz):
         b.trees += [(x+dx, z+dz, h, k) for x, z, h, k in o.trees]
         for L, src in ((b.q, o.q), (b.d, o.d)): L += [(m, tuple((p[0]+dx, p[1], p[2]+dz) for p in P), uv) for m, P, uv in src]
-        b.c.extend((c[0]+dx, c[1]+dx, c[2], c[3], c[4]+dz, c[5]+dz) for c in o.c)
+        b.c.extend((c[0]+dx, c[1]+dx, c[2], c[3], c[4]+dz, c[5]+dz) for c in o.c); b.p.extend((m, k, f, at+(dz if f in 'fb' else dx), c+(dx if f in 'fb' else dz), y, w, h) for m, k, f, at, c, y, w, h in o.p)
     o = B(); m = rng.choice(['barnr', 'barnr', 'barnw']); x0, x1, z1 = -6.5, 6.5, 19.; o.base(x0, x1, 0, z1); o.walls(m, x0, x1, .3, 5., 0, z1, 4., 4.); o.solid(x0, x1, -1, 8, 0, z1)      # a barn with a broken roof line
     for s_ in (-1, 1):
         P = ((s_*6.9, 4.6, -.4), (s_*6.9, 4.6, z1+.4), (s_*4.2, 8.0, z1+.4), (s_*4.2, 8.0, -.4)); Q = ((s_*4.2, 8.0, -.4), (s_*4.2, 8.0, z1+.4), (0, 9.8, z1+.4), (0, 9.8, -.4))

@@ -965,6 +965,7 @@ void ActorManager::CleanUpSimulation() // Called after simulation finishes
 {
     this->SyncWithSimThread();
     m_traffic.Clear();
+    m_interiors.Clear();
     m_loose_items.RemoveAll();
     while (m_actors.size() > 0)
     {
@@ -1148,6 +1149,7 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
 
     this->UpdateSleepingState(player_actor, dt);
     m_traffic.Update(m_actors, dt);
+    m_interiors.Update(dt);
     m_loose_items.PrepareFrame(m_actors, dt);
 
     for (ActorPtr& actor: m_actors)

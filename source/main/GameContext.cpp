@@ -168,6 +168,7 @@ bool GameContext::LoadTerrain(std::string const& filename_part)
 
     LightUpMaterials();
     m_actor_manager.GetTraffic().Load(m_terrain->getTerrainFileResourceGroup());
+    m_actor_manager.GetInteriors().Load(m_terrain->getTerrainFileResourceGroup());
     App::GetGfxScene()->GetPeople().Load(m_terrain->getTerrainFileResourceGroup());
 
     // Initialize envmap textures by rendering center of map

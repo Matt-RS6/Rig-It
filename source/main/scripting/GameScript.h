@@ -396,6 +396,18 @@ public:
     /** Rig It: someone behind the counter of the store nearby; yaw in radians, like a person's rotation */
     void setClerk(bool on, const Ogre::Vector3& pos, float yaw, const std::string& look);
     void setPersonPace(float pace);
+    // Rig It: rooms behind ordinary doors, see gameplay/Interiors.h
+    int  nearRoomDoor(const Ogre::Vector3& pos, const Ogre::Vector3& look);
+    bool isRoomDoorOpen(int door);
+    void setRoomDoor(int door, bool open);
+    int  roomDoorKind(int door);
+    Ogre::Vector3 roomDoorAt(int door);
+    int  roomAt(const Ogre::Vector3& pos);
+    int  nearRoom(const Ogre::Vector3& pos, float within, const std::string& what);
+    std::string roomKind(int room);
+    std::string roomName(int room);
+    Ogre::Vector3 roomPoint(int room, const std::string& what);
+    Ogre::Vector3 roomPointLook(int room, const std::string& what);
 
     /// Rig It: people a script directs (gameplay/People). Yaw in radians like a person's rotation. way: 0 stand (speed = yaw), 1 go to a place,
     /// 2 follow the player, 3 run from the player along the sidewalks, 4 ride beside the driver of actor `to.x`

@@ -403,7 +403,7 @@ void GameMainMenu::DrawVersionBox()
 {
     const float margin = ImGui::GetIO().DisplaySize.y / 30.f;
     std::string game_ver   = fmt::format("{}: {}", _LC("MainMenu", "Game version"), GAME_VERSION);
-    std::string rornet_ver = fmt::format("{}: {}", _LC("MainMenu", "Net. protocol"), RORNET_VERSION);
+    std::string rornet_ver = GAME_SLOGAN; // Rig It: instead of the network protocol
     float text_w = std::max(
         ImGui::CalcTextSize(game_ver.c_str()).x, ImGui::CalcTextSize(rornet_ver.c_str()).x);
     ImVec2 box_size(

@@ -88,6 +88,7 @@ public:
     bool               isDriven() const { return m_driven; }
     void               setMaterial(int part, std::string const& name, std::string const& group);
     void               setViewDistance(float metres);
+    void               SetIndoors(bool in);                                  //!< Rig It: in a room of gameplay/Interiors, drawn along with it
     void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
     void               detachAll();
 
@@ -119,7 +120,7 @@ private:
     int                m_held = 0;                                          //!< frames it stays put after carryTo()
     bool               m_asleep = false;
     bool               m_driven = false; Ogre::Vector3 m_drive_vel = Ogre::Vector3::ZERO, m_drive_spin = Ogre::Vector3::ZERO, m_shoved = Ogre::Vector3::ZERO;
-    bool               m_removed = false;
+    bool               m_removed = false, m_indoors = false;
     Ogre::SceneNode*   m_node = nullptr;
     Ogre::Entity*      m_entity = nullptr;
     std::vector<Ogre::Entity*> m_extra;                                     //!< see attach()
