@@ -1069,16 +1069,17 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpHeader(
         ") : COLOR\n"
         "{\n";
 
-    // Rig It: cut the hillside out of tunnel portal mouths (oriented boxes, object space).
+    // Rig It: cut the hillside out of tunnel portal mouths (oriented boxes). Positions are relative to a tile of the terrain sideways, not in height;
+    // where a pixel is on the map only its uv tells.
     // clip() kills the pixel when all box tests are negative, i.e. the pixel is inside the box.
     if (tt != RENDER_COMPOSITE_MAP)
     {
         const std::vector<Ogre::Vector4>& holes = RoR::Terrain::s_tunnel_holes;
-        Ogre::Vector3 o = terrain->getPosition();
+        const Ogre::Vector3 o = terrain->getPosition(); const float ws = terrain->getWorldSize();
         for (size_t h = 0; h + 1 < holes.size(); h += 2)
         {
             const Ogre::Vector4& a = holes[h]; const Ogre::Vector4& b = holes[h + 1];
-            outStream << "	{ float2 hd = position.xz - float2(" << (a.x - o.x) << ", " << (a.y - o.z) << ");\n"
+            outStream << "	{ float2 hd = uvMisc.xy * " << ws << " - float2(" << (a.x - o.x + ws * 0.5f) << ", " << (a.y - o.z + ws * 0.5f) << ");\n"
                       << "	  float hu = dot(hd, float2(" << a.z << ", " << a.w << "));\n"
                       << "	  float hv = dot(hd, float2(" << -a.w << ", " << a.z << "));\n"
                       << "	  clip(max(max(abs(hu) - " << b.x << ", abs(hv) - " << b.y << "), max(" << (b.z - o.y) << " - position.y, position.y - " << (b.w - o.y) << "))); }\n";

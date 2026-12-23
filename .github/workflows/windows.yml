@@ -61,4 +61,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $exe = Get-ChildItem installer/*.exe | Select-Object -First 1
-          gh release create "build-${{ github.run_number }}" $exe.FullName --title "Rig It build ${{ github.run_number }}" --notes "Automatic build of ${{ github.sha }}" --latest
+          gh release create "build-${{ github.run_number }}" $exe.FullName --title "Rig It build ${{ github.run_number }}" --notes-file NOTES.md --latest

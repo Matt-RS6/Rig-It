@@ -28,6 +28,10 @@ for b in bores:
         blk = H[j0:j1+1, i0:i1+1]; H[j0:j1+1, i0:i1+1] = np.where(RMD[j0:j1+1, i0:i1+1], blk, np.maximum(blk, lo))
 np.save('height_roads.npy', H.astype(np.float32))
 
+def ground(p):
+    i, j = np.clip(p[0]/px, 0, N-2), np.clip(p[1]/px, 0, N-2); a, b = int(i), int(j); f, g = i-a, j-b
+    return H[b, a]*(1-f)*(1-g)+H[b, a+1]*f*(1-g)+H[b+1, a]*(1-f)*g+H[b+1, a+1]*f*g
+
 ROOF = 6.8        # crown of the arch above the road
 WALK = 1.8        # barrier + walkway beyond the lane edge
 
@@ -69,6 +73,7 @@ for k, b in enumerate(bores):
         r0, r1 = ring(i), ring(i+1)
         for a in range(len(S)-1):
             quad(wall, r0[a], r1[a], r1[a+1], r0[a+1], ((s_[i]/6, a/2), (s_[i+1]/6, a/2), (s_[i+1]/6, (a+1)/2), (s_[i]/6, (a+1)/2)))
+        quad(wall, tuple(np.array(r0[-1])+[0, .25, 0]), tuple(np.array(r1[-1])+[0, .25, 0]), tuple(np.array(r1[0])+[0, .25, 0]), tuple(np.array(r0[0])+[0, .25, 0]), ((s_[i]/6, 0), (s_[i+1]/6, 0), (s_[i+1]/6, 2), (s_[i]/6, 2)))      # the floor beside the road
     # ceiling lights every 24 m
     for d in np.arange(8, s_[-1]-8, 24.0):
         i = min(np.searchsorted(s_, d), len(P)-1); c = np.array([P[i,0], Y[i]+ROOF-0.15, P[i,1]])
@@ -80,26 +85,38 @@ for k, b in enumerate(bores):
         out_n = np.array([-dirv[0], 0, -dirv[1]])
         base = np.array([P[i,0], 0, P[i,1]]) - out_n*0.0
         side = np.array([nrm[i,0], 0, nrm[i,1]])
-        Wo = wi + 6.0; Ht = 15.0; y0 = Y[i]
-        def at(o, h): return tuple(base + side*o + np.array([0, y0+h, 0]))
-        prof = S                                          # opening outline, left to right
-        # left and right pillars, then the band above the arch (fan from the top corners)
-        quad(portal, at(-Wo, -1.5), at(-wi, -1.5), at(-wi, 4.0), at(-Wo, 4.0))
-        quad(portal, at(wi, -1.5), at(Wo, -1.5), at(Wo, 4.0), at(wi, 4.0))
+        y0 = Y[i]; IN = 1.1; far_ = np.interp(36., np.abs(s_-s_[i])[::inward], Y[::inward]); gr_ = (far_-y0)/36       # thickness of the walls; the road's grade into the hill
+        def at(o, h, q=0.): return tuple(base + side*o + np.array([dirv[0]*q, y0+h+gr_*q, dirv[1]*q]))
+        def face(*p):                                    # a quad with its light side to the outside: away from the middle of the wall
+            m_ = np.mean(p[:4], 0); n_ = np.cross(np.subtract(p[1], p[0]), np.subtract(p[3], p[0])); away = p[4]
+            q_ = p[:4] if n_@np.array(away) > 0 else p[:4][::-1]; u_ = [(float(np.dot(np.subtract(v, q_[0]), side) if abs(n_@side) < .7*np.linalg.norm(n_) else np.dot(np.subtract(v, q_[0]), (dirv[0], 0, dirv[1])))/5, float(v[1]-y0)/5) for v in q_]; quad(portal, *q_, u_)
+        land = lambda o, qs: max(float(ground(P[i]+nrm[i]*o+dirv*q)) for q in qs)-y0
+        Hc = float(np.clip(max(land(o, (3, 6, 10)) for o in (-wi, 0, wi))+1., 8.4, 13.)); E_ = wi+1.3; prof = S
+        up, out3, into = (0, 1, 0), tuple(out_n), tuple(-out_n)
+        # the middle: beside the opening, over it, and a cap that stands a little proud
+        for g in (-1, 1): face(at(g*wi, -1.5), at(g*E_, -1.5), at(g*E_, Hc), at(g*wi, Hc), out3)
         for a in range(len(prof)-1):
             o0, h0 = prof[a]; o1, h1 = prof[a+1]
-            if h0 < 4.0 or h1 < 4.0: continue
-            quad(portal, at(o0, h0), at(o1, h1), at(o1, Ht), at(o0, Ht))
-        quad(portal, at(-Wo, 4.0), at(-wi, 4.0), at(-wi, Ht), at(-Wo, Ht))
-        quad(portal, at(wi, 4.0), at(Wo, 4.0), at(Wo, Ht), at(wi, Ht))
-        # parapet cap on top
-        quad(portal, at(-Wo, Ht), at(Wo, Ht), tuple(np.array(at(Wo, Ht))+out_n*0+np.array([dirv[0], 0, dirv[1]])*1.2), tuple(np.array(at(-Wo, Ht))+np.array([dirv[0], 0, dirv[1]])*1.2))
-        # the engine cuts the hillside out of the mouth: a box from the portal 18 m into the hill
-        c = P[i] + dirv*9.0
-        eng.append('hole %.2f %.2f %.4f %.4f %.1f %.2f %.2f %.2f' % (c[0], c[1], dirv[0], dirv[1], 9.5, wi+0.6, y0+OFF-2.0, y0+OFF+ROOF+0.6))
-    # the faces were wound for the inside; flip the portal so it faces outwards
-    for f_ in range(len(portal[1])): a_, b_, c_ = portal[1][f_]; portal[1][f_] = (a_, c_, b_)
-    portal = (portal[0], portal[1])
+            if h0 >= 4. and h1 >= 4.: face(at(o0, h0), at(o1, h1), at(o1, Hc), at(o0, Hc), out3)
+        for h_, d_, q0, q1, e_ in ((Hc, .45, -.25, IN, .25),):
+            face(at(-E_-e_, h_, q0), at(E_+e_, h_, q0), at(E_+e_, h_+d_, q0), at(-E_-e_, h_+d_, q0), out3); face(at(-E_-e_, h_+d_, q0), at(E_+e_, h_+d_, q0), at(E_+e_, h_+d_, q1), at(-E_-e_, h_+d_, q1), up); face(at(-E_-e_, h_, q0), at(E_+e_, h_, q0), at(E_+e_, h_, .02), at(-E_-e_, h_, .02), (0, -1, 0)); face(at(-E_-e_, h_, q1), at(E_+e_, h_, q1), at(E_+e_, h_+d_, q1), at(-E_-e_, h_+d_, q1), into)
+            for g in (-1, 1): face(at(g*(E_+e_), h_, q0), at(g*(E_+e_), h_, q1), at(g*(E_+e_), h_+d_, q1), at(g*(E_+e_), h_+d_, q0), tuple(side*g))
+        # behind it a concrete box as far as the hill does not cover the tube
+        for g in (-1, 1): face(at(g*E_, -2.5), at(g*E_, -2.5, 36), at(g*E_, Hc if Hc < 9 else 8.4, 36), at(g*E_, Hc if Hc < 9 else 8.4), tuple(side*g)); face(at(g*E_, 5.), at(g*E_, 5., IN), at(g*E_, Hc, IN), at(g*E_, Hc), tuple(side*g))
+        face(at(-E_, 8.4, .1), at(E_, 8.4, .1), at(E_, 8.4, 36), at(-E_, 8.4, 36), up); face(at(-E_, 5., IN), at(E_, 5., IN), at(E_, Hc, IN), at(-E_, Hc, IN), into) if Hc > 8.4 else None
+        # wings: they step down with the land they hold back
+        for g in (-1, 1):
+            tops = []; last = Hc-.6
+            for w0 in (0, 2.4, 4.8, 7.2, 9.6):
+                t_ = float(np.clip(max(land(g*(E_+w0+1.2), (1.5, 4, 7)), land(g*(E_+w0+2.4), (1.5, 4, 7)))+.6, -1., last)); 
+                if t_ < .9: break
+                tops.append((w0, t_)); last = t_
+            for n_w, (w0, t_) in enumerate(tops):
+                o0, o1 = g*(E_+w0), g*(E_+w0+2.4); nxt = tops[n_w+1][1] if n_w+1 < len(tops) else -1.5
+                face(at(o0, -1.5), at(o1, -1.5), at(o1, t_), at(o0, t_), out3); face(at(o0, t_), at(o1, t_), at(o1, t_, IN), at(o0, t_, IN), up); face(at(o1, nxt), at(o1, nxt, IN), at(o1, t_, IN), at(o1, t_), tuple(side*g)); face(at(o0, -1.5, IN), at(o1, -1.5, IN), at(o1, t_, IN), at(o0, t_, IN), into)
+        # the engine cuts the hillside out of the mouth: a box from the portal 34 m into the hill
+        c = P[i] + dirv*17.0
+        eng.append('hole %.2f %.2f %.4f %.4f %.1f %.2f %.2f %.2f' % (c[0], c[1], dirv[0], dirv[1], 17.5, wi+0.6, min(y0, far_)+OFF-2.0, max(y0, far_)+OFF+ROOF+0.6))
     name = f'rigit_tunnel_{k}'
     write_mesh(name+'.mesh', {'rigit_tunnel_wall': wall, 'rigit_tunnel_portal': portal, 'rigit_tunnel_light': light})
     open(OUT+name+'.odef', 'w').write(f'{name}.mesh\n1, 1, 1\nstandard\nend\n')
@@ -110,6 +127,13 @@ for k, b in enumerate(bores):
         eng.append('tunnel %.2f %.2f %.2f %.2f %.2f %.2f %.2f %.2f' % (ext[i,0], ey[i]+OFF, ext[i,1], ext[i+1,0], ey[i+1]+OFF, ext[i+1,1], wi+0.4, ROOF+0.8))
     print(f"  {b['name']} bore {k}: {s_[-1]:.0f} m, {len(light[1])//2} lights")
 
+# concrete of our own: poured in panels, a little streaked by the rain
+r_ = np.random.default_rng(5); n_ = 512; g_ = cv2.resize(r_.normal(0, 1, (16, 16)).astype(np.float32), (n_, n_), interpolation=cv2.INTER_CUBIC)*5+cv2.resize(r_.normal(0, 1, (6, 90)).astype(np.float32), (n_, n_), interpolation=cv2.INTER_CUBIC)*3.5+r_.normal(0, 2.6, (n_, n_))
+c_ = 176+g_; c_[::256] -= 34; c_[1::256] -= 16; c_[:, ::256] -= 34; c_[:, 1::256] -= 16
+for y_ in (64, 192, 320, 448):
+    for x_ in (40, 216, 296, 472): cv2.circle(c_, (x_, y_), 4, 128, -1)
+c_ = np.clip(c_, 0, 255)[..., None]*np.array([.93, .98, 1.])
+cv2.imwrite(OUT+'rigit_tunnel_conc.png', c_.astype(np.uint8))
 open(OUT+'rigit_tunnels.material', 'w').write("""material rigit_tunnel_wall
 {
   technique
@@ -121,7 +145,7 @@ open(OUT+'rigit_tunnels.material', 'w').write("""material rigit_tunnel_wall
       cull_hardware none
       texture_unit
       {
-        texture rigit_world_urban_ds.png
+        texture rigit_tunnel_conc.png
       }
     }
   }
@@ -137,7 +161,7 @@ material rigit_tunnel_portal
       cull_hardware none
       texture_unit
       {
-        texture rigit_world_urban_ds.png
+        texture rigit_tunnel_conc.png
       }
     }
   }

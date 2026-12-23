@@ -60,10 +60,31 @@ def emit(b, O, ex, ez, y0, tag=''):
         m = O+ex*(x0+x1)/2+ez*(z0+z1)/2-c; t['c'].append((m[0]-(x1-x0)/2, m[0]+(x1-x0)/2, y0+a, y0+h, m[1]-(z1-z0)/2, m[1]+(z1-z0)/2, yaw)); P = poly(O, ex, ez, x0, x1, z0, z1)
         if h > 2.5 and (x1-x0) > 3: ALLB.append((P.min(0)[0], P.max(0)[0], P.min(0)[1], P.max(0)[1], y0, y0+h))
     count[tag] = count.get(tag, 0)+1
+from scipy.spatial import cKDTree as _KD
+def road_samples():
+    """Points every 3 m along both edges and the middle of every road, with the height the land may have there. Tunnels are left out."""
+    A, Y = [], []
+    for r in ROADS:
+        p = np.asarray(r['xz'], float); sd_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+        if len(p) < 2 or sd_[-1] < 1: continue
+        q = np.linspace(0, sd_[-1], int(sd_[-1]/3)+2); c = np.stack([np.interp(q, sd_, p[:, k]) for k in (0, 1)], 1); t = np.gradient(c, axis=0); t /= np.maximum(np.linalg.norm(t, axis=1), 1e-6)[:, None]; n_ = np.c_[-t[:, 1], t[:, 0]]
+        y = np.interp(q, sd_, r['y']); bk = np.interp(q, sd_, r['bank'])
+        for e in (-1., 0., 1.): o = e*(r['width']/2+.4); A.append(c+n_*o); Y.append(y+bk*o)
+    A, Y = np.vstack(A), np.concatenate(Y); ok = hs(A)-Y < .3; return A[ok], Y[ok]-.05
+SMP, SMY = road_samples(); SMT = _KD(SMP)
+def under_roads(c, r):
+    """Whatever was levelled next to a road, the land stays below it."""
+    k = np.array(SMT.query_ball_point(c, r), int)
+    if not len(k): return
+    q = np.clip(SMP[k]/px, 0, N-1.001); i = q[:, 0].astype(int); j = q[:, 1].astype(int); a = q[:, 0]-i; b = q[:, 1]-j; IX = np.stack([i, i+1, i, i+1]); JX = np.stack([j, j, j+1, j+1]); WX = np.stack([(1-a)*(1-b), a*(1-b), (1-a)*b, a*b]); W2 = (WX**2).sum(0)
+    for _ in range(12):
+        d = (H[JX, IX]*WX).sum(0)-SMY[k]; m = d > .005
+        if not m.any(): return
+        np.minimum.at(H, (JX[:, m], IX[:, m]), H[JX[:, m], IX[:, m]]-WX[:, m]*d[m]/W2[m])
 def pad(P, y, blend=22.):
     """Level the land under a lot, roads stay as they are."""
     c = P.mean(0); r = np.linalg.norm(P-c, axis=1).max()+blend+8; i0, i1 = int((c[0]-r)/px), int((c[0]+r)/px)+2; j0, j1 = int((c[1]-r)/px), int((c[1]+r)/px)+2; jj, ii = np.mgrid[j0:j1, i0:i1]; X = np.stack([ii*px, jj*px], -1).astype(float)
-    e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a = (X-P[0])@(e0/l0); b = (X-P[0])@(e1/l1); d = np.hypot(np.maximum(np.maximum(-a, a-l0), 0), np.maximum(np.maximum(-b, b-l1), 0)); w = np.clip((blend+6-d)/blend, 0, 1); w = w*w*(3-2*w); keep = RM[j0:j1, i0:i1] > 0; blk = H[j0:j1, i0:i1]; H[j0:j1, i0:i1] = np.where(keep, blk, blk*(1-w)+(y-.06)*w)
+    e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a = (X-P[0])@(e0/l0); b = (X-P[0])@(e1/l1); d = np.hypot(np.maximum(np.maximum(-a, a-l0), 0), np.maximum(np.maximum(-b, b-l1), 0)); w = np.clip((blend+6-d)/blend, 0, 1); w = w*w*(3-2*w); keep = RM[j0:j1, i0:i1] > 0; blk = H[j0:j1, i0:i1]; H[j0:j1, i0:i1] = np.where(keep, blk, blk*(1-w)+(y-.06)*w); under_roads(c, r)
 def place(b, ext, O, ex, ez, yr, tag, level=False, tol=2.0):
     """b: building, O: middle of the front edge, yr: road height there."""
     w, d = ext; P = poly(O, ex, ez, -w/2, w/2, 0, d)
@@ -152,6 +173,9 @@ for t in CITIES:
 sys.path.insert(0, RIGIT+'/rigit/tools'); import build_homes; os.makedirs('/tmp/homes5', exist_ok=True); KINDS = build_homes.build('/tmp/homes5'); LOTS = []; hr = np.random.default_rng(77); GCEN = np.array([SITES[0]['x'], SITES[0]['z']])
 for _k, _r in enumerate(ROADS): _r['k'] = _k
 FR_edge = lambda k: ROADS[k]['bwidth']+(2.6 if ROADS[k]['zone'] <= 2 else 1.8)          # from the front of the lots to the asphalt
+def clear_of_crossings(f, q, side, drives):               # no crossing, stop line or sign in the driveway
+    jn = f.r['jn'] if f.r['jn'] is not None else []; c = [f.s[i] for i in range(len(f.s)) if i in (0, len(f.s)-1) or (i < len(jn) and jn[i])]
+    return all(min(q+side*a, q+side*b) > x+25 or max(q+side*a, q+side*b) < x-25 for a, b in drives for x in c)
 def lot(town, kind, r0, r1, classes, zones, near=None, step=17.):
     h = KINDS[kind]; D, half = h['size']; depth = D-h['box'][0]+3; best = None
     for f in FR:
@@ -167,7 +191,7 @@ def lot(town, kind, r0, r1, classes, zones, near=None, step=17.):
                 g = hs(np.vstack([P, P.mean(0)[None]]))
                 if g.min() < 1.5 or np.ptp(g) > 4 or abs(g.mean()-yr) > 2.5: continue
                 cost = np.ptp(g)+abs(g.mean()-yr)+sl*40+hr.random()*3+(np.linalg.norm(O-near)/120 if near is not None else 0)
-                if best is None or cost < best[0]: best = (cost, P, O, ex, ez, yr, f.r['k'], q, side)
+                if (best is None or cost < best[0]) and clear_of_crossings(f, q, side, h.get('drives', [])): best = (cost, P, O, ex, ez, yr, f.r['k'], q, side)
     if best is None: MISS.append(f'{town} {kind}'); return
     _, P, O, ex, ez, yr, road, at_, side = best; y0 = yr-.02; pad(P, y0); take(P); o = O+ez*(D+build_homes.OUT-(FR_edge(road)+.05)); e = -ez; yaw = math.degrees(math.atan2(-e[1], e[0])); ew = np.array([-e[1], e[0]]); b = h['box']; q = np.array([o+e*u+ew*v for u in b[:2] for v in b[2:]]); ALLB.append((q[:, 0].min(), q[:, 0].max(), q[:, 1].min(), q[:, 1].max(), y0, y0+5))
     LOTS.append(dict(kind=kind, town=town, x=float(o[0]), z=float(o[1]), y=float(y0), yaw=yaw, half=half, D=D, depth=depth, road=road, side=side, drives=[sorted((float(at_+side*a), float(at_+side*b_))) for a, b_ in h.get('drives', [])], paved=[[list(map(float, o+e*u+ew*v)) for u, v in ((0, a), (D+2, a), (D+2, b_), (0, b_))] for a, b_ in h.get('drives', [])], f=round({'Harbor City': 1.7, 'Westfield': 1.35, 'Redfield': .9}.get(town, 1.)*(.94+.12*hr.random()), 3)))
