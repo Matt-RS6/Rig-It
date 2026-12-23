@@ -234,6 +234,16 @@ bool Traffic::Spawn(Vector3 const& around, Vector3 const& eye, Vector3 const& lo
     return false;
 }
 
+bool Traffic::IsComing(Vector3 const& at, float seconds) const
+{
+    for (Obstacle const& o : m_obstacles)
+    {
+        const float v = o.vel.length(); if (v < 0.8f) continue; const Vector3 d = at - o.at; if (std::abs(d.y) > 4.f) continue; const Vector3 n = o.vel / v; const float along = d.x * n.x + d.z * n.z, across = std::abs(d.x * n.z - d.z * n.x);
+        if (along > -3.f && along < 3.f + v * seconds && across < 5.5f) return true;
+    }
+    return false;
+}
+
 void Traffic::Update(ActorPtrVec& actors, float dt)
 {
     struct Took { float& t; std::chrono::steady_clock::time_point a; ~Took() { t = t * 0.95f + 0.05f * std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - a).count(); } } took{ m_took, std::chrono::steady_clock::now() };

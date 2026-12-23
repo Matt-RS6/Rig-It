@@ -27,6 +27,7 @@ public:
     void Clear();
     void Update(ActorPtrVec& actors, float dt);                         //!< main thread, vehicles halted, before LooseItemManager::PrepareFrame()
     int  CountCars() const { return (int)m_cars.size(); }
+    bool IsComing(Ogre::Vector3 const& at, float seconds) const;        //!< Is a car about to pass this spot?
     bool IsLoaded() const { return !m_lanes.empty(); }
 
 private:

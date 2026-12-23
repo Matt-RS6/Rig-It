@@ -71,6 +71,7 @@ void GfxScene::ClearScene()
     // Delete game elements
     m_all_gfx_actors.clear();
     m_all_gfx_characters.clear();
+    m_people.Clear();
 
     // Wipe scene manager
     m_scene_manager->clearScene();
@@ -237,6 +238,7 @@ void GfxScene::UpdateScene(float dt)
     {
         a->UpdateCharacterInScene(dt);
     }
+    m_people.Update(dt);
 
     if (player_gfx_actor != nullptr)
     {

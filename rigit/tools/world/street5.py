@@ -1,5 +1,5 @@
 """Street furniture (lamps, crossings, sidewalks, signs, signals) and the export of everything city5.py placed."""
-import pickle, json, time, sys, glob, os
+import pickle, json, time, sys, glob, os, struct
 from common import *
 from scipy.spatial import cKDTree as KD
 import arch, sheets5, ogremesh
@@ -132,6 +132,41 @@ for r in ROADS:
                 A0, A1, B0, B1 = lp(a0, a1, f0), lp(a0, a1, f1), lp(b0, b1, f0), lp(b0, b1, f1); Y0, Y1 = lp(y0, y1, f0), lp(y0, y1, f1); P = [(A0[0], Y0, A0[1]), (A1[0], Y1, A1[1]), (B1[0], Y1, B1[1]), (B0[0], Y0, B0[1])]; K = [(A0[0], Y0-.35, A0[1]), (A1[0], Y1-.35, A1[1]), (A1[0], Y1, A1[1]), (A0[0], Y0, A0[1])]; uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
                 add('walk', P[::-1] if sd > 0 else P, uv, True); add('found', K if sd < 0 else [K[1], K[0], K[3], K[2]], uv); nw += 1
 print(nw, 'pieces of sidewalk, %.0f s' % (time.time()-T0))
+# where people walk: along the middle of each sidewalk, over the crossings, round the corners -> out/rigit_walks.bin (read by source/main/gameplay/People.cpp)
+#   'RITW' version:u32 walks:u32, then per walk: points:u16 links:u16, points * (x y z: f32, on_the_road: u32), links * (s:f32 walk:u32 s_there:f32)
+def walkways():
+    WK = []; BYJ = {}; ONE = [min(q) for q in CUT.query_ball_point(JP, 3.)]
+    for r in ROADS:
+        if r['cls'] not in ('street', 'arterial') or r['zone'] > 2 or (r['zone'] == 2 and r['cls'] == 'street') or len(r['xz']) < 3: continue
+        p = r['xz']; s = arclen(p); t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-9; nn = np.stack([-t[:, 1], t[:, 0]], 1); e = r['width']/2+r['bwidth']+1.3; dj, ij = CUT.query(p)
+        for sd in (1, -1):
+            P = []; MINE = set()
+            for i in range(len(p)):
+                q = p[i]+nn[i]*sd*e; y = r['y'][i]+r['bank'][i]*sd*e
+                if dj[i] < 1.5:                              # a crossing: down from the kerb, over, and up again
+                    for f, on in ((-8.9, 0), (-8.3, 1), (8.3, 1), (8.9, 0)):
+                        x = s[i]+f
+                        if 0 < x < s[-1]: P.append((*(np.array([np.interp(x, s, p[:, 0]), np.interp(x, s, p[:, 1])])+nn[i]*sd*e), np.interp(x, s, r['y'])+(0. if on else .21), on)); MINE.add(ONE[int(ij[i])])
+                elif min((abs(s[i]-s[j]) for j in range(max(0, i-3), min(len(p), i+4)) if dj[j] < 1.5), default=99) > 9.2: P.append((*q, y+.21, 0))
+            if len(P) > 2: [BYJ.setdefault(q, set()).add(len(WK)) for q in MINE]; WK.append(np.array(P))
+    LK = [[] for _ in WK]; nl = 0; SW = [arclen(P[:, :2]) for P in WK]; WT = [KD((P[:-1, :2]+P[1:, :2])/2) for P in WK]
+    for J, W in BYJ.items():
+        W = sorted(w for w in W if w < len(WK)); c = JP[J]; near_ = {w: np.array(sorted(WT[w].query_ball_point(c, 24)), int) for w in W}
+        for ai, a in enumerate(W):
+            for b in W[ai+1:]:
+                ka, kb = near_[a], near_[b]
+                if len(ka) == 0 or len(kb) == 0: continue
+                A, B = WK[a], WK[b]; a0 = A[ka][:, None, :2]; b0 = B[kb][None, :, :2]; u = A[ka+1][:, None, :2]-a0; v = B[kb+1][None, :, :2]-b0; w = b0-a0; d = u[..., 0]*v[..., 1]-u[..., 1]*v[..., 0]; d = np.where(abs(d) < 1e-6, np.nan, d)
+                f, g = (w[..., 0]*v[..., 1]-w[..., 1]*v[..., 0])/d, (w[..., 0]*u[..., 1]-w[..., 1]*u[..., 0])/d; ok = np.argwhere((f >= 0) & (f <= 1) & (g >= 0) & (g <= 1))
+                if len(ok): m, n = ok[0]; i, j = ka[m], kb[n]; sa_ = SW[a][i]+f[m, n]*(SW[a][i+1]-SW[a][i]); sb_ = SW[b][j]+g[m, n]*(SW[b][j+1]-SW[b][j]); LK[a].append((sa_, b, sb_)); LK[b].append((sb_, a, sa_)); nl += 1
+    with open('out/rigit_walks.bin', 'wb') as f:
+        f.write(b'RITW'+struct.pack('<II', 1, len(WK)))
+        for P, l in zip(WK, LK):
+            f.write(struct.pack('<HH', len(P), len(l)))
+            for x, z, y, on in P: f.write(struct.pack('<fffI', x, y+50., z, int(on)))
+            for q in l: f.write(struct.pack('<fIf', *q))
+    print(len(WK), 'walks, %.0f km,' % (sum(arclen(P[:, :2])[-1] for P in WK)/1000), nl, 'corners, %.0f s' % (time.time()-T0))
+walkways()
 # ------------------------------------------------------------------ signs along the way
 def roadsign(cell, r, q, side, w, h, y=1.9, out=2.2, facing=1, posts=2):
     """Facing 1: read by those who drive the way the points run."""

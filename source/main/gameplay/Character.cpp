@@ -463,6 +463,7 @@ void Character::update(float dt)
             }
         }
 
+        App::GetGfxScene()->GetPeople().PushOut(position);
         m_character_position = position;
     }
     else if (m_actor_coupling) // The character occupies a vehicle or machine
