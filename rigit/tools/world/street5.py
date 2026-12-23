@@ -83,9 +83,9 @@ for g in groups.values():
     if all(a[4]['zone'] > 3 for a in ap): continue
     if any(a[4]['bridge'][a[1]] for a in ap): continue
     c = np.mean([JP[i] for i in g], 0); pl = PLATES[PT.query(c)[1]]; flat_ = np.linalg.norm(pl[0]-c) < 9; y_ = max(ROADS[J[i][0]]['y'][J[i][1]] for i in g)+.05; lie = (lambda P: pl[1]+(P-pl[0])@pl[2]+.05) if flat_ else (lambda P: y_)          # the height of its surface anywhere in it
-    main = max(ap, key=lambda a: a[4]['width']); u = main[3]; w = np.array([-u[1], u[0]]); hw = main[4]['width']/2; cr = [a for a in ap if abs(a[3]@u) < .5]
+    main = max(ap, key=lambda a: a[4]['width']); u = main[3]; w = np.array([-u[1], u[0]]); hw = main[4]['width']/2; cr = [a for a in ap if abs(a[3]@u) < .82]        # down to 35 degrees: the diagonal avenues
     if not cr: continue
-    ho = max(a[4]['width'] for a in cr)/2; nj += 1
+    ho = max((a[4]['width']/2+hw*abs(a[3]@u))/math.sqrt(1-(a[3]@u)**2) if abs(a[3]@u) > .2 else a[4]['width']/2 for a in cr); nj += 1
     sides = [any(a[3]@w > .5 for a in cr), any(a[3]@w < -.5 for a in cr)]; al = [any(a[3]@u > .5 for a in ap), any(a[3]@u < -.5 for a in ap)]
     x1, x0 = ho+.9, -ho-.9; z1, z0 = (hw+(.9 if sides[0] else 0)), -(hw+(.9 if sides[1] else 0)); Q = [c+u*x0+w*z0, c+u*x1+w*z0, c+u*x1+w*z1, c+u*x0+w*z1]; Y = [lie(q)+.075 for q in Q]
     add('parts', [(Q[i][0], Y[i], Q[i][1]) for i in (0, 3, 2, 1)], [(PLA[0], PLA[1]), (PLA[0], PLA[3]), (PLA[2], PLA[3]), (PLA[2], PLA[1])], True)
@@ -124,6 +124,18 @@ def gaps(f0, f1, s0, L, cuts):
     o = [(f0, f1)]
     for a, b in cuts: a, b = (a-.2-s0)/L, (b+.2-s0)/L; o = [q for u, v in o for q in (((u, v),) if b <= u or a >= v else ((u, a), (b, v)))]
     return [q for q in o if q[1] > q[0]]
+# every road, a point per metre: where a sidewalk would lie on another road there is none
+_a, _w, _k, _h = [], [], [], []
+for k, r in enumerate(ROADS):
+    s = arclen(r['xz'])
+    if s[-1] < 1: continue
+    q = np.linspace(0, s[-1], int(s[-1])+2); _a.append(np.stack([np.interp(q, s, r['xz'][:, 0]), np.interp(q, s, r['xz'][:, 1])], 1)); _w.append(np.full(len(q), r['width']/2+.35)); _k.append(np.full(len(q), k)); _h.append(np.interp(q, s, r['y']))
+RALL, RW_, RK_, RH_ = np.vstack(_a), np.concatenate(_w), np.concatenate(_k), np.concatenate(_h); RALLT = KD(RALL); ncut = 0
+def crossed(k, s0, L, a0, a1, b0, b1, y):
+    """The stretches [m along road k] where the strip a0-a1, b0-b1 lies on the asphalt of another road."""
+    f = (np.arange(max(2, int(L/.7)+1))+.5)/max(2, int(L/.7)+1); Q = np.vstack([a0+(a1-a0)*f[:, None], (a0+b0)/2+((a1+b1)/2-(a0+b0)/2)*f[:, None], b0+(b1-b0)*f[:, None]]); d, i = RALLT.query(Q, 40, distance_upper_bound=9.); ok = np.isfinite(d); i = np.where(ok, i, 0)
+    hit = (ok & (d < RW_[i]) & (RK_[i] != k) & (abs(RH_[i]-y) < 2.5)).any(1).reshape(3, -1).any(0); h = .5/len(f)
+    return [(s0+(u-h)*L, s0+(u+h)*L) for u in f[hit]]
 for r in ROADS:
     if r['cls'] not in ('street', 'arterial') or r['zone'] > 2 or (r['zone'] == 2 and r['cls'] == 'street'): continue
     p = r['xz']; s = arclen(p); 
@@ -136,12 +148,13 @@ for r in ROADS:
             f0, f1 = 0., 1.; L = s[i+1]-s[i]
             if near[i] < 1.5: f0 = min(.9, 8.8/L)
             if near[i+1] < 1.5: f1 = max(.1, 1-8.8/L)
-            for f0, f1 in gaps(f0, f1, s[i], L, DRIVES.get((r['k'], sd), ())):
+            X_ = crossed(r['k'], s[i], L, p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0, p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1, (r['y'][i]+r['y'][i+1])/2); ncut += bool(X_)
+            for f0, f1 in gaps(f0, f1, s[i], L, list(DRIVES.get((r['k'], sd), ()))+X_):
                 if (f1-f0)*L < 1.: continue
                 a0, a1 = p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0; b0, b1 = p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1; y0, y1 = r['y'][i]+r['bank'][i]*sd*(e0+1)+.20, r['y'][i+1]+r['bank'][i+1]*sd*(e0+1)+.20; lp = lambda A, B, f: A+(B-A)*f
                 A0, A1, B0, B1 = lp(a0, a1, f0), lp(a0, a1, f1), lp(b0, b1, f0), lp(b0, b1, f1); Y0, Y1 = lp(y0, y1, f0), lp(y0, y1, f1); P = [(A0[0], Y0, A0[1]), (A1[0], Y1, A1[1]), (B1[0], Y1, B1[1]), (B0[0], Y0, B0[1])]; K = [(A0[0], Y0-.35, A0[1]), (A1[0], Y1-.35, A1[1]), (A1[0], Y1, A1[1]), (A0[0], Y0, A0[1])]; uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
                 add('walk', P[::-1] if sd > 0 else P, uv, True); add('found', K if sd < 0 else [K[1], K[0], K[3], K[2]], uv); nw += 1
-print(nw, 'pieces of sidewalk, %.0f s' % (time.time()-T0))
+print(ncut, 'cut at other roads,', nw, 'pieces of sidewalk, %.0f s' % (time.time()-T0))
 # where people walk: along the middle of each sidewalk, over the crossings, round the corners -> out/rigit_walks.bin (read by source/main/gameplay/People.cpp)
 #   'RITW' version:u32 walks:u32, then per walk: points:u16 links:u16, points * (x y z: f32, on_the_road: u32), links * (s:f32 walk:u32 s_there:f32)
 def walkways():
