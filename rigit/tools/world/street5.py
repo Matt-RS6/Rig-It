@@ -13,6 +13,15 @@ def add(m, P, uv, big=False): c = P[0]; raw.setdefault((int(c[0]//TILE), int(c[2
 def kit(b, O, ex, ez, y0):                           # a small thing from the building kit
     for m, P, uv in b.q+b.d: add(m, [(O[0]+p[0]*ex[0]+p[2]*ez[0], y0+p[1], O[1]+p[0]*ex[1]+p[2]*ez[1]) for p in P], uv)
 LIFT = {'street': .0, 'arterial': .030, 'state': .045}
+for cx_, cz_, y_, dx_, dz_, R_ in json.load(open('ends.json')):          # where a road ends: a round of asphalt, three posts with a reflector
+    ring = [(cx_+R_*math.cos(a), y_+.012, cz_+R_*math.sin(a)) for a in np.arange(25)*math.pi/12]; c_ = (cx_, y_+.012, cz_)
+    for i in range(0, 24, 2): q = [c_, ring[i], ring[i+1], ring[i+2]]; q = q[::-1] if (q[1][2]-q[0][2])*(q[2][0]-q[0][0])-(q[1][0]-q[0][0])*(q[2][2]-q[0][2]) < 0 else q; add('asphalt', q, [((p[0]-cx_)/8, (p[2]-cz_)/8) for p in q])
+    for a in (-.5, 0, .5):
+        px_, pz_ = cx_+(R_+.5)*(dx_*math.cos(a)-dz_*math.sin(a)), cz_+(R_+.5)*(dz_*math.cos(a)+dx_*math.sin(a))
+        for m_, h0, h1, w_ in (('trims', -.3, .95, .06), ('trimr', .95, 1.2, .07)):
+            C4 = [(px_-w_, pz_-w_), (px_+w_, pz_-w_), (px_+w_, pz_+w_), (px_-w_, pz_+w_)]
+            for i in range(4): a0, a1 = C4[i], C4[(i+1) % 4]; add(m_, [(a1[0], y_+h0, a1[1]), (a0[0], y_+h0, a0[1]), (a0[0], y_+h1, a0[1]), (a1[0], y_+h1, a1[1])], [(0, 0), (.1, 0), (.1, .4), (0, .4)])
+            add(m_, [(q_[0], y_+h1, q_[1]) for q_ in C4[::-1]], [(0, 0), (.1, 0), (.1, .1), (0, .1)])
 # ------------------------------------------------------------------ night: pools of light, drawn over the ground
 POOL = []
 def pool(P, y_of, r, ex):

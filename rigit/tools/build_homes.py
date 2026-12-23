@@ -263,6 +263,7 @@ def flats(out):
     for a, b in ((en[0]-.12, en[0]), (en[1], en[1]+.12)): s.box(P('siding'), -.03, T+.10, 0, 2.5, a, b)
     s.box(P('siding'), T, 1.7, 2.55, 2.72, -1.9, 1.9); s.m.box('rigit_sign_flats', 1.70, 1.74, 2.40, 2.88, -1.9, 1.9); [s.box(P('dark'), 1.55, 1.62, 0, 2.55, z, z+.07) for z in (-1.85, 1.78)]; s.sol(P('floor'), T, D+OUT-.9, -.5, .012, -1.3, 1.3); [s.sol(P('dark'), 1.9, 2.3, 0, .45, z, z+1.4) for z in (-3.2, 1.8)]
     [s.box(HI('sheet'), *b) for f in range(1, 3) for z in far_+[-.75] for b in ((-.06, -.05, f*F+.7, f*F+2.3, z-.1, z+(.45 if (f+int(z)) % 2 else 1.6)),)]
+    [s.box(HI('sheet'), -.06, -.05, .75, 2.25, z-.1, z+1.6) for z in far_ if z < 0]; [s.box(HI('sheet'), o[0]-.1, o[1]+.1, o[2]-.1, o[3]+.1, Z0+.05, Z0+.06) for o in sd]; s.box(HI('sheet'), X0+.05, X0+.06, .75, 2.25, -6.3, -4.6)      # the neighbours keep theirs shut
     # the hallway, for everyone
     s.box(HI('tile'), X0, 0, FLOOR, FLOOR+.004, -hz, hz); s.box('rigit_hi_ceil', X0, 0, H-.02, H, Z0, Z1); s.c.append((X0, 0, H-.02, H+.1, Z0, Z1)); d1 = (-3.3, -2.3, 0, 2.12); s.wall('x', hz, hz+.12, X0, 0, [d1], c, H); s.wall('x', -hz-.12, -hz, X0, 0, [], c, H); s.box(c, X0, X0+e, 0, H, -hz, hz)
     for x, z, o in ((-3.3, -hz, 1), (-7.6, -hz, 1), (-7.6, hz, -1)): s.box(HI('door'), x, x+1., .02, 2.10, *sorted((z, z+o*.04))); s.box(HI('steel'), x+.86, x+.92, 1.0, 1.06, *sorted((z+o*.04, z+o*.09))); [s.box(W_, a, a+.07, 0, 2.19, *sorted((z, z+o*.03))) for a in (x-.07, x+1.)]

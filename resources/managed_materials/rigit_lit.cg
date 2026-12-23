@@ -117,10 +117,11 @@ float4 rigit_ps(float4 c : COLOR0, float4 uv : TEXCOORD0, float3 n_ : TEXCOORD1,
     float3 ka = matAmb.rgb, kd = matDif.rgb; t.a *= matDif.a;
 #endif
     float3 n = normalize(n_), v = normalize(v_); float up = n.y * 0.5 + 0.5; float3 sky = ambient * lerp(float3(0.60, 0.565, 0.52), float3(0.96, 1.0, 1.06), up);
+    float day = (1.0 - sunDir.w) * saturate(sunDir.y * 12.0 + 0.1);                                            // no sunlight from under the horizon
 #ifdef LEAF
-    float nl = saturate(dot(n, sunDir.xyz) * 0.62 + 0.38) * (1.0 - sunDir.w), s = 1.0;                      // light comes through the leaves
+    float nl = saturate(dot(n, sunDir.xyz) * 0.62 + 0.38) * day, s = 1.0;                      // light comes through the leaves
 #else
-    float nl = max(dot(n, sunDir.xyz), 0) * (1.0 - sunDir.w), s = 1.0;
+    float nl = max(dot(n, sunDir.xyz), 0) * day, s = 1.0;
 #endif
 #ifdef SHADOW
     // all three maps are asked: shader model 3 forbids look-ups like these inside a branch
@@ -129,7 +130,7 @@ float4 rigit_ps(float4 c : COLOR0, float4 uv : TEXCOORD0, float3 n_ : TEXCOORD1,
 #endif
     float3 o = t.rgb * (ka * sky + kd * (sun * (nl * s) + lamps) + matEmi.rgb);
 #ifndef LEAF
-    float3 h = normalize(v + sunDir.xyz); float shine_ = pow(max(dot(n, h), 0), max(shininess, 1)) * s * (nl > 0 ? 1.0 : 0.0) * (1.0 - sunDir.w);
+    float3 h = normalize(v + sunDir.xyz); float shine_ = pow(max(dot(n, h), 0), max(shininess, 1)) * s * (nl > 0 ? 1.0 : 0.0) * day;
     float3 r = reflect(-v, n); float edge = 1.0 - saturate(dot(n, v)); edge = 0.12 + 0.88 * edge * edge * edge;                // a hint of sky in the paint
     o += matSpec.rgb * (sun * shine_ + fogCol * (edge * saturate(r.y * 1.5 + 0.35) * 0.55));
 #endif

@@ -111,7 +111,7 @@ void runStorage(float dt)
         if (hit(p, s)) { if (stored.length() >= STORE_N) tell("The cabinet is full", true); else { if (sprayAt == i) { tool = T_NONE; updateBar(); } if (bar_[i] != "") { stored.insertLast(bar_[i]); bar_[i] = ""; play("pick", pos); saveSoon(); } } }
     }
     if (row == 0) txt(F_TEXT, 21.f, l + vector2(0, 42 * U), dim, "Nothing but your wrench and flashlight.\nThings too big for a pocket: carry them\nhere and press E.");
-    vector2 r = a + vector2(32 * U + cw + 40 * U, 104 * U); txt(F_BOLD, 22.f, r, dim, "PUT AWAY"); if (stored.length() == 0) txt(F_TEXT, 21.f, r + vector2(0, 42 * U), dim, "Empty shelves. Spare parts, gas cans, paint:\nanything up to 40 kg can go in here.");
+    vector2 r = a + vector2(32 * U + cw + 40 * U, 104 * U); txt(F_BOLD, 22.f, r, dim, "PUT AWAY"); if (stored.length() == 0) txt(F_TEXT, 21.f, r + vector2(0, 42 * U), dim, "Empty shelves. Spare parts, gas cans, paint:\nanything up to 90 lb can go in here.");
     float w2 = (sz.x - cw - 40 * U - 64 * U - 24 * U) / 3.f; int take = -1;
     for (uint i = 0; i < stored.length(); i++) { vector2 p = r + vector2((i % 3) * (w2 + 12 * U), 38 * U + (i / 3) * 58 * U), s(w2, 50 * U); fillBox(p, s, over(p, s) ? rgb(0x2c3438) : rgb(0x20272a), 8.f); txt(F_BOLD, 18.f, p + vector2(12 * U, 6 * U), ink, storeTitle(stored[i])); txt(F_TEXT, 16.f, p + vector2(12 * U, 28 * U), dim, storeNote(stored[i])); if (hit(p, s)) take = i; }
     if (take >= 0) takeOut(take);

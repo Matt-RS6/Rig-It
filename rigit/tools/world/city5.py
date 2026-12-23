@@ -83,6 +83,18 @@ def place(b, ext, O, ex, ez, yr, tag, level=False, tol=2.0):
     if hasattr(b, 'beacon'): BEAC.append((O+ex*b.beacon[0]+ez*b.beacon[2], y0+b.beacon[1]))
     return True
 BEAC = []
+# a road that ends in the open gets a place to turn round (street5.py paves it)
+from scipy.spatial import cKDTree as _KD
+_P = np.vstack([r['xz'] for r in ROADS]); _I = np.concatenate([np.full(len(r['xz']), k) for k, r in enumerate(ROADS)]); _T = _KD(_P); ENDS = []
+for k, r in enumerate(ROADS):
+    if r['cls'] in ('interstate', 'ramp') or len(r['xz']) < 3: continue
+    for e, b in ((0, 1), (-1, -2)):
+        p = r['xz'][e]
+        if any(_I[j] != k for j in _T.query_ball_point(p, 9.)) or r['bridge'][e]: continue
+        d = p-r['xz'][b]; d = d/np.linalg.norm(d); R_ = r['width']/2+5.5; c = p-d*2.; y = float(r['y'][e])
+        if hs(np.array([c+R_*np.array([math.cos(a), math.sin(a)]) for a in np.arange(8)*math.pi/4])).min() < 1.0 or _T.query(c+d*R_)[0] < 4.: continue
+        n = np.array([-d[1], d[0]]); pad(np.array([c-d*R_-n*R_, c-d*R_+n*R_, c+d*R_+n*R_, c+d*R_-n*R_]), y, 14.); cv2.circle(occ, (int(c[0]/Q), int(c[1]/Q)), int((R_+3)/Q), 1, -1); ENDS.append((float(c[0]), float(c[1]), y, float(d[0]), float(d[1]), R_))
+json.dump(ENDS, open('ends.json', 'w')); print(len(ENDS), 'places to turn round')
 # ------------------------------------------------------------------ frontages
 class Front:
     def __init__(s, r):

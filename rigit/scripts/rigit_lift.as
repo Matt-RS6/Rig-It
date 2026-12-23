@@ -34,7 +34,7 @@ bool updateLift(float dt)
     float h = liftHeight(l);
     if (liftGoing != 0)
     {
-        runLift(l, liftGoing); playLoop(liftGoing > 0 ? "lift_up" : "lift_down", liftBox(), clamp((now - liftSince - 0.25f) / 0.45f, 0.f, 1.f)); // the motor runs up first
+        runLift(l, liftGoing); playLoop(liftGoing > 0 ? "lift_up" : "lift_down", liftBox(), 0.65f * clamp((now - liftSince - 0.25f) / 0.45f, 0.f, 1.f)); // the motor runs up first
         hookTimer -= dt;
         if (hookTimer <= 0.f)       // pads grab the frame on the way up, let go when the wheels are back down
         {
