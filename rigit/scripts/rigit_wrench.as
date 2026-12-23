@@ -41,7 +41,16 @@ void moveOver(Rig@ from, Rig@ to, int s)
     for (uint i = 0; i < NS; i++) if ((int(i) == s || SL_RIDEI[i] == s) && from.has(i)) { to.set(i, from.kind[i], from.cond[i]); to.c1[i] = from.c1[i]; to.c2[i] = from.c2[i]; to.dirt[i] = from.dirt[i]; from.kind[i] = ""; }
 }
 /// The part that belongs in a place, given what is there already
-string stockKind(Rig@ r, int s) { return onMotor(s) ? motorPart(r.has(S_ENGINE) ? r.kind[S_ENGINE] : "engine_i4", s) : KD_ID[SL_FIRST[s]]; }
+string stockKind(Rig@ r, int s)
+{
+    if (onMotor(s)) return motorPart(r.has(S_ENGINE) ? r.kind[S_ENGINE] : "engine_i4", s);
+    if (behindSeat(s)) { array<string> a = roomFor(r.kind[S_CAB], s); for (uint i = 0; i < a.length(); i++) if (a[i] != "-") return a[i]; }
+    if (KD_NEEDS[SL_FIRST[s]] != "") for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && suits(r, KD_ID[k])) return KD_ID[k];
+    return KD_ID[SL_FIRST[s]];
+}
+/// Which places this vehicle has: the same until it gets another cab or bed, and asked for all of them several times a second
+string placesFor = "?"; array<bool> places_;
+bool placeHere(Rig@ r, int s) { string k = r.kind[S_CAB] + "|" + r.kind[S_BED]; if (k != placesFor) { placesFor = k; places_.resize(NS); for (uint i = 0; i < NS; i++) places_[i] = slotUsed(i, r); } return places_[s]; }
 Rig@ bareEngine(string k, float cond) { Rig e; e.set(S_ENGINE, k, cond); return @e; }
 /// A complete one: the block and everything that rides on it
 Rig@ wholeEngine(string k, float cond)
@@ -138,12 +147,12 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         else
         {
             if (@t == null && SL_RIDEI[n] != S_ENGINE) continue; done = !r.has(n);
-            if (@list != null && (!done || slotUsed(n, r))) list.insertLast(Need(SL_TITLE[n] + " off", done, n));
+            if (@list != null && (!done || (placeHere(r, n) && !SL_OPT[n]))) list.insertLast(Need(SL_TITLE[n] + " off", done, n));
         }
         if (!done) { ok = false; if (@list == null) return false; }
     }
     string q = !off && !suitsMotor(r.kind[S_ENGINE], k) ? "it doesn't fit the " + lower(kindTitle(r.kind[S_ENGINE])) : ""; if (q == "" && @t != null) q = off ? offProblem(r, t, s) : onProblem(r, t, s, k);
-    if (q != "") { ok = false; if (@list != null) list.insertLast(Need(upper1(q), false)); }
+    if (q != "") { ok = false; if (@list != null) { int f = int(q.length()) - 6; if (f > 0 && q.substr(f) == " first") q = q.substr(0, f); list.insertLast(Need(upper1(q), false)); } }
     return ok;
 }
 
@@ -229,8 +238,8 @@ void truckSpots(Host@ h, string k, ItemClass@ held, bool wrench)
     Rig@ r = h.r; vector3 me_ = h.local(pos), eye = h.local(game.getCameraPosition()); bool below = stUp && underTruck(r, me_, 0.6f), open = bayOpen(r, h.t);
     for (uint s = 0; s < NS; s++)
     {
-        bool have = r.has(s); if (wrench ? !slotUsed(s, r) : have || !fitsSlot(k, s)) continue;
-        if (wrench && !have) { bool can = true; for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) can = false; if (!can) continue; }      // nothing to bolt it to yet
+        bool have = r.has(s); if (wrench ? !have && !placeHere(r, s) : have || !fitsSlot(k, s)) continue;
+        if (wrench && !have) { bool can = true; for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) can = false; if (!can || (SL_OPT[s] && @lyingFor(h, s) == null)) continue; }      // nothing to bolt it to yet, or an extra nobody misses
         if (wrench && hiddenBehind(r, s)) continue;
         if (wrench && below && SL_REACH[s] == 0 && !bayPart(s) && SL_ID[s].findFirst("bumper") != 0) continue;                                          // body panels, from underneath
         if (wrench && bayPart(s) && !open && (have ? eye.y > 0.85f || !stUp : true)) continue;                                                           // under a closed hood
