@@ -411,6 +411,11 @@ float GameScript::getGroundHeight(Vector3& v)
     return result;
 }
 
+float GameScript::getSurfaceHeight(Vector3& v)
+{
+    return App::GetGameContext()->GetTerrain() ? App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(v.x, v.z, v.y) : -1.f;
+}
+
 float GameScript::getWaterHeight()
 {
     float result = 0.0f;

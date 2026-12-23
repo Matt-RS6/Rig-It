@@ -3,7 +3,7 @@ Interstates and their interchanges stay where they were. Everything else is new:
 with distance, where every line ends at another road; state routes run from town to town through the exits; heights come from
 one big fit, so crossings are level and there are no kinks.  python3 net5.py  ->  net5.pkl (then finish5.py)"""
 import sys, pickle, time
-exec(open('roads.py').read().split('# ---- interstates')[0])
+from roadlib import *; from roadlib import _KD
 from scipy.spatial import cKDTree as KD
 from shapely.geometry import LineString, Point, MultiLineString
 from shapely.strtree import STRtree

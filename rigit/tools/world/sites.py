@@ -4,7 +4,7 @@ import numpy as np, json, math, cv2
 from common import *
 H = np.load('height_roads.npy'); RM = np.load('roadmask.npy'); px = W/(N-1)
 road_d = cv2.distanceTransform((RM == 0).astype(np.uint8), cv2.DIST_L2, 5)*px
-R = json.load(open('roads.json')); ST = json.load(open('stations.json'))
+R = json.load(open('roads.json')); ST = []
 def pick(town, back, taken, rng=(0.15, 1.6), prefer=0.7, need=26, farm=False):
     cu, cv_, kind, r = CITIES[town]; c = np.array([cu, cv_])*W; best = None
     for rd in R:
@@ -29,13 +29,27 @@ def pick(town, back, taken, rng=(0.15, 1.6), prefer=0.7, need=26, farm=False):
     if best is None: return None
     _, p, dr, yr, win = best
     return dict(town=town, x=float(p[0]), z=float(p[1]), y=float(yr)+0.03, dx=float(dr[0]), dz=float(dr[1]), yaw=math.degrees(math.atan2(-dr[1], dr[0])), rough=float(np.ptp(win)))
+import pickle, os
+from scipy.spatial import cKDTree as KD
+ROADS = pickle.load(open('roads5.pkl', 'rb')); RP = np.vstack([r['xz'] for r in ROADS]); RY = np.concatenate([r['y'] for r in ROADS]); RW = np.concatenate([np.full(len(r['xz']), r['width']/2+r['bwidth']) for r in ROADS]); RC = np.concatenate([np.full(len(r['xz']), r['cls'] in ('street', 'arterial', 'state')) for r in ROADS]); RT = KD(RP)
+def keep(s):
+    """A place that was there before stays where it was (saves and jobs know it), as long as its street still runs in front of it."""
+    p = np.array([s['x'], s['z']]); f = np.array([s['dx'], s['dz']]); back = 34 if s['kind'] == 'depot' else 40; k = RT.query(p+f*back, 8)[1]; k = [q for q in k if RC[q] and np.linalg.norm(RP[q]-(p+f*back)) < 14]
+    if not k or (RT.query(p, 1)[0] < 20): return None
+    return dict(s, y=float(np.mean(RY[k[:2]]))-.02)
+OLD = json.load(open(os.path.join(os.path.dirname(os.path.realpath(__file__)), 'sites_fixed.json'))); old = lambda kind, town: next(([keep(q)] for q in OLD if q['kind'] == kind and q['town'] == town), [None])[0]; moved = []
 sites = []
-g = pick('Redfield', 40, sites); g['kind'] = 'garage'; sites.append(g)
+g = old('garage', 'Redfield')
+if not g: raise SystemExit('the garage has lost its street')
+sites.append(g)
 for t in CITIES:
-    s = pick(t, 34, sites) or pick(t, 34, sites, rng=(0.05, 3.0), need=20)
+    s = old('depot', t)
+    if not s: moved.append(t); s = pick(t, 34, sites) or pick(t, 34, sites, rng=(0.05, 3.0), need=20)
     if not s: print('no site for', t); continue
     s['kind'] = 'depot'; sites.append(s)
-f = pick('Redfield', 40, sites, rng=(2.6, 4.2), prefer=3.2, farm=True); f['kind'] = 'farm'; f['town'] = 'Halvorsen Farm'; sites.append(f)
+f = old('farm', 'Halvorsen Farm')
+if not f: moved.append('farm'); f = pick('Redfield', 40, sites, rng=(2.6, 4.2), prefer=3.2, farm=True); f['kind'] = 'farm'; f['town'] = 'Halvorsen Farm'
+sites.append(f); print('moved:', moved)
 RMd = cv2.dilate(RM, np.ones((3, 3), np.uint8)); Hn = H.copy()
 for s in sites:
     r0, r1 = 30, 62
@@ -46,7 +60,7 @@ for s in sites:
     Hn[j0:j1, i0:i1] = np.where(keep, b, b*(1-w)+(s['y']-0.04)*w)
 np.save('height_roads.npy', Hn.astype(np.float32)); json.dump(sites, open('sites.json', 'w'), indent=1)
 # ---- positions the scripts need ----
-import sys; sys.path.insert(0, '/home/claude/rig-it/rigit/tools')
+import sys; sys.path.insert(0, RIGIT+'/rigit/tools')
 from build_places import GARAGE, DEPOT, FLOOR
 OFF = 50.0
 def at(s, p):
@@ -59,5 +73,5 @@ D = [s for s in sites if s['kind'] == 'depot']; F = [s for s in sites if s['kind
 L += ['', 'array<string> DEPOT_TOWN = {' + ', '.join('"%s"' % s['town'] for s in D) + '};', 'array<float> DEPOT_YAW = {' + ', '.join('%.2ff' % s['yaw'] for s in D) + '};']
 for k, v in DEPOT.items(): L.append(f'array<vector3> DEPOT_{k.upper()} = {{' + ', '.join(at(s, v) for s in D) + '};')
 L += ['', 'const vector3 FARM_ZONE = %s;' % at(F, DEPOT['zone']), 'const vector3 FARM_PARK = %s;' % at(F, DEPOT['park']), '']
-open('/home/claude/world5/rigit_sites.as', 'w').write('\n'.join(L))
+open(WORLD+'/rigit_sites.as', 'w').write('\n'.join(L))
 for s in sites: print('%-7s %-12s %.0f,%.0f y %.1f rough %.1f'%(s['kind'], s['town'], s['x'], s['z'], s['y'], s['rough']))

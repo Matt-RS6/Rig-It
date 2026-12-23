@@ -1,7 +1,7 @@
 """Heights for the new road net, the ground carved to it, and the files the game and the other tools read.
 python3 finish5.py  (after net5.py)  ->  roads.json roads.tobj exits.json height_roads.npy roadmask.npy tunnels.json junctions.json"""
 import pickle, time
-exec(open('roads.py').read().split('# ---- interstates')[0])
+from roadlib import *; from roadlib import _KD
 from scipy.spatial import cKDTree as KD
 import scipy.sparse as sp, scipy.sparse.linalg as spl
 from shapely.geometry import LineString
@@ -50,7 +50,7 @@ for k in solo:
         if q < len(ALL) and rid[q] != rid[k]: par[f(k)] = f(q); break
 grp = np.array([f(k) for k in range(len(ALL))]); u, var = np.unique(grp, return_inverse=True); NV = len(u); print(len(ALL), 'points,', NV, 'heights to find, %.0f s' % (time.time()-T0))
 cls = np.array([r['cls'] for r in RD])[rid]
-ground = hsample(ALL); Gs = cv2.GaussianBlur(np.maximum(H0, .6).astype(np.float32), (0, 0), 2.0); H_, H0 = H0, Gs; gsm = hsample(ALL); H0 = H_
+ground = hsample(ALL); Gs = cv2.GaussianBlur(np.maximum(H0, .6).astype(np.float32), (0, 0), 2.0); gsm = hsample(ALL, Gs)
 wet = ground < .8
 # over (or under) the interstates
 need = np.full(len(ALL), -1e9); cap = np.full(len(ALL), 1e9); over = np.zeros(len(ALL), bool)

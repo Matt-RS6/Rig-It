@@ -1,7 +1,7 @@
 """Writes the map files into rigit/content/world."""
 import numpy as np, shutil, os, glob, uuid
 from common import *
-DST = '/home/claude/rig-it/rigit/content/world/'; os.makedirs(DST, exist_ok=True)
+DST = RIGIT+'/rigit/content/world/'; os.makedirs(DST, exist_ok=True)
 for f in glob.glob(DST+'*'): os.remove(f)
 OFF = 50.0          # the heightmap can't go below 0, so the whole world sits 50 m up; sea level is y = 50
 h = np.load('height_roads.npy') + OFF

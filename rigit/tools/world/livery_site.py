@@ -7,7 +7,7 @@ Picks flat, open ground beside a street, levels a pad to the road in rigit_world
 rigit_world.tobj and writes where it is to scripts/rigit_livery_places.as. Running it again gives the same places."""
 import os, sys, re, json, math, shutil, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); RIG = os.path.join(HERE, '..', '..'); MAP = os.path.join(RIG, 'content', 'world')
-WORK = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/world5'
+WORK = sys.argv[1] if len(sys.argv) > 1 else os.environ.get('RIGIT_WORLD', '/home/claude/world6')
 W, N = 32768.0, 4097; PX = W/(N-1); FRONT = 25.0                # middle of the shop to the middle of the road
 otc = open(os.path.join(MAP, 'rigit_world.otc')).read(); TOP = float(re.search(r'WorldSizeY=(\d+)', otc).group(1))
 raw = np.fromfile(os.path.join(MAP, 'rigit_world.raw'), '<u2').reshape(N, N); H = raw.astype(np.float64)/65535*TOP
@@ -22,6 +22,7 @@ for l in tobj:
     if len(p) == 7 and p[0].strip().replace('.', '').isdigit() and not re.search(r'rigit_(bld|det|glow|livery|tunnel)', p[6]): things.append((float(p[0]), float(p[2])))
 things = np.array(things)
 
+OLD = ((21036.28, 20816.02), (26370.30, 16400.50))
 def pick(c, near, far, taken):
     """Best place along a street between `near` and `far` metres from c"""
     best = None
@@ -43,6 +44,7 @@ def pick(c, near, far, taken):
                 if min(win.min(), yr) < 52: continue                                   # the sea is at 50
                 y2, y1 = H[int(xz[i+2][1]/PX+.5), int(xz[i+2][0]/PX+.5)], H[int(xz[i-2][1]/PX+.5), int(xz[i-2][0]/PX+.5)]
                 cost = np.ptp(win)+abs(win.mean()-yr)*1.5+abs(y2-y1)*2.5+m/12.+d[i]/far*3+(0 if r['cls'] != 'state' else 1)
+                if min(math.hypot(p[0]-a, p[1]-b) for a, b in OLD) < 12: cost -= 100          # where it always was, when that still works
                 if best is None or cost < best[0]: best = (cost, p, -n, yr, r['name'], float(np.ptp(win)), int(m), float(d[i]))
     return best
 out = []

@@ -7,7 +7,7 @@ import arch, sheets5
 from arch import C
 T0 = time.time(); OUT = 'out/'; OFF = 50.0; rng = np.random.default_rng(2024); px = W/(N-1)
 for f in glob.glob(OUT+'rigit_bld_*')+glob.glob(OUT+'rigit_det_*')+glob.glob(OUT+'rigit_capitol*')+glob.glob(OUT+'rigit_gas_station*'): os.remove(f)
-ROADS = pickle.load(open('roads5.pkl', 'rb')); H = np.load('height_roads.npy').astype(np.float64); RM = np.load('roadmask.npy'); SITES = json.load(open('sites.json')); ST = json.load(open('stations.json')); EXITS = json.load(open('exits.json'))
+ROADS = pickle.load(open('roads5.pkl', 'rb')); H = np.load('height_roads.npy').astype(np.float64); RM = np.load('keepmask.npy'); SITES = json.load(open('sites.json')); ST = json.load(open('stations.json')); EXITS = json.load(open('exits.json'))
 arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
 def hs(p, H=None):
     H = globals()['H'] if H is None else H; q = np.clip(np.atleast_2d(p)/px, 0, N-1.001); i = q[:, 0].astype(int); j = q[:, 1].astype(int); a = q[:, 0]-i; b = q[:, 1]-j; return H[j, i]*(1-a)*(1-b)+H[j, i+1]*a*(1-b)+H[j+1, i]*(1-a)*b+H[j+1, i+1]*a*b
@@ -17,7 +17,8 @@ wet = cv2.resize((np.load('height_roads.npy') < 1.6).astype(np.uint8), (M, M), i
 for r in ROADS:
     half = {'interstate': 4+3.5+9, 'ramp': 2.8+1+4, 'state': r['width']/2+r['bwidth']+1.2, 'arterial': r['width']/2+r['bwidth']+1.6, 'street': r['width']/2+r['bwidth']+1.4}[r['cls']]; cv2.polylines(occ, [np.round(r['xz']/Q*16).astype(np.int32).reshape(-1, 1, 2)], False, 1, max(1, int(round(2*half/Q))), cv2.LINE_8, 4)
 for s in SITES: cv2.circle(occ, (int(s['x']/Q), int(s['z']/Q)), int((52 if s['kind'] != 'garage' else 56)/Q), 1, -1)
-for s in ST: cv2.circle(occ, (int(s['x']/Q), int(s['z']/Q)), int(30/Q), 1, -1)
+import lots
+for s in ST: O, ex, ez = lots.frame(s); cv2.fillConvexPoly(occ, np.round(np.array([O+ex*a+ez*b for a, b in ((-22, -20), (22, -20), (22, 24), (-22, 24))])/Q*16).astype(np.int32), 1, cv2.LINE_8, 4)
 def poly(O, ex, ez, x0, x1, z0, z1): return np.array([O+ex*x0+ez*z0, O+ex*x1+ez*z0, O+ex*x1+ez*z1, O+ex*x0+ez*z1])
 def roi(P):
     lo = np.floor(P.min(0)/Q).astype(int)-1; hi = np.ceil(P.max(0)/Q).astype(int)+2

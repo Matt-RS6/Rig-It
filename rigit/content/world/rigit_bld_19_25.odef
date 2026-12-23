@@ -2,63 +2,38 @@ rigit_bld_19_25.mesh
 1, 1, 1
 standard
 beginbox
-boxcoords -416.51, -406.30, 149.42, 155.32, 424.77, 433.36
-rotate 0, 56.31, 0
+boxcoords -287.37, -277.89, 140.60, 146.50, 233.91, 243.38
+rotate 0, 55.43, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -384.44, -371.44, 149.42, 158.42, 415.43, 434.43
-rotate 0, 56.31, 0
+boxcoords -280.31, -276.71, 140.60, 145.10, 229.81, 237.28
+rotate 0, 55.43, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -388.35, -384.44, 149.42, 164.42, 429.36, 433.27
-rotate 0, 56.31, 0
+boxcoords -255.58, -242.58, 140.60, 149.60, 223.60, 242.60
+rotate 0, 55.43, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -395.83, -385.83, 149.42, 153.82, 469.42, 471.42
-rotate 0, 56.31, 0
+boxcoords -267.67, -257.67, 140.60, 145.00, 277.38, 279.38
+rotate 0, 55.43, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -185.84, -175.85, 134.63, 140.53, 52.18, 60.90
-rotate 0, -134.64, 0
+boxcoords -118.71, -107.50, 132.12, 140.72, 40.24, 48.80
+rotate 0, 45.70, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -187.78, -184.18, 134.63, 139.13, 57.66, 64.38
-rotate 0, -134.64, 0
+boxcoords -85.91, -72.91, 132.12, 141.12, 37.16, 56.16
+rotate 0, 45.70, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -222.10, -209.10, 134.63, 143.63, 45.88, 64.88
-rotate 0, -134.64, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -199.30, -189.30, 134.63, 139.03, 12.17, 14.17
-rotate 0, -134.64, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -47.28, -36.66, 140.39, 146.29, -186.22, -177.04
-rotate 0, 103.50, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -44.94, -41.34, 140.39, 144.89, -192.25, -185.07
-rotate 0, 103.50, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -29.87, -16.87, 140.39, 149.39, -219.87, -200.87
-rotate 0, 103.50, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -26.39, -22.48, 140.39, 152.74, -201.78, -197.87
-rotate 0, 103.50, 0
+boxcoords -90.85, -86.94, 132.12, 147.61, 49.42, 53.33
+rotate 0, 45.70, 0
 stdfriction concrete
 endbox
 end
