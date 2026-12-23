@@ -24,10 +24,13 @@ open(os.path.join(OUT, 'rigit_test.otc'), 'w').write(otc)
 shutil.copy(os.path.join(YARD, 'rigit_yard-page-0-0.otc'), os.path.join(OUT, 'rigit_test-page-0-0.otc'))
 shutil.copy(os.path.join(YARD, 'rigit_yard-mini.png'), os.path.join(OUT, 'rigit_test-mini.png'))
 # ---- shared assets from the world ----
-for pat in ('rigit_gas_station.mesh', 'rigit_buildings.material', 'rigit_bld_office.png', 'rigit_bld_brick.png', 'rigit_bld_house.png',
-            'rigit_bld_warehouse.png', 'rigit_bld_roof.png', 'rigit_tree_*.mesh', 'rigit_trees.material', 'rigit_tree_palette.png'):
+for pat in ('rigit_gas_station.mesh', 'rigit_buildings.material',
+            'rigit_tree_pine.mesh', 'rigit_tree_spruce.mesh', 'rigit_tree_oak.mesh', 'rigit_trees.material'):
     for f in glob.glob(os.path.join(WORLD, pat)): shutil.copy(f, OUT)
 shutil.copy(os.path.join(WORLD, 'rigit_gas_station.odef'), OUT)
+import struct                                              # the leaves at half the size: the biggest picture of the set is left out
+D = open(os.path.join(WORLD, 'rigit_trees.dds'), 'rb').read(); h, w, pitch, depth, mips = struct.unpack('<5I', D[12:32]); cut = D[84:88]; top = max(1, w//4)*max(1, h//4)*(8 if cut == b'DXT1' else 16)
+open(os.path.join(OUT, 'rigit_trees.dds'), 'wb').write(D[:12]+struct.pack('<5I', h//2, w//2, pitch//4, depth, mips-1)+D[32:128]+D[128+top:])
 
 # ---- mesh writer ----
 def write_mesh(name, subs):
@@ -89,19 +92,19 @@ MAT.close()
 
 # ---- the garage: the same one as in the world ----
 LX, LZ = 517.0, 470.0                       # lift centre in the yard
-import sys; sys.path.insert(0, HERE); import build_places; build_places.build(OUT); import build_livery; build_livery.build(OUT)
+import sys; sys.path.insert(0, HERE); import build_places; build_places.build(OUT); import build_livery; build_livery.build(OUT); import build_homes; build_homes.build(OUT)
 
 # ---- one of each building type ----
 bld = {}
 def building(name, mat, w, d, h, tile):
     sub = ([], []); box(sub, -w/2, w/2, 0, h, -d/2, d/2, tile)
     r = ([], []); box(r, -w/2-0.2, w/2+0.2, h, h+0.3, -d/2-0.2, d/2+0.2, (4, 4))
-    write_mesh(name+'.mesh', {mat: sub, 'rigit_bld_roof': r})
+    write_mesh(name+'.mesh', {mat: sub, 'rigit_pl_roof': r})
     odef(name, name+'.mesh', [(-w/2, w/2, 0, h, -d/2, d/2)])
-building('rigit_test_house', 'rigit_bld_house', 10, 8, 6.5, (5, 3.2))
-building('rigit_test_shop', 'rigit_bld_brick', 14, 10, 7.5, (5, 3.5))
-building('rigit_test_office', 'rigit_bld_office', 16, 16, 28, (4, 3.5))
-building('rigit_test_warehouse', 'rigit_bld_warehouse', 24, 16, 9, (6, 4.5))
+building('rigit_test_house', 'rigit_hx_lap_white', 10, 8, 6.5, (5, 3.2))
+building('rigit_test_shop', 'rigit_pl_red', 14, 10, 7.5, (5, 3.5))
+building('rigit_test_office', 'rigit_pl_wall', 16, 16, 28, (4, 3.5))
+building('rigit_test_warehouse', 'rigit_hx_corr', 24, 16, 9, (6, 4.5))
 
 # ---- trees: each tree mesh with a trunk collision box ----
 for kind in ('pine', 'spruce', 'oak'):

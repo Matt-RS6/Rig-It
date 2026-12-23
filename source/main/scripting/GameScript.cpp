@@ -208,7 +208,7 @@ void GameScript::glowMaterial(const std::string& name, float strength)
         if (!special)
             for (Ogre::Pass* pass : tech->getPasses())
             {
-                const Ogre::ColourValue c = pass->getNumTextureUnitStates() > 0 ? Ogre::ColourValue::White : pass->getAmbient();
+                const Ogre::ColourValue a = pass->getAmbient(), c = a.r + a.g + a.b > 0.01f ? a : Ogre::ColourValue::White; // the units of the lit pass are shadow maps, they say nothing
                 pass->setSelfIllumination(c.r * strength, c.g * strength, c.b * strength * 0.94f);
             }
     }
@@ -630,6 +630,22 @@ void GameScript::moveObjectVisuals(const String& instanceName, const Vector3& po
     {
         App::GetGameContext()->GetTerrain()->getObjectManager()->moveObjectVisuals(instanceName, pos);
     }
+}
+
+bool GameScript::placeObject(const String& objectName, const String& instanceName, const Vector3& pos, float yaw)
+{
+    if (!this->HaveSimTerrain(__FUNCTION__) || !App::GetGameContext()->GetTerrain()->getObjectManager())
+        return false;
+    App::GetGameContext()->GetActorManager()->SyncWithSimThread();
+    return App::GetGameContext()->GetTerrain()->getObjectManager()->placeObject(objectName, instanceName, pos, yaw);
+}
+
+void GameScript::setObjectState(const String& instanceName, bool visible, bool solid)
+{
+    if (!this->HaveSimTerrain(__FUNCTION__) || !App::GetGameContext()->GetTerrain()->getObjectManager())
+        return;
+    App::GetGameContext()->GetActorManager()->SyncWithSimThread();
+    App::GetGameContext()->GetTerrain()->getObjectManager()->setObjectState(instanceName, visible, solid);
 }
 
 void GameScript::spawnObject(const String& objectName, const String& instanceName, const Vector3& pos, const Vector3& rot, const String& eventhandler, bool uniquifyMaterials)

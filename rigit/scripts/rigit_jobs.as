@@ -125,7 +125,7 @@ void boardChoice(int n)
 }
 void offerBoards()
 {
-    if (flat(pos, garagePoint(4.0f, 6.6f)) < 1.6f) { if (tutStep < 0) offer("board", "Look at the job board", 0.2f); return; }
+    if (flat(pos, garagePoint(4.0f, 5.4f)) < 1.6f) { if (tutStep < 0) offer("board", "Look at the job board", 0.2f); return; }
     for (uint i = 0; i < DEPOT_BOARD.length(); i++)
         if (flat(pos, DEPOT_BOARD[i]) < 2.2f) { if (tutStep < 0 || tutStep == 12) offer("board", "Look at the job board", 0.2f); }
 }

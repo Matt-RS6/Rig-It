@@ -1,0 +1,260 @@
+// Written by rigit/tools/build_homes.py
+material rigit_hx_lap_sage
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.66 0.72 0.6
+      diffuse 0.66 0.72 0.6
+      texture_unit
+      {
+        texture rigit_hx_lap.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_lap_blue
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.55 0.63 0.72
+      diffuse 0.55 0.63 0.72
+      texture_unit
+      {
+        texture rigit_hx_lap.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_lap_white
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.9 0.89 0.85
+      diffuse 0.9 0.89 0.85
+      texture_unit
+      {
+        texture rigit_hx_lap.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_shingle
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.52 0.45 0.42
+      diffuse 0.52 0.45 0.42
+      texture_unit
+      {
+        texture rigit_hx_shingle.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_shingle_d
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.4 0.42 0.46
+      diffuse 0.4 0.42 0.46
+      texture_unit
+      {
+        texture rigit_hx_shingle.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_corr
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.8 0.76 0.66
+      diffuse 0.8 0.76 0.66
+      texture_unit
+      {
+        texture rigit_hx_corr.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_corr_r
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.62 0.3 0.24
+      diffuse 0.62 0.3 0.24
+      texture_unit
+      {
+        texture rigit_hx_corr.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_corr_d
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.62 0.64 0.66
+      diffuse 0.62 0.64 0.66
+      texture_unit
+      {
+        texture rigit_hx_corr.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_oldwall
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_hx_oldwall.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_oldroof
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_hx_oldroof.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_oldfloor
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_hx_oldfloor.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_gi_oldwall
+{
+  technique
+  {
+    pass
+    {
+      ambient .55 .55 .55
+      diffuse .25 .25 .25
+      emissive .06 .06 .06
+      texture_unit
+      {
+        texture rigit_hx_oldwall.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_gi_oldfloor
+{
+  technique
+  {
+    pass
+    {
+      ambient .55 .55 .55
+      diffuse .25 .25 .25
+      emissive .06 .06 .06
+      texture_unit
+      {
+        texture rigit_hx_oldfloor.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_gi_oldroof
+{
+  technique
+  {
+    pass
+    {
+      ambient .55 .55 .55
+      diffuse .25 .25 .25
+      emissive .06 .06 .06
+      texture_unit
+      {
+        texture rigit_hx_oldroof.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_sign_sale
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_sale.png
+      }
+    }
+  }
+}
+material rigit_sign_build
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_build.png
+      }
+    }
+  }
+}

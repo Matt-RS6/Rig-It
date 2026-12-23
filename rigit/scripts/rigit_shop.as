@@ -12,7 +12,7 @@ string kindName(string k) { return k == "gascan" ? "Gas can, full" : k == "oil" 
 
 // ---- the parts rack: three shelves along the garage wall ----
 array<float> SHELF_Y = {0.35f, 1.15f, 1.95f}, SHELF_ROOM = {0.72f, 0.72f, 2.4f}; array<int> SHELF_ORDER = {1, 0, 2};
-const float RACK_X0 = -6.35f, RACK_X1 = -0.45f, RACK_Z = 7.5f;
+const float RACK_X0 = -6.35f, RACK_X1 = -0.45f, RACK_Z = 6.2f;
 vector3 toGarage(vector3 p) { float a = gYaw * 0.0174533f; vector3 d = p - gLift; return vector3(d.x*cos(a) - d.z*sin(a), d.y, d.x*sin(a) + d.z*cos(a)); }
 float spread(ItemClass@ a, vector3 u) { quaternion q = a.getRotation(); vector3 h = a.getHalfSize(); return abs((q * vector3(1,0,0)).dotProduct(u)) * h.x + abs((q * vector3(0,1,0)).dotProduct(u)) * h.y + abs((q * vector3(0,0,1)).dotProduct(u)) * h.z; }
 /// Lay a part on the first shelf with room for it: long side along the shelf, tipped flat if it is too tall
@@ -39,14 +39,14 @@ void toShelf(ItemClass@ a)
             a.carryTo(garagePoint(x, RACK_Z - (s[deep] > 1.f ? (s[deep] - 1.f) * 0.5f : 0.f), SHELF_Y[k] + s[up] * 0.5f + 0.004f), quaternion(ax[0], ax[1], ax[2])); return;
         }
     }
-    a.carryTo(garagePoint(-3.4f, 5.6f, h.y + 0.02f), yawQ(gYaw));       // rack full: in front of it
+    a.carryTo(garagePoint(-3.4f, 4.4f, h.y + 0.02f), yawQ(gYaw));       // rack full: in front of it
 }
 
 float sellValue(Item@ it) { if (it.kind == "engine_stand" && @it.eng != null) return 0.f; if (@it.eng != null) return engineCost(it.eng) * 0.45f; int c = kindCost(it.kind); return it.kind == "gascan" ? 10.f : float(c) * 0.45f * it.cond; }
 bool onFloor(string k) { return heavyKind(k) || k == "engine_stand"; }                     // too big for the rack
 void offerShop()
 {
-    vector3 at = garagePoint(4.0f, -6.6f), paintAt = garagePoint(-3.6f, -6.6f), wash = garagePoint(13.3f, 6.2f);
+    vector3 at = garagePoint(4.0f, -5.3f), paintAt = garagePoint(-3.6f, -5.3f), wash = garagePoint(13.3f, 6.2f);
     if (flat(pos, at) < (carryId >= 0 && heavyKind(carriedKind()) ? 2.3f : 1.5f))
     {
         ItemClass@ c = carried();
@@ -88,7 +88,7 @@ bool shopAction(string id)
     else return false;
     return true;
 }
-array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 5.4f), vector3(6.6f, 0.02f, -5.4f), vector3(-5.6f, 0.02f, -4.9f), vector3(3.6f, 0.02f, 5.0f)};
+array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 4.2f), vector3(-5.6f, 0.02f, -4.1f), vector3(3.4f, 0.02f, 4.0f), vector3(6.9f, 0.02f, -4.6f)};
 /// A place on the shop floor with nothing on it, -1 if there is none
 int freeSpot() { for (uint i = 0; i < FLOOR_SPOT.length(); i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); bool free = true; for (uint j = 0; j < things.length() && free; j++) free = flat(things[j].getPosition(), w) >= 1.9f; if (free) return i; } return -1; }
 bool deliver(string k, bool primer = true)
@@ -100,7 +100,7 @@ bool deliver(string k, bool primer = true)
         if (free < 0) { bad("No room on the shop floor. Sell or move something first"); return false; }
         at = garagePoint(FLOOR_SPOT[free].x, FLOOR_SPOT[free].z, 0.02f);
     }
-    else at = garagePoint(-3.4f, 5.6f, 0.02f);
+    else at = garagePoint(-3.4f, 4.4f, 0.02f);
     ItemClass@ a = spawnItem(k, at, gYaw); if (@a == null) { bad("Out of stock"); return false; }
     if (!onFloor(k)) toShelf(a);
     if (insideKind(k)) paintItem(a, coverOf(k, rig.trim), secondOf(k, rig.trim), 0.f);                   // new seats come in your truck's color

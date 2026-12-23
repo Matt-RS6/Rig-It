@@ -394,6 +394,31 @@ void TerrainObjectManager::moveObjectVisuals(const String& instancename, const O
     m_editor_objects[id]->setPosition(pos);
 }
 
+bool TerrainObjectManager::placeObject(const String& name, const String& instancename, const Ogre::Vector3& pos, float yaw)
+{
+    // Rig It: buildings that come and go (homes, doors). Put down once, then only switched: destroyObject() never gives its boxes back.
+    if (FindEditorObjectByInstanceName(instancename) != TERRAINEDITOROBJECTID_INVALID)
+        return false;
+    return this->LoadTerrainObject(name, pos, Vector3(0.f, yaw, 0.f), instancename, "");
+}
+
+void TerrainObjectManager::setObjectState(const String& instancename, bool visible, bool solid)
+{
+    TerrainEditorObjectID_t id = FindEditorObjectByInstanceName(instancename);
+    if (id == TERRAINEDITOROBJECTID_INVALID)
+        return;
+    TerrainEditorObjectPtr object = m_editor_objects[id];
+    if (object->static_object_node)
+    {
+        // out of the scene altogether: an invisible node still costs a visit every frame
+        Ogre::SceneNode* parent = this->getGroupingSceneNode();
+        if (visible && !object->static_object_node->getParent()) parent->addChild(object->static_object_node);
+        if (!visible && object->static_object_node->getParent()) object->static_object_node->getParent()->removeChild(object->static_object_node);
+    }
+    for (int box : object->static_collision_boxes)
+        terrainManager->GetCollisions()->setCollisionBoxEnabled(box, solid);
+}
+
 void TerrainObjectManager::destroyObject(const String& instancename)
 {
     TerrainEditorObjectID_t id = FindEditorObjectByInstanceName(instancename);

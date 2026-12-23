@@ -22,6 +22,9 @@
 #include "rigit_sound.as"
 #include "rigit_lights.as"
 #include "rigit_person.as"
+#include "rigit_home_kinds.as"     // the kinds of places for sale (generated)
+#include "rigit_lots.as"           // and where they are (generated)
+#include "rigit_homes.as"
 #include "rigit_house.as"
 #include "rigit_hotbar.as"
 #include "rigit_lift.as"
@@ -58,13 +61,13 @@ void begin()
     truckId = -1; carryId = -1; onSeat_.resize(0); cabTake = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
-    sandbox = !story; screen = SCR_NONE; @wayNode = null; plP.resize(0); mapReady = false; hasWay = false;
-    if (mapName == "Calder County") { if (!story) { gLift = G_LIFT; gYaw = GARAGE_YAW; } initMap(); }
+    sandbox = !story; screen = SCR_NONE; @wayNode = null; plP.resize(0); homes.resize(0); @homeIn = null; @homeNear = null; mapReady = false; hasWay = false;
+    if (mapName == "Calder County") { if (!story) { gLift = G_LIFT; gYaw = GARAGE_YAW; listHomes(); } initMap(); }
     console.cVarSet("rigit_story", story ? "true" : "false");
     if (story) startStory();
     else if (mapName == "Rig It Test Level") 
     {
-        gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999;
+        gLift = vector3(517, 0.02f, 470); gYaw = 0.f; money = 99999; listHomes();
         for (uint i = 0; i < ITEM_KINDS.length(); i++) spawnItem(ITEM_KINDS[i], vector3(534 + (i % 8) * 3.3f, 0.05f, 496 + (i / 8) * 3.f), 0);
         for (uint p = 0; p < PRESET_NAME.length(); p++) { Rig x; x.preset(p); color c = PAINT_COL[(p * 5) % PAINT_COL.length()]; x.paintAll(c, PAINT_COL[8]); spawnRigAt(x, vector3(534 + (p % 13) * 3.6f, 0, p < 13 ? 440 : 425), 90); }
         BeamClass@ tr = game.spawnRig("rigit_trailer.truck", vector3(575, 0, 440), 0, ""); if (@tr != null) tr.setParkingBrake(true);
@@ -81,7 +84,16 @@ void readHome()
     moved = flat(oldHome, G_LIFT) > 0.5f || abs(oldHome.y - G_LIFT.y) > 0.5f || abs(oldYaw - GARAGE_YAW) > 0.5f;
     if (moved) game.log("[RigIt] the garage has moved since this save, moving everything along");
 }
-vector3 newPlace(vector3 p)
+/// From before the garage got smaller and the house behind it went: what stood along its walls or in the rooms comes along
+vector3 tidy(vector3 p)
+{
+    if (@db == null || db.exists("homes")) return p; vector3 g = toGarage(p); if (abs(g.y) > 4.f) return p;
+    if (g.x < -9.05f && g.x > -21.f && g.z > -4.f && g.z < 9.f) { tidied++; return garagePoint(-6.2f + 0.6f * (tidied % 5), -4.2f + 0.7f * (tidied % 3), 0.06f); }
+    if (abs(g.x) < 9.05f && abs(g.z) > 4.9f && abs(g.z) < 8.1f) return garagePoint(g.x, g.z - (g.z > 0.f ? 1.3f : -1.3f), g.y); return p;
+}
+int tidied = 0;
+vector3 newPlace(vector3 p) { return tidy(movedPlace(p)); }
+vector3 movedPlace(vector3 p)
 {
     if (!moved) return p;
     if (flat(p, oldHome) < 60.f)
@@ -95,7 +107,7 @@ vector3 newPlace(vector3 p)
 void startStory()
 {
     moved = false;
-    gLift = G_LIFT; gYaw = GARAGE_YAW;
+    gLift = G_LIFT; gYaw = GARAGE_YAW; tidied = 0; listHomes();
     CVarClass@ slot = console.cVarFind("rigit_slot"); @db = LocalStorageClass(@slot != null && slot.getStr() != "" ? slot.getStr() : "rigit_story", "game", "Savegames");
     CVarClass@ fresh = console.cVarFind("rigit_new_game");
     bool isNew = (@fresh != null && fresh.getBool()) || !db.exists("version");
@@ -112,12 +124,12 @@ void startStory()
     if (isNew)
     {
         game.setPersonPosition(G_START); game.setPersonRotation(radian(atan2(G_BENCH.z - G_START.z, G_BENCH.x - G_START.x)));
-        ItemClass@ st = spawnItem("engine_stand", garagePoint(-6.3f, 5.3f, 0.02f), GARAGE_YAW + 180.f); ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
+        ItemClass@ st = spawnItem("engine_stand", garagePoint(6.9f, -4.6f, 0.02f), GARAGE_YAW + 180.f); ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
         spawnItem("gascan", G_CAN + vector3(0, 0.05f, 0), GARAGE_YAW);
     }
     else
     {
-        vector3 stood = db.getVector3("playerPos"); game.setPersonPosition(moved ? (flat(stood, oldHome) < 40.f ? newPlace(stood) : G_START) : stood);
+        vector3 stood = db.getVector3("playerPos"); game.setPersonPosition(moved && flat(stood, oldHome) >= 40.f ? G_START : newPlace(stood));
         int n = db.getInt("items");
         for (int i = 0; i < n; i++)
         {
@@ -175,7 +187,7 @@ void save()
     db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
     int n = 0; lvPool.resize(0);
-    for (uint i = 0; i < things.length() && n < 60; i++)
+    for (uint i = 0; i < things.length() && n < 160; i++)
     {
         string k = things[i].getKind(); if (cargoIds.find(things[i].getId()) >= 0 || isStationCan(things[i])) continue;
         vector3 p = things[i].getPosition();
@@ -251,7 +263,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); houseFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();

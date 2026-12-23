@@ -146,6 +146,7 @@ protected:
     Ogre::Quaternion     m_seat_view = Ogre::Quaternion::IDENTITY;
     Ogre::Vector3        m_seat_eye = Ogre::Vector3::ZERO;         //!< Eye in the frame of the truck
     int                  m_seat_actor = -1;
+    float                m_cam_clear = 1.f, m_squeeze = 0.f; bool m_squeezed = false; //!< Rig It: how much of the way back to the camera is free, and how far the view has gone into the player's eyes
     float                m_closeup = 0.f, m_closeup_want = 0.f; //!< Rig It: 1 = right behind the player's shoulder and free to look straight up
     // Spline cam attributes
     Ogre::ManualObject*  m_splinecam_mo;

@@ -1,35 +1,23 @@
-// Rig It: the house behind the garage: its light, the wardrobe, the storage cabinet and the bed. Included by rigit_game.as.
-// Everything is in the garage's own frame (garagePoint), see house() in tools/build_places.py.
+// Rig It: where the player lives: a bed, a wardrobe and a cabinet in the corner of the first garage, and the screens that go with them. Included by rigit_game.as.
+// Everything here is in the garage's own frame (garagePoint), see corner() in tools/build_places.py. Places you buy: rigit_homes.as.
 
 const int SCR_WARD = 3, SCR_STORE = 4;
-bool houseLight = true; float homeK = -1.f, homeAge = 0.f; int lampH = -1;
 const array<string> HOME_MAT = {"cream", "oak", "carpet", "tile", "sofa", "sheet", "quilt", "white", "dark", "steel", "mirror", "plant", "rug", "door", "ceil", "counter", "book1", "book2", "book3"};
-vector3 homeLocal(vector3 p) { float a = gYaw * 0.0174533f, dx = p.x - gLift.x, dz = p.z - gLift.z; return vector3(dx * cos(a) - dz * sin(a), p.y - gLift.y, dx * sin(a) + dz * cos(a)); }
-bool inHouse(vector3 p) { if (gLift.x == 0.f) return false; vector3 l = homeLocal(p); return l.x > -20.4f && l.x < -9.15f && l.z > -3.1f && l.z < 8.1f && l.y > -1.f && l.y < 2.8f; }
-float homeYaw(float x, float z) { vector3 d = garagePoint(x, z) - garagePoint(0, 0); return atan2(d.z, d.x); }        // which way the player looks for a direction in the house
-void resetHouse() { homeK = -1.f; homeAge = 0.f; lampH = -1; houseLight = true; }
-void houseFrame(float dt)
-{
-    if (gLift.x == 0.f) return;
-    homeAge += dt; if (homeAge > 2.5f) { homeAge = 0.f; homeK = -1.f; }
-    float k = houseLight ? 1.f : 0.f; if (k != homeK) { homeK = k; for (uint i = 0; i < HOME_MAT.length(); i++) game.glowMaterial("rigit_hi_" + HOME_MAT[i], 0.10f + 0.92f * k); game.glowMaterial("rigit_hi_lamp", 0.10f + 0.90f * k); }
-}
+vector3 bedFoot, bedDir, bedSide, wardSpot, wardFront; Place@ wardHome = null; array<string> homeStore; array<string>@ stored = homeStore;
 void offerHouse()
 {
-    if (gLift.x == 0.f || flat(pos, garagePoint(-14.5f, 2.5f)) > 13.f) return; bool empty = carryId < 0;
-    if (empty && flat(pos, garagePoint(-9.7f, 6.7f)) < 1.0f && facing(garagePoint(-9.3f, 6.72f), 0.45f)) offer("homelight", houseLight ? "House lights off" : "House lights on", 0.12f);
-    if (!inHouse(pos)) return;
-    if (empty && flat(pos, garagePoint(-18.9f, 3.4f)) < 1.35f) offer("ward", "Open the wardrobe", 0.1f);
-    if (flat(pos, garagePoint(-10.6f, 6.9f)) < 1.15f && facing(garagePoint(-10.6f, 7.7f), 0.7f)) { if (empty) offer("store", "Open the storage cabinet", 0.1f); else if (storable(info(carried()))) offer("storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
-    if (empty && flat(pos, garagePoint(-18.6f, 6.5f)) < 1.75f && homeLocal(pos).x > -18.2f) offer("sleep", "Sleep until morning", 0.2f);
+    offerHomes(); if (gLift.x == 0.f || flat(pos, gLift) > 12.f) return; bool empty = carryId < 0;
+    if (empty && flat(pos, garagePoint(-7.3f, 5.2f)) < 1.25f && facing(garagePoint(-7.3f, 6.4f), 0.55f)) offer("ward", "Open the wardrobe", 0.1f);
+    if (flat(pos, garagePoint(7.6f, 5.6f)) < 1.2f && facing(garagePoint(8.6f, 5.6f), 0.6f)) { if (empty) offer("store", "Open the storage cabinet", 0.1f); else if (storable(info(carried()))) offer("storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
+    if (empty && flat(pos, garagePoint(-7.5f, 5.0f)) < 1.3f && facing(garagePoint(-8.5f, 5.5f), 0.6f)) offer("sleep", "Sleep until morning", 0.2f);
 }
 bool houseAction(string id)
 {
-    if (id == "homelight") { houseLight = !houseLight; vector3 s = garagePoint(-9.3f, 6.72f, 1.24f); game.personTouch(s, 0.6f); play("switch", s, 0.9f); saveSoon(); }
-    else if (id == "ward") openWardrobe();
-    else if (id == "store") { game.personTouch(garagePoint(-10.6f, 7.4f, 1.05f), 0.6f); play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
-    else if (id == "storein") { if (putAway()) { game.personTouch(garagePoint(-10.6f, 7.4f, 1.1f), 0.5f); play("pick", pos); } }
-    else if (id == "sleep") startNap(1, null);
+    if (homeAction(id)) return true;
+    if (id == "ward") { wardSpot = garagePoint(-7.3f, 5.0f, 0.03f); wardFront = garagePoint(0, -1) - garagePoint(0, 0); @wardHome = null; openWardrobe(); }
+    else if (id == "store") { @stored = homeStore; game.personTouch(garagePoint(8.3f, 5.6f, 1.05f), 0.6f); play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
+    else if (id == "storein") { @stored = homeStore; if (putAway()) { game.personTouch(garagePoint(8.3f, 5.6f, 1.1f), 0.5f); play("pick", pos); } }
+    else if (id == "sleep") { bedFoot = garagePoint(-8.5f, 4.74f, 0.62f); bedDir = garagePoint(0, 1) - garagePoint(0, 0); bedSide = garagePoint(1, 0) - garagePoint(0, 0); startNap(1, null); }
     else return false;
     return true;
 }
@@ -52,7 +40,7 @@ void closeWardrobe(bool keep) { if (!keep) { lk = lkWas; sendLook(); } closeScre
 void runWardrobe(float dt)
 {
     // stand in the room with your back to the wardrobe, and look at yourself from the front
-    vector3 spot = garagePoint(-18.6f, 3.75f, 0.03f); float front = homeYaw(0, 1); if (flat(pos, spot) > 0.06f || abs(pos.y - spot.y) > 0.3f) game.setPersonPosition(spot); game.setPersonRotation(radian(front + wardSpin));       // put there once: every frame, and it hops
+    vector3 spot = wardSpot; float front = atan2(wardFront.z, wardFront.x); bool houseLight = @wardHome == null ? shopLight : wardHome.light; if (flat(pos, spot) > 0.06f || abs(pos.y - spot.y) > 0.3f) game.setPersonPosition(spot); game.setPersonRotation(radian(front + wardSpin));       // put there once: every frame, and it hops
     float y = 0.95f, n = 2.7f; if (wardOn >= 0) { y = wardRows[wardOn].at; n = wardRows[wardOn].near; }
     float q = clamp(dt * 5.f, 0.f, 1.f); wardAt += (y - wardAt) * q; wardNear += (n - wardNear) * q; float side = wardNear * 0.36f;       // the figure stands right of the middle, the list is on the left
     vector3 f(cos(front), 0, sin(front)), r(-f.z, 0, f.x); vector3 eye = spot + f * wardNear + r * side + vector3(0, wardAt + 0.10f + wardNear * 0.05f, 0); game.setCameraPosition(eye); game.cameraLookAt(spot + r * side + vector3(0, wardAt, 0)); game.setPersonGlow(houseLight ? 0.10f + 0.40f * darkness() : 0.05f);
@@ -92,7 +80,7 @@ void randomLook()
 
 // ---------------------------------------------------------------- storage: whatever isn't too big, "kind|condition|look" or a spray can as it is in a pocket
 
-const int STORE_N = 32; const float STORE_KG = 40.f; array<string> stored;
+const int STORE_N = 32; const float STORE_KG = 40.f;
 bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" : KD_KG[k] <= STORE_KG; }
 string storeTitle(string s) { string h = barHead(s); return h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : upper1(itemTitle(h)); }
 string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" ? "" : h == "gascan" ? gal(parseFloat(barPart(s, 1)) * 20.f) + " in it" : pct(parseFloat(barPart(s, 1))); }
@@ -130,5 +118,5 @@ void runStorage(float dt)
     if (screen == SCR_STORE && button(a + vector2(sz.x - 212 * U, sz.y - 76 * U), vector2(180 * U, 52 * U), "Close", rgb(0xf0b93c), rgb(0x1b1608))) closeScreen();
     endScreen();
 }
-void saveHouse(LocalStorageClass@ d) { d.setBool("houseLight", houseLight); d.setInt("stored", stored.length()); for (uint i = 0; i < stored.length(); i++) d.setString("store" + i, stored[i]); }
-void loadHouse(LocalStorageClass@ d) { stored.resize(0); if (d.exists("houseLight")) houseLight = d.getBool("houseLight"); int n = d.exists("stored") ? d.getInt("stored") : 0; for (int i = 0; i < n && i < STORE_N; i++) stored.insertLast(d.getString("store" + i)); }
+void saveHouse(LocalStorageClass@ d) { d.setInt("stored", homeStore.length()); for (uint i = 0; i < homeStore.length(); i++) d.setString("store" + i, homeStore[i]); saveHomes(d); }
+void loadHouse(LocalStorageClass@ d) { homeStore.resize(0); @stored = homeStore; int n = d.exists("stored") ? d.getInt("stored") : 0; for (int i = 0; i < n && i < STORE_N; i++) homeStore.insertLast(d.getString("store" + i)); }

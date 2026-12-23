@@ -133,6 +133,36 @@ for t in CITIES:
     civic(t, 'park', lambda: A_.park(rng, 78, 60), 78, 60, .1, .95, 14 if metro else 4 if cap else 1, gap=600); civic(t, 'market', lambda: A_.market(rng, 70, 66, CIV['market']), 70, 66, .35, 1.7, 7 if metro else 3 if cap else 1, zones=(2, 3), classes=('arterial',), gap=1300)
     civic(t, 'diner', lambda: A_.diner(rng, 30, 22, CIV['diner']), 30, 22, .1, 1.7, 6 if metro else 2 if cap else 1, zones=(1, 2, 3), classes=('arterial',), gap=800); civic(t, 'motel', lambda: A_.motel(rng, 58, 32, CIV['motel']), 58, 32, .5, 1.9, 5 if metro else 2 if cap else 1, zones=(2, 3), classes=('arterial',), gap=900)
     if k == 'town': civic(t, 'water tower', lambda: A_.watertower(rng, WT[t]), 16, 22, .3, 1.7, zones=(2, 3))
+# places the player can buy: the shells stand here, scripts/rigit_homes.as does the rest. Frame of tools/build_homes.py: +x to the road
+sys.path.insert(0, RIGIT+'/rigit/tools'); import build_homes; os.makedirs('/tmp/homes5', exist_ok=True); KINDS = build_homes.build('/tmp/homes5'); LOTS = []; hr = np.random.default_rng(77); GCEN = np.array([SITES[0]['x'], SITES[0]['z']])
+def lot(town, kind, r0, r1, classes, zones, near=None, step=17.):
+    h = KINDS[kind]; D, half = h['size']; depth = D-h['box'][0]+3; best = None
+    for f in FR:
+        if f.r['town'] != town or f.r['cls'] not in classes or f.r['zone'] not in zones: continue
+        for q in np.arange(12.+half, f.s[-1]-12-half, step):
+            m = np.linalg.norm(np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])-cen[town])/rad[town]
+            if not r0 <= m <= r1: continue
+            for side in (1, -1):
+                O, ex, ez, yr, br, sl = f.at(q, side)
+                if br or sl > .03 or any(np.linalg.norm(O-np.array([l['x'], l['z']])) < 260 for l in LOTS): continue
+                P = poly(O, ex, ez, -half, half, 0, depth)
+                if not free(P): continue
+                g = hs(np.vstack([P, P.mean(0)[None]]))
+                if g.min() < 1.5 or np.ptp(g) > 4 or abs(g.mean()-yr) > 2.5: continue
+                cost = np.ptp(g)+abs(g.mean()-yr)+sl*40+hr.random()*3+(np.linalg.norm(O-near)/120 if near is not None else 0)
+                if best is None or cost < best[0]: best = (cost, P, O, ex, ez, yr)
+    if best is None: MISS.append(f'{town} {kind}'); return
+    _, P, O, ex, ez, yr = best; y0 = yr-.02; pad(P, y0); take(P); o = O+ez*(D-.4); e = -ez; yaw = math.degrees(math.atan2(-e[1], e[0])); ew = np.array([-e[1], e[0]]); b = h['box']; q = np.array([o+e*u+ew*v for u in b[:2] for v in b[2:]]); ALLB.append((q[:, 0].min(), q[:, 0].max(), q[:, 1].min(), q[:, 1].max(), y0, y0+5))
+    LOTS.append(dict(kind=kind, town=town, x=float(o[0]), z=float(o[1]), y=float(y0), yaw=yaw, half=half, D=D, depth=depth, f=round({'Harbor City': 1.7, 'Westfield': 1.35, 'Redfield': .9}.get(town, 1.)*(.94+.12*hr.random()), 3)))
+S_, A2 = ('street',), ('street', 'arterial')
+lot('Redfield', 'cottage', 0, 2.5, S_, (1, 2, 3), GCEN); lot('Redfield', 'garage', 0, 2.5, A2, (1, 2, 3), GCEN); lot('Redfield', 'house', 0, 2.5, S_, (2, 3), GCEN); lot('Redfield', 'warehouse', 0, 3, A2, (2, 3), GCEN)
+for t in CITIES:
+    k = CITIES[t][2]; n = 3 if k == 'metro' else 2 if k == 'capital' else 1
+    if t == 'Redfield': continue
+    for i in range(n): lot(t, 'cottage', .2, 1.8, S_, (2, 3)); lot(t, 'garage', .1, 1.6, A2, (1, 2, 3))
+    if n > 1 or t in ('Fairhaven', 'Seabright', 'Northshore', 'Elk Ridge', 'Millbrook'): [lot(t, 'house', .3, 2., S_, (2, 3)) for i in range(n)]
+    if n > 1 or t in ('Southport', 'Northshore', 'Dunmore'): [lot(t, 'warehouse', .3, 2.2, A2, (2, 3)) for i in range(max(1, n-1))]
+json.dump(LOTS, open('homes.json', 'w'), indent=1); print(len(LOTS), 'places for sale, %.0f s' % (time.time()-T0))
 print('not found:', '; '.join(MISS)); print('civic done, %.0f s' % (time.time()-T0), count)
 # ------------------------------------------------------------------ all the rest, street by street
 IND = [(np.array([.795, .640])*W, 1500), (np.array([.765, .478])*W, 900), (np.array([.872, .598])*W, 700), (np.array([.262, .742])*W, 900), (np.array([.735, .722])*W, 380), (np.array([.86, .47])*W, 0)]

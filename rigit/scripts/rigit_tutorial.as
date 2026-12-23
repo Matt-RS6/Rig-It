@@ -34,7 +34,7 @@ void updateTutorial(float dt)
     if (@t == null) return;
     float h = @l == null ? 0.f : liftHeight(l);
     objTitle = "GETTING STARTED   " + (tutStep + 1) + " / " + (TUT_LAST + 1);
-    if (!hasKeys && @keyProp == null) @keyProp = spawnProp("rigit_keys.mesh", garagePoint(-8.88f, 4.6f, 1.52f), GARAGE_YAW);
+    if (!hasKeys && @keyProp == null) @keyProp = spawnProp("rigit_keys.mesh", garagePoint(-8.88f, 4.0f, 1.52f), GARAGE_YAW);
     favSlot = (tutStep >= 2 && tutStep <= 4) || tutStep == 6 ? S_PADS[1] : tutStep == 7 ? S_WHEEL[1] : -1;
     if (tutStep == 0)
     {
@@ -43,8 +43,8 @@ void updateTutorial(float dt)
     }
     else if (tutStep == 1)
     {
-        objText = "Take the truck keys off the hook on the back wall."; mark(garagePoint(-8.0f, 4.6f), "Keys");
-        if (flat(pos, garagePoint(-8.3f, 4.6f)) < 1.5f) offer("keys", "Take the keys", 0.1f);
+        objText = "Take the truck keys off the hook on the back wall."; mark(garagePoint(-8.0f, 4.0f), "Keys");
+        if (flat(pos, garagePoint(-8.1f, 4.0f)) < 1.5f) offer("keys", "Take the keys", 0.1f);
     }
     else if (tutStep == 2)
     {
@@ -71,7 +71,7 @@ void updateTutorial(float dt)
     {
         bool got = carriedKind() == "pads";
         objText = got ? "Take the pads to the front left hub and hold E to fit them." : "Pick up the new pads from the shelf.";
-        vector3 w = garagePoint(-3.0f, 6.4f); for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "pads" && info(things[i]).cond > 0.8f) w = things[i].getPosition();
+        vector3 w = garagePoint(-3.0f, 5.1f); for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "pads" && info(things[i]).cond > 0.8f) w = things[i].getPosition();
         mark(got ? cornerPos(rig, t, 1) : w, got ? "Front left hub" : "New pads");
         if (rig.has(S_PADS[1]) && rig.cond[S_PADS[1]] > 0.8f) nextStep();
     }
@@ -79,7 +79,7 @@ void updateTutorial(float dt)
     {
         bool got = carriedKind() == "wheel";
         objText = got ? "Bolt the wheel on: hold E at the front left hub." : "Now the wheel. It's lying on the floor on that side of the truck.";
-        vector3 w = garagePoint(-4.2f, 4.6f); if (!got) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "wheel") w = things[i].getPosition();
+        vector3 w = garagePoint(-4.2f, 4.0f); if (!got) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "wheel") w = things[i].getPosition();
         mark(got ? cornerPos(rig, t, 1) : w, got ? "Front left hub" : "Wheel");
         if (rig.has(S_WHEEL[1])) nextStep();
     }

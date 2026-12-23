@@ -72,7 +72,7 @@ void personFrame(float dt)
         boardingDoor(t, b); boardWas = b;
     }
     // lamps nearby
-    float dark = darkness(), want = 0.03f * dark; if (inHouse(pos)) want = houseLight ? 0.06f + 0.42f * dark : 0.f; else if (inGarage(pos)) want = shopLight ? 0.05f + 0.40f * dark : 0.f; else if (yardLight && flat(pos, garagePoint(18.f, 0)) < 13.f) want = 0.22f * dark; if (torchOn) want += 0.05f * dark;
+    float dark = darkness(), want = 0.03f * dark; if (@homeIn != null && homeIn.has(pos)) want = homeIn.light ? 0.06f + 0.42f * dark : 0.f; else if (inGarage(pos)) want = shopLight ? 0.05f + 0.40f * dark : 0.f; else if (yardLight && flat(pos, garagePoint(18.f, 0)) < 13.f) want = 0.22f * dark; if (torchOn) want += 0.05f * dark;
     bodyGlow += (want - bodyGlow) * clamp(dt * 6.f, 0.f, 1.f); game.setPersonGlow(bodyGlow);
     // what is in the right hand
     bool busy = @me != null || b != 0; string m = busy || carryId >= 0 ? "" : tool == T_WRENCH ? "rigit_tool_wrench.mesh" : tool == T_SPRAY ? "rigit_tool_spray.mesh" : tool == T_BRUSH ? "rigit_tool_brush.mesh" : torchOn ? "rigit_tool_light.mesh" : "";

@@ -1,0 +1,76 @@
+rigit_home_annex_in.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -29.00, -13.00, 0.30, 0.35, -8.98, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -29.00, -13.00, 1.25, 1.30, -8.98, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -29.00, -13.00, 2.20, 2.25, -8.98, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -29.00, -28.92, 0.00, 2.70, -8.98, -8.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -29.00, -28.92, 0.00, 2.70, -7.96, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -25.82, -25.74, 0.00, 2.70, -8.98, -8.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -25.82, -25.74, 0.00, 2.70, -7.96, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -22.63, -22.55, 0.00, 2.70, -8.98, -8.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -22.63, -22.55, 0.00, 2.70, -7.96, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -19.45, -19.37, 0.00, 2.70, -8.98, -8.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -19.45, -19.37, 0.00, 2.70, -7.96, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -16.26, -16.18, 0.00, 2.70, -8.98, -8.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -16.26, -16.18, 0.00, 2.70, -7.96, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -13.08, -13.00, 0.00, 2.70, -8.98, -8.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords -13.08, -13.00, 0.00, 2.70, -7.96, -7.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -30.98, -30.18, 0.86, 0.94, -1.60, 1.60
+stdfriction concrete
+endbox
+beginbox
+boxcoords -30.98, -30.26, 0.02, 0.86, -1.50, 1.50
+stdfriction concrete
+endbox
+beginbox
+boxcoords -30.95, -30.35, 0.02, 2.00, 2.10, 3.40
+stdfriction concrete
+endbox
+end

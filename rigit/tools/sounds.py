@@ -231,6 +231,9 @@ def panels():
     SOFT = ((96,.05,1),(188,.05,.7),(520,.03,.3))
     r = seed('bedd'); a = np.zeros(int(1.0*SR)); at(a, latch(r, .5), 0); at(a, creak(r, .45, 420, 330, .06), .12); at(a, click(r, .8, .4, SOFT, .4, (200, 1500), .03), .62); at(a, creak(r, .22, 700, 560, .03), .70); save('rigit_bed_down', a, .45)
     r = seed('bedu'); a = np.zeros(int(1.0*SR)); at(a, creak(r, .5, 330, 440, .06), .0); at(a, click(r, .6, .3, SOFT, .4, (200, 1500), .03), .62); at(a, latch(r, .6), .68); save('rigit_bed_up', a, .45)
+    r = seed('garage_door'); n = int(1.6*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(120, 900, 1)); x *= .55+.45*np.sin(2*np.pi*10*q)**2; h = .30*np.sin(2*np.pi*120*q)+.16*np.sin(2*np.pi*240*q+1)+.08*np.sin(2*np.pi*360*q); c = np.zeros(n)
+    for i in range(16): k = int((i+.5)*n/16); m = min(n-k, 2600); c[k:k+m] += r.uniform(.5, 1)*np.exp(-np.arange(m)/420)*r.normal(0, 1, m)
+    save('rigit_garage_door', .20*x/np.std(x)+.5*h+.35*filt(c, bp(700, 4200, 1)), .5)
     def roll(r, sec): q = np.arange(int(sec*SR))/SR; x = filt(r.normal(0, 1, len(q)), bp(180, 1700, 1)); return .10*x/np.std(x)*(1+.5*np.sin(2*np.pi*31*q))*np.sin(np.pi*q/sec)**.5      # rollers in a rail
     r = seed('slideo'); a = np.zeros(int(.95*SR)); at(a, latch(r), 0); at(a, roll(r, .55), .08); at(a, click(r, .5, .25, SOFT, .4, (250, 2500), .01), .60); save('rigit_slide_open', a, .5)
     r = seed('slides'); a = np.zeros(int(1.0*SR)); at(a, roll(r, .22), 0); at(a, click(r, 1, .7, GATE, .7, (250, 3600), .012), .18); at(a, latch(r, .7), .21); save('rigit_slide_shut', a, .7)

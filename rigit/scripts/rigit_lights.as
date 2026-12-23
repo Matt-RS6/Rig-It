@@ -2,17 +2,17 @@
 
 bool shopLight = true, yardLight = false, torchOn = false, fWas = false, qSwitch = false;
 int lampA = -1, lampB = -1, lampYard = -1, torch = -1; float flicker = 0.f, shopK = -1.f, yardK = -1.f; int nightWas = -1;
-const array<string> GI = {"wall", "trim", "roof", "floor", "wood", "dark", "yellow", "red", "steel", "asphalt", "green", "blue", "white", "skin"};
+const array<string> GI = {"wall", "trim", "roof", "floor", "wood", "dark", "yellow", "red", "steel", "asphalt", "green", "blue", "white", "skin", "siding", "oldwall", "oldfloor", "oldroof"};
 const array<string> SIGNS = {"garage", "depot", "jobs", "parts", "paint"};
 vector3 switchPos() { return garagePoint(8.4f, 3.68f); }
-void resetLights() { lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; resetHouse(); }
+void resetLights() { lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
 
 void lightsFrame(float dt)
 {
     if (lampA < 0)
     {
         color warm(0.62f, 0.59f, 0.52f, 1); lampTint = -1.f;
-        lampA = game.addLamp(garagePoint(-4.5f, 0, 4.4f), warm, 15.f); lampB = game.addLamp(garagePoint(4.5f, 0, 4.4f), warm, 15.f);
+        lampA = game.addLamp(garagePoint(-4.5f, 0, 4.2f), warm, 15.f); lampB = game.addLamp(garagePoint(4.5f, 0, 4.2f), warm, 15.f);
         lampYard = game.addLamp(garagePoint(11.5f, 0, 5.2f), warm, 22.f); torch = game.addLamp(pos, color(1.f, 0.97f, 0.88f, 1), 30.f, 46.f); game.setLamp(torch, false);
     }
     // now and then say it all again, in case the game has read a material anew

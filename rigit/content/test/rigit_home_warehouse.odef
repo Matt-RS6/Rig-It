@@ -1,0 +1,48 @@
+rigit_home_warehouse.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -26.20, 0.00, -0.50, 0.02, -10.20, 10.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 0.20, 0.00, 6.40, -10.20, -6.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 0.20, 4.60, 6.40, -6.90, -2.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 0.20, 0.00, 6.40, -2.30, 2.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 0.20, 4.60, 6.40, 2.30, 6.90
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 0.20, 0.00, 6.40, 6.90, 10.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords -26.20, -26.00, 0.00, 6.40, -10.20, 10.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords -26.00, 0.00, 0.00, 6.40, -10.20, -10.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -26.00, 0.00, 0.00, 6.40, 10.00, 10.20
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 16.00, -0.50, 0.01, -7.40, -1.80
+stdfriction concrete
+endbox
+beginbox
+boxcoords 0.00, 16.00, -0.50, 0.01, 1.80, 7.40
+stdfriction concrete
+endbox
+end

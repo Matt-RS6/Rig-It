@@ -206,6 +206,7 @@ public:
     int addCollisionTri(Ogre::Vector3 p1, Ogre::Vector3 p2, Ogre::Vector3 p3, ground_model_t* gm);
     void createCollisionDebugVisualization(Ogre::SceneNode* root_node, Ogre::AxisAlignedBox const& area_limit, std::vector<Ogre::SceneNode*>& out_nodes);
     void removeCollisionBox(int number);
+    void setCollisionBoxEnabled(int number, bool on) { if (number > -1 && number < (int)m_collision_boxes.size()) m_collision_boxes[number].enabled = on; }
     void removeCollisionTri(int number);
     void clearEventCache() { m_last_called_cboxes.clear(); }
 

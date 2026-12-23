@@ -30,7 +30,7 @@ vector3 garagePoint(float x, float z, float h = 0.f)
 }
 string f0(float v) { return formatFloat(v, "", 0, 0); }
 string f1(float v) { return formatFloat(v, "", 0, 1); }
-string cash(float v) { return "$" + formatFloat(v, "", 0, 0); }
+string cash(float v) { string s = formatFloat(abs(v), "", 0, 0); for (int i = int(s.length()) - 3; i > 0; i -= 3) s = s.substr(0, i) + "," + s.substr(i); return (v < -0.5f ? "-$" : "$") + s; }
 string pct(float v) { return f0(clamp(v, 0, 1) * 100.f) + "%"; }
 
 BeamClass@ actorById(int id)

@@ -2,18 +2,18 @@
 
 const float GARAGE_YAW = 169.29f;  // degrees; local +x is out of the door
 const vector3 G_CONTROL = vector3(21113.95, 301.05, 20426.60);
-const vector3 G_SHOP = vector3(21109.05, 301.05, 20434.47);
-const vector3 G_BOARD = vector3(21111.52, 301.05, 20421.41);
-const vector3 G_KEYS = vector3(21122.62, 301.05, 20425.64);
-const vector3 G_PAINT = vector3(21116.51, 301.05, 20435.89);
+const vector3 G_SHOP = vector3(21109.29, 301.05, 20433.20);
+const vector3 G_BOARD = vector3(21111.28, 301.05, 20422.68);
+const vector3 G_KEYS = vector3(21122.51, 301.05, 20426.23);
+const vector3 G_PAINT = vector3(21116.76, 301.05, 20434.61);
 const vector3 G_WASH = vector3(21102.60, 301.05, 20420.13);
 const vector3 G_BENCH = vector3(21121.20, 301.05, 20431.58);
 const vector3 G_START = vector3(21120.19, 301.05, 20427.22);
 const vector3 G_TRUCK = vector3(21114.38, 301.05, 20429.73);
 const vector3 G_OUTSIDE = vector3(21098.48, 301.05, 20425.76);
-const vector3 G_WHEEL = vector3(21119.18, 301.05, 20424.99);
+const vector3 G_WHEEL = vector3(21119.07, 301.05, 20425.58);
 const vector3 G_CAN = vector3(21120.23, 301.05, 20434.55);
-const vector3 G_PARTS = vector3(21118.32, 301.05, 20423.10);
+const vector3 G_PARTS = vector3(21118.08, 301.05, 20424.38);
 const vector3 G_LIFT = vector3(21114.20, 301.05, 20428.73);
 
 array<string> DEPOT_TOWN = {"Harbor City", "Westfield", "Pinecrest", "Millbrook", "Northshore", "Elk Ridge", "Dunmore", "Fairhaven", "Southport", "Redfield", "Seabright", "Gull Bay", "Sandhaven", "Cedar Point"};

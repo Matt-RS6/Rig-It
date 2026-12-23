@@ -64,6 +64,7 @@ town = np.maximum((cv2.dilate(town, np.ones((3, 3), np.uint8)) > 0).astype(np.fl
 clear = S(12, 28, road_d)*S(6, 20, water_d)*(1-town)
 import json as _js
 for _s in _js.load(open('sites.json')): clear *= S(46, 70, np.hypot(u*W-_s['x'], v*W-_s['z']))
+for _s in _js.load(open('homes.json')): clear *= S(20 if _s['kind'] != 'warehouse' else 30, 34 if _s['kind'] != 'warehouse' else 46, np.hypot(u*W-_s['x'], v*W-_s['z']))
 dm = np.hypot(u-PEAK[0], v-PEAK[1])/MOUNTAIN_R
 mountain_forest = S(0.95, 0.75, dm)*S(1750, 1500, hb)*S(0.25, 0.32, dm)    # the volcano's forested skirt
 copses = S(.75, 1.15, big(61, 260)*.8+big(62, 90)*.5)*.85      # little woods between the fields

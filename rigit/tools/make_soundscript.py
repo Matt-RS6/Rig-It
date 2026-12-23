@@ -26,7 +26,7 @@ t('rigit/shift', 'trigger_source shift', 'gain_source none', 'start_sound unpitc
 t('rigit/grind', 'trigger_source gear_slide', 'gain_source none', 'start_sound unpitched rigit_grind.wav')
 one = [f'step_{g}_{v}' for g in ('hard','dirt','grass','metal') for v in range(4)]+'jump land pick drop_light drop_can drop_metal drop_heavy drop_tyre part_off part_on can_shake door_open door_shut hood_open hood_shut gate_open gate_shut hatch_open hatch_shut bed_down bed_up slide_open slide_shut cash click switch keys_up lift_on lift_off'.split()
 for n in one: t(f'rigit/{n}', 'trigger_source repair', f'start_sound unpitched rigit_{n}.wav')      # started by the scripts
-for n in 'ratchet spray scrub lift_up lift_down fuel glug'.split(): t(f'rigit/{n}', 'trigger_source repair', f'sound unpitched rigit_{n}.wav')
+for n in 'ratchet spray scrub lift_up lift_down fuel glug garage_door'.split(): t(f'rigit/{n}', 'trigger_source repair', f'sound unpitched rigit_{n}.wav')
 for n in 'robin chickadee sparrow cardinal dove warbler crow gull'.split(): t(f'rigit/bird_{n}', 'trigger_source repair', 'near 7', f'start_sound unpitched rigit_bird_{n}.wav')
 t('rigit/nature_crickets', 'trigger_source repair', 'near 8', 'sound unpitched rigit_nature_crickets.wav')
 t('rigit/traffic', 'trigger_source repair', 'near 3.2', 'sound 60 rigit_car_by.wav')

@@ -195,7 +195,7 @@ bool runNap(float dt)
 {
     if (napAt == 0) return false; napT += dt; if (napAt == 2) { if (@napIn == null) { endNap(); return false; } panelsFrame(dt); }
     vector3 eye, look, feet; quaternion turn;
-    if (napAt == 1) { vector3 h = garagePoint(-20.f, 6.13f) - garagePoint(-18.f, 6.13f); h.y = 0; h = h.normalisedCopy(); feet = garagePoint(-18.33f, 6.13f, 0.67f); turn = quaternion(vector3(0, 1, 0), h, cross(vector3(0, 1, 0), h)); eye = garagePoint(-17.2f, 4.9f, 1.75f); look = garagePoint(-19.2f, 6.25f, 0.55f); }
+    if (napAt == 1) { vector3 h = bedDir; h.y = 0; h = h.normalisedCopy(); feet = bedFoot; turn = quaternion(vector3(0, 1, 0), h, cross(vector3(0, 1, 0), h)); eye = feet - h * 1.13f + bedSide * 1.23f + vector3(0, 1.08f, 0); look = feet + h * 0.87f - bedSide * 0.12f - vector3(0, 0.12f, 0); }
     else
     {
         Rig@ r = rigOf(napIn); vector3 o, x, y, z; frameOf(napIn, o, x, y, z); float e = r.tail();

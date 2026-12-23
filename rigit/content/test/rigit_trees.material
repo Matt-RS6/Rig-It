@@ -1,15 +1,42 @@
-material rigit_tree
+// Written by rigit/tools/world/trees.py. Leaf and bark scans: ambientCG.com (CC0)
+material rigit_leaf
 {
   technique
   {
     pass
     {
-      ambient 0.9 0.9 0.9
-      diffuse 1 1 1
+      ambient vertexcolour
+      diffuse vertexcolour
+      cull_hardware none
+      cull_software none
+      alpha_rejection greater 110
       texture_unit
       {
-        texture rigit_tree_palette.png
-        filtering none
+        texture rigit_trees.dds
+        alpha_op_ex source1 src_texture src_current
+        tex_address_mode clamp
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_grass
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      cull_hardware none
+      cull_software none
+      alpha_rejection greater 110
+      texture_unit
+      {
+        texture rigit_trees.dds
+        alpha_op_ex source1 src_texture src_current
+        tex_address_mode clamp
+        filtering trilinear
       }
     }
   }

@@ -234,6 +234,19 @@ void CameraManager::UpdateCurrentBehavior()
         }
 
         CameraManager::CameraBehaviorOrbitUpdate();
+        // Rig It: no room behind the player (a hallway, a corner)? Then look through their eyes until there is, not at their back from 10 cm
+        const float arm = m_cam_arm.length();
+        m_squeezed = m_squeezed ? (m_cam_clear < 0.95f && arm < 1.15f) : (m_cam_clear < 0.9f && arm < 0.8f);
+        m_squeeze = Math::Clamp(m_squeeze + (m_squeezed ? 5.f : -5.f) * m_cct_dt, 0.f, 1.f);
+        if (m_squeeze > 0.f)
+        {
+            const float k = m_squeeze * m_squeeze * (3.f - 2.f * m_squeeze);
+            const Vector3 eye = App::GetGameContext()->GetPlayerCharacter()->getPosition() + CHARACTERCAM_OFFSET_1ST_PERSON - Vector3(0.f, 0.72f * App::GetGameContext()->GetPlayerCharacter()->getCrouch(), 0.f) + m_view_trail;
+            const Quaternion look = Quaternion(Radian(-m_view_turn - Math::HALF_PI), Vector3::UNIT_Y) * Quaternion(Radian(-m_view_tilt), Vector3::UNIT_X);
+            this->GetCameraNode()->setPosition(Math::lerp(this->GetCameraNode()->getPosition(), eye, k));
+            this->GetCameraNode()->setOrientation(Quaternion::Slerp(k, this->GetCameraNode()->getOrientation(), look, true));
+            m_cam_arm_position = this->GetCameraNode()->getPosition();
+        }
         return;
     }
 
@@ -1010,6 +1023,7 @@ void CameraManager::CameraBehaviorOrbitUpdate()
         return;
     }
 
+    m_cam_clear = 1.f;
     if (m_cct_player_actor && m_cct_player_actor->ar_state == ActorState::LOCAL_REPLAY && camDisplacement != Vector3::ZERO)
     {
         m_cam_arm = desiredArm;
@@ -1029,7 +1043,10 @@ void CameraManager::CameraBehaviorOrbitUpdate()
                 for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + aside * (float)i));
             }
             if (clear < 1.f)
-                m_cam_arm = arm * (std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len);
+            {
+                m_cam_clear = std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len;
+                m_cam_arm = arm * m_cam_clear;
+            }
         }
     }
 

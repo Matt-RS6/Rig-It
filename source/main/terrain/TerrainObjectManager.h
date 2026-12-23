@@ -72,6 +72,8 @@ public:
     bool           LoadTerrainScript(const Ogre::String& filename);
     void           moveObjectVisuals(const Ogre::String& instancename, const Ogre::Vector3& pos);
     void           destroyObject(const Ogre::String& instancename);
+    bool           placeObject(const Ogre::String& name, const Ogre::String& instancename, const Ogre::Vector3& pos, float yaw); //!< Rig It: from a script, once per instance name
+    void           setObjectState(const Ogre::String& instancename, bool visible, bool solid);                                         //!< Rig It: shown or not, solid or not
     void           LoadTelepoints();
     void           SpawnSinglePredefinedActor(TerrainEditorObjectPtr const& object);
     bool           GetEditorObjectFlagRotYXZ(TerrainEditorObjectPtr const& object);
