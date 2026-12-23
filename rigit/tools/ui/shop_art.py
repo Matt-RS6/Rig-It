@@ -77,10 +77,11 @@ PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand')       
 ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3']; SHEET = 2048 if len(ids) <= 2048//CH*COLS else 4096; assert len(ids) <= SHEET//CH*COLS, 'picture sheet is full'
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
-    A = np.zeros((SHEET, 2048, 4), np.uint8)
+    only = [q[5:] for q in sys.argv if q.startswith('only=')]; A = cv2.imread(os.path.join(UI, 'rigit_ui_parts.png'), cv2.IMREAD_UNCHANGED) if only else np.zeros((SHEET, 2048, 4), np.uint8)      # only=bed_ redoes the pictures of the beds
     fam = lambda k: k[:7] if k.startswith(('cab_suv', 'cab_van')) else k[:4]
     GROUP = {'cab_suv': 'cab_suvx', 'cab_van': 'cab_van_passx', 'whee': 'wheel_35', 'lift': 'lift_6', 'cab_': 'cab_crew', 'bed_': 'bed_xlong', 'fram': 'frame_3'}; least = {}      # cabs, beds and frames are shown to the same scale
     for i, k in sorted(enumerate(ids), key=lambda t: t[1] not in GROUP.values()):
+        if only and not k.startswith(only[0]): continue
         o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN else 'rigit_item_%s.mesh') % k))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
@@ -91,6 +92,7 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
         if k.startswith('door_RR_van'): d = (.8, 1.35, .7)
         im, _, _ = shoot([o], d, (CW, CH), .07, least=0 if k in GROUP.values() or k in ('bed_tow', 'bed_flat', 'bed_fifth') else least.get(fam(k), 0)); least.update({fam(k): shoot.s} if k in GROUP.values() else {}); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = lift(im); clear([o]); print(k, flush=True)
     cv2.imwrite(os.path.join(UI, 'rigit_ui_parts.png'), A); bpy.data.objects.remove(g)
+    if only: sys.exit(0)
 
 # ---------------------------------------------------------------- the truck from the side, part by part
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]

@@ -275,7 +275,8 @@ def pickup_bed(part, L):
             for x in (0, a): quad(b, (x,sd*.80,z0), (x,sd*hw(1,z0),z0), (x,sd*hw(1,z1),z1), (x,sd*.80,z1), m)
         tub(b, W, sd, .58, PA, wide=1, P=arcpts(W, TUB)); b.to(part, solid=.008, face_dir=(0,sd,0))
     s = Soup(); taillights(s); s.to(part)
-    s = Soup(); s.add([(a,-.58,.68),(0,-.58,.68),(0,.58,.68),(a,.58,.68)], [(0,1,2,3)]); c0, c1 = crossings(W,.68,TUB)
+    s = Soup(); c0, c1 = crossings(W,.68,TUB)
+    for p, q in ((a,c0),(c0,c1),(c1,0)): s.add([(p,-.58,.68),(q,-.58,.68),(q,.58,.68),(p,.58,.68)], [(0,1,2,3)])      # edge to edge with the strips beside the housings, so it is one sheet
     for sd in (-1, 1):
         for p, q in ((a,c0),(c1,0)): s.add([(p,sd*.58,.68),(q,sd*.58,.68),(q,sd*.80,.68),(p,sd*.80,.68)], [(0,1,2,3)])
     s.to(part, solid=.012, face_dir=(0,0,1)); s = Soup()
