@@ -45,8 +45,8 @@ def write_mesh(name, subs):
         if not fs: continue
         x.append(f'<submesh material="{mat}" usesharedvertices="false" use32bitindexes="{"true" if len(vs) > 65000 else "false"}" operationtype="triangle_list"><faces count="{len(fs)}">')
         x += [f'<face v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in fs]
-        x.append(f'</faces><geometry vertexcount="{len(vs)}"><vertexbuffer positions="true" normals="true" texture_coords="1" texture_coord_dimensions_0="2">')
-        x += [f'<vertex><position x="{p[0]:.3f}" y="{p[1]:.3f}" z="{p[2]:.3f}"/><normal x="{n[0]:.3f}" y="{n[1]:.3f}" z="{n[2]:.3f}"/><texcoord u="{uv[0]:.3f}" v="{uv[1]:.3f}"/></vertex>' for p, n, uv in vs]
+        x.append(f'</faces><geometry vertexcount="{len(vs)}"><vertexbuffer positions="true" normals="true" texture_coords="1" texture_coord_dimensions_0="2"{" colours_diffuse=" + chr(34) + "true" + chr(34) if len(vs[0]) > 3 else ""}>')
+        x += [f'<vertex><position x="{v[0][0]:.3f}" y="{v[0][1]:.3f}" z="{v[0][2]:.3f}"/><normal x="{v[1][0]:.3f}" y="{v[1][1]:.3f}" z="{v[1][2]:.3f}"/>'+(f'<colour_diffuse value="{v[3][0]:.3f} {v[3][1]:.3f} {v[3][2]:.3f} 1"/>' if len(v) > 3 else '')+f'<texcoord u="{v[2][0]:.3f}" v="{v[2][1]:.3f}"/></vertex>' for v in vs]
         x.append('</vertexbuffer></geometry></submesh>')
     x.append('</submeshes></mesh>'); p = OUT+name
     open(p+'.xml', 'w').write(''.join(x))
@@ -68,12 +68,25 @@ for k, b in enumerate(bores):
     S = section(wi); s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     wall = ([], []); portal = ([], []); light = ([], [])
     ring = lambda i: [(P[i,0]+nrm[i,0]*o, Y[i]+h, P[i,1]+nrm[i,1]*o) for o, h in S]
-    # tube: faces point inwards (seen from inside)
-    for i in range(len(P)-1):
-        r0, r1 = ring(i), ring(i+1)
+    # tube: faces point inwards (seen from inside), painted with the light of the lamps: they burn day and night
+    LMP = np.arange(8, s_[-1]-8, 24.0)
+    def shine(d, o, h, n, lo):                       # what a point of the lining gets: how far along, sideways, how high, facing (along, sideways, up)
+        q = LMP[np.abs(LMP-d) < 40]; v = np.stack([q-d, np.zeros(len(q))-o, np.full(len(q), ROOF-.4)-h], 1); r2 = (v**2).sum(1)+1.5; c = (v@np.array(n)/np.sqrt(r2)).clip(0)
+        e = lo+11.*float((c/r2).sum()); return (min(1., e), min(1., e*.95), min(1., e*.84))
+    def lit(sub, pts, uvs, up, lo): k_ = len(sub[0]); sub[0].extend((p, up, t_, c_) for (p, c_), t_ in zip(pts, uvs)); sub[1].extend([(k_, k_+1, k_+2), (k_, k_+2, k_+3)])
+    pool = ([], []); DD = np.unique(np.r_[np.arange(0, s_[-1], 6.), s_[-1]]); AT = lambda d: (np.array([np.interp(d, s_, P[:, 0]), np.interp(d, s_, P[:, 1])]), np.interp(d, s_, Y), np.array([np.interp(d, s_, nrm[:, 0]), np.interp(d, s_, nrm[:, 1])]))
+    SN = [np.array([0, -(S[a+1][1]-S[a][1]), S[a+1][0]-S[a][0]]) for a in range(len(S)-1)]; SN = [np.array([0, v[1], v[2]])/np.linalg.norm(v) for v in SN]; SN = [v if v@np.array([0, -(S[a][0]+S[a+1][0])/2, 3.-(S[a][1]+S[a+1][1])/2]) > 0 else -v for a, v in enumerate(SN)]
+    FL = np.linspace(-wi, wi, 7)
+    for d0, d1 in zip(DD[:-1], DD[1:]):
+        (p0, y_0, n0), (p1, y_1, n1) = AT(d0), AT(d1); W0 = lambda o, h: (p0[0]+n0[0]*o, y_0+h, p0[1]+n0[1]*o); W1 = lambda o, h: (p1[0]+n1[0]*o, y_1+h, p1[1]+n1[1]*o)
         for a in range(len(S)-1):
-            quad(wall, r0[a], r1[a], r1[a+1], r0[a+1], ((s_[i]/6, a/2), (s_[i+1]/6, a/2), (s_[i+1]/6, (a+1)/2), (s_[i]/6, (a+1)/2)))
-        quad(wall, tuple(np.array(r0[-1])+[0, .25, 0]), tuple(np.array(r1[-1])+[0, .25, 0]), tuple(np.array(r1[0])+[0, .25, 0]), tuple(np.array(r0[0])+[0, .25, 0]), ((s_[i]/6, 0), (s_[i+1]/6, 0), (s_[i+1]/6, 2), (s_[i]/6, 2)))      # the floor beside the road
+            (oa, ha), (ob, hb) = S[a], S[a+1]; n = SN[a]; wn = (n0[0]*n[1], n[2], n0[1]*n[1])
+            lit(wall, [(W0(oa, ha), shine(d0, oa, ha, n, .24)), (W1(oa, ha), shine(d1, oa, ha, n, .24)), (W1(ob, hb), shine(d1, ob, hb, n, .24)), (W0(ob, hb), shine(d0, ob, hb, n, .24))], ((d0/6, a/2), (d1/6, a/2), (d1/6, (a+1)/2), (d0/6, (a+1)/2)), wn, 0)
+        for o0, o1 in ((-wi, -b['width']/2), (b['width']/2, wi)):      # the floor beside the road
+            lit(wall, [(W0(o1, -.15), shine(d0, o1, 0, (0, 0, 1), .24)), (W1(o1, -.15), shine(d1, o1, 0, (0, 0, 1), .24)), (W1(o0, -.15), shine(d1, o0, 0, (0, 0, 1), .24)), (W0(o0, -.15), shine(d0, o0, 0, (0, 0, 1), .24))], ((d0/6, 0), (d1/6, 0), (d1/6, .4), (d0/6, .4)), (0, 1, 0), 0)
+        for o0, o1 in zip(FL[:-1], FL[1:]):          # and the light on the road, laid over it
+            g_ = lambda d, o: tuple(.50*c for c in shine(d, o, 0, (0, 0, 1), .14))
+            lit(pool, [(W0(o1, .16), g_(d0, o1)), (W1(o1, .16), g_(d1, o1)), (W1(o0, .16), g_(d1, o0)), (W0(o0, .16), g_(d0, o0))], ((d0/6, o1/6), (d1/6, o1/6), (d1/6, o0/6), (d0/6, o0/6)), (0, 1, 0), 0)
     # ceiling lights every 24 m
     for d in np.arange(8, s_[-1]-8, 24.0):
         i = min(np.searchsorted(s_, d), len(P)-1); c = np.array([P[i,0], Y[i]+ROOF-0.15, P[i,1]])
@@ -118,7 +131,7 @@ for k, b in enumerate(bores):
         c = P[i] + dirv*17.0
         eng.append('hole %.2f %.2f %.4f %.4f %.1f %.2f %.2f %.2f' % (c[0], c[1], dirv[0], dirv[1], 17.5, wi+0.6, min(y0, far_)+OFF-2.0, max(y0, far_)+OFF+ROOF+0.6))
     name = f'rigit_tunnel_{k}'
-    write_mesh(name+'.mesh', {'rigit_tunnel_wall': wall, 'rigit_tunnel_portal': portal, 'rigit_tunnel_light': light})
+    write_mesh(name+'.mesh', {'rigit_tunnel_wall': wall, 'rigit_tunnel_portal': portal, 'rigit_tunnel_light': light, 'rigit_tunnel_pool': pool})
     open(OUT+name+'.odef', 'w').write(f'{name}.mesh\n1, 1, 1\nstandard\nend\n')
     tobj.append(f'0, {OFF}, 0, 0, 0, 0, {name}')
     # bore volume for the engine: straight pieces, a little past each portal
@@ -136,12 +149,33 @@ c_ = np.clip(c_, 0, 255)[..., None]*np.array([.93, .98, 1.])
 cv2.imwrite(OUT+'rigit_tunnel_conc.png', c_.astype(np.uint8))
 open(OUT+'rigit_tunnels.material', 'w').write("""material rigit_tunnel_wall
 {
+  receive_shadows off
   technique
   {
     pass
     {
-      ambient 0.55 0.55 0.52
-      diffuse 0.70 0.70 0.66
+      lighting off
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_tunnel_conc.png
+        filtering anisotropic
+        max_anisotropy 8
+      }
+    }
+  }
+}
+material rigit_tunnel_pool
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      lighting off
+      scene_blend add
+      depth_write off
+      depth_bias 4 2
       cull_hardware none
       texture_unit
       {

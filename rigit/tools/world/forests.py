@@ -65,6 +65,9 @@ clear = S(12, 28, road_d)*S(6, 20, water_d)*(1-town)
 import json as _js
 for _s in _js.load(open('sites.json')): clear *= S(46, 70, np.hypot(u*W-_s['x'], v*W-_s['z']))
 for _s in _js.load(open('homes.json')): clear *= S(20 if _s['kind'] != 'warehouse' else 30, 34 if _s['kind'] != 'warehouse' else 46, np.hypot(u*W-_s['x'], v*W-_s['z']))
+for _b in _js.load(open('tunnels.json')):                                      # no trunks through the first stretch of a tunnel
+    _p = np.array(_b['xz'], float)
+    for _q in (*_p[:4], *_p[-4:]): clear *= S(11, 17, np.hypot(u*W-_q[0], v*W-_q[1]))
 dm = np.hypot(u-PEAK[0], v-PEAK[1])/MOUNTAIN_R
 mountain_forest = S(0.95, 0.75, dm)*S(1750, 1500, hb)*S(0.25, 0.32, dm)    # the volcano's forested skirt
 copses = S(.75, 1.15, big(61, 260)*.8+big(62, 90)*.5)*.85      # little woods between the fields
