@@ -53,7 +53,7 @@ void startLawJob()
 {
     manId = -1; repoOpen = false; ownerOut = false; lawState = 0; lawHurt = false; ran = 0.f; lostFor = 0.f; manTalk = 0.f; ownerHears = 0.f; ownerFear = 0.f; lawHide = vector3(0, -1000, 0);
     if (job.type == J_REPO || job.type == J_CLEAR) { Place@ a = jobHome(); if (@a != null) giveKey(job.type == J_REPO ? "Truck key, " + a.town : "House key, " + a.town); }
-    if (job.type == J_BOUNTY) { dressSuspect(seedOf()); if (barFind("cuffs") < 0) { int b = barFree(); if (b >= 0) { bar_[b] = "cuffs"; say("The desk officer slides a pair of handcuffs across. \"Bring those back too\"", 5.f); } } }
+    if (job.type == J_BOUNTY) { dressSuspect(seedOf()); if (barFind("cuffs") < 0) { int b = barFree(); if (b >= 0) { bar_[b] = "cuffs"; say("A pair of handcuffs hangs from the notice, with a note: \"Not a toy\"", 5.f); } } }
 }
 void endLawJob()
 {
