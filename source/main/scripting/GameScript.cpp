@@ -646,6 +646,45 @@ void GameScript::setClerk(bool on, const Vector3& pos, float yaw)
         App::GetGfxScene()->GetPeople().SetClerk(on, pos, yaw);
 }
 
+int GameScript::addPerson(const std::string& look, const Vector3& pos, float yaw) { return this->HaveSimTerrain(__FUNCTION__) ? App::GetGfxScene()->GetPeople().Enter(look, pos, yaw) : -1; }
+void GameScript::removePerson(int id) { App::GetGfxScene()->GetPeople().Leave(id); }
+void GameScript::directPerson(int id, int way, const Vector3& to, float speed) { App::GetGfxScene()->GetPeople().Direct(id, way, to, speed); }
+void GameScript::posePerson(int id, int grip) { App::GetGfxScene()->GetPeople().Pose(id, grip); }
+Vector3 GameScript::personAt(int id) { return App::GetGfxScene()->GetPeople().Where(id); }
+int GameScript::personState(int id) { return App::GetGfxScene()->GetPeople().State(id); }
+Vector3 GameScript::findSidewalk(const Vector3& near_, float least, float most) { return App::GetGfxScene()->GetPeople().Sidewalk(near_, least, most); }
+void GameScript::scarePeople(const Vector3& at, float radius) { App::GetGfxScene()->GetPeople().Scare(at, radius); }
+void GameScript::personKick(float k) { if (Person* p = ThePerson()) p->Kick(k); }
+
+int GameScript::shoot(const Vector3& from, const Vector3& dir_, float range, bool strike, Vector3& at, int& id, int& part)
+{
+    at = from; id = -1; part = -1; if (!this->HaveSimTerrain(__FUNCTION__)) return 0;
+    ActorManager* actors = App::GetGameContext()->GetActorManager(); actors->SyncWithSimThread(); Collisions* land = App::GetGameContext()->GetTerrain()->GetCollisions();
+    const Vector3 dir = dir_.normalisedCopy(); float best = range; int what = 0;
+    // walls, then the ground
+    const float wall = land->nearestTri(from, from + dir * range); if (wall < 1.f) { best = wall * range; what = 1; }
+    for (float d = 0.5f; d < best; d += 0.5f) { const Vector3 p = from + dir * d; if (App::GetGameContext()->GetTerrain()->getHeightAt(p.x, p.z) > p.y) { best = d; what = 1; break; } }
+    // trucks: a wheel is a disc, the rest is as thick as its nodes are close
+    for (ActorPtr const& t : actors->GetActors())
+    {
+        if (t->getPosition().distance(from) > range + 8.f || t == App::GetGameContext()->GetPlayerActor()) continue; const Vector3 to = t->getPosition() - from; if (to.crossProduct(dir).length() > 7.f) continue;
+        for (int w = 0; w < t->ar_num_wheels; w++)
+        {
+            const Vector3 a = t->ar_wheels[w].wh_axis_node_0->AbsPosition, b = t->ar_wheels[w].wh_axis_node_1->AbsPosition; Vector3 n = b - a; const float wide = n.normalise(); const Vector3 mid = (a + b) * 0.5f; const float k = n.dotProduct(dir);
+            for (float side = -0.5f; side < 0.6f; side += 0.5f) { const Vector3 c = mid + n * (wide * side); float d = std::abs(k) > 0.15f ? n.dotProduct(c - from) / k : dir.dotProduct(c - from); if (d > 0.f && d < best && (from + dir * d - c).length() < t->ar_wheels[w].wh_radius) { best = d; what = 3; id = t->ar_instance_id; part = w; } }
+        }
+        for (int n = 0; n < t->ar_num_nodes; n++) { const Vector3 u = t->ar_nodes[n].AbsPosition - from; const float d = u.dotProduct(dir); if (d > 0.f && d - 0.2f < best && (u - dir * d).squaredLength() < 0.30f * 0.30f) { best = d - 0.2f; what = 2; id = t->ar_instance_id; part = -1; } }
+    }
+    for (LooseItemPtr const& it : actors->GetLooseItems().GetItems())
+    {
+        const Quaternion inv = it->getRotation().Inverse(); const Vector3 o = inv * (from - it->getPosition()), v = inv * dir, h = it->getHalfSize(); float t0 = 0.f, t1 = best;
+        for (int k = 0; k < 3 && t0 <= t1; k++) { if (std::abs(v[k]) < 1e-5f) { if (std::abs(o[k]) > h[k]) t1 = -1.f; continue; } float a = (-h[k] - o[k]) / v[k], b = (h[k] - o[k]) / v[k]; if (a > b) std::swap(a, b); t0 = std::max(t0, a); t1 = std::min(t1, b); }
+        if (t0 <= t1 && t0 > 0.f && t0 < best) { best = t0; what = 4; id = it->getId(); part = -1; }
+    }
+    bool passer = false; float d = best; const int who = App::GetGfxScene()->GetPeople().Hit(from, dir, d, strike, passer); if (who >= 0) { best = d; what = passer ? 6 : 5; id = who; part = -1; }
+    at = from + dir * best; return what;
+}
+
 void GameScript::setObjectState(const String& instanceName, bool visible, bool solid)
 {
     if (!this->HaveSimTerrain(__FUNCTION__) || !App::GetGameContext()->GetTerrain()->getObjectManager())

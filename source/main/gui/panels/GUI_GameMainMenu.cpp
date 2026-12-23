@@ -415,9 +415,7 @@ void GameMainMenu::DrawMenuPanel()
 void GameMainMenu::DrawVersionBox()
 {
     const float margin = ImGui::GetIO().DisplaySize.y / 30.f;
-    std::string game_ver   = (GAME_BUILD > 0)
-        ? fmt::format("{}: {} (build {})", _LC("MainMenu", "Game version"), GAME_VERSION, GAME_BUILD)
-        : fmt::format("{}: {}", _LC("MainMenu", "Game version"), GAME_VERSION);
+    std::string game_ver   = fmt::format("{}: {}", _LC("MainMenu", "Game version"), GAME_VERSION);
     std::string rornet_ver = fmt::format("{}: {}", _LC("MainMenu", "Net. protocol"), RORNET_VERSION);
     float text_w = std::max(
         ImGui::CalcTextSize(game_ver.c_str()).x, ImGui::CalcTextSize(rornet_ver.c_str()).x);
@@ -456,12 +454,12 @@ void GameMainMenu::DrawUpdateBox()
         switch (state)
         {
         case GameUpdater::State::AVAILABLE:
-            ImGui::Text("A new version is ready (build %d)", GameUpdater::GetLatestBuild());
+            ImGui::Text("%s: %s (%.0f MB)", GameUpdater::IsHotfix() ? "Hotfix" : "New version", GameUpdater::GetTitle().c_str(), std::max(1.f, GameUpdater::GetMegabytes()));
             if (ImGui::Button("Update now"))
                 GameUpdater::StartDownload();
             break;
         case GameUpdater::State::DOWNLOADING:
-            ImGui::Text("Downloading build %d...", GameUpdater::GetLatestBuild());
+            ImGui::Text("Downloading %s...", GameUpdater::GetTitle().c_str());
             ImGui::ProgressBar(GameUpdater::GetProgress(), ImVec2(260.f, 0.f));
             break;
         case GameUpdater::State::READY:

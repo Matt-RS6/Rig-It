@@ -1,12 +1,12 @@
-#ifndef Build
-  #define Build "dev"
+#ifndef Ver
+  #define Ver "dev"
 #endif
 ; Rig It installer (Inno Setup 6). Run from the repo root: ISCC.exe rigit\rigit.iss
 ; Expects the finished game in dist\
 [Setup]
 AppId={{B6B3C1D4-0B0E-4B5B-9C57-7E3B5C1E6A21}
 AppName=Rig It
-AppVersion=0.1.0 (build {#Build})
+AppVersion={#Ver}
 AppPublisher=Rig It
 DefaultDirName={autopf}\Rig It
 DefaultGroupName=Rig It
@@ -14,7 +14,7 @@ UninstallDisplayIcon={app}\RigIt.exe
 LicenseFile=..\COPYING
 SetupIconFile=..\source\main\ror.ico
 OutputDir=..\installer
-OutputBaseFilename=RigIt-Setup-build-{#Build}
+OutputBaseFilename=RigIt-Setup-{#Ver}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -24,6 +24,10 @@ PrivilegesRequired=admin
 
 [Tasks]
 Name: desktopicon; Description: "Create a desktop shortcut"
+
+[InstallDelete]
+; the whole game is newer than any hotfix that was here
+Type: files; Name: "{app}\hotfix.pak"
 
 [Files]
 Source: "..\dist\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion

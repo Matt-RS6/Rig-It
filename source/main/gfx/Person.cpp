@@ -137,6 +137,15 @@ void Person::Reach(int grip, V3 const& left, V3 const& right, bool use_left, boo
     }
 }
 
+void Person::Pose(int grip)
+{
+    m_grip = grip; for (int s = 0; s < 2; s++)
+    {
+        const float g = s == R ? 1.f : -1.f; const V3 at = grip == GRIP_HANDSUP ? V3(0.10f, 1.72f, 0.34f * g) : grip == GRIP_COWER ? V3(0.10f, 1.40f, 0.12f * g) : m_seated ? m_hip + V3(0.34f, 0.10f, 0.05f * g) : V3(-0.17f, 0.92f, 0.05f * g);
+        m_goal[s] = m_goal_time[s] > 0.f ? Mix(m_goal[s], at, 0.25f) : at; m_goal_time[s] = 0.18f;
+    }
+}
+
 void Person::Touch(V3 const& target, float seconds) { m_touch = m_node->getOrientation().Inverse() * (target - m_node->getPosition()); m_touch_t = m_touch_len = seconds; }
 
 void Person::Limb(V3 const& a, V3 const& target, float l1, float l2, V3 const& pole, V3& mid, V3& end) const
@@ -190,10 +199,10 @@ void Person::Update(Moment const& now, float dt)
     if (m_touch_t > 0.f) { m_touch_t -= dt; const float k = std::sin(Clip(m_touch_t / m_touch_len) * Math::PI); goal[R] = m_touch; gw[R] = std::max(gw[R], Soft(0.f, 0.8f, k)); grip = GRIP_REACH; }
     for (int s = 0; s < 2; s++) if (gw[s] > 0.01f) { busy = std::max(busy, gw[s]); low = std::min(low, goal[s].y); dist = std::max(dist, V3(goal[s].x, 0, goal[s].z).length()); }
     m_work += dt * busy;
-    const float reach_down = busy * (grip == GRIP_CARRY ? 0.f : 1.f);
+    const float reach_down = busy * (grip == GRIP_CARRY || grip >= GRIP_AIM ? 0.f : 1.f); m_kick = Near(m_kick, 0.f, dt, 0.07f);
     m_kneel = Near(m_kneel, reach_down * Soft(0.62f, 0.45f, low) * (1.f - going), dt, 0.13f); m_crouch = Near(m_crouch, reach_down * Soft(1.02f, 0.50f, low) * (1.f - going * 0.5f), dt, 0.12f);
     m_lean = Near(m_lean, reach_down * (Clip((dist - 0.42f) / 0.45f) * 0.38f + Soft(1.0f, 0.55f, low) * 0.32f) - (busy > 0.1f && grip == GRIP_CARRY ? 0.06f : 0.f), dt, 0.12f);
-    m_look_up = Near(m_look_up, busy > 0.3f && grip != GRIP_CARRY && grip != GRIP_TORCH ? Clip((low - 1.55f) / std::max(0.3f, dist), -0.9f, 0.7f) : now.look, dt, 0.10f);
+    m_look_up = Near(m_look_up, busy > 0.3f && grip != GRIP_CARRY && grip != GRIP_TORCH && grip < GRIP_AIM ? Clip((low - 1.55f) / std::max(0.3f, dist), -0.9f, 0.7f) : now.look, dt, 0.10f);
 
     // ------------------------------------------------------------ hips and back
     const float ph[2] = {m_phase < 0.5f ? m_phase + 0.5f : m_phase - 0.5f, m_phase}, wave = TAU * ph[R], idle = (1.f - going) * (1.f - m_step) * (1.f - busy);
@@ -281,6 +290,19 @@ void Person::Update(Moment const& now, float dt)
             case GRIP_SPRAY: if (s == R) { want.at = goal[s] - flat * 0.10f + side * (0.13f * std::sin(m_work * 5.2f)) + V3(0, 0.05f * std::sin(m_work * 1.7f), 0); want.thumb = V3(0, 1, 0); want.dir = (flat * 0.8f - side * 0.6f).normalisedCopy(); want.curl = 1.2f; } break;
             case GRIP_SCRUB: if (s == R) { want.at = goal[s] - flat * 0.05f + side * (0.10f * std::cos(m_work * 8.f)) + V3(0, 0.08f * std::sin(m_work * 8.f), 0); want.thumb = -side; want.dir = (V3(0, 0.55f, 0) + flat * 0.8f).normalisedCopy(); want.curl = 1.0f; } break;
             case GRIP_TORCH: want.thumb = (V3(1, 0, 0) + V3(0, Clip(now.look, -0.9f, 0.9f), 0)).normalisedCopy(); want.dir = V3(0.1f, 0.25f, -g).normalisedCopy(); want.dir = (want.dir - want.thumb * want.dir.dotProduct(want.thumb)).normalisedCopy(); want.curl = 1.3f; pole = V3(-0.5f, -1.f, 0.3f * g); break;
+            case GRIP_AIM: case GRIP_LONG: // the goal is what is aimed at: the barrel points there, the other hand steadies it
+            {
+                const V3 from_ = m_pos[iC] + chest * (V3(0.f, 0.17f, 0.f)); V3 d = goal[R] - from_; if (d.length() < 0.5f || gw[R] < 0.01f) d = V3::UNIT_X; d.normalise(); V3 across(-d.z, 0, d.x); across.normalise(); const V3 over = across.crossProduct(d) * -1.f, up_ = over.y < 0.f ? -over : over;
+                d = (d + up_ * (m_kick * (grip == GRIP_AIM ? 0.55f : 0.30f))).normalisedCopy(); const V3 grip_at = grip == GRIP_AIM ? from_ + d * (0.52f - 0.10f * m_kick) + up_ * 0.06f + across * 0.05f : from_ + d * (0.17f - 0.08f * m_kick) + up_ * 0.02f + across * 0.17f;
+                if (s == R) { want.at = grip_at; want.dir = d; want.thumb = up_; want.curl = 1.35f; pole = V3(-0.3f, -1.f, 0.5f); }
+                else if (grip == GRIP_AIM) { want.at = grip_at - up_ * 0.035f - across * 0.045f; want.dir = (d * 0.8f + across * 0.5f).normalisedCopy(); want.thumb = up_; want.curl = 1.2f; pole = V3(-0.3f, -1.f, -0.5f); }
+                else { want.at = grip_at + d * 0.36f + up_ * 0.02f; want.dir = (across * 0.75f + d * 0.4f).normalisedCopy(); want.thumb = d; want.curl = 0.9f; pole = V3(-0.1f, -1.f, -0.4f); }
+                break;
+            }
+            case GRIP_HANDSUP: want.dir = V3(0.05f, 1.f, 0.10f * g); want.thumb = V3(0.f, 0.f, -g); want.curl = 0.05f; pole = V3(-0.2f, -0.6f, 1.f * g); break;
+            case GRIP_COWER: want.dir = V3(-0.35f, 0.8f, -0.45f * g); want.thumb = V3(-0.8f, -0.3f, -0.2f * g); want.curl = 0.5f; pole = V3(1.f, 0.1f, 0.5f * g); break;
+            case GRIP_CUFFED: if (now.seated) { want.dir = V3(0.9f, -0.2f, -0.3f * g); want.thumb = V3::UNIT_Y; pole = V3(-0.8f, -0.4f, 0.6f * g); } else { want.dir = V3(-0.15f, -0.95f, -0.15f * g); want.thumb = V3(-0.3f, 0.f, -g); pole = V3(-1.f, 0.f, 0.35f * g); } want.curl = 0.5f; break;
+            case GRIP_SWING: if (s == R) { const V3 r0 = V3(goal[s].x, 0.f, goal[s].z).normalisedCopy(); want.thumb = (r0 + V3(0, 0.55f * Clip((goal[s].y - 1.1f) * 3.f, 0.f, 1.f), 0)).normalisedCopy(); want.dir = V3(r0.z, 0.f, -r0.x); want.dir = -want.dir; want.curl = 1.35f; pole = V3(-0.5f, -0.8f, 0.7f); } break;
             case GRIP_POUR: want.dir = V3(0.35f, -0.9f, -0.1f * g); want.thumb = V3(0.9f, 0.35f, 0); want.curl = 1.3f; break;
             default: want.dir = (to + V3(0, 0.1f, 0)).normalisedCopy(); want.thumb = (V3(0.3f, 1.f, -0.2f * g)); want.curl = 0.45f; break;
             }

@@ -2,6 +2,8 @@
 # Results appear under the run's "Artifacts": RigIt-Setup (installer) and RigIt-portable (plain folder).
 name: Windows build
 on: [push, workflow_dispatch]
+concurrency: # one after the other: each release counts on from the one before
+  group: windows-${{ github.ref }}
 permissions:
   contents: write # to publish releases for the updater
 jobs:
@@ -21,10 +23,17 @@ jobs:
           key: conan-windows-${{ hashFiles('conanfile.py') }}
           path: ~/.conan2
       - uses: ilammy/msvc-dev-cmd@v1
+      - name: Major release or hotfix?
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern rigit-manifest.json --output old-manifest.json || echo "no manifest: this will be a major release"
+          python rigit/tools/release.py plan old-manifest.json | tr -d '\r' | sed 's/^/RIGIT_/' | tee -a "$GITHUB_ENV"
       - name: Configure
         run: |
           conan remote add ror-conan https://git.anotherfoxguy.com/api/packages/rorbot/conan -f
-          cmake . -GNinja -DCMAKE_BUILD_TYPE=Release -Bbuild -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=cmake/conan_provider.cmake -DCMAKE_INSTALL_PREFIX=dist -DROR_CREATE_CONTENT_FOLDER=ON -DRIGIT_BUILD=${{ github.run_number }}
+          cmake . -GNinja -DCMAKE_BUILD_TYPE=Release -Bbuild -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=cmake/conan_provider.cmake -DCMAKE_INSTALL_PREFIX=dist -DROR_CREATE_CONTENT_FOLDER=ON -DRIGIT_VERSION=%RIGIT_version%
         shell: cmd
       - name: Build
         run: |
@@ -40,6 +49,8 @@ jobs:
           Copy-Item COPYING dist/LICENSE.txt
           Copy-Item AUTHORS.md, rigit/NOTICE.txt dist/
           if (-not (Test-Path dist/RigIt.exe)) { throw "RigIt.exe is missing" }
+          python rigit/tools/release.py split old-manifest.json dist hotfix rigit-manifest.json
+          if ($LASTEXITCODE) { exit 1 }
       - name: Build installer
         shell: pwsh
         run: |
@@ -48,17 +59,23 @@ jobs:
           Invoke-WebRequest https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe -OutFile redist/dxwebsetup.exe
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc "/DBuild=${{ github.run_number }}" rigit\rigit.iss
+          & $iscc "/DVer=$env:RIGIT_version" rigit\rigit.iss
           if ($LASTEXITCODE) { exit 1 }
+          if (Test-Path hotfix) {
+            & $iscc "/DVer=$env:RIGIT_version" rigit\rigit_hotfix.iss
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          Get-ChildItem installer | Format-Table Name, Length
       - uses: actions/upload-artifact@v6
-        with: { name: "RigIt-Setup-build-${{ github.run_number }}", path: installer/*.exe, if-no-files-found: error }
+        with: { name: "RigIt-${{ env.RIGIT_version }}", path: installer/*, if-no-files-found: error }
       - uses: actions/upload-artifact@v6
-        with: { name: "RigIt-portable-build-${{ github.run_number }}", path: dist }
+        with: { name: "RigIt-${{ env.RIGIT_version }}-portable", path: dist }
       - name: Publish release for the in-game updater
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $exe = Get-ChildItem installer/*.exe | Select-Object -First 1
-          gh release create "build-${{ github.run_number }}" $exe.FullName --title "Rig It build ${{ github.run_number }}" --notes-file NOTES.md --latest
+          $files = @(Get-ChildItem installer/* | ForEach-Object FullName) + "rigit-manifest.json"
+          $title = "Rig It $env:RIGIT_version" + $(if ($env:RIGIT_kind -eq "hotfix") { " (hotfix)" } else { "" })
+          gh release create "v$env:RIGIT_version" $files --target ${{ github.sha }} --title $title --notes-file NOTES.md --latest

@@ -16,11 +16,15 @@ def pack(files):
 def folder(path):  # files directly in the folder, not deeper
     return {f: open(os.path.join(path, f), "rb").read() for f in os.listdir(path) if os.path.isfile(os.path.join(path, f))}
 
+def again(path):  # the same archive with fixed dates
+    with zipfile.ZipFile(path) as z:
+        return pack({n: z.read(n) for n in z.namelist() if not n.endswith("/")})
+
 def main(resources, out):
     parts = {}
     for f in os.listdir(resources):
         if f.endswith(".zip") and f not in ("managed_materials.zip", "wallpapers.zip", "scripts.zip"):
-            parts["resources/" + f] = open(os.path.join(resources, f), "rb").read()
+            parts["resources/" + f] = again(os.path.join(resources, f))
     with zipfile.ZipFile(os.path.join(resources, "sounds.zip")) as z:
         sounds = {n: z.read(n) for n in z.namelist() if not n.endswith("/") and "jet" not in n and "prop" not in n and "chatter" not in n and "GPWS" not in n}
     sounds.update(folder(os.path.join(HERE, "sounds")))  # made by tools/sounds.py and make_soundscript.py
@@ -42,6 +46,7 @@ def main(resources, out):
     for name in sorted(os.listdir(content)):
         parts["content/" + name + ".zip"] = pack(folder(os.path.join(content, name)))
     with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
+        z.writestr(zipfile.ZipInfo("version.txt", EPOCH), open(os.path.join(HERE, "VERSION")).read().strip())  # hotfixes check it, see release.py
         for name in sorted(parts):
             z.writestr(zipfile.ZipInfo(name, EPOCH), parts[name])
     print("%s: %d archives, %.1f MB" % (out, len(parts), os.path.getsize(out) / 1e6))

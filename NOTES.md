@@ -1,3 +1,5 @@
+**New version numbers, starting over at 0.1.** Install this one by hand once: copies called "build 36" or older can't see it. From here on the game updates itself again, and small fixes are small downloads (0.1.1, 0.1.2 and so on). Your saves stay.
+
 ## What's new
 
 **Places**

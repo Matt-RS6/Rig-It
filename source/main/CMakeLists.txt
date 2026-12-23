@@ -466,8 +466,8 @@ if (ROR_USE_ANGELSCRIPT)
     target_compile_definitions(${BINNAME} PRIVATE USE_ANGELSCRIPT AS_USE_NAMESPACE)
 endif ()
 
-set(RIGIT_BUILD 0 CACHE STRING "Build number for the updater (set by CI)")
-target_compile_definitions(${BINNAME} PRIVATE GAME_BUILD=${RIGIT_BUILD})
+set(RIGIT_VERSION "dev" CACHE STRING "Version shown to players (set by CI)")
+target_compile_definitions(${BINNAME} PRIVATE GAME_VERSION="${RIGIT_VERSION}")
 
 if (ROR_USE_CURL)
     target_link_libraries(${BINNAME} PRIVATE CURL::libcurl)

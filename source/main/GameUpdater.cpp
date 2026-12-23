@@ -9,12 +9,15 @@
 
 #include "GameUpdater.h"
 
+#include "GamePak.h"
+
 #include "Application.h"
 #include "GameBrand.h"
 #include "PlatformUtils.h"
 
 #include <rapidjson/document.h>
 
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <mutex>
@@ -33,12 +36,23 @@ using namespace RoR;
 namespace {
 
 std::atomic<GameUpdater::State> g_state{GameUpdater::State::IDLE};
-std::atomic<int>   g_latest_build{0};
 std::atomic<float> g_progress{0.f};
 std::mutex         g_mutex;          // Guards the strings below
 std::string        g_error;
 std::string        g_download_url;
 std::string        g_installer_path;
+std::string        g_title;
+bool               g_small = false;  // a hotfix that fits this installation
+float              g_megabytes = 0.f;
+
+typedef std::array<int, 3> Version;
+/// "0.1.2" -> 0, 1, 2; "0.1" -> 0, 1, 0; anything else -> -1
+Version ReadVersion(std::string const& text)
+{
+    Version v = {{-1, -1, -1}}; int a = 0, b = 0, c = 0;
+    if (std::sscanf(text.c_str(), "%d.%d.%d", &a, &b, &c) >= 2) v = {{a, b, c}};
+    return v;
+}
 
 // A failed check is not worth bothering the player with (offline, no releases yet...)
 void CheckFailed(std::string const& msg)
@@ -102,16 +116,15 @@ void CheckThread()
     if (res != CURLE_OK)
         return CheckFailed(std::string("Could not check for updates: ") + curl_easy_strerror(res));
 
-    // Releases are tagged "build-<number>" and carry the installer as an .exe asset
+    // Releases are tagged "v<version>", see GameBrand.h
     rapidjson::Document doc;
     doc.Parse(body.c_str());
     if (doc.HasParseError() || !doc.IsObject() || !doc.HasMember("tag_name") || !doc["tag_name"].IsString())
         return CheckFailed("Could not read the update information");
     const std::string tag = doc["tag_name"].GetString();
-    const int latest = (tag.rfind("build-", 0) == 0) ? std::atoi(tag.c_str() + 6) : 0;
-    g_latest_build = latest;
+    const Version latest = ReadVersion(tag.rfind("v", 0) == 0 ? tag.substr(1) : ""), mine = ReadVersion(GAME_VERSION);
 
-    std::string url;
+    std::string url; bool small = false; float mb = 0.f;
     if (doc.HasMember("assets") && doc["assets"].IsArray())
     {
         for (auto const& asset : doc["assets"].GetArray())
@@ -119,20 +132,23 @@ void CheckThread()
             if (!asset.HasMember("browser_download_url") || !asset["browser_download_url"].IsString())
                 continue;
             const std::string u = asset["browser_download_url"].GetString();
-            if (u.size() > 4 && u.compare(u.size() - 4, 4, ".exe") == 0)
-                url = u;
+            const float size = asset.HasMember("size") && asset["size"].IsNumber() ? static_cast<float>(asset["size"].GetDouble() / 1e6) : 0.f;
+            const Version have = ReadVersion(GamePak::GetRelease()); // what is on the disk decides whether the small one fits
+            if (u.find("/RigIt-Hotfix-") != std::string::npos && have[0] == latest[0] && have[1] == latest[1]) { url = u; small = true; mb = size; }
+            else if (!small && u.find("/RigIt-Setup-") != std::string::npos) { url = u; mb = size; }
         }
     }
 
-    RoR::LogFormat("[RigIt|Updater] This is build %d, latest is build %d", GAME_BUILD, latest);
-    if (latest <= GAME_BUILD || GAME_BUILD == 0 || url.empty())
+    RoR::LogFormat("[RigIt|Updater] This is %s, the latest is %s", GAME_VERSION, tag.c_str());
+    if (mine[0] < 0 || latest <= mine || url.empty())
     {
         g_state = GameUpdater::State::UP_TO_DATE;
         return;
     }
     {
         std::lock_guard<std::mutex> lock(g_mutex);
-        g_download_url = url;
+        g_download_url = url; g_small = small; g_megabytes = mb;
+        g_title = doc.HasMember("name") && doc["name"].IsString() ? doc["name"].GetString() : ""; if (g_title.empty()) g_title = tag;
     }
     g_state = GameUpdater::State::AVAILABLE;
 }
@@ -198,7 +214,10 @@ bool GameUpdater::LaunchInstaller()
     }
     std::wstring wpath(path.begin(), path.end());
     // /SILENT shows only a progress bar; the installer starts the game again when done
-    HINSTANCE res = ShellExecuteW(nullptr, L"open", wpath.c_str(), L"/SILENT /NORESTART /UPDATE", nullptr, SW_SHOWNORMAL);
+    std::string home = App::sys_process_dir->getStr(); while (!home.empty() && (home.back() == '\\' || home.back() == '/')) home.pop_back(); // a backslash before the quote would swallow it
+    int len = MultiByteToWideChar(CP_UTF8, 0, home.c_str(), -1, nullptr, 0); std::wstring whome(len > 0 ? len : 1, L'\0'); if (len > 0) MultiByteToWideChar(CP_UTF8, 0, home.c_str(), -1, &whome[0], len); whome.resize(wcslen(whome.c_str()));
+    const std::wstring params = L"/SILENT /NORESTART /UPDATE" + (whome.size() > 3 ? L" /DIR=\"" + whome + L"\"" : std::wstring()); // where this game is, wherever that is
+    HINSTANCE res = ShellExecuteW(nullptr, L"open", wpath.c_str(), params.c_str(), nullptr, SW_SHOWNORMAL);
     if (reinterpret_cast<INT_PTR>(res) <= 32)
     {
         Fail("Could not start the installer");
@@ -212,7 +231,6 @@ bool GameUpdater::LaunchInstaller()
 }
 
 GameUpdater::State GameUpdater::GetState()   { return g_state; }
-int   GameUpdater::GetLatestBuild()          { return g_latest_build; }
 float GameUpdater::GetProgress()             { return g_progress; }
 
 std::string GameUpdater::GetError()
@@ -220,3 +238,7 @@ std::string GameUpdater::GetError()
     std::lock_guard<std::mutex> lock(g_mutex);
     return g_error;
 }
+
+std::string GameUpdater::GetTitle() { std::lock_guard<std::mutex> lock(g_mutex); return g_title; }
+bool  GameUpdater::IsHotfix()       { std::lock_guard<std::mutex> lock(g_mutex); return g_small; }
+float GameUpdater::GetMegabytes()   { std::lock_guard<std::mutex> lock(g_mutex); return g_megabytes; }

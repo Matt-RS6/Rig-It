@@ -22,7 +22,8 @@ class Person
 {
 public:
     enum Side { L = 0, R = 1 };
-    enum Grip { GRIP_REACH = 0, GRIP_CARRY = 1, GRIP_WRENCH = 2, GRIP_SPRAY = 3, GRIP_SCRUB = 4, GRIP_TORCH = 5, GRIP_POUR = 6 };
+    enum Grip { GRIP_REACH = 0, GRIP_CARRY = 1, GRIP_WRENCH = 2, GRIP_SPRAY = 3, GRIP_SCRUB = 4, GRIP_TORCH = 5, GRIP_POUR = 6,
+                GRIP_AIM = 7, GRIP_LONG = 8, GRIP_HANDSUP = 9, GRIP_CUFFED = 10, GRIP_SWING = 11, GRIP_COWER = 12 }; //!< Aiming: the goal is what is aimed at; hands up, cuffed and cowering need none
 
     /// What there is to know about the moment
     struct Moment
@@ -44,6 +45,7 @@ public:
     void SetTool(std::string const& mesh);                  //!< In the right hand; empty = nothing
     /// Hands want to be somewhere (world); holds for a moment, so keep asking. Work grips move by themselves.
     void Reach(int grip, Ogre::Vector3 const& left, Ogre::Vector3 const& right, bool use_left, bool use_right);
+    void Pose(int grip);                                    //!< Hands up, cuffed, cowering: keep asking, like Reach()
     void Touch(Ogre::Vector3 const& target, float seconds); //!< Once: bend to something, touch it, and back
     void Update(Moment const& now, float dt);
     void SetVisible(bool visible);
@@ -74,7 +76,10 @@ private:
     std::vector<Q4>            m_rot, m_from; V3 m_from_hip = V3::ZERO, m_hip = V3::ZERO; float m_fade = 0.f, m_fade_len = 0.3f;
     bool                       m_visible = true, m_fresh = true, m_seated = false;
     int                        m_count = 0;
-    float                      m_glow = -1.f;
+    float                      m_glow = -1.f, m_kick = 0.f;
+public:
+    void Kick(float k) { m_kick = k; }                      //!< The recoil of a shot
+private:
 
     V3    m_was = V3::ZERO, m_vel = V3::ZERO; float m_yaw = 0.f, m_spin = 0.f;
     float m_phase = 0.f, m_time = 0.f, m_air = 0.f, m_dip = 0.f, m_dip_v = 0.f, m_was_air = 0.f, m_crouch = 0.f, m_kneel = 0.f, m_lean = 0.f, m_look_up = 0.f, m_work = 0.f, m_step = 0.f;

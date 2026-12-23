@@ -41,6 +41,7 @@ std::string ArchiveName(std::string const& entry);
 std::vector<std::string> ListContent();
 
 /// Modification time of the pak itself
+std::string GetRelease(); //!< The major release rigit.pak belongs to, "0.1"; hotfixes are made for one of them
 std::time_t GetModifiedTime();
 
 } // namespace GamePak

@@ -91,7 +91,7 @@ void BugReport::Close()
 std::string BugReport::Details(bool all) const
 {
     std::stringstream o; o << std::fixed << std::setprecision(1);
-    o << "- Build " << GAME_BUILD;
+    o << "- Version " << GAME_VERSION;
     if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
     {
         ActorPtr t = App::GetGameContext()->GetPlayerActor(); Character* c = App::GetGameContext()->GetPlayerCharacter(); const Ogre::Vector3 p = t ? t->getPosition() : c ? c->getPosition() : Ogre::Vector3::ZERO;

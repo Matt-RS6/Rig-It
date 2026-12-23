@@ -394,6 +394,20 @@ public:
     bool placeObject(const Ogre::String& objectName, const Ogre::String& instanceName, const Ogre::Vector3& pos, float yaw);
     /** Rig It: someone behind the counter of the store nearby; yaw in radians, like a person's rotation */
     void setClerk(bool on, const Ogre::Vector3& pos, float yaw);
+
+    /// Rig It: people a script directs (gameplay/People). Yaw in radians like a person's rotation. way: 0 stand (speed = yaw), 1 go to a place,
+    /// 2 follow the player, 3 run from the player along the sidewalks, 4 ride beside the driver of actor `to.x`
+    int  addPerson(const std::string& look, const Ogre::Vector3& pos, float yaw);
+    void removePerson(int id);
+    void directPerson(int id, int way, const Ogre::Vector3& to, float speed);
+    void posePerson(int id, int grip);             //!< 9 hands up, 10 cuffed, 12 cowering, -1 as usual
+    Ogre::Vector3 personAt(int id);
+    int  personState(int id);                      //!< 0 standing, 1 on the way, 2 there, 3 nowhere left to run
+    Ogre::Vector3 findSidewalk(const Ogre::Vector3& near_, float least, float most); //!< y < -900: none
+    void scarePeople(const Ogre::Vector3& at, float radius);
+    /// Where a shot goes: 0 nothing, 1 ground or wall, 2 truck (id), 3 its wheel (id, part), 4 loose item (id), 5 a person of ours (id), 6 a passer-by
+    int  shoot(const Ogre::Vector3& from, const Ogre::Vector3& dir, float range, bool strike, Ogre::Vector3& at, int& id, int& part);
+    void personKick(float k);
     /** Rig It: shows or hides an object, and lets you walk through it or not */
     void setObjectState(const Ogre::String& instanceName, bool visible, bool solid);
 

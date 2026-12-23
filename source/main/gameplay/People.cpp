@@ -8,6 +8,8 @@
 #include "Actor.h"
 #include "ActorManager.h"
 #include "CameraManager.h"
+#include "Collisions.h"
+#include "GfxActor.h"
 #include "Character.h"
 #include "GameContext.h"
 #include "GfxScene.h"
@@ -55,7 +57,7 @@ void People::SetClerk(bool on, Vector3 const& pos, float yaw)
     m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(this->Look()); m_clerk->SetGlow(0.35f); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
 }
 
-void People::Clear() { m_clerk.reset(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
+void People::Clear() { m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
 
 Vector3 People::At(Walk const& w, float s, bool* road) const
 {
@@ -97,6 +99,7 @@ bool People::Spawn(Vector3 const& me, Vector3 const& eye, Vector3 const& look)
 void People::PushOut(Vector3& pos) const
 {
     if (m_clerk) { Vector3 d = pos - m_clerk_pos; d.y = 0.f; const float l = d.length(); if (l < 0.55f && std::abs(pos.y - m_clerk_pos.y) < 1.7f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l); }
+    for (Part const& a : m_cast) if (a.way != RIDE) { Vector3 d = pos - a.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.45f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.45f - l); }
     for (Walker const& k : m_people)
     {
         Vector3 d = pos - k.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.55f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l);
@@ -112,6 +115,7 @@ void People::Update(float dt)
         if (you) { const Vector3 d = you->getPosition() - m_clerk_pos; if (Flat(you->getPosition(), m_clerk_pos) < 7.f) to = m_clerk_yaw + Math::Clamp((float)std::remainder(std::atan2(d.z, d.x) - m_clerk_yaw, Math::TWO_PI), -0.9f, 0.9f); }
         m_clerk_turn += Math::Clamp(to - m_clerk_turn, -2.f * dt, 2.f * dt); Person::Moment now; now.pos = m_clerk_pos; now.rot = Quaternion(Radian(-m_clerk_turn), Vector3::UNIT_Y); m_clerk->Update(now, dt);
     }
+    for (Part& a : m_cast) this->Play(a, dt);
     if (m_walks.empty()) return;
     Character* person = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); if (!person && !mine) return;
     const Vector3 me = mine ? mine->getPosition() : person->getPosition(); SceneNode* cam = App::GetCameraManager()->GetCameraNode(); const Vector3 eye = cam->getPosition(), look = cam->getOrientation() * Vector3::NEGATIVE_UNIT_Z; Traffic& cars = App::GetGameContext()->GetActorManager()->GetTraffic();
@@ -136,11 +140,11 @@ void People::Update(float dt)
         Walker& k = m_people[n]; const float d = Flat(k.pos, me); const bool seen = (k.pos - eye).normalisedCopy().dotProduct(look) > 0.4f;
         if (d > 150.f || (d > 60.f && !seen && m_people.size() > m_target + 1.f) || k.turned > 6.f) { if (n + 1 < m_people.size()) std::swap(m_people[n], m_people.back()); m_people.pop_back(); continue; }
         n++;
-        const Walk* w = &m_walks[k.walk]; float want = k.pace;
+        const Walk* w = &m_walks[k.walk]; float want = k.pace; if (k.fear > 0.f) { k.fear -= dt; want = 4.6f; k.pause = 0.f; } if (k.low > 0.f) { k.low -= dt; want = 0.f; k.pause = 0.f; k.body->Pose(Person::GRIP_COWER); if (k.low <= 0.f) k.fear = 14.f; }
         if (k.pause > 0.f) { k.pause -= dt; want = 0.f; } else if (this->Rnd(0.f, 1.f) < dt * 0.012f && !k.crossing) k.pause = this->Rnd(2.5f, 9.f);
         // before the road: is anyone coming?
         bool here = false, ahead = false; this->At(*w, k.s, &here); this->At(*w, k.s + k.dir * 1.2f, &ahead); k.crossing = here;
-        if (ahead && !here) { const Vector3 mid = this->At(*w, k.s + k.dir * 5.f); if (k.wait < 20.f && cars.IsComing(mid, 5.f)) { k.wait += dt; want = 0.f; } } else k.wait = 0.f;
+        if (ahead && !here) { const Vector3 mid = this->At(*w, k.s + k.dir * 5.f); if (k.fear <= 0.f && k.wait < 20.f && cars.IsComing(mid, 5.f)) { k.wait += dt; want = 0.f; } } else k.wait = 0.f;
         // you are in the way
         if (!mine && person)
         {
@@ -160,6 +164,98 @@ void People::Update(float dt)
         const float heading = far_ > 0.12f && k.speed > 0.2f ? std::atan2(go.z, go.x) : k.yaw, turn = std::remainder(heading - k.yaw, Math::TWO_PI); k.yaw += Math::Clamp(turn, -4.5f * dt, 4.5f * dt);
         // far away the legs may move in coarser steps
         k.late += dt; if (d > 45.f && k.late < 0.05f) continue; if (!seen && d > 12.f && k.late < 0.1f) continue;
-        Person::Moment now; now.pos = k.pos; now.rot = Quaternion(Radian(-k.yaw), Vector3::UNIT_Y); k.body->Update(now, k.late); k.late = 0.f;
+        Person::Moment now; now.pos = k.pos; now.rot = Quaternion(Radian(-k.yaw), Vector3::UNIT_Y); now.crouch = k.low > 0.f ? std::min(1.f, k.low) : 0.f; k.body->Update(now, k.late); k.late = 0.f;
     }
+}
+
+// ---------------------------------------------------------------- people the scripts direct
+
+int People::Enter(std::string const& look, Vector3 const& pos, float yaw)
+{
+    Part a; a.id = m_cast_id++; a.pos = pos; a.to = pos; a.yaw = yaw; a.body.reset(new Person(fmt::format("Cast {}", a.id))); a.body->SetLook(look.empty() ? this->Look() : look); a.body->SetGlow(m_glow); m_cast.push_back(std::move(a)); return m_cast.back().id;
+}
+void People::Leave(int id) { for (size_t i = 0; i < m_cast.size(); i++) if (m_cast[i].id == id) { m_cast.erase(m_cast.begin() + i); return; } }
+void People::Direct(int id, int way, Vector3 const& to, float speed)
+{
+    for (Part& a : m_cast) if (a.id == id) { if (a.way != way) { a.walk = -1; a.trail.clear(); a.state = 1; } if (way == GO && a.to.squaredDistance(to) > 0.01f) a.state = 1; a.way = way; a.to = to; a.pace = speed; if (way == STAND) { a.yaw = speed; a.state = 0; } }
+}
+void People::Pose(int id, int grip) { for (Part& a : m_cast) if (a.id == id) a.pose = grip; }
+Vector3 People::Where(int id) const { Part const* a = this->Find(id); return a ? a->pos : Vector3(0.f, -1000.f, 0.f); }
+int People::State(int id) const { Part const* a = this->Find(id); return a ? a->state : -1; }
+
+Vector3 People::Sidewalk(Vector3 const& near_, float least, float most)
+{
+    std::vector<Vector3> can; const int R = (int)std::ceil(most / CELL);
+    for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++)
+    {
+        auto cell = m_grid.find(CellOf(near_.x + x * CELL, near_.z + z * CELL)); if (cell == m_grid.end()) continue;
+        for (auto& q : cell->second) { const Walk& w = m_walks[q.first]; if (w.road[q.second] || w.road[q.second + 1]) continue; const Vector3 m = (w.p[q.second] + w.p[q.second + 1]) * 0.5f; const float d = Flat(m, near_); if (d >= least && d <= most) can.push_back(m); }
+    }
+    return can.empty() ? Vector3(0.f, -1000.f, 0.f) : can[this->Pick((int)can.size())];
+}
+
+void People::Scare(Vector3 const& at, float radius)
+{
+    for (Walker& k : m_people) if (Flat(k.pos, at) < radius && k.low <= 0.f)
+    {
+        const Walk& w = m_walks[k.walk]; const Vector3 a = this->At(w, k.s - 2.f), b = this->At(w, k.s + 2.f); k.dir = Flat(b, at) > Flat(a, at) ? 1 : -1; k.fear = this->Rnd(9.f, 16.f); k.turned = 0.f;
+    }
+}
+
+int People::Hit(Vector3 const& from, Vector3 const& dir, float& dist, bool strike, bool& passer)
+{
+    int who = -1; passer = false; size_t at = 0;
+    auto test = [&](Vector3 const& feet) // an upright post 0.28 m thick
+    {
+        const Vector3 o = from - feet; const float a = dir.x * dir.x + dir.z * dir.z; if (a < 1e-5f) return -1.f; const float b = o.x * dir.x + o.z * dir.z, c = o.x * o.x + o.z * o.z - 0.28f * 0.28f, q = b * b - a * c; if (q < 0.f) return -1.f;
+        const float t = (-b - std::sqrt(q)) / a, y = o.y + dir.y * t; return t > 0.f && y > -0.05f && y < 1.85f ? t : -1.f;
+    };
+    for (Part const& a : m_cast) if (a.way != RIDE) { const float t = test(a.pos); if (t > 0.f && t < dist) { dist = t; who = a.id; passer = false; } }
+    for (size_t i = 0; i < m_people.size(); i++) { const float t = test(m_people[i].pos); if (t > 0.f && t < dist) { dist = t; who = (int)i; passer = true; at = i; } }
+    if (who >= 0 && passer && strike) { m_people[at].low = 7.f; m_people[at].speed = 0.f; }
+    return who;
+}
+
+void People::Play(Part& a, float dt)
+{
+    Character* you = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); const Vector3 me = mine ? mine->getPosition() : you ? you->getPosition() : a.pos; Collisions* land = App::GetGameContext()->GetTerrain()->GetCollisions();
+    Person::Moment now; Vector3 goal = a.pos; float pace = a.pace; bool fixed = false;
+    if (a.way == RIDE)
+    {
+        ActorPtr t = App::GetGameContext()->GetActorManager()->GetActorById((int)a.to.x);
+        if (t && t->GetGfxActor()) { Vector3 seat; Quaternion rot; t->GetGfxActor()->CalculateDriverPos(seat, rot); a.pos = seat + rot * Vector3(0.f, 0.f, 0.82f); now.seated = true; now.pos = a.pos; now.rot = rot; a.state = 2; if (a.pose >= 0) a.body->Pose(a.pose); a.body->SetVisible(true); a.body->Update(now, dt); return; }
+        a.way = STAND;
+    }
+    if (a.way == GO) { goal = a.to; if (Flat(goal, a.pos) < 0.35f) { a.state = 2; pace = 0.f; } }
+    else if (a.way == FOLLOW)
+    {
+        if (!mine && (a.trail.empty() || Flat(a.trail.back(), me) > 0.3f)) a.trail.push_back(me); if (a.trail.size() > 400) a.trail.pop_front();
+        float left = Flat(a.pos, me); if (a.trail.size() > 1) { left = 0.f; Vector3 p = a.pos; for (Vector3 const& q : a.trail) { left += Flat(p, q); p = q; } }
+        while (a.trail.size() > 1 && Flat(a.trail.front(), a.pos) < 0.35f) a.trail.pop_front();
+        goal = a.trail.empty() ? a.pos : a.trail.front(); pace = left < 1.35f || mine ? 0.f : std::min(a.pace, 1.2f + (left - 1.35f) * 1.6f); a.state = pace > 0.f ? 1 : 2;
+    }
+    else if (a.way == FLEE)
+    {
+        if (a.walk < 0) // onto the nearest sidewalk
+        {
+            float best = 45.f; for (int x = -1; x < 2; x++) for (int z = -1; z < 2; z++) { auto cell = m_grid.find(CellOf(a.pos.x + x * CELL, a.pos.z + z * CELL)); if (cell == m_grid.end()) continue; for (auto& q : cell->second) { const Walk& w = m_walks[q.first]; for (int k = 0; k < 2; k++) { const float d = Flat(w.p[q.second + k], a.pos); if (d < best) { best = d; a.walk = (int)q.first; a.s = w.s[q.second + k]; } } } }
+            if (a.walk >= 0) { const Walk& w = m_walks[a.walk]; a.dir = Flat(this->At(w, a.s + 3.f), me) > Flat(this->At(w, a.s - 3.f), me) ? 1 : -1; }
+        }
+        if (a.walk < 0) { Vector3 d = a.pos - me; d.y = 0.f; if (d.normalise() < 0.01f) d = Vector3::UNIT_X; goal = a.pos + d * 5.f; a.state = 1; }
+        else
+        {
+            const Walk* w = &m_walks[a.walk]; const float s0 = a.s; a.s += a.dir * a.speed * dt; a.state = 1; a.turned = std::max(0.f, a.turned - dt); auto worth = [&](Walk const& v, float s, int dir) { return Flat(this->At(v, s + dir * 9.f), me) - Flat(this->At(v, s), me) + ((s + dir * 9.f < 0.f || s + dir * 9.f > v.s.back()) ? -6.f : 0.f) + this->Rnd(0.f, 4.f); };
+            for (Link const& l : w->links) if ((l.s - s0) * (l.s - a.s) <= 0.f && s0 != a.s) { const float on = worth(*w, a.s, a.dir), up = worth(m_walks[l.walk], l.s_there, 1), down = worth(m_walks[l.walk], l.s_there, -1); if (std::max(up, down) > on) { a.walk = (int)l.walk; a.s = l.s_there; a.dir = up > down ? 1 : -1; w = &m_walks[a.walk]; } break; }
+            if (a.s <= 0.4f || a.s >= w->s.back() - 0.4f) { a.s = Math::Clamp(a.s, 0.4f, std::max(0.4f, w->s.back() - 0.4f)); if (Flat(me, a.pos) > 14.f) a.dir = -a.dir; else { a.state = 3; pace = 0.f; } }
+            // headed off: turn round, but not at every step
+            if (a.turned <= 0.f && a.state != 3) { const Vector3 f = this->At(*w, a.s + a.dir * 2.f) - a.pos, u = me - a.pos; if (Flat(me, a.pos) < 9.f && f.x * u.x + f.z * u.z > 0.f) { a.dir = -a.dir; a.turned = 2.5f; } }
+            const Vector3 p = this->At(*w, a.s), q = this->At(*w, a.s + a.dir * 1.2f); Vector3 f = q - p; f.y = 0.f; f.normalise(); goal = p + f * 0.5f + Vector3(-f.z, 0.f, f.x) * a.side; if (Flat(goal, a.pos) > 25.f) a.walk = -1;
+        }
+    }
+    else { pace = 0.f; fixed = true; }
+    a.speed += Math::Clamp(pace - a.speed, -9.f * dt, 6.f * dt); Vector3 go = goal - a.pos; go.y = 0.f; const float far_ = go.length(); if (far_ > 0.02f && a.speed > 0.01f) a.pos += go / far_ * std::min(far_, a.speed * dt);
+    const float heading = !fixed && far_ > 0.1f && a.speed > 0.25f ? std::atan2(go.z, go.x) : !fixed && a.state != 0 ? std::atan2(me.z - a.pos.z, me.x - a.pos.x) : a.yaw; a.yaw += Math::Clamp((float)std::remainder(heading - a.yaw, Math::TWO_PI), -6.f * dt, 6.f * dt);
+    if (land) { const float y = land->getSurfaceHeightBelow(a.pos.x, a.pos.z, a.pos.y + 0.9f); if (std::abs(y - a.pos.y) > 1.5f) a.pos.y = y; else a.pos.y += Math::Clamp(y - a.pos.y, -4.f * dt, 4.f * dt); }
+    const float d = Flat(a.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); if (d > 260.f) { a.body->SetVisible(false); return; } a.body->SetVisible(true);
+    if (a.pose >= 0) a.body->Pose(a.pose); now.pos = a.pos; now.rot = Quaternion(Radian(-a.yaw), Vector3::UNIT_Y); now.crouch = a.pose == Person::GRIP_COWER ? 0.8f : 0.f; a.body->SetGlow(m_glow); a.body->Update(now, dt);
 }

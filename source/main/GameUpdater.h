@@ -21,7 +21,9 @@ enum class State { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, READY, FA
 
 void        StartCheck();          //!< Runs in the background; call once at startup
 State       GetState();
-int         GetLatestBuild();
+std::string GetTitle();            //!< "Rig It 0.4.1"
+bool        IsHotfix();            //!< Only what changed since the major release that is installed
+float       GetMegabytes();
 float       GetProgress();         //!< 0..1 while downloading
 std::string GetError();
 void        StartDownload();       //!< Only when AVAILABLE
