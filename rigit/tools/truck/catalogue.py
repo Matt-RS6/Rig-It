@@ -116,22 +116,24 @@ kind('bed_step_long',  'Long step side bed',       'bed', 165,  820, units=1)
 kind('bed_step_xlong', 'Extra long step side bed', 'bed', 190,  980, units=2)
 kind('tailgate', 'Tailgate', 'tailgate', 24, 150, needs=PLAIN_BED); kind('tailgate_step', 'Step side tailgate', 'tailgate', 19, 140, needs=STEP_BED)
 # engines are the bare long block; what is bolted to it are parts of their own. d = diesel, t = turbo
-kind('engine_i4',  '2.4 four-cylinder',       'engine',  96,  440)
-kind('engine_v6',  '3.6 V6',                  'engine', 138,  880)
-kind('engine_v8',  '5.2 V8',                  'engine', 178, 1420)
-kind('engine_d4',  '2.8 diesel four',         'engine', 160,  860)
-kind('engine_d4t', '2.8 turbo diesel four',   'engine', 164, 1120)
-kind('engine_d6',  '4.2 diesel V6',           'engine', 222, 1480)
-kind('engine_d6t', '4.2 turbo diesel V6',     'engine', 226, 1860)
+# Solide's engine codes: cylinders, valves per cylinder, Petrol or Diesel, Small or Large for its number of cylinders, T = turbo. Stamped on the block, see engines.py
+CODE = dict(i4='42PS', v6='62PS', v8='82PS', d4='42DL', d4t='42DLT', d6='62DL', d6t='62DLT')
+kind('engine_i4',  '42PS 2.4 four-cylinder',       'engine',  96,  440)
+kind('engine_v6',  '62PS 3.6 V6',                  'engine', 138,  880)
+kind('engine_v8',  '82PS 5.2 V8',                  'engine', 178, 1420)
+kind('engine_d4',  '42DL 2.8 diesel four',         'engine', 160,  860)
+kind('engine_d4t', '42DLT 2.8 turbo diesel four',   'engine', 164, 1120)
+kind('engine_d6',  '62DL 4.2 diesel V6',           'engine', 222, 1480)
+kind('engine_d6t', '62DLT 4.2 turbo diesel V6',     'engine', 226, 1860)
 for f, n, h, i, m in (('i4','four-cylinder',(18,130),(7,70),(8,60)), ('v6','V6',(28,240),(12,120),(11,95)), ('v8','V8',(38,380),(14,190),(14,120)), ('d4','diesel four',(30,220),(9,85),(10,75)), ('d6','diesel V6',(46,360),(14,140),(12,110))):
-    v = f[0] == 'v' or f == 'd6'
+    v = f[0] == 'v' or f == 'd6'; n = CODE[f]+' '+n
     kind('head_'+f, ('Cylinder heads, ' if v else 'Cylinder head, ')+n, 'head', *h); kind('intake_'+f, 'Intake manifold, '+n, 'intake', *i); kind('manifold_'+f, ('Exhaust manifolds, ' if v else 'Exhaust manifold, ')+n, 'manifold', *m)
-kind('manifold_d4t', 'Turbo and manifold, diesel four', 'manifold', 24, 620); kind('manifold_d6t', 'Turbo and manifolds, diesel V6', 'manifold', 30, 820)
+kind('manifold_d4t', 'Turbo and manifold, 42DLT diesel four', 'manifold', 24, 620); kind('manifold_d6t', 'Turbo and manifolds, 62DLT diesel V6', 'manifold', 30, 820)
 # upgrades: <part>_s goes where the plain one goes. What they do to the engine: scripts/rigit_motor.as
 for f, n, h, i, m in (('i4','four-cylinder',(15,420),(9,310),(6,240)), ('v6','V6',(23,780),(13,420),(9,330)), ('v8','V8',(31,1150),(15,560),(11,390)), ('d4','diesel four',(28,690),(9,260),(8,230)), ('d6','diesel V6',(43,1050),(13,380),(10,330))):
-    v = f[0] == 'v' or f == 'd6'
+    v = f[0] == 'v' or f == 'd6'; n = CODE[f]+' '+n
     kind(f'head_{f}_s', ('Ported heads, ' if v else 'Ported head, ')+n, 'head', *h); kind(f'intake_{f}_s', ('Big plenum intake, ' if f[0] == 'd' else 'Twin carburetors, ')+n, 'intake', *i); kind(f'manifold_{f}_s', 'Headers, '+n, 'manifold', *m)
-kind('manifold_d4t_s', 'Big turbo, diesel four', 'manifold', 27, 1480); kind('manifold_d6t_s', 'Big turbo, diesel V6', 'manifold', 34, 1950)
+kind('manifold_d4t_s', 'Big turbo, 42DLT diesel four', 'manifold', 27, 1480); kind('manifold_d6t_s', 'Big turbo, 62DLT diesel V6', 'manifold', 34, 1950)
 kind('starter', 'Starter motor', 'starter', 6, 85)
 kind('radiator', 'Radiator', 'radiator', 14, 130); kind('battery', 'Battery', 'battery', 17, 70)
 kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('exhaust_s', 'Sport exhaust', 'exhaust', 17, 340, 'exhaust_s_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)

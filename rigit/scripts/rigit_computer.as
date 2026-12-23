@@ -303,12 +303,40 @@ void truckPage(vector2 o, vector2 ps)
             for (uint i = 0; i < NS; i++)
             {
                 if (SL_GROUP[i] != g || !slotUsed(i)) continue; vector2 z(cw, 28 * U); bool on = rig.has(i); float v = on ? rig.cond[i] : -1.f; if (over(p, z)) fillBox(p, z, rgb(0xe3e0d5), 4);
-                txt(F_TEXT, 19, p + vector2(6, 3) * U, rgb(0x2a3338), (i == uint(S_CAB) || SL_INSIDE[i] || i == uint(S_BED) || i == uint(S_ENGINE) || i == uint(S_DIFF) || i == uint(S_LIFT) || (S_WHEEL.find(i) >= 0 && rig.kind[i] != "wheel")) && on ? kindTitle(rig.kind[i]) : SL_TITLE[i]);
+                txt(F_TEXT, 19, p + vector2(6, 3) * U, rgb(0x2a3338), (i == uint(S_CAB) || SL_INSIDE[i] || i == uint(S_BED) || i == uint(S_ENGINE) || i == uint(S_DIFF) || i == uint(S_LIFT) || (S_WHEEL.find(i) >= 0 && rig.kind[i] != "wheel") || sporty(rig, i)) && on ? kindTitle(rig.kind[i]) : SL_TITLE[i]);
                 string t = on ? pct(v) : lying(wantFor(i)) > 0 ? "in the garage" : SL_OPT[i] ? "not fitted" : "missing"; txtRight(F_BOLD, 19, p + vector2(cw - 6 * U, 3 * U), v < 0.f && SL_OPT[i] ? S_DIM : v < 0.f ? (lying(wantFor(i)) > 0 ? S_OK : S_BAD) : v < 0.25f ? S_BAD : v < 0.5f ? S_WARN : S_OK, t); if (hit(p, z)) goPart(wantFor(i)); p.y += z.y;
             }
             p.y += 12 * U;
         }
         if (p.y - o.y > low) low = p.y - o.y;
     }
+    low += dynoCard(o + vector2(a.x - o.x, low + 8 * U), s.x);
     pageH = low + 10 * U;
 }
+
+/// What the engine makes at full throttle, as a dyno would draw it; dashed: the same engine with nothing but plain parts on it
+string dynoFor = "?"; array<float> dyNow, dyPlain; float dyRed = 0.f; const float DY_STEP = 100.f;
+bool readDyno()
+{
+    BeamClass@ t = actorById(rig.id); if (@t == null || !rig.has(S_ENGINE)) { dynoFor = "?"; return false; } EngineClass@ e = t.getEngine(); if (@e == null) return false;
+    string k = rig.kind[S_ENGINE] + rig.kind[S_HEAD] + rig.kind[S_INTAKE] + rig.kind[S_MANIFOLD] + rig.kind[slotOf("exhaust")]; if (k == dynoFor) return true;
+    dynoFor = k; dyNow.resize(0); dyPlain.resize(0); e.setTune(1.f, 1.f, 0.f, 1.f); float red = e.getShiftUpRPM(); for (float r = 600.f; r <= red; r += DY_STEP) dyPlain.insertLast(e.getTorqueAt(r)); applyTune(rig, t); dyRed = e.getShiftUpRPM(); for (float r = 600.f; r <= dyRed; r += DY_STEP) dyNow.insertLast(e.getTorqueAt(r)); return true;
+}
+float dynoCard(vector2 o, float width)
+{
+    if (!readDyno()) return 0.f;
+    float h = 330 * U, hp = 0, hpAt = 0, tq = 0, tqAt = 0, hp0 = 0, tq0 = 0; for (uint i = 0; i < dyNow.length(); i++) { float r = 600.f + i * DY_STEP, l = dyNow[i] * 0.7376f, p = l * r / 5252.f; if (p > hp) { hp = p; hpAt = r; } if (l > tq) { tq = l; tqAt = r; } if (i < dyPlain.length()) { l = dyPlain[i] * 0.7376f; p = l * r / 5252.f; if (p > hp0) hp0 = p; if (l > tq0) tq0 = l; } }
+    fillBox(o, vector2(width, h), rgb(0x152a33), 9); color w(1, 1, 1, 1), red = rgb(0xe8604c), blue = rgb(0x6fb6d8), dim = rgb(0x9fb3bc); txt(F_HEAD, 30, o + vector2(24, 16) * U, w, "What it makes"); txt(F_TEXT, 19, o + vector2(24, 52) * U, dim, kindTitle(rig.kind[S_ENGINE]));
+    vector2 q = o + vector2(24, 92) * U; txt(F_HEAD, 54, q, red, int(hp + 0.5f) + " hp"); txt(F_TEXT, 19, q + vector2(0, 58) * U, dim, "at " + thousand(int(hpAt)) + " rpm" + (hp - hp0 > 1.5f ? ", plain " + int(hp0 + 0.5f) : "")); q.y += 104 * U; txt(F_HEAD, 54, q, blue, int(tq + 0.5f) + " lb-ft"); txt(F_TEXT, 19, q + vector2(0, 58) * U, dim, "at " + thousand(int(tqAt)) + " rpm" + (tq - tq0 > 1.5f ? ", plain " + int(tq0 + 0.5f) : ""));
+    vector2 g = o + vector2(330, 26) * U, z(width - 330 * U - 40 * U, h - 74 * U); float top = (hp > tq ? hp : tq) * 1.08f, most = 6000.f, each = top > 400.f ? 100.f : 50.f;
+    for (float v = 0.f; v <= top; v += each) { float y = g.y + z.y * (1.f - v / top); dl.AddLine(vector2(g.x, y), vector2(g.x + z.x, y), color(1, 1, 1, v == 0.f ? 0.4f : 0.10f), U); txtRight(F_TEXT, 16, vector2(g.x - 8 * U, y - 11 * U), dim, "" + int(v)); }
+    for (int r = 1; r <= 6; r++) { float x = g.x + z.x * r * 1000.f / most; dl.AddLine(vector2(x, g.y), vector2(x, g.y + z.y), color(1, 1, 1, 0.10f), U); txt(F_TEXT, 16, vector2(x - 16 * U, g.y + z.y + 6 * U), dim, thousand(r * 1000)); }
+    float xr = g.x + z.x * dyRed / most; dl.AddRectFilled(vector2(xr, g.y), g + z, color(0.91f, 0.38f, 0.30f, 0.14f));
+    for (int n = 0; n < 4; n++)
+    {
+        array<float>@ c = n < 2 ? @dyPlain : @dyNow; bool power = n % 2 == 0; if (n < 2 && dynoFor.findFirst("_s") < 0) continue; color k = power ? red : blue; if (n < 2) k = fade(k, 0.45f);
+        for (uint i = 1; i < c.length(); i++) { if (n < 2 && i % 2 == 0) continue; float r0 = 600.f + (i - 1) * DY_STEP, r1 = r0 + DY_STEP, a0 = c[i - 1] * 0.7376f, a1 = c[i] * 0.7376f; if (power) { a0 *= r0 / 5252.f; a1 *= r1 / 5252.f; } dl.AddLine(vector2(g.x + z.x * r0 / most, g.y + z.y * (1.f - a0 / top)), vector2(g.x + z.x * r1 / most, g.y + z.y * (1.f - a1 / top)), k, (n < 2 ? 2.f : 3.5f) * U); }
+    }
+    return h + 18 * U;
+}
+string thousand(int v) { if (v < 1000) return "" + v; string t = "" + (v % 1000); while (t.length() < 3) t = "0" + t; return (v / 1000) + "," + t; }

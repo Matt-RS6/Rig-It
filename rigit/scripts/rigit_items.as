@@ -38,12 +38,16 @@ string itemTitle(string kind)
     if (kind == "drum") return "chemical drum";
     return kindOf(kind) >= 0 ? lower(kindTitle(kind)) : kind;
 }
+/// Small letters, except in words that are written big: SUV, V8, 82PS
 string lower(string s)
 {
-    string o = "";
-    for (uint i = 0; i < s.length(); i++) { uint8 c = s[i]; if (c >= 65 && c <= 90) c += 32; string ch = " "; ch[0] = c; o += ch; }
-    int u = o.findFirst("suv"); if (u >= 0) o = o.substr(0, u) + "SUV" + o.substr(u + 3);
-    u = o.findFirst("v6"); if (u < 0) u = o.findFirst("v8"); if (u >= 0) o = o.substr(0, u) + "V" + o.substr(u + 1);
+    string o = ""; array<string>@ w = s.split(" ");
+    for (uint k = 0; k < w.length(); k++)
+    {
+        int big = 0, digits = 0; for (uint i = 0; i < w[k].length(); i++) { uint8 c = w[k][i]; if (c >= 65 && c <= 90) big++; else if (c >= 48 && c <= 57) digits++; }
+        if (k > 0) o += " "; if (big > 1 || (big > 0 && digits > 0)) { o += w[k]; continue; }
+        for (uint i = 0; i < w[k].length(); i++) { uint8 c = w[k][i]; if (c >= 65 && c <= 90) c += 32; string ch = " "; ch[0] = c; o += ch; }
+    }
     return o;
 }
 /// at = the spot on the floor under its middle
