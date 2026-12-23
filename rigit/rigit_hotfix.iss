@@ -3,7 +3,7 @@
 [Setup]
 AppId={{B6B3C1D4-0B0E-4B5B-9C57-7E3B5C1E6A21}
 AppName=Rig It
-AppVersion={#Ver}
+AppVersion={#GameVersion}
 AppPublisher=Rig It
 DefaultDirName={autopf}\Rig It
 DisableDirPage=auto
@@ -12,7 +12,7 @@ CreateUninstallRegKey=no
 UpdateUninstallLogAppName=no
 SetupIconFile=..\source\main\ror.ico
 OutputDir=..\installer
-OutputBaseFilename=RigIt-Hotfix-{#Ver}
+OutputBaseFilename=RigIt-Hotfix-{#GameVersion}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

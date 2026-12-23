@@ -59,10 +59,10 @@ jobs:
           Invoke-WebRequest https://download.microsoft.com/download/1/7/1/1718CCC4-6315-4D8E-9543-8E28A4E18C4C/dxwebsetup.exe -OutFile redist/dxwebsetup.exe
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
-          & $iscc "/DVer=$env:RIGIT_version" rigit\rigit.iss
+          & $iscc "/DGameVersion=$env:RIGIT_version" rigit\rigit.iss
           if ($LASTEXITCODE) { exit 1 }
           if (Test-Path hotfix) {
-            & $iscc "/DVer=$env:RIGIT_version" rigit\rigit_hotfix.iss
+            & $iscc "/DGameVersion=$env:RIGIT_version" rigit\rigit_hotfix.iss
             if ($LASTEXITCODE) { exit 1 }
           }
           Get-ChildItem installer | Format-Table Name, Length
