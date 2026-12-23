@@ -276,10 +276,22 @@ string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 |
 /// The vehicle you are standing at: your own, or on the test level any of them
 BeamClass@ workTruck()
 {
-    BeamClass@ t = actorById(truckId); if (story) return t;
-    float bd = @t == null ? 1e9f : flat(t.getVehiclePosition(), pos) - 0.5f;
-    for (uint i = 0; i < actors.length(); i++) if (isKind(actors[i], "rigit_pickup")) { float d = flat(actors[i].getVehiclePosition(), pos); if (d < bd) { bd = d; @t = actors[i]; } }
-    return t;
+    return story ? actorById(truckId) : truckHere();
+}
+/// How far a place is from the body of a truck, seen from above: 0 = in it
+float offBody(Rig@ r, BeamClass@ t, vector3 p) { vector3 l = toTruck(t, p); float x = l.x < -1.f ? -1.f - l.x : l.x > r.tail() ? l.x - r.tail() : 0.f, z = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f; return sqrt(x * x + z * z); }
+int hereId = -1;
+/// The truck you stand at and look at, whichever it is. Between two of them it doesn't jump back and forth
+BeamClass@ truckHere()
+{
+    BeamClass@ t = null; float bd = 1e9f;
+    for (uint i = 0; i < actors.length(); i++)
+    {
+        BeamClass@ a = actors[i]; if (!isKind(a, "rigit_pickup") || !hasFrame(a)) continue; float far_ = flat(a.getVehiclePosition(), pos), d = far_;
+        if (far_ < 9.f) { Rig@ r = rigOf(a); d = offBody(r, a, pos) + 0.7f * offBody(r, a, pos + fwd * 1.3f); }
+        if (a.getInstanceId() == hereId) d -= 0.2f; if (d < bd) { bd = d; @t = a; }
+    }
+    if (@t != null) hereId = t.getInstanceId(); return @t == null ? actorById(truckId) : t;
 }
 
 string upper1(string s) { if (s.length() == 0) return s; string c = s.substr(0, 1); uint8 b = c[0]; if (b >= 97 && b <= 122) b -= 32; c[0] = b; return c + s.substr(1); }

@@ -956,9 +956,20 @@ void GameContext::TeleportPlayer(float x, float z)
 
 void GameContext::UpdateGlobalInputEvents()
 {
+    // Rig It: F8 reports a problem
+    if (App::GetInputEngine()->isKeyDownValueBounce(OIS::KC_F8))
+    {
+        App::GetGuiManager()->BugReport.Open();
+    }
+
     // Generic escape key event
     if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_QUIT_GAME))
     {
+        if (App::GetGuiManager()->BugReport.IsVisible())
+        {
+            App::GetGuiManager()->BugReport.Close();
+            return;
+        }
         if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
         {
             if (App::GetGuiManager()->GameAbout.IsVisible())

@@ -137,6 +137,7 @@ set(SOURCE_FILES
         gui/panels/GUI_GameMainMenu.{h,cpp}
         gui/panels/GUI_GameSettings.{h,cpp}
         gui/panels/GUI_RigItSettings.{h,cpp}
+        gui/panels/GUI_BugReport.{h,cpp}
         gui/panels/GUI_MainSelector.{h,cpp}
         gui/panels/GUI_MessageBox.{h,cpp}
         gui/panels/GUI_MultiplayerSelector.{h,cpp}

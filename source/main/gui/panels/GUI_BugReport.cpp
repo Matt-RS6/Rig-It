@@ -1,0 +1,162 @@
+/*
+    This source file is part of Rig It, a game built on Rigs of Rods.
+    Licensed under the GNU General Public License version 3, like the rest.
+*/
+
+#ifdef _WIN32
+#   define NOMINMAX
+#   include <windows.h>
+#endif
+
+#include "GUI_BugReport.h"
+
+#include "Actor.h"
+#include "AppContext.h"
+#include "Character.h"
+#include "Engine.h"
+#include "GameBrand.h"
+#include "GameContext.h"
+#include "GUIManager.h"
+#include "GUIUtils.h"
+#include "PlatformUtils.h"
+
+#include <OgreRenderWindow.h>
+#include <OgreRoot.h>
+#include <OgreTextureManager.h>
+#include <cstring>
+#include <ctime>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+
+using namespace RoR;
+using namespace GUI;
+
+static const char* const WHERE = "https://github.com/Matt-RS6/Rig-It/issues/new";
+
+static std::string Escape(std::string const& s)
+{
+    static const char* H = "0123456789ABCDEF"; std::string o;
+    for (unsigned char c : s) if (std::isalnum(c) || c == '-' || c == '_' || c == '.') o += (char)c; else { o += '%'; o += H[c >> 4]; o += H[c & 15]; }
+    return o;
+}
+
+static bool ToClipboard(std::vector<unsigned char> const& rgb, int w, int h)
+{
+#ifdef _WIN32
+    const size_t row = (size_t(w) * 3 + 3) & ~size_t(3); HGLOBAL mem = GlobalAlloc(GMEM_MOVEABLE, sizeof(BITMAPINFOHEADER) + row * h); if (!mem) return false;
+    unsigned char* p = static_cast<unsigned char*>(GlobalLock(mem)); if (!p) { GlobalFree(mem); return false; }
+    BITMAPINFOHEADER head; std::memset(&head, 0, sizeof(head)); head.biSize = sizeof(head); head.biWidth = w; head.biHeight = h; head.biPlanes = 1; head.biBitCount = 24; head.biCompression = BI_RGB; head.biSizeImage = (DWORD)(row * h);
+    std::memcpy(p, &head, sizeof(head)); p += sizeof(head);
+    for (int y = 0; y < h; y++)
+    {
+        const unsigned char* a = &rgb[size_t(h - 1 - y) * w * 3]; unsigned char* b = p + row * y;
+        for (int x = 0; x < w; x++, a += 3, b += 3) { b[0] = a[2]; b[1] = a[1]; b[2] = a[0]; }
+    }
+    GlobalUnlock(mem); if (!OpenClipboard(nullptr)) { GlobalFree(mem); return false; }
+    EmptyClipboard(); const bool ok = SetClipboardData(CF_DIB, mem) != nullptr; CloseClipboard(); if (!ok) GlobalFree(mem); return ok;
+#else
+    return false;
+#endif
+}
+
+void BugReport::Open()
+{
+    if (m_is_visible) return;
+    m_is_visible = true; m_done = false; m_focus = true; m_text[0] = 0; m_folder.clear();
+    m_paused = App::app_state->getEnum<AppState>() == AppState::SIMULATION && App::sim_state->getEnum<SimState>() == SimState::RUNNING && App::mp_state->getEnum<MpState>() != MpState::CONNECTED;
+    try
+    {
+        Ogre::RenderWindow* win = App::GetAppContext()->GetRenderWindow(); m_width = win->getWidth(); m_height = win->getHeight(); m_pixels.assign(size_t(m_width) * m_height * 3, 0);
+        win->copyContentsToMemory(Ogre::PixelBox(m_width, m_height, 1, Ogre::PF_B8G8R8, m_pixels.data()));
+        if (m_texture) { Ogre::TextureManager::getSingleton().remove(m_texture); m_texture.reset(); }
+        Ogre::Image small; small.loadDynamicImage(m_pixels.data(), m_width, m_height, 1, Ogre::PF_B8G8R8); Ogre::Image copy(small); copy.resize(480, std::max(1, 480 * m_height / std::max(1, m_width)));
+        m_texture = Ogre::TextureManager::getSingleton().loadImage("rigit_bug_picture", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, copy, Ogre::TEX_TYPE_2D, 0);
+    }
+    catch (std::exception& e) { LOG(std::string("[RigIt|BugReport] no picture: ") + e.what()); m_pixels.clear(); m_texture.reset(); }
+    m_where = this->Details(false); // as things are now, not as they are when the text is done
+    if (m_paused) App::GetGameContext()->PushMessage(Message(MSG_SIM_PAUSE_REQUESTED));
+}
+
+void BugReport::Close()
+{
+    m_is_visible = false; m_pixels.clear();
+    if (m_paused && App::app_state->getEnum<AppState>() == AppState::SIMULATION && App::sim_state->getEnum<SimState>() == SimState::PAUSED) App::GetGameContext()->PushMessage(Message(MSG_SIM_UNPAUSE_REQUESTED));
+    m_paused = false;
+}
+
+std::string BugReport::Details(bool all) const
+{
+    std::stringstream o; o << std::fixed << std::setprecision(1);
+    o << "- Build " << GAME_BUILD;
+    if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
+    {
+        ActorPtr t = App::GetGameContext()->GetPlayerActor(); Character* c = App::GetGameContext()->GetPlayerCharacter(); const Ogre::Vector3 p = t ? t->getPosition() : c ? c->getPosition() : Ogre::Vector3::ZERO;
+        o << "\n- " << App::sim_terrain_name->getStr() << " at " << p.x << ", " << p.y << ", " << p.z << (App::rigit_story->getBool() ? "" : ", no story");
+        if (!t) o << ", on foot";
+        else { o << "\n- In " << t->getTruckName() << ", " << t->getSpeed() * 2.23694f << " mph"; if (t->ar_engine) o << ", gear " << t->ar_engine->getGear() << ", " << t->ar_engine->getRPM() << " rpm" << (t->ar_engine->isRunning() ? "" : ", engine off"); }
+        if (!t && c) { float best = 15.f; for (ActorPtr& a : App::GetGameContext()->GetActorManager()->GetActors()) if (a->getPosition().distance(p) < best && a->ar_filename.find("pickup") != std::string::npos) { best = a->getPosition().distance(p); t = a; } }
+        if (t) { std::string parts = t->getSectionConfig(); if (!all && parts.size() > 260) parts = parts.substr(0, 260) + "..."; o << "\n- Parts: " << parts; }
+    }
+    else o << "\n- In the menu";
+    Ogre::RenderSystem* rs = App::GetAppContext()->GetOgreRoot()->getRenderSystem(); Ogre::RenderWindow* win = App::GetAppContext()->GetRenderWindow();
+    if (rs && rs->getCapabilities()) o << "\n- " << rs->getCapabilities()->getDeviceName() << ", " << rs->getName();
+    o << "\n- " << win->getWidth() << " x " << win->getHeight() << ", " << win->getStatistics().avgFPS << " fps";
+    return o.str();
+}
+
+void BugReport::Save()
+{
+    if (!m_folder.empty()) return;
+    const std::time_t time = std::time(nullptr); std::stringstream stamp; stamp << std::put_time(std::localtime(&time), "%Y-%m-%d_%H-%M-%S");
+    const std::string all = PathCombine(App::sys_user_dir->getStr(), "reports"); CreateFolder(all); m_folder = PathCombine(all, stamp.str()); CreateFolder(m_folder);
+    try { if (!m_pixels.empty()) { Ogre::Image im; im.loadDynamicImage(m_pixels.data(), m_width, m_height, 1, Ogre::PF_B8G8R8); im.save(PathCombine(m_folder, "picture.png")); } }
+    catch (std::exception& e) { LOG(std::string("[RigIt|BugReport] picture not saved: ") + e.what()); }
+    std::ofstream f(PathCombine(m_folder, "report.txt")); f << m_text << "\n\n" << this->Details(true) << "\n\nEnd of the log:\n";
+    std::ifstream log(PathCombine(App::sys_logs_dir->getStr(), "RoR.log")); std::vector<std::string> lines; std::string l; while (std::getline(log, l)) lines.push_back(l);
+    for (size_t i = lines.size() > 150 ? lines.size() - 150 : 0; i < lines.size(); i++) f << lines[i] << "\n";
+}
+
+void BugReport::Draw()
+{
+    const ImVec2 screen = ImGui::GetIO().DisplaySize; const float line = ImGui::GetTextLineHeight(), wide = std::min(screen.x * 0.94f, line * 44.f);
+    ImGui::SetNextWindowPos(screen * 0.5f, ImGuiCond_Always, ImVec2(0.5f, 0.5f)); ImGui::SetNextWindowSize(ImVec2(wide, 0.f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.082f, 0.098f, 0.106f, 0.98f)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(line, line)); ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.f);
+    ImGui::Begin("Bug report##rigit", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize);
+    App::GetGuiManager()->RequestGuiCaptureKeyboard(true);
+    ImGui::TextColored(ImVec4(0.94f, 0.73f, 0.24f, 1.f), "REPORT A PROBLEM"); ImGui::Spacing();
+    const float pic = line * 17.f;
+    if (m_texture) { ImGui::Image(reinterpret_cast<ImTextureID>(m_texture->getHandle()), ImVec2(pic, pic * m_height / std::max(1, m_width))); ImGui::SameLine(); }
+    ImGui::BeginGroup();
+    if (!m_done)
+    {
+        ImGui::TextUnformatted("What is wrong? A sentence or two is plenty.");
+        if (m_focus) { ImGui::SetKeyboardFocusHere(); m_focus = false; }
+        ImGui::InputTextMultiline("##what", m_text, sizeof(m_text), ImVec2(-1.f, line * 7.5f));
+    }
+    else
+    {
+        ImGui::PushTextWrapPos(0.f);
+        ImGui::TextUnformatted("Your browser now shows the report, filled in. Click in its text box and press Ctrl+V: the picture is on your clipboard. Then press the green button.");
+        ImGui::Spacing(); ImGui::TextDisabled("Kept here too: %s", m_folder.c_str());
+        ImGui::PopTextWrapPos();
+    }
+    ImGui::EndGroup(); ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing();
+    if (!m_done)
+    {
+        const bool ready = std::strlen(m_text) > 3; if (!ready) ImGui::PushStyleVar(ImGuiStyleVar_Alpha, 0.4f);
+        if (ImGui::Button("Open on GitHub", ImVec2(line * 11.f, 0.f)) && ready)
+        {
+            this->Save(); if (!m_pixels.empty()) ToClipboard(m_pixels, m_width, m_height);
+            std::string title(m_text); title = title.substr(0, title.find('\n')); if (title.size() > 70) title = title.substr(0, 67) + "...";
+            std::string url = std::string(WHERE) + "?title=" + Escape(title) + "&body=" + Escape(std::string(m_text) + "\n\n(paste the picture here: Ctrl+V)\n\n" + m_where); if (url.size() > 2000) { url = url.substr(0, 2000); const size_t cut = url.rfind('%'); if (cut > url.size() - 3) url = url.substr(0, cut); } // Windows cuts long ones off
+            OpenUrlInDefaultBrowser(url); m_done = true;
+        }
+        ImGui::SameLine(); if (ImGui::Button("Only save it", ImVec2(line * 9.f, 0.f)) && ready) { this->Save(); App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, "Report saved in " + m_folder); this->Close(); }
+        if (!ready) ImGui::PopStyleVar();
+        ImGui::SameLine(); if (ImGui::Button("Cancel", ImVec2(line * 7.f, 0.f))) this->Close();
+        ImGui::SameLine(); ImGui::TextDisabled("GitHub needs an account");
+    }
+    else if (ImGui::Button("Back to the game", ImVec2(line * 11.f, 0.f))) this->Close();
+    ImGui::End(); ImGui::PopStyleVar(2); ImGui::PopStyleColor();
+}

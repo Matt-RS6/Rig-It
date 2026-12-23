@@ -287,7 +287,8 @@ void frameStep(float dt)
             aimSpots(t);
             offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse(); lvOffer();
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
-            if (@t != null) { offerPanels(t); offerNap(t); offerSeat(t); }
+            BeamClass@ at = story ? truckHere() : t; if (@at != null) { panelOn = at.getInstanceId(); offerPanels(at); }          // the doors of any truck, not just your own
+            if (@t != null) { offerNap(t); offerSeat(t); }
         }
         updateTutorial(dt); updateJob(dt);
         gasCan(t, dt); serviceEngine(t, dt);
@@ -328,7 +329,7 @@ void doAction(string id, BeamClass@ t)
     else if (houseAction(id)) {}
     else if (seatAction(id, t)) {}
     else if (lvAction(id)) {}
-    else if (panelAction(id, t)) {}
+    else if (panelAction(id, actorById(panelOn))) {}
     else if (napAction(id, t)) {}
     else if (jobAction(id)) {}
     else if (tutorialAction(id)) {}

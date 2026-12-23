@@ -442,6 +442,11 @@ void GUIManager::DrawMainMenuGui()
         this->GameMainMenu.Draw();
     }
 
+    if (this->BugReport.IsVisible())
+    {
+        this->BugReport.Draw();
+    }
+
     if (this->RigItSettings.IsVisible())
     {
         this->RigItSettings.Draw();

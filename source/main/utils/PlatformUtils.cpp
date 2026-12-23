@@ -198,7 +198,7 @@ std::string GetExecutablePath()
 
 void OpenUrlInDefaultBrowser(std::string const& url)
 {
-    std::string buf = "xdg-open " + url;
+    std::string buf = "xdg-open '" + url + "'"; // the callers escape what goes in a query, quotes included
     ::system(buf.c_str());
 }
 

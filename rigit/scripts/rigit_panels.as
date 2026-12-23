@@ -127,7 +127,7 @@ void boardingDoor(BeamClass@ t, int stage) { if (@t == null || !hasFrame(t) || (
 
 // ---------------------------------------------------------------- on foot, at the truck
 
-bool qPanel = false;
+bool qPanel = false; int panelOn = -1;                                             // the truck whose doors are on offer
 bool panelReach(Rig@ r, int p, vector3 l)                                          // l = where you stand, truck coordinates
 {
     float e = r.tail(); if (l.y < -0.6f || l.y > 1.2f) return false;
