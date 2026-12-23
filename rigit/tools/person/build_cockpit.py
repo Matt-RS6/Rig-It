@@ -79,9 +79,9 @@ def wheel():
     p = Piece(); R, r = .190, .0145; n = 24; ring = lambda t: oval(V(R*math.sin(t), 0, R*math.cos(t)), V(math.sin(t), 0, math.cos(t)), V(0, 1, 0), r, r*1.05, 6, 2.1)
     for i in range(n): p.loft(D, [ring(2*math.pi*i/n), ring(2*math.pi*(i+1)/n)], N, auto=True)
     p.loft(D, [oval(V(0, y, 0), V(1, 0, 0), V(0, 0, 1), a, a, 12, 2.4) for y, a in ((-.045, .040), (-.012, .058), (-.004, .050))], N, True, True); p.loft(M, [oval(V(0, y, 0), V(1, 0, 0), V(0, 0, 1), .022, .022, 12, 2.) for y in (-.004, -.001)], N, close1=True)
-    for t in (math.pi/2+.18, -math.pi/2-.18, math.pi): d = V(math.sin(t), 0, math.cos(t)); s = V(math.cos(t), 0, -math.sin(t)); p.box(M, V(-.013, -.004, .040), V(.013, .004, R-.004), N, at=(V(0, -.014, 0), s, V(0, 1, 0), d))
+    for t in (math.pi/2+.18, -math.pi/2-.18, math.pi): d = V(math.sin(t), 0, math.cos(t)); s = V(math.cos(t), 0, -math.sin(t)); p.box(G, V(-.013, -.004, .040), V(.013, .004, R-.004), N, at=(V(0, -.014, 0), s, V(0, 1, 0), d))
     static(p, 'rigit_steer.mesh')
 if __name__ == '__main__':
     dash(); wheel(); needle('rigit_needle_big.mesh', .056); needle('rigit_needle_small.mesh', .030); levers(); p = Piece(); p.box('rigit_ck_dark', V(-.002, -.45, -.002), V(.002, -.446, .002), N); static(p, 'seat2_rigit.mesh')
-    C = {'dark': (.085, .085, .09), 'grey': (.15, .15, .16), 'metal': (.62, .63, .65), 'dial': (.75, .74, .66), 'tan': (.42, .33, .24), 'orange': (.9, .35, .1)}
+    C = {'dark': (.085, .085, .09), 'grey': (.15, .15, .16), 'metal': (.36, .37, .39), 'dial': (.75, .74, .66), 'tan': (.42, .33, .24), 'orange': (.9, .35, .1)}
     open(OUT+'rigit_cockpit.material', 'w').write('\n'.join(f'material rigit_ck_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {c[0]} {c[1]} {c[2]}\n      diffuse {c[0]} {c[1]} {c[2]}\n    }}\n  }}\n}}' for n, c in C.items())+'\n')

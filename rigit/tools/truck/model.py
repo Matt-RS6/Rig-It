@@ -236,11 +236,10 @@ def cab(name, k, wagon=None):
     front_seat_area(part)
     if wagon is not None: wagon_tail(part, XB, name)
 def front_seat_area(part):
-    """Cowl, dash and steering wheel, the same in every cab"""
+    """Cowl and dash, the same in every cab. The steering wheel that turns is a prop of its own (tools/person/build_cockpit.py)"""
     h = Soup(); strip(h, row(XH,hood_z(XH)), row(XD,BELT), BK); h.to(part, solid=.012, face_dir=(0,0,1))
     s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.72,1.13)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
-    ax = V((.55,0,.40)).normalized(); o = V((1.20,-.40,1.02)); u = V((0,1,0)); w = ax.cross(u).normalized()
-    s.tube([o+(u*math.cos(t)+w*math.sin(t))*.185 for t in frange(0,2*math.pi,14)], .014, 4, BK); s.tube([o-ax*.30,o], .022, 6, BK); s.beam(o-u*.18, o+u*.18, .05, .015, up=ax, m=BK); s.to(part)
+    s.to(part)
 
 def wagon_tail(part, x, name):
     s = Soup()

@@ -212,7 +212,7 @@ for tok, x, ks in (('bumper_front',-.95,('A0','A1')),('bumper_rear',.13,('B2','B
 def cockpit(s, xr):
     """Dashboard, steering wheel and the driver's place, hung on the cage of the cab (made by tools/person/build_cockpit.py)"""
     at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {(x-.76)/(xr-.76):.5f}, {(z+.88)/1.76:.5f}, {y-.47:.4f}'
-    s.line('props', at(1.71, .86, .40)+', 0, 0, 0, seat2_rigit.mesh'); s.line('props', at(1.0, 1.0, 0)+', 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300')
+    s.line('props', at(1.71, .86, .40)+', 0, 0, 0, seat2_rigit.mesh'); s.line('props', at(1.0, 1.0, 0)+', 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300')
     for x, y, r, link in ((.468,.105,.056,'engine_speed'), (.332,.105,.056,'engine_tacho'), (.564,.138,.030,'engine_water'), (.564,.072,.030,'engine_oil_pressure'), (.236,.105,.030,'engine_fuel')):
         w = 240                                          # same dials as in tools/person/build_cockpit.py
         s.line('props', at(1.0575, 1+y, x)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .04 else 'small'}.mesh"); s.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')

@@ -211,12 +211,6 @@ void GfxScene::UpdateScene(float dt)
         gfx_actor->UpdateNetLabels(dt);
     }
 
-    // Player avatars
-    for (GfxCharacter* a: m_all_gfx_characters)
-    {
-        a->UpdateCharacterInScene(dt);
-    }
-
     // Actors - update misc visuals
     for (GfxActor* gfx_actor: m_all_gfx_actors)
     {
@@ -238,6 +232,12 @@ void GfxScene::UpdateScene(float dt)
         // Blinkers (turn signals) must always be updated
         gfx_actor->UpdateFlares(dt_actor, (gfx_actor == player_gfx_actor));
     }
+    // Player avatars. Rig It: after the props, or the driver reaches for where the steering wheel was a frame ago
+    for (GfxCharacter* a: m_all_gfx_characters)
+    {
+        a->UpdateCharacterInScene(dt);
+    }
+
     if (player_gfx_actor != nullptr)
     {
         float dt_actor = (!player_gfx_actor->GetSimDataBuffer().simbuf_physics_paused) ? dt : 0.f;
