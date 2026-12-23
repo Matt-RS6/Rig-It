@@ -300,6 +300,7 @@ public:
     void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
+    void              rigitStir();                         //!< Rig It: awake, so what moves on it is seen
     void              setPanel(std::string const& mesh, Ogre::Vector3 hinge_a, Ogre::Vector3 hinge_b, float angle); //!< Rig It: draws a body part turned about a line, truck coordinates; see RigItPanels.cpp
     void              slidePanel(std::string const& mesh, Ogre::Vector3 at, Ogre::Vector3 move);  //!< Rig It: draws a body part moved along, truck coordinates; `at` = somewhere on it
     bool              swingDoor(std::string const& mesh, float angle);                        //!< Rig It: a side door, hinged at its front edge

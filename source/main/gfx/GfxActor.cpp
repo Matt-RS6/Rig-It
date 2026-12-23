@@ -2166,7 +2166,7 @@ bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
     bool found = false;
     for (FlexBody* fb : m_flexbodies)
     {
-        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) { fb->fb_swing = angle; found = true; }
+        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) { if (fb->fb_swing != angle) m_actor->rigitStir(); fb->fb_swing = angle; found = true; }
     }
     return found;
 }

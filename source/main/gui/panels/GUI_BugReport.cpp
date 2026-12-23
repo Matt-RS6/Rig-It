@@ -72,7 +72,8 @@ void BugReport::Open()
         Ogre::RenderWindow* win = App::GetAppContext()->GetRenderWindow(); m_width = win->getWidth(); m_height = win->getHeight(); m_pixels.assign(size_t(m_width) * m_height * 3, 0);
         win->copyContentsToMemory(Ogre::PixelBox(m_width, m_height, 1, Ogre::PF_B8G8R8, m_pixels.data()));
         if (m_texture) { Ogre::TextureManager::getSingleton().remove(m_texture); m_texture.reset(); }
-        Ogre::Image small; small.loadDynamicImage(m_pixels.data(), m_width, m_height, 1, Ogre::PF_B8G8R8); Ogre::Image copy(small); copy.resize(480, std::max(1, 480 * m_height / std::max(1, m_width)));
+        const int w = 480, h = std::max(1, 480 * m_height / std::max(1, m_width)); std::vector<unsigned char> little((size_t)w * h * 3); // Ogre refuses to resize pictures it does not own
+        Ogre::Image::scale(Ogre::PixelBox(m_width, m_height, 1, Ogre::PF_B8G8R8, m_pixels.data()), Ogre::PixelBox(w, h, 1, Ogre::PF_B8G8R8, little.data())); Ogre::Image copy; copy.loadDynamicImage(little.data(), w, h, 1, Ogre::PF_B8G8R8);
         m_texture = Ogre::TextureManager::getSingleton().loadImage("rigit_bug_picture", Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, copy, Ogre::TEX_TYPE_2D, 0);
     }
     catch (std::exception& e) { LOG(std::string("[RigIt|BugReport] no picture: ") + e.what()); m_pixels.clear(); m_texture.reset(); }
@@ -115,7 +116,7 @@ void BugReport::Save()
     try { if (!m_pixels.empty()) { Ogre::Image im; im.loadDynamicImage(m_pixels.data(), m_width, m_height, 1, Ogre::PF_B8G8R8); im.save(PathCombine(m_folder, "picture.png")); } }
     catch (std::exception& e) { LOG(std::string("[RigIt|BugReport] picture not saved: ") + e.what()); }
     std::ofstream f(PathCombine(m_folder, "report.txt")); f << m_text << "\n\n" << this->Details(true) << "\n\nEnd of the log:\n";
-    std::ifstream log(PathCombine(App::sys_logs_dir->getStr(), "RoR.log")); std::vector<std::string> lines; std::string l; while (std::getline(log, l)) lines.push_back(l);
+    std::ifstream log(PathCombine(App::sys_logs_dir->getStr(), "RoR.log")); std::vector<std::string> lines; std::string l; while (std::getline(log, l)) if (l.find("Freetype") == std::string::npos && l.find("ScriptCompiler") == std::string::npos && l.find("Parsing script") == std::string::npos && l.find("Texture '") == std::string::npos && l.find("resource location") == std::string::npos) lines.push_back(l);
     for (size_t i = lines.size() > 150 ? lines.size() - 150 : 0; i < lines.size(); i++) f << lines[i] << "\n";
 }
 

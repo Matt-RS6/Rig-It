@@ -426,6 +426,16 @@ void GUIManager::DrawCommonGui()
     {
         this->RepositorySelector.Draw();
     }
+
+    if (this->BugReport.IsVisible())
+    {
+        this->BugReport.Draw();
+    }
+
+    if (this->RigItSettings.IsVisible())
+    {
+        this->RigItSettings.Draw();
+    }
 }
 
 void GUIManager::DrawMainMenuGui()
@@ -440,16 +450,6 @@ void GUIManager::DrawMainMenuGui()
     if (this->GameMainMenu.IsVisible())
     {
         this->GameMainMenu.Draw();
-    }
-
-    if (this->BugReport.IsVisible())
-    {
-        this->BugReport.Draw();
-    }
-
-    if (this->RigItSettings.IsVisible())
-    {
-        this->RigItSettings.Draw();
     }
 
     if (this->GameSettings.IsVisible())

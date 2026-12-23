@@ -129,6 +129,8 @@ void RigItSettings::DrawDisplay()
     this->Row("Shadow quality");                                             this->Choice("##shq", App::gfx_shadow_quality, {{0, "Low"}, {1, "Medium"}, {2, "High"}, {3, "Very high"}}, true);
     this->Row("Trees and bushes");                                           this->Choice("##veg", App::gfx_vegetation_mode, {{(int)GfxVegetation::NONE, "None"}, {(int)GfxVegetation::x20PERC, "Few"}, {(int)GfxVegetation::x50PERC, "Half"}, {(int)GfxVegetation::FULL, "All"}}, false, true);
     this->Row("Water");                                                      this->Choice("##water", App::gfx_water_mode, {{(int)GfxWaterMode::BASIC, "Simple"}, {(int)GfxWaterMode::REFLECT, "Mirrors the shore"}}, false, true);
+    this->Row("Traffic");                                                    this->Slider("##traffic", App::rigit_traffic, 0, 1.5f, 100.f, "%.0f %%");
+    this->Row("People");                                                     this->Slider("##people", App::rigit_people, 0, 1.5f, 100.f, "%.0f %%");
     this->Row("Texture sharpness");                                          this->Choice("##aniso", App::gfx_anisotropy, {{1, "Low"}, {4, "Medium"}, {8, "High"}, {16, "Best"}}, true);
     this->Row("Reflections on paint");                                       this->Toggle("##env", App::gfx_envmap_enabled, true);
     this->Row("Smoke, dust and steam");                                      { bool on = App::gfx_particles_mode->getInt() != 0; if (ImGui::Checkbox("##part", &on)) App::gfx_particles_mode->setVal(on ? 1 : 0); ImGui::PopItemWidth(); }
@@ -175,6 +177,6 @@ void RigItSettings::Draw()
     ImGui::Separator();
     if (m_restart) ImGui::TextColored(GOLD, "Some of this takes effect after you restart the game."); else if (m_new_map) ImGui::TextColored(GOLD, "Some of this takes effect the next time a game is loaded."); else ImGui::TextColored(DIM, "Changes are saved by themselves.");
     if (ImGui::Button("Back", ImVec2(line * 8.f, 0.f))) this->Close();
-    ImGui::SameLine(ImGui::GetWindowWidth() - line * 12.f); if (ImGui::Button("All settings...", ImVec2(line * 11.f, 0.f))) { m_is_visible = false; App::GetGuiManager()->GameSettings.SetVisible(true); }
+    ImGui::SameLine(ImGui::GetWindowWidth() - line * 12.f); if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU && ImGui::Button("All settings...", ImVec2(line * 11.f, 0.f))) { m_is_visible = false; App::GetGuiManager()->GameSettings.SetVisible(true); }
     ImGui::End(); ImGui::PopStyleVar(2); ImGui::PopStyleColor();
 }

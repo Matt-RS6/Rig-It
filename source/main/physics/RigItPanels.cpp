@@ -40,6 +40,9 @@ RigItSpot Actor::rigitSpot(Vector3 const& local)
     return s;
 }
 
+/// A vehicle at rest is not drawn anew. Something on it moves: it has to be
+void Actor::rigitStir() { if (ar_state == ActorState::LOCAL_SLEEPING) ar_state = ActorState::LOCAL_SIMULATED; if (ar_state == ActorState::LOCAL_SIMULATED) ar_sleep_counter = 0.f; }
+
 void Actor::setPanel(std::string const& mesh, Vector3 hinge_a, Vector3 hinge_b, float angle)
 {
     if (!m_gfx_actor) return;
@@ -47,6 +50,7 @@ void Actor::setPanel(std::string const& mesh, Vector3 hinge_a, Vector3 hinge_b, 
     {
         if (fb->getOrigMeshName() != mesh) continue;
         if (fb->fb_hinge == 0.f && angle != 0.f) { fb->fb_hinge_a = this->rigitSpot(hinge_a); fb->fb_hinge_b = this->rigitSpot(hinge_b); }
+        if (fb->fb_hinge != angle) this->rigitStir();
         fb->fb_hinge = angle;
     }
 }
@@ -57,7 +61,7 @@ void Actor::slidePanel(std::string const& mesh, Vector3 at, Vector3 move)
     for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
     {
         if (fb->getOrigMeshName() != mesh) continue;
-        fb->fb_slide = move.squaredLength() > 1e-7f; if (fb->fb_slide) { fb->fb_slide_a = this->rigitSpot(at); fb->fb_slide_b = this->rigitSpot(at + move); }
+        this->rigitStir(); fb->fb_slide = move.squaredLength() > 1e-7f; if (fb->fb_slide) { fb->fb_slide_a = this->rigitSpot(at); fb->fb_slide_b = this->rigitSpot(at + move); }
     }
 }
 

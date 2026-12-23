@@ -443,7 +443,7 @@ void drawWindow()
     {
         if (state == ROPE_IDLE)
         {
-            ImGui::Text("Park within 10 m of another truck.");
+            ImGui::Text("Park within 30 feet of another truck.");
             if (ImGui::Button("I'm towing")) tryHook(true);
             ImGui::SameLine();
             if (ImGui::Button("Tow me")) tryHook(false);
@@ -461,9 +461,9 @@ void drawWindow()
         if (note != "") ImGui::Text(note);
 
         ImGui::Separator();
-        ImGui::Text("Rope: " + formatFloat(ropeLength, "", 0, 1) + " m, stretch " + formatFloat(stretch, "", 0, 2) + " m, lag " + formatFloat(cfgLag, "", 0, 2) + " s");
-        ImGui::Text("Pull: " + formatFloat(tension / 1000.f, "", 0, 1) + " kN");
-        ImGui::Text("Peak: " + formatFloat(peakTension / 1000.f, "", 0, 1) + " kN, " + formatFloat(peakStretch, "", 0, 2) + " m");
+        ImGui::Text("Rope: " + formatFloat(ropeLength * 3.281f, "", 0, 0) + " ft, stretch " + formatFloat(stretch * 39.37f, "", 0, 0) + " in, lag " + formatFloat(cfgLag, "", 0, 2) + " s");
+        ImGui::Text("Pull: " + formatFloat(tension * 0.2248f, "", 0, 0) + " lb");
+        ImGui::Text("Peak: " + formatFloat(peakTension * 0.2248f, "", 0, 0) + " lb, " + formatFloat(peakStretch * 39.37f, "", 0, 0) + " in");
 
         if (ImGui::CollapsingHeader("Settings"))
         {
@@ -487,7 +487,7 @@ void drawStoryPanel()
     {
         ImGui::SetWindowFontScale(1.2f);
         if (state == ROPE_IDLE) ImGui::Text("G: hook up the tow rope");
-        else ImGui::Text("Tow rope " + formatFloat(tension / 1000.f, "", 0, 1) + " kN    G: unhook");
+        else ImGui::Text("Tow rope " + formatFloat(tension * 0.2248f, "", 0, 0) + " lb    G: unhook");
         if (note != "") ImGui::Text(note);
     }
     ImGui::End();
