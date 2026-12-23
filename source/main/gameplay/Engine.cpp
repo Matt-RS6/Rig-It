@@ -1502,7 +1502,8 @@ void Engine::UpdateInputEvents(float dt)
     }
     m_key_pressed = key_pressed;
 
-    if (App::GetInputEngine()->getEventBoolValue(EV_TRUCK_STARTER) && !m_start_blocked && this->hasContact() && !this->isRunning())
+    const bool turning = App::GetInputEngine()->getEventBoolValue(EV_TRUCK_STARTER) || m_script_starter; m_script_starter = false;
+    if (turning && !m_start_blocked && this->hasContact() && !this->isRunning())
     {
         m_starter = true;
         if (!m_engine_is_electric)

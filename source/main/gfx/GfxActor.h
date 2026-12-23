@@ -127,6 +127,11 @@ public:
     void                 UpdateSimDataBuffer(); //!< Copies sim. data from `Actor` to `GfxActor` for later update
     ActorSB&             GetSimDataBuffer() { return m_simbuf; }
     NodeSB*              GetSimNodeBuffer() { return m_simbuf.simbuf_nodes.data(); }
+    /// Rig It: from `NodeSB::Local` to the world. Do it once per object, as late as possible
+    Ogre::Vector3        ToWorld(Ogre::Vector3 const& local) const { return m_simbuf.simbuf_origin + local; }
+    /// The nearest place to `local` which the world can express exactly. A mesh put there, with vertices around it, comes out exact
+    Ogre::Vector3        OnGrid(Ogre::Vector3 const& local) const { return this->ToWorld(local) - m_simbuf.simbuf_origin; }
+    Ogre::Vector3        ga_eye_shift = Ogre::Vector3::ZERO; //!< What rounding did to the camera in this truck; the truck goes along, so the cab stands still around you
 
     // Internal updates
 

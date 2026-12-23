@@ -69,13 +69,13 @@ FlexBody::FlexBody(
 
     if (m_node_center != NODENUM_INVALID)
     {
-        Vector3 diffX = nodes[nx].AbsPosition-nodes[ref].AbsPosition;
-        Vector3 diffY = nodes[ny].AbsPosition-nodes[ref].AbsPosition;
+        Vector3 diffX = nodes[nx].Local-nodes[ref].Local;
+        Vector3 diffY = nodes[ny].Local-nodes[ref].Local;
 
         normal = (diffY.crossProduct(diffX)).normalisedCopy();
 
         // position
-        position = nodes[ref].AbsPosition + offset.x * diffX + offset.y * diffY;
+        position = nodes[ref].Local + offset.x * diffX + offset.y * diffY;
         position = position + offset.z * normal;
 
         // orientation
@@ -87,7 +87,7 @@ FlexBody::FlexBody(
     {
         // special case!
         normal = Vector3::UNIT_Y;
-        position = nodes[0].AbsPosition + offset;
+        position = nodes[0].Local + offset;
         orientation = rot;
     }
 
@@ -394,7 +394,7 @@ FlexBody::FlexBody(
                 int closest_node_index = -1;
                 for (auto node_index : node_indices)
                 {
-                    float node_distance = vertices[i].squaredDistance(nodes[node_index].AbsPosition);
+                    float node_distance = vertices[i].squaredDistance(nodes[node_index].Local);
                     if (node_distance < closest_node_distance)
                     {
                         closest_node_distance = node_distance;
@@ -417,7 +417,7 @@ FlexBody::FlexBody(
                     {
                         continue;
                     }
-                    float node_distance = vertices[i].squaredDistance(nodes[node_index].AbsPosition);
+                    float node_distance = vertices[i].squaredDistance(nodes[node_index].Local);
                     if (node_distance < closest_node_distance)
                     {
                         closest_node_distance = node_distance;
@@ -434,17 +434,17 @@ FlexBody::FlexBody(
                 //search another close, orthogonal node as the Y vector
                 closest_node_distance = std::numeric_limits<float>::max();
                 closest_node_index = -1;
-                Vector3 vx = (nodes[m_locators[i].nx].AbsPosition - nodes[m_locators[i].ref].AbsPosition).normalisedCopy();
+                Vector3 vx = (nodes[m_locators[i].nx].Local - nodes[m_locators[i].ref].Local).normalisedCopy();
                 for (auto node_index : node_indices)
                 {
                     if (node_index == m_locators[i].ref || node_index == m_locators[i].nx)
                     {
                         continue;
                     }
-                    float node_distance = vertices[i].squaredDistance(nodes[node_index].AbsPosition);
+                    float node_distance = vertices[i].squaredDistance(nodes[node_index].Local);
                     if (node_distance < closest_node_distance)
                     {
-                        Vector3 vt = (nodes[node_index].AbsPosition - nodes[m_locators[i].ref].AbsPosition).normalisedCopy();
+                        Vector3 vt = (nodes[node_index].Local - nodes[m_locators[i].ref].Local).normalisedCopy();
                         float cost = vx.dotProduct(vt);
                         if (std::abs(cost) > std::sqrt(2.0f) / 2.0f)
                         {
@@ -463,17 +463,17 @@ FlexBody::FlexBody(
             }
 
             Matrix3 mat;
-            Vector3 diffX = nodes[m_locators[i].nx].AbsPosition-nodes[m_locators[i].ref].AbsPosition;
-            Vector3 diffY = nodes[m_locators[i].ny].AbsPosition-nodes[m_locators[i].ref].AbsPosition;
+            Vector3 diffX = nodes[m_locators[i].nx].Local-nodes[m_locators[i].ref].Local;
+            Vector3 diffY = nodes[m_locators[i].ny].Local-nodes[m_locators[i].ref].Local;
 
             mat.SetColumn(0, diffX);
             mat.SetColumn(1, diffY);
-            mat.SetColumn(2, (diffX.crossProduct(diffY)).normalisedCopy()); // Old version: mat.SetColumn(2, nodes[loc.nz].AbsPosition-nodes[loc.ref].AbsPosition);
+            mat.SetColumn(2, (diffX.crossProduct(diffY)).normalisedCopy()); // Old version: mat.SetColumn(2, nodes[loc.nz].Local-nodes[loc.ref].Local);
 
             mat = mat.Inverse();
 
             //compute coordinates in the newly formed Euclidean basis
-            m_locators[i].coords = mat * (vertices[i] - nodes[m_locators[i].ref].AbsPosition);
+            m_locators[i].coords = mat * (vertices[i] - nodes[m_locators[i].ref].Local);
 
             // that's it!
         }
@@ -500,19 +500,19 @@ FlexBody::FlexBody(
     //okay, show the mesh now
     m_scene_node=App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode();
     m_scene_node->attachObject(ent);
-    m_scene_node->setPosition(position);
+    m_scene_node->setPosition(m_gfx_actor->ToWorld(position));
 
     if (preloaded_from_cache == nullptr)
     {
         for (int i=0; i<(int)m_vertex_count; i++)
         {
             Matrix3 mat;
-            Vector3 diffX = nodes[m_locators[i].nx].AbsPosition-nodes[m_locators[i].ref].AbsPosition;
-            Vector3 diffY = nodes[m_locators[i].ny].AbsPosition-nodes[m_locators[i].ref].AbsPosition;
+            Vector3 diffX = nodes[m_locators[i].nx].Local-nodes[m_locators[i].ref].Local;
+            Vector3 diffY = nodes[m_locators[i].ny].Local-nodes[m_locators[i].ref].Local;
 
             mat.SetColumn(0, diffX);
             mat.SetColumn(1, diffY);
-            mat.SetColumn(2, diffX.crossProduct(diffY).normalisedCopy()); // Old version: mat.SetColumn(2, nodes[loc.nz].AbsPosition-nodes[loc.ref].AbsPosition);
+            mat.SetColumn(2, diffX.crossProduct(diffY).normalisedCopy()); // Old version: mat.SetColumn(2, nodes[loc.nz].Local-nodes[loc.ref].Local);
 
             mat = mat.Inverse();
 
@@ -629,29 +629,30 @@ void FlexBody::computeFlexbody()
     // compute the local center
     if (m_node_center >= 0)
     {
-        Vector3 diffX = nodes[m_node_x].AbsPosition - nodes[m_node_center].AbsPosition;
-        Vector3 diffY = nodes[m_node_y].AbsPosition - nodes[m_node_center].AbsPosition;
+        Vector3 diffX = nodes[m_node_x].Local - nodes[m_node_center].Local;
+        Vector3 diffY = nodes[m_node_y].Local - nodes[m_node_center].Local;
         Ogre::Vector3 flexit_normal = fast_normalise(diffY.crossProduct(diffX));
 
-        m_flexit_center = nodes[m_node_center].AbsPosition + m_center_offset.x * diffX + m_center_offset.y * diffY;
+        m_flexit_center = nodes[m_node_center].Local + m_center_offset.x * diffX + m_center_offset.y * diffY;
         m_flexit_center += m_center_offset.z * flexit_normal;
     }
     else
     {
-        m_flexit_center = nodes[0].AbsPosition;
+        m_flexit_center = nodes[0].Local;
     }
+    m_flexit_center = m_gfx_actor->OnGrid(m_flexit_center);
 
     for (int i=0; i<(int)m_vertex_count; i++)
     {
-        Vector3 diffX = nodes[m_locators[i].nx].AbsPosition - nodes[m_locators[i].ref].AbsPosition;
-        Vector3 diffY = nodes[m_locators[i].ny].AbsPosition - nodes[m_locators[i].ref].AbsPosition;
+        Vector3 diffX = nodes[m_locators[i].nx].Local - nodes[m_locators[i].ref].Local;
+        Vector3 diffY = nodes[m_locators[i].ny].Local - nodes[m_locators[i].ref].Local;
         Vector3 nCross = fast_normalise(diffX.crossProduct(diffY)); //nCross.normalise();
 
         m_dst_pos[i].x = diffX.x * m_locators[i].coords.x + diffY.x * m_locators[i].coords.y + nCross.x * m_locators[i].coords.z;
         m_dst_pos[i].y = diffX.y * m_locators[i].coords.x + diffY.y * m_locators[i].coords.y + nCross.y * m_locators[i].coords.z;
         m_dst_pos[i].z = diffX.z * m_locators[i].coords.x + diffY.z * m_locators[i].coords.y + nCross.z * m_locators[i].coords.z;
 
-        m_dst_pos[i] += nodes[m_locators[i].ref].AbsPosition - m_flexit_center;
+        m_dst_pos[i] += nodes[m_locators[i].ref].Local - m_flexit_center;
 
         m_dst_normals[i].x = diffX.x * m_src_normals[i].x + diffY.x * m_src_normals[i].y + nCross.x * m_src_normals[i].z;
         m_dst_normals[i].y = diffX.y * m_src_normals[i].x + diffY.y * m_src_normals[i].y + nCross.y * m_src_normals[i].z;
@@ -667,19 +668,19 @@ void FlexBody::computeFlexbody()
         float front = -1e9f, middle = 0.f;
         for (int i=0; i<(int)m_vertex_count; i++) { front = std::max(front, m_dst_pos[i].dotProduct(fb_swing_ahead)); middle += m_dst_pos[i].dotProduct(side); }
         middle /= m_vertex_count;
-        const float truck_middle = (nodes[0].AbsPosition - m_flexit_center).dotProduct(side), out = middle > truck_middle ? 1.f : -1.f;
+        const float truck_middle = (nodes[0].Local - m_flexit_center).dotProduct(side), out = middle > truck_middle ? 1.f : -1.f;
         const Vector3 hinge = fb_swing_ahead * (front - 0.02f) + side * (middle + out * 0.05f);
         const Quaternion turn(Radian(fb_swing * out), fb_swing_up); // the back edge goes outwards
         for (int i=0; i<(int)m_vertex_count; i++) { m_dst_pos[i] = hinge + turn * (m_dst_pos[i] - hinge); m_dst_normals[i] = turn * m_dst_normals[i]; }
     }
     if (fb_slide)
     {
-        auto at = [nodes](int n) { return nodes[n].AbsPosition; }; const Vector3 by = fb_slide_b.Where(at) - fb_slide_a.Where(at);
+        auto at = [nodes](int n) { return nodes[n].Local; }; const Vector3 by = fb_slide_b.Where(at) - fb_slide_a.Where(at);
         for (int i=0; i<(int)m_vertex_count; i++) m_dst_pos[i] += by;
     }
     if (std::abs(fb_hinge) > 0.0005f)
     {
-        auto at = [nodes](int n) { return nodes[n].AbsPosition; };
+        auto at = [nodes](int n) { return nodes[n].Local; };
         const Vector3 a = fb_hinge_a.Where(at), b = fb_hinge_b.Where(at), hinge = a - m_flexit_center; const Quaternion turn(Radian(fb_hinge), (b - a).normalisedCopy());
         for (int i=0; i<(int)m_vertex_count; i++) { m_dst_pos[i] = hinge + turn * (m_dst_pos[i] - hinge); m_dst_normals[i] = turn * m_dst_normals[i]; }
     }
@@ -706,7 +707,7 @@ void FlexBody::pickDecal(Vector3 const& from, Vector3 const& dir, DecalHit& best
 {
     if (!m_scene_node || !m_scene_entity) return;
     std::shared_ptr<const PaintPanel> panel = PaintPanel::Get(m_orig_mesh_name, m_scene_entity->getMesh()->getGroup());
-    if (panel->pos.size() == m_vertex_count) PickPanel(*panel, m_dst_pos, m_flexit_center, m_to_truck, from, dir, best);
+    if (panel->pos.size() == m_vertex_count) PickPanel(*panel, m_dst_pos, m_gfx_actor->ToWorld(m_flexit_center), m_to_truck, from, dir, best);
 }
 
 void FlexBody::updateFlexbodyVertexBuffers()
@@ -739,7 +740,7 @@ void FlexBody::updateFlexbodyVertexBuffers()
         m_blend_changed = false;
     }
 
-    m_scene_node->setPosition(m_flexit_center);
+    m_scene_node->setPosition(m_gfx_actor->ToWorld(m_flexit_center));
 }
 
 void FlexBody::reset()
@@ -765,6 +766,12 @@ void FlexBody::writeBlend()
         m_submesh_vbufs_color[i]->writeData(0, m_submesh_vbufs_vertex_counts[i]*sizeof(ARGB), (void*)cpt, true);
         cpt+=m_submesh_vbufs_vertex_counts[i];
     }
+}
+
+Vector3 FlexBody::getVertexPos(int vert)
+{
+    ROR_ASSERT((size_t)vert < m_vertex_count);
+    return m_gfx_actor->ToWorld(m_dst_pos[vert] + m_flexit_center);
 }
 
 void FlexBody::updateBlend() //so easy!

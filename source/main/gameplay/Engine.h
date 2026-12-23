@@ -104,10 +104,12 @@ public:
     // Rig It: fuel (litres). Electric engines don't use it.
     float          getFuel() const { return m_fuel; }
     float          getFuelCapacity() const { return m_fuel_capacity; }
+    void           holdStarter() { m_script_starter = true; }                                                             //!< Rig It: a hand on the key, for this frame
     void           setStartBlocked(bool v) { m_start_blocked = v; if (v && m_engine_is_running) this->stopEngine(); } //!< Rig It: no key, dead battery...
     void           switchOff();                            //!< Rig It: engine off and silent, key still in; the pedal starts it again
     void           takeOver(Engine& old);                  //!< Rig It: same engine, rebuilt vehicle
     bool           isStartBlocked() const { return m_start_blocked; }
+    bool           m_script_starter = false;
     void           setFuel(float litres);
     float          addFuel(float litres);          //!< Returns how much actually went in
     void           setFuelCapacity(float litres);

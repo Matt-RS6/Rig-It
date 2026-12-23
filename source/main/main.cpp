@@ -2016,7 +2016,7 @@ int main(int argc, char *argv[])
                 if (!App::GetGuiManager()->GameControls.IsInteractiveKeyBindingActive())
                 {
                     if (!App::GetGuiManager()->MainSelector.IsVisible() && !App::GetGuiManager()->MultiplayerSelector.IsVisible() &&
-                        !App::GetGuiManager()->GameSettings.IsVisible() && !App::GetGuiManager()->GameControls.IsVisible() &&
+                        !App::GetGuiManager()->GameSettings.IsVisible() && !App::GetGuiManager()->RigItSettings.IsVisible() && !App::GetGuiManager()->GameControls.IsVisible() &&
                         !App::GetGuiManager()->GameAbout.IsVisible() && !App::GetGuiManager()->RepositorySelector.IsVisible())
                     {
                         App::GetGameContext()->HandleSavegameHotkeys();

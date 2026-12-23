@@ -94,6 +94,7 @@ def build_frame(n):
     FR.append(dict(at=P, st=st, back=back, far=far, sec=s))
 for n in range(4): build_frame(n)
 
+TIP = -1                                                 # which side the tailpipe is on: 1 = left
 def bolt(n, s, nodes, g='mount', near=2, across=True, only=None):
     """Tie each node to the frame around it: the nearest stations, both rail nodes, and one across for sideways hold"""
     F = FR[n]
@@ -156,19 +157,21 @@ for n in range(4):
         section(f'diff&f{n}&{c}').body('diff', ['ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU'], XR(n), -L)
         section(f'driveshaft&f{n}&{c}').body(f'driveshaft_{n}{q}', ['tr_R','tr_T','tr_L','tr_K','ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU','fr_A3Rd','fr_A3Ld','fr_A4Rd','fr_A4Ld']+[f"fr_{F['back']}{sd}d" for sd in 'RL'])
     fr = [f'fr_{k}{sd}{v}' for k, _ in F['st'] for sd in 'RL' for v in 'ud']
-    section(f'exhaust&f{n}').body('exhaust_%d' % n, fr); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
-    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), 1.65)
+    q = section(f'exhaust&f{n}'); q.body('exhaust_%d' % n, fr); pipe = {'ex_T': (XR(n)-.30,.41,TIP*.97), 'ex_D': (XR(n)-.42,.41,TIP*.70)}       # the end of the tailpipe, where the smoke comes out
+    for k, at in pipe.items(): q.node(k, *at, 2)
+    q.beam('ex_T','ex_D','mount'); bolt(n, q, pipe); q.line('exhausts', 'ex_T, ex_D, 1, default'); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
+    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.65))
 for sd, g in SIDE:
     for c, L, q in LIFT:
         s = section(f'hub_{sd}&{c}'); H = {}
-        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70)): H[f'h{sd}_{k}'] = (x, y-L, z*g)
+        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70-T_('ACK', 0.))): H[f'h{sd}_{k}'] = (x, y-L, z*g)
         for k, p in H.items(): s.node(k, *p, 14 if k[-2:] in ('AI','AO') else 9)
         s.mesh(H, 'susp')
         for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
         s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
         s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL'], dy=-L); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU'], dy=-L); s.body('knuckle_'+sd, H, dy=-L); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'], dy=-L)
         section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']+([f'fr_UR{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'] if L else [])); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
-    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), 1.3)
+    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', 1.3))
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
@@ -210,9 +213,9 @@ def cockpit(s, xr):
     """Dashboard, steering wheel and the driver's place, hung on the cage of the cab (made by tools/person/build_cockpit.py)"""
     at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {(x-.76)/(xr-.76):.5f}, {(z+.88)/1.76:.5f}, {y-.47:.4f}'
     s.line('props', at(1.71, .86, .40)+', 0, 0, 0, seat2_rigit.mesh'); s.line('props', at(1.0, 1.0, 0)+', 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300')
-    for x, y, r, link in ((.505,.105,.056,'engine_speed'), (.345,.105,.056,'engine_tacho'), (.425,.148,.0185,'engine_water'), (.425,.105,.0185,'engine_oil_pressure'), (.425,.062,.0185,'engine_fuel')):
-        w = 240 if r > .03 else 110                      # same dials as in tools/person/build_cockpit.py
-        s.line('props', at(1.0575, 1+y, x)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); s.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
+    for x, y, r, link in ((.468,.105,.056,'engine_speed'), (.332,.105,.056,'engine_tacho'), (.564,.138,.030,'engine_water'), (.564,.072,.030,'engine_oil_pressure'), (.236,.105,.030,'engine_fuel')):
+        w = 240                                          # same dials as in tools/person/build_cockpit.py
+        s.line('props', at(1.0575, 1+y, x)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .04 else 'small'}.mesh"); s.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
     q = section(f'{s.cond}&!trans_m5'); q.line('props', at(1.2143, 1.0985, .40)+', 14, 0, 31, rigit_lever_col.mesh'); q.line('props', 'add_animation -7, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-rotation')      # P R N D 2 1
     q = section(f'{s.cond}&trans_m5'); q.line('props', at(1.36, .60, 0)+', 8, 0, -12, rigit_lever_floor.mesh'); q.line('props', 'add_animation 7, 0, 0, source: shifterman1, mode: x-rotation'); q.line('props', 'add_animation 24, 0, 0, source: shifterman2, mode: z-rotation')
 # ---------------------------------------------------------------- cabs

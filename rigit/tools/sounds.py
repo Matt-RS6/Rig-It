@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes every Rig It sound from scratch (nothing is recorded or copied) and writes rigit/sounds/*.wav.
+"""Makes the Rig It sounds from scratch (all but the few in sounds_recorded.py) and writes rigit/sounds/*.wav.
 Engines are built the way they make noise: one pressure pulse per firing, through the exhaust pipe and muffler, plus
 intake, valve train and fan. TARGET is the balance between deep and high tones each one should end up with."""
 import os, sys, math, wave, zlib
@@ -7,7 +7,9 @@ import numpy as np
 SR = 44100; OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sounds')
 OCT = np.array([31.5*2**k for k in range(9)])
 def seed(name): return np.random.default_rng(zlib.crc32(name.encode()))
+RECORDED = tuple(f'rigit_{n}' for k in ('i4','v6','v8','d4','d6') for n in (f'starter_{k}', f'starter_{k}_in', f'starter_{k}_out'))+('rigit_i4_catch','rigit_v6_catch','rigit_v8_catch','rigit_key_on','rigit_lift_on','rigit_lift_up','rigit_lift_off','rigit_lift_down')  # sounds_recorded.py
 def save(name, a, peak=.89, rms=None):
+    if name in RECORDED: return
     a = np.asarray(a, float); a = a-a.mean()
     if rms: a = a*rms/np.sqrt((a**2).mean()); a = np.tanh(a*1.05)/1.05 if abs(a).max() > .95 else a
     else: a = a*peak/max(1e-9, abs(a).max())

@@ -16,11 +16,14 @@ BeamClass@ theLift()
 float liftHeight(BeamClass@ l) { float h = l.getNodePosition(CARRIAGE_HI).y - l.getNodePosition(RAIL_BOTTOM).y - REST_GAP; return h < 0.f ? 0.f : h; }
 /// Wheels off the ground on the pads: nobody climbs in, and nobody drives off two metres of nothing
 bool upOnLift(BeamClass@ t) { BeamClass@ l = theLift(); return @l != null && @t != null && flat(t.getVehiclePosition(), gLift) < 3.5f && liftHeight(l) > 0.15f; }
+float liftSince = 0; // when it was switched
 void runLift(BeamClass@ l, int dir)
 {
+    if (dir != liftGoing) { liftSince = now; if (dir > 0) play("lift_on", liftBox()); else if (liftGoing > 0) play("lift_off", liftBox()); }
     liftGoing = dir;
     l.setCommandScriptInput(CMD_UP, dir > 0 ? 1.f : 0.f); l.setCommandScriptInput(CMD_DOWN, dir < 0 ? 1.f : 0.f);
 }
+vector3 liftBox() { return garagePoint(0.65f, 2.05f, 1.2f); }
 bool atControls = false;
 bool facing(vector3 p, float least) { vector3 d(p.x - pos.x, 0, p.z - pos.z); return d.length() < 0.5f || d.normalisedCopy().dotProduct(fwd) > least; }
 /// Returns true while the player is at the control box (nothing else is offered there)
@@ -31,7 +34,7 @@ bool updateLift(float dt)
     float h = liftHeight(l);
     if (liftGoing != 0)
     {
-        runLift(l, liftGoing); playLoop(liftGoing > 0 ? "lift_up" : "lift_down", garagePoint(0.65f, 2.05f, 1.2f));
+        runLift(l, liftGoing); playLoop(liftGoing > 0 ? "lift_up" : "lift_down", liftBox(), clamp((now - liftSince - 0.25f) / 0.45f, 0.f, 1.f)); // the motor runs up first
         hookTimer -= dt;
         if (hookTimer <= 0.f)       // pads grab the frame on the way up, let go when the wheels are back down
         {
@@ -50,6 +53,6 @@ bool updateLift(float dt)
     if (eEdge && !eSpent) { eSpent = true; runLift(l, liftGoing > 0 ? 0 : 1); }
     if (qEdge) runLift(l, liftGoing < 0 ? 0 : -1);
     offId = "lift"; offHold = 0; offText = liftGoing > 0 ? "Stop" : "Raise"; 
-    sideHint = "Q: " + (liftGoing < 0 ? "stop" : "lower") + "      Lift " + formatFloat(h, "", 0, 2) + " m" + (liftGoing > 0 ? "  RAISING" : liftGoing < 0 ? "  LOWERING" : "");
+    sideHint = "Q: " + (liftGoing < 0 ? "stop" : "lower") + "      Lift " + feetIn(h) + (liftGoing > 0 ? "  RAISING" : liftGoing < 0 ? "  LOWERING" : "");
     return true;
 }

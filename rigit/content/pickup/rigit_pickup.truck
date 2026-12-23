@@ -11860,16 +11860,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12083,16 +12083,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12306,16 +12306,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12529,16 +12529,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_single.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -12834,16 +12834,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -13149,16 +13149,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -13464,16 +13464,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -13779,16 +13779,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_ext.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14080,16 +14080,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14381,16 +14381,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14682,16 +14682,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -14983,16 +14983,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cab_crew.mesh
 forset names cb_F0R cb_F1R cb_F0L cb_F1L cb_M0R cb_M1R cb_M0L cb_M1L cb_R0R cb_R1R cb_R0L cb_R1L cb_TFR cb_TRR cb_TFL cb_TRL
@@ -15444,16 +15444,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -15932,16 +15932,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -16420,16 +16420,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -16908,16 +16908,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -17481,16 +17481,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -18068,16 +18068,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -18655,16 +18655,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -19242,16 +19242,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -19815,16 +19815,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -20388,16 +20388,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -20961,16 +20961,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -21534,16 +21534,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -22198,16 +22198,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -22866,16 +22866,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -23534,16 +23534,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -24202,16 +24202,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -24830,16 +24830,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -25458,16 +25458,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -26086,16 +26086,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -26714,16 +26714,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -27382,16 +27382,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -28050,16 +28050,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -28718,16 +28718,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -29386,16 +29386,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -30014,16 +30014,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -30642,16 +30642,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -31270,16 +31270,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r
@@ -31898,16 +31898,16 @@ cinecam
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
 cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.76591, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.68864, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6780, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.6350, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.74148, 0.5920, 55.0, 0, 0, rigit_needle_small.mesh
-add_animation -110, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6680, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.82045, 0.6020, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.63409, 0.6350, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 flares
 cb_R0R, cb_R1R, cb_R0L, 0.7200, 0.0030, b
 cb_R0R, cb_R1R, cb_R0L, 0.6300, 0.0030, r

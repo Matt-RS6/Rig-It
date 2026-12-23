@@ -1,0 +1,75 @@
+// Rig It: in the driver's seat, through your own eyes. The mouse looks around; what you look at you can use, with E or a click:
+// the ignition key, the radio, whatever lies on the seat beside you. Included by rigit_game.as.
+
+const vector3 CAB_KEY(1.062f, 1.024f, 0.160f), CAB_RADIO(1.062f, 1.027f, 0.f);       // on the dash, see tools/person/build_cockpit.py
+const array<vector3> CAB_SEAT = {vector3(1.66f, 0.80f, -0.42f), vector3(1.70f, 0.80f, -0.05f)};       // the free places beside the driver
+class OnSeat { int id = -1; int truck = -1; int place = 0; float turn = 0.f; OnSeat(int i, int t, int p, float r) { id = i; truck = t; place = p; turn = r; } }
+array<OnSeat@> onSeat_; int cabTake = -1; bool cabMouse = false, cabMouseWas = false; float cabHeld = 0.f; bool cabFresh = false; string cabAim = ""; bool radioOn = false;
+
+OnSeat@ seatThing(int id) { for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].id == id) return onSeat_[i]; return null; }
+bool onSeat(int id) { return @seatThing(id) != null; }
+int seatFree(BeamClass@ t) { for (uint p = 0; p < CAB_SEAT.length(); p++) { bool taken = false; for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId() && onSeat_[i].place == int(p)) taken = true; if (!taken) return p; } return -1; }
+bool seatSized(string k) { int i = kindOf(k); ItemClass@ c = carried(); if (@c == null) return false; vector3 h = c.getHalfSize(); return i >= 0 && KD_KG[i] <= 14.f && h.x < 0.26f && h.y < 0.26f && h.z < 0.26f; }
+
+/// Things on the seat ride along; they are held there, so nothing rolls under the pedals
+void seatFrame()
+{
+    for (int i = int(onSeat_.length()) - 1; i >= 0; i--)
+    {
+        OnSeat@ s = onSeat_[i]; ItemClass@ a = itemById(s.id); if (s.truck < 0) { BeamClass@ own = actorById(truckId); if (@own == null || !hasFrame(own)) continue; s.truck = own.getInstanceId(); }       // just loaded
+        BeamClass@ t = actorById(s.truck);
+        if (@a == null || @t == null || !hasFrame(t) || !rigOf(t).has(S_SEAT) || s.id == carryId) { onSeat_.removeAt(i); continue; }
+        vector3 h = a.getHalfSize(); a.carryTo(fromTruck(t, CAB_SEAT[s.place] + vector3(0, h.y, 0)), t.getOrientation() * quaternion(radian(s.turn), vector3(0, 1, 0)));
+    }
+}
+int seatPlace(int id) { OnSeat@ s = seatThing(id); return @s == null || (s.truck >= 0 && s.truck != truckId) ? -1 : s.place; }
+/// Standing at an open front door with something small in your hands, or with something lying there to take
+void offerSeat(BeamClass@ t)
+{
+    if (@t == null || !hasFrame(t) || !rigOf(t).has(S_SEAT) || abs(t.getSpeed()) > 1.f || tool != T_NONE) return;
+    vector3 l = toTruck(t, pos); if (l.x < 0.9f || l.x > 2.3f || abs(l.z) > 2.0f || abs(l.z) < 0.7f || !panelClear(t, l.z > 0.f ? "door_FL" : "door_FR")) return;
+    if (carryId >= 0) { if (seatSized(carriedKind()) && seatFree(t) >= 0) offer("seat_put", "Put it on the seat", 0.3f); return; }
+    for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); if (@a != null) { offer("seat_take", "Take the " + itemTitle(info(a).kind) + " off the seat", 0.4f); return; } }
+}
+bool seatAction(string id, BeamClass@ t)
+{
+    if (id == "seat_put") { int p = seatFree(t); if (p < 0 || carryId < 0) return true; onSeat_.insertLast(OnSeat(carryId, t.getInstanceId(), p, 0.f)); carryId = -1; play("drop_light", pos, 0.4f); saveSoon(); return true; }
+    if (id == "seat_take") { for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); onSeat_.removeAt(i); if (@a != null) pickUp(a); return true; } return true; }
+    return false;
+}
+
+/// Through your own eyes, not from outside
+bool ownEyes(BeamClass@ t) { return @t != null && hasFrame(t) && (toTruck(t, game.getCameraPosition()) - vector3(1.52f, 1.42f, 0.40f)).length() < 0.35f; }
+void cabFrame(BeamClass@ t, float dt)
+{
+    cabMouseWas = cabMouse; cabMouse = ImGui::IsMouseDown(0); cabAim = ""; EngineClass@ e = t.getEngine();
+    if (!ownEyes(t) || screen != SCR_NONE || menuId != "") { cabHeld = 0.f; return; }
+    // what you look at
+    float best = 0.075f; int take = -1; string text = "";
+    float k = aimOff(fromTruck(t, CAB_KEY)); if (@e != null && k < best) { best = k; cabAim = "key"; text = e.isRunning() ? "Turn the engine off" : e.hasContact() ? "Hold: start the engine" : "Turn the key"; }
+    k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = "Radio"; }
+    for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); if (@a == null) continue; k = aimOff(a.getPosition()) * 0.45f; if (k < best) { best = k; cabAim = "seat"; take = onSeat_[i].id; text = onSeat_[i].id == cabTake ? "You'll take it along" : "Take the " + itemTitle(info(a).kind); } }
+    bool down = cabMouse || eDown, edge = (cabMouse && !cabMouseWas) || eEdge;
+    // the dot, and a word beside it
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_cab", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
+    dl.AddCircleFilled(DS * 0.5f, (cabAim == "" ? 2.f : 4.5f) * U, cabAim == "" ? rgb(0xffffff, 0.45f) : rgb(0xffd152, 0.95f), 14);
+    if (text != "") { float w = ImGui::TextSize(F_BOLD, 21.f * U, text).x + 22.f * U; vector2 a = DS * 0.5f + vector2(18, -16) * U; dl.AddRectFilled(a, a + vector2(w, 32 * U), rgb(0x11161a, 0.80f), 6 * U); txt(F_BOLD, 21, a + vector2(11, 5) * U, C_WHITE, text); }
+    ImGui::End();
+    if (cabAim == "key" && @e != null)
+    {
+        if (edge) { cabHeld = 0.f; cabFresh = !e.hasContact() && !e.isRunning(); if (cabFresh || e.isRunning()) { e.toggleContact(); if (!cabFresh) cabHeld = -1e9f; } }
+        if (down) { cabHeld += dt; if (cabHeld > 0.22f && e.hasContact() && !e.isRunning()) e.holdStarter(); }
+        else if (cabHeld > 0.f) { if (cabHeld < 0.22f && !cabFresh && e.hasContact() && !e.isRunning()) e.toggleContact(); cabHeld = 0.f; }       // a tap turns it back off
+    }
+    else cabHeld = 0.f;
+    if (cabAim == "radio" && edge) { radioOn = !radioOn; play("click", fromTruck(t, CAB_RADIO), 0.6f); }                                     // no stations yet
+    if (cabAim == "seat" && edge && take >= 0)
+    {
+        ItemClass@ a = itemById(take); string kind = info(a).kind; int free = barFree();
+        if (pocketable(kind) && free >= 0) { bar_[free] = kind + "|" + num(info(a).cond); dropItem(take); play("pick", pos); say(upper1(itemTitle(kind)) + " in pocket " + (free + 1), 1.5f); saveSoon(); }
+        else cabTake = cabTake == take ? -1 : take;                                                                                           // too big for a pocket: in your arms when you get out
+    }
+    if (cabAim != "") { eSpent = true; offId = ""; }
+}
+/// Just got out
+void cabLeft() { if (cabTake < 0) return; ItemClass@ a = itemById(cabTake); OnSeat@ s = seatThing(cabTake); cabTake = -1; if (@a == null || @s == null || carryId >= 0) return; for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i] is s) { onSeat_.removeAt(i); break; } pickUp(a); }

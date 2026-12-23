@@ -266,7 +266,13 @@ Ogre::SceneNode@ spawnProp(string mesh, vector3 at, float yawDeg)
 }
 
 // ---------------------------------------------------------------- miles or kilometres, as set in the game's options
-bool imperial() { CVarClass@ c = console.cVarFind("gfx_speedo_imperial"); return @c != null && c.getBool(); }
+bool imperial() { return true; }                                                    // Matt: imperial everywhere
+/// The game reckons in liters and meters; this is what people read
+string qtNum(float l) { return f1(l * 1.05669f); }
+string qt(float l) { return qtNum(l) + " qt"; }
+string gal(float l) { return f1(l * 0.264172f) + " gal"; }
+string feet1(float m) { return f1(m * 3.28084f) + " ft"; }
+string feetIn(float m) { int i = int(m * 39.3701f + 0.5f); return "" + (i / 12) + "' " + (i % 12) + "\""; }
 string kmText(float m) { if (!imperial()) return m >= 1000.f ? f1(m / 1000.f) + " km" : f0(m) + " m"; return m >= 160.f ? f1(m / 1609.344f) + " mi" : f0(int(m * 0.32808f) * 10) + " ft"; }
 string speedText(float ms) { return imperial() ? f0(ms * 2.23694f) + " mph" : f0(ms * 3.6f) + " km/h"; }
 string odoText(float km) { return imperial() ? f0(km / 1.609344f) + " mi" : f0(km) + " km"; }

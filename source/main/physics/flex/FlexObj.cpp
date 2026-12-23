@@ -186,11 +186,11 @@ int FlexObj::ComputeVertexPos(int tidx, int v, std::vector<CabSubmesh>& submeshe
 Vector3 FlexObj::UpdateMesh()
 {
     RoR::NodeSB* all_nodes = m_gfx_actor->GetSimNodeBuffer();
-    Ogre::Vector3 center=(all_nodes[m_vertex_nodes[0]].AbsPosition+all_nodes[m_vertex_nodes[1]].AbsPosition)/2.0;
+    const Ogre::Vector3 center = m_gfx_actor->OnGrid((all_nodes[m_vertex_nodes[0]].Local+all_nodes[m_vertex_nodes[1]].Local)/2.0);
     for (size_t i=0; i<m_vertex_count; i++)
     {
         //set position
-        m_vertices[i].position=all_nodes[m_vertex_nodes[i]].AbsPosition-center;
+        m_vertices[i].position=all_nodes[m_vertex_nodes[i]].Local-center;
         //reset normals
         m_vertices[i].normal=Vector3::ZERO;
     }
@@ -198,8 +198,8 @@ Vector3 FlexObj::UpdateMesh()
     for (size_t i=0; i<m_index_count/3; i++)
     {
         Vector3 v1, v2;
-        v1=all_nodes[m_vertex_nodes[m_indices[i*3+1]]].AbsPosition-all_nodes[m_vertex_nodes[m_indices[i*3]]].AbsPosition;
-        v2=all_nodes[m_vertex_nodes[m_indices[i*3+2]]].AbsPosition-all_nodes[m_vertex_nodes[m_indices[i*3]]].AbsPosition;
+        v1=all_nodes[m_vertex_nodes[m_indices[i*3+1]]].Local-all_nodes[m_vertex_nodes[m_indices[i*3]]].Local;
+        v2=all_nodes[m_vertex_nodes[m_indices[i*3+2]]].Local-all_nodes[m_vertex_nodes[m_indices[i*3]]].Local;
         v1=v1.crossProduct(v2);
         float s=v1.length();
 
@@ -224,7 +224,7 @@ Vector3 FlexObj::UpdateMesh()
         m_vertices[i].normal = approx_normalise(m_vertices[i].normal);
     }
 
-    return center;
+    return m_gfx_actor->ToWorld(center);
 }
 
 Vector3 FlexObj::UpdateFlexObj()

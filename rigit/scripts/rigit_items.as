@@ -212,8 +212,8 @@ void offerItems()
     {
         Item@ it = info(best); string extra = "";
         if (isWheel(it.kind) || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
-        if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + f1(it.cond * JUG) + " L)";
-        if (it.kind == "gascan") extra = " (" + f0(it.cond * 20.f) + " L)";
+        if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + qt(it.cond * JUG) + ")";
+        if (it.kind == "gascan") extra = " (" + gal(it.cond * 20.f) + ")";
         if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";
         offer("pick:" + best.getId(), (it.kind == "engine_stand" ? "Push the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
     }

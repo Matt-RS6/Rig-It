@@ -154,6 +154,14 @@ void Console::cVarSetupBuiltins()
     App::io_outgauge_id          = this->cVarCreate("io_outgauge_id",          "OutGauge ID",                CVAR_ARCHIVE | CVAR_TYPE_INT);
     App::io_discord_rpc          = this->cVarCreate("io_discord_rpc",          "Discord Rich Presence",      CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
     App::io_invert_orbitcam      = this->cVarCreate("io_invert_orbitcam",      "Invert orbit camera",        CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
+    App::io_look_speed = this->cVarCreate("io_look_speed", "Rig It mouse speed", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::io_look_smooth = this->cVarCreate("io_look_smooth", "Rig It camera smoothing", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::io_look_invert = this->cVarCreate("io_look_invert", "Rig It mouse upside down", CVAR_ARCHIVE | CVAR_TYPE_BOOL, "false");
+    App::audio_volume_engine = this->cVarCreate("audio_volume_engine", "Rig It volume engine", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::audio_volume_wind = this->cVarCreate("audio_volume_wind", "Rig It volume wind", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::audio_volume_tires = this->cVarCreate("audio_volume_tires", "Rig It volume tires", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::audio_volume_nature = this->cVarCreate("audio_volume_nature", "Rig It volume nature", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::audio_volume_other = this->cVarCreate("audio_volume_other", "Rig It volume other", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
 
     App::audio_master_volume                       = this->cVarCreate("audio_master_volume",                       "Sound Volume",                          CVAR_ARCHIVE | CVAR_TYPE_FLOAT,   "1.0");
     App::audio_enable_creak                        = this->cVarCreate("audio_enable_creak",                        "Creak Sound",                           CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");

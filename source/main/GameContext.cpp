@@ -969,6 +969,10 @@ void GameContext::UpdateGlobalInputEvents()
             {
                 App::GetGuiManager()->MainSelector.Close();
             }
+            else if (App::GetGuiManager()->RigItSettings.IsVisible())
+            {
+                App::GetGuiManager()->RigItSettings.Close();
+            }
             else if (App::GetGuiManager()->GameSettings.IsVisible())
             {
                 App::GetGuiManager()->GameSettings.SetVisible(false);

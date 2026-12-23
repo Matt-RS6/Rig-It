@@ -227,7 +227,7 @@ void GameMainMenu::DrawMenuPanel()
     }
     else
     {
-        m_num_buttons = App::rigit_story->getBool() ? 5 : 4;
+        m_num_buttons = App::rigit_story->getBool() ? 6 : 5;
         if (App::mp_state->getEnum<MpState>() == MpState::CONNECTED)
         {
             title = "Menu";
@@ -336,7 +336,7 @@ void GameMainMenu::DrawMenuPanel()
 
             if (HighlightButton(_LC("MainMenu", "Settings"), btn_size, button_index++))
             {
-                App::GetGuiManager()->GameSettings.SetVisible(true);
+                App::GetGuiManager()->RigItSettings.SetVisible(true);
                 this->SetVisible(false);
             }
 
@@ -354,6 +354,12 @@ void GameMainMenu::DrawMenuPanel()
         }
         else if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
         {
+            if (HighlightButton(_LC("MainMenu", "Settings"), btn_size, button_index++))
+            {
+                App::GetGuiManager()->RigItSettings.SetVisible(true);
+                this->SetVisible(false);
+            }
+
             if (HighlightButton(_LC("MainMenu", "Controls"), btn_size, button_index++))
             {
                 App::GetGuiManager()->GameControls.SetVisible(true);

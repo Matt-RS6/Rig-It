@@ -243,36 +243,36 @@ FlexMesh::~FlexMesh()
 Vector3 FlexMesh::updateVertices()
 {
     RoR::NodeSB* all_nodes = m_gfx_actor->GetSimNodeBuffer();
-    Vector3 center = (all_nodes[m_vertex_nodes[0]].AbsPosition + all_nodes[m_vertex_nodes[1]].AbsPosition) / 2.0;
+    const Vector3 center = m_gfx_actor->OnGrid((all_nodes[m_vertex_nodes[0]].Local + all_nodes[m_vertex_nodes[1]].Local) / 2.0);
 
     //optimization possible here : just copy bands on face
 
-    m_vertices[0].position=all_nodes[m_vertex_nodes[0]].AbsPosition-center;
+    m_vertices[0].position=all_nodes[m_vertex_nodes[0]].Local-center;
     //normals
-    m_vertices[0].normal=approx_normalise(all_nodes[m_vertex_nodes[0]].AbsPosition-all_nodes[m_vertex_nodes[1]].AbsPosition);
+    m_vertices[0].normal=approx_normalise(all_nodes[m_vertex_nodes[0]].Local-all_nodes[m_vertex_nodes[1]].Local);
 
-    m_vertices[1].position=all_nodes[m_vertex_nodes[1]].AbsPosition-center;
+    m_vertices[1].position=all_nodes[m_vertex_nodes[1]].Local-center;
     //normals
     m_vertices[1].normal=-m_vertices[0].normal;
 
     for (int i=0; i<m_num_rays*2; i++)
     {
-        m_vertices[2+i].position=all_nodes[m_vertex_nodes[2+i]].AbsPosition-center;
+        m_vertices[2+i].position=all_nodes[m_vertex_nodes[2+i]].Local-center;
         //normals
         if ((i%2)==0)
         {
-            m_vertices[2+i].normal=approx_normalise(all_nodes[m_vertex_nodes[0]].AbsPosition-all_nodes[m_vertex_nodes[1]].AbsPosition);
+            m_vertices[2+i].normal=approx_normalise(all_nodes[m_vertex_nodes[0]].Local-all_nodes[m_vertex_nodes[1]].Local);
         } else
         {
             m_vertices[2+i].normal=-m_vertices[2+i-1].normal;
         }
         if (m_is_rimmed)
         {
-            m_vertices[2+4*m_num_rays+i].position=all_nodes[m_vertex_nodes[2+4*m_num_rays+i]].AbsPosition-center;
+            m_vertices[2+4*m_num_rays+i].position=all_nodes[m_vertex_nodes[2+4*m_num_rays+i]].Local-center;
             //normals
             if ((i%2)==0)
             {
-                m_vertices[2+4*m_num_rays+i].normal=approx_normalise(all_nodes[m_vertex_nodes[2+4*m_num_rays+i]].AbsPosition-all_nodes[m_vertex_nodes[2+4*m_num_rays+i+1]].AbsPosition);
+                m_vertices[2+4*m_num_rays+i].normal=approx_normalise(all_nodes[m_vertex_nodes[2+4*m_num_rays+i]].Local-all_nodes[m_vertex_nodes[2+4*m_num_rays+i+1]].Local);
             } else
             {
                 m_vertices[2+4*m_num_rays+i].normal=-m_vertices[2+4*m_num_rays+i-1].normal;
@@ -287,7 +287,7 @@ Vector3 FlexMesh::updateVertices()
             m_vertices[2+2*m_num_rays+i].normal=approx_normalise(m_vertices[2+i].position);
         }
     }
-    return center;
+    return m_gfx_actor->ToWorld(center);
 }
 
 void FlexMesh::flexitCompute()

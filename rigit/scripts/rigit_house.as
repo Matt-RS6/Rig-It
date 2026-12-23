@@ -52,7 +52,7 @@ void closeWardrobe(bool keep) { if (!keep) { lk = lkWas; sendLook(); } closeScre
 void runWardrobe(float dt)
 {
     // stand in the room with your back to the wardrobe, and look at yourself from the front
-    vector3 spot = garagePoint(-18.6f, 3.75f, 0.03f); float front = homeYaw(0, 1); game.setPersonPosition(spot); game.setPersonRotation(radian(front + wardSpin));
+    vector3 spot = garagePoint(-18.6f, 3.75f, 0.03f); float front = homeYaw(0, 1); if (flat(pos, spot) > 0.06f || abs(pos.y - spot.y) > 0.3f) game.setPersonPosition(spot); game.setPersonRotation(radian(front + wardSpin));       // put there once: every frame, and it hops
     float y = 0.95f, n = 2.7f; if (wardOn >= 0) { y = wardRows[wardOn].at; n = wardRows[wardOn].near; }
     float q = clamp(dt * 5.f, 0.f, 1.f); wardAt += (y - wardAt) * q; wardNear += (n - wardNear) * q; float side = wardNear * 0.36f;       // the figure stands right of the middle, the list is on the left
     vector3 f(cos(front), 0, sin(front)), r(-f.z, 0, f.x); vector3 eye = spot + f * wardNear + r * side + vector3(0, wardAt + 0.10f + wardNear * 0.05f, 0); game.setCameraPosition(eye); game.cameraLookAt(spot + r * side + vector3(0, wardAt, 0)); game.setPersonGlow(houseLight ? 0.10f + 0.40f * darkness() : 0.05f);
@@ -95,7 +95,7 @@ void randomLook()
 const int STORE_N = 32; const float STORE_KG = 40.f; array<string> stored;
 bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" : KD_KG[k] <= STORE_KG; }
 string storeTitle(string s) { string h = barHead(s); return h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : upper1(itemTitle(h)); }
-string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" ? "" : h == "gascan" ? f0(parseFloat(barPart(s, 1)) * 20.f) + " L in it" : pct(parseFloat(barPart(s, 1))); }
+string storeNote(string s) { string h = barHead(s); return h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" ? "" : h == "gascan" ? gal(parseFloat(barPart(s, 1)) * 20.f) + " in it" : pct(parseFloat(barPart(s, 1))); }
 bool putAway()
 {
     ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); if (!storable(it)) { bad("That doesn't fit in the cabinet"); return false; }

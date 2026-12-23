@@ -1697,15 +1697,15 @@ void RoR::GfxActor::UpdateRods()
             continue;
 
         NodeSB* nodes1 = this->GetSimNodeBuffer();
-        Ogre::Vector3 pos1 = nodes1[rod.rod_node1].AbsPosition;
+        Ogre::Vector3 pos1 = nodes1[rod.rod_node1].Local;
         NodeSB* nodes2 = rod.rod_target_actor->GetGfxActor()->GetSimNodeBuffer();
-        Ogre::Vector3 pos2 = nodes2[rod.rod_node2].AbsPosition;
+        Ogre::Vector3 pos2 = nodes2[rod.rod_node2].Local + (rod.rod_target_actor->GetGfxActor()->m_simbuf.simbuf_origin - m_simbuf.simbuf_origin);
 
         // Classic method
         float beam_diameter = rod.rod_diameter;
         float beam_length = pos1.distance(pos2);
 
-        rod.rod_scenenode->setPosition(pos1.midPoint(pos2));
+        rod.rod_scenenode->setPosition(this->ToWorld(pos1.midPoint(pos2)));
         rod.rod_scenenode->setScale(beam_diameter, beam_length, beam_diameter);
         rod.rod_scenenode->setOrientation(GfxScene::SpecialGetRotationTo(Ogre::Vector3::UNIT_Y, (pos1 - pos2)));
     }
@@ -1800,10 +1800,13 @@ void RoR::GfxActor::UpdateSimDataBuffer()
 
     // Elements: nodes
     m_simbuf.simbuf_nodes.resize(m_actor->ar_num_nodes);
+    m_simbuf.simbuf_origin = m_actor->ar_origin;
+    const Ogre::Vector3 eye_shift = ga_eye_shift; ga_eye_shift = Ogre::Vector3::ZERO; // the camera says so again, every frame it is in here
     for (int i = 0; i < m_actor->ar_num_nodes; ++i)
     {
         auto node = m_actor->ar_nodes[i];
         m_simbuf.simbuf_nodes[i].AbsPosition = node.AbsPosition;
+        m_simbuf.simbuf_nodes[i].Local = node.RelPosition + eye_shift;
         m_simbuf.simbuf_nodes[i].nd_has_contact = node.nd_has_ground_contact || node.nd_has_mesh_contact;
     }
 
@@ -1893,6 +1896,7 @@ void RoR::GfxActor::UpdateSimDataBuffer()
         m_simbuf.simbuf_num_gears       = m_actor->ar_engine->getNumGears();
         m_simbuf.simbuf_engine_max_rpm  = m_actor->ar_engine->getShiftUpRPM();
         m_simbuf.simbuf_engine_smoke    = m_actor->ar_engine->getSmoke();
+        m_simbuf.simbuf_engine_cold     = m_actor->ar_engine->hasPowertrain() && m_actor->ar_engine->isRunning() ? Ogre::Math::Clamp((62.f - m_actor->ar_engine->getCoolantTemp()) / 40.f, 0.f, 1.f) : 0.f;
     }
     if (m_actor->m_num_wheel_diffs > 0)
     {
@@ -2077,6 +2081,16 @@ void RoR::GfxActor::UpdateExhausts()
             exhaust.smoker->getEmitter(0)->setColour(Ogre::ColourValue(0.0, 0.0, 0.0, 0.02 + m_simbuf.simbuf_engine_smoke * 0.06));
             exhaust.smoker->getEmitter(0)->setTimeToLive((0.02 + m_simbuf.simbuf_engine_smoke * 0.06) / 0.04);
             exhaust.smoker->getEmitter(0)->setParticleVelocity(1.0 + m_simbuf.simbuf_engine_smoke * 2.0, 2.0 + m_simbuf.simbuf_engine_smoke * 3.0);
+            const float cold = m_simbuf.simbuf_engine_cold, soot = std::max(0.f, m_simbuf.simbuf_engine_smoke);
+            if (cold > 0.01f) // Rig It: a cold engine blows water vapour until it has warmed up, more of it on the gas
+            {
+                const float grey = 0.86f - 0.35f * std::min(1.f, soot), thick = cold * (0.13f + 0.09f * std::min(1.f, soot));
+                exhaust.smoker->getEmitter(0)->setColour(Ogre::ColourValue(grey, grey, grey + 0.03f, 0.02f + thick));
+                exhaust.smoker->getEmitter(0)->setTimeToLive(0.5f + 0.9f * cold, 0.9f + 1.5f * cold);
+                exhaust.smoker->getEmitter(0)->setParticleVelocity(0.7f + soot, 1.5f + 2.f * soot);
+                exhaust.smoker->getEmitter(0)->setEmissionRate(55.f);
+            }
+            else exhaust.smoker->getEmitter(0)->setEmissionRate(150.f);
         }
     }
 }
@@ -2116,9 +2130,9 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
 
     NodeSB* nodes = this->GetSimNodeBuffer();
 
-    const Ogre::Vector3 x_pos = nodes[driverseat_prop->pp_node_x].AbsPosition;
-    const Ogre::Vector3 y_pos = nodes[driverseat_prop->pp_node_y].AbsPosition;
-    const Ogre::Vector3 center_pos = nodes[driverseat_prop->pp_node_ref].AbsPosition;
+    const Ogre::Vector3 x_pos = nodes[driverseat_prop->pp_node_x].Local;
+    const Ogre::Vector3 y_pos = nodes[driverseat_prop->pp_node_y].Local;
+    const Ogre::Vector3 center_pos = nodes[driverseat_prop->pp_node_ref].Local;
 
     const Ogre::Vector3 x_vec = x_pos - center_pos;
     const Ogre::Vector3 y_vec = y_pos - center_pos;
@@ -2129,7 +2143,7 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
     pos += (driverseat_prop->pp_offset.x * x_vec);
     pos += (driverseat_prop->pp_offset.y * y_vec);
     pos += (driverseat_prop->pp_offset.z * normal);
-    out_pos = pos;
+    out_pos = this->ToWorld(pos);
 
     // Output orientation
     const Ogre::Vector3 x_vec_norm = x_vec.normalisedCopy();
@@ -2365,13 +2379,13 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
 
         // Update position and orientation
         // -- quick ugly port from `Actor::updateProps()` --- ~ 06/2018
-        Vector3 diffX = nodes[prop.pp_node_x].AbsPosition - nodes[prop.pp_node_ref].AbsPosition;
-        Vector3 diffY = nodes[prop.pp_node_y].AbsPosition - nodes[prop.pp_node_ref].AbsPosition;
+        Vector3 diffX = nodes[prop.pp_node_x].Local - nodes[prop.pp_node_ref].Local;
+        Vector3 diffY = nodes[prop.pp_node_y].Local - nodes[prop.pp_node_ref].Local;
 
         Vector3 normal = (diffY.crossProduct(diffX)).normalisedCopy();
 
-        Vector3 mposition = nodes[prop.pp_node_ref].AbsPosition + prop.pp_offset.x * diffX + prop.pp_offset.y * diffY;
-        prop.pp_scene_node->setPosition(mposition + normal * prop.pp_offset.z);
+        Vector3 mposition = nodes[prop.pp_node_ref].Local + prop.pp_offset.x * diffX + prop.pp_offset.y * diffY;
+        prop.pp_scene_node->setPosition(this->ToWorld(mposition + normal * prop.pp_offset.z));
 
         Vector3 refx = diffX.normalisedCopy();
         Vector3 refy = refx.crossProduct(normal);
@@ -2382,7 +2396,7 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
         {
             Quaternion brot = Quaternion(Degree(-59.0), Vector3::UNIT_X);
             brot = brot * Quaternion(Degree(m_simbuf.simbuf_hydro_dir_state * prop.pp_wheel_rot_degree), Vector3::UNIT_Y);
-            prop.pp_wheel_scene_node->setPosition(mposition + normal * prop.pp_offset.z + orientation * prop.pp_wheel_pos);
+            prop.pp_wheel_scene_node->setPosition(this->ToWorld(mposition + normal * prop.pp_offset.z + orientation * prop.pp_wheel_pos));
             prop.pp_wheel_scene_node->setOrientation(orientation * brot);
         }
     }
@@ -3330,9 +3344,10 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
             flare.light->setVisible(flare.intensity > 0 && ShouldEnableLightSource(flare.fl_type, is_player));
         }
 
-        Ogre::Vector3 normal = (nodes[flare.nodey].AbsPosition - nodes[flare.noderef].AbsPosition).crossProduct(nodes[flare.nodex].AbsPosition - nodes[flare.noderef].AbsPosition);
+        Ogre::Vector3 normal = (nodes[flare.nodey].Local - nodes[flare.noderef].Local).crossProduct(nodes[flare.nodex].Local - nodes[flare.noderef].Local);
         normal.normalise();
-        Ogre::Vector3 mposition = nodes[flare.noderef].AbsPosition + flare.offsetx * (nodes[flare.nodex].AbsPosition - nodes[flare.noderef].AbsPosition) + flare.offsety * (nodes[flare.nodey].AbsPosition - nodes[flare.noderef].AbsPosition);
+        Ogre::Vector3 mposition = nodes[flare.noderef].Local + flare.offsetx * (nodes[flare.nodex].Local - nodes[flare.noderef].Local) + flare.offsety * (nodes[flare.nodey].Local - nodes[flare.noderef].Local);
+        mposition = this->ToWorld(mposition);
         Ogre::Vector3 vdir = mposition - App::GetCameraManager()->GetCameraNode()->getPosition();
         float vlen = vdir.length();
         // not visible from 500m distance

@@ -206,8 +206,8 @@ void Person::Update(Moment const& now, float dt)
     else
     {
         const float bob = going * Mix(-0.026f - 0.017f * std::cos(2.f * wave), -0.055f - 0.034f * std::cos(2.f * (wave - TAU * 0.16f)), run), swing = Mix(0.12f, 0.17f, run) * going * (way.x * 0.75f + 0.25f), tilt = Mix(0.045f, 0.20f, run) * going * way.x;
-        hip.y += bob - 0.004f - 0.02f * m_step + m_dip - m_crouch * 0.20f - m_kneel * 0.30f - 0.05f * m_air; hip.z += 0.020f * going * (1.f - run * 0.5f) * std::cos(wave - TAU * 0.29f) + 0.014f * idle * drift; hip.x += -0.10f * m_lean - m_crouch * 0.09f + 0.02f * run - m_kneel * 0.02f;
-        const float back = m_lean * (1.f - 0.35f * m_kneel) + m_crouch * 0.10f;
+        hip.y += bob - 0.004f - 0.02f * m_step + m_dip - m_crouch * 0.20f - m_kneel * 0.30f - 0.05f * m_air - now.crouch * 0.40f * (1.f - m_kneel); hip.z += 0.020f * going * (1.f - run * 0.5f) * std::cos(wave - TAU * 0.29f) + 0.014f * idle * drift; hip.x += -0.10f * m_lean - m_crouch * 0.09f + 0.02f * run - m_kneel * 0.02f - 0.10f * now.crouch;
+        const float back = m_lean * (1.f - 0.35f * m_kneel) + m_crouch * 0.10f + now.crouch * 0.30f;
         pelvis = Yaw(swing * std::cos(wave)) * Pitch(tilt * 0.6f + back * 0.45f + m_crouch * 0.12f) * Roll(0.035f * going * std::sin(wave) + 0.012f * idle * drift);
         spine = Yaw(-swing * 0.2f * std::cos(wave)) * Pitch(tilt * 0.9f + back * 0.85f - m_dip * 0.8f); chest = Yaw(-swing * 0.95f * std::cos(wave)) * Pitch(tilt + back * 1.25f + breath * 0.010f * (1.f - going) - m_dip * 1.1f) * Roll(way.z * going * 0.05f - 0.008f * idle * drift);
         const float up = Clip(m_look_up, -1.0f, 0.9f), glance = idle * 0.30f * Soft(0.55f, 0.95f, std::sin(m_time * 0.23f + 2.f)) * std::sin(m_time * 0.6f);
@@ -255,12 +255,14 @@ void Person::Update(Moment const& now, float dt)
         Goal want; want.dir = d2; bool set = false; float w = 0.f; float curl = Mix(0.35f, 1.0f, run * going), thumb = 0.25f; V3 pole(-0.75f, -0.75f, 0.45f * g);
         if (now.seated && now.wheel)
         {
-            // hold of the rim; when it has turned too far the hand lets go and takes a new hold
-            const float turn = now.wheel_turn, rest = s == R ? 0.98f : -0.98f; float held = m_hand_at[s] + turn; if (held > rest + 0.95f || held < rest - 0.95f) { m_hand_at[s] = rest + (held > rest ? -0.75f : 0.75f) - turn; } held = m_hand_at[s] + turn;
-            m_goal_w[s] = 0.f; static_cast<void>(held);
+            // hands at ten and two; they go along with the rim for a bit, and past that it runs through them. No letting go, no new hold: that looked frantic
+            const float turn = now.wheel_turn, rest = s == R ? 0.98f : -0.98f;
+            if (sat) m_hand_at[s] = turn;
+            m_hand_at[s] += (turn - m_hand_at[s]) * (1.f - std::exp(-dt / 0.06f));
+            const float held = rest + 0.62f * std::tanh(m_hand_at[s] / 0.62f); m_goal_w[s] = 0.f;
             V3 face = now.wheel_face, up = now.wheel_up, right = up.crossProduct(face); m_step = 0.f; const float ang = held; // 0 = top, clockwise seen by the driver
             const V3 rad = up * std::cos(ang) + right * std::sin(ang); want.at = now.wheel_pos + rad * (now.wheel_radius + 0.004f); want.dir = (-face * 0.86f + (up * std::cos(ang) + V3(0, 0.25f, 0)) * 0.30f).normalisedCopy();
-            const V3 palm = -rad; want.thumb = s == R ? want.dir.crossProduct(palm) : palm.crossProduct(want.dir); want.curl = 1.30f; set = true; w = 1.f; pole = V3(-0.35f, -1.f, 0.55f * g);
+            const V3 palm = -rad; want.thumb = s == R ? want.dir.crossProduct(palm) : palm.crossProduct(want.dir); want.curl = 1.30f; set = true; w = 1.f; pole = V3(-0.10f, -1.f, 0.10f * g); // elbows down
         }
         else if (gw[s] > 0.01f)
         {

@@ -39,6 +39,7 @@
 #include "GUI_GameAbout.h"
 #include "GUI_GameChatBox.h"
 #include "GUI_GameSettings.h"
+#include "GUI_RigItSettings.h"
 #include "GUI_LoadingWindow.h"
 #include "GUI_MessageBox.h"
 #include "GUI_MultiplayerSelector.h"
@@ -117,6 +118,7 @@ public:
     GUI::GameMainMenu           GameMainMenu;
     GUI::GameAbout              GameAbout;
     GUI::GameSettings           GameSettings;
+    GUI::RigItSettings          RigItSettings;
     GUI::VehicleInfoTPanel      VehicleInfoTPanel;
     GUI::SimPerfStats           SimPerfStats;
     GUI::MessageBoxDialog       MessageBoxDialog;

@@ -28,12 +28,24 @@ def prism(p, mat, prof, x0, x1, wrap=None):
     c = V(0, np.mean([q[1] for q in prof]), np.mean([q[0] for q in prof])); n = len(prof)
     for i in range(n): (a, b), (e, f) = prof[i], prof[(i+1) % n]; p.out(mat if wrap is None else wrap[i] or mat, [V(x0, b, a), V(x1, b, a), V(x1, f, e), V(x0, f, e)], N, c+V((x0+x1)/2, 0, 0))
     for x in (x0, x1): [p.out(mat, [V(x, prof[0][1], prof[0][0]), V(x, prof[i][1], prof[i][0]), V(x, prof[i+1][1], prof[i+1][0])], N, c+V((x0+x1)/2, 0, 0)) for i in range(1, n-1)]
-DIALS = [(.505, .105, .056, 11, .95), (.345, .105, .056, 13, .82), (.425, .148, .0185, 5, .95), (.425, .105, .0185, 5, 9), (.425, .062, .0185, 5, 9)]     # speed, revs, water, oil, fuel: place, radius, marks, where red starts
-SWEEP = lambda r: 240 if r > .03 else 110                # degrees from one end of the scale to the other
+# place, radius, marks, where red starts, numbers: speed, revs, water, oil, fuel
+DIALS = [(.468, .105, .056, 11, 9, ['0', '', '20', '', '40', '', '60', '', '80', '', '100']), (.332, .105, .056, 13, .82, ['0', '', '1', '', '2', '', '3', '', '4', '', '5', '', '6']),
+         (.564, .138, .030, 5, .80, ['100', '', '180', '', '260']), (.564, .072, .030, 5, 9, ['0', '', '40', '', '80']), (.236, .105, .030, 5, 9, ['E', '', '', '', 'F'])]
+SWEEP = 240                                             # degrees from one end of the scale to the other
+# digits as pen strokes on a grid two wide and four high
+PEN = {'0': '00 20 24 04 00', '1': '03 14 10', '2': '04 24 22 02 00 20', '3': '04 24 20 00|02 22', '4': '04 02 22|24 20', '5': '24 04 02 22 20 00', '6': '24 04 00 20 22 02', '8': '00 20 24 04 00|02 22', 'E': '24 04 00 20|02 12', 'F': '24 04 00|02 12', 'C': '24 04 00 20', 'H': '04 00|24 20|02 22'}
+def write(p, mat, text, x, y, z, h):
+    """Text facing the driver, centred on x, y; the driver's right is -x"""
+    u = h/4; adv = 3.1*u; left = (len(text)*adv-1.1*u)/2; t = h*.075
+    for n, ch in enumerate(text):
+        for line in PEN[ch].split('|'):
+            q = [(int(c[0])*u+n*adv-left, int(c[1])*u-h/2) for c in line.split()]
+            for (a, b), (c, d) in zip(q, q[1:]):
+                l = math.hypot(c-a, d-b); e = ((c-a)/l, (d-b)/l); p.box(mat, V(-t, -t, -.0004), V(t, l+t, .0004), N, at=(V(x-a, y+b, z), V(e[1], e[0], 0), V(-e[0], e[1], 0), V(0, 0, 1)))
 def prop(q): return V(-q[2], q[1], q[0])                 # dashboard axes -> the truck's (x back, y up, z left): props turn about x first, so x has to be the axle
 def needle(name, r):
     """Points straight up; turns about x, which points at the driver"""
-    p = Piece(); p.box(O, V(.0005, -.16*r, -.0011 if r > .03 else -.0008), V(.0020, r*.84, .0011 if r > .03 else .0008), N); p.loft(D, [oval(V(q, 0, 0), V(0, 0, 1), V(0, 1, 0), r*.12, r*.12, 10, 2.) for q in (0, .0030)], N, close1=True, auto=True); static(p, name)
+    p = Piece(); p.box(O, V(.0005, -.16*r, -.0011 if r > .04 else -.0008), V(.0020, r*.84, .0011 if r > .04 else .0008), N); p.loft(D, [oval(V(q, 0, 0), V(0, 0, 1), V(0, 1, 0), r*.12, r*.12, 10, 2.) for q in (0, .0030)], N, close1=True, auto=True); static(p, name)
 def levers():
     # on the steering column: x runs along the column towards the driver
     p = Piece(); d = V(.03, .10, -.99); d /= np.linalg.norm(d); a = np.cross(d, V(1, 0, 0)); a /= np.linalg.norm(a); b = np.cross(d, a); L = lambda t, r, n=6: oval(d*t, a, b, r, r, n)
@@ -47,14 +59,16 @@ def dash():
     prism(p, D, body, -.80, .80, [G, G, None, None, None, None, None]); prism(p, T, [(-.030, .095), (-.052, .090), (-.053, .062), (-.030, .058)], -.78, .13)
     # cluster in front of the driver
     prism(p, D, [(.02, .195), (-.075, .185), (-.085, .165), (.02, .165)], .185, .615); [p.box(D, V(x, .03, -.080), V(x+.018, .178, .02), N) for x in (.185, .597)]; p.box(D, V(.20, .035, -.052), V(.60, .170, -.040), N)
-    for x, y, r, marks, red in DIALS:                    # bezel, dark face, tick marks; the needles are props of their own, see needle()
-        ring = lambda z, q: oval(V(x, y, z), V(-1, 0, 0), V(0, 1, 0), q, q, 20 if r > .03 else 12, 2.)
+    for x, y, r, marks, red, nums in DIALS:                    # bezel, dark face, tick marks; the needles are props of their own, see needle()
+        ring = lambda z, q: oval(V(x, y, z), V(-1, 0, 0), V(0, 1, 0), q, q, 20 if r > .04 else 14, 2.)
         p.loft(M, [ring(-.050, r), ring(-.0600, r)], N, auto=True); p.loft(M, [ring(-.0600, r), ring(-.0600, r*.93)], N, auto=True); p.loft(G, [ring(-.054, r*.93), ring(-.0562, r*.93)], N, close1=True, auto=True)
         for k in range(marks):
-            a = math.radians(SWEEP(r)*(k/(marks-1)-.5)); big = k % 2 == 0; e = r*.88; f = r*(.66 if big else .74); w = .0011 if big else .0006
+            a = math.radians(SWEEP*(k/(marks-1)-.5)); big = k % 2 == 0; e = r*.90; f = r*(.76 if big else .81); w = .0011 if big else .0006
             p.box(O if k/(marks-1) >= red else W, V(-w, f, -.0008), V(w, e, .0008), N, at=(V(x, y, -.0568), V(-math.cos(a), -math.sin(a)*1, 0), V(-math.sin(a), math.cos(a), 0), V(0, 0, 1)))
+            if nums[k]: q = r*(.55 if r > .04 else .50); write(p, O if k/(marks-1) >= red else W, nums[k], x-math.sin(a)*q, y+math.cos(a)*q, -.0566, .0105 if r > .04 else .0080)
     # radio, vents, heater, glove box
     p.box(D, V(-.13, .000, -.060), V(.13, .050, -.030), N); p.box(W, V(-.055, .016, -.0625), V(.055, .040, -.058), N); [p.box(M, V(x-.011, .014, -.074), V(x+.011, .036, -.058), N) for x in (-.095, .095)]
+    p.loft(M, [oval(V(.160, .024, z), V(1, 0, 0), V(0, 1, 0), q, q, 12, 2.) for z, q in ((-.045, .017), (-.060, .017), (-.062, .012))], N, close1=True, auto=True); p.box(M, V(.1582, .010, -.090), V(.1618, .038, -.060), N); p.box(D, V(.1560, .008, -.104), V(.1640, .040, -.088), N)      # ignition switch with the key in it
     for x in (-.70, -.20, .70): p.box(D, V(x-.06, .100, -.046), V(x+.06, .135, -.030), N); [p.box(G, V(x-.055, y, -.050), V(x+.055, y+.004, -.040), N) for y in (.105, .114, .123)]
     p.box(G, V(-.66, -.075, -.020), V(-.26, .030, .02), N, at=(V(0, 0, .0), V(1, 0, 0), V(0, .90, .42), V(0, -.42, .90))); p.box(M, V(-.49, .010, -.034), V(-.43, .022, -.020), N, at=(V(0, 0, .0), V(1, 0, 0), V(0, .90, .42), V(0, -.42, .90)))
     # column with its lever, pedals, floor shifter
@@ -68,6 +82,6 @@ def wheel():
     for t in (math.pi/2+.18, -math.pi/2-.18, math.pi): d = V(math.sin(t), 0, math.cos(t)); s = V(math.cos(t), 0, -math.sin(t)); p.box(M, V(-.013, -.004, .040), V(.013, .004, R-.004), N, at=(V(0, -.014, 0), s, V(0, 1, 0), d))
     static(p, 'rigit_steer.mesh')
 if __name__ == '__main__':
-    dash(); wheel(); needle('rigit_needle_big.mesh', .056); needle('rigit_needle_small.mesh', .0185); levers(); p = Piece(); p.box('rigit_ck_dark', V(-.002, -.45, -.002), V(.002, -.446, .002), N); static(p, 'seat2_rigit.mesh')
+    dash(); wheel(); needle('rigit_needle_big.mesh', .056); needle('rigit_needle_small.mesh', .030); levers(); p = Piece(); p.box('rigit_ck_dark', V(-.002, -.45, -.002), V(.002, -.446, .002), N); static(p, 'seat2_rigit.mesh')
     C = {'dark': (.085, .085, .09), 'grey': (.15, .15, .16), 'metal': (.62, .63, .65), 'dial': (.75, .74, .66), 'tan': (.42, .33, .24), 'orange': (.9, .35, .1)}
     open(OUT+'rigit_cockpit.material', 'w').write('\n'.join(f'material rigit_ck_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {c[0]} {c[1]} {c[2]}\n      diffuse {c[0]} {c[1]} {c[2]}\n    }}\n  }}\n}}' for n, c in C.items())+'\n')

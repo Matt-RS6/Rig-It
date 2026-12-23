@@ -354,7 +354,7 @@ bool wrenchAction(BeamClass@ t, string id)
     if (f[0] == "drain" && @t != null)
     {
         Rig@ r = rigOf(t); float was = fluidIn(r, s); setFluid(r, s, 0.f); if (s == F_OIL) r.oilLife = 1.f; blockStart(r, t); play("part_off", pos, 0.8f); later("glug", 0.25f, pickPos, 0.7f);
-        say(f1(was) + " L of " + lower(F_TITLE[s - 1000]) + " out"); scanAt = -9.f; saveSoon(); return true;
+        say(qt(was) + " of " + lower(F_TITLE[s - 1000]) + " out"); scanAt = -9.f; saveSoon(); return true;
     }
     if ((f[0] != "off" && f[0] != "fit") || f.length() < 3) return false;
     ItemClass@ stand = null; if (f[2] != "t") @stand = itemById(parseInt(f[2].substr(1))); Rig@ r = null; BeamClass@ on = null; if (@stand != null) @r = info(stand).eng; else if (f[2] == "t" && @t != null) { @r = rigOf(t); @on = t; } else return true;
@@ -382,8 +382,8 @@ void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
     if (a.getId() == carryId) destroyCarried(); else dropItem(a.getId());
     if (@t != null) { BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel); } else dressItem(stand);
     play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pickPos, 0.6f); game.log("[RigIt] fit: " + k + " in " + SL_ID[s] + (@stand != null ? " on the stand" : ""));
-    if (mount) good("Bolted to the stand. Push it where you like"); else if (@t != null && s == S_ENGINE) good("Engine in. It needs " + f1(fluidCap(r, F_OIL)) + " L of oil and " + f1(fluidCap(r, F_WATER)) + " L of coolant");
-    else if (@t != null && s == S_TRANS) good("Transmission in. It needs " + f1(fluidCap(r, F_TRANS)) + " L of fluid"); else good(upper1(partName(r, s)) + " fitted");
+    if (mount) good("Bolted to the stand. Push it where you like"); else if (@t != null && s == S_ENGINE) good("Engine in. It needs " + qt(fluidCap(r, F_OIL)) + " of oil and " + qt(fluidCap(r, F_WATER)) + " of coolant");
+    else if (@t != null && s == S_TRANS) good("Transmission in. It needs " + qt(fluidCap(r, F_TRANS)) + " of fluid"); else good(upper1(partName(r, s)) + " fitted");
 }
 
 // ---------------------------------------------------------------- drawing
@@ -431,7 +431,7 @@ void drawBox(Spot@ p)
 /// One line on what is wrong with it, or what it does
 string spotNote(Spot@ p)
 {
-    Rig@ r = p.h.r; if (p.s >= 1000) { if (!p.have) return "Empty. Pour in " + f1(fluidCap(r, p.s)) + " L " + (p.s == F_TRANS ? "of fluid" : p.s == F_OIL ? "of oil" : "of coolant") + " at the hood"; return p.s == F_OIL ? "Looks " + oilLook(r.oilLife) : p.s == F_TRANS ? "Runs out through the pan" : "Drains from the bottom of the radiator"; }
+    Rig@ r = p.h.r; if (p.s >= 1000) { if (!p.have) return "Empty. Pour in " + qt(fluidCap(r, p.s)) + " " + (p.s == F_TRANS ? "of fluid" : p.s == F_OIL ? "of oil" : "of coolant") + " at the hood"; return p.s == F_OIL ? "Looks " + oilLook(r.oilLife) : p.s == F_TRANS ? "Runs out through the pan" : "Drains from the bottom of the radiator"; }
     if (!p.have) return ""; string id = SL_ID[p.s]; float c = p.cond; bool on = @p.h.t != null;
     if (on && p.s == S_ENGINE) { if (drained(r, F_OIL)) return "No oil in it"; if (r.has(S_RADIATOR) && drained(r, F_WATER)) return "No coolant in it"; if (seized(r)) return "Seized. It needs replacing"; if (r.oilLife < 0.2f) return "The oil is " + oilLook(r.oilLife); }
     if (on && p.s == S_TRANS) { if (drained(r, F_TRANS)) return "No fluid in it"; if (r.kind[p.s] == "trans_m5" && r.clutch < 0.3f) return "The clutch is down to " + pct(r.clutch); }
@@ -448,7 +448,7 @@ string soldAt(int s) { initComputer(); for (uint i = 0; i < stores.length(); i++
 void drawCard(Spot@ p)
 {
     float keep = U; U *= DS.y < 900.f ? 1.2f : 1.f; float w = 392.f * U, pad = 18.f * U, in_ = w - 2.f * pad; bool fluid = p.s >= 1000, bench = @p.h.t == null, empty = !fluid && !p.have;
-    string title = fluid ? F_TITLE[p.s - 1000] : empty ? (bench && p.s == S_ENGINE ? "Engine stand" : SL_TITLE[p.s]) : kindTitle(p.h.r.kind[p.s]), side = fluid || empty ? "" : sideName(p.s), sub = fluid ? f1(fluidIn(p.h.r, p.s)) + " of " + f1(fluidCap(p.h.r, p.s)) + " L" : empty ? "" : lower(title) == lower(SL_TITLE[p.s]) ? "" : SL_TITLE[p.s];
+    string title = fluid ? F_TITLE[p.s - 1000] : empty ? (bench && p.s == S_ENGINE ? "Engine stand" : SL_TITLE[p.s]) : kindTitle(p.h.r.kind[p.s]), side = fluid || empty ? "" : sideName(p.s), sub = fluid ? qtNum(fluidIn(p.h.r, p.s)) + " of " + qt(fluidCap(p.h.r, p.s)) : empty ? "" : lower(title) == lower(SL_TITLE[p.s]) ? "" : SL_TITLE[p.s];
     if (side != "" && KD_FIT[kindOf(p.h.r.kind[p.s])].length() > 1) { title = SL_TITLE[p.s]; sub = ""; }
     string note = spotNote(p); int undone = 0; for (uint i = 0; i < aimNeeds.length(); i++) if (!aimNeeds[i].done) undone++;
     string want = ""; if (empty && @p.fit == null) { string k = stockKind(p.h.r, p.s), a = KD_FIT[kindOf(k)].length() > 1 ? itemTitle(k) : lower(SL_TITLE[p.s]), vowel = "aeiou"; want = "Empty: needs " + (a.findFirst("pads") >= 0 || a.findFirst("arms") >= 0 ? "" : vowel.findFirst(a.substr(0, 1)) >= 0 ? "an " : "a ") + a; note = "Sold at " + soldAt(p.s); }

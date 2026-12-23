@@ -16,6 +16,7 @@
 #include "rigit_wrench.as"        // markers, what blocks what, engines off the truck
 #include "rigit_panels.as"         // hood, tailgate, hatch, doors
 #include "rigit_inside.as"         // seats, cargo behind them, the bed in the back
+#include "rigit_cab.as"           // from the driver's seat
 #include "rigit_body.as"         // what goes together with what
 #include "rigit_engine.as"
 #include "rigit_sound.as"
@@ -41,7 +42,7 @@ void endGame()
 {
     ready = false; story = false; closeMenu(); screen = SCR_NONE; mapReady = false; hasWay = false; @wayNode = null; routeP.resize(0); console.cVarSet("rigit_screen", "false"); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
     cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
-    rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
+    onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
     console.cVarSet("rigit_story", "false");
@@ -54,7 +55,7 @@ void begin()
     bool online = @mp != null && mp.getInt() != 0;
     console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
     resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
-    truckId = -1; carryId = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
+    truckId = -1; carryId = -1; onSeat_.resize(0); cabTake = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
     sandbox = !story; screen = SCR_NONE; @wayNode = null; plP.resize(0); mapReady = false; hasWay = false;
@@ -122,6 +123,7 @@ void startStory()
         {
             string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k));
             ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
+            if (@a != null && db.exists(k + "seat") && db.getInt(k + "seat") >= 0) onSeat_.insertLast(OnSeat(a.getId(), -1, db.getInt(k + "seat"), 0.f));
             if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece
             if (@a != null && db.exists(k + "eng")) { @info(a).eng = unpackEngine(db.getString(k + "eng")); dressItem(a); }
             if (@a == null || kindOf(kind) < 0) continue;
@@ -169,7 +171,7 @@ void save()
         string k = things[i].getKind(); if (cargoIds.find(things[i].getId()) >= 0 || isStationCan(things[i])) continue;
         vector3 p = things[i].getPosition();
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
-        Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); n++;
+        Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); n++;
     }
     lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
@@ -232,7 +234,8 @@ void frameStep(float dt)
     wasStill = false;
     soundFrame();
     if (story && tutStep < 0 && job.type == J_NONE && markLabel != "") unmark();
-    @me = game.getCurrentTruck();
+    bool satIn = @me != null; @me = game.getCurrentTruck(); if (satIn && @me == null) { pos = game.getPersonPosition(); cabLeft(); }
+    seatFrame();
     if (@me == null) { pos = game.getPersonPosition(); rot = game.getPersonRotation().valueRadians(); fwd = vector3(cos(rot), 0, sin(rot)); }
     else pos = me.getVehiclePosition();
     if (flashTime > 0) flashTime -= dt;
@@ -275,7 +278,7 @@ void frameStep(float dt)
             aimSpots(t);
             offerShop(); if (story) offerBoards(); offerSwitches(); offerHouse(); lvOffer();
             if (tool == T_NONE || tool == T_WRENCH) offerItems();
-            if (@t != null) { offerPanels(t); offerNap(t); }
+            if (@t != null) { offerPanels(t); offerNap(t); offerSeat(t); }
         }
         updateTutorial(dt); updateJob(dt);
         gasCan(t, dt); serviceEngine(t, dt);
@@ -290,7 +293,7 @@ void frameStep(float dt)
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) wearTruck(me, dt); lvOffer();
         updateTutorial(dt); updateJob(dt); offerNap(me);
         string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act)) hitchAction(act, me);
-        if (screen == SCR_NONE) { drawDash(me); drawCluster(me); }
+        if (screen == SCR_NONE) { drawDash(me); drawCluster(me); cabFrame(me, dt); }
         if (story) towHome(me, dt);
     }
     if (screen == SCR_MAP) runMap(dt); else { drawTop(); drawMark(); drawPrompt(); drawMini(); }
@@ -314,6 +317,7 @@ void doAction(string id, BeamClass@ t)
     else if (id == "light") { game.personTouch(switchPos() + vector3(0, 1.25f, 0), 0.6f); flipLights(); }
     else if (shopAction(id)) {}
     else if (houseAction(id)) {}
+    else if (seatAction(id, t)) {}
     else if (lvAction(id)) {}
     else if (panelAction(id, t)) {}
     else if (napAction(id, t)) {}

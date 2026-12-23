@@ -216,6 +216,11 @@ void Character::update(float dt)
 
         m_air_time += dt; // Rig It: back to zero whenever the feet touch something
 
+        // Rig It: crouch for as long as left Ctrl is held
+        const float down = RoR::App::GetInputEngine()->isKeyDown(OIS::KC_LCONTROL) ? 1.f : 0.f;
+        m_crouch += (down - m_crouch) * (1.f - std::exp(-dt / 0.09f));
+        const float pace = 1.f - 0.58f * m_crouch;
+
         // gravity force is always on
         position.y += m_character_v_speed * dt;
         m_character_v_speed += dt * -9.8f;
@@ -374,7 +379,7 @@ void Character::update(float dt)
             if (tmpRun > 0.0f)
                 accel = 3.0f * tmpRun;
             // animation missing for that
-            position += dt * m_character_h_speed * 0.5f * accel * Vector3(cos(m_character_rotation.valueRadians() - Math::HALF_PI), 0.0f, sin(m_character_rotation.valueRadians() - Math::HALF_PI));
+            position += dt * pace * m_character_h_speed * 0.5f * accel * Vector3(cos(m_character_rotation.valueRadians() - Math::HALF_PI), 0.0f, sin(m_character_rotation.valueRadians() - Math::HALF_PI));
             if (!isswimming && not_walking)
             {
                 this->SetAnimState("Side_step", -dt);
@@ -388,7 +393,7 @@ void Character::update(float dt)
             if (tmpRun > 0.0f)
                 accel = 3.0f * tmpRun;
             // animation missing for that
-            position += dt * m_character_h_speed * 0.5f * accel * Vector3(cos(m_character_rotation.valueRadians() + Math::HALF_PI), 0.0f, sin(m_character_rotation.valueRadians() + Math::HALF_PI));
+            position += dt * pace * m_character_h_speed * 0.5f * accel * Vector3(cos(m_character_rotation.valueRadians() + Math::HALF_PI), 0.0f, sin(m_character_rotation.valueRadians() + Math::HALF_PI));
             if (!isswimming && not_walking)
             {
                 this->SetAnimState("Side_step", dt);
@@ -427,7 +432,7 @@ void Character::update(float dt)
                     idleanim = false;
                 }
             }
-            position += dt * (tmpRun > 0.f ? 6.4f * tmpRun : 2.5f * accel) * Vector3(cos(m_character_rotation.valueRadians()), 0.0f, sin(m_character_rotation.valueRadians())); // Rig It: walk 9 km/h, run 23
+            position += dt * pace * (tmpRun > 0.f ? 6.4f * tmpRun : 2.5f * accel) * Vector3(cos(m_character_rotation.valueRadians()), 0.0f, sin(m_character_rotation.valueRadians())); // Rig It: walk 9 km/h, run 23
         }
         else if (tmpBack > 0.0f)
         {
@@ -442,7 +447,7 @@ void Character::update(float dt)
                 this->SetAnimState("Walk", time);
                 idleanim = false;
             }
-            position -= dt * m_character_h_speed * tmpBack * Vector3(cos(m_character_rotation.valueRadians()), 0.0f, sin(m_character_rotation.valueRadians()));
+            position -= dt * pace * m_character_h_speed * tmpBack * Vector3(cos(m_character_rotation.valueRadians()), 0.0f, sin(m_character_rotation.valueRadians()));
         }
 
         if (idleanim)
@@ -693,9 +698,9 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
         now.pos = xc_simbuf.simbuf_character_pos; now.rot = Ogre::Quaternion(-xc_simbuf.simbuf_character_rot, Ogre::Vector3::UNIT_Y);
         if (!xc_simbuf.simbuf_is_remote)
         {
-            now.air = xc_character->getAirTime();
+            now.air = xc_character->getAirTime(); now.crouch = xc_character->getCrouch();
             const Ogre::Vector3 eye = App::GetCameraManager()->GetCameraNode()->getOrientation() * Ogre::Vector3::NEGATIVE_UNIT_Z; now.look = std::asin(Ogre::Math::Clamp(eye.y, -1.f, 1.f)) + 0.17f;
-            now.inside_view = App::GetCameraManager()->GetCameraNode()->getPosition().distance(now.pos + Ogre::Vector3(0.f, 1.68f, 0.f)) < 0.42f; // through its own eyes, or squeezed against a wall
+            now.inside_view = App::GetCameraManager()->GetCameraNode()->getPosition().distance(now.pos + Ogre::Vector3(0.f, 1.68f - 0.72f * now.crouch, 0.f)) < 0.42f; // through its own eyes, or squeezed against a wall
         }
     }
     xc_person->SetVisible(show);

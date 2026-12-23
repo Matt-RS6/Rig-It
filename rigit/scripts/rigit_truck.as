@@ -331,7 +331,7 @@ void workOnBody(BeamClass@ t, float dt)
 
 // ---------------------------------------------------------------- fuel
 
-const float FUEL_PRICE = 1.35f, PUMP_RATE = 6.f, STATION_RANGE = 16.f;
+const float FUEL_PRICE = 0.90f, PUMP_RATE = 6.f, STATION_RANGE = 16.f;
 vector3 stationPos(int i) { return i < int(GAS_STATIONS.length()) ? GAS_STATIONS[i] : EXTRA_STATIONS[i - GAS_STATIONS.length()]; }
 int nearestStation(vector3 p, float range = STATION_RANGE)
 {
@@ -349,7 +349,7 @@ void fuelInTruck(BeamClass@ t, float dt)
     if (nearestStation(t.getVehiclePosition()) < 0) return;
     if (t.getSpeed() > 1.f) { sideHint = "Stop at the pump to fill up"; return; }
     if (e.getFuel() >= e.getFuelCapacity() - 0.05f) { sideHint = "Tank full"; return; }
-    offId = "fuel"; offHold = 0; offText = "Hold to fill up, $" + formatFloat(FUEL_PRICE, "", 0, 2) + "/L   " + f1(e.getFuel()) + " L";
+    offId = "fuel"; offHold = 0; offText = "Hold to fill up, $" + formatFloat(FUEL_PRICE / 0.264172f, "", 0, 2) + "/gal   " + gal(e.getFuel());
     if (!eDown) return;
     playLoop("fuel", fromTruck(t, vector3(2.9f, 0.8f, 1.f)));
     float put = PUMP_RATE * dt;
@@ -367,14 +367,14 @@ void gasCan(BeamClass@ t, float dt)
         EngineClass@ e = t.getEngine();
         if (@e != null && r.has(S_TANK) && l.x > 1.2f && l.x < r.tail() + 0.7f && abs(l.z) < 2.3f && left > 0.05f && e.getFuel() < e.getFuelCapacity() - 0.05f)
         {
-            offId = "pour"; offHold = 0; offText = "Hold to pour gas in the tank   can " + f1(left) + " L, tank " + f1(e.getFuel()) + " L"; sideHint = "Step away to put the can down";
+            offId = "pour"; offHold = 0; offText = "Hold to pour gas in the tank   can " + gal(left) + ", tank " + gal(e.getFuel()); sideHint = "Step away to put the can down";
             if (eDown) { float put = e.addFuel(left < 3.5f * dt ? left : 3.5f * dt); it.cond = clamp((left - put) / 20.f, 0, 1); }
             return;
         }
     }
     if (it.cond < 0.99f && nearestStation(pos, 12.f) >= 0)
     {
-        offId = "fillcan"; offHold = 0; offText = "Hold to fill the can   " + f1(left) + " / 20 L";
+        offId = "fillcan"; offHold = 0; offText = "Hold to fill the can   " + gal(left) + " of 5.3";
         if (eDown && payFuel(4.f * dt)) it.cond = clamp(it.cond + 4.f * dt / 20.f, 0, 1);
     }
 }
@@ -396,7 +396,7 @@ void drawDash(BeamClass@ t)
             else if (!e.isRunning() && dryWarning(r) != "") w = dryWarning(r);
             else if (!e.hasContact() && !e.isRunning()) w = "V: turn the key";
             else if (!e.isRunning()) w = e.isGlowing() ? "Glow plugs warming up. Wait, then hold F" : "Ignition on. Hold F to start";
-            if (w == "" && e.isRunning() && !e.isManual() && int(e.getAutoShift()) == -1) { w = "In park. W: drive   S: reverse"; }
+            if (w == "" && e.isRunning() && !e.isManual() && int(e.getAutoShift()) == -1) w = "In park. Left Shift moves the lever: R, N, D"; else if (w == "" && e.isRunning() && !e.isManual() && int(e.getAutoShift()) == 1) w = "In neutral. Left Shift: drive   Left Ctrl: reverse";
             if (w != "") ImGui::TextColored(hot != "" ? C_RED : C_GOLD, w);
             else if (t.isCruising()) ImGui::TextColored(C_GREEN, "Cruise control " + speedText(t.getCruiseSpeed()) + "   Space or brake: off");
             else if (t.getSpeed() > 13.f) ImGui::TextColored(C_DIM, "Space: hold this speed");

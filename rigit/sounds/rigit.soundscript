@@ -452,7 +452,7 @@ rigit/wind
 	pitch_source air_speed_knots
 	pitch_factors 36 0.45
 	gain_source air_speed_knots
-	gain_factors 0 0 0.000085
+	gain_factors 0 0 0.000016
 	sound 60 rigit_wind.wav
 }
 
@@ -750,6 +750,18 @@ rigit/keys_up
 	start_sound unpitched rigit_keys_up.wav
 }
 
+rigit/lift_on
+{
+	trigger_source repair
+	start_sound unpitched rigit_lift_on.wav
+}
+
+rigit/lift_off
+{
+	trigger_source repair
+	start_sound unpitched rigit_lift_off.wav
+}
+
 rigit/ratchet
 {
 	trigger_source repair
@@ -768,6 +780,12 @@ rigit/scrub
 	sound unpitched rigit_scrub.wav
 }
 
+rigit/lift_up
+{
+	trigger_source repair
+	sound unpitched rigit_lift_up.wav
+}
+
 rigit/lift_down
 {
 	trigger_source repair
@@ -784,12 +802,4 @@ rigit/glug
 {
 	trigger_source repair
 	sound unpitched rigit_glug.wav
-}
-
-rigit/lift_up
-{
-	trigger_source repair
-	start_sound unpitched rigit_lift_on.wav
-	sound unpitched rigit_lift_up.wav
-	stop_sound unpitched rigit_lift_off.wav
 }

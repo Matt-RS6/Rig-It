@@ -1307,8 +1307,21 @@ float SoundScriptInstance::pitchgain_cutoff(float sourcepitch, float targetpitch
     return (targetpitch - sourcepitch / PITCHDOWN_CUTOFF_FACTOR) / (sourcepitch / PITCHDOWN_FADE_FACTOR - sourcepitch / PITCHDOWN_CUTOFF_FACTOR);
 }
 
+/// Rig It: which slider in the sound settings this belongs to
+static float VolumeOf(std::string const& name)
+{
+    auto has = [&name](const char* part) { return name.find(part) != std::string::npos; };
+    CVar* var = App::audio_volume_other;
+    if (has("wind")) var = App::audio_volume_wind;
+    else if (has("rigit/tyres") || has("rigit/skid")) var = App::audio_volume_tires;
+    else if (has("bird") || has("nature")) var = App::audio_volume_nature;
+    else if (has("starter") || has("rigit/i4") || has("rigit/v6") || has("rigit/v8") || has("rigit/d4") || has("rigit/d6") || has("horn")) var = App::audio_volume_engine;
+    return var->getFloat();
+}
+
 void SoundScriptInstance::setGain(float value)
 {
+    const float asked = value; value *= VolumeOf(templ->name);
     if (start_sound)
     {
         start_sound->setGain(value * start_sound_pitchgain);
@@ -1327,7 +1340,7 @@ void SoundScriptInstance::setGain(float value)
         stop_sound->setGain(value * stop_sound_pitchgain);
     }
 
-    lastgain = value;
+    lastgain = asked;
 }
 
 void SoundScriptInstance::setPosition(Vector3 pos)

@@ -160,17 +160,18 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     InputEngine* input = App::GetInputEngine();
     Powertrain& p = *m_power;
 
+    // Automatic: W is the gas and S the brake, whatever the lever says; the lever is yours (see below). Manual with the clutch done for you:
     // W for go and S for stop also pick the direction, unless the player turned that off in the settings
     const bool simple = App::io_arcade_controls->getBool();
     const float speed = m_actor->ar_avg_wheel_speed;
     if (simple)
     {
-        const bool backwards = p.spec.manual ? p.wantedGear() < 0 : p.selector == Powertrain::REVERSE;
+        const bool backwards = p.spec.manual && p.wantedGear() < 0;
         if (backwards) std::swap(accl, brake);
 
-        // S brings it to a stop and it stays there, brakes held for you; S again backs up. W always means forward.
+        // S brings it to a stop and it stays there, brakes held for you. In a manual S again backs up, and W always means forward
         const bool s_down = (backwards ? accl : brake) > 0.3f, w_down = (backwards ? brake : accl) > 0.05f;
-        const bool s_again = s_down && !m_s_was_down && (m_s_released < 0.7f || std::fabs(speed) < 0.25f);
+        const bool s_again = p.spec.manual && s_down && !m_s_was_down && (m_s_released < 0.7f || std::fabs(speed) < 0.25f);
         const bool own_foot = p.spec.manual && m_auto_mode != SimGearboxMode::SEMI_AUTO;
         if (s_down && !backwards && !own_foot && std::fabs(speed) < 0.12f) m_hold = true;
         if (w_down || s_again || !p.running) m_hold = false;
@@ -178,12 +179,7 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
         const bool slow = std::fabs(speed) < 1.6f;
         if (p.running)
         {
-            if (!p.spec.manual)
-            {
-                if (w_down && !s_down && slow && p.selector <= Powertrain::NEUTRAL) this->SelectPowertrain(DRIVE);
-                else if (s_again && !w_down && slow && p.selector != Powertrain::REVERSE) this->SelectPowertrain(REAR);
-            }
-            else if (m_auto_mode == SimGearboxMode::SEMI_AUTO)
+            if (p.spec.manual && m_auto_mode == SimGearboxMode::SEMI_AUTO)
             {
                 if (w_down && !s_down && slow && p.gear() < 1) p.ShiftTo(1);
                 else if (s_again && !w_down && slow && p.gear() >= 0) p.ShiftTo(-1);
@@ -210,9 +206,11 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     m_foot_brake = brake > m_foot_brake ? std::min(brake, m_foot_brake + 4.5f * dt) : brake;
     brake = m_hold ? std::max(m_foot_brake, 0.45f) : m_foot_brake;
 
-    // the lever
-    const bool up = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_UP) || (!p.spec.manual && input->getEventBoolValueBounce(EV_TRUCK_SHIFT_UP));
-    const bool down = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_DOWN) || (!p.spec.manual && input->getEventBoolValueBounce(EV_TRUCK_SHIFT_DOWN));
+    // the lever: P R N D 2 1. Left Shift or X goes along that row, left Ctrl or Z goes back
+    const bool own = !p.spec.manual;
+    bool up = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_UP), down = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_DOWN);
+    if (own && (input->isKeyDownValueBounce(OIS::KC_LCONTROL) || input->getEventBoolValueBounce(EV_TRUCK_SHIFT_DOWN))) up = true;
+    if (own && (input->isKeyDownValueBounce(OIS::KC_LSHIFT) || input->getEventBoolValueBounce(EV_TRUCK_SHIFT_UP))) down = true;
     if (!p.spec.manual)
     {
         if (up && p.selector > Powertrain::PARK) this->SelectPowertrain((int)p.selector - 1);

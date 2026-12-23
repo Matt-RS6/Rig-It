@@ -57,7 +57,7 @@ bool runHitch(BeamClass@ t, float dt)
     if (d < 14.f)
     {
         vector3 o, x, y, z; frameOf(t, o, x, y, z); vector3 to = eye - tip; float side = to.dotProduct(z), back = to.dotProduct(x);
-        if (back > -1.5f && abs(side) < 5.f) sideHint = (bar ? "Tow bar to the hook: " : "Fifth wheel to the kingpin: ") + f1(back > 0 ? back : 0) + " m back, " + (abs(side) < 0.15f ? "lined up" : f1(abs(side)) + " m to the " + (side > 0 ? "left" : "right")) + (d < (bar ? BAR_REACH : PLATE_REACH) ? ". Stop" : "");
+        if (back > -1.5f && abs(side) < 5.f) sideHint = (bar ? "Tow bar to the hook: " : "Fifth wheel to the kingpin: ") + feet1(back > 0 ? back : 0) + " back, " + (abs(side) < 0.15f ? "lined up" : feet1(abs(side)) + " to the " + (side > 0 ? "left" : "right")) + (d < (bar ? BAR_REACH : PLATE_REACH) ? ". Stop" : "");
     }
     return false;
 }

@@ -1,7 +1,7 @@
 // Rig It: what goes on under the hood. Oil, coolant, heat and wear, topping up and draining, and the gauges on the screen.
 // The engine does the physics (source/main/gameplay/Powertrain.cpp); this keeps score between sessions. Included by rigit_game.as.
 
-const float JUG = 5.f;                                   // litres in a full one
+const float JUG = 4.73f;                                 // liters in a full one: five quarts
 const float P_LOW = 30.f;                                // kPa: the oil light
 
 // ---------------------------------------------------------------- the truck's fluids
@@ -77,7 +77,7 @@ void serviceEngine(BeamClass@ t, float dt)
         if (f == F_WATER && !r.has(S_RADIATOR)) { sideHint = "It would run straight out: there's no radiator"; return; }
         if (f == F_WATER && e.getCoolantTemp() > 101.f) { sideHint = "Too hot to open, " + temp(e.getCoolantTemp()) + ". Let it cool"; return; }
         if (have >= cap - 0.04f) { sideHint = "The " + what + " is full"; return; }
-        offId = "pour"; offHold = 0; offText = "Hold to pour in the " + (oil ? "oil" : what) + "   jug " + f1(left) + " L, " + (f == F_TRANS ? "transmission " : "engine ") + f1(have) + " of " + f1(cap) + " L"; sideHint = "Step away to put the jug down";
+        offId = "pour"; offHold = 0; offText = "Hold to pour in the " + (oil ? "oil" : what) + "   jug " + qt(left) + ", " + (f == F_TRANS ? "transmission " : "engine ") + qtNum(have) + " of " + qt(cap); sideHint = "Step away to put the jug down";
         if (!eDown) return;
         float put = left < 0.9f * dt ? left : 0.9f * dt; if (put > cap - have) put = cap - have;
         if (oil) r.oilLife = (r.oilLife * have + put) / (have + put); setFluid(r, f, have + put); if (oil) blockStart(r, t);
@@ -118,7 +118,7 @@ void drawDip()
     for (float y = y1; y <= y0 + 1; y += (y0 - y1) / 6.f) dl.AddLine(vector2(s.x, y), vector2(s.x + 16 * U, y), rgb(0x30363c, in_), 1.5f * U);
     txt(F_BOLD, 17, vector2(s.x - 44 * U, y1 - 9 * U), rgb(0xffffff, 0.7f * in_), "MAX"); txt(F_BOLD, 17, vector2(s.x - 44 * U, y0 - 9 * U), rgb(0xffffff, 0.7f * in_), "MIN");
     vector2 p = a + vector2(112, 26) * U; color wh = rgb(0xffffff, in_), dim = rgb(0xb8bdc7, in_), rd = rgb(0xff735a, in_), gn = rgb(0x8cf08c, in_); float cap = dipRig.cap;
-    txt(F_HEAD, 30, p, wh, "Oil"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipOil < 0.45f ? rd : dipOil < 0.75f ? rgb(0xffd152, in_) : gn, f1(dipOil * cap) + " of " + f1(cap) + " L"); txt(F_TEXT, 22, p + vector2(0, 69) * U, dipRig.oilLife < 0.2f ? rd : dim, oilLook(dipRig.oilLife), 260.f * U);
+    txt(F_HEAD, 30, p, wh, "Oil"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipOil < 0.45f ? rd : dipOil < 0.75f ? rgb(0xffd152, in_) : gn, qtNum(dipOil * cap) + " of " + qt(cap)); txt(F_TEXT, 22, p + vector2(0, 69) * U, dipRig.oilLife < 0.2f ? rd : dim, oilLook(dipRig.oilLife), 260.f * U);
     p.y += 128 * U; txt(F_HEAD, 30, p, wh, "Coolant"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipWater < 0.5f ? rd : dipWater < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipWater)); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250, 88) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250.f * clamp(dipWater, 0.02f, 1), 88) * U, rgb(0x49c26b, in_), 4 * U);
     if (dipTrans >= 0.f) { p.y += 116 * U; txt(F_HEAD, 30, p, wh, "Transmission"); txt(F_BOLD, 25, p + vector2(0, 38) * U, dipTrans < 0.5f ? rd : dipTrans < 0.8f ? rgb(0xffd152, in_) : gn, pct(dipTrans)); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250, 88) * U, rgb(0xffffff, 0.15f * in_), 4 * U); dl.AddRectFilled(p + vector2(0, 72) * U, p + vector2(250.f * clamp(dipTrans, 0.02f, 1), 88) * U, rgb(0xe0625a, in_), 4 * U); }
     txt(F_TEXT, 20, p + vector2(0, 104) * U, dim, dipOil < 0.75f || dipWater < 0.8f || (dipTrans >= 0.f && dipTrans < 0.8f) ? "Corner Supply sells jugs" : "All good", 260.f * U);
@@ -130,11 +130,12 @@ string temp(float c) { return imperial() ? f0(c * 1.8f + 32.f) + " F" : f0(c) + 
 
 vector2 dir(float deg) { float a = (deg - 90.f) * 0.0174533f; return vector2(cos(a), sin(a)); }
 void arc(vector2 c, float r, float a0, float a1, color col, float w) { array<vector2> P; int n = 2 + int(abs(a1 - a0) / 6.f); for (int i = 0; i <= n; i++) P.insertLast(c + dir(a0 + (a1 - a0) * i / n) * r); dl.AddPolyline(P, col, false, w); }
-void smallDial(vector2 c, float v, float lo, float hi, string name, bool alarm)      // green between lo and hi
+void smallDial(vector2 c, float v, float lo, float hi, string name, string value, array<string> marks, bool alarm)
 {
-    float r = 31.f * U; dl.AddCircleFilled(c, r + 5.f * U, rgb(0x0d1114, 0.80f), 28); arc(c, r, -110, 110, rgb(0xffffff, 0.22f), 3.f * U); arc(c, r, -110 + 220 * lo, -110 + 220 * hi, rgb(0x63c77a, 0.8f), 3.f * U);
-    bool lit = alarm && int(now * 3.f) % 2 == 0; color n = alarm ? rgb(0xff5a45) : rgb(0xffb03a); vector2 d = dir(-110 + 220 * clamp(v, 0, 1)); dl.AddLine(c - d * 5.f * U, c + d * (r - 5.f * U), n, 2.6f * U); dl.AddCircleFilled(c, 4.f * U, rgb(0xd8dce0), 12);
-    txtMid(F_BOLD, 13, c + vector2(0, 21) * U, lit ? rgb(0xff5a45) : rgb(0xffffff, alarm ? 0.9f : 0.62f), name);
+    float r = 41.f * U; dl.AddCircleFilled(c, r + 5.f * U, rgb(0x0d1114, 0.82f), 32); dl.AddCircle(c, r + 5.f * U, rgb(0xffffff, 0.14f), 32, 1.5f * U); arc(c, r - 1.f * U, -120, 120, rgb(0xffffff, 0.22f), 3.f * U); arc(c, r - 1.f * U, -120 + 240 * lo, -120 + 240 * hi, rgb(0x63c77a, 0.8f), 3.f * U);
+    int n_ = marks.length() - 1; for (int i = 0; i <= n_; i++) { vector2 k = dir(-120 + 240.f * i / n_); dl.AddLine(c + k * (r - 7.f * U), c + k * (r - 1.f * U), rgb(0xffffff, 0.85f), 1.6f * U); if (marks[i] != "") txtMid(F_BOLD, 11, c + k * (r - 15.f * U), rgb(0xffffff, 0.80f), marks[i]); }
+    bool lit = alarm && int(now * 3.f) % 2 == 0; color n = alarm ? rgb(0xff5a45) : rgb(0xffb03a); vector2 d = dir(-120 + 240 * clamp(v, 0, 1)); dl.AddLine(c - d * 5.f * U, c + d * (r - 8.f * U), n, 2.6f * U); dl.AddCircleFilled(c, 4.f * U, rgb(0xd8dce0), 12);
+    txtMid(F_BOLD, 14, c + vector2(0, 20) * U, lit ? rgb(0xff5a45) : C_WHITE, value); txtMid(F_BOLD, 10, c + vector2(0, 33) * U, rgb(0xffffff, alarm ? 0.9f : 0.6f), name);
 }
 void drawCluster(BeamClass@ t)
 {
@@ -163,8 +164,10 @@ void drawCluster(BeamClass@ t)
         if (s == 3 && e.getGear() > 0) txtMid(F_BOLD, 15, vector2(c.x, gy + 24 * U), rgb(0xffffff, 0.55f), "gear " + e.getGear() + (e.getLockup() > 0.9f ? ", locked" : ""));
     }
     // water, oil, fuel
-    float w = e.getCoolantTemp(), p = e.getOilPressure(), f = e.getFuel() / e.getFuelCapacity(); vector2 m(c.x - R - 52.f * U, c.y - 72.f * U);
-    smallDial(m, on ? (w - 40.f) / 90.f : 0.f, 0.44f, 0.75f, "WATER", on && w > 112.f); smallDial(m + vector2(-8, 76) * U, on ? p / 450.f : 0.f, 0.11f, 0.92f, "OIL", e.isRunning() && p < P_LOW && rpm > 500.f); smallDial(m + vector2(0, 152) * U, on ? f : 0.f, 0.15f, 1.f, "FUEL", on && f < 0.12f);
+    float w = e.getCoolantTemp() * 1.8f + 32.f, p = e.getOilPressure() * 0.145038f, f = e.getFuel() / e.getFuelCapacity(); float x = c.x - R - 64.f * U;
+    smallDial(vector2(x, c.y - 96.f * U), on ? (w - 100.f) / 160.f : 0.f, 0.44f, 0.78f, "WATER F", on ? f0(w) : "-", {"100", "140", "180", "220", "260"}, on && w > 233.f);
+    smallDial(vector2(x - 8.f * U, c.y), on ? p / 80.f : 0.f, 0.11f, 0.85f, "OIL PSI", on ? f0(p) : "-", {"0", "20", "40", "60", "80"}, e.isRunning() && e.getOilPressure() < P_LOW && rpm > 500.f);
+    smallDial(vector2(x, c.y + 96.f * U), on ? f : 0.f, 0.15f, 1.f, "FUEL", on ? gal(e.getFuel()) : "-", {"E", "", "1/2", "", "F"}, on && f < 0.08f);
     dl.PopClipRect(); ImGui::End();
 }
 /// Something was never filled up again

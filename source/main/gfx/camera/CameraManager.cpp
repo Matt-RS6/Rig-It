@@ -21,6 +21,8 @@
 
 #include "CameraManager.h"
 
+#include "GfxActor.h"
+
 #include "AppContext.h"
 #include "ApproxMath.h"
 #include "Actor.h"
@@ -29,6 +31,7 @@
 #include "Collisions.h"
 #include "Console.h"
 #include "GameContext.h"
+#include "GfxActor.h"
 #include "GfxScene.h"
 #include "InputEngine.h"
 #include "Language.h"
@@ -42,6 +45,9 @@
 using namespace Ogre;
 using namespace RoR;
 
+static const float VIEW_EASE = 0.022f; // seconds the view trails the mouse, on foot
+static const float STEP_EASE = 0.060f; // up and down over uneven ground
+static const float SEAT_EASE = 0.030f; // in the truck: takes the buzz out of the road
 static const Ogre::Vector3 CHARACTERCAM_OFFSET_1ST_PERSON(0.0f, 1.82f, 0.0f);
 static const Ogre::Vector3 CHARACTERCAM_OFFSET_3RD_PERSON(0.0f, 1.45f, 0.0f);
 static const float CHARACTERCAM_SHOULDER = 0.45f; // Rig It: look past the right shoulder, so the crosshair isn't on the player's back
@@ -108,8 +114,6 @@ CameraManager::CameraManager() :
     , m_cam_ratio (11.f)
     , m_cam_look_at(Ogre::Vector3::ZERO)
     , m_cam_look_at_last(Ogre::Vector3::ZERO)
-    , m_cam_look_at_smooth(Ogre::Vector3::ZERO)
-    , m_cam_look_at_smooth_last(Ogre::Vector3::ZERO)
     , m_cam_limit_movement(true)
     , m_camera_node(nullptr)
 {
@@ -191,14 +195,35 @@ void CameraManager::UpdateCurrentBehavior()
     case CAMERA_BEHAVIOR_CHARACTER: {
         if (!App::GetGameContext()->GetPlayerCharacter())
             return;
-        m_cam_target_direction = -App::GetGameContext()->GetPlayerCharacter()->getRotation() - Radian(Math::HALF_PI);
+        // Rig It: a touch of easing on the mouse, short enough that the view still goes where you point it
+        const float turn_to = App::GetGameContext()->GetPlayerCharacter()->getRotation().valueRadians();
+        const float follow = 1.f - std::exp(-m_cct_dt / std::max(1e-4f, VIEW_EASE * App::io_look_smooth->getFloat()));
+        if (m_view_fresh) { m_view_turn = turn_to; m_view_tilt = m_cam_rot_y.valueRadians(); }
+        m_view_turn += std::remainder(turn_to - m_view_turn, Math::TWO_PI) * follow;
+        m_view_tilt += (m_cam_rot_y.valueRadians() - m_view_tilt) * follow;
+        m_cam_target_direction = -Radian(m_view_turn) - Radian(Math::HALF_PI);
         if (m_charactercam_is_3rdperson)
             m_cam_rot_x = Radian(0); // Rig It: always behind the player
         Ogre::Vector3 offset = (!m_charactercam_is_3rdperson) ? CHARACTERCAM_OFFSET_1ST_PERSON : CHARACTERCAM_OFFSET_3RD_PERSON;
+        offset.y -= (m_charactercam_is_3rdperson ? 0.45f : 0.72f) * App::GetGameContext()->GetPlayerCharacter()->getCrouch();
         m_cam_look_at = App::GetGameContext()->GetPlayerCharacter()->getPosition() + offset;
+        // small steps in the ground don't jolt the eyes
+        const Vector3 moved = m_cam_look_at - m_view_from; m_view_from = m_cam_look_at;
+        if (m_view_fresh || moved.squaredLength() > 4.f) m_view_trail = Vector3::ZERO;
+        else { m_view_trail -= moved; m_view_trail *= Vector3(1.f - follow, std::exp(-m_cct_dt / STEP_EASE), 1.f - follow); }
+        m_view_fresh = false;
+        if (!m_charactercam_is_3rdperson)
+        {
+            this->GetCameraNode()->setPosition(m_cam_look_at + m_view_trail);
+            this->GetCameraNode()->setOrientation(Quaternion(Radian(-m_view_turn - Math::HALF_PI), Vector3::UNIT_Y) * Quaternion(Radian(-m_view_tilt), Vector3::UNIT_X));
+            m_cam_look_at_last = m_cam_look_at; // where the outside view starts from
+            return;
+        }
+        m_cam_look_at += m_view_trail;
+        m_cam_ratio = 1.f / (1.f - std::exp(-std::max(m_cct_dt, 0.0005f) / 0.08f)) - 1.f; // the same at every frame rate
         if (m_charactercam_is_3rdperson)
         {
-            const float turn = App::GetGameContext()->GetPlayerCharacter()->getRotation().valueRadians();
+            const float turn = m_view_turn;
             const Ogre::Vector3 right(-std::sin(turn), 0.f, std::cos(turn)); float room = 1.f; // less of it with a wall at your side
             if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->GetCollisions())
                 room = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, m_cam_look_at + right * (CHARACTERCAM_SHOULDER + 0.25f));
@@ -227,10 +252,10 @@ void CameraManager::UpdateCurrentBehavior()
         const NodeNum_t dir_node  = m_cct_player_actor->ar_camera_node_dir [m_cct_player_actor->ar_current_cinecam];
         const NodeNum_t roll_node = m_cct_player_actor->ar_camera_node_roll[m_cct_player_actor->ar_current_cinecam];
 
-        Vector3 dir  = (m_cct_player_actor->ar_nodes[pos_node].AbsPosition
-                - m_cct_player_actor->ar_nodes[dir_node].AbsPosition).normalisedCopy();
-        Vector3 roll = (m_cct_player_actor->ar_nodes[pos_node].AbsPosition
-                - m_cct_player_actor->ar_nodes[roll_node].AbsPosition).normalisedCopy();
+        // Rig It: from positions within the truck, which are exact. Those in the world come in steps of 2 mm out here, and that made the view shake
+        const node_t* nodes = m_cct_player_actor->ar_nodes;
+        Vector3 dir  = (nodes[pos_node].RelPosition - nodes[dir_node].RelPosition).normalisedCopy();
+        Vector3 roll = (nodes[pos_node].RelPosition - nodes[roll_node].RelPosition).normalisedCopy();
 
         if ( m_cct_player_actor->ar_camera_node_roll_inv[m_cct_player_actor->ar_current_cinecam] )
         {
@@ -242,8 +267,19 @@ void CameraManager::UpdateCurrentBehavior()
 
         Quaternion orientation = Quaternion(m_cam_rot_x, up) * Quaternion(Degree(180.0) + m_cam_rot_y, roll) * Quaternion(roll, up, dir);
 
-        this->GetCameraNode()->setPosition(m_cct_player_actor->ar_nodes[m_cct_player_actor->ar_cinecam_node[m_cct_player_actor->ar_current_cinecam]].AbsPosition);
-        this->GetCameraNode()->setOrientation(orientation);
+        // The eye rides along with the truck, but doesn't take part in every tremor
+        const Quaternion truck(roll, up, dir);
+        const Vector3 eye = truck.Inverse() * (nodes[m_cct_player_actor->ar_cinecam_node[m_cct_player_actor->ar_current_cinecam]].RelPosition - nodes[pos_node].RelPosition);
+        const int seat = (m_cct_player_actor->ar_instance_id << 4) + m_cct_player_actor->ar_current_cinecam;
+        const float follow = 1.f - std::exp(-m_cct_dt / std::max(1e-4f, SEAT_EASE * App::io_look_smooth->getFloat()));
+        if (m_seat_actor != seat || m_seat_eye.squaredDistance(eye) > 0.25f) { m_seat_actor = seat; m_seat_view = orientation; m_seat_eye = eye; }
+        m_seat_view = Quaternion::Slerp(follow, m_seat_view, orientation, true); m_seat_view.normalise();
+        m_seat_eye += (eye - m_seat_eye) * follow;
+
+        const Vector3 at = nodes[pos_node].RelPosition + truck * m_seat_eye, origin = m_cct_player_actor->ar_origin, in_world = origin + at;
+        this->GetCameraNode()->setPosition(in_world);
+        if (m_cct_player_actor->GetGfxActor()) m_cct_player_actor->GetGfxActor()->ga_eye_shift = (in_world - origin) - at;
+        this->GetCameraNode()->setOrientation(m_seat_view);
         return;
     }
     case CAMERA_BEHAVIOR_FREE:            this->UpdateCameraBehaviorFree(); return;
@@ -400,6 +436,7 @@ void CameraManager::ActivateNewBehavior(CameraBehaviors new_behavior, bool reset
 {
     // Assign new behavior
     m_current_behavior = new_behavior;
+    m_view_fresh = true; m_seat_actor = -1; // start where it should be, don't swing over
 
     // Resolve per-behavior constraints and actions
     switch (new_behavior)
@@ -567,6 +604,7 @@ bool CameraManager::handleMouseMoved()
     //  - that state may be dirty, see commentary in `InputEngine::getMouseState()`
     const OIS::MouseState ms = App::GetInputEngine()->getMouseState();
 
+    const float turn_x = ms.X.rel * 0.13f * App::io_look_speed->getFloat(), turn_y = ms.Y.rel * 0.13f * App::io_look_speed->getFloat() * (App::io_look_invert->getBool() ? -1.f : 1.f); // Rig It
     switch(m_current_behavior)
     {
     case CAMERA_BEHAVIOR_CHARACTER: {
@@ -576,8 +614,8 @@ bool CameraManager::handleMouseMoved()
         {
             Radian angle = App::GetGameContext()->GetPlayerCharacter()->getRotation();
 
-            m_cam_rot_y += Degree(ms.Y.rel * 0.13f);
-            angle += Degree(ms.X.rel * 0.13f);
+            m_cam_rot_y += Degree(turn_y);
+            angle += Degree(turn_x);
 
             m_cam_rot_y = Radian(std::min(+Math::HALF_PI * 0.65f, m_cam_rot_y.valueRadians()));
             m_cam_rot_y = Radian(std::max(m_cam_rot_y.valueRadians(), -Math::HALF_PI * 0.9f));
@@ -592,10 +630,10 @@ bool CameraManager::handleMouseMoved()
         // Rig It: third person is locked behind the player; the mouse turns the player and tilts the view
         {
             Radian angle = App::GetGameContext()->GetPlayerCharacter()->getRotation();
-            angle += Degree(ms.X.rel * 0.13f);
+            angle += Degree(turn_x);
             App::GetGameContext()->GetPlayerCharacter()->setRotation(angle);
             m_cam_rot_x = Radian(0);
-            m_cam_rot_y += Degree(ms.Y.rel * 0.13f);
+            m_cam_rot_y += Degree(turn_y);
             m_cam_rot_y = Radian(Math::Clamp(m_cam_rot_y.valueRadians(), Degree(-10.f - 62.f * m_closeup).valueRadians(), Degree(50).valueRadians()));
             if (ms.Z.rel != 0)
                 m_cam_dist = Math::Clamp(m_cam_dist - ms.Z.rel * 0.004f, 2.5f, 14.0f);
@@ -606,7 +644,11 @@ bool CameraManager::handleMouseMoved()
     case CAMERA_BEHAVIOR_STATIC:          return CameraBehaviorStaticMouseMoved();
     case CAMERA_BEHAVIOR_VEHICLE:         return CameraBehaviorOrbitMouseMoved();
     case CAMERA_BEHAVIOR_VEHICLE_SPLINE:  return this->CameraBehaviorVehicleSplineMouseMoved();
-    case CAMERA_BEHAVIOR_VEHICLE_CINECAM: return CameraBehaviorOrbitMouseMoved();
+    case CAMERA_BEHAVIOR_VEHICLE_CINECAM: // Rig It: in the seat the mouse is where you look, no button needed
+        m_cam_rot_x = Radian(Math::Clamp((m_cam_rot_x + Degree(turn_x)).valueRadians(), Degree(-155.f).valueRadians(), Degree(155.f).valueRadians()));
+        m_cam_rot_y = Radian(Math::Clamp((m_cam_rot_y - Degree(turn_y)).valueRadians(), Degree(DEFAULT_INTERNAL_CAM_PITCH - 75.f).valueRadians(), Degree(DEFAULT_INTERNAL_CAM_PITCH + 75.f).valueRadians()));
+        RoR::App::GetGuiManager()->SetMouseCursorVisibility(RoR::GUIManager::MouseCursorVisibility::HIDDEN);
+        return true;
     case CAMERA_BEHAVIOR_FREE: {
 
         App::GetCameraManager()->GetCameraNode()->yaw(Degree(-ms.X.rel * 0.13f), Ogre::Node::TS_WORLD);
@@ -930,7 +972,8 @@ void CameraManager::CameraBehaviorOrbitUpdate()
 
     const float near_by = m_current_behavior == CAMERA_BEHAVIOR_CHARACTER && m_charactercam_is_3rdperson ? m_closeup : 0.f;
     const float dist = near_by > 0.f ? m_cam_dist + (std::min(m_cam_dist, 1.5f) - m_cam_dist) * near_by : m_cam_dist;
-    Vector3 desiredPosition = m_cam_look_at + dist * 0.5f * Vector3(
+    // Rig It: everything is reckoned from the point it looks at, not from the middle of the map (see m_cam_arm)
+    Vector3 desiredArm = dist * 0.5f * Vector3(
         sin(m_cam_target_direction.valueRadians() + m_cam_rot_x.valueRadians()) * cos(m_cam_target_pitch.valueRadians() + m_cam_rot_y.valueRadians())
         , sin(m_cam_target_pitch.valueRadians() + m_cam_rot_y.valueRadians())
         , cos(m_cam_target_direction.valueRadians() + m_cam_rot_x.valueRadians()) * cos(m_cam_target_pitch.valueRadians() + m_cam_rot_y.valueRadians())
@@ -938,74 +981,63 @@ void CameraManager::CameraBehaviorOrbitUpdate()
 
     if (m_cam_limit_movement)
     {
-        float h = App::GetGameContext()->GetTerrain()->getGroundHeightAt(desiredPosition) + 1.0f;
-
-        desiredPosition.y = std::max(h, desiredPosition.y);
+        const Vector3 desiredPosition = m_cam_look_at + desiredArm;
+        const float h = App::GetGameContext()->GetTerrain()->getGroundHeightAt(desiredPosition) + 1.0f;
+        if (h > desiredPosition.y) desiredArm.y += h - desiredPosition.y;
     }
 
     if (m_cam_look_at_last == Vector3::ZERO)
     {
         m_cam_look_at_last = m_cam_look_at;
     }
-    if (m_cam_look_at_smooth == Vector3::ZERO)
-    {
-        m_cam_look_at_smooth = m_cam_look_at;
-    }
-    if (m_cam_look_at_smooth_last == Vector3::ZERO)
-    {
-        m_cam_look_at_smooth_last = m_cam_look_at_smooth;
-    }
 
-    Vector3 camDisplacement = m_cam_look_at - m_cam_look_at_last;
-    Vector3 precedingLookAt = m_cam_look_at_smooth_last + camDisplacement;
-    Vector3 precedingPosition = this->GetCameraNode()->getPosition() + camDisplacement;
+    const Vector3 camDisplacement = m_cam_look_at - m_cam_look_at_last;
+    Vector3 precedingArm = this->GetCameraNode()->getPosition() == m_cam_arm_position ? m_cam_arm : this->GetCameraNode()->getPosition() - m_cam_look_at_last;
 
-    if (camDisplacement.length() > 40.f || precedingPosition.distance(desiredPosition) > 120.f)
+    if (camDisplacement.length() > 40.f || precedingArm.distance(desiredArm) > 120.f)
     {
         // Rig It: moved to another place altogether (a saved game was loaded), so be there at once instead of flying over
-        precedingPosition = desiredPosition;
-        precedingLookAt = m_cam_look_at;
+        precedingArm = desiredArm;
     }
 
-    Vector3 camPosition = (1.0f / (m_cam_ratio + 1.0f)) * desiredPosition + (m_cam_ratio / (m_cam_ratio + 1.0f)) * precedingPosition;
+    m_cam_arm = (1.0f / (m_cam_ratio + 1.0f)) * desiredArm + (m_cam_ratio / (m_cam_ratio + 1.0f)) * precedingArm;
+    m_cam_look_at_last = m_cam_look_at;
 
     if (App::GetGameContext()->GetTerrain()->GetCollisions() && App::GetGameContext()->GetTerrain()->GetCollisions()->forcecam)
     {
         this->GetCameraNode()->setPosition(App::GetGameContext()->GetTerrain()->GetCollisions()->forcecampos);
         App::GetGameContext()->GetTerrain()->GetCollisions()->forcecam = false;
+        this->GetCameraNode()->lookAt(m_cam_look_at, Ogre::Node::TS_WORLD);
+        return;
     }
-    else
+
+    if (m_cct_player_actor && m_cct_player_actor->ar_state == ActorState::LOCAL_REPLAY && camDisplacement != Vector3::ZERO)
     {
-        if (m_cct_player_actor && m_cct_player_actor->ar_state == ActorState::LOCAL_REPLAY && camDisplacement != Vector3::ZERO)
-            this->GetCameraNode()->setPosition(desiredPosition);
-        else
+        m_cam_arm = desiredArm;
+    }
+    else if (App::GetGameContext()->GetTerrain()->GetCollisions() && m_cam_limit_movement)
+    {
+        // Rig It: stay on this side of walls, otherwise the garage and every alley are a grey screen
+        const Vector3 arm = m_cam_arm;
+        const float len = arm.length();
+        if (len > 0.5f)
         {
-            // Rig It: stay on this side of walls, otherwise the garage and every alley are a grey screen
-            if (App::GetGameContext()->GetTerrain()->GetCollisions() && m_cam_limit_movement)
+            const Vector3 end = m_cam_look_at + arm * (1.f + 0.6f / len);
+            float clear = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end);
+            if (m_current_behavior == CAMERA_BEHAVIOR_CHARACTER) // the view has some width: door posts and corners count too
             {
-                const Vector3 arm = camPosition - m_cam_look_at;
-                const float len = arm.length();
-                if (len > 0.5f)
-                {
-                    float clear = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, camPosition + arm * (0.6f / len));
-                    if (m_current_behavior == CAMERA_BEHAVIOR_CHARACTER) // the view has some width: door posts and corners count too
-                    {
-                        const Vector3 aside = arm.crossProduct(Vector3::UNIT_Y).normalisedCopy() * 0.22f;
-                        for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, camPosition + aside * (float)i + arm * (0.6f / len)));
-                    }
-                    if (clear < 1.f)
-                        camPosition = m_cam_look_at + arm * (std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len);
-                }
+                const Vector3 aside = arm.crossProduct(Vector3::UNIT_Y).normalisedCopy() * 0.22f;
+                for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + aside * (float)i));
             }
-            this->GetCameraNode()->setPosition(camPosition);
+            if (clear < 1.f)
+                m_cam_arm = arm * (std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len);
         }
     }
 
-    m_cam_look_at_smooth = (1.0f / (m_cam_ratio + 1.0f)) * m_cam_look_at + (m_cam_ratio / (m_cam_ratio + 1.0f)) * precedingLookAt;
-
-    m_cam_look_at_last = m_cam_look_at;
-    m_cam_look_at_smooth_last = m_cam_look_at_smooth;
-    App::GetCameraManager()->GetCameraNode()->lookAt(m_cam_look_at_smooth, Ogre::Node::TS_WORLD);
+    m_cam_arm_position = m_cam_look_at + m_cam_arm;
+    this->GetCameraNode()->setPosition(m_cam_arm_position);
+    if (m_cam_arm.squaredLength() > 1e-8f)
+        this->GetCameraNode()->setDirection(-m_cam_arm, Ogre::Node::TS_WORLD);
 }
 
 bool CameraManager::CameraBehaviorOrbitMouseMoved()
@@ -1040,8 +1072,6 @@ void CameraManager::CameraBehaviorOrbitReset()
     m_cam_rot_x = 0.0f;
     m_cam_rot_y = 0.3f;
     m_cam_look_at_last = Vector3::ZERO;
-    m_cam_look_at_smooth = Vector3::ZERO;
-    m_cam_look_at_smooth_last = Vector3::ZERO;
     App::GetCameraManager()->GetCamera()->setFOVy(Degree(App::gfx_fov_external->getInt()));
 }
 

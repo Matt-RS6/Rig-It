@@ -187,30 +187,30 @@ FlexMeshWheel::~FlexMeshWheel()
 Vector3 FlexMeshWheel::updateVertices()
 {
     RoR::NodeSB* all_nodes = m_gfx_actor->GetSimNodeBuffer();
-    Vector3 center = (all_nodes[m_axis_node0_idx].AbsPosition + all_nodes[m_axis_node1_idx].AbsPosition) / 2.0;
-    Vector3 ray = all_nodes[m_start_node_idx].AbsPosition - all_nodes[m_axis_node0_idx].AbsPosition;
-    Vector3 axis = all_nodes[m_axis_node0_idx].AbsPosition - all_nodes[m_axis_node1_idx].AbsPosition;
+    const Vector3 center = m_gfx_actor->OnGrid((all_nodes[m_axis_node0_idx].Local + all_nodes[m_axis_node1_idx].Local) / 2.0);
+    Vector3 ray = all_nodes[m_start_node_idx].Local - all_nodes[m_axis_node0_idx].Local;
+    Vector3 axis = all_nodes[m_axis_node0_idx].Local - all_nodes[m_axis_node1_idx].Local;
 
     axis.normalise();
     
     for (size_t i=0; i<m_num_rays; i++)
     {
-        Plane pl=Plane(axis, all_nodes[m_axis_node0_idx].AbsPosition);
-        ray=all_nodes[m_start_node_idx+i*2].AbsPosition-all_nodes[m_axis_node0_idx].AbsPosition;
+        Plane pl=Plane(axis, all_nodes[m_axis_node0_idx].Local);
+        ray=all_nodes[m_start_node_idx+i*2].Local-all_nodes[m_axis_node0_idx].Local;
         ray=pl.projectVector(ray);
         ray.normalise();
-        m_vertices[i*6  ].position=all_nodes[m_axis_node0_idx].AbsPosition+m_rim_radius*ray-center;
+        m_vertices[i*6  ].position=all_nodes[m_axis_node0_idx].Local+m_rim_radius*ray-center;
 
-        m_vertices[i*6+1].position=all_nodes[m_start_node_idx+i*2].AbsPosition-0.05  *(all_nodes[m_start_node_idx+i*2].AbsPosition-all_nodes[m_axis_node0_idx].AbsPosition)-center;
-        m_vertices[i*6+2].position=all_nodes[m_start_node_idx+i*2].AbsPosition-0.1   *(all_nodes[m_start_node_idx+i*2].AbsPosition-all_nodes[m_start_node_idx+i*2+1].AbsPosition)-center;
-        m_vertices[i*6+3].position=all_nodes[m_start_node_idx+i*2+1].AbsPosition-0.1 *(all_nodes[m_start_node_idx+i*2+1].AbsPosition-all_nodes[m_start_node_idx+i*2].AbsPosition)-center;
-        m_vertices[i*6+4].position=all_nodes[m_start_node_idx+i*2+1].AbsPosition-0.05*(all_nodes[m_start_node_idx+i*2+1].AbsPosition-all_nodes[m_axis_node1_idx].AbsPosition)-center;
+        m_vertices[i*6+1].position=all_nodes[m_start_node_idx+i*2].Local-0.05  *(all_nodes[m_start_node_idx+i*2].Local-all_nodes[m_axis_node0_idx].Local)-center;
+        m_vertices[i*6+2].position=all_nodes[m_start_node_idx+i*2].Local-0.1   *(all_nodes[m_start_node_idx+i*2].Local-all_nodes[m_start_node_idx+i*2+1].Local)-center;
+        m_vertices[i*6+3].position=all_nodes[m_start_node_idx+i*2+1].Local-0.1 *(all_nodes[m_start_node_idx+i*2+1].Local-all_nodes[m_start_node_idx+i*2].Local)-center;
+        m_vertices[i*6+4].position=all_nodes[m_start_node_idx+i*2+1].Local-0.05*(all_nodes[m_start_node_idx+i*2+1].Local-all_nodes[m_axis_node1_idx].Local)-center;
 
-        pl=Plane(-axis, all_nodes[m_axis_node1_idx].AbsPosition);
-        ray=all_nodes[m_start_node_idx+i*2+1].AbsPosition-all_nodes[m_axis_node1_idx].AbsPosition;
+        pl=Plane(-axis, all_nodes[m_axis_node1_idx].Local);
+        ray=all_nodes[m_start_node_idx+i*2+1].Local-all_nodes[m_axis_node1_idx].Local;
         ray=pl.projectVector(ray);
         ray.normalise();
-        m_vertices[i*6+5].position=all_nodes[m_axis_node1_idx].AbsPosition+m_rim_radius*ray-center;
+        m_vertices[i*6+5].position=all_nodes[m_axis_node1_idx].Local+m_rim_radius*ray-center;
 
         //normals
         m_vertices[i*6  ].normal=axis;
@@ -226,7 +226,7 @@ Vector3 FlexMeshWheel::updateVertices()
         m_vertices[m_num_rays*6+i].normal=m_vertices[i].normal;
     }
 
-    return center;
+    return m_gfx_actor->ToWorld(center);
 }
 
 void FlexMeshWheel::setVisible(bool visible)
@@ -237,14 +237,14 @@ void FlexMeshWheel::setVisible(bool visible)
 bool FlexMeshWheel::flexitPrepare()
 {
     RoR::NodeSB* all_nodes = m_gfx_actor->GetSimNodeBuffer();
-    Vector3 center = (all_nodes[m_axis_node0_idx].AbsPosition + all_nodes[m_axis_node1_idx].AbsPosition) / 2.0;
-    m_rim_scene_node->setPosition(center);
+    const Vector3 center = m_gfx_actor->OnGrid((all_nodes[m_axis_node0_idx].Local + all_nodes[m_axis_node1_idx].Local) / 2.0);
+    m_rim_scene_node->setPosition(m_gfx_actor->ToWorld(center));
 
-    Vector3 axis = all_nodes[m_axis_node0_idx].AbsPosition - all_nodes[m_axis_node1_idx].AbsPosition;
+    Vector3 axis = all_nodes[m_axis_node0_idx].Local - all_nodes[m_axis_node1_idx].Local;
     axis.normalise();
 
     if (m_is_rim_reverse) axis = -axis;
-    Vector3 ray = all_nodes[m_start_node_idx].AbsPosition - all_nodes[m_axis_node0_idx].AbsPosition;
+    Vector3 ray = all_nodes[m_start_node_idx].Local - all_nodes[m_axis_node0_idx].Local;
     Vector3 onormal = axis.crossProduct(ray);
     onormal.normalise();
     ray = axis.crossProduct(onormal);

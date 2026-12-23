@@ -8,7 +8,7 @@ array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), co
 const float PAINT_COST = 60.f;
 
 int kindCost(string k) { int i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
-string kindName(string k) { return k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 liters" : k == "coolant" ? "Coolant, 5 liters" : k == "atf" ? "Transmission fluid, 5 liters" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : kindTitle(k); }
+string kindName(string k) { return k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 quarts" : k == "coolant" ? "Coolant, 5 quarts" : k == "atf" ? "Transmission fluid, 5 quarts" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : kindTitle(k); }
 
 // ---- the parts rack: three shelves along the garage wall ----
 array<float> SHELF_Y = {0.35f, 1.15f, 1.95f}, SHELF_ROOM = {0.72f, 0.72f, 2.4f}; array<int> SHELF_ORDER = {1, 0, 2};
