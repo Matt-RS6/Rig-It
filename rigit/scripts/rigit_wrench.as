@@ -103,7 +103,7 @@ void rollStand(ItemClass@ a)
     vector3 h = a.getHalfSize(), p = a.getPosition(), want = pos + fwd * 1.15f, g = toGarage(want), me_ = toGarage(pos);
     bool in_ = abs(me_.x) < 8.7f && abs(me_.z) < 7.3f, door = g.x > 7.4f && abs(g.z) < 2.3f;                                // not through the walls of the garage, but out of its door, and anywhere else
     if (inGarage(pos) && !door) { if (in_) want = garagePoint(clamp(g.x, -8.3f, 8.6f), clamp(g.z, -6.9f, 6.9f)); else if (abs(g.x) < 9.6f && abs(g.z) < 8.2f) want = p; }
-    vector3 d(want.x - p.x, 0, want.z - p.z); float len = d.length(), go = frameTime * 2.2f; vector3 to = p + (len > go ? d * (go / len) : d); to.y = game.getSurfaceHeight(vector3(to.x, pos.y + 0.6f, to.z)) + h.y + 0.003f; if (abs(to.y - h.y - pos.y) > 0.7f) to = vector3(p.x, p.y, p.z);
+    vector3 d(want.x - p.x, 0, want.z - p.z); float len = d.length(), go = frameTime * 7.f; vector3 to = p + (len > go ? d * (go / len) : d); to.y = game.getSurfaceHeight(vector3(to.x, pos.y + 0.6f, to.z)) + h.y + 0.003f; if (abs(to.y - h.y - pos.y) > 0.7f) to = vector3(p.x, p.y, p.z);
     BeamClass@ t = workTruck();
     if (@t != null && !raised(t)) { vector3 l = toTruck(t, to), was = toTruck(t, p); if (underTruck(rigOf(t), l, 0.35f) && !underTruck(rigOf(t), was, 0.30f)) to = vector3(p.x, to.y, p.z); }      // not through the truck
     float yawWant = -rot * 57.29578f + 180.f, dy = yawWant - standYaw; while (dy > 180.f) dy -= 360.f; while (dy < -180.f) dy += 360.f; standYaw += clamp(dy, -frameTime * 110.f, frameTime * 110.f);

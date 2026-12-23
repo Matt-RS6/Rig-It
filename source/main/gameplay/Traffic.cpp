@@ -10,6 +10,7 @@
 #include "CameraManager.h"
 #include "Character.h"
 #include "GameContext.h"
+#include "SoundScriptManager.h"
 
 #include <OgreDataStream.h>
 #include <OgreMaterialManager.h>
@@ -60,7 +61,7 @@ void Traffic::Clear()
 {
     LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems();
     for (Car& c : m_cars) if (c.body && !c.body->isRemoved()) items.Remove(c.body->getId());
-    m_cars.clear(); m_target = 0.f; m_count_t = 0.f;
+    m_cars.clear(); m_target = 0.f; m_count_t = 0.f; this->Hush();
 }
 
 /// 40 seconds round: see sheets5.py. The lamps are an animated texture; ask it which picture is up, so the drivers see what you see
@@ -234,6 +235,23 @@ bool Traffic::Spawn(Vector3 const& around, Vector3 const& eye, Vector3 const& lo
     return false;
 }
 
+struct Traffic::Voice { SoundScriptInstancePtr sound; bool on = false; };
+
+void Traffic::Sounds(Vector3 const& ear, float dt)
+{
+    if (!App::GetSoundScriptManager() || App::GetSoundScriptManager()->isDisabled()) return;
+    if (m_voices.empty()) { for (int i = 0; i < 4; i++) m_voices.push_back(std::make_shared<Voice>()); for (auto& v : m_voices) v->sound = App::GetSoundScriptManager()->createInstance("rigit/traffic", SoundScriptInstance::ACTOR_ID_TERRAIN_OBJECT); }
+    std::vector<std::pair<float, int>> near_; for (int i = 0; i < (int)m_cars.size(); i++) { const float d = m_cars[i].pos.squaredDistance(ear); if (m_cars[i].crashed < 0.f && d < 80.f * 80.f) near_.push_back({ d, i }); } std::sort(near_.begin(), near_.end());
+    for (size_t k = 0; k < m_voices.size(); k++)
+    {
+        Voice& v = *m_voices[k]; if (!v.sound) continue; if (k >= near_.size()) { if (v.on) { v.sound->stop(); v.on = false; } continue; }
+        Car& c = m_cars[near_[k].second]; v.sound->setPosition(c.pos + Vector3(0.f, 0.5f, 0.f)); v.sound->setPitch(38.f + 2.1f * c.v); v.sound->setGain(std::min(0.55f, 0.07f + c.v * 0.028f)); if (!v.on) { v.sound->start(); v.on = true; }
+    }
+    (void)dt;
+}
+
+void Traffic::Hush() { for (auto& v : m_voices) if (v->sound) v->sound->stop(); m_voices.clear(); }
+
 bool Traffic::IsComing(Vector3 const& at, float seconds) const
 {
     for (Obstacle const& o : m_obstacles)
@@ -281,6 +299,8 @@ void Traffic::Update(ActorPtrVec& actors, float dt)
         if (c.s > c.way[c.at].length) { c.s = c.way[c.at].length; c.v = 0.f; }
         this->Place(c, dt);
     }
+
+    this->Sounds(eye, dt);
 
     // come and go
     const float far_ = 430.f;

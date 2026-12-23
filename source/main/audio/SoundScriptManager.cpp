@@ -1324,7 +1324,7 @@ static float VolumeOf(std::string const& name)
     auto has = [&name](const char* part) { return name.find(part) != std::string::npos; };
     CVar* var = App::audio_volume_other;
     if (has("wind")) var = App::audio_volume_wind;
-    else if (has("rigit/tyres") || has("rigit/skid")) var = App::audio_volume_tires;
+    else if (has("rigit/tyres") || has("rigit/skid") || has("rigit/traffic")) var = App::audio_volume_tires;
     else if (has("bird") || has("nature")) var = App::audio_volume_nature;
     else if (has("starter") || has("rigit/i4") || has("rigit/v6") || has("rigit/v8") || has("rigit/d4") || has("rigit/d6") || has("horn")) var = App::audio_volume_engine;
     return var->getFloat();

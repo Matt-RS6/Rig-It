@@ -14,6 +14,7 @@
 
 #include <OgreVector3.h>
 #include <deque>
+#include <memory>
 #include <random>
 #include <unordered_map>
 #include <vector>
@@ -47,6 +48,8 @@ private:
     Ogre::Vector3 Along(Car const& c, float ds) const;                  //!< The place ds metres further along its way
     float        Gap(Car const& c, int index, float shift, float reach, Obstacle const*& who) const; //!< Metres free ahead when it drives `shift` metres right of its lane
     float        Pilot(Car& c, int index, float dt);                    //!< The speed change its driver wants
+    void         Hush();
+    void         Sounds(Ogre::Vector3 const& ear, float dt);
     bool         Spawn(Ogre::Vector3 const& around, Ogre::Vector3 const& eye, Ogre::Vector3 const& look);
     void         Place(Car& c, float dt);
     int          Light(int control) const;                              //!< 0 red, 1 yellow, 2 green
@@ -60,6 +63,7 @@ private:
     std::mt19937       m_rng{ 1967 };
     float              m_next_spawn = 0.f, m_target = 0.f, m_count_t = 0.f, m_took = 0.f;
     bool               m_defined = false;
+    struct Voice; std::vector<std::shared_ptr<Voice>> m_voices;              //!< The few nearest cars can be heard
 };
 
 } // namespace RoR
