@@ -151,7 +151,7 @@ for n in range(4):
             s.line('stops', f'ax_{sd}I, fr_RT{sd}, 100, 20, {travel(P[f"ax_{sd}I"], F["at"][f"fr_RT{sd}"], 0, L)}, 1.0, i')          # bump stop and droop limit
             s.contact.append(f'ax_{sd}O')
             section(f'leaf_{sd}&f{n}&{c}').body('leaf_'+sd+q, [f'fr_{k}{sd}{v}' for k in (F['back'],'B1','B2') for v in 'ud']+[f'ax_{sd}I', f'ax_{sd}U', 'ax_DT'], XR(n))
-            section(f'shock_{sd}&f{n}&{c}').body('shock_'+sd+q, [f'fr_RT{sd}', f'fr_B1{sd}u', f'fr_B1{sd}d', f'ax_{sd}I', f'ax_{sd}U', 'ax_DT', 'ax_DB'], XR(n))
+            section(f'shock_{sd}&f{n}&{c}').body('shock_'+sd+q, [f'fr_RT{sd}', f'fr_B1{sd}u', f'fr_B1{sd}d', f'ax_{sd}I', f'ax_{sd}U', 'ax_DT', 'ax_DB']+([f'ax_{sd}P', f'fr_B2{sd}u', f"fr_{F['back']}{sd}u"] if L else []), XR(n))
             section(f'brake_R{sd}&f{n}&{c}').body('brake_R'+sd, [f'ax_{sd}I', f'ax_{sd}O', f'ax_{sd}U', 'ax_DT'], XR(n), -L)
         section(f'diff&f{n}&{c}').body('diff', ['ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU'], XR(n), -L)
         section(f'driveshaft&f{n}&{c}').body(f'driveshaft_{n}{q}', ['tr_R','tr_T','tr_L','tr_K','ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU','fr_A3Rd','fr_A3Ld','fr_A4Rd','fr_A4Ld']+[f"fr_{F['back']}{sd}d" for sd in 'RL'])
@@ -167,7 +167,7 @@ for sd, g in SIDE:
         for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
         s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-.290*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
         s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL'], dy=-L); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU'], dy=-L); s.body('knuckle_'+sd, H, dy=-L); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'], dy=-L)
-        section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
+        section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']+([f'fr_UR{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'] if L else [])); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
     tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), 1.3)
 
 # ---------------------------------------------------------------- engine bay and drivetrain
@@ -263,7 +263,7 @@ for c, f in VANS.items():
     for sd in 'RL': section(f'door_B{sd}_van&cab_{c}').body(f'door_B{sd}_van', [f'cb_R{v}{q}' for v in '01' for q in 'RL']+[f'cb_TR{q}' for q in 'RL']+[f'cb_K1{q}' for q in 'RL'], XR(f))
 # wide fenders sit on whatever sheet metal there is
 for sd in 'RL':
-    section('flare_F'+sd).body('flare_F'+sd, [f'f{sd}_{k}' for k in ('F0','F1','R0','R1','T')])
+    section('flare_F'+sd).body('flare_F'+sd, [f'f{sd}_{k}' for k in ('F0','F1','R0','R1','T')]+[f'fr_ST{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'])
     for c, f in {**SUVS, **VANS}.items(): section(f'flare_R{sd}&cab_{c}').body('flare_R'+sd, [f'cb_{a}{v}{sd}' for a in 'WR' for v in '01'], XR(f))
 CB = [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL']
 for k in KINDS:                                            # seats, bed and hatch hang in the cage of the cab

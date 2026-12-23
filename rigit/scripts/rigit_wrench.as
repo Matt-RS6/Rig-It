@@ -187,7 +187,7 @@ void boxOf(Rig@ r, int s, string k, vector3 &out lo, vector3 &out hi)
 {
     if (SL_REACH[s] == 2)
     {
-        int c = cornerOf(s); vector3 m = stCorner[c], w = S_WHEEL.find(s) >= 0 ? vector3(0.39f, 0.39f, 0.13f) : S_PADS.find(s) >= 0 ? vector3(0.09f, 0.11f, 0.06f) : vector3(0.17f, 0.17f, 0.08f);
+        int c = cornerOf(s); vector3 m = stCorner[c], w = S_WHEEL.find(s) >= 0 ? vector3(wheelR(k), wheelR(k), 0.13f) : S_PADS.find(s) >= 0 ? vector3(0.09f, 0.11f, 0.06f) : vector3(0.17f, 0.17f, 0.08f);
         if (S_WHEEL.find(s) < 0) m.z -= (c % 2 == 0 ? -1.f : 1.f) * (S_PADS.find(s) >= 0 ? 0.02f : 0.10f); lo = m - w; hi = m + w; return;
     }
     int i = kindOf(k); lo = KD_LO[i]; hi = lo + KD_SIZE[i];
@@ -229,7 +229,7 @@ ItemClass@ lyingFor(Host@ h, int s)
     {
         string k = things[i].getKind(); if (kindOf(k) < 0 || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
         if (@h.t != null && inBed(h.t, things[i].getPosition()) && SL_ID[s] == "bed") continue; if (@h.r != null && !suitsMotor(h.r.kind[S_ENGINE], k)) continue;
-        float v = info(things[i]).cond - flat(things[i].getPosition(), pos) * 0.05f; if (v > bs) { bs = v; @b = things[i]; }
+        float v = info(things[i]).cond - flat(things[i].getPosition(), pos) * 0.05f - (@h.r != null && !suits(h.r, k) ? 2.f : 0.f); if (v > bs) { bs = v; @b = things[i]; }
     }
     return b;
 }

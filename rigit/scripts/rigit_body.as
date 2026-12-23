@@ -57,8 +57,8 @@ string bodyOff(Rig@ r, BeamClass@ t, int s)
 {
     if (s == S_CAB && closedBody(r.kind[s]))
     {
-        if (r.has(S_FLARE[2]) || r.has(S_FLARE[3])) return "rear flares first";
-        if (loadCount(t) > 0) return "empty it first";
+        if (r.has(S_FLARE[2]) || r.has(S_FLARE[3])) return "take the rear flares off";
+        if (loadCount(t) > 0) return "empty it";
     }
     return "";
 }

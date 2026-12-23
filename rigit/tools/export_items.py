@@ -83,6 +83,7 @@ for k in KINDS:
     names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] == 'hub' else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else ['sleeper','sleeper_legs'] if k['id'] == 'sleeper' else ['bed_fifth','fifth_plate'] if k['id'] == 'bed_fifth' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['mesh']]
     sub = merged(names); lo, hi = bounds(sub); size = [max(0.08, b-a) for a, b in zip(lo, hi)]; BOUNDS[k['id']] = (lo, hi)
     write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", size, k['kg'])
+for k in LIFTS: BOUNDS[k] = bounds(load_mesh(f'pickup_{k}_f.mesh'))      # on the truck it is not the kit from the box
 # wheels: rim + tyre lying on an octagonal prism so it can roll and lie flat
 for w, (R, W) in WHEELS.items():
     sub = load_mesh(f'pickup_rim{w[5:]}.mesh'); HW = W/2

@@ -204,9 +204,9 @@ void goods(vector2 o, vector2 ps, Store@ st)
         }
         else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : k == "atf" ? "For automatics and manuals. Goes in at the hood." : k == "engine_stand" ? "Holds an engine at working height. Rolls on four casters." : "Twenty liters. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
         else if (KD_FIT[kindOf("bed_long")][0] == S_BED && SL_GROUP[S_BED] == g && closedBody(rig.kind[S_CAB])) { noBeds(vector2(o.x + m, o.y + 8 * U), ps.x - 2 * m); n = cols; }
-        else for (uint q = 0; q < KD_ID.length() * 2; q++)            // first what goes on this truck, then the parts for other engines
+        else for (uint q = 0; q < KD_ID.length() * 2; q++)            // first what goes on this truck, then the parts for other engines and bodies
         {
-            uint i = q % KD_ID.length(); if (KD_GROUP[i] != g || suitsMotor(rig.kind[S_ENGINE], KD_ID[i]) != (q < KD_ID.length())) continue; string k = KD_ID[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); int rowNo = n / cols; n++;
+            uint i = q % KD_ID.length(); if (KD_GROUP[i] != g || (suitsMotor(rig.kind[S_ENGINE], KD_ID[i]) && suits(rig, KD_ID[i])) != (q < KD_ID.length())) continue; string k = KD_ID[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); int rowNo = n / cols; n++;
             if (glow == k && glowTime > 2.4f) scrollTo = (rowNo * (z.y + gap)); if (!shown(a, z.y)) continue; fitState(k, t, c); if (card(a, z, k, KD_TITLE[i], KD_ABOUT[i], t, c, cash(KD_PRICE[i]), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k);
         }
     }

@@ -46,8 +46,8 @@ slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaf
 slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up', use='Carries the power back to the axle.')
 slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up', use='Splits the power between the rear wheels.')
 slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up', use='Carries the rear wheels, the brakes and the differential.')
-for c, n in CORNERS: slot('flare_'+c, n.capitalize()+' flare', 'Body', 'wheel_'+c, 'fender_'+c[1] if c[0] == 'F' else '', opt=True)      # wide fenders: bolted on from inside the wheel arch
-slot('lift', 'Lift kit', 'Suspension', ' '.join('wheel_'+c for c, _ in CORNERS), '', 'up', opt=True)
+for c, n in CORNERS: slot('flare_'+c, n.capitalize()+' flare', 'Body', 'wheel_'+c, 'fender_'+c[1] if c[0] == 'F' else '', opt=True, use='Covers a wheel that is wider than the body.')      # wide fenders: bolted on from inside the wheel arch
+slot('lift', 'Lift kit', 'Suspension', ' '.join('wheel_'+c for c, _ in CORNERS), '', 'up', opt=True, use='Puts the whole truck higher above its wheels.')
 for s, n in (('L','left'),('R','right')):
     slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s}', '', 'up', use='Holds the front wheel and steers it.')
     slot('coil_'+s, 'Front %s spring and shock' % n, 'Suspension', f'wheel_F{s}', f'hub_{s}', 'up', use='Carries this corner and soaks up the bumps.')
