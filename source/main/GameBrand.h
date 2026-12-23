@@ -14,6 +14,7 @@
 #pragma once
 
 #define GAME_NAME            "Rig It"
+#define GAME_SLOGAN          "The world is alive, and so is your engine"   // of this major release, see CHANGELOG.md
 // "0.1" is a major release, "0.1.2" the second hotfix for it. Set by the Windows build (rigit/VERSION, rigit/tools/release.py); a local build is "dev" and never updates.
 #ifndef GAME_VERSION
 #   define GAME_VERSION      "dev"

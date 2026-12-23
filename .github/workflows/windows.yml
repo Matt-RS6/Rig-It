@@ -77,5 +77,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $files = @(Get-ChildItem installer/* | ForEach-Object FullName) + "rigit-manifest.json"
-          $title = "Rig It $env:RIGIT_version" + $(if ($env:RIGIT_kind -eq "hotfix") { " (hotfix)" } else { "" })
-          gh release create "v$env:RIGIT_version" $files --target ${{ github.sha }} --title $title --notes-file NOTES.md --latest
+          $title = python rigit/tools/changelog.py $env:RIGIT_version title
+          cmd /c "python rigit/tools/changelog.py %RIGIT_version% notes > notes.md"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          gh release create "v$env:RIGIT_version" $files --target ${{ github.sha }} --title $title --notes-file notes.md --latest
