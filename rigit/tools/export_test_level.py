@@ -5,7 +5,7 @@ Flat 1 km asphalt yard with
     that put the Solide pickup's lift points over the pads
   - the livery shop next door
   - one of every loose item in front (put there by the game script), a gas station outside (refuel works there)
-  - one of each building type and tree type
+  - one of each building type, and one of each place you can buy or walk into (scripts/rigit_homes.as)
   - a grade course: ramps at 6, 8, 12, 20 and 30 %, and a speed-bump strip
 The pickup starts outside the garage door, facing in.
 """
@@ -24,13 +24,10 @@ open(os.path.join(OUT, 'rigit_test.otc'), 'w').write(otc)
 shutil.copy(os.path.join(YARD, 'rigit_yard-page-0-0.otc'), os.path.join(OUT, 'rigit_test-page-0-0.otc'))
 shutil.copy(os.path.join(YARD, 'rigit_yard-mini.png'), os.path.join(OUT, 'rigit_test-mini.png'))
 # ---- shared assets from the world ----
-for pat in ('rigit_gas_station.mesh', 'rigit_buildings.material',
-            'rigit_tree_pine.mesh', 'rigit_tree_spruce.mesh', 'rigit_tree_oak.mesh', 'rigit_trees.material'):
-    for f in glob.glob(os.path.join(WORLD, pat)): shutil.copy(f, OUT)
+for f in ('rigit_gas_station.mesh', *(f'rigit_b_{n}.png' for n in ('flat', 'parts', 'parts_n', 'signs', 'signs_n'))): shutil.copy(os.path.join(WORLD, f), OUT)
+import re
+open(os.path.join(OUT, 'rigit_buildings.material'), 'w').write(''.join(m.group(0)+'\n' for m in re.finditer(r'material (\S+)[^\n]*\n\{.*?\n\}', open(os.path.join(WORLD, 'rigit_buildings.material')).read(), re.S) if m.group(1) in ('rigit_b_flat', 'rigit_b_parts', 'rigit_b_signs')))
 shutil.copy(os.path.join(WORLD, 'rigit_gas_station.odef'), OUT)
-import struct                                              # the leaves at half the size: the biggest picture of the set is left out
-D = open(os.path.join(WORLD, 'rigit_trees.dds'), 'rb').read(); h, w, pitch, depth, mips = struct.unpack('<5I', D[12:32]); cut = D[84:88]; top = max(1, w//4)*max(1, h//4)*(8 if cut == b'DXT1' else 16)
-open(os.path.join(OUT, 'rigit_trees.dds'), 'wb').write(D[:12]+struct.pack('<5I', h//2, w//2, pitch//4, depth, mips-1)+D[32:128]+D[128+top:])
 
 # ---- mesh writer ----
 def write_mesh(name, subs):
@@ -106,10 +103,6 @@ building('rigit_test_shop', 'rigit_pl_red', 14, 10, 7.5, (5, 3.5))
 building('rigit_test_office', 'rigit_pl_wall', 16, 16, 28, (4, 3.5))
 building('rigit_test_warehouse', 'rigit_hx_corr', 24, 16, 9, (6, 4.5))
 
-# ---- trees: each tree mesh with a trunk collision box ----
-for kind in ('pine', 'spruce', 'oak'):
-    odef(f'rigit_test_tree_{kind}', f'rigit_tree_{kind}.mesh', [(-0.25, 0.25, 0, 4, -0.25, 0.25)])
-
 # ---- speed bump ----
 MAT = open(os.path.join(OUT, 'rigit_test.material'), 'w'); material('rigit_test_yellow', (0.50, 0.40, 0.05), (0.95, 0.78, 0.10)); MAT.close()
 b = ([], []); box(b, -3, 3, 0, 0.10, -0.25, 0.25)
@@ -121,8 +114,6 @@ T += [f'{LX}, 0, {LZ}, 0, 0, 0, rigit_garage', f'{LX}, 0.02, {LZ}, 0, 0, 0, truc
 T += ['560, 0, 500, 0, 0, 0, rigit_gas_station']
 T += ['480, 0, 535, 0, 0, 0, rigit_test_house', '462, 0, 535, 0, 0, 0, rigit_test_shop',
       '440, 0, 535, 0, 0, 0, rigit_test_office', '412, 0, 535, 0, 0, 0, rigit_test_warehouse']
-for k, kind in enumerate(['pine', 'spruce', 'oak']*3):
-    T.append(f'{565+k*7}, 0, 432, 0, {k*40}, 0, rigit_test_tree_{kind}')
 for k in range(10):                                            # bump strip, 8 m apart
     T.append(f'600, 0, {520+k*8}, 0, 0, 0, rigit_test_bump')
 # grade course: five lanes heading north, each up to 4 m at its grade, flat top, back down

@@ -25,7 +25,7 @@ using namespace Ogre;
 using namespace RoR;
 
 static const float CELL = 128.f, MPH = 0.44704f, SEE = 95.f;           // SEE: how far a driver plans ahead
-static const char* const GROUP = "RigItItemsRG";
+static const char* const PACK_GROUP = "RigItItemsRG";
 struct Model { const char* name; float l, h, w, kg; float share; int colours; };
 static const Model MODELS[] = { { "sedan", 4.75f, 1.42f, 1.84f, 1350.f, 30.f, 14 }, { "hatch", 4.05f, 1.43f, 1.74f, 1050.f, 17.f, 14 }, { "wagon", 4.8f, 1.46f, 1.84f, 1450.f, 12.f, 14 }, { "suv", 4.8f, 1.78f, 1.94f, 1950.f, 13.f, 14 },
     { "pickup", 5.45f, 1.74f, 1.98f, 1900.f, 15.f, 14 }, { "van", 5.15f, 2.02f, 2.0f, 1950.f, 7.f, 14 }, { "boxtruck", 7.2f, 3.05f, 2.34f, 5200.f, 4.f, 4 }, { "bus", 10.9f, 3.02f, 2.52f, 11000.f, 2.f, 3 } };
@@ -229,7 +229,7 @@ bool Traffic::Spawn(Vector3 const& around, Vector3 const& eye, Vector3 const& lo
         std::vector<Vector3> lead = { l.p[0] - (l.p[1] - l.p[0]).normalisedCopy() * 12.f, l.p[0] }; c.way.push_back(this->MakePiece(lead, l.speed * MPH, 1.f));
         Piece q = this->MakePiece(l.p, l.speed * MPH * c.manner, c.manner); q.lane = (int)pick.first; q.control = l.control; q.node = l.node; c.way.push_back(q); c.at = 1; c.s = s; c.v = std::min(q.limit * 0.8f, std::sqrt(2.f * 2.f * std::max(0.f, l.length - s - 6.f)));
         LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems(); c.body = items.Spawn(std::string("car_") + m.name, p, 0.f); if (!c.body) return false;
-        const int col = std::uniform_int_distribution<int>(0, m.colours - 1)(m_rng); c.body->setMaterial(0, "rigit_car_paint_" + TOSTRING(k == 7 ? 10 : col), GROUP); c.body->setViewDistance(420.f);
+        const int col = std::uniform_int_distribution<int>(0, m.colours - 1)(m_rng); c.body->setMaterial(0, "rigit_car_paint_" + TOSTRING(k == 7 ? 10 : col), PACK_GROUP); c.body->setViewDistance(420.f);
         this->Extend(c); c.dir = (l.p[pick.second + 1] - p).normalisedCopy(); this->Place(c, 0.f); m_cars.push_back(c); return true;
     }
     return false;

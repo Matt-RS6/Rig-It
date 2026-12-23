@@ -29,7 +29,7 @@ jobs:
       - name: Build
         run: |
           cd build
-          ninja install
+          ninja -k 0 install
         shell: cmd
       - name: Pack game data into one file
         shell: pwsh
