@@ -120,7 +120,7 @@ for r in SYSR: put(r['name'], 'ramp', r['xz'], r['y'], grow(r['bridge']), r['tun
 def beside(n, p, s, least=13.8):
     """An exit ramp never runs over the lanes it left: where the highway bends towards it, it bends along. Returns where it is clear of them"""
     c = LINE[n][0]; g = LineString(c); sc = arclen(c); u = np.array([g.project(Point(q)) for q in p]); a = np.c_[np.interp(u-2, sc, c[:, 0]), np.interp(u-2, sc, c[:, 1])]; b = np.c_[np.interp(u+2, sc, c[:, 0]), np.interp(u+2, sc, c[:, 1])]; t = b-a; t /= np.linalg.norm(t, axis=1)[:, None]; nr = np.c_[-t[:, 1], t[:, 0]]; m = (a+b)/2; r = ((p-m)*nr).sum(1); sg = np.sign(np.median(r[len(r)//3:])); r = r*sg
-    want = np.maximum(r, np.where((s > 45) & (s < s[-1]-60), least, r)); k = np.ones(9)/9; pad = np.r_[np.full(4, want[0]-r[0]), want-r, np.full(4, want[-1]-r[-1])]; push = np.maximum(np.convolve(pad, k, 'valid'), want-r); push[0] = push[-1] = 0; q = p+nr*(push*sg)[:, None]; near = np.flatnonzero((r+push < 16.5) & (s < s[-1]*.7)); return q, int(near[-1]) if len(near) else 0
+    want = np.maximum(r, np.where((s > 45) & (s < s[-1]-60), least, r)); k = np.ones(9)/9; pad = np.r_[np.full(4, want[0]-r[0]), want-r, np.full(4, want[-1]-r[-1])]; push = np.maximum(np.convolve(pad, k, 'valid'), want-r); push[0] = push[-1] = 0; q = p+nr*(push*sg)[:, None]; near = np.flatnonzero((r+push < 19.5) & (s < s[-1]*.7)); return q, int(near[-1]) if len(near) else 0
 from shapely.geometry import Point
 for r in RAMPS:
     s = arclen(r['xz']); r['xz'], i0 = beside(r['hw'], r['xz'], s); s = arclen(r['xz']); i0 = max(i0, int(np.argmin(np.abs(s-100)))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)

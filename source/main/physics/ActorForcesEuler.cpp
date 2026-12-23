@@ -31,6 +31,7 @@
 #include "Console.h"
 #include "Differentials.h"
 #include "Engine.h"
+#include "VehicleAI.h"
 #include "FlexAirfoil.h"
 #include "GameContext.h"
 #include "Replay.h"
@@ -625,7 +626,7 @@ void Actor::CalcShocks(bool doUpdate, int num_steps)
 void Actor::CalcHydros()
 {
     //direction
-    if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling)
+    if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling && !(ar_vehicle_ai && ar_vehicle_ai->isActive()))
     {
         // Rig It: a key is all or nothing, a driver isn't. Full lock at walking pace; faster than that no further than the front tires can
         // still bite (0.7 g), plus whatever it takes to catch a slide. The wheel goes over smoothly and comes back by itself

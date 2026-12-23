@@ -74,10 +74,14 @@ def ramp(F, name, path, yS, S_e=None):
     onM = (np.abs(r) < SIDE+.4) & (np.abs(d[:, 0]) > .97); onS = (np.abs(e) < SIDE+.4) & (np.abs(d[:, 1]) > .97) & ~onM & (yS is not None)
     t = np.zeros(len(q)); w = np.full(len(q), 1e-4); t[onM] = F.height(e[onM]); w[onM] = 80.
     if yS is not None: t[onS] = yS(r[onS]); w[onS] = 80.
-    k = w > 1; t = np.interp(s, s[k], t[k]); y = fit(p, t, w); g = np.abs(np.gradient(y)/np.gradient(s)).max(); print('    %-14s %4.0f m, steepest %.1f%%, tightest %3.0f m' % (name, s[-1], 100*g, radius(p[::3]).min())); gg = hsample(p)
+    k = w > 1; t = np.interp(s, s[k], t[k])
+    # until there is some grass between them it stays at the height of the road it leaves: no wall beside the lane
+    g1 = ~k & (np.abs(r) < SIDE+8) & (np.abs(d[:, 0]) > .85); t[g1] = F.height(e[g1]); w[g1] = .6*np.clip((SIDE+8-np.abs(r[g1]))/6, .05, 1)
+    if yS is not None: g2 = ~k & ~g1 & (np.abs(e) < SIDE+8) & (np.abs(d[:, 1]) > .85) & ((r > 0) == (r[onS].mean() > 0) if onS.any() else False); t[g2] = yS(r[g2]); w[g2] = .6*np.clip((SIDE+8-np.abs(e[g2]))/6, .05, 1)
+    y = fit(p, t, w); g = np.abs(np.gradient(y)/np.gradient(s)).max(); print('    %-14s %4.0f m, steepest %.1f%%, tightest %3.0f m' % (name, s[-1], 100*g, radius(p[::3]).min())); gg = hsample(p)
     return dict(name=name, cls='ramp', xz=p, y=y, bridge=(gg < .5) | (y-gg > 9), tunnel=np.zeros(len(p), bool))
 
-def trumpet(LINE, S, at_end, M, X, R=50., Rd=115., phi=36., R3=150.):
+def trumpet(LINE, S, at_end, M, X, R=50., Rd=130., phi=36., R3=150.):
     c, y, br, tu = (v if at_end else v[::-1] for v in LINE[S]); m = LINE[M] = straighten(LINE[M], X); sM = arclen(m[0]); s0 = sM[np.argmin(np.linalg.norm(m[0]-np.array(X), axis=1))]
     F = Frame(m, s0, False)
     if (c[-20]-F.X)@F.n < 0: F = Frame(m, s0, True)            # S comes from the right
