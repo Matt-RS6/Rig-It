@@ -452,7 +452,7 @@ rigit/wind
 	pitch_source air_speed_knots
 	pitch_factors 36 0.45
 	gain_source air_speed_knots
-	gain_factors 0 0 0.000085
+	gain_factors 0 0 0.000016
 	sound 60 rigit_wind.wav
 }
 

@@ -210,6 +210,14 @@ CVar* io_outgauge_delay;
 CVar* io_outgauge_id;
 CVar* io_discord_rpc;
 CVar* io_invert_orbitcam;
+CVar* io_look_speed;
+CVar* io_look_smooth;
+CVar* io_look_invert;
+CVar* audio_volume_engine;
+CVar* audio_volume_wind;
+CVar* audio_volume_tires;
+CVar* audio_volume_nature;
+CVar* audio_volume_other;
               
 // Audio
 CVar* audio_master_volume;

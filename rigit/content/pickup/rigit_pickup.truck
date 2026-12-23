@@ -11859,7 +11859,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -12082,7 +12082,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -12305,7 +12305,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -12528,7 +12528,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.71970, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.18182, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.22538, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -12833,7 +12833,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -13148,7 +13148,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -13463,7 +13463,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -13778,7 +13778,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.52778, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.13333, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.16528, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -14079,7 +14079,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -14380,7 +14380,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -14681,7 +14681,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -14982,7 +14982,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_R0R, cb_R0L, cb_F1R, cb_F1L, cb_R1R, cb_R1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.41667, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.10526, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.13048, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -15443,7 +15443,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -15931,7 +15931,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -16419,7 +16419,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -16907,7 +16907,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.30063, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.07595, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.09415, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -17480,7 +17480,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -18067,7 +18067,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -18654,7 +18654,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -19241,7 +19241,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -19814,7 +19814,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -20387,7 +20387,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -20960,7 +20960,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -21533,7 +21533,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -22197,7 +22197,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -22865,7 +22865,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -23533,7 +23533,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -24201,7 +24201,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -24829,7 +24829,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -25457,7 +25457,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -26085,7 +26085,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -26713,7 +26713,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -27381,7 +27381,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -28049,7 +28049,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -28717,7 +28717,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -29385,7 +29385,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.23058, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05825, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.07221, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -30013,7 +30013,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -30641,7 +30641,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -31269,7 +31269,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
@@ -31897,7 +31897,7 @@ cinecam
 1.52, 1.42, 0.40, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 20000, 900
 props
 cb_F0R, cb_R0R, cb_F0L, 0.20652, 0.72727, 0.3900, 0, 0, 0, seat2_rigit.mesh
-cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, 300
+cb_F0R, cb_R0R, cb_F0L, 0.05217, 0.50000, 0.5300, 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.78693, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
 cb_F0R, cb_R0R, cb_F0L, 0.06467, 0.69602, 0.6350, 120.0, 0, 0, rigit_needle_big.mesh

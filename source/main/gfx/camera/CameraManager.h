@@ -128,8 +128,6 @@ protected:
     Ogre::Vector3        m_cam_look_at;
     bool                 m_cam_limit_movement;
     Ogre::Vector3        m_cam_look_at_last;
-    Ogre::Vector3        m_cam_look_at_smooth;
-    Ogre::Vector3        m_cam_look_at_smooth_last;
     // Static cam attributes
     bool                 m_staticcam_force_update;
     float                m_staticcam_fov_exponent;
@@ -139,6 +137,15 @@ protected:
     Ogre::Timer          m_staticcam_update_timer;
     // Character cam attributes
     bool                 m_charactercam_is_3rdperson;
+    // Rig It: a steady view. Far from the middle of the map a position only counts in steps of 2 mm, so angles are never worked out from two positions
+    Ogre::Vector3        m_cam_arm = Ogre::Vector3::ZERO;          //!< Camera as seen from the point it looks at
+    Ogre::Vector3        m_cam_arm_position = Ogre::Vector3::ZERO; //!< Where that put the camera; anywhere else: someone else moved it
+    float                m_view_turn = 0.f, m_view_tilt = 0.f;     //!< Player's view, eased a few hundredths of a second
+    Ogre::Vector3        m_view_from = Ogre::Vector3::ZERO, m_view_trail = Ogre::Vector3::ZERO;
+    bool                 m_view_fresh = true;                      //!< Start at the target, don't swing over to it
+    Ogre::Quaternion     m_seat_view = Ogre::Quaternion::IDENTITY;
+    Ogre::Vector3        m_seat_eye = Ogre::Vector3::ZERO;         //!< Eye in the frame of the truck
+    int                  m_seat_actor = -1;
     float                m_closeup = 0.f, m_closeup_want = 0.f; //!< Rig It: 1 = right behind the player's shoulder and free to look straight up
     // Spline cam attributes
     Ogre::ManualObject*  m_splinecam_mo;

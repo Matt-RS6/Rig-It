@@ -67,6 +67,7 @@ namespace RoR {
 struct NodeSB
 {
     Ogre::Vector3     AbsPosition; // classic name
+    Ogre::Vector3     Local;       // Rig It: the same place, reckoned from `simbuf_origin`: exact, where the one above comes in steps of 2 mm far out on the map
     bool              nd_has_contact:1;
     bool              nd_is_wet:1;
 };
@@ -132,6 +133,7 @@ struct ActorSB
 
     // Elements
     std::vector<NodeSB>       simbuf_nodes;
+    Ogre::Vector3             simbuf_origin = Ogre::Vector3::ZERO;
     std::vector<ScrewpropSB>  simbuf_screwprops;
     std::array<CommandKeySB, MAX_COMMANDS+1> simbuf_commandkey; //!< BEWARE: commandkeys are indexed 1-MAX_COMMANDS!
     std::vector<PropAnimKeySB> simbuf_prop_anim_keys;
@@ -156,6 +158,7 @@ struct ActorSB
     int               simbuf_num_gears                = 0; //!< Gearbox
     float             simbuf_engine_max_rpm           = 0;
     float             simbuf_engine_smoke             = 0;
+    float             simbuf_engine_cold             = 0;     // Rig It: 1 = stone cold and running: white vapour from the pipe
 
     // Tyre pressure
     float             simbuf_tyre_pressure            = 0;

@@ -60,6 +60,7 @@ public:
     void           setPosition(Ogre::Vector3 position);
     void           setRotation(Ogre::Radian rotation);
     float          getAirTime() const                   { return m_air_time; } //!< Rig It: 0 = standing
+    float          getCrouch() const                    { return m_crouch; }   //!< Rig It: 0 = upright, 1 = all the way down
     int            getJumps() const                     { return m_jumps; }    //!< Rig It: how often it has jumped so far
     void           move(Ogre::Vector3 offset);
     // Rig It: getting in and out takes a moment and a door
@@ -98,6 +99,7 @@ private:
     int              m_source_id;
     bool             m_can_jump;
     float            m_air_time = 0.f;
+    float            m_crouch = 0.f;
     int              m_jumps = 0;
     int              m_board = BOARD_NONE; float m_board_t = 0.f, m_board_len = 0.f; ActorPtr m_board_actor; bool m_board_door = false; Ogre::Vector3 m_board_from = Ogre::Vector3::ZERO; float m_board_yaw = 0.f;
     std::string      m_look;

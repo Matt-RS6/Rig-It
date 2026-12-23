@@ -86,6 +86,7 @@ void GfxScene::Init()
 {
     ROR_ASSERT(!m_scene_manager);
     m_scene_manager = App::GetAppContext()->GetOgreRoot()->createSceneManager();
+    m_scene_manager->setCameraRelativeRendering(true); // Rig It: 20 km from the middle of the map a float is 2 mm coarse, and the picture trembled with it
     m_gfx_freebeams_grouping_node = m_scene_manager->getRootSceneNode()->createChildSceneNode("FreeBeam Visuals");
 
     m_skidmark_conf.LoadDefaultSkidmarkDefs();
@@ -210,12 +211,6 @@ void GfxScene::UpdateScene(float dt)
         gfx_actor->UpdateNetLabels(dt);
     }
 
-    // Player avatars
-    for (GfxCharacter* a: m_all_gfx_characters)
-    {
-        a->UpdateCharacterInScene(dt);
-    }
-
     // Actors - update misc visuals
     for (GfxActor* gfx_actor: m_all_gfx_actors)
     {
@@ -237,6 +232,12 @@ void GfxScene::UpdateScene(float dt)
         // Blinkers (turn signals) must always be updated
         gfx_actor->UpdateFlares(dt_actor, (gfx_actor == player_gfx_actor));
     }
+    // Player avatars. Rig It: after the props, or the driver reaches for where the steering wheel was a frame ago
+    for (GfxCharacter* a: m_all_gfx_characters)
+    {
+        a->UpdateCharacterInScene(dt);
+    }
+
     if (player_gfx_actor != nullptr)
     {
         float dt_actor = (!player_gfx_actor->GetSimDataBuffer().simbuf_physics_paused) ? dt : 0.f;

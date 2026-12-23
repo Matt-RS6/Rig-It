@@ -16,7 +16,7 @@ for k in ('d4', 'd6'): t(f'rigit/{k}_clatter', 'trigger_source engine', 'pitch_s
 for k in ('d4t', 'd6t'): t(f'rigit/{k}_whistle', 'trigger_source engine', 'pitch_source turbo_rpm', 'gain_source turbo_rpm', 'gain_factors 0 0 0.000042', *(f'sound {v}.0 rigit_{k}_whistle_{v}.wav' for v in (45, 90)))
 t('rigit/key', 'trigger_source ignition', 'start_sound unpitched rigit_key_on.wav', 'stop_sound unpitched rigit_key_off.wav')
 t('rigit/tyres', 'trigger_source always_on', 'pitch_source wheel_speed_kmph', 'pitch_factors 34 0.42', 'gain_source wheel_speed_kmph', 'gain_factors 0 0.0036', 'sound 60 rigit_tyres.wav')
-t('rigit/wind', 'trigger_source always_on', 'pitch_source air_speed_knots', 'pitch_factors 36 0.45', 'gain_source air_speed_knots', 'gain_factors 0 0 0.000085', 'sound 60 rigit_wind.wav')
+t('rigit/wind', 'trigger_source always_on', 'pitch_source air_speed_knots', 'pitch_factors 36 0.45', 'gain_source air_speed_knots', 'gain_factors 0 0 0.000016', 'sound 60 rigit_wind.wav')
 t('rigit/skid', 'trigger_source screetch', 'gain_source screetch', 'gain_factors 0 0.55', 'sound unpitched rigit_skid.wav')
 t('rigit/crash', 'trigger_source break', 'gain_source break', 'gain_factors 0.35 0.002', 'start_sound unpitched rigit_crash.wav')
 t('rigit/horn', 'trigger_source horn', 'sound unpitched rigit_horn.wav')
