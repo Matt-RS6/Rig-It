@@ -233,7 +233,7 @@ void listPlaces()
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); place(gLift, 6, "Your garage");
-    for (uint i = 0; i < homes.length(); i++) if (homes[i].mine && !homes[i].annex) place(homes[i].at, 6, "Your " + homes[i].name());
+    for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name()); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
 }
 
 // ---------------------------------------------------------------- the big map
@@ -266,7 +266,7 @@ void runMap(float dt)
     string tip = ""; vector2 tipAt; int snap = -1; array<vector2> bP; array<int> bI; array<float> bS;
     for (uint i = 0; i < plP.length(); i++)
     {
-        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && z < 0.05f)) continue;
+        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && z < 0.05f) || (plI[i] == 13 && z < 0.085f)) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }

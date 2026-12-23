@@ -43,4 +43,13 @@ c.new_path()
 for k in range(10): r = 21 if k % 2 == 0 else 8.6; a = math.radians(-90+36*k); (c.line_to if k else c.move_to)(76+r*math.cos(a), 58+r*math.sin(a))
 c.close_path(); c.fill()
 for y, x in ((45, 30), (57, 24), (69, 32)): c.new_path(); c.move_to(x, y-3); c.line_to(52, y-4); c.line_to(54, y+4); c.line_to(x, y+3); c.close_path(); c.fill()
+def shape(*P):
+    c.new_path()
+    for k, p in enumerate(P): (c.line_to if k else c.move_to)(*p)
+    c.close_path(); c.fill()
+def house(bg): shape((30, 62), (64, 32), (98, 62), (88, 62), (88, 88), (40, 88), (40, 62)); c.set_source_rgb(*bg); c.rectangle(57, 66, 14, 22); c.fill()
+badge((.42,.28,.55), 4, 1); house((.42,.28,.55))              # a place of yours
+badge((.62,.66,.68), 5, 1); house((.62,.66,.68))              # a place for sale
+badge((.86,.44,.14), 6, 1); shape((36, 50), (92, 50), (86, 88), (42, 88)); c.set_line_width(6); c.arc(64, 50, 14, math.pi, 0); c.stroke()      # a store: a shopping bag
+badge((.16,.24,.42), 7, 1); shape((52, 36), (76, 36), (98, 48), (90, 64), (82, 60), (82, 88), (46, 88), (46, 60), (38, 64), (30, 48)); c.set_source_rgb(.16,.24,.42); c.arc(64, 36, 9, 0, math.pi); c.fill()   # clothes
 srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')

@@ -392,6 +392,8 @@ public:
 
     /** Rig It: puts down an object from an .odef, 'yaw' in degrees. False if that name is taken already or there is no such object */
     bool placeObject(const Ogre::String& objectName, const Ogre::String& instanceName, const Ogre::Vector3& pos, float yaw);
+    /** Rig It: someone behind the counter of the store nearby; yaw in radians, like a person's rotation */
+    void setClerk(bool on, const Ogre::Vector3& pos, float yaw);
     /** Rig It: shows or hides an object, and lets you walk through it or not */
     void setObjectState(const Ogre::String& instanceName, bool visible, bool solid);
 

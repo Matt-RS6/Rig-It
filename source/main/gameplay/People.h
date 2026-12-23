@@ -27,6 +27,7 @@ public:
     void Clear();                                                       //!< Before the scene is wiped
     void Update(float dt);
     void PushOut(Ogre::Vector3& pos) const;                             //!< The player's feet: not inside anyone
+    void SetClerk(bool on, Ogre::Vector3 const& pos, float yaw);        //!< Someone behind the counter of the store nearby, looks your way
     int  Count() const { return (int)m_people.size(); }
 
 private:
@@ -48,6 +49,7 @@ private:
     std::mt19937        m_rng{ 1500 };
     float               m_count_t = 0.f, m_target = 0.f, m_next = 0.f, m_glow = 0.f;
     int                 m_named = 0;
+    std::unique_ptr<Person> m_clerk; Ogre::Vector3 m_clerk_pos = Ogre::Vector3::ZERO; float m_clerk_yaw = 0.f, m_clerk_turn = 0.f; //!< see SetClerk()
 };
 
 } // namespace RoR

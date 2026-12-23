@@ -159,6 +159,18 @@ int Forest::Plant(std::string const& mesh_name, std::string const& density_map, 
     return planted;
 }
 
+void Forest::LoadPaving(std::string const& file)
+{
+    if (!ResourceGroupManager::getSingleton().resourceExistsInAnyGroup(file)) return;
+    DataStreamPtr f = ResourceGroupManager::getSingleton().openResource(file, ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME); char tag[4]; uint32 count = 0; if (f->read(tag, 4) != 4 || memcmp(tag, "RITP", 4) != 0 || f->read(&count, 4) != 4) return;
+    for (uint32 i = 0; i < count; i++)
+    {
+        float q[8]; if (f->read(q, 32) != 32) break; Paving p; for (int k = 0; k < 4; k++) { p.x[k] = q[k * 2]; p.z[k] = q[k * 2 + 1]; }
+        const int x0 = (int)std::floor(*std::min_element(p.x, p.x + 4) / SOD), x1 = (int)std::floor(*std::max_element(p.x, p.x + 4) / SOD), z0 = (int)std::floor(*std::min_element(p.z, p.z + 4) / SOD), z1 = (int)std::floor(*std::max_element(p.z, p.z + 4) / SOD);
+        if (x1 - x0 > 40 || z1 - z0 > 40) continue; for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) m_paving_at[z * 65536 + x].push_back((unsigned)m_paving.size()); m_paving.push_back(p);
+    }
+}
+
 int Forest::PlantGardens(std::string const& file, std::string const& collision_mesh)
 {
     if (m_tiles.empty() || !ResourceGroupManager::getSingleton().resourceExistsInAnyGroup(file)) return 0;
@@ -207,16 +219,25 @@ Forest::Patch Forest::Sow(int sx, int sz, SceneNode* node)
     // where something lies on the land, on a raster of two metres and a little beyond
     static const int RN = (int)(SOD / 2.f) + 3; bool blocked[16][16]; for (int j = 0; j < RN; j++) for (int i = 0; i < RN; i++) { const float x = sx * SOD + (i - 1) * 2.f, z = sz * SOD + (j - 1) * 2.f; blocked[j][i] = m_terrain->GetCollisions()->getSurfaceHeight(x, z) > m_terrain->getHeightAt(x, z) + 0.03f; }
     static const float CELL[4][4] = { { .25f, .5f, .375f, .625f }, { .375f, .5f, .5f, .625f }, { .5f, .5f, .625f, .625f }, { .625f, .5f, .75f, .625f } };   // see trees.py: grass, grass2, dry, weed
+    const auto paving = m_paving_at.find(sz * 65536 + sx);
     for (int n = 0; n < N; n++)
     {
         const float x = (sx + dice.Unit()) * SOD, z = (sz + dice.Unit()) * SOD, pick = dice.Unit(), size = dice.Unit(), yaw = dice.Unit() * Math::PI, tone = dice.Unit(), which = dice.Unit();
         const uchar* d = m_meadow.getData() + ((size_t)Math::Clamp((int)(z / m_size_z * ih), 0, ih - 1) * iw + Math::Clamp((int)(x / m_size_x * iw), 0, iw - 1)) * step;
         const uint32 raw = step >= 3 ? 0 : d[0]; (void)raw; ColourValue m; PixelUtil::unpackColour(&m, m_meadow.getFormat(), d); if (pick > m.g + m.r) continue; const bool dry = pick > m.g, lawn = m.b > 0.35f;     // green: grass; red: ripe fields and rough land; blue: somebody mows it
+        bool paved = false;
+        if (paving != m_paving_at.end()) for (unsigned i : paving->second)
+        {
+            const Paving& p = m_paving[i]; int left = 0, right = 0;
+            for (int k = 0; k < 4; k++) { const int o = (k + 1) & 3; ((p.x[o] - p.x[k]) * (z - p.z[k]) - (p.z[o] - p.z[k]) * (x - p.x[k]) > 0.f ? left : right)++; }
+            if (left == 0 || right == 0) { paved = true; break; }
+        }
+        if (paved) continue;
         const float y = m_terrain->getHeightAt(x, z);
         const int ri = (int)((x - sx * SOD) / 2.f) + 1, rj = (int)((z - sz * SOD) / 2.f) + 1; if (blocked[rj][ri] || blocked[rj][ri + 1] || blocked[rj + 1][ri] || blocked[rj + 1][ri + 1]) continue;
         const float e = 1.5f, gx = (m_terrain->getHeightAt(x + e, z) - y) / e, gz = (m_terrain->getHeightAt(x, z + e) - y) / e; if (std::abs(gx) + std::abs(gz) > 1.1f) continue;
         const int kind = dry ? 2 : which < 0.50f ? 0 : which < 0.965f || lawn ? 1 : which < 0.985f ? 2 : 3; const float h = lawn ? 0.07f + 0.06f * size : (dry ? 0.45f : kind == 3 ? 0.24f : 0.15f) + (dry ? 0.38f : 0.23f) * size * size, w = h * (lawn ? 3.2f : dry ? 0.75f : 1.7f); const float* c = CELL[kind]; const float in = 0.0015f;
-        const float t = 0.72f + 0.24f * tone; const ColourValue low(t * 1.00f, t * 0.86f, t * 0.72f, 0.f), high(std::min(1.f, t * (dry ? 0.98f : 1.10f)), t * (dry ? 0.93f : 0.97f), t * (dry ? 0.84f : 0.80f), h / 1.2f); const uint32 cl = VertexElement::convertColourValue(low, m_colour_type), ch = VertexElement::convertColourValue(high, m_colour_type); const Vector3 up = Vector3(-gx, 1.f, -gz).normalisedCopy();
+        const float t = lawn ? 0.56f + 0.14f * tone : 0.72f + 0.24f * tone; const ColourValue low(t * 1.00f, t * 0.86f, t * 0.72f, 0.f), high(std::min(1.f, t * (dry ? 0.98f : 1.10f)), t * (dry ? 0.93f : 0.97f), t * (dry ? 0.84f : 0.80f), h / 1.2f); const uint32 cl = VertexElement::convertColourValue(low, m_colour_type), ch = VertexElement::convertColourValue(high, m_colour_type); const Vector3 up = Vector3(-gx, 1.f, -gz).normalisedCopy();
         for (int q = 0; q < 2; q++)
         {
             const float a = yaw + q * Math::HALF_PI, dx = std::cos(a) * w * 0.5f, dz = std::sin(a) * w * 0.5f; const uint32 b = (uint32)v.size(); const float px = x - origin.x, pz = z - origin.z, lift = gx * dx + gz * dz;

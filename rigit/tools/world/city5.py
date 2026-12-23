@@ -44,13 +44,16 @@ EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arr
 BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
 sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
-TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []
+TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []
 MIDX = {m: i for i, m in enumerate(sheets5.MAT)}
 def emit(b, O, ex, ez, y0, tag=''):
     key = (int(O[0]//TILE), int(O[1]//TILE)); t = tiles.setdefault(key, dict(q=[], d=[], c=[])); c = np.array([(key[0]+.5)*TILE, (key[1]+.5)*TILE])
     for L, src in ((t['q'], b.q), (t['d'], b.d)):
         if not src: continue
         P = np.array([q[1] for q in src], np.float32); G = np.empty_like(P); G[..., 0] = O[0]-c[0]+P[..., 0]*ex[0]+P[..., 2]*ez[0]; G[..., 1] = y0+P[..., 1]; G[..., 2] = O[1]-c[1]+P[..., 0]*ex[1]+P[..., 2]*ez[1]; L.append((np.array([MIDX[q[0]] for q in src], np.uint8), G, np.array([q[2] for q in src], np.float32)))
+    for src in (b.q, b.d):                                          # what is paved, so that no grass grows on it (terrain/Forest.cpp)
+        for q in src:
+            if q[0] in ('walk', 'asphalt', 'roof', 'found') and len(q[1]) == 4 and max(a[1] for a in q[1]) < .4 and max(a[1] for a in q[1])-min(a[1] for a in q[1]) < .2: PAVED.append([c_ for a in q[1] for c_ in (O[0]+a[0]*ex[0]+a[2]*ez[0], O[1]+a[0]*ex[1]+a[2]*ez[1])])
     GARD.extend((O[0]+x*ex[0]+z*ez[0], O[1]+x*ex[1]+z*ez[1], h, k) for x, z, h, k in getattr(b, 'trees', ()))
     yaw = math.degrees(math.atan2(-ex[1], ex[0]))
     for x0, x1, a, h, z0, z1 in b.c:
@@ -135,6 +138,8 @@ for t in CITIES:
     if k == 'town': civic(t, 'water tower', lambda: A_.watertower(rng, WT[t]), 16, 22, .3, 1.7, zones=(2, 3))
 # places the player can buy: the shells stand here, scripts/rigit_homes.as does the rest. Frame of tools/build_homes.py: +x to the road
 sys.path.insert(0, RIGIT+'/rigit/tools'); import build_homes; os.makedirs('/tmp/homes5', exist_ok=True); KINDS = build_homes.build('/tmp/homes5'); LOTS = []; hr = np.random.default_rng(77); GCEN = np.array([SITES[0]['x'], SITES[0]['z']])
+for _k, _r in enumerate(ROADS): _r['k'] = _k
+FR_edge = lambda k: ROADS[k]['bwidth']+(2.6 if ROADS[k]['zone'] <= 2 else 1.8)          # from the front of the lots to the asphalt
 def lot(town, kind, r0, r1, classes, zones, near=None, step=17.):
     h = KINDS[kind]; D, half = h['size']; depth = D-h['box'][0]+3; best = None
     for f in FR:
@@ -144,16 +149,16 @@ def lot(town, kind, r0, r1, classes, zones, near=None, step=17.):
             if not r0 <= m <= r1: continue
             for side in (1, -1):
                 O, ex, ez, yr, br, sl = f.at(q, side)
-                if br or sl > .03 or any(np.linalg.norm(O-np.array([l['x'], l['z']])) < 260 for l in LOTS): continue
+                if br or sl > .03 or any(np.linalg.norm(O-np.array([l['x'], l['z']])) < 210 for l in LOTS): continue
                 P = poly(O, ex, ez, -half, half, 0, depth)
                 if not free(P): continue
                 g = hs(np.vstack([P, P.mean(0)[None]]))
                 if g.min() < 1.5 or np.ptp(g) > 4 or abs(g.mean()-yr) > 2.5: continue
                 cost = np.ptp(g)+abs(g.mean()-yr)+sl*40+hr.random()*3+(np.linalg.norm(O-near)/120 if near is not None else 0)
-                if best is None or cost < best[0]: best = (cost, P, O, ex, ez, yr)
+                if best is None or cost < best[0]: best = (cost, P, O, ex, ez, yr, f.r['k'], q, side)
     if best is None: MISS.append(f'{town} {kind}'); return
-    _, P, O, ex, ez, yr = best; y0 = yr-.02; pad(P, y0); take(P); o = O+ez*(D-.4); e = -ez; yaw = math.degrees(math.atan2(-e[1], e[0])); ew = np.array([-e[1], e[0]]); b = h['box']; q = np.array([o+e*u+ew*v for u in b[:2] for v in b[2:]]); ALLB.append((q[:, 0].min(), q[:, 0].max(), q[:, 1].min(), q[:, 1].max(), y0, y0+5))
-    LOTS.append(dict(kind=kind, town=town, x=float(o[0]), z=float(o[1]), y=float(y0), yaw=yaw, half=half, D=D, depth=depth, f=round({'Harbor City': 1.7, 'Westfield': 1.35, 'Redfield': .9}.get(town, 1.)*(.94+.12*hr.random()), 3)))
+    _, P, O, ex, ez, yr, road, at_, side = best; y0 = yr-.02; pad(P, y0); take(P); o = O+ez*(D+build_homes.OUT-(FR_edge(road)+.05)); e = -ez; yaw = math.degrees(math.atan2(-e[1], e[0])); ew = np.array([-e[1], e[0]]); b = h['box']; q = np.array([o+e*u+ew*v for u in b[:2] for v in b[2:]]); ALLB.append((q[:, 0].min(), q[:, 0].max(), q[:, 1].min(), q[:, 1].max(), y0, y0+5))
+    LOTS.append(dict(kind=kind, town=town, x=float(o[0]), z=float(o[1]), y=float(y0), yaw=yaw, half=half, D=D, depth=depth, road=road, side=side, drives=[sorted((float(at_+side*a), float(at_+side*b_))) for a, b_ in h.get('drives', [])], paved=[[list(map(float, o+e*u+ew*v)) for u, v in ((0, a), (D+2, a), (D+2, b_), (0, b_))] for a, b_ in h.get('drives', [])], f=round({'Harbor City': 1.7, 'Westfield': 1.35, 'Redfield': .9}.get(town, 1.)*(.94+.12*hr.random()), 3)))
 S_, A2 = ('street',), ('street', 'arterial')
 lot('Redfield', 'cottage', 0, 2.5, S_, (1, 2, 3), GCEN); lot('Redfield', 'garage', 0, 2.5, A2, (1, 2, 3), GCEN); lot('Redfield', 'house', 0, 2.5, S_, (2, 3), GCEN); lot('Redfield', 'warehouse', 0, 3, A2, (2, 3), GCEN)
 for t in CITIES:
@@ -162,6 +167,12 @@ for t in CITIES:
     for i in range(n): lot(t, 'cottage', .2, 1.8, S_, (2, 3)); lot(t, 'garage', .1, 1.6, A2, (1, 2, 3))
     if n > 1 or t in ('Fairhaven', 'Seabright', 'Northshore', 'Elk Ridge', 'Millbrook'): [lot(t, 'house', .3, 2., S_, (2, 3)) for i in range(n)]
     if n > 1 or t in ('Southport', 'Northshore', 'Dunmore'): [lot(t, 'warehouse', .3, 2.2, A2, (2, 3)) for i in range(max(1, n-1))]
+for t in CITIES:
+    k = CITIES[t][2]; n = 4 if k == 'metro' else 2 if k == 'capital' else 1
+    for i in range(n): lot(t, 'supply', .02, 1.2, A2, (1, 2, 3))
+    if n > 1 or t in ('Northshore', 'Southport', 'Seabright', 'Fairhaven', 'Millbrook'): [lot(t, 'outfit', .02, 1.1, A2, (1, 2)) for i in range(max(1, n-1))]
+    if n > 1 or t in ('Northshore', 'Southport', 'Dunmore', 'Millbrook'): [lot(t, 'flats', .05, 1.3, A2, (1, 2, 3)) for i in range(n)]
+lot('Redfield', 'flats', 0, 3, A2, (1, 2, 3), GCEN)
 json.dump(LOTS, open('homes.json', 'w'), indent=1); print(len(LOTS), 'places for sale, %.0f s' % (time.time()-T0))
 print('not found:', '; '.join(MISS)); print('civic done, %.0f s' % (time.time()-T0), count)
 # ------------------------------------------------------------------ all the rest, street by street
@@ -239,5 +250,6 @@ for f in FR:
         if not br and sl < .07: high = yr > 430; k = ('cabin', 24, 28) if high or rng.random() < .3 else ('farm', 62, 66); b, ext = build(*k, O); place(b, (k[1], k[2]), O+ez*(6 if k[0] == 'cabin' else 3), ex, ez, yr, k[0], tol=2.2)
         q += rng.uniform(260, 760)
 np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w'))
+PAVED += [[c_ for a in q for c_ in a] for l in LOTS for q in l['paved']]; pv = np.array(PAVED, np.float32); open(OUT+'rigit_paved.bin', 'wb').write(b'RITP'+np.uint32(len(pv)).tobytes()+pv.tobytes()); print(len(pv), 'paved patches')
 pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); sheets5.materials()
 print('done, %.0f s' % (time.time()-T0), sum(count.values()), 'buildings,', sum(len(q[0]) for t in tiles.values() for q in t['q']), 'quads,', sum(len(q[0]) for t in tiles.values() for q in t['d']), 'detail quads,', sum(len(t['c']) for t in tiles.values()), 'boxes,', S.n, 'signs')

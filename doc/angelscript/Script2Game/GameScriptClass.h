@@ -454,6 +454,13 @@ public:
 	 */
 	void moveObjectVisuals(const string instanceName, const vector3 pos);
 
+	/** Rig It: puts down an object from an .odef once; yaw in degrees */
+	bool placeObject(const string objectName, const string instanceName, const vector3 pos, float yaw);
+	/** Rig It: someone behind the counter of the store nearby */
+	void setClerk(bool on, const vector3 pos, float yaw);
+	/** Rig It: shows or hides an object, and makes it solid or not */
+	void setObjectState(const string instanceName, bool visible, bool solid);
+
 	/**
 	 * This destroys an object
 	 * @param instanceName The unique name that you chose when spawning this object

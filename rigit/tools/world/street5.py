@@ -110,6 +110,7 @@ for k, r in enumerate(ROADS): r['k'] = k
 for st in ST:
     O, ex, ez = lots.frame(st); r = ROADS[st['road']]; p = r['xz']; s = arclen(p); i = int(np.clip(np.searchsorted(s, st['at']), 1, len(s)-1)); t = (p[i]-p[i-1])/np.linalg.norm(p[i]-p[i-1]); sd = 1 if ez@np.array([-t[1], t[0]]) > 0 else -1; g = 1 if ex@t > 0 else -1
     DRIVES.setdefault((st['road'], sd), []).extend(sorted((st['at']+g*a, st['at']+g*b)) for a, b in lots.STATION['drives'])
+for l in json.load(open('homes.json')): DRIVES.setdefault((l['road'], l['side']), []).extend(l['drives'])
 def gaps(f0, f1, s0, L, cuts):
     o = [(f0, f1)]
     for a, b in cuts: a, b = (a-.2-s0)/L, (b+.2-s0)/L; o = [q for u, v in o for q in (((u, v),) if b <= u or a >= v else ((u, a), (b, v)))]

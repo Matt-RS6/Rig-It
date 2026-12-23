@@ -351,6 +351,7 @@ void doAction(string id, BeamClass@ t)
 void menuChoice(int n)
 {
     if (menuId == "shop" || menuId == "paint") { if (n >= 0) shopChoice(n); }
+    else if (menuId == "counter") { if (n >= 0) counterChoice(n); }
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }
     else closeMenu();
 }

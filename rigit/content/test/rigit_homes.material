@@ -79,6 +79,38 @@ material rigit_hx_shingle_d
     }
   }
 }
+material rigit_hx_brick
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.62 0.34 0.27
+      diffuse 0.62 0.34 0.27
+      texture_unit
+      {
+        texture rigit_hx_brick.png
+        filtering trilinear
+      }
+    }
+  }
+}
+material rigit_hx_brick_t
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.7 0.58 0.46
+      diffuse 0.7 0.58 0.46
+      texture_unit
+      {
+        texture rigit_hx_brick.png
+        filtering trilinear
+      }
+    }
+  }
+}
 material rigit_hx_corr
 {
   technique
@@ -254,6 +286,70 @@ material rigit_sign_build
       texture_unit
       {
         texture rigit_sign_build.png
+      }
+    }
+  }
+}
+material rigit_sign_supply
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_supply.png
+      }
+    }
+  }
+}
+material rigit_sign_outfit
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_outfit.png
+      }
+    }
+  }
+}
+material rigit_sign_flats
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_flats.png
+      }
+    }
+  }
+}
+material rigit_sign_flat
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .12 .12 .12
+      texture_unit
+      {
+        texture rigit_sign_flat.png
       }
     }
   }

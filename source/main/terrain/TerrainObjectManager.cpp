@@ -205,6 +205,7 @@ void TerrainObjectManager::LoadTObjFile(Ogre::String tobj_name)
         }
     }
 
+    if (m_forest && !tobj->trees.empty()) m_forest->LoadPaving("rigit_paved.bin");
     if (m_forest && !tobj->trees.empty()) LOG(fmt::format("[RoR|Terrain] {} trees in gardens and parks", m_forest->PlantGardens("rigit_gardens.bin", "rigit_tree_coll.mesh"))); // Rig It
 
     // Section 'grass' / 'grass2'

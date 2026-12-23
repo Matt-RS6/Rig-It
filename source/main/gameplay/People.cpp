@@ -48,7 +48,14 @@ void People::Load(std::string const& group)
     catch (std::exception& e) { LOG(std::string("[RigIt|People] ") + e.what()); m_walks.clear(); m_grid.clear(); }
 }
 
-void People::Clear() { m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
+void People::SetClerk(bool on, Vector3 const& pos, float yaw)
+{
+    if (!on) { m_clerk.reset(); return; }
+    if (m_clerk && m_clerk_pos.squaredDistance(pos) < 0.01f) return;
+    m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(this->Look()); m_clerk->SetGlow(0.35f); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
+}
+
+void People::Clear() { m_clerk.reset(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
 
 Vector3 People::At(Walk const& w, float s, bool* road) const
 {
@@ -89,6 +96,7 @@ bool People::Spawn(Vector3 const& me, Vector3 const& eye, Vector3 const& look)
 
 void People::PushOut(Vector3& pos) const
 {
+    if (m_clerk) { Vector3 d = pos - m_clerk_pos; d.y = 0.f; const float l = d.length(); if (l < 0.55f && std::abs(pos.y - m_clerk_pos.y) < 1.7f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l); }
     for (Walker const& k : m_people)
     {
         Vector3 d = pos - k.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.55f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l);
@@ -97,7 +105,14 @@ void People::PushOut(Vector3& pos) const
 
 void People::Update(float dt)
 {
-    if (m_walks.empty() || dt <= 0.f) return; dt = std::min(dt, 0.1f);
+    if (dt <= 0.f) return; dt = std::min(dt, 0.1f);
+    if (m_clerk)
+    {
+        Character* you = App::GetGameContext()->GetPlayerCharacter(); float to = m_clerk_yaw;
+        if (you) { const Vector3 d = you->getPosition() - m_clerk_pos; if (Flat(you->getPosition(), m_clerk_pos) < 7.f) to = m_clerk_yaw + Math::Clamp((float)std::remainder(std::atan2(d.z, d.x) - m_clerk_yaw, Math::TWO_PI), -0.9f, 0.9f); }
+        m_clerk_turn += Math::Clamp(to - m_clerk_turn, -2.f * dt, 2.f * dt); Person::Moment now; now.pos = m_clerk_pos; now.rot = Quaternion(Radian(-m_clerk_turn), Vector3::UNIT_Y); m_clerk->Update(now, dt);
+    }
+    if (m_walks.empty()) return;
     Character* person = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); if (!person && !mine) return;
     const Vector3 me = mine ? mine->getPosition() : person->getPosition(); SceneNode* cam = App::GetCameraManager()->GetCameraNode(); const Vector3 eye = cam->getPosition(), look = cam->getOrientation() * Vector3::NEGATIVE_UNIT_Z; Traffic& cars = App::GetGameContext()->GetActorManager()->GetTraffic();
 

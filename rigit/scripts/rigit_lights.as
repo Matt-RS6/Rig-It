@@ -3,7 +3,7 @@
 bool shopLight = true, yardLight = false, torchOn = false, fWas = false, qSwitch = false;
 int lampA = -1, lampB = -1, lampYard = -1, torch = -1; float flicker = 0.f, shopK = -1.f, yardK = -1.f; int nightWas = -1;
 const array<string> GI = {"wall", "trim", "roof", "floor", "wood", "dark", "yellow", "red", "steel", "asphalt", "green", "blue", "white", "skin", "siding", "oldwall", "oldfloor", "oldroof"};
-const array<string> SIGNS = {"garage", "depot", "jobs", "parts", "paint"};
+const array<string> SIGNS = {"garage", "depot", "jobs", "parts", "paint", "supply", "outfit", "flats"};
 vector3 switchPos() { return garagePoint(8.4f, 3.68f); }
 void resetLights() { lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
 

@@ -640,6 +640,12 @@ bool GameScript::placeObject(const String& objectName, const String& instanceNam
     return App::GetGameContext()->GetTerrain()->getObjectManager()->placeObject(objectName, instanceName, pos, yaw);
 }
 
+void GameScript::setClerk(bool on, const Vector3& pos, float yaw)
+{
+    if (this->HaveSimTerrain(__FUNCTION__))
+        App::GetGfxScene()->GetPeople().SetClerk(on, pos, yaw);
+}
+
 void GameScript::setObjectState(const String& instanceName, bool visible, bool solid)
 {
     if (!this->HaveSimTerrain(__FUNCTION__) || !App::GetGameContext()->GetTerrain()->getObjectManager())
