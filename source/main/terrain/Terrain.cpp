@@ -519,12 +519,14 @@ float RoR::Terrain::getHeightAt(float x, float z)
 
 // ---- Rig It: sidewalks and lots ------------------------------------------------------------------
 // Drawn as part of the towns, up to a curb's height above the land. As collision meshes they would take
-// more memory than all the roads, so they are a table: "RITG", count, then per piece four corners (x y z).
+// more memory than all the roads, so they are a table: "RITG", count, how many of those carry tires too,
+// then per piece four corners (x y z). The rest are porches: for feet only.
+static uint32_t s_paved_for_tires = 0;
 void RoR::Terrain::LoadPavedGround()
 {
     if (!Ogre::ResourceGroupManager::getSingleton().resourceExists(this->getTerrainFileResourceGroup(), "rigit_ground.bin")) return;
     Ogre::DataStreamPtr f = Ogre::ResourceGroupManager::getSingleton().openResource("rigit_ground.bin", this->getTerrainFileResourceGroup());
-    char tag[4]; uint32_t n = 0; f->read(tag, 4); f->read(&n, 4);
+    char tag[4]; uint32_t n = 0; f->read(tag, 4); f->read(&n, 4); f->read(&s_paved_for_tires, 4);
     if (std::memcmp(tag, "RITG", 4) != 0 || n > 4000000u) { LOG("[RigIt] rigit_ground.bin is not what it should be"); return; }
     std::vector<float> d(n * 12); f->read(d.data(), d.size() * sizeof(float));
     const float side = std::max(this->getMaxTerrainSize().x, this->getMaxTerrainSize().z); m_paved_side = (int)(side / 128.f) + 1;
@@ -569,6 +571,7 @@ float RoR::Terrain::GetPavedHeight(float x, float z, Ogre::Vector3* normal, floa
     const PavedCell& c = b[(j & 15) * 16 + (i & 15)]; if (c.count == 0 || c.top < above) return best;
     for (uint32_t k = c.first; k < c.first + c.count; k++)
     {
+        if (above > -1e8f && m_paved_list[k] >= s_paved_for_tires) continue; // only what falls asks with a height of its own
         const PavedQuad& q = m_paved[m_paved_list[k]]; const float y = q.y + q.gx * (x - q.cx) + q.gz * (z - q.cz); if (y <= best || y < above) continue;
         bool in = true; for (int e = 0; e < 4 && in; e++) { const int f = (e + 1) & 3; in = (q.x[f] - q.x[e]) * (z - q.z[e]) - (q.z[f] - q.z[e]) * (x - q.x[e]) >= 0.f; }
         if (!in) continue;

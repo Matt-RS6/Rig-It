@@ -249,15 +249,19 @@ for i, st in enumerate(ST):                           # the lot of each one fits
 for (i, j, big), L in raw.items():
     c = np.array([(i+.5)*TILE, 0, (j+.5)*TILE]); t = tiles.setdefault((i, j), dict(q=[], d=[], c=[])); P = np.array([q[1] for q in L], np.float32)-c.astype(np.float32); t['q' if big else 'd'].append((np.array([q[0] for q in L], np.uint8), P, np.array([q[2] for q in L], np.float32)))
 # what lies flat a little above the land carries feet and tires: sidewalks and lots -> out/rigit_ground.bin, read by source/main/terrain/Terrain.cpp
-#   'RITG' count:u32, then per piece four corners (x y z: f32)
+#   'RITG' count:u32 of_those_for_tires_too:u32, then per piece four corners (x y z: f32); the rest are porches, for feet only
 def paved_ground():
-    o = []; flat = [MIDX[k] for k in ('walk', 'asphalt')]
+    out = []
+    for flat, least in ((('walk', 'asphalt'), .5), (('deck',), 3.)): out.append(paved_of([MIDX[k] for k in flat], least))
+    P = np.concatenate(out); open(OUT+'rigit_ground.bin', 'wb').write(b'RITG'+np.uint32([len(P), len(out[0])]).tobytes()+P.astype('<f4').tobytes()); print(len(out[0]), 'pieces of paved ground,', len(out[1]), 'porches')
+def paved_of(flat, least):
+    o = []
     for (i, j), t in tiles.items():
         L = t['q']+t['d']; c = np.array([(i+.5)*TILE, 0, (j+.5)*TILE])
         if not L: continue
         m = np.concatenate([q[0] for q in L]); P = np.concatenate([q[1] for q in L]).astype(np.float64)+c; n = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); n2 = np.cross(P[:, 2]-P[:, 0], P[:, 3]-P[:, 0]); n = np.where((np.linalg.norm(n, axis=1) > np.linalg.norm(n2, axis=1))[:, None], n, n2); A = np.linalg.norm(n, axis=1)
-        ok = np.isin(m, flat) & (abs(n[:, 1]) > .9*A) & (A > .5); P = P[ok]; h = P[:, :, 1]-hs(P[:, :, [0, 2]].reshape(-1, 2)).reshape(-1, 4); P = P[(h.max(1) > .02) & (h.min(1) < .75) & (h.mean(1) < 1.)]; o.append(P)
-    P = np.concatenate(o); P[:, :, 1] += OFF; P = np.unique(P.reshape(-1, 12).astype(np.float32), axis=0); open(OUT+'rigit_ground.bin', 'wb').write(b'RITG'+np.uint32(len(P)).tobytes()+P.astype('<f4').tobytes()); print(len(P), 'pieces of paved ground')
+        ok = np.isin(m, flat) & (abs(n[:, 1]) > .9*A) & (A > least); P = P[ok]; h = P[:, :, 1]-hs(P[:, :, [0, 2]].reshape(-1, 2)).reshape(-1, 4); P = P[(h.max(1) > .02) & (h.min(1) < .75) & (h.mean(1) < 1.)]; o.append(P)
+    P = np.concatenate(o); P[:, :, 1] += OFF; return np.unique(P.reshape(-1, 12).astype(np.float32), axis=0)
 paved_ground()
 far, near = [], []; size = 0
 for (i, j), t in tiles.items():
