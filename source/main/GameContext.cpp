@@ -20,6 +20,7 @@
 */
 
 #include "GameContext.h"
+#include "LitMaterials.h"
 
 #include "AppContext.h"
 #include "Actor.h"
@@ -165,6 +166,7 @@ bool GameContext::LoadTerrain(std::string const& filename_part)
         return false; // Message box already displayed
     }
 
+    LightUpMaterials();
     m_actor_manager.GetTraffic().Load(m_terrain->getTerrainFileResourceGroup());
     App::GetGfxScene()->GetPeople().Load(m_terrain->getTerrainFileResourceGroup());
 

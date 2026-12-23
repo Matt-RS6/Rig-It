@@ -104,7 +104,7 @@ void SkyManager::UpdateAmbient()
     const float height = -m_caelum_system->getSun()->getMainLight()->getDerivedDirection().normalisedCopy().y;
     float t = Ogre::Math::Clamp((height + 0.12f) / 0.42f, 0.f, 1.f);
     t = t * t * (3.f - 2.f * t);
-    const Ogre::ColourValue night(0.135f, 0.150f, 0.195f), day(0.56f, 0.59f, 0.64f);
+    const Ogre::ColourValue night(0.165f, 0.180f, 0.230f), day(0.56f, 0.59f, 0.64f);
     App::GetGfxScene()->GetSceneManager()->setAmbientLight(night * (1.f - t) + day * t);
 }
 

@@ -1,0 +1,115 @@
+// Rig It: one light model for everything we made ourselves: a sun with shadows, light from the sky above and the ground below,
+// and the lamps and headlights nearby (worked out per corner, as the fixed pipeline did). Compiled in variants, see rigit_lit.program:
+// VC colours come with the mesh; TEX a picture; SHADOW the sun's shadows; GLOW only what shines by itself
+struct Lamp { float4 pos; float3 col; float4 att; float4 dir; float4 spot; };
+
+float3 shine(float3 wp, float3 n, float4 pos, float3 col, float4 att, float4 dir, float4 spot)
+{
+    float3 d = pos.xyz - wp; float l = max(sqrt(dot(d, d)), 0.01); d /= l;
+    float k = max(dot(n, d) * 0.85 + 0.15, 0) / max(att.y + att.z * l + att.w * l * l, 0.0001); k *= (l < att.x) ? 1.0 : 0.0;
+    float s = saturate((dot(-dir.xyz, d) - spot.y) / max(spot.x - spot.y, 0.0001)); return col * k * ((spot.z > 0.0001) ? s : 1.0);
+}
+
+void rigit_vs(float4 p : POSITION, float3 n : NORMAL
+#ifdef TEX
+    , float2 uv : TEXCOORD0
+#endif
+#ifdef VC
+    , float4 c : COLOR
+#endif
+    , out float4 oP : POSITION, out float4 oC : COLOR0, out float4 oUv : TEXCOORD0      // uv, depth, fog
+    , out float3 oN : TEXCOORD1, out float3 oL : TEXCOORD2, out float3 oV : TEXCOORD3
+#ifdef SHADOW
+    , out float4 oS0 : TEXCOORD4, out float4 oS1 : TEXCOORD5, out float4 oS2 : TEXCOORD6
+    , uniform float4x4 texWvp0, uniform float4x4 texWvp1, uniform float4x4 texWvp2, uniform float4 slack
+#endif
+    , uniform float4x4 wvp, uniform float4x4 world, uniform float4 fog, uniform float3 eye
+    , uniform float4 lp0, uniform float3 lc0, uniform float4 la0, uniform float4 ld0, uniform float4 ls0
+    , uniform float4 lp1, uniform float3 lc1, uniform float4 la1, uniform float4 ld1, uniform float4 ls1
+    , uniform float4 lp2, uniform float3 lc2, uniform float4 la2, uniform float4 ld2, uniform float4 ls2
+    , uniform float4 lp3, uniform float3 lc3, uniform float4 la3, uniform float4 ld3, uniform float4 ls3
+    , uniform float4 lp4, uniform float3 lc4, uniform float4 la4, uniform float4 ld4, uniform float4 ls4)
+{
+    oP = mul(wvp, p);
+#ifdef TEX
+    oUv.xy = uv;
+#else
+    oUv.xy = float2(0, 0);
+#endif
+    oUv.z = oP.z; oUv.w = saturate(fog.x * (oP.z - fog.y) * fog.w);
+#ifdef VC
+    oC = c;
+#else
+    oC = float4(1, 1, 1, 1);
+#endif
+    float3 wp = mul(world, p).xyz; float3 wn = normalize(mul((float3x3)world, n)); oN = wn; oV = eye - wp;
+    float3 l = shine(wp, wn, lp0, lc0, la0, ld0, ls0) * lp0.w;
+    l += lerp(lc1 * max(dot(wn, lp1.xyz), 0), shine(wp, wn, lp1, lc1, la1, ld1, ls1), lp1.w);
+    l += shine(wp, wn, lp2, lc2, la2, ld2, ls2) * lp2.w;
+    l += shine(wp, wn, lp3, lc3, la3, ld3, ls3) * lp3.w;
+    l += shine(wp, wn, lp4, lc4, la4, ld4, ls4) * lp4.w;
+    oL = l;
+#ifdef SHADOW
+    float4 q = p; q.xyz = p.xyz + n * slack.x; oS0 = mul(texWvp0, q); q.xyz = p.xyz + n * slack.y; oS1 = mul(texWvp1, q); q.xyz = p.xyz + n * slack.z; oS2 = mul(texWvp2, q);
+#endif
+}
+
+#ifdef SHADOW
+float lit(sampler2D map, float4 sp, float2 px)
+{
+    float3 q = sp.xyz / sp.w; float2 a = q.xy;
+    float s = (q.z <= tex2D(map, a + px * float2(-0.9, -0.4)).x) ? 1.0 : 0.0;
+    s += (q.z <= tex2D(map, a + px * float2(0.4, -0.9)).x) ? 1.0 : 0.0;
+    s += (q.z <= tex2D(map, a + px * float2(0.9, 0.4)).x) ? 1.0 : 0.0;
+    s += (q.z <= tex2D(map, a + px * float2(-0.4, 0.9)).x) ? 1.0 : 0.0;
+    return s * 0.25;
+}
+#endif
+
+float4 rigit_ps(float4 c : COLOR0, float4 uv : TEXCOORD0, float3 n_ : TEXCOORD1, float3 lamps : TEXCOORD2, float3 v_ : TEXCOORD3
+#ifdef SHADOW
+    , float4 s0 : TEXCOORD4, float4 s1 : TEXCOORD5, float4 s2 : TEXCOORD6
+#endif
+#ifdef TEX
+    , uniform sampler2D pic : TEXUNIT0
+#endif
+#ifdef SHADOW
+#ifdef TEX
+    , uniform sampler2D map0 : TEXUNIT1, uniform sampler2D map1 : TEXUNIT2, uniform sampler2D map2 : TEXUNIT3
+#else
+    , uniform sampler2D map0 : TEXUNIT0, uniform sampler2D map1 : TEXUNIT1, uniform sampler2D map2 : TEXUNIT2
+#endif
+    , uniform float4 px0, uniform float4 px1, uniform float4 px2, uniform float4 splits
+#endif
+    , uniform float3 ambient, uniform float3 sun, uniform float4 sunDir, uniform float4 matAmb, uniform float4 matDif, uniform float4 matSpec, uniform float shininess, uniform float4 matEmi, uniform float3 fogCol) : COLOR0
+{
+#ifdef TEX
+    float4 t = tex2D(pic, uv.xy);
+#else
+    float4 t = float4(1, 1, 1, 1);
+#endif
+#ifdef VC
+    t *= c; float3 ka = float3(1, 1, 1), kd = float3(1, 1, 1);
+#else
+    float3 ka = matAmb.rgb, kd = matDif.rgb; t.a *= matDif.a;
+#endif
+    float3 n = normalize(n_), v = normalize(v_); float up = n.y * 0.5 + 0.5; float3 sky = ambient * lerp(float3(0.60, 0.565, 0.52), float3(0.96, 1.0, 1.06), up);
+    float nl = max(dot(n, sunDir.xyz), 0) * (1.0 - sunDir.w), s = 1.0;
+#ifdef SHADOW
+    // all three maps are asked: shader model 3 forbids look-ups like these inside a branch
+    float a0 = lit(map0, s0, px0.xy), a1 = lit(map1, s1, px1.xy), a2 = lerp(lit(map2, s2, px2.xy), 1.0, saturate((uv.z - splits.w * 0.8) / (splits.w * 0.18)));
+    float in0 = step(uv.z, splits.y), in1 = step(uv.z, splits.z); s = lerp(lerp(a2, a1, in1), a0, in0);
+#endif
+    float3 o = t.rgb * (ka * sky + kd * (sun * (nl * s) + lamps) + matEmi.rgb);
+    float3 h = normalize(v + sunDir.xyz); float shine_ = pow(max(dot(n, h), 0), max(shininess, 1)) * s * (nl > 0 ? 1.0 : 0.0) * (1.0 - sunDir.w);
+    float3 r = reflect(-v, n); float edge = 1.0 - saturate(dot(n, v)); edge = 0.12 + 0.88 * edge * edge * edge;                // a hint of sky in the paint
+    o += matSpec.rgb * (sun * shine_ + fogCol * (edge * saturate(r.y * 1.5 + 0.35) * 0.55));
+    return float4(lerp(o, fogCol, uv.w), t.a);
+}
+
+// what shines by itself, drawn over the rest: the same corners to the last bit, or it would flicker
+void rigit_glow_vs(float4 p : POSITION, float2 uv : TEXCOORD0, out float4 oP : POSITION, out float3 oUv : TEXCOORD0, uniform float4x4 wvp, uniform float4 fog)
+{
+    oP = mul(wvp, p); oUv = float3(uv, 1.0 - saturate(fog.x * (oP.z - fog.y) * fog.w));
+}
+float4 rigit_glow_ps(float3 uv : TEXCOORD0, uniform sampler2D pic : TEXUNIT0, uniform float4 matEmi) : COLOR0 { float4 t = tex2D(pic, uv.xy); return float4(t.rgb * matEmi.rgb * uv.z, t.a); }

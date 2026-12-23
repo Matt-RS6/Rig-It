@@ -26,6 +26,7 @@
 #include "ActorManager.h"
 
 #include "Actor.h"
+#include "LitMaterials.h"
 #include "Application.h"
 #include "ApproxMath.h"
 #include "Buoyance.h"
@@ -96,6 +97,7 @@ ActorPtr ActorManager::CreateNewActor(ActorSpawnRequest rq, RigDef::DocumentPtr 
     LOG(" == Spawning vehicle: " + def->name);
 
     ActorSpawner spawner;
+    LightUpMaterials(); // Rig It: before it copies them
     spawner.ConfigureSections(actor->m_section_config, def);
     spawner.ConfigureAddonParts(actor);
     spawner.ConfigureAssetPacks(actor);

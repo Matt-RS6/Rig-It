@@ -48,6 +48,7 @@ set(SOURCE_FILES
         gfx/MovableText.{h,cpp}
         gfx/Renderdash.{h,cpp}
         gfx/Person.{h,cpp}
+        gfx/LitMaterials.{h,cpp}
         gfx/ShadowManager.{h,cpp}
         gfx/SimBuffers.{h,cpp}
         gfx/Skidmark.{h,cpp}

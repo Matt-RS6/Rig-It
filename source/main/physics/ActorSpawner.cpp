@@ -27,6 +27,7 @@
 
 
 #include "ActorSpawner.h"
+#include "LitMaterials.h"
 
 #include "AddonPartFileFormat.h"
 #include "AppContext.h"
@@ -2693,6 +2694,11 @@ void ActorSpawner::ProcessManagedMaterial(RigDef::ManagedMaterial & def)
     }
 
     material->compile();
+    if (App::rigit_light->getBool() && (def.type == RigDef::ManagedMaterialType::FLEXMESH_STANDARD || def.type == RigDef::ManagedMaterialType::MESH_STANDARD)) // Rig It: one kind of light for everything
+    {
+        if (def.name == "pickup_palette") { Ogre::Pass* p = material->getTechnique(0)->getPass(0); p->setSpecular(0.20f, 0.20f, 0.20f, 1.f); p->setShininess(42.f); }
+        LightUpMaterial(material);
+    }
     m_managed_materials.insert(std::make_pair(def.name, material));
 }
 

@@ -140,7 +140,7 @@ void ShadowManager::processPSSM()
         // shadow camera setup
         Ogre::PSSMShadowCameraSetup* pssmSetup = new Ogre::PSSMShadowCameraSetup();
 
-        pssmSetup->calculateSplitPoints(3, App::GetCameraManager()->GetCamera()->getNearClipDistance(), App::GetGfxScene()->GetSceneManager()->getShadowFarDistance(), PSSM_Shadows.lambda);
+        pssmSetup->setSplitPoints({ App::GetCameraManager()->GetCamera()->getNearClipDistance(), 16.f, 75.f, App::GetGfxScene()->GetSceneManager()->getShadowFarDistance() }); // Rig It: sharp around you, still there down the street. The same numbers are in rigit_lit.program
         pssmSetup->setSplitPadding(App::GetCameraManager()->GetCamera()->getNearClipDistance());
 
         pssmSetup->setOptimalAdjustFactor(0, -1);
