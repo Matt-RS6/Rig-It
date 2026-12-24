@@ -3,6 +3,53 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## 0.4 - Activities, Festivities, and Plenty of Mischief
+
+*Not out yet*
+
+### Highlights
+- **A new land.** Ten more towns between the old ones, canyons that water cut into the mountains, layered cliffs, and Cascades State Forest north of Harbor City
+- **Things to do.** A drag strip, time trials, street races, a demolition derby, a county fair, fireworks and camping
+- **Police.** Radar traps, chases, tickets. Lose them and they give up
+- **Your place.** Every apartment and every townhome is for rent or for sale
+
+### Added
+**Activities**
+- Drag strip with a full tree, a time slip and somebody in the other lane
+- Time trials from town to town, on the job board
+- At night in Harbor City somebody may want to race you to the next neighborhood
+- The county fair on weekends: food, a high striker, a demolition derby, the car show on Sunday, fireworks on Saturday night
+- Campgrounds: buy firewood and a tent, light a fire, sleep under the stars
+- Taxi duty: go on duty at any depot and people at the curb wave you down. Some tip, some run
+
+**Police and city life**
+- Police with radar, chases and tickets. Out of sight long enough, and it's over
+- Ambulances, fire trucks, accidents, traffic stops and road rage. More of all of it at night and in the rough parts of town
+- Harbor City has 16 neighborhoods. In the southern ones lamps stay dark, trash stays where it is, and rent is cheap
+- City sounds: a hum downtown, dogs, horns, trains, ships by the bay, and somebody's stereo at 2 a.m.
+
+**A place to live**
+- Rent by the week or buy: a bed, a wardrobe and a cabinet for your things. Many come with a numbered parking space, townhomes with their own garage
+
+**Truck and garage**
+- Every engine is a plain block now, and a turbo is a kit you bolt on. For all of them, gas and diesel
+- Rolling jack, jack stands and a creeper, to work on the truck anywhere, on your back under it
+- A spare under the bed, held by one nut
+- Ratchet straps to tie down cargo, jacks and compressors
+- A dome light with OFF, DOOR and AUTO. Look at it to use it
+- Internet radio: add your own stations in the settings. Every link is tried when you add it
+
+**You**
+- Health, hospitals and their bills. A long day makes you tired
+- Days of the week
+
+### Changed
+- Drivers use the lanes that are painted, change them, let others in, and overtake. Most keep to the limit, some don't, a few crawl
+- Flash your high beams (Shift+N) at someone in the left lane and they may move over. Honk too much and they may hit the brakes
+- Highways merge over a long lane that ends early, not at the last second
+- Roads, houses and cars fit each other in size
+- A save from 0.3 comes along: your homes, what is in them and your truck move to where they belong on the new map
+
 ## 0.3.4 (hotfix)
 
 ### Added
