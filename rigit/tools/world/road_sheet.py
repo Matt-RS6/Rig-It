@@ -8,8 +8,8 @@ U = 1024; LONG = 12.; ACR = .02; g = np.random.default_rng(4)           # px alo
 WHITE, YELLOW = (206, 206, 200), (206, 158, 46)
 def noise(h, w, cells, seed):
     r = np.random.default_rng(seed); cy, cx = max(2, h//cells[0]), max(2, w//cells[1]); a = r.random((cy+1, cx)).astype(np.float32); a = np.hstack([a[:, -2:], a, a[:, :3]]); s = w/cx; b = cv2.resize(a, (int(round((cx+5)*s)), int(h*(cy+1)/cy)), interpolation=cv2.INTER_CUBIC); return b[:h, int(2*s):int(2*s)+w]-.5
-def asphalt(h, seed, tone=(56, 59, 61)):
-    a = noise(h, U, (60, 180), seed)*7+noise(h, U, (14, 26), seed+1)*7; f = np.random.default_rng(seed+2).normal(0, 1, (h, U)).astype(np.float32); f = f*5.5+cv2.GaussianBlur(np.hstack([f, f, f]), (0, 0), 1.1)[:, U:2*U]*9; st = np.random.default_rng(seed+3).random((h, U)); a = a+f+(st > .996)*26-(st < .004)*20
+def asphalt(h, seed, tone=(56, 59, 61), even=False):
+    a = (0 if even else noise(h, U, (60, 180), seed)*7)+noise(h, U, (14, 26), seed+1)*(4 if even else 7); f = np.random.default_rng(seed+2).normal(0, 1, (h, U)).astype(np.float32); f = f*5.5+cv2.GaussianBlur(np.hstack([f, f, f]), (0, 0), 1.1)[:, U:2*U]*9; st = np.random.default_rng(seed+3).random((h, U)); a = a+f+(st > .996)*26-(st < .004)*20
     return np.array(tone, np.float32)+a[..., None]
 def wear(im, tracks, w):
     """tyres leave two smoother, darker bands in every lane and a line of oil between them"""

@@ -332,6 +332,6 @@ PAVED += [[c_ for a in q for c_ in a] for l in LOTS for q in l['paved']];
 for b_ in json.load(open('tunnels.json')) if os.path.exists('tunnels.json') else []:                 # the hill is cut away in the mouths of the tunnels: nothing grows there
     p_ = np.array(b_['xz'], float); w_ = b_['width']/2+4.4
     for e_, g_ in ((p_[0], p_[2]), (p_[-1], p_[-3])): d_ = (g_-e_)/np.linalg.norm(g_-e_); n_ = np.array([-d_[1], d_[0]]); PAVED.append([float(v) for q in (e_-d_*2+n_*w_, e_+d_*42+n_*w_, e_+d_*42-n_*w_, e_-d_*2-n_*w_) for v in q])
-pv = np.array(PAVED, np.float32); open(OUT+'rigit_paved.bin', 'wb').write(b'RITP'+np.uint32(len(pv)).tobytes()+pv.tobytes()); print(len(pv), 'paved patches')
+pv = np.array(PAVED, np.float32); [open(f_, 'wb').write(b'RITP'+np.uint32(len(pv)).tobytes()+pv.tobytes()) for f_ in (OUT+'rigit_paved.bin', 'paved_city.bin')]; print(len(pv), 'paved patches')
 pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); print(S.n, 'of 128 places on the sign sheet used'); sheets5.materials()
 print('done, %.0f s' % (time.time()-T0), sum(count.values()), 'buildings,', sum(len(q[0]) for t in tiles.values() for q in t['q']), 'quads,', sum(len(q[0]) for t in tiles.values() for q in t['d']), 'detail quads,', sum(len(t['c']) for t in tiles.values()), 'boxes,', S.n, 'signs')

@@ -10,37 +10,60 @@ array<vector3> GAS_STATIONS = {
     vector3(6693.4, 101.2, 23692.8),  // Westfield
     vector3(8880.8, 119.7, 24114.1),  // Westfield
     vector3(8560.0, 192.6, 22476.6),  // Westfield
-    vector3(15289.7, 568.2, 18724.1),  // Pinecrest
+    vector3(15289.9, 568.2, 18723.7),  // Pinecrest
     vector3(16128.4, 514.1, 19291.9),  // Pinecrest
     vector3(17914.5, 69.7, 4385.3),  // Millbrook
     vector3(17425.2, 53.5, 3945.8),  // Millbrook
-    vector3(26289.1, 177.3, 8725.4),  // Northshore
-    vector3(25817.3, 211.6, 7744.1),  // Northshore
+    vector3(26288.7, 177.3, 8725.2),  // Northshore
+    vector3(25817.1, 211.6, 7744.1),  // Northshore
     vector3(9658.9, 604.5, 19626.0),  // Elk Ridge
-    vector3(9245.3, 506.7, 20476.9),  // Elk Ridge
+    vector3(9236.3, 506.7, 20477.8),  // Elk Ridge
     vector3(9806.3, 116.0, 26638.7),  // Dunmore
-    vector3(8916.2, 68.8, 26110.5),  // Dunmore
+    vector3(8916.0, 68.8, 26110.7),  // Dunmore
     vector3(16257.7, 254.6, 26768.3),  // Fairhaven
-    vector3(17090.0, 292.7, 27266.1),  // Fairhaven
+    vector3(17090.0, 292.8, 27266.1),  // Fairhaven
     vector3(23806.4, 80.3, 24282.9),  // Southport
     vector3(24918.4, 53.5, 24129.2),  // Southport
     vector3(21186.2, 291.9, 20822.3),  // Redfield
     vector3(20931.7, 230.5, 21934.5),  // Redfield
     vector3(12887.3, 144.4, 28914.4),  // Seabright
-    vector3(11985.4, 129.0, 28871.5),  // Seabright
+    vector3(11985.5, 129.0, 28871.1),  // Seabright
     vector3(15226.7, 163.4, 29075.9),  // Gull Bay
-    vector3(15258.9, 56.1, 30149.7),  // Gull Bay
+    vector3(15258.9, 56.1, 30149.3),  // Gull Bay
     vector3(18345.3, 157.2, 29413.3),  // Sandhaven
     vector3(17743.4, 79.5, 30324.5),  // Sandhaven
     vector3(20266.0, 119.1, 29418.0),  // Cedar Point
-    vector3(21181.9, 56.8, 29939.6)  // Cedar Point
+    vector3(21181.7, 56.8, 29939.2),  // Cedar Point
+    vector3(10182.7, 387.0, 22251.6),  // Copper Fork
+    vector3(10133.5, 387.9, 21680.5),  // Copper Fork
+    vector3(14407.2, 319.9, 22368.2),  // Sweetwater
+    vector3(14532.4, 331.3, 21876.2),  // Sweetwater
+    vector3(15984.7, 382.8, 21838.8),  // Alder Creek
+    vector3(16590.6, 383.3, 21781.8),  // Alder Creek
+    vector3(19098.1, 228.2, 23505.1),  // Maple Bend
+    vector3(20022.2, 236.1, 23484.9),  // Maple Bend
+    vector3(27596.4, 308.8, 11528.8),  // Whitecap
+    vector3(28152.2, 258.5, 11351.8),  // Whitecap
+    vector3(20763.4, 165.9, 5102.8),  // Haldane
+    vector3(20888.8, 221.7, 5625.9),  // Haldane
+    vector3(20081.3, 388.7, 16860.0),  // Calder Falls
+    vector3(19949.5, 398.5, 16374.5),  // Calder Falls
+    vector3(5512.3, 322.8, 19994.7),  // Cape Ironwood
+    vector3(5709.4, 319.7, 20555.3),  // Cape Ironwood
+    vector3(21684.5, 105.5, 27030.5),  // Pelican Point
+    vector3(14042.5, 281.3, 24832.0),  // Sunfield
+    vector3(13526.8, 285.4, 24878.1)  // Sunfield
 };
-array<float> GAS_YAW = {-2.5, -89.4, 0.6, 154.0, 89.9, -90.3, 179.1, -89.1, 179.1, -20.4, -109.8, -1.1, -0.1, 62.5, 98.0, -174.4, -174.9, 58.4, 133.4, -5.8, 172.8, -148.6, -152.8, 176.8, -92.4, -5.8, -17.0, -3.0, -6.9, -175.8, -1.2, -73.6, 24.2};
+array<float> GAS_YAW = {-2.5, -89.4, 0.6, 154.0, 89.9, -90.3, 179.1, -89.1, 179.1, -20.4, -109.8, -1.1, -0.1, 62.5, 98.0, -174.4, -174.8, 58.4, 133.4, -5.8, 172.8, -148.6, -152.8, 176.8, -92.4, -5.8, -17.0, -3.0, -6.9, -175.8, -1.2, -73.6, 24.2, 77.6, -20.1, 65.8, -172.3, 170.9, -94.2, 29.3, 91.0, 119.5, -59.0, -18.1, 159.5, -74.3, -88.1, 103.4, -112.0, 70.1, -112.2, -2.2};
 
 // Stations on other maps (kept out of the generated list above)
 array<vector3> EXTRA_STATIONS = {
     vector3(560.0, 0.0, 500.0)  // test level
 };
 
+// the neighborhoods of Harbor City, and how rough they are
+const array<string> HOOD = {"Cascade Heights", "Northgate", "Old Mill", "Riverside", "Uptown", "Harbor Point", "Westgate", "Ashland", "Canal Street", "Downtown", "Bayfront", "Ironside", "The Flats", "Lakemoor", "Stockyards", "South Calumet"};
+const array<float> HOOD_U = {0.8000f, 0.7380f, 0.7720f, 0.8120f, 0.8530f, 0.8900f, 0.7720f, 0.7280f, 0.8160f, 0.8660f, 0.8970f, 0.8140f, 0.8620f, 0.7520f, 0.8120f, 0.8580f}, HOOD_V = {0.4150f, 0.4250f, 0.4760f, 0.4700f, 0.4620f, 0.4700f, 0.5350f, 0.5600f, 0.5430f, 0.5400f, 0.5480f, 0.5920f, 0.5880f, 0.6250f, 0.6400f, 0.6350f}, HOOD_ROUGH = {0.05f, 0.15f, 0.40f, 0.25f, 0.10f, 0.05f, 0.35f, 0.30f, 0.35f, 0.20f, 0.10f, 0.85f, 0.80f, 0.55f, 0.95f, 0.75f};
+const array<string> TOWN = {"Harbor City", "Westfield", "Pinecrest", "Millbrook", "Northshore", "Elk Ridge", "Dunmore", "Fairhaven", "Southport", "Redfield", "Seabright", "Gull Bay", "Sandhaven", "Cedar Point", "Copper Fork", "Sweetwater", "Alder Creek", "Maple Bend", "Whitecap", "Haldane", "Calder Falls", "Cape Ironwood", "Pelican Point", "Sunfield"};
 // where the names of the towns go on the map, as a share of its width
-const array<float> TOWN_U = {0.8350f, 0.2350f, 0.4700f, 0.5370f, 0.7968f, 0.2920f, 0.2870f, 0.5000f, 0.7390f, 0.6400f, 0.3835f, 0.4700f, 0.5600f, 0.6320f}, TOWN_V = {0.5150f, 0.7050f, 0.5790f, 0.1330f, 0.2571f, 0.6000f, 0.8080f, 0.8300f, 0.7345f, 0.6500f, 0.8800f, 0.9000f, 0.9120f, 0.8960f};
+const array<float> TOWN_U = {0.8350f, 0.2350f, 0.4700f, 0.5370f, 0.7968f, 0.2920f, 0.2870f, 0.5000f, 0.7390f, 0.6400f, 0.3835f, 0.4700f, 0.5600f, 0.6320f, 0.3117f, 0.4374f, 0.4958f, 0.5897f, 0.8466f, 0.6336f, 0.6125f, 0.1672f, 0.6555f, 0.4213f}, TOWN_V = {0.5150f, 0.7050f, 0.5790f, 0.1330f, 0.2571f, 0.6000f, 0.8080f, 0.8300f, 0.7345f, 0.6500f, 0.8800f, 0.9000f, 0.9120f, 0.8960f, 0.6717f, 0.6689f, 0.6680f, 0.7228f, 0.3480f, 0.1643f, 0.5098f, 0.6150f, 0.8342f, 0.7589f};

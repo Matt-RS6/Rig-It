@@ -16,7 +16,7 @@ for l in road.split('\n'):
     p = l.strip().split(',')
     if len(p) == 10: p[1] = ' %.2f' % (float(p[1])+OFF); l = '  '+','.join(x.strip() for x in p).replace(',', ', ')
     lines.append(l)
-extra = ''.join(open(f).read() for f in ('objects.tobj', 'forests.tobj', 'lakes.tobj', 'tunnels.tobj') if os.path.exists(f))
+extra = ''.join(open(f).read() for f in ('objects.tobj', 'forests.tobj', 'lakes.tobj', 'tunnels.tobj', 'venues.tobj') if os.path.exists(f))
 open(DST+'rigit_world.tobj', 'w').write('\n'.join(lines)+'\n'+extra)
 import json as _j, math as _m
 _g = _j.load(open("sites.json"))[0]; _a = _m.radians(_g["yaw"])

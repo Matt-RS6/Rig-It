@@ -42,6 +42,8 @@
 #include "rigit_rooms.as"          // every other building with a door
 #include "rigit_shops.as"          // Torque Barn, the diner, gas station shops, the sheriff
 #include "rigit_law.as"            // repo work, bail jumpers, house clear-outs
+#include "rigit_venues.as"         // drag strip, fair, campgrounds (generated)
+#include "rigit_police.as"         // the police, and what goes on in the streets
 #include "rigit_dev.as"          // F9
 #include "rigit_tutorial.as"
 
@@ -56,7 +58,7 @@ void endGame()
     forgetGear(); manId = -1; riderId = -1; goingAway.resize(0); leftHere.resize(0); cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
     onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
-    for (uint i = 0; i < rep.length(); i++) rep[i] = 0;
+    for (uint i = 0; i < rep.length(); i++) rep[i] = 0; resetPolice();
     console.cVarSet("rigit_story", "false");
 }
 
@@ -66,7 +68,7 @@ void begin()
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
     console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
-    resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
+    resetPolice(); resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
     truckId = -1; carryId = -1; onSeat_.resize(0); cabTake = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
@@ -288,7 +290,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); shopsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
@@ -385,6 +387,7 @@ void menuChoice(int n)
     else if (menuId == "tour") tourChoice(n);
     else if (menuId == "diner") dinerChoice(n);
     else if (menuId == "mart") martChoice(n);
+    else if (menuId == "police") policeChoice(n);
     else if (menuId == "help") helpChoice(n);
     else if (menuId == "repairs") repairChoice(n);
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }

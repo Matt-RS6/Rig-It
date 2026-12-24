@@ -7,7 +7,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../items/'); 
 PAL = {'tire': (24, 24, 26), 'glass': (34, 42, 50), 'chrome': (176, 180, 184), 'head': (236, 234, 220), 'tail': (176, 24, 20), 'trim': (34, 35, 37), 'grey': (112, 115, 118), 'amber': (226, 132, 26), 'white': (226, 226, 220), 'hub': (142, 146, 150), 'plate': (214, 214, 200), 'under': (18, 18, 19)}
 GLOW = {'head': (255, 250, 228), 'tail': (225, 22, 14), 'amber': (0, 0, 0)}; KEY = list(PAL)
 class M:
-    def __init__(s): s.t = {'paint': [], 'rest': []}; s.w = []; s.tail = []; s.amber = []
+    def __init__(s): s.t = {'paint': [], 'rest': []}; s.w = []; s.tail = []; s.amber = []; s.bar = []
     def tri(s, m, a, b, c):
         n = np.cross(V(*b)-a, V(*c)-a); l = np.linalg.norm(n)
         if l > 1e-9: s.t['paint' if m == 'paint' else 'rest'].append((m, (a, b, c), n/l))
@@ -33,6 +33,7 @@ class M:
         CARS.append('    { "%s", %.3ff, %.3ff, %.3ff, %.3ff, %.3ff },' % (name, xf, xr, f[1]-f[3]/2, f[2], q[2]))
         def lit(m_, L): a = M(); [a.box(m_, p-V(.012, .012, .012), q+V(.012, .012, .012)) for p, q in L]; return a
         lit('tail', s.tail).save('car_'+name+'_stop', 'rigit_car_stop'); [lit('amber', [(np.minimum(p, q), np.maximum(p, q)) for p, q in s.amber if (p[2]+q[2])*k > 0]).save('car_'+name+n, 'rigit_car_blink') for k, n in ((-1, '_left'), (1, '_right'))]
+        if s.bar: [lit('head', [sorted_box(p, q) for c, p, q in s.bar if c == n]).save('car_'+name+'_'+n, 'rigit_car_'+n) for n in ('red', 'blue')]
     def save(s, name, material=None):
         x = ['<mesh><submeshes>']
         for part, T in s.t.items():
@@ -138,12 +139,45 @@ def tow():
         for s_ in (-1, 1): arch(m, x, s_*w/2, .45); wheel(m, x, s_*(w/2+.012), .385, .27 if x > 0 else .40)
     lamps(m, 3.00, -2.90, w, .86, .86, plate=False); bumper(m, 3.00, -2.92, w, mat='chrome'); lines(m, w, (1.66, .48), .34, 1.05); mirrors(m, 1.46, 1.08, w); m.write('tow')
 tow()
+# ---- those with sirens. bar: (red or blue, two corners): the lamps that take turns
+def lightbar(m, x, y, w=1.16, deep=.26):
+    m.box('trim', V(x-deep/2-.02, y, -w/2-.02), V(x+deep/2+.02, y+.05, w/2+.02)); n = 6
+    for k in range(n): a, b = -w/2+w*k/n+.01, -w/2+w*(k+1)/n-.01; c = 'red' if k < n/2 else 'blue'; m.box('tail' if c == 'red' else 'glass', V(x-deep/2, y+.05, a), V(x+deep/2, y+.16, b)); m.bar.append((c, V(x-deep/2, y+.05, a), V(x+deep/2, y+.16, b)))
+def police(m):
+    lightbar(m, .02, 1.425); m.box('trim', V(2.30, .34, -.42), V(2.46, .78, .42)); m.box('trim', V(1.02, .93, -.80), V(1.10, .99, -.88))
+    for s_ in (-1, 1):                                                  # white doors on a black car, a star on the front one
+        z = s_*(.90+.004); m.poly('white', [V(1.00, .30, z), V(-.92, .30, z), V(-.92, .905, z), V(1.00, .905, z)], V(0, 0, s_)); m.poly('white', [V(.42, 1.425, -.60), V(-.96, 1.43, -.60), V(-.96, 1.43, .60), V(.42, 1.425, .60)], V(0, 1, 0)) if s_ > 0 else None
+        P = [V(.52+(.17 if k % 2 == 0 else .072)*math.sin(math.pi*k/5), .62+(.17 if k % 2 == 0 else .072)*math.cos(math.pi*k/5), z+s_*.004) for k in range(10)]; [m.poly('amber', [V(.52, .62, z+s_*.004), P[k], P[(k+1) % 10]], V(0, 0, s_)) for k in range(10)]
+        m.poly('grey', [V(-.10, .56, z+s_*.003), V(-.82, .56, z+s_*.003), V(-.82, .68, z+s_*.003), V(-.10, .68, z+s_*.003)], V(0, 0, s_))
+car('police', 4.7, 1.80, [(2.28, .26), (2.33, .55), (2.28, .76), (.98, .90), (.80, .93), (-1.28, .95), (-2.24, .92), (-2.32, .60), (-2.26, .26)], (.92, -1.52, .22, -.98, .92, 1.42, 1.66, 1.26), (1.40, -1.32), doors=(1.02, .02, -.92), posts=(.46,), extra=police)
+def ambulance():
+    m = M(); w = 2.0; body(m, [(2.86, .36), (2.94, .68), (2.88, 1.02), (2.40, 1.14), (.92, 1.16), (.90, .36)], w); house(m, 2.36, .92, 1.80, .94, 1.14, 1.98, 1.86, 1.70, solid=('back',), posts=()); m.box('white', V(.92, .62, -1.10), V(-2.90, 2.62, 1.10)); m.box('under', V(.9, .40, -.6), V(-2.8, .64, .6))
+    for s_ in (-1, 1):
+        z = s_*1.104; m.poly('tail', [V(.92, 1.10, z), V(-2.90, 1.10, z), V(-2.90, 1.34, z), V(.92, 1.34, z)], V(0, 0, s_)); m.poly('glass', [V(.4, 1.62, z), V(-.6, 1.62, z), V(-.6, 2.12, z), V(.4, 2.12, z)], V(0, 0, s_))
+        for a, b, c, d in ((-1.30, -2.10, 1.86, 2.10), (-1.58, -1.82, 1.58, 2.38)): m.poly('tail', [V(a, c, z+s_*.002), V(b, c, z+s_*.002), V(b, d, z+s_*.002), V(a, d, z+s_*.002)], V(0, 0, s_))
+        m.poly('glass', [V(-2.905, 1.5, s_*.12), V(-2.905, 1.5, s_*.86), V(-2.905, 2.2, s_*.86), V(-2.905, 2.2, s_*.12)], V(-1, 0, 0)); m.bar += [('red' if s_ < 0 else 'blue', V(-2.90, 2.38, s_*.62), V(-2.93, 2.54, s_*1.02))]
+    lightbar(m, .74, 2.62, 1.7, .30); lightbar(m, -2.66, 2.62, 1.7, .22)
+    for x in (1.86, -1.72):
+        for s_ in (-1, 1): arch(m, x, s_*w/2, .44) if x > 0 else arch(m, x, s_*1.10, .46); wheel(m, x, s_*(w/2+.012 if x > 0 else 1.112), .37, .25 if x > 0 else .42)
+    lamps(m, 2.94, -2.90, w, .84, .84, plate=False); bumper(m, 2.94, -2.92, w, mat='chrome'); mirrors(m, 2.2, 1.16, w); m.write('ambulance')
+ambulance()
+def firetruck():
+    m = M(); w = 2.44; body(m, [(4.30, .42), (4.40, .90), (4.38, 1.42), (1.90, 1.46), (1.86, .42)], w, .05); house(m, 4.34, 1.88, 4.16, 1.92, 1.42, 2.72, 2.42, 2.34, solid=('back',), posts=(.5,), pw=.10); m.box('paint', V(1.86, .62, -1.22), V(-4.30, 2.46, 1.22)); m.box('under', V(1.8, .40, -.6), V(-4.2, .64, .6)); m.box('chrome', V(4.36, .40, -1.18), V(4.66, .72, 1.18))
+    for s_ in (-1, 1):
+        z = s_*1.224; m.poly('white', [V(4.0, .98, z+s_*.004), V(-4.30, .98, z+s_*.004), V(-4.30, 1.14, z+s_*.004), V(4.0, 1.14, z+s_*.004)], V(0, 0, s_))
+        for k in range(4): a = 1.62-k*1.46; m.poly('chrome', [V(a, 1.26, z), V(a-1.30, 1.26, z), V(a-1.30, 2.30, z), V(a, 2.30, z)], V(0, 0, s_)) if k != 1 or s_ < 0 else [m.box('grey', V(a-.2*i-.1, 1.4, z-s_*.05), V(a-.2*i-.2, 2.1, z+s_*.03)) for i in range(5)]
+        m.box('grey', V(1.2, 2.62, s_*.72), V(-4.35, 2.72, s_*.66))
+    [m.box('grey', V(1.0-.42*k, 2.64, -.68), V(.94-.42*k, 2.70, .68)) for k in range(13)]; lightbar(m, 3.4, 2.72, 1.9, .34); m.bar += [('red' if q < 0 else 'blue', V(-4.30, 2.20, q*.7), V(-4.34, 2.38, q*1.1)) for q in (-1, 1)]
+    for x in (3.10, -2.55):
+        for s_ in (-1, 1): arch(m, x, s_*w/2, .60); wheel(m, x, s_*(w/2+.012), .51, .30 if x > 0 else .52)
+    lamps(m, 4.40, -4.30, w, .92, .90, plate=False); mirrors(m, 4.2, 1.6, w); m.write('firetruck')
+firetruck()
 pal, glo = Image.new('RGB', (64, 64)), Image.new('RGB', (64, 64))
 for k, n in enumerate(KEY): pal.paste(PAL[n], (k % 4*16, k//4*16, k % 4*16+16, k//4*16+16)); glo.paste(GLOW.get(n, (0, 0, 0)), (k % 4*16, k//4*16, k % 4*16+16, k//4*16+16))
 pal.save(OUT+'rigit_cars.png'); glo.save(OUT+'rigit_cars_n.png')
 COL = [(.80, .80, .78), (.10, .10, .11), (.45, .46, .48), (.68, .69, .71), (.45, .06, .06), (.07, .14, .34), (.09, .24, .15), (.52, .44, .30), (.30, .16, .08), (.22, .36, .50), (.86, .62, .08), (.62, .24, .08), (.34, .05, .10), (.16, .19, .22)]
 T = ['// Written by rigit/tools/traffic/build_cars.py']+[f'material rigit_car_paint_{i}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {r} {g} {b}\n      diffuse {r} {g} {b}\n      specular 0.25 0.25 0.25 1 30\n    }}\n  }}\n}}' for i, (r, g, b) in enumerate(COL)]
 T.append('material rigit_car_rest\n{\n  technique\n  {\n    pass\n    {\n      texture_unit\n      {\n        texture rigit_cars.png\n        filtering none\n      }\n    }\n    pass glow\n    {\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive 0 0 0\n      scene_blend add\n      depth_write off\n      depth_func equal\n      fog_override true none\n      texture_unit\n      {\n        texture rigit_cars_n.png\n        filtering none\n      }\n    }\n  }\n}')
-for n, c in (('stop', '1 .10 .05'), ('blink', '1 .52 .06')): T.append(f'material rigit_car_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n    pass\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive {c}\n      fog_override false\n    }}\n  }}\n}}')
+for n, c in (('stop', '1 .10 .05'), ('blink', '1 .52 .06'), ('red', '1 .06 .05'), ('blue', '.10 .26 1')): T.append(f'material rigit_car_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n    pass\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive {c}\n      fog_override false\n    }}\n  }}\n}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../source/main/gameplay/TrafficModels.inl'), 'w').write('// Written by rigit/tools/traffic/build_cars.py: name, front axle, rear axle, middle of the front wheel from the middle of the car, wheel radius front and rear\n'+'\n'.join(CARS)+'\n')
 open(OUT+'rigit_cars.material', 'w').write('\n'.join(T)+'\n')

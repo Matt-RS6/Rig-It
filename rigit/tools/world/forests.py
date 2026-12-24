@@ -63,6 +63,8 @@ for x0, x1, z0, z1, *_ in _b: cv2.rectangle(town, (int(x0/bpx), int(z0/bpx)), (i
 town = np.maximum((cv2.dilate(town, np.ones((3, 3), np.uint8)) > 0).astype(np.float32), S(.10, .30, cv2.GaussianBlur(town, (0, 0), 9)))
 clear = S(12, 28, road_d)*S(6, 20, water_d)*(1-town)
 import json as _js
+for _s in (_js.load(open('venues.json')) if os.path.exists('venues.json') else []):          # and nothing on the drag strip or in the middle of a camp
+    _x, _z = u*W-_s['x'], v*W-_s['z']; _a, _b = _x*_s['ex'][0]+_z*_s['ex'][1], _x*_s['ez'][0]+_z*_s['ez'][1]; clear *= S(3, 16, np.hypot(np.maximum(np.abs(_a)-_s['w']/2, 0), np.maximum(np.maximum(-_b-14, _b-_s['d']), 0)))
 for _s in _js.load(open('sites.json')): clear *= S(46, 70, np.hypot(u*W-_s['x'], v*W-_s['z']))
 for _s in _js.load(open('homes.json')): clear *= S(20 if _s['kind'] != 'warehouse' else 30, 34 if _s['kind'] != 'warehouse' else 46, np.hypot(u*W-_s['x'], v*W-_s['z']))
 for _b in _js.load(open('tunnels.json')):                                      # no trunks through the first stretch of a tunnel

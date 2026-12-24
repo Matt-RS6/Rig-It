@@ -1360,6 +1360,27 @@ rigit/traffic
 	sound 60 rigit_car_by.wav
 }
 
+rigit/siren_wail
+{
+	trigger_source repair
+	near 9
+	sound unpitched rigit_siren_wail.wav
+}
+
+rigit/siren_yelp
+{
+	trigger_source repair
+	near 9
+	sound unpitched rigit_siren_yelp.wav
+}
+
+rigit/siren_fire
+{
+	trigger_source repair
+	near 9
+	sound unpitched rigit_siren_fire.wav
+}
+
 rigit/carhorn
 {
 	trigger_source repair

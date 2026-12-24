@@ -22,6 +22,7 @@ public:
     {
         float heave = 0.f, pitch = 0.f, roll = 0.f;                     //!< of the body, on its springs: metres, radians
         float spin = 0.f, steer = 0.f, hop[4] = {};                     //!< wheels: how far round, where to, how high (front left, front right, rear left, rear right)
+        int   bar = 0;                                                  //!< blue and red lamps: 0 off, 1 .. 4 the beat they are on
         bool  stop = false; int signal = 0;                             //!< brake lights; -1 left, 1 right, 0 off (already blinking)
     };
 
@@ -39,7 +40,7 @@ private:
     Shape            m_shape;
     Ogre::Vector3    m_mid;
     Ogre::SceneNode* m_node; Ogre::SceneNode* m_body; Ogre::SceneNode* m_wheel[3] = {};     //!< front left, front right, rear axle
-    Ogre::Entity*    m_whole; Ogre::Entity* m_near = nullptr; Ogre::Entity* m_rim[3] = {}; Ogre::Entity* m_stop = nullptr; Ogre::Entity* m_left = nullptr; Ogre::Entity* m_right = nullptr;
+    Ogre::Entity*    m_whole; Ogre::Entity* m_near = nullptr; Ogre::Entity* m_rim[3] = {}; Ogre::Entity* m_stop = nullptr; Ogre::Entity* m_left = nullptr; Ogre::Entity* m_right = nullptr; Ogre::Entity* m_red = nullptr; Ogre::Entity* m_blue = nullptr;
     std::string      m_paint, m_paint_group;
     bool             m_close = false;
 };

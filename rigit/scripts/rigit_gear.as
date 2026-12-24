@@ -84,7 +84,7 @@ void showFlash(vector3 at, vector3 dir)
 }
 void showPuff(vector3 at) { if (@puffNode == null) @puffNode = spawnProp("rigit_fx_puff.mesh", at, 0); if (@puffNode == null) return; puffNode.setPosition(at); puffNode.setVisible(true); puffFor = 0.18f; }
 /// The law does see you
-void fine(string why) { if (fineWait > 0.f) return; fineWait = 6.f; float f = money < 250.f ? money : 250.f; money -= f > 0.f ? f : 0.f; bad("A " + cash(f > 0.f ? f : 0.f) + " fine for " + why); saveSoon(); }
+void fine(string why) { if (fineWait > 0.f) return; wanted(why); fineWait = 6.f; float f = money < 250.f ? money : 250.f; money -= f > 0.f ? f : 0.f; bad("A " + cash(f > 0.f ? f : 0.f) + " fine for " + why); saveSoon(); }
 
 void batFrame(float dt, bool edge)
 {

@@ -34,6 +34,7 @@ set(SOURCE_FILES
         gameplay/VehicleAI.{h,cpp}
         gameplay/Traffic.{h,cpp}
         gameplay/TrafficDrivers.cpp
+        gameplay/TrafficUnits.cpp
         gameplay/TrafficCar.{h,cpp}
         gameplay/Interiors.{h,cpp}
         gameplay/People.{h,cpp}

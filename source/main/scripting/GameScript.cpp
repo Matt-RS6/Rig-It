@@ -1523,6 +1523,16 @@ AngelScript::CScriptArray* GameScript::lanesNear(Vector3 const& at, float r)
 
 std::string GameScript::getPace() { return GUI::BugReport::LiveText(); }
 
+int GameScript::addUnit(const std::string& model, Vector3 const& at, float yaw) { return App::GetGameContext()->GetActorManager()->GetTraffic().AddUnit(model, at, yaw); }
+void GameScript::removeUnit(int id) { App::GetGameContext()->GetActorManager()->GetTraffic().RemoveUnit(id); }
+void GameScript::orderUnit(int id, int what, Vector3 const& goal, float mph) { App::GetGameContext()->GetActorManager()->GetTraffic().OrderUnit(id, what, goal, mph); }
+void GameScript::lightUnit(int id, int mode) { App::GetGameContext()->GetActorManager()->GetTraffic().LightUnit(id, mode); }
+int GameScript::unitState(int id) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitState(id); }
+Vector3 GameScript::unitAt(int id) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitAt(id); }
+Vector3 GameScript::unitVel(int id) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitVel(id); }
+bool GameScript::unitSees(int id, Vector3 const& at) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitSees(id, at); }
+float GameScript::speedLimit(Vector3 const& at) { return App::GetGameContext()->GetActorManager()->GetTraffic().LimitAt(at); }
+
 bool GameScript::sendCar(const std::string& model, Vector3 const& at)
 {
     return App::GetGameContext()->GetActorManager()->GetTraffic().Send(model, at);

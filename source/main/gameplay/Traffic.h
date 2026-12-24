@@ -35,6 +35,15 @@ public:
     float NearestLane(Ogre::Vector3 const& at, Ogre::Vector3& p, Ogre::Vector3& dir, unsigned& lane, float& s) const; //!< How far it is, -1 = there are no roads. Ramps don't count
     std::vector<Ogre::Vector3> LanesNear(Ogre::Vector3 const& at, float r) const; //!< pairs of points, to draw them
     bool Send(std::string const& model, Ogre::Vector3 const& at);       //!< This car drives on from here
+    // cars the scripts send, see TrafficUnits.cpp
+    int   AddUnit(std::string const& model, Ogre::Vector3 const& at, float yaw);  //!< It stands there; -1 if there is no such car
+    void  RemoveUnit(int id);
+    void  OrderUnit(int id, int what, Ogre::Vector3 const& goal, float mph);      //!< 0 stay, 1 go there by road, 2 stay behind the player, 3 drive around like everybody else
+    void  LightUnit(int id, int mode);                                  //!< 0 dark, 1 lights, 2 and siren, 3 and siren, faster
+    int   UnitState(int id) const;                                      //!< -1 gone, 0 stands, 1 under way, 2 arrived, 3 somebody hit it
+    Ogre::Vector3 UnitAt(int id) const; Ogre::Vector3 UnitVel(int id) const;
+    bool  UnitSees(int id, Ogre::Vector3 const& at) const;
+    float LimitAt(Ogre::Vector3 const& at) const;                       //!< Speed limit of the road here, mph; 0 = no road
 
 private:
     struct Lane { unsigned char cls, speed, control, zone; int node; std::vector<Ogre::Vector3> p; std::vector<unsigned> next; float length; int side[2] = { -1, -1 }; float from[4] = {}; bool ends = false; std::vector<float> over; };
@@ -49,6 +58,7 @@ private:
         float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
         int                style = 1; float change_t = 3.f, think_t = 0.f, slide = 0.f; int want = 0; bool changing = false;                  //!< style: 0 slow, 1 like most, 2 in a hurry; want: which way it would like to get over
         int                passing = 0; float pass_t = 0.f, stuck_t = 0.f; int pass_who = -1;                                             //!< overtaking on the other side of the road
+        int                role = 0, order = 0, lights = 0, siren_mode = 0, goal_lane = -1; bool roam = false, there = false, gone = false, yield = false; float yaw = 0.f, top = 20.f, goal_s = 0.f, hunt_t = 0.f; long crumb = -1; std::deque<unsigned> route; SoundScriptInstancePtr siren;   //!< role 1: sent by a script
         float              asked = 0.f, asked_in = 0.f, test_brake = 0.f, horn = 0.f, horn_wait = 4.f, late = 0.f; int fed_up = 0;          //!< what others do to it: lights flashed, horns blown
         CarLooks::Pose     pose; float heave_v = 0.f, pitch_v = 0.f, roll_v = 0.f, climb = 0.f, slope = 0.f, tip = 0.f, went = 0.f, stop_t = 0.f; int shape = 0; //!< on its springs: see Ride()
         Ogre::Vector3      pos, dir; float brake = 0.f; std::vector<Ogre::Vector3> look; bool committed = false, seen = true;       //!< look: where it will be, every 2 m, when a junction is near
@@ -70,6 +80,16 @@ private:
     float        Lanes(Car& c, int index, float dt, float free, float gap, float lead, Obstacle const* who); //!< Changing lanes, letting others in, not running out of road
     float        Overtake(Car& c, int index, float dt, float free, float gap, float lead, Obstacle const* who);
     void         Tempers(Car& c, int index, float dt, float gap, Obstacle const* who);
+    // TrafficUnits.cpp
+    static int   ModelOf(std::string const& name);
+    void         Dress(Car& c, int model, Ogre::Vector3 const& at);     //!< Its body, wheels and paint
+    Car*         Unit(int id); Car const* Unit(int id) const;
+    bool         Plan(unsigned from, unsigned to, std::deque<unsigned>& way) const;
+    void         Stand(Car& c, float dt);
+    void         Hunt(Car& c, int index, float dt);
+    void         Units(ActorPtr const& mine, Ogre::Vector3 const& me, float dt);
+    void         Quiet(Car& c);
+    bool         MakeWay(Car const& c) const;
     void         PlayerSignals(ActorPtr const& mine, float dt);         //!< High beams flashed, horn blown
     void         Hush();
     void         Sounds(Ogre::Vector3 const& ear, float dt);
@@ -89,6 +109,7 @@ private:
     Ogre::Vector3      m_eye = Ogre::Vector3::ZERO;
     float              m_next_spawn = 0.f, m_target = 0.f, m_count_t = 0.f, m_took = 0.f;
     bool               m_defined = false;
+    std::deque<Ogre::Vector3> m_trail; long m_trail_base = 0; float m_trail_v = 0.f; std::vector<int> m_blaring;   //!< where the player went; who has his siren on
     int                m_told[4] = {};                                          //!< for the tests: lanes changed, cars overtaken, thought better of it, horns
     bool               m_beam = false, m_horn = false; float m_beam_t[3] = { 1e3f, 1e3f, 1e3f }, m_horn_t = 0.f;
     std::vector<std::shared_ptr<TrafficHorn>> m_horns;

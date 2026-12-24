@@ -278,7 +278,7 @@ for (i, j, big), L in raw.items():
 def paved_ground():
     out = []
     for flat, least in ((('walk', 'asphalt'), .5), (('deck',), 3.)): out.append(paved_of([MIDX[k] for k in flat], least))
-    P = np.concatenate(out); open(OUT+'rigit_ground.bin', 'wb').write(b'RITG'+np.uint32([len(P), len(out[0])]).tobytes()+P.astype('<f4').tobytes()); print(len(out[0]), 'pieces of paved ground,', len(out[1]), 'porches')
+    P = np.concatenate(out); [open(f, 'wb').write(b'RITG'+np.uint32([len(P), len(out[0])]).tobytes()+P.astype('<f4').tobytes()) for f in (OUT+'rigit_ground.bin', 'ground_city.bin')]; print(len(out[0]), 'pieces of paved ground,', len(out[1]), 'porches')
 def paved_of(flat, least):
     o = []
     for (i, j), t in tiles.items():

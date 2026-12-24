@@ -243,6 +243,15 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "float nearestLane(const vector3 &in, vector3 &out, vector3 &out)", asMETHOD(GameScript, nearestLane), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "array<vector3> @lanesNear(const vector3 &in, float)", asMETHOD(GameScript, lanesNear), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string getPace()", asMETHOD(GameScript, getPace), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int addUnit(const string &in, const vector3 &in, float)", asMETHOD(GameScript, addUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void removeUnit(int)", asMETHOD(GameScript, removeUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void orderUnit(int, int, const vector3 &in, float)", asMETHOD(GameScript, orderUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void lightUnit(int, int)", asMETHOD(GameScript, lightUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int unitState(int)", asMETHOD(GameScript, unitState), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "vector3 unitAt(int)", asMETHOD(GameScript, unitAt), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "vector3 unitVel(int)", asMETHOD(GameScript, unitVel), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool unitSees(int, const vector3 &in)", asMETHOD(GameScript, unitSees), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "float speedLimit(const vector3 &in)", asMETHOD(GameScript, speedLimit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool sendCar(const string &in, const vector3 &in)", asMETHOD(GameScript, sendCar), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "array<ItemClass@> @getTrafficCars()", asMETHOD(GameScript, getTrafficCars), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "array<BeamClass@> @getAllTrucks()", AngelScript::asMETHOD(GameScript, getAllTrucks), AngelScript::asCALL_THISCALL); ROR_ASSERT(result >= 0);

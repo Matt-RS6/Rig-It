@@ -32,5 +32,6 @@ for n in 'ratchet spray scrub lift_up lift_down fuel glug stream garage_door air
 for n in 'thrush_1 thrush_2 chirp_1 chirp_2 song_1 song_2 garden_1 garden_3 mixed_1 crow_1 crow_2 crow_3 rooster'.split(): t(f'rigit/bird_{n}', 'trigger_source repair', 'near 7', f'start_sound unpitched rigit_bird_{n}.wav')
 t('rigit/nature_crickets', 'trigger_source repair', 'near 8', 'sound unpitched rigit_nature_crickets.wav')
 t('rigit/traffic', 'trigger_source repair', 'near 3.2', 'sound 60 rigit_car_by.wav')
+for n in ('wail', 'yelp', 'fire'): t(f'rigit/siren_{n}', 'trigger_source repair', 'near 9', f'sound unpitched rigit_siren_{n}.wav')
 t('rigit/carhorn', 'trigger_source repair', 'near 6', 'sound 60 rigit_horn.wav')
 open(os.path.join(OUT, 'rigit.soundscript'), 'w').write('\n'.join(o)+'\n'); print(sum(l == '{' for l in o), 'sounds')

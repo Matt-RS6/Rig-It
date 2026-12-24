@@ -8,10 +8,9 @@ array<vector2> gnP; array<int> geA, geB, geOne, geC, geF, geK; array<float> geL,
 array<int> adjAt, adj; array<array<int>@> cells;                                      // pieces at each junction (piece*2, +1 = driven backwards); pieces per 512 m square
 array<vector2> shP; array<int> shN, shI; array<bool> shBig, shMid;                    // places for road numbers
 
-const array<string> TOWN = {"Harbor City", "Westfield", "Pinecrest", "Millbrook", "Northshore", "Elk Ridge", "Dunmore", "Fairhaven", "Southport", "Redfield", "Seabright", "Gull Bay", "Sandhaven", "Cedar Point"};
-const array<string> SIGHT = {"Mount Rigby", "Haldane Ridge", "Calder Gorge", "Lake Merrin", "Lake Calumet", "Calder River", "Harbor Bay", "Open Ocean"};
-const array<float> SIGHT_U = {.35f, .665f, .528f, .715f, .808f, .70f, .925f, .93f}, SIGHT_V = {.31f, .19f, .25f, .470f, .662f, .4555f, .56f, .14f};
-const array<bool> SIGHT_WET = {false, false, false, true, true, true, true, true};
+const array<string> SIGHT = {"Mount Rigby", "Haldane Ridge", "Calder Gorge", "Lake Merrin", "Lake Calumet", "Calder River", "Harbor Bay", "Open Ocean", "Cascades State Forest"};
+const array<float> SIGHT_U = {.35f, .665f, .528f, .715f, .808f, .70f, .925f, .93f, .768f}, SIGHT_V = {.31f, .19f, .25f, .470f, .662f, .4555f, .56f, .14f, .338f};
+const array<bool> SIGHT_WET = {false, false, false, true, true, true, true, true, false};
 
 vector2 v2(vector3 p) { return vector2(p.x, p.z); }
 void initMap()
@@ -358,9 +357,12 @@ void drawMini()
 /// The time, on the corner of the small map, or alone where there is none
 void drawClock()
 {
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 12.f || @homeIn != null)); string s = clockText(); vector2 b = ImGui::TextSize(F_BOLD, 24 * U, s) + vector2(20, 10) * U, a(26.f * U, map ? DS.y - 276.f * U - b.y - 6.f * U : DS.y - 26.f * U - b.y);
-    ImGui::SetNextWindowPos(a - vector2(4, 4)); ImGui::SetNextWindowSize(b + vector2(8, 8)); bool open = true; ImGui::Begin("rigit_clock", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
-    dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 24 * U, a + vector2(10, 5) * U, rgb(0xffffff), s); ImGui::End();
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 12.f || @homeIn != null)); string s = clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
+    vector2 b = ImGui::TextSize(F_BOLD, 24 * U, s) + vector2(20, 10) * U, a(26.f * U, map ? DS.y - 276.f * U - b.y - 6.f * U : DS.y - 26.f * U - b.y), q = ImGui::TextSize(F_HEAD, 26 * U, p); float w = b.x + 60.f * U;
+    ImGui::SetNextWindowPos(a - vector2(4, 44 * U)); ImGui::SetNextWindowSize(vector2(max(w, q.x) + 30 * U, b.y + 52 * U)); bool open = true; ImGui::Begin("rigit_clock", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
+    dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 24 * U, a + vector2(10, 5) * U, rgb(0xffffff), s);
+    if (l != "") { vector2 c = a + vector2(b.x + 6 * U, 0), z(46 * U, b.y); dl.AddRectFilled(c, c + z, fast ? rgb(0xd8402c) : rgb(0xf4f2ea), 4 * U); dl.AddRect(c + vector2(2, 2) * U, c + z - vector2(2, 2) * U, fast ? rgb(0xffffff) : rgb(0x14191d), 3 * U, 15, 1.5f * U); txtMid(F_HEAD, 24, c + z * 0.5f, fast ? rgb(0xffffff) : rgb(0x14191d), l); }      // the speed limit here
+    if (p != "") halo(F_HEAD, 26, a + vector2(q.x * 0.5f + 2 * U, -20 * U), fade(rgb(0xffd152), clamp(placeT, 0.f, 1.f)), fade(rgb(0x14191d), 0.9f * clamp(placeT, 0.f, 1.f)), p, 2.f); ImGui::End();
 }
 /// The strip at the top: which way you look, and where the job, the waypoint and your truck are
 const array<string> WIND = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};

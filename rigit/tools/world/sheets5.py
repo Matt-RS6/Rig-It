@@ -23,7 +23,7 @@ def tiles():
     # bricks, 4 m a side: 8 cm courses are too fine to see, 16 look right
     r = y//21; off = (r % 2)*26; k = (x+off) % 52; g = np.random.default_rng(5).uniform(-26, 22, (25, 11)); a = 208+g[r % 25, ((x+off)//52) % 10]+noise((512, 512), 6, (128, 6)); m = ((y % 21) < 3) | (k < 3); save('brick', np.where(m[..., None], (236, 232, 226), G3(a)))
     # asphalt out of the road's own picture, so junctions match
-    import road_sheet; a = cv2.resize(road_sheet.asphalt(512, 141, (58, 61, 62)), (512, 512), interpolation=cv2.INTER_AREA); save('asph', a)
+    import road_sheet; a = cv2.resize(road_sheet.asphalt(512, 141, (58, 61, 62), True), (512, 512), interpolation=cv2.INTER_AREA); save('asph', a)
 
 def window(d, n, x, y, w, h, frame, glass, sill=None, bars=(1, 1), lit=None, rng=None, blind=True):
     d.rectangle([x, y, x+w, y+h], fill=frame); x0, y0, x1, y1 = x+3, y+3, x+w-3, y+h-3; d.rectangle([x0, y0, x1, y1], fill=glass)

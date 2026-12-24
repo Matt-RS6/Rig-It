@@ -11,7 +11,7 @@ using namespace Ogre;
 using namespace RoR;
 
 static const char* const CAR_GROUP = "RigItItemsRG";
-static const float CLOSE = 62.f, NOT_CLOSE = 72.f, LAMPS = 160.f;
+static const float CLOSE = 62.f, NOT_CLOSE = 72.f, LAMPS = 160.f, BAR = 700.f;
 
 CarLooks::CarLooks(SceneNode* node, Entity* whole, Vector3 mid, Shape const& shape):
     m_shape(shape), m_mid(mid), m_node(node), m_body(static_cast<SceneNode*>(whole->getParentSceneNode())), m_whole(whole)
@@ -20,7 +20,7 @@ CarLooks::CarLooks(SceneNode* node, Entity* whole, Vector3 mid, Shape const& sha
 
 CarLooks::~CarLooks()
 {
-    for (Entity* e : { m_near, m_rim[0], m_rim[1], m_rim[2], m_stop, m_left, m_right }) if (e) { SceneManager* sm = e->_getManager(); e->detachFromParent(); sm->destroyEntity(e); }
+    for (Entity* e : { m_near, m_rim[0], m_rim[1], m_rim[2], m_stop, m_left, m_right, m_red, m_blue }) if (e) { SceneManager* sm = e->_getManager(); e->detachFromParent(); sm->destroyEntity(e); }
 }
 
 Entity* CarLooks::Add(std::string const& mesh, SceneNode* on, float distance)
@@ -33,7 +33,7 @@ void CarLooks::Paint(std::string const& material, std::string const& group) { m_
 
 void CarLooks::Lamp(Entity*& e, const char* which, bool on)
 {
-    if (!on && !e) return; if (!e) e = this->Add(which, m_body, LAMPS); if (e->isVisible() != on) e->setVisible(on);
+    if (!on && !e) return; if (!e) e = this->Add(which, m_body, which[1] == 'r' && which[2] == 'e' ? BAR : which[1] == 'b' ? BAR : LAMPS); if (e->isVisible() != on) e->setVisible(on);
 }
 
 void CarLooks::Show(Pose const& p, float distance)
@@ -63,7 +63,7 @@ void CarLooks::Show(Pose const& p, float distance)
         const float tilt = (p.hop[2] - p.hop[3]) / (2.f * m_shape.track);
         m_wheel[2]->setPosition(Vector3(m_shape.rear, m_shape.r_rear + 0.5f * (p.hop[2] + p.hop[3]), 0.f) - m_mid); m_wheel[2]->setOrientation(Quaternion(Radian(tilt), Vector3::UNIT_X) * roll);
     }
-    const bool lamps = distance < LAMPS; this->Lamp(m_stop, "_stop", lamps && p.stop); this->Lamp(m_left, "_left", lamps && p.signal < 0); this->Lamp(m_right, "_right", lamps && p.signal > 0);
+    const bool lamps = distance < LAMPS; this->Lamp(m_stop, "_stop", lamps && p.stop); this->Lamp(m_left, "_left", lamps && p.signal < 0); this->Lamp(m_right, "_right", lamps && p.signal > 0); if (p.bar || m_red) { this->Lamp(m_red, "_red", p.bar == 1 || p.bar == 2); this->Lamp(m_blue, "_blue", p.bar == 3 || p.bar == 4); }
 }
 
-void CarLooks::Rest() { for (Entity* e : { m_stop, m_left, m_right }) if (e && e->isVisible()) e->setVisible(false); }
+void CarLooks::Rest() { for (Entity* e : { m_stop, m_left, m_right, m_red, m_blue }) if (e && e->isVisible()) e->setVisible(false); }

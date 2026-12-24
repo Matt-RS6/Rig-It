@@ -224,3 +224,31 @@ material rigit_car_blink
     }
   }
 }
+material rigit_car_red
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 .06 .05
+      fog_override false
+    }
+  }
+}
+material rigit_car_blue
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive .10 .26 1
+      fog_override false
+    }
+  }
+}
