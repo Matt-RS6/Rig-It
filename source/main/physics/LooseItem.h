@@ -91,6 +91,7 @@ public:
     void               setVisible(bool visible);
     void               Drive(Ogre::Vector3 centre, Ogre::Quaternion rot, Ogre::Vector3 velocity, float yaw_rate); //!< Rig It: moved along a road by a driver (gameplay/Traffic). A knock makes it a loose thing again
     bool               isDriven() const { return m_driven; }
+    void               setFirm(float f) { m_firm = f; }              //!< Rig It: how much harder than usual a knock has to be to throw its driver off his line
     CarLooks*          MakeCar(CarLooks::Shape const& shape);               //!< Rig It: a car of the traffic, with wheels and springs up close
     CarLooks*          GetCar() { return m_car.get(); }
     void               setMaterial(int part, std::string const& name, std::string const& group);
@@ -129,6 +130,7 @@ private:
     int                m_held = 0;                                          //!< frames it stays put after carryTo()
     bool               m_asleep = false;
     int                m_strap = -1; Actor* m_strap_now = nullptr; RigItSpot m_strap_at[3]; //!< see strap()
+    float              m_firm = 1.f;
     bool               m_driven = false; Ogre::Vector3 m_drive_vel = Ogre::Vector3::ZERO, m_drive_spin = Ogre::Vector3::ZERO, m_shoved = Ogre::Vector3::ZERO;
     bool               m_removed = false, m_indoors = false;
     Ogre::SceneNode*   m_node = nullptr;

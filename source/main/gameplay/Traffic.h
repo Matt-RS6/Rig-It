@@ -57,7 +57,7 @@ private:
     struct View { int lane = -1; float s = 0.f, off = 0.f, room = 0.f, lead = 1e4f, lead_v = 0.f, back = 1e4f, back_v = 0.f, back_v0 = 0.f; };   //!< the lane beside: where I would be on it, who is ahead and behind
     struct Car
     {
-        LooseItemPtr       body;
+        LooseItemPtr       body; float firm_t = 0.f;
         std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
         float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
         int                style = 1; float change_t = 3.f, think_t = 0.f, slide = 0.f; int want = 0; bool changing = false;                  //!< style: 0 slow, 1 like most, 2 in a hurry; want: which way it would like to get over

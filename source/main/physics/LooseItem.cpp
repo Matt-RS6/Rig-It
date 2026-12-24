@@ -365,7 +365,7 @@ void LooseItemManager::Step(float dt)
         {
             // the driver holds it on the road through a nudge, not through a crash
             const Vector3 dv = it.m_vel - it.m_drive_vel; it.m_shoved = (it.m_shoved + dv) * (1.f - dt * 5.f);          // what it took in the last fifth of a second
-            if (it.m_jolt > 0.35f || dv.squaredLength() > 0.35f * 0.35f || it.m_shoved.squaredLength() > 0.55f * 0.55f) { it.m_driven = false; it.m_vel = it.m_drive_vel + it.m_shoved; it.m_shoved = Vector3::ZERO; }
+            if (it.m_jolt > 0.35f * it.m_firm || dv.squaredLength() > 0.35f * 0.35f * it.m_firm * it.m_firm || it.m_shoved.squaredLength() > 0.55f * 0.55f * it.m_firm * it.m_firm) { it.m_driven = false; it.m_vel = it.m_drive_vel + it.m_shoved; it.m_shoved = Vector3::ZERO; }
             else { it.m_vel = it.m_drive_vel; it.m_spin = it.m_drive_spin; it.m_jolt = 0.f; it.m_pos.add(it.m_vel * dt); continue; }
         }
         this->StepStatic(it, dt);

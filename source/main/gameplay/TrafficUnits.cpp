@@ -164,6 +164,7 @@ void Traffic::Follow(Car& c, float dt)
 void Traffic::Brawl(Car& c, int index, float dt)
 {
     if (c.hp <= 0.f) { c.there = true; c.v = 0.f; this->Stand(c, dt); return; }
+    if (c.firm_t > 0.f) { c.firm_t -= dt; if (c.firm_t <= 0.f) c.body->setFirm(1.6f); }
     // who next? Whoever is close, not going anywhere fast, and shows a side
     c.pick_t -= dt; if (c.pick_t <= 0.f)
     {
@@ -186,9 +187,11 @@ void Traffic::Brawl(Car& c, int index, float dt)
 /// Somebody hit it, and for a moment it was a loose thing. On its wheels and not finished yet? Then on it goes
 bool Traffic::BackUp(Car& c)
 {
+    if (!c.body) return false;
     const float hit = c.body->takeHardestHit(); if (hit > 0.4f) c.hp -= hit; const Vector3 up = c.body->getRotation() * Vector3::UNIT_Y; if (c.hp <= 0.f || c.crashed < 0.55f) return false; if (up.y < 0.7f) { if (c.crashed > 6.f) c.hp = 0.f; return false; }
     if (c.body->getVelocity().length() > 3.5f && c.crashed < 2.5f) return false;
-    const Vector3 d = c.body->getRotation() * Vector3::UNIT_X; c.yaw = std::atan2(-d.z, d.x); c.pos = c.body->getPosition(); c.pos.y = Ground(c.pos.x, c.pos.y, c.pos.z); c.v = 0.f; c.crashed = -1.f; c.reverse = c.reverse > 0.f ? 0.f : 1.1f; c.pick_t = 0.f; this->Stand(c, 0.f); return true;
+    const Vector3 d = c.body->getRotation() * Vector3::UNIT_X; c.yaw = std::atan2(-d.z, d.x); c.pos = c.body->getPosition(); c.pos.y = Ground(c.pos.x, c.pos.y, c.pos.z); c.v = 0.f; c.crashed = -1.f; c.reverse = c.reverse > 0.f ? 0.f : 1.1f; c.firm_t = 1.3f; c.body->setFirm(7.f);      // whoever leans on it does not stop it from getting away
+    c.pick_t = 0.f; this->Stand(c, 0.f); return true;
 }
 
 void Traffic::Quiet(Car& c) { if (c.siren) { c.siren->stop(); c.siren = SoundScriptInstancePtr(); } c.siren_mode = 0; }

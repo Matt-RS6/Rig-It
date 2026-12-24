@@ -396,6 +396,7 @@ bool Traffic::IsComing(Vector3 const& at, float seconds) const
 
 void Traffic::Update(ActorPtrVec& actors, float dt)
 {
+    for (size_t i = 0; i < m_cars.size();) if (m_cars[i].gone) { if (i + 1 < m_cars.size()) std::swap(m_cars[i], m_cars.back()); m_cars.pop_back(); } else i++;       // taken away by a script since the last time: they have no body any more
     struct Took { float& t; std::chrono::steady_clock::time_point a; ~Took() { t = t * 0.95f + 0.05f * std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - a).count(); } } took{ m_took, std::chrono::steady_clock::now() };
     if (m_lanes.empty() || dt <= 0.f) return;
     static const int fast = std::getenv("RIGIT_TRAFFIC_FAST") ? atoi(std::getenv("RIGIT_TRAFFIC_FAST")) : 0; static bool within = false;      // for tests: an hour of traffic in a few minutes
