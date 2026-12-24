@@ -48,6 +48,7 @@ void cabFrame(BeamClass@ t, float dt)
     float best = 0.075f; int take = -1; string text = "";
     float k = aimOff(fromTruck(t, CAB_KEY)); if (@e != null && k < best) { best = k; cabAim = "key"; text = e.isRunning() ? "Turn the engine off" : e.hasContact() ? "Hold: start the engine" : "Turn the key"; }
     k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = "Radio"; }
+    k = aimOff(fromTruck(t, domePlace(rigOf(t)))); if (k < best) { best = k; cabAim = "dome"; text = "Dome light: " + DOME[domeMode]; }
     for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); if (@a == null) continue; k = aimOff(a.getPosition()) * 0.45f; if (k < best) { best = k; cabAim = "seat"; take = onSeat_[i].id; text = onSeat_[i].id == cabTake ? "You'll take it along" : "Take the " + itemTitle(info(a).kind); } }
     bool down = cabMouse || eDown, edge = (cabMouse && !cabMouseWas) || eEdge;
     // the dot, and a word beside it
@@ -62,6 +63,7 @@ void cabFrame(BeamClass@ t, float dt)
         else if (cabHeld > 0.f) { if (cabHeld < 0.22f && !cabFresh && e.hasContact() && !e.isRunning()) e.toggleContact(); cabHeld = 0.f; }       // a tap turns it back off
     }
     else cabHeld = 0.f;
+    if (cabAim == "dome" && edge) { domeMode = (domeMode + 1) % 3; if (domeMode == 2) domeStay = 12.f; play("click", fromTruck(t, domePlace(rigOf(t))), 0.6f); saveSoon(); }
     if (cabAim == "radio" && edge) { radioOn = !radioOn; play("click", fromTruck(t, CAB_RADIO), 0.6f); }                                     // no stations yet
     if (cabAim == "seat" && edge && take >= 0)
     {

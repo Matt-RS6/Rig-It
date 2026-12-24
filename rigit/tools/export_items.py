@@ -104,7 +104,7 @@ def mats(L):
     s = ''
     for n, (r, g, b) in L.items(): s += f'material rigit_it_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {r} {g} {b}\n      diffuse {r} {g} {b}\n    }}\n  }}\n}}\n'
     return s
-open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.45,.26), slat=(.50,.35,.19), steel=(.6,.62,.65), blue=(.12,.28,.60), red=(.78,.12,.10), yellow=(.95,.76,.1), dark=(.16,.16,.18), white=(.9,.9,.88), green=(.2,.45,.25)))
+open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.45,.26), slat=(.50,.35,.19), steel=(.6,.62,.65), blue=(.12,.28,.60), red=(.78,.12,.10), yellow=(.95,.76,.1), dark=(.16,.16,.18), white=(.9,.9,.88), green=(.2,.45,.25), orange=(.90,.34,.06)))
   + ''.join(f'''material rigit_item_{n}
 {{
   technique
@@ -196,6 +196,50 @@ sub = {}; cyl(sub, M('red'), .12, [(0, .03), (.07, .02), (.12, .06), (.12, .48),
 for x in (.14, .38): box(sub, M('dark'), (x-.02, x+.02, 0, .08, .03, .25)); box(sub, M('steel'), (x-.012, x+.012, .39, .47, .13, .15))
 box(sub, M('dark'), (.12, .40, .455, .485, .125, .155)); box(sub, M('white'), (.225, .295, .30, .37, .23, .245)); write_mesh(os.path.join(IT, 'rigit_compressor.mesh'), sub); item('compressor', 'rigit_compressor.mesh', (.52, .485, .28), 14)
 sub = {}; cyl(sub, M('red'), .011, [(.011, 0), (.011, 1.)], 8, 'x'); write_mesh(os.path.join(IT, 'rigit_hose.mesh'), sub)
+
+# a rolling jack in pieces the script moves (scripts/rigit_jack.as has the same numbers), and as one thing to roll about or lay in the bed; a jack stand; a creeper; ratchet straps
+def rod(sub, mat, p, q, w, h=None):
+    """A square bar between any two points"""
+    h = h or w; d = [b-a for a, b in zip(p, q)]; L = math.hypot(*d); d = [v/L for v in d]; up = (0, 1, 0) if abs(d[1]) < .9 else (1, 0, 0)
+    cr = lambda a, b: (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]); s = cr(d, up); n = math.hypot(*s); s = [v/n for v in s]; t = cr(s, d); vs, fs = sub.setdefault(mat, ([], []))
+    P = lambda e, i, j: tuple(e[k]+s[k]*i*w/2+t[k]*j*h/2 for k in range(3))
+    for nm, F in ((s, (P(p,1,-1),P(p,1,1),P(q,1,1),P(q,1,-1))), ([-v for v in s], (P(p,-1,1),P(p,-1,-1),P(q,-1,-1),P(q,-1,1))), (t, (P(p,1,1),P(p,-1,1),P(q,-1,1),P(q,1,1))), ([-v for v in t], (P(p,-1,-1),P(p,1,-1),P(q,1,-1),P(q,-1,-1))), (d, (P(q,1,1),P(q,-1,1),P(q,-1,-1),P(q,1,-1))), ([-v for v in d], (P(p,1,-1),P(p,-1,-1),P(p,-1,1),P(p,1,1)))):
+        k = len(vs); vs += [(v, tuple(nm), (.5,.5)) for v in F]; fs += [(k, k+2, k+1), (k, k+3, k+2)]
+def add(sub, other, o=(0, 0, 0)):
+    for m, (V, F) in other.items(): vs, fs = sub.setdefault(m, ([], [])); k = len(vs); vs += [(tuple(a+b for a, b in zip(p, o)), n, u) for p, n, u in V]; fs += [(a+k, b+k, c+k) for a, b, c in F]
+JR, JS, JD = M('red'), M('steel'), M('dark'); JP, JL = .115, .62                                      # height of the arm's pivot, length of the arm
+base = {}
+for z in (-1, 1):
+    rod(base, JR, (-.62, .085, z*.135), (.17, .115, z*.135), .014, .075); zcyl(base, JD, .036, -.014, .014, (.10, .036, z*.135))
+zcyl(base, JD, .045, -.120, .120, (-.58, .045, 0)); box(base, JR, (.02, .16, .055, .145, -.128, .128)); cyl(base, JS, .034, [(0, -.30), (.034, -.30), (.034, .03), (0, .03)], 12, 'x', c=(0, .085, 0)); box(base, JD, (.10, .175, .10, .175, -.032, .032))
+arm = {}
+for z in (-1, 1): rod(arm, JR, (0, 0, z*.075), (-JL, 0, z*.045), .022, .062)
+box(arm, JR, (-.20, -.14, -.028, .028, -.07, .07)); zcyl(arm, JS, .020, -.105, .105, (0, 0, 0)); zcyl(arm, JS, .014, -.075, .075, (-JL, 0, 0))
+sad = {}; cyl(sad, JD, .058, [(0, -.030), (.030, -.030), (.030, .012), (.058, .018), (.058, .036), (.046, .036), (.046, .026), (0, .026)], 14, 'y')
+pole = {}; cyl(pole, JS, .013, [(0, .0), (.013, .0), (.013, 1.02), (0, 1.02)], 10, 'x'); cyl(pole, JD, .018, [(.013, .84), (.018, .84), (.018, 1.04), (0, 1.04)], 10, 'x')
+tow = {}; a_ = math.radians(56); [rod(tow, m, (.82+math.cos(a_)*q, .14+math.sin(a_)*q, .149), (.82+math.cos(a_)*w_, .14+math.sin(a_)*w_, .149), r_) for m, q, w_, r_ in ((JS, 0, .86, .024), (JD, .84, 1.04, .034))]; write_mesh(os.path.join(IT, 'rigit_jack_tow.mesh'), tow)
+for n, s_ in (('base', base), ('arm', arm), ('saddle', sad), ('pole', pole)): write_mesh(os.path.join(IT, f'rigit_jack_{n}.mesh'), s_)
+sub = {}; add(sub, base); add(sub, arm, (0, JP, 0)); add(sub, sad, (-JL, JP, 0))
+for z in (-.045, .045): cyl(sub, JS, .013, [(0, -.52), (.013, -.52), (.013, .06), (0, .06)], 10, 'x', c=(0, .168, z)); cyl(sub, JD, .018, [(.013, -.54), (.018, -.54), (.018, -.38), (0, -.38)], 10, 'x', c=(0, .168, z))
+lo, hi = bounds(sub); JACK_LO = lo; write_mesh(os.path.join(IT, 'rigit_floor_jack.mesh'), shift(sub, lo)); item('floor_jack', 'rigit_floor_jack.mesh', tuple(b-a for a, b in zip(lo, hi)), 38)
+base = {}; SB, SH = .150, .36
+for x in (-1, 1):
+    for z in (-1, 1): rod(base, JD, (x*SB, .006, z*SB), (x*.034, SH, z*.034), .030)
+    rod(base, JD, (x*SB, .010, -SB), (x*SB, .010, SB), .026, .016); rod(base, JD, (-SB, .010, x*SB), (SB, .010, x*SB), .026, .016)
+box(base, JD, (-.040, .040, SH-.05, SH, -.040, .040)); rod(base, JR, (.03, SH-.03, .044), (.13, SH-.05, .044), .012)
+post = {}; box(post, JS, (-.022, .022, -.375, -.012, -.022, .022)); box(post, JS, (-.055, .055, -.012, 0, -.032, .032)); [box(post, JS, (a, a+.012, 0, .016, -.032, .032)) for a in (-.055, .043)]
+write_mesh(os.path.join(IT, 'rigit_stand_base.mesh'), base); write_mesh(os.path.join(IT, 'rigit_stand_post.mesh'), post)
+sub = {}; add(sub, base); add(sub, post, (0, .385, 0)); lo, hi = bounds(sub); write_mesh(os.path.join(IT, 'rigit_jack_stand.mesh'), shift(sub, lo)); item('jack_stand', 'rigit_jack_stand.mesh', tuple(b-a for a, b in zip(lo, hi)), 6)
+sub = {}; box(sub, JR, (.02, 1.06, .058, .076, .03, .40)); box(sub, JD, (.20, 1.02, .076, .092, .05, .38)); box(sub, JD, (.02, .19, .076, .118, .08, .35))
+for x in (.08, .98):
+    for z in (.06, .37): cyl(sub, JD, .024, [(0, -.010), (.024, -.010), (.024, .010), (0, .010)], 10, 'x', c=(x, .024, z)); box(sub, JS, (x-.014, x+.014, .044, .058, z-.014, z+.014))
+lo, hi = bounds(sub); write_mesh(os.path.join(IT, 'rigit_creeper.mesh'), shift(sub, lo)); item('creeper', 'rigit_creeper.mesh', tuple(b-a for a, b in zip(lo, hi)), 6)
+sub = {}; O_ = M('orange'); zcyl(sub, O_, .052, -.024, .024, (.06, .052, .05), 14); zcyl(sub, O_, .044, -.024, .024, (.175, .044, .055), 14); box(sub, JS, (.09, .20, 0, .030, .02, .085)); box(sub, JS, (.10, .24, .030, .040, .035, .070)); rod(sub, JD, (.235, .02, .05), (.275, .035, .05), .014)
+lo, hi = bounds(sub); write_mesh(os.path.join(IT, 'rigit_straps.mesh'), shift(sub, lo)); item('straps', 'rigit_straps.mesh', tuple(b-a for a, b in zip(lo, hi)), 3)
+open(os.path.join(IT, 'rigit_items.material'), 'a').write('material rigit_it_glow\n{\n  technique\n  {\n    pass\n    {\n      lighting on\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive 1 .93 .76\n    }\n  }\n}\n')
+sub = {}; box(sub, M('glow'), (-.064, .064, -.007, .007, -.049, .049)); write_mesh(os.path.join(IT, 'rigit_dome_lens.mesh'), sub)
+sub = {}; box(sub, O_, (-.5, .5, -.5, .5, -.5, .5)); write_mesh(os.path.join(IT, 'rigit_strap_band.mesh'), sub)      # a cube, stretched by the script
+sub = {}; box(sub, JD, (-.018, .018, -.028, .028, -.26, .26)); cyl(sub, JS, .02, [(0, -.03), (.020, -.03), (.020, -.02), (.008, -.02), (.008, .012), (0, .012)], 10, 'x'); rod(sub, JS, (-.028, -.045, 0), (-.028, .045, 0), .012); write_mesh(os.path.join(IT, 'rigit_spare_bar.mesh'), sub)      # what holds the spare up: a bar across the rim and a wing bolt, axis = the wheel's
 
 # changing fluids: a drain pan, what stands in it, what runs out of the plug (one unit long, hanging down), what is on the floor when there was no pan, and the drum for the old stuff
 FLUID = dict(oil=(.060,.042,.026), coolant=(.10,.46,.20), atf=(.52,.05,.05))

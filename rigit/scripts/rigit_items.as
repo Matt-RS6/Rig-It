@@ -1,6 +1,6 @@
 // Rig It: loose objects - parts, crates, cans - picking up, carrying, loading into the bed.
 
-class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; string deco = ""; Rig@ eng; }      // eng: an engine and what is bolted to it, or the engine on a stand
+class Item { string kind; float cond = 1.f; color c1 = color(0.74f, 0.10f, 0.10f, 1); color c2 = color(0.81f, 0.81f, 0.80f, 1); float dirt = 0.f; float fuel = 0.f; string deco = ""; Rig@ eng; Rig@ tied; string how = ""; vector3 ta, tb, tc; }      // eng: an engine and what is bolted to it, or the engine on a stand; tied: on this truck, see rigit_jack.as
 dictionary itemInfo;          // instance id -> Item
 int carryId = -1;
 const float REACH = 1.35f;
@@ -30,7 +30,7 @@ string itemTitle(string kind)
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
     if (kind == "atf") return "jug of transmission fluid";
-    if (kind == "engine_stand") return "engine stand";
+    if (kind == "engine_stand") return "engine stand"; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps";
     if (kind == "crate") return "supply crate";
     if (kind == "crate_fragile") return "fragile crate";
     if (kind == "crate_heavy") return "machine parts";
@@ -75,7 +75,7 @@ void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
 {
     string k = info(a).kind;
     if (heavyKind(k)) { hoistItem(a); return; }
-    if (k == "engine_stand") { rollStand(a); return; }
+    if (isRolled(k)) { rollStand(a); return; }
     float turn = isWheel(k) ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
     float t = clamp((now - pickAt) / 0.32f, 0.f, 1.f); if (ahead < 0.f && t < 1.f) at = pickFrom + (at - pickFrom) * (t * t * (3.f - 2.f * t));       // up from where it lay
     a.carryTo(at, quaternion(radian(turn), vector3(0, 1, 0)));
@@ -111,13 +111,13 @@ void pickUp(ItemClass@ a)
         if (!inGarage(a.getPosition())) { bad("Too heavy to carry. It takes the garage hoist"); return; }
         hoistAt = a.getPosition(); vector3 x = a.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; say("On the hoist");
     }
-    if (isStand(a)) { vector3 x = a.getRotation() * vector3(1, 0, 0); standYaw = atan2(-x.z, x.x) * 57.29578f; }
+    if (isRolled(a.getKind())) { vector3 x = a.getRotation() * vector3(1, 0, 0); standYaw = atan2(-x.z, x.x) * 57.29578f; if (a.getKind() == "floor_jack") a.attach("rigit_jack_tow.mesh", vector3(0, 0, 0)); }
     carryId = a.getId(); play("pick", pos); play(dropSound(info(a).kind), a.getPosition(), 0.22f);
 }
 void putDown()
 {
     ItemClass@ c = carried(); if (@c == null) { carryId = -1; return; }
-    vector3 h = c.getHalfSize(); if (isStand(c)) { carryId = -1; play("drop_metal", c.getPosition(), 0.3f); return; }
+    vector3 h = c.getHalfSize(); if (isRolled(c.getKind())) { carryId = -1; if (!isStand(c)) c.detachAll(); play("drop_metal", c.getPosition(), 0.3f); return; }
     if (heavyKind(info(c).kind))
     {
         BeamClass@ t = workTruck();
@@ -175,7 +175,7 @@ void loadIntoBed(BeamClass@ truck)
     ItemClass@ c = carried(); vector3 w;
     if (@c == null) return;
     if (!freeSlot(truck, c.getHalfSize().y, w)) { bad("The bed is full"); return; }
-    c.carryTo(w, truckTurn(truck)); carryId = -1; play(dropSound(info(c).kind), w, 0.8f); play("step_metal_1", w, 0.6f); say("Loaded the " + itemTitle(info(c).kind));
+    if (c.getKind() == "floor_jack") c.detachAll(); c.carryTo(w, truckTurn(truck)); carryId = -1; play(dropSound(info(c).kind), w, 0.8f); play("step_metal_1", w, 0.6f); say("Loaded the " + itemTitle(info(c).kind));
 }
 
 void offerItems()
@@ -195,14 +195,15 @@ void offerItems()
                 if (sqrt(dx*dx + dz*dz) < 1.0f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
             }
         }
-        offer("drop", k == "engine_stand" ? "Leave the engine stand here" : "Put down the " + itemTitle(k), 5.f);
+        offerTies(t); offerProp(t); offerCreep(t);
+        offer("drop", isRolled(k) ? "Leave the " + itemTitle(k) + " here" : "Put down the " + itemTitle(k), 5.f);
         return;
     }
     vector3 hand = pos + fwd * 0.7f + vector3(0, 0.5f, 0);
     ItemClass@ best = null; float bd = REACH;
     for (uint i = 0; i < things.length(); i++)
     {
-        vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
+        if (info(things[i]).how == "spare") continue; vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
         float dist = d.length() - (big > 0.f ? big : 0.f);
         if (@t != null && inBed(t, p))
         {
@@ -212,6 +213,8 @@ void offerItems()
         if (dist > REACH) continue; dist = dist * 0.35f + aimOff(p) * 0.8f;                                                    // what the crosshair is on wins
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
+    if (@best != null && isTied(best)) { offer("unstrap", "Take the straps off the load", bd + 0.3f, 0.7f); @best = null; }
+    offerTies(t);
     if (@best != null)
     {
         Item@ it = info(best); string extra = "";
@@ -220,7 +223,7 @@ void offerItems()
         if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + qt(it.cond * JUG) + ")";
         if (it.kind == "gascan") extra = " (" + gal(it.cond * 20.f) + ")";
         if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";
-        offer("pick:" + best.getId(), (it.kind == "engine_stand" ? "Push the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
+        offer("pick:" + best.getId(), (isRolled(it.kind) ? "Take the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
     }
 }
 

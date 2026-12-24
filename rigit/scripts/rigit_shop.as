@@ -1,6 +1,6 @@
 // Rig It: the parts computer, the paint shelf, the wash bucket. Included by rigit_game.as.
 
-array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "tire", "tire_wide", "tire_33", "tire_35", "air_gauge", "patch", "compressor", "drain_pan", "engine_stand"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 85, 125, 135, 180, 12, 8, 120, 18, 160};
+array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "tire", "tire_wide", "tire_33", "tire_35", "air_gauge", "patch", "compressor", "drain_pan", "floor_jack", "jack_stand", "creeper", "straps", "engine_stand"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 85, 125, 135, 180, 12, 8, 120, 18, 135, 28, 42, 22, 160};
 
 array<string> PAINT_NAME = {"Barn red", "Signal orange", "Mustard", "Forest green", "Sky blue", "Midnight blue", "Plum", "Chocolate", "Bone white", "Gunmetal", "Black", "Seafoam"};
 array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), color(.84f,.62f,.10f,1), color(.09f,.30f,.15f,1), color(.30f,.55f,.78f,1), color(.07f,.12f,.32f,1),
@@ -16,7 +16,7 @@ bool toPocket(string k)
     int b = k == "patch" ? barFind("patch") : -1; if (b >= 0) { bar_[b] = "patch|" + (parseInt(barPart(bar_[b], 1)) + 5); return true; }
     if (k == "air_gauge" && barFind("gauge") >= 0) { bad("You have one already"); return false; } b = barFree(); if (b < 0) { bad("Your pockets are full"); return false; } bar_[b] = k == "patch" ? "patch|5" : "gauge"; return true;
 }
-string kindName(string k) { int g = GEAR.find(k); return g >= 0 ? GEAR_NAME[g] : isTire(k) ? "Tire, " + sizeName(k) : k == "air_gauge" ? "Tire pressure gauge" : k == "patch" ? "Tire patches, five" : k == "drain_pan" ? "Drain pan, 15 quarts" : k == "compressor" ? "Portable air compressor" : k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 quarts" : k == "coolant" ? "Coolant, 5 quarts" : k == "atf" ? "Transmission fluid, 5 quarts" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : kindTitle(k); }
+string kindName(string k) { int g = GEAR.find(k); return g >= 0 ? GEAR_NAME[g] : isTire(k) ? "Tire, " + sizeName(k) : k == "air_gauge" ? "Tire pressure gauge" : k == "patch" ? "Tire patches, five" : k == "drain_pan" ? "Drain pan, 15 quarts" : k == "compressor" ? "Portable air compressor" : k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 quarts" : k == "coolant" ? "Coolant, 5 quarts" : k == "atf" ? "Transmission fluid, 5 quarts" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : k == "floor_jack" ? "Rolling jack, 3 tons" : k == "jack_stand" ? "Jack stand" : k == "creeper" ? "Creeper, to lie on" : k == "straps" ? "Ratchet straps" : kindTitle(k); }
 
 // ---- the parts rack: three shelves along the garage wall ----
 array<float> SHELF_Y = {0.35f, 1.15f, 1.95f}, SHELF_ROOM = {0.72f, 0.72f, 2.4f}; array<int> SHELF_ORDER = {1, 0, 2};

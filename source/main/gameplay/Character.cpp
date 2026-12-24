@@ -217,7 +217,8 @@ void Character::update(float dt)
         m_air_time += dt; // Rig It: back to zero whenever the feet touch something
 
         // Rig It: crouch for as long as left Ctrl is held
-        const float down = RoR::App::GetInputEngine()->isKeyDown(OIS::KC_LCONTROL) ? 1.f : 0.f;
+        m_prone = Math::Clamp(m_prone + (m_prone_want ? dt : -dt) / 0.55f, 0.f, 1.f);
+        const float down = !m_prone_want && RoR::App::GetInputEngine()->isKeyDown(OIS::KC_LCONTROL) ? 1.f : 0.f;
         m_crouch += (down - m_crouch) * (1.f - std::exp(-dt / 0.09f));
         const float pace = m_pace * (1.f - 0.58f * m_crouch);
 
@@ -245,7 +246,7 @@ void Character::update(float dt)
             float depth = 0.0f;
             for (ActorPtr& actor : App::GetGameContext()->GetActorManager()->GetActors())
             {
-                if (actor->ar_bounding_box.contains(position))
+                if (m_prone < 0.01f && actor->ar_bounding_box.contains(position))
                 {
                     const float climb = actor->ar_filename.find("rigit_lift") != std::string::npos ? 0.45f : 1.8f; // Rig It: step over the arms of the lift, but don't get carried up by them when they hang overhead
                     for (RigItWall const& w : actor->rigitWalls()) if (w.floor) // Rig It
@@ -331,7 +332,7 @@ void Character::update(float dt)
         }
 
         float tmpJoy = 0.0f;
-        if (m_can_jump)
+        if (m_can_jump && m_prone < 0.01f)
         {
             if (RoR::App::GetInputEngine()->getEventBoolValue(EV_CHARACTER_JUMP))
             {

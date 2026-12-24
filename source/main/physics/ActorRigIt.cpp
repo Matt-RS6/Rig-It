@@ -260,6 +260,48 @@ void Actor::pushBy(Vector3 const& force, float steer)
     m_push = force; m_push_steer = Math::Clamp(steer, -1.f, 1.f); m_push_time = 0.25f; this->wakeUp();
 }
 
+// ---------------------------------------------------------------- jacks and stands
+
+void Actor::setProp(int i, std::string const& a, std::string const& b, float top, float below, float grip)
+{
+    if (i < 0 || i >= RIGIT_PROPS) return;
+    RigItProp& p = m_props[i]; const int na = this->getNodeByName(a), nb = b.empty() ? na : this->getNodeByName(b);
+    if (na < 0 || nb < 0) { p = RigItProp(); return; }
+    if (!p.on || p.a != a || p.b != b)
+    {
+        const Vector3 at = (ar_nodes[na].AbsPosition + ar_nodes[nb].AbsPosition) * 0.5f;
+        p = RigItProp(); p.a = a; p.b = b; p.x = p.x0 = at.x; p.z = p.z0 = at.z; p.on = true;
+    }
+    p.na = na; p.nb = nb; p.below = below; p.grip = grip;
+    if (std::abs(p.top - top) > 1e-4) { p.top = top; this->wakeUp(); }
+}
+
+void Actor::clearProp(int i) { if (i >= 0 && i < RIGIT_PROPS && (m_props[i].on || m_props[i].gone)) { m_props[i] = RigItProp(); this->wakeUp(); } }
+
+void Actor::rigitPropForces()
+{
+    const float K = 5e5f, C = 2600.f, SIDE = 9e4f, SIDE_C = 1200.f, OFF = 0.13f; // N/m, Ns/m; a pad is about as wide as a hand
+    for (RigItProp& p : m_props)
+    {
+        if (!p.on || p.gone) continue;
+        node_t &a = ar_nodes[p.na], &b = ar_nodes[p.nb];
+        const Vector3 at = (a.RelPosition + b.RelPosition) * 0.5f, v = (a.Velocity + b.Velocity) * 0.5f;      // exact, unlike the places in the world
+        const float in = (float)(p.top - (double)ar_origin.y) - (at.y - p.below), dx = (float)((double)ar_origin.x - p.x) + at.x, dz = (float)((double)ar_origin.z - p.z) + at.z;
+        const float hx = (float)(p.x - p.x0), hz = (float)(p.z - p.z0);
+        if (in <= 0.f) { p.load *= 0.99f; if (dx * dx + dz * dz > OFF * OFF) p.gone = true; continue; }
+        if (dx * dx + dz * dz > OFF * OFF) { p.gone = true; continue; }
+        const float up = Math::Clamp(K * in - C * v.y, 0.f, 6e4f), most = std::max(200.f, up * p.grip);
+        Vector3 f(-SIDE * dx - SIDE_C * v.x, 0.f, -SIDE * dz - SIDE_C * v.z); const float len = f.length();
+        if (len > most) // it slides, or rolls if it has wheels
+        {
+            f *= most / len; const float k = std::min(1.f, (len - most) / (SIDE * std::max(0.001f, std::sqrt(dx * dx + dz * dz)))); p.x += dx * k; p.z += dz * k;
+            if (p.grip > 0.3f && hx * hx + hz * hz > OFF * OFF) { p.gone = true; continue; }
+        }
+        f.y = up; p.load += (up - p.load) * 0.004f;
+        if (p.na == p.nb) a.Forces += f; else { a.Forces += f * 0.5f; b.Forces += f * 0.5f; }
+    }
+}
+
 void Actor::setStartBlocked(bool blocked)
 {
     if (!ar_engine) return;

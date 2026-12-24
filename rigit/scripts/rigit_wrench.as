@@ -97,6 +97,7 @@ float overStand(ItemClass@ a)
     return 0.f;
 }
 bool isStand(ItemClass@ a) { return a.getKind() == "engine_stand"; }
+bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack"; }      // too heavy to carry, but it has wheels
 float standYaw = 0.f;
 /// Pushed along in front of you, mast towards you
 void rollStand(ItemClass@ a)
@@ -118,10 +119,10 @@ bool underTruck(Rig@ r, vector3 l, float more) { return l.x > -1.f - more && l.x
 class Need { string what; bool done; int s = -1; Need() {} Need(string w, bool d, int slot = -1) { what = w; done = d; s = slot; } }
 
 // things about the truck that hold for every part, looked up once per scan
-Rig@ stRig = null; bool stUp = false, stRuns = false, stGarage = false, stHooked = false, stFull = false; array<bool> stAir(4); array<vector3> stCorner(4); float stLow = 0.f;
+Rig@ stRig = null; string stUnder = ""; bool stUp = false, stRuns = false, stGarage = false, stHooked = false, stFull = false; array<bool> stAir(4); array<vector3> stCorner(4); float stLow = 0.f;
 void lookAtTruck(Rig@ r, BeamClass@ t)
 {
-    @stRig = r; EngineClass@ e = t.getEngine(); stRuns = @e != null && e.isRunning() && r.has(S_ENGINE); stLow = above(nodeAt(t, "fr_A4Rd")); stUp = stLow > 0.85f; stGarage = inGarage(t.getVehiclePosition()); stHooked = @coupled(t) != null || @pulledBy(t) != null; stFull = loadCount(t) > 0;
+    @stRig = r; EngineClass@ e = t.getEngine(); stRuns = @e != null && e.isRunning() && r.has(S_ENGINE); stLow = above(nodeAt(t, "fr_A4Rd")); stUp = stLow > 0.85f; stUnder = stUp ? "" : underProblem(r, t); stGarage = inGarage(t.getVehiclePosition()); stHooked = @coupled(t) != null || @pulledBy(t) != null; stFull = loadCount(t) > 0;
     for (int i = 0; i < 4; i++) { stAir[i] = cornerInAir(r, t, i); stCorner[i] = toTruck(t, cornerPos(r, t, i)); }
 }
 /// True if the part in slot s can come off (k == ""), or part k can go on there, right now. With a list it also writes down
@@ -134,7 +135,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         if (stHooked) { ok = false; if (@list == null) return false; list.insertLast(Need("Unhook it", false)); }
         if (stRuns) { ok = false; if (@list == null) return false; list.insertLast(Need("Turn the engine off", false)); }
         if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need("Bring it to the garage, for the hoist", false)); }
-        if (SL_REACH[s] != 0) { bool up = SL_REACH[s] == 1 ? stUp : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need("Truck raised", up)); }
+        if (SL_REACH[s] != 0) { bool up = SL_REACH[s] == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || SL_REACH[s] != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 40) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
     }
     if (!off) for (uint i = 0; i < SL_ONI[s].length(); i++) { int n = SL_ONI[s][i]; bool there = r.has(n); if (!there) { ok = false; if (@list == null) return false; list.insertLast(Need(SL_TITLE[n] + " on", false, n)); } }
     for (uint i = 0; i < SL_OFFI[s].length(); i++)
@@ -234,7 +235,7 @@ ItemClass@ lyingFor(Host@ h, int s)
     ItemClass@ b = null; float bs = -9.f;
     for (uint i = 0; i < things.length(); i++)
     {
-        string k = things[i].getKind(); if (kindOf(k) < 0 || tutScrap(things[i]) || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
+        string k = things[i].getKind(); if (kindOf(k) < 0 || tutScrap(things[i]) || isTied(things[i]) || !fitsSlot(k, s) || flat(things[i].getPosition(), pos) > LOOSE_REACH || cargoIds.find(things[i].getId()) >= 0) continue;
         if (@h.t != null && inBed(h.t, things[i].getPosition()) && SL_ID[s] == "bed") continue; if (@h.r != null && !suitsMotor(h.r.kind[S_ENGINE], k)) continue;
         float v = info(things[i]).cond - flat(things[i].getPosition(), pos) * 0.05f - (@h.r != null && !suits(h.r, k) ? 2.f : 0.f); if (v > bs) { bs = v; @b = things[i]; }
     }
@@ -242,21 +243,21 @@ ItemClass@ lyingFor(Host@ h, int s)
 }
 void truckSpots(Host@ h, string k, ItemClass@ held, bool wrench)
 {
-    Rig@ r = h.r; vector3 me_ = h.local(pos), eye = h.local(game.getCameraPosition()); bool below = stUp && underTruck(r, me_, 0.6f), open = bayOpen(r, h.t);
+    Rig@ r = h.r; vector3 me_ = h.local(pos), eye = h.local(game.getCameraPosition()); bool up = stUp || (creep && stLow > 0.38f), below = up && underTruck(r, me_, creep ? 1.3f : 0.6f), open = bayOpen(r, h.t);
     for (uint s = 0; s < NS; s++)
     {
         bool have = r.has(s); if (wrench ? !have && !placeHere(r, s) : have || !fitsSlot(k, s)) continue;
         if (wrench && !have) { bool can = true; for (uint i = 0; i < SL_ONI[s].length(); i++) if (!r.has(SL_ONI[s][i])) can = false; if (!can || (SL_OPT[s] && @lyingFor(h, s) == null)) continue; }      // nothing to bolt it to yet, or an extra nobody misses
         if (wrench && hiddenBehind(r, s)) continue;
         if (wrench && below && SL_REACH[s] == 0 && !bayPart(s) && SL_ID[s].findFirst("bumper") != 0) continue;                                          // body panels, from underneath
-        if (wrench && bayPart(s) && !open && (have ? eye.y > 0.85f || !stUp : true)) continue;                                                           // under a closed hood
-        if (wrench && !stUp && SL_REACH[s] == 1 && coveredBy(r, s)) continue;                                                                        // under the truck, and the truck is on the floor
+        if (wrench && bayPart(s) && !open && (have ? eye.y > 0.85f || !up : true)) continue;                                                           // under a closed hood
+        if (wrench && !up && SL_REACH[s] == 1 && coveredBy(r, s)) continue;                                                                        // under the truck, and the truck is on the floor
         addSpot(h, s, k, held); Spot@ p = spots[spots.length() - 1];
         float mz = (p.lo.z + p.hi.z) * 0.5f; if (!below && abs(mz) > 0.40f && mz * me_.z < 0.f && abs(me_.z) > 0.9f && (r.has(S_CAB) || r.has(S_BED))) spots.removeLast();      // round the other side
     }
     if (!wrench) return;
-    if (r.has(S_ENGINE)) { if (stUp) drainSpot(h, F_OIL); if (stUp || open) drainSpot(h, F_WATER); }
-    if (r.has(S_TRANS) && (stUp || !coveredBy(r, S_TRANS))) drainSpot(h, F_TRANS);
+    if (r.has(S_ENGINE)) { if (up) drainSpot(h, F_OIL); if (up || open) drainSpot(h, F_WATER); }
+    if (r.has(S_TRANS) && (up || !coveredBy(r, S_TRANS))) drainSpot(h, F_TRANS);
 }
 bool hiddenBehind(Rig@ r, int s)
 {
@@ -272,7 +273,7 @@ void drainSpot(Host@ h, int f)
 }
 string drainProblem(Host@ h, int f)
 {
-    if (stRuns) return "Turn the engine off"; if (f != F_WATER && !stUp) return "Truck raised";
+    if (stRuns) return "Turn the engine off"; if (f != F_WATER && stUnder != "") return stUnder;
     if (f == F_WATER) { EngineClass@ e = h.t.getEngine(); if (@e != null && e.hasPowertrain() && e.getCoolantTemp() > 101.f) return "Let it cool first, " + temp(e.getCoolantTemp()); } return "";
 }
 

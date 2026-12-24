@@ -19,6 +19,7 @@
     along with Rigs of Rods. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "LooseItem.h"
 #include "Actor.h"
 #include "AngelScriptBindings.h"
 #include "DecalSkin.h"
@@ -270,6 +271,12 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "bool getParkingBrake()", asMETHOD(Actor,getParkingBrake), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "string getDriveDebug()", asMETHOD(Actor,getDriveDebug), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "float getBent(int)", asMETHOD(Actor,getBent), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("ItemClass", "void strap(BeamClass @+, vector3, vector3, vector3)", asMETHOD(LooseItem, strap), asCALL_THISCALL); ROR_ASSERT(result>=0); // needs both types
+    result = engine->RegisterObjectMethod("BeamClass", "void setProp(int, const string &in, const string &in, float, float, float)", asMETHOD(Actor,setProp), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void clearProp(int)", asMETHOD(Actor,clearProp), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getPropLoad(int)", asMETHOD(Actor,getPropLoad), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isPropGone(int)", asMETHOD(Actor,isPropGone), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "vector3 getPropAt(int)", asMETHOD(Actor,getPropAt), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void pushBy(vector3 &in, float)", asMETHOD(Actor,pushBy), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void wakeUp()", asMETHOD(Actor,wakeUp), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "string getTruckFileName()", asMETHOD(Actor,getTruckFileName), asCALL_THISCALL); ROR_ASSERT(result>=0);

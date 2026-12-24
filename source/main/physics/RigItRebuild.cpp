@@ -193,6 +193,12 @@ ActorPtr GameContext::RigItRebuild(ActorPtr old, std::string const& config, std:
     ActorPtr fresh_actor = this->SpawnActor(rq);
     if (!fresh_actor || fresh_actor->ar_num_nodes == 0) return nullptr;
     fresh_actor->rigitTakeOver(*old.GetRef(), fresh);
+    for (int i = 0; i < Actor::RIGIT_PROPS; i++) // jacks and stands stay where they are
+    {
+        Actor::RigItProp p = old->m_props[i]; if (!p.on || p.gone) continue;
+        p.na = fresh_actor->getNodeByName(p.a); p.nb = p.b.empty() ? p.na : fresh_actor->getNodeByName(p.b); if (p.na >= 0 && p.nb >= 0) fresh_actor->m_props[i] = p;
+    }
+    for (LooseItemPtr& it : m_actor_manager.GetLooseItems().GetItems()) if (it->getStrapped() == old->ar_instance_id) it->MoveStrap(*old.GetRef(), *fresh_actor.GetRef());
 
     // whoever holds the old one by a hook (the lift) takes hold of the same spot on the new one
     struct Grip { ActorPtr by; int hook; int node; float length; };

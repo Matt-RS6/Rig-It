@@ -205,8 +205,11 @@ void CameraManager::UpdateCurrentBehavior()
         m_cam_target_direction = -Radian(m_view_turn) - Radian(Math::HALF_PI);
         if (m_charactercam_is_3rdperson)
             m_cam_rot_x = Radian(0); // Rig It: always behind the player
+        if (App::GetGameContext()->GetPlayerCharacter()->m_prone_want) { if (m_charactercam_is_3rdperson && !m_back_to_3rd) { m_charactercam_is_3rdperson = false; m_back_to_3rd = true; this->ResetCurrentBehavior(); } }
+        else if (m_back_to_3rd) { m_back_to_3rd = false; m_charactercam_is_3rdperson = true; this->ResetCurrentBehavior(); }
         Ogre::Vector3 offset = (!m_charactercam_is_3rdperson) ? CHARACTERCAM_OFFSET_1ST_PERSON : CHARACTERCAM_OFFSET_3RD_PERSON;
         offset.y -= (m_charactercam_is_3rdperson ? 0.45f : 0.72f) * App::GetGameContext()->GetPlayerCharacter()->getCrouch();
+        const float prone = App::GetGameContext()->GetPlayerCharacter()->getProne(); offset.y -= prone * prone * (3.f - 2.f * prone) * (offset.y - (m_charactercam_is_3rdperson ? 0.75f : 0.24f)); // Rig It: on the creeper
         m_cam_look_at = App::GetGameContext()->GetPlayerCharacter()->getPosition() + offset;
         // small steps in the ground don't jolt the eyes
         const Vector3 moved = m_cam_look_at - m_view_from; m_view_from = m_cam_look_at;

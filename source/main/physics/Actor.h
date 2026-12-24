@@ -304,6 +304,15 @@ public:
     float             getBent(int third);                     //!< Rig It: how much of the front (0), middle (1) or back (2) third is bent or broken metal, 0..1
     void              pushBy(Ogre::Vector3 const& force, float steer); //!< Rig It: somebody pushes by hand. Call it every frame, it lasts a quarter second. steer -1..1
     Ogre::Vector3     m_push = Ogre::Vector3::ZERO; float m_push_time = 0.f, m_push_steer = 0.f;
+    // Rig It: jacks and stands. Something with a flat top stands on the ground under one or two nodes and holds them up
+    struct RigItProp { std::string a, b; int na = -1, nb = -1; double top = 0.0, x = 0.0, z = 0.0, x0 = 0.0, z0 = 0.0; float below = 0.f, grip = 0.6f, load = 0.f; bool on = false, gone = false; };
+    void              setProp(int i, std::string const& a, std::string const& b, float top, float below, float grip); //!< `top` = world height of the pad, `below` = how far the metal it touches is under the node. A second call for the same place only moves the pad
+    void              clearProp(int i);
+    float             getPropLoad(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].on ? m_props[i].load : 0.f; } //!< newtons, smoothed
+    bool              isPropGone(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].gone; }  //!< the vehicle slid off it
+    Ogre::Vector3     getPropAt(int i) const { return i >= 0 && i < RIGIT_PROPS ? Ogre::Vector3((float)m_props[i].x, (float)m_props[i].top, (float)m_props[i].z) : Ogre::Vector3::ZERO; }
+    void              rigitPropForces();
+    static const int  RIGIT_PROPS = 8; RigItProp m_props[8];
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
     void              rigitStir();                         //!< Rig It: awake, so what moves on it is seen
     void              setPanel(std::string const& mesh, Ogre::Vector3 hinge_a, Ogre::Vector3 hinge_b, float angle); //!< Rig It: draws a body part turned about a line, truck coordinates; see RigItPanels.cpp

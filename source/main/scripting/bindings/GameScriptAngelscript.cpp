@@ -213,6 +213,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "string roomName(int)", asMETHOD(GameScript, roomName), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 roomPoint(int, const string &in)", asMETHOD(GameScript, roomPoint), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 roomPointLook(int, const string &in)", asMETHOD(GameScript, roomPointLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonProne(bool)", asMETHOD(GameScript, setPersonProne), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonPace(float)", asMETHOD(GameScript, setPersonPace), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonPosition(vector3 &in)", asMETHOD(GameScript, setPersonPosition), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void leadPerson(float)", asMETHOD(GameScript, leadPerson), asCALL_THISCALL); ROR_ASSERT(result >= 0);

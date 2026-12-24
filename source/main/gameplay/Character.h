@@ -72,6 +72,9 @@ public:
     void           startLeaving();                          //!< The same backwards
     int            getBoarding() const                  { return m_board; }
     void           setLying(bool on, Ogre::Vector3 const& feet, Ogre::Quaternion const& rot) { m_lying = on; m_lie_pos = feet; m_lie_rot = rot; } //!< Drawn standing on `feet` with this turn, wherever the player really is
+    void           setProne(bool on)                   { m_prone_want = on; }   //!< Rig It: on his back on a creeper: eyes a foot off the floor, no jumping, and vehicles overhead don't lift him
+    float          getProne() const                    { return m_prone; }      //!< 0 = on his feet, 1 = lying
+    bool           m_prone_want = false; float m_prone = 0.f;
     bool           m_lying = false; Ogre::Vector3 m_lie_pos = Ogre::Vector3::ZERO; Ogre::Quaternion m_lie_rot = Ogre::Quaternion::IDENTITY;
     std::string const& getLook() const                  { return m_look; }
     void           setLook(std::string const& look)     { m_look = look; }

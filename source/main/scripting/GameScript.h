@@ -396,6 +396,7 @@ public:
     /** Rig It: someone behind the counter of the store nearby; yaw in radians, like a person's rotation */
     void setClerk(bool on, const Ogre::Vector3& pos, float yaw, const std::string& look);
     void setPersonPace(float pace);
+    void setPersonProne(bool on);   //!< Rig It: lying on a creeper
     // Rig It: rooms behind ordinary doors, see gameplay/Interiors.h
     int  nearRoomDoor(const Ogre::Vector3& pos, const Ogre::Vector3& look);
     bool isRoomDoorOpen(int door);

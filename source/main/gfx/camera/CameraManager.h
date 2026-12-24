@@ -136,7 +136,7 @@ protected:
     Ogre::Vector3        m_staticcam_position = Ogre::Vector3::ZERO; // Rig It: it was never set, and a garbage value could end the game
     Ogre::Timer          m_staticcam_update_timer;
     // Character cam attributes
-    bool                 m_charactercam_is_3rdperson;
+    bool                 m_charactercam_is_3rdperson; bool m_back_to_3rd = false; //!< Rig It: on the creeper there is only the view from your own eyes
     // Rig It: a steady view. Far from the middle of the map a position only counts in steps of 2 mm, so angles are never worked out from two positions
     Ogre::Vector3        m_cam_arm = Ogre::Vector3::ZERO;          //!< Camera as seen from the point it looks at
     Ogre::Vector3        m_cam_arm_position = Ogre::Vector3::ZERO; //!< Where that put the camera; anywhere else: someone else moved it

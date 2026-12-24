@@ -684,6 +684,7 @@ std::string GameScript::roomName(int room) { return Rooms().NameOf(room); }
 Vector3 GameScript::roomPoint(int room, const std::string& what) { return Rooms().PointOf(room, what); }
 Vector3 GameScript::roomPointLook(int room, const std::string& what) { return Rooms().PointLook(room, what); }
 
+void GameScript::setPersonProne(bool on) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setProne(on); }
 void GameScript::setPersonPace(float pace) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->SetPace(pace); }
 
 void GameScript::setClerk(bool on, const Vector3& pos, float yaw, const std::string& look)

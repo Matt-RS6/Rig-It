@@ -80,6 +80,10 @@ public:
     bool               isAsleep() { return m_asleep; }
     float              takeHardestHit() { float h = m_hit; m_hit = 0.f; return h; } //!< biggest sudden speed change since the last call, m/s
     void               carryTo(Ogre::Vector3 centre, Ogre::Quaternion rot);          //!< Put it there, at rest. Call every frame while it is carried.
+    void               strap(Actor* truck, Ogre::Vector3 centre, Ogre::Vector3 along_x, Ogre::Vector3 along_y); //!< Rig It: tied down on a vehicle. Its centre and the ends of its own x and y axes, in truck coordinates
+    void               MoveStrap(Actor& old, Actor& fresh);             //!< the vehicle was rebuilt
+    void               unstrap() { m_strap = -1; this->wakeUp(); }
+    int                getStrapped() const { return m_strap; }              //!< which vehicle, -1 = none
     void               setVelocity(Ogre::Vector3 v) { m_vel = v; this->wakeUp(); }
     void               wakeUp() { m_asleep = false; m_still = 0.f; }
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
@@ -93,6 +97,7 @@ public:
     void               setViewDistance(float metres);
     void               SetIndoors(bool in);                                  //!< Rig It: in a room of gameplay/Interiors, drawn along with it
     void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
+    void               attachScaled(std::string const& mesh, Ogre::Vector3 at, Ogre::Vector3 scale);
     void               detachAll();
 
     void               GroundContact(Ogre::Vector3 const& r, Ogre::Vector3 const& n, float depth, float grip, float dt); //!< internal
@@ -100,6 +105,7 @@ public:
 private:
     struct ContactPoint { Ogre::Vector3 local, r; };
 
+    bool               FollowStrap(Actor* truck);
     void               CreateVisual();
     void               DestroyVisual();
     void               Push(Ogre::Vector3 const& impulse, Ogre::Vector3 const& r);
@@ -122,6 +128,7 @@ private:
     float              m_hit = 0.f, m_shock = 0.f, m_jolt = 0.f;
     int                m_held = 0;                                          //!< frames it stays put after carryTo()
     bool               m_asleep = false;
+    int                m_strap = -1; Actor* m_strap_now = nullptr; RigItSpot m_strap_at[3]; //!< see strap()
     bool               m_driven = false; Ogre::Vector3 m_drive_vel = Ogre::Vector3::ZERO, m_drive_spin = Ogre::Vector3::ZERO, m_shoved = Ogre::Vector3::ZERO;
     bool               m_removed = false, m_indoors = false;
     Ogre::SceneNode*   m_node = nullptr;

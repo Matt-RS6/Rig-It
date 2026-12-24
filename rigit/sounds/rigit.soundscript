@@ -949,6 +949,12 @@ rigit/step_metal_3
 	start_sound unpitched rigit_step_metal_3.wav
 }
 
+rigit/jack
+{
+	trigger_source repair
+	start_sound unpitched rigit_jack.wav
+}
+
 rigit/jump
 {
 	trigger_source repair

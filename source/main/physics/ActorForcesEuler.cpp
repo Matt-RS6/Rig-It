@@ -53,6 +53,7 @@ void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
         for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) body++;
         if (body > 0) for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) ar_nodes[i].Forces += m_push / (float)body;
     }
+    this->rigitPropForces(); // Rig It
     this->UpdateBoundingBoxes();
     this->CalcEventBoxes();
     this->CalcReplay();

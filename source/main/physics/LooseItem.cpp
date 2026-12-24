@@ -78,6 +78,30 @@ void LooseItem::carryTo(Vector3 centre, Quaternion rot)
     m_vel = m_spin = Vector3::ZERO; m_held = 1; m_hit = 0.f; this->wakeUp();
 }
 
+void LooseItem::strap(Actor* truck, Vector3 centre, Vector3 along_x, Vector3 along_y)
+{
+    if (m_removed || !truck) return;
+    m_strap_at[0] = truck->rigitSpot(centre); m_strap_at[1] = truck->rigitSpot(along_x); m_strap_at[2] = truck->rigitSpot(along_y); m_strap = truck->ar_instance_id; m_held = 0; this->FollowStrap(truck); this->wakeUp();
+}
+
+void LooseItem::MoveStrap(Actor& old, Actor& fresh)
+{
+    for (RigItSpot& s : m_strap_at) for (int& n : s.n) { n = n >= 0 && n < old.ar_num_nodes ? fresh.getNodeByName(old.ar_nodes_name[n]) : -1; if (n < 0) { this->unstrap(); return; } }
+    m_strap = fresh.ar_instance_id;
+}
+
+/// Where the straps hold it now. False if the vehicle isn't in one piece
+bool LooseItem::FollowStrap(Actor* t)
+{
+    const RigItSpot& s = m_strap_at[0]; for (const RigItSpot& q : m_strap_at) for (int n : q.n) if (n < 0 || n >= t->ar_num_nodes) return false;
+    auto rel = [&](int n) { return t->ar_nodes[n].RelPosition; };
+    const Vector3 c = s.Where(rel); Vector3 x = m_strap_at[1].Where(rel) - c, y = m_strap_at[2].Where(rel) - c; x.normalise(); y = (y - x * x.dotProduct(y)).normalisedCopy(); if (x.isNaN() || y.isNaN()) return false;
+    m_pos.x = (double)t->ar_origin.x + c.x; m_pos.y = (double)t->ar_origin.y + c.y; m_pos.z = (double)t->ar_origin.z + c.z;
+    m_axes.FromAxes(x, y, x.crossProduct(y)); m_rot.FromRotationMatrix(m_axes);
+    m_vel = t->ar_nodes[s.n[0]].Velocity * (1.f - s.at.x - s.at.y) + t->ar_nodes[s.n[1]].Velocity * s.at.x + t->ar_nodes[s.n[2]].Velocity * s.at.y; m_spin = Vector3::ZERO; m_hit = m_jolt = m_shock = 0.f;
+    return true;
+}
+
 void LooseItem::Drive(Vector3 centre, Quaternion rot, Vector3 velocity, float yaw_rate)
 {
     if (m_removed) return;
@@ -184,7 +208,8 @@ void LooseItem::setDecals(std::vector<DecalQuad> const& quads, Vector3 to_truck,
     catch (Exception& e) { LOG("[RigIt] item decals: " + e.getDescription()); }
 }
 
-void LooseItem::attach(std::string const& mesh, Vector3 at)
+void LooseItem::attach(std::string const& mesh, Vector3 at) { this->attachScaled(mesh, at, Vector3::UNIT_SCALE); }
+void LooseItem::attachScaled(std::string const& mesh, Vector3 at, Vector3 scale)
 {
     if (!m_entity || !m_node) return;
     try
@@ -192,7 +217,7 @@ void LooseItem::attach(std::string const& mesh, Vector3 at)
         SceneManager* sm = m_entity->_getManager(); static int serial = 0;
         Entity* e = sm->createEntity("rigit_loose_" + TOSTRING(m_id) + "_x" + TOSTRING(serial++), mesh, ITEM_RG);
         e->setRenderingDistance(300.f); e->setVisibilityFlags(NEAR_SHADOW);
-        static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at)->attachObject(e);
+        SceneNode* hung = static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at); hung->setScale(scale); hung->attachObject(e);
         m_extra.push_back(e);
         if (m_dirt >= 0.f) RigItPaintEntity(e, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", m_paint[0], m_paint[1], m_dirt);
     }
@@ -254,6 +279,13 @@ void LooseItemManager::PrepareFrame(ActorPtrVec& actors, float dt)
     {
         LooseItem& it = *m_items[i].GetRef();
         it.m_tris.clear(); it.m_nodes.clear(); it.m_walls.clear();
+        it.m_strap_now = nullptr;
+        if (it.m_strap >= 0)
+        {
+            for (ActorPtr& actor : actors) if (actor->ar_instance_id == it.m_strap && actor->ar_state != ActorState::DISPOSED) it.m_strap_now = actor.GetRef();
+            if (!it.m_strap_now || !it.FollowStrap(it.m_strap_now)) it.unstrap();
+            else { it.m_held = 0; it.m_near_ground = true; it.m_asleep = it.m_strap_now->ar_state == ActorState::LOCAL_SLEEPING; continue; }
+        }
         if (it.m_held > 0) { it.m_held--; it.m_near_ground = false; continue; }
         it.m_near_ground = true; it.m_on_vehicle = false;
         const Vector3 at = it.m_pos.toFloat();
@@ -312,6 +344,13 @@ void LooseItemManager::Step(float dt)
     {
         LooseItem& it = *p.GetRef();
         if (it.m_asleep || !it.m_near_ground) continue;
+        if (it.m_strap_now) // tied down: goes where the truck goes and weighs on it, spread so that it tips nothing
+        {
+            it.FollowStrap(it.m_strap_now); const RigItSpot& s = it.m_strap_at[0]; const Vector3 w(0.f, -it.m_def.mass * GRAV, 0.f); node_t* n = it.m_strap_now->ar_nodes;
+            n[s.n[0]].Forces += w * (1.f - s.at.x - s.at.y); n[s.n[1]].Forces += w * s.at.x; n[s.n[2]].Forces += w * s.at.y;
+            for (auto& c : it.m_points) c.r = it.m_axes * c.local;
+            continue;
+        }
         for (auto& c : it.m_points) c.r = it.m_axes * c.local;
         if (!it.m_driven) it.m_vel.y -= GRAV * dt;
         this->StepActors(it, dt);
@@ -321,6 +360,7 @@ void LooseItemManager::Step(float dt)
     {
         LooseItem& it = *p.GetRef();
         if (it.m_asleep || !it.m_near_ground) continue;
+        if (it.m_strap_now) { it.FollowStrap(it.m_strap_now); continue; }
         if (it.m_driven)
         {
             // the driver holds it on the road through a nudge, not through a crash

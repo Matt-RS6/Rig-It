@@ -5,8 +5,26 @@ int lampA = -1, lampB = -1, lampYard = -1, torch = -1; float flicker = 0.f, shop
 const array<string> GI = {"wall", "trim", "roof", "floor", "wood", "dark", "yellow", "red", "steel", "asphalt", "green", "blue", "white", "skin", "siding", "oldwall", "oldfloor", "oldroof"};
 const array<string> SIGNS = {"garage", "depot", "jobs", "parts", "paint", "supply", "outfit", "flats"};
 vector3 switchPos() { return garagePoint(8.4f, 3.68f); }
-void resetLights() { lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
+void resetLights() { domeLamp = -1; @domeLens = null; domeK = 0.f; lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
 
+// ---- the light on the headliner: OFF, DOOR (while one is open) or AUTO (also for a while after you got in, and when you turn the engine off)
+const array<string> DOME = {"OFF", "DOOR", "AUTO"}; int domeMode = 2, domeLamp = -1; float domeK = 0.f, domeStay = 0.f; bool domeRan = false, domeSat = false; Ogre::SceneNode@ domeLens = null;
+vector3 domePlace(Rig@ r) { return vector3(1.46f, isVan(r.kind[S_CAB]) ? 1.985f : 1.741f, 0.f); }
+bool cabDoorOpen(Rig@ r)
+{
+    for (int p = PN_DOOR; p < PN_N; p++) { if (p == PN_BED) continue; int s = PN_SLOT[p]; if (s >= 0 && r.has(s) && r.gap[p] > 0.12f) return true; }
+    int b = game.getPersonBoarding(); return b >= 2 || !r.has(slotOf("door_FL"));
+}
+void domeFrame(float dt)
+{
+    BeamClass@ t = @me != null ? me : actorById(truckId); if (@t == null || !hasFrame(t)) { if (domeLamp >= 0) game.setLamp(domeLamp, false); if (@domeLens != null) domeLens.setVisible(false); return; }
+    Rig@ r = rigOf(t); if (!r.has(S_CAB)) return; EngineClass@ e = t.getEngine(); bool runs = @e != null && e.isRunning(), sat = @me != null, open = cabDoorOpen(r);
+    if (open || (domeRan && !runs) || sat != domeSat) domeStay = 12.f; if (runs && domeStay > 1.f && !open) domeStay = 1.f; domeRan = runs; domeSat = sat; domeStay -= dt;
+    bool on = r.has(slotOf("battery")) && (domeMode == 1 ? open : domeMode == 2 ? open || domeStay > 0.f : false); domeK = clamp(domeK + (on ? dt * 5.f : -dt * 1.4f), 0.f, 1.f);
+    if (domeLamp < 0) domeLamp = game.addLamp(pos, color(0.5f, 0.46f, 0.38f, 1), 3.4f); game.setLamp(domeLamp, domeK > 0.02f); if (domeK <= 0.02f) { if (@domeLens != null) domeLens.setVisible(false); return; }
+    vector3 at = fromTruck(t, domePlace(r)); float k = domeK * (0.16f + 0.50f * darkness()); game.aimLamp(domeLamp, at - truckTurn(t) * vector3(0, 0.12f, 0), vector3(0, 0, 0)); game.tintLamp(domeLamp, color(k, k * 0.92f, k * 0.75f, 1));
+    if (@domeLens == null) @domeLens = spawnProp("rigit_dome_lens.mesh", at, 0.f); if (@domeLens != null) { domeLens.setPosition(at); domeLens.setOrientation(truckTurn(t)); domeLens.setVisible(domeK > 0.3f); }
+}
 void lightsFrame(float dt)
 {
     if (lampA < 0)

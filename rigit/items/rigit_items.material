@@ -97,6 +97,17 @@ material rigit_it_green
     }
   }
 }
+material rigit_it_orange
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.9 0.34 0.06
+      diffuse 0.9 0.34 0.06
+    }
+  }
+}
 material rigit_item_palette
 {
   technique
@@ -160,6 +171,19 @@ material rigit_item_glass
       {
         texture pickup_glass.png
       }
+    }
+  }
+}
+material rigit_it_glow
+{
+  technique
+  {
+    pass
+    {
+      lighting on
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 .93 .76
     }
   }
 }
