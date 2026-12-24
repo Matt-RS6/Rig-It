@@ -6,7 +6,7 @@ vector3 noseOf(BeamClass@ t) { return fromTruck(t, vector3(-0.86f, 0, 0)); }
 string secs(float s) { return formatFloat(s, "", 0, 2) + " s"; }
 string runTime(float s) { int m = int(s) / 60; float r = s - m * 60.f; return m == 0 ? formatFloat(r, "", 0, 1) + " s" : m + ":" + (r < 10.f ? "0" : "") + formatFloat(r, "", 0, 1); }
 bool raceOn() { return dgState != 0 || trState != 0 || srState >= 2 || dbState != 0; }
-string raceProblem() { if (job.type != J_NONE) return "Finish your job first"; if (fareStage == 2) return "You have a passenger"; if (raceOn()) return "One thing at a time"; if (poState >= PO_CHASE) return "Not with the police behind you"; return ""; }
+string raceProblem() { if (job.type != J_NONE) return "Finish your job first"; if (fareStage == 2) return "You have a passenger"; if (raceOn()) return "One thing at a time"; if (wantedNow()) return "Not with the police behind you"; return ""; }
 void bigText(string s, color c, float k = 1.f)
 {
     DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, DS.y * 0.16f)); ImGui::SetNextWindowSize(vector2(DS.x, DS.y * 0.32f)); bool open = true; ImGui::Begin("rigit_big", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
@@ -117,7 +117,7 @@ void streetFrame(BeamClass@ t, float dt)
 {
     if (srState == 0)
     {
-        if (!isLate() || @me == null || job.type != J_NONE || raceOn() || fareStage == 2 || poState >= PO_CHASE || tutStep >= 0) return; int h = hoodAt(pos); if (h < 0) return; srWait -= dt * (0.5f + HOOD_ROUGH[h]); if (srWait > 0.f || t.getNodeVelocity(0).length() < 5.f) return; srWait = 6.f;
+        if (!isLate() || @me == null || job.type != J_NONE || raceOn() || fareStage == 2 || wantedNow() || tutStep >= 0) return; int h = hoodAt(pos); if (h < 0) return; srWait -= dt * (0.5f + HOOD_ROUGH[h]); if (srWait > 0.f || t.getNodeVelocity(0).length() < 5.f) return; srWait = 6.f;
         vector3 at, along; if (!roadside(190.f, 2.6f, at, along) || game.speedLimit(at - vector3(-along.z, 0, along.x) * 2.6f) < 24.f) return;
         for (int k = 0; k < 14; k++) { int g = int(game.rangeRandom(0.f, HOOD.length() - 0.01f)); vector3 p(HOOD_U[g] * WORLD, 0, HOOD_V[g] * WORLD), w, u; p.y = game.getGroundHeight(p); if (game.nearestLane(p, w, u) < 0.f) continue; float far_, par = game.roadTrip(at + along * 20.f, w, far_); if (par < 0.f || far_ < 1900.f || far_ > 6500.f) continue; srTo = w; srFar = far_; srName = HOOD[g]; srState = 1; break; }
         if (srState != 1) return; srCar = game.addUnit("coupe", at, yawOf(along)); if (srCar < 0) { srState = 0; return; } srAt = at; srT = 0.f; srWho = pickLine(array<string> = {"Nice truck. Does it move?", "My cousin says trucks are slow. Prove him right.", "You look like somebody with money to lose.", "Bored?"}); return;

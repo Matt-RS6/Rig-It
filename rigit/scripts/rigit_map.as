@@ -349,7 +349,7 @@ void drawMini()
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
-    arrow(vM, -1.5707963f, 13.f, color(1, 1, 1, 1));
+    mapCops(); arrow(vM, -1.5707963f, 13.f, color(1, 1, 1, 1));
     vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
     vector2 to; if (gpsTarget(to) && routeP.length() > 1) { string s = kmText(routeKm * 1000.f); vector2 b = ImGui::TextSize(F_BOLD, 20 * U, s) + vector2(18, 8) * U; vector2 a(vA.x + 3 * U, vB.y - b.y - 2 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 20 * U, a + vector2(9, 4) * U, rgb(0x7db4ff), s); }

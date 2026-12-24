@@ -170,7 +170,7 @@ void dyeInside(BeamClass@ t, float dt)
 
 int napAt = 0; float napT = 0.f; bool napDone = false; vector3 napStood; float napRot = 0.f; BeamClass@ napIn = null;
 /// at: 1 the house, 2 the back of a vehicle
-void startNap(int at, BeamClass@ t) { napAt = at; napT = 0.f; napDone = false; @napIn = t; napStood = game.getPersonPosition(); napRot = game.getPersonRotation().valueRadians(); tool = T_NONE; if (torchOn) toggleTorch(); console.cVarSet("rigit_screen", "true"); play("bed_down", pos, 0.25f); }
+void startNap(int at, BeamClass@ t) { if (wantedNow()) { bad("Not with the police looking for you"); return; } napAt = at; napT = 0.f; napDone = false; @napIn = t; napStood = game.getPersonPosition(); napRot = game.getPersonRotation().valueRadians(); tool = T_NONE; if (torchOn) toggleTorch(); console.cVarSet("rigit_screen", "true"); play("bed_down", pos, 0.25f); }
 /// Why you can't sleep in the back now, "" if you can
 string napProblem(Rig@ r, BeamClass@ t)
 {

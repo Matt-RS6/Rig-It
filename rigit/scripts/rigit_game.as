@@ -244,7 +244,7 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
-    saveProps(db); lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveProps(db); lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     db.save();
 }
@@ -253,7 +253,7 @@ void load()
     loadLook(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     tipPath = db.exists("tipPath") ? db.getInt("tipPath") : -1; odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
     radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); }
-    loadFun(db); loadFlats(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
+    if (db.exists("hide")) { poHide = clamp(db.getFloat("hide"), 0.f, HIDE_FOR); poSeen = db.getVector3("playerPos"); } loadFun(db); loadFlats(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
     if (db.exists("duty")) duty = db.getBool("duty");
     if (db.exists("dome")) domeMode = clampI(db.getInt("dome"), 0, 2);
     if (db.exists("bar0")) { shopLight = db.getBool("shopLight"); yardLight = db.getBool("yardLight"); for (int i = 0; i < BAR_N; i++) { bar_[i] = db.getString("bar" + i); if (bar_[i] == "-") bar_[i] = ""; } }
@@ -381,7 +381,7 @@ void frameStep(float dt)
         helpFrame(dt);
     }
     if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
-    else { drawTop(); if (story) drawCompass(); drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
+    else { drawTop(); if (story) { drawCompass(); drawWanted(); } drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     drawSelf(dt);
     if (story) { saveTimer -= dt; if (saveTimer <= 0.f) { saveTimer = 20.f; save(); } }
 }

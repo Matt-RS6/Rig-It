@@ -114,7 +114,7 @@ void Traffic::Stand(Car& c, float dt)
 /// Behind the player, along the very way he took
 void Traffic::Hunt(Car& c, int index, float dt)
 {
-    const float v = c.v; c.hunt_t += dt; if (m_trail.size() < 2) { c.v = std::max(0.f, v - 6.f * dt); this->Stand(c, dt); return; }
+    const float v = c.v; c.hunt_t += dt; if (m_trail.empty()) { c.v = std::max(0.f, v - 6.f * dt); this->Stand(c, dt); return; }
     const long last = m_trail_base + (long)m_trail.size() - 1; auto P = [&](long k) -> Vector3 const& { return m_trail[(size_t)std::min(std::max(k - m_trail_base, 0L), (long)m_trail.size() - 1)]; };
     if (c.crumb < m_trail_base || c.hunt_t > 1.f) { float best = 1e9f; long b = last; const long a = std::max(m_trail_base, c.crumb < 0 ? m_trail_base : c.crumb - 3); for (long k = a; k <= last; k++) { const float d = P(k).distance(c.pos) - (c.crumb < 0 ? 0.04f * (k - m_trail_base) : 0.f); if (d < best) { best = d; b = k; } } c.crumb = b; c.hunt_t = 0.f; }
     while (c.crumb < last && (P(c.crumb) - c.pos).dotProduct(c.dir) < 0.5f && P(c.crumb).distance(c.pos) < 30.f) c.crumb++;

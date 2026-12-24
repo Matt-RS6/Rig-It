@@ -10,7 +10,7 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 ### Highlights
 - **A new land.** Ten more towns between the old ones, canyons that water cut into the mountains, layered cliffs, and Cascades State Forest north of Harbor City
 - **Things to do.** A drag strip, time trials, street races, a demolition derby, a county fair, fireworks and camping
-- **Police.** Radar traps, chases, tickets. Lose them and they give up
+- **Police.** Radar traps, chases, tickets. Losing them is only half of it
 - **Your place.** Every apartment and every townhome is for rent or for sale
 
 ### Added
@@ -23,7 +23,9 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - Taxi duty: go on duty at any depot and people at the curb wave you down. Some tip, some run
 
 **Police and city life**
-- Police with radar, chases and tickets. Out of sight long enough, and it's over
+- Police with radar, chases and tickets
+- Lose them, and they keep looking for you. Stay out of sight of every police car for five minutes and they give up. If one spots you, the chase is back on, and after that the five minutes start over
+- With the police after you there is no sleeping, no tow truck and no taxi. A roof over your head hides you
 - Ambulances, fire trucks, accidents, traffic stops and road rage. More of all of it at night and in the rough parts of town
 - Harbor City has 16 neighborhoods. In the southern ones lamps stay dark, trash stays where it is, and rent is cheap
 - City sounds: a hum downtown, dogs, horns, trains, ships by the bay, and somebody's stereo at 2 a.m.

@@ -18,7 +18,7 @@ void hurt(float by, string why)
 /// In the dark: they patch you up, for a price
 void wakeUp(float bill)
 {
-    int best = 0; float bd = 1e9f; for (uint i = 0; i < HOSPITAL_AT.length(); i++) { float d = flat(HOSPITAL_AT[i], pos); if (d < bd) { bd = d; best = i; } }
+    if (wantedNow()) { copLeaves(); squareWithThem(); } int best = 0; float bd = 1e9f; for (uint i = 0; i < HOSPITAL_AT.length(); i++) { float d = flat(HOSPITAL_AT[i], pos); if (d < bd) { bd = d; best = i; } }
     if (@me != null) { me.setParkingBrake(true); game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); } if (carryId >= 0) putDown(); if (creep) { creep = false; game.setPersonProne(false); hideNode(creepNode); @creepNode = null; }
     vector3 at = HOSPITAL_AT[best]; at.y = game.getSurfaceHeight(vector3(at.x, at.y + 3.f, at.z)) + 0.1f; standThere(at); health = 0.65f; float b = min(bill, money); money -= b; later(7.f); awake = max(0.f, awake - 5.f); saveSoon();
     bad("Patched up in " + HOSPITAL_TOWN[best] + (b > 0.f ? ", " + cash(b) : "") + ". Your truck is where you left it. Hold Backspace for a tow or a taxi");

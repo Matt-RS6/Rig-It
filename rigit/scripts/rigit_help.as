@@ -36,7 +36,7 @@ void helpFrame(float dt)
     if (darkT >= 0.f) return;
     if (!story || menuId != "" || screen != SCR_NONE || napAt != 0 || !inputs.isKeyDown(KC_BACKSPACE)) { helpHeld = 0.f; return; }
     helpHeld += dt; offId = "help"; offHold = 0; offText = "Calling for help  " + barText(helpHeld / HELP_HOLD); if (helpHeld < HELP_HOLD) return;
-    helpHeld = -1.f; openHelp();
+    helpHeld = -1.f; if (wantedNow()) { bad("Nobody comes out here with the police after you"); return; } openHelp();
 }
 void helpLine(string what, string text, float cost) { helpDo.insertLast(what); helpCost.insertLast(cost); menuLine(text, cost > 0.f ? cash(cost) : ""); }
 void openHelp()

@@ -55,7 +55,7 @@ void openGoods(int r)
 }
 void goodsChoice(int n)
 {
-    if (@shopOf == null || n < 0 || n >= int(shopOf.kind.length())) { closeMenu(); return; } string k = shopOf.kind[n]; if (shopOf.cost[n] > 0 && !spend(shopOf.cost[n], lower(shopOf.name[n]))) return; closeMenu();
+    if (@shopOf == null || n < 0 || n >= int(shopOf.kind.length())) { closeMenu(); return; } string k = shopOf.kind[n]; if (k == "bed" && wantedNow()) { closeMenu(); bad("Not with the police looking for you"); return; } if (shopOf.cost[n] > 0 && !spend(shopOf.cost[n], lower(shopOf.name[n]))) return; closeMenu();
     if (k.findFirst("eat ") == 0) { array<string>@ f = k.split(" "); float q = parseFloat(f[1]), s = parseFloat(f[2]); if (q > wired) wired = q; if (s > fed) fed = s; play("pick", pos); good(shopOf.name[n] + (q > 0.f ? ". Quick hands for " + int(q / 60.f) + " minutes" : "") + (s > 0.f ? ". You run faster for " + int(s / 60.f) + " minutes" : "")); }
     else if (k == "look") { wardSpot = pos; vector3 l = game.roomPointLook(shopRoom, "clerk"); wardFront = l; @wardHome = null; openWardrobe(); }
     else if (k == "bed") { vector3 l = game.roomPointLook(shopRoom, "sleep"); bedFoot = game.roomPoint(shopRoom, "sleep") - l * 0.2f + vector3(0, 0.62f, 0); bedDir = l * -1.f; bedSide = vector3(-l.z, 0, l.x); startNap(1, null); }
