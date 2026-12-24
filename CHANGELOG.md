@@ -3,6 +3,19 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## 0.3.3 (hotfix)
+
+### Added
+- Stuck in a ditch? Hold BACKSPACE and have a tow truck pull you back onto the road. The further from the road, the more it costs
+- Old fluids run out of the drain plug in a stream you can see. Slide a drain pan under it (there is one in your garage, more at Corner Supply for $18), or it all ends up on the floor. The drum for old oil is in the corner by the door
+- Cars in the traffic ride on real springs: they dive under the brakes, lean in bends and bounce over bumps. Their wheels turn and steer, and they have brake lights and turn signals
+- A developer menu on F9: time of day, traffic, going places, fixing or rebuilding your truck, every item, money, and a look at where the frame rate goes
+
+### Changed
+- Jobs pay about a third more
+- Working on the truck, only the part under the crosshair says something, not whatever happens to be close
+- A black screen while the tow truck or the taxi does its thing
+
 ## 0.3.2 (hotfix)
 
 ### Added
