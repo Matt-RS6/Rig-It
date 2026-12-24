@@ -33,7 +33,7 @@ using namespace RoR;
 static const float CELL = 64.f, WAKE = 46.f, SLEEP = 62.f, OPEN_AT = 14.f, SHUT_AT = 22.f, SEE_IN = 42.f, SHEET = 0.09f;
 static const uint8 QUEUE_ROOM = 11, QUEUE_HOLE = 12;                    // before the land and the towns
 static const char* const WHAT[] = { "clerk", "till", "sleep", "host", "lift" };
-static const char* const GROUP = "RigItRooms";
+static const char* const ROOM_FILES = "RigItRooms";
 static int CellOf(float x, float z) { return (int)std::floor(x / CELL) * 65536 + (int)std::floor(z / CELL); }
 static bool ByHand(int kind) { return kind == Interiors::HOUSE || kind == Interiors::ROLL || kind == Interiors::BARN; }
 static Vector2 Turned(int k, float x, float z) { return k == 0 ? Vector2(x, z) : k == 1 ? Vector2(z, -x) : k == 2 ? Vector2(-x, -z) : Vector2(-z, x); }
@@ -43,11 +43,11 @@ Interiors::~Interiors() {}
 
 static void Materials()
 {
-    if (!ResourceGroupManager::getSingleton().resourceGroupExists(GROUP)) ResourceGroupManager::getSingleton().createResourceGroup(GROUP);
+    if (!ResourceGroupManager::getSingleton().resourceGroupExists(ROOM_FILES)) ResourceGroupManager::getSingleton().createResourceGroup(ROOM_FILES);
     if (MaterialManager::getSingleton().getByName("rigit_room")) return;
-    MaterialPtr m = MaterialManager::getSingleton().create("rigit_room", GROUP); m->setReceiveShadows(false); Pass* p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setVertexColourTracking(TVC_DIFFUSE | TVC_AMBIENT);      // light is baked into the colours
-    m = MaterialManager::getSingleton().create("rigit_room_hole", GROUP); m->setReceiveShadows(false); p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setColourWriteEnabled(false); p->setDepthWriteEnabled(true);
-    m = MaterialManager::getSingleton().create("rigit_room_glass", GROUP); m->setReceiveShadows(false); p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setVertexColourTracking(TVC_DIFFUSE | TVC_AMBIENT); p->setSceneBlending(SBT_TRANSPARENT_ALPHA); p->setDepthWriteEnabled(false); p->setCullingMode(CULL_NONE);
+    MaterialPtr m = MaterialManager::getSingleton().create("rigit_room", ROOM_FILES); m->setReceiveShadows(false); Pass* p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setVertexColourTracking(TVC_DIFFUSE | TVC_AMBIENT);      // light is baked into the colours
+    m = MaterialManager::getSingleton().create("rigit_room_hole", ROOM_FILES); m->setReceiveShadows(false); p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setColourWriteEnabled(false); p->setDepthWriteEnabled(true);
+    m = MaterialManager::getSingleton().create("rigit_room_glass", ROOM_FILES); m->setReceiveShadows(false); p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setVertexColourTracking(TVC_DIFFUSE | TVC_AMBIENT); p->setSceneBlending(SBT_TRANSPARENT_ALPHA); p->setDepthWriteEnabled(false); p->setCullingMode(CULL_NONE);
 }
 
 void Interiors::Load(std::string const& group)
