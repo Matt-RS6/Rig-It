@@ -212,7 +212,7 @@ const float SEE = 3.3f, ARM = 1.15f, LOOSE_REACH = 3.2f;
 /// Which places are worth a marker. A few times a second, or right after something changed
 void scanSpots(BeamClass@ t)
 {
-    spots.resize(0); hosts.resize(0); string k = carriedKind(); ItemClass@ held = carried(); bool wrench = tool == T_WRENCH && held is null, part = kindOf(k) >= 0 && !tutScrap(held);
+    spots.resize(0); hosts.resize(0); string k = carriedKind(); ItemClass@ held = carried(); bool pan = k == "drain_pan", wrench = (tool == T_WRENCH && held is null) || pan, part = kindOf(k) >= 0 && !tutScrap(held);
     if (!wrench && !part) return;
     if (@t != null && hasFrame(t)) { Host h; @h.r = rigOf(t); @h.t = t; h.place(); vector3 l = h.local(pos); if (l.x > -4.5f && l.x < h.r.tail() + 3.5f && abs(l.z) < 4.5f) { lookAtTruck(h.r, t); hosts.insertLast(h); truckSpots(h, k, held, wrench); } }
     for (uint i = 0; i < things.length(); i++) if (isStand(things[i]) && things[i].getId() != carryId && flat(things[i].getPosition(), pos) < SEE + 1.f)
@@ -268,9 +268,7 @@ bool coveredBy(Rig@ r, int s) { float x = r.slotPos(s).x; return x < 0.6f ? r.ha
 /// Drain plugs: on the oil pan, the radiator's bottom tank and the transmission pan
 void drainSpot(Host@ h, int f)
 {
-    Spot p; @p.h = h; p.s = f; Rig@ r = h.r; p.have = !drained(r, f); vector3 lo, hi, c; int s = f == F_TRANS ? S_TRANS : f == F_OIL || !r.has(S_RADIATOR) ? S_ENGINE : S_RADIATOR; boxOf(r, s, r.kind[s], lo, hi);
-    c = f == F_OIL ? vector3(0.12f, lo.y + 0.02f, 0) : f == F_TRANS ? vector3(0.76f, lo.y + 0.01f, 0.08f) : s == S_RADIATOR ? vector3((lo.x + hi.x) * 0.5f, lo.y + 0.04f, 0.26f) : vector3(-0.05f, lo.y + 0.12f, 0.16f);
-    vector3 w(0.05f, 0.05f, 0.05f); p.lo = c - w; p.hi = c + w; p.cond = clamp(fluidIn(r, f) / fluidCap(r, f), 0.f, 1.f); p.ready = p.have && drainProblem(h, f) == ""; spots.insertLast(p);
+    Spot p; @p.h = h; p.s = f; Rig@ r = h.r; p.have = !drained(r, f); vector3 c = plugOf(r, f); vector3 w(0.05f, 0.05f, 0.05f); p.lo = c - w; p.hi = c + w; p.cond = clamp(fluidIn(r, f) / fluidCap(r, f), 0.f, 1.f); p.ready = p.have && drainProblem(h, f) == ""; spots.insertLast(p);
 }
 string drainProblem(Host@ h, int f)
 {
@@ -281,7 +279,7 @@ string drainProblem(Host@ h, int f)
 /// Every frame: where the markers are on the screen, and which one the crosshair means
 void aimSpots(BeamClass@ t)
 {
-    bool working = tool == T_WRENCH || kindOf(carriedKind()) >= 0; if (!working || menuId != "" || screen != SCR_NONE) { if (spots.length() > 0 || @aim != null) forgetSpots(); return; }
+    bool panIn = carriedKind() == "drain_pan", working = tool == T_WRENCH || kindOf(carriedKind()) >= 0 || panIn; if (!working || menuId != "" || screen != SCR_NONE) { if (spots.length() > 0 || @aim != null) forgetSpots(); return; }
     bool busy = holdTime > 0.f && holdId == askId && @aim != null; askId = ""; if (now - scanAt > 0.14f && !busy) { scanAt = now; scanSpots(t); }
     @aim = null; if (spots.length() == 0) { aimId = ""; return; }
     DS = game.getDisplaySize(); U = DS.y / 1080.f; vector3 cam = game.getCameraPosition(), dir_ = game.getCameraDirection(), hand = pos + fwd * 0.45f + vector3(0, 1.05f, 0); vector2 mid = DS * 0.5f; string k = carriedKind(); bool lift_ = k != "" && heavyKind(k);
@@ -290,7 +288,7 @@ void aimSpots(BeamClass@ t)
     float first = 99.f;
     for (uint i = 0; i < spots.length(); i++)
     {
-        Spot@ p = spots[i]; Host@ h = p.h; vector3 me_ = h.local(eyes), ha = h.local(hand); p.under = -1; p.more = 0; p.hit = false; p.off = p.score = 9999.f;
+        Spot@ p = spots[i]; Host@ h = p.h; vector3 me_ = h.local(eyes), ha = h.local(hand); p.under = -1; p.more = 0; p.hit = false; p.off = p.score = 9999.f; if (panIn && (p.s < 1000 || !p.have)) { p.seen = false; continue; }
         // wide parts keep their marker on your side
         vector3 c = (p.lo + p.hi) * 0.5f, z = p.hi - p.lo; if (z.x > 1.f) c.x = slide(me_.x, p.lo.x, p.hi.x, 0.6f); if (z.z > 0.42f && abs(c.z) < 0.15f) c.z = slide(me_.z * 3.f, p.lo.z, p.hi.z, p.s == S_ENGINE ? 0.1f : 0.62f); p.lp = c; p.at = h.world(c);
         vector3 q(beyond(ha.x, p.lo.x, p.hi.x), beyond(ha.y, p.lo.y, p.hi.y) * 0.35f, beyond(ha.z, p.lo.z, p.hi.z)); p.d = q.length();
@@ -306,7 +304,7 @@ void aimSpots(BeamClass@ t)
     {
         Spot@ p = spots[i]; if (!p.seen) continue; bool shown_ = p.s == favSlot && @p.h.t != null && p.reach; float sc = p.off < 34.f ? p.off + (first < 90.f ? clamp(((p.at - cam).length() - first) * 40.f, 0.f, 45.f) : 0.f) : shown_ ? 230.f + p.off * 0.6f : 9999.f;
         if (p.hit) { vector3 z = p.hi - p.lo; float v = 36.f + 60.f * pow(z.x * z.y * z.z, 0.3333f) + 120.f * (p.score - first); if (v < sc) sc = v; }
-        if (sc > 9000.f) { p.score = 9999.f; continue; }
+        if (sc > 9000.f || (p.d > ARM + 0.8f && p.s != favSlot)) { p.score = 9999.f; continue; }      // nothing about what is on the far side of the truck
         if (!p.reach) sc += 45.f; if (!p.ready) sc += 12.f; if (p.s == favSlot && @p.h.t != null) sc -= 90.f; if (p.id() == aimId) sc -= busy ? 9999.f : 8.f; p.score = sc;
     }
     Spot@ best = null; for (uint i = 0; i < spots.length(); i++) if (spots[i].score < 700.f && (@best == null || spots[i].score < best.score)) @best = spots[i];
@@ -341,7 +339,8 @@ string cardVerb = "";
 void askFor(Spot@ p)
 {
     askId = ""; cardVerb = ""; if (!p.ready) return; float kg = 0.f; string who = @p.h.t == null ? "s" + p.h.on.getId() : "t";
-    if (p.s >= 1000) { cardVerb = "drain the " + (p.s == F_OIL ? "oil" : p.s == F_WATER ? "coolant" : "fluid"); askId = "drain:" + p.s; kg = 45.f; }
+    if (carriedKind() == "drain_pan") { cardVerb = "slide the pan under it"; askId = "pan:" + p.s; }
+    else if (p.s >= 1000) { cardVerb = "drain the " + (p.s == F_OIL ? "oil" : p.s == F_WATER ? "coolant" : "fluid"); askId = "drain:" + p.s; kg = 45.f; }
     else if (p.have) { string k = p.h.r.kind[p.s]; kg = KD_KG[kindOf(k)]; cardVerb = heavyKind(k) ? "lift it out with the hoist" : "remove"; askId = "off:" + p.s + ":" + who; }
     else if (@p.fit != null)
     {
@@ -360,8 +359,7 @@ bool wrenchAction(BeamClass@ t, string id)
     array<string>@ f = id.split(":"); if (f.length() < 2) return false; int s = parseInt(f[1]);
     if (f[0] == "drain" && @t != null)
     {
-        Rig@ r = rigOf(t); float was = fluidIn(r, s); setFluid(r, s, 0.f); if (s == F_OIL) r.oilLife = 1.f; blockStart(r, t); play("part_off", pos, 0.8f); playFor("glug", clamp(was * 0.35f, 0.8f, 2.6f), pickPos, 0.6f);
-        say(qt(was) + " of " + lower(F_TITLE[s - 1000]) + " out"); scanAt = -9.f; saveSoon(); return true;
+        blockStart(rigOf(t), t); startDrain(t, s); scanAt = -9.f; return true;
     }
     if ((f[0] != "off" && f[0] != "fit") || f.length() < 3) return false;
     ItemClass@ stand = null; if (f[2] != "t") @stand = itemById(parseInt(f[2].substr(1))); Rig@ r = null; BeamClass@ on = null; if (@stand != null) @r = info(stand).eng; else if (f[2] == "t" && @t != null) { @r = rigOf(t); @on = t; } else return true;

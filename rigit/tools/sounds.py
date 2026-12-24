@@ -259,6 +259,10 @@ def misc():
     for w in np.arange(0, 1.6, .2):
         n = int(.16*SR); q = np.arange(n)/SR; f = r.uniform(170, 230)*(1+1.4*q/.16); b = np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*q/.16)**1.5; i = (int(w*SR)+np.arange(n)) % N; a[i] += r.uniform(.6, 1.)*b
     x = filt(r.normal(0, 1, N), bp(700, 3600, 1)); save('rigit_glug', a+.16*x/np.std(x), rms=.10)
+    r = seed('stream'); N = int(2.4*SR); a = np.zeros(N)                                   # a thin stream into a pan: a soft hiss and small round drops
+    for w in np.arange(0, 2.4, .031):
+        n = int(r.uniform(.02, .05)*SR); q = np.arange(n)/SR; f = r.uniform(420, 1250)*(1+2.2*q/(n/SR)); b = np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-q*70)*np.minimum(1, q/.003); i = (int((w+r.uniform(-.012, .012))*SR)+np.arange(n)) % N; a[i] += r.uniform(.2, 1.)*b
+    x = filt(r.normal(0, 1, N), bp(500, 2600, 1)); save('rigit_stream', a/np.std(a)+.35*x/np.std(x), rms=.07)
     r = seed('grind'); N = int(.6*SR); q = np.arange(N)/SR; x = filt(r.normal(0, 1, N), bp(900, 5200, 1)); g = np.abs(np.sin(2*np.pi*96*q+.8*np.sin(2*np.pi*7*q)))**3          # gear teeth skating over each other
     save('rigit_grind', (x/np.std(x)*(.25+g)+.8*sum(np.sin(2*np.pi*f*q+k) for k, f in enumerate((620, 1130, 1710, 2480)))*g)*np.minimum(1, q/.02)*np.minimum(1, (.6-q)/.10), .6)
     r = seed('switch'); a = np.zeros(int(.12*SR)); at(a, click(r, 1, .1, ((1100,.005,1),(2600,.003,.7),(400,.01,.5)), .6), 0); at(a, click(r, .5, .05, ((1500,.004,1),), .4), .022); save('rigit_switch', a, .4)

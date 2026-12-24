@@ -197,6 +197,21 @@ for x in (.14, .38): box(sub, M('dark'), (x-.02, x+.02, 0, .08, .03, .25)); box(
 box(sub, M('dark'), (.12, .40, .455, .485, .125, .155)); box(sub, M('white'), (.225, .295, .30, .37, .23, .245)); write_mesh(os.path.join(IT, 'rigit_compressor.mesh'), sub); item('compressor', 'rigit_compressor.mesh', (.52, .485, .28), 14)
 sub = {}; cyl(sub, M('red'), .011, [(.011, 0), (.011, 1.)], 8, 'x'); write_mesh(os.path.join(IT, 'rigit_hose.mesh'), sub)
 
+# changing fluids: a drain pan, what stands in it, what runs out of the plug (one unit long, hanging down), what is on the floor when there was no pan, and the drum for the old stuff
+FLUID = dict(oil=(.060,.042,.026), coolant=(.10,.46,.20), atf=(.52,.05,.05))
+open(os.path.join(IT, 'rigit_items.material'), 'a').write(''.join(f'material rigit_it_wet_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {r} {g} {b}\n      diffuse {r} {g} {b}\n      specular .75 .75 .75 60\n    }}\n  }}\n}}\n' for n, (r, g, b) in FLUID.items()))
+sub = {}; D = M('blue'); c = (.27, 0, .27); cyl(sub, D, .26, [(0, 0), (.215, 0), (.235, .02), (.250, .125), (.268, .132), (.268, .142), (.240, .142), (.222, .028), (0, .028)], 24, 'y', c=c)
+for z in (-1, 1): box(sub, D, (.21, .33, .118, .134, .27+z*.285-.02, .27+z*.285+.02))
+lo, hi = bounds(sub); sub = shift(sub, lo); PAN_C = (.27-lo[0], .27-lo[2]); write_mesh(os.path.join(IT, 'rigit_drain_pan.mesh'), sub); item('drain_pan', 'rigit_drain_pan.mesh', tuple(b-a for a, b in zip(lo, hi)), 2, DRUM)
+for n in FLUID:
+    w = 'rigit_it_wet_'+n; sub = {}; cyl(sub, w, .23, [(.222, -.004), (0, 0)], 24, 'y', c=(PAN_C[0], 0, PAN_C[1])); write_mesh(os.path.join(IT, f'rigit_panful_{n}.mesh'), sub)
+    sub = {}; cyl(sub, w, .01, [(.0075, 0), (.0055, -.25), (.0050, -1)][::-1], 8); write_mesh(os.path.join(IT, f'rigit_stream_{n}.mesh'), sub)
+    sub = {}; vs, fs = sub.setdefault(w, ([], [])); q = [(.86+.14*math.sin(3*a+1)*math.cos(2*a), a) for a in [2*math.pi*i/28 for i in range(28)]]; vs.append(((0, .003, 0), (0, 1, 0), (.5, .5)))
+    for k, h, n_ in ((.92, .003, (0, 1, 0)), (1., 0., None)): vs += [((r_*k*math.cos(a), h, r_*k*math.sin(a)), n_ or (.5*math.cos(a), .86, .5*math.sin(a)), (.5, .5)) for r_, a in q]
+    fs += [(0, 1+(i+1) % 28, 1+i) for i in range(28)]+[t for i in range(28) for t in ((1+i, 1+(i+1) % 28, 29+i), (1+(i+1) % 28, 29+(i+1) % 28, 29+i))]; write_mesh(os.path.join(IT, f'rigit_puddle_{n}.mesh'), sub)
+sub = {}; cyl(sub, M('dark'), .29, [(0, 0), (.285, 0), (.285, .28), (.297, .29), (.285, .30), (.285, .57), (.297, .58), (.285, .59), (.285, .87), (.270, .87), (.270, .85), (0, .85)], 20, 'y'); cyl(sub, M('yellow'), .2, [(.05, .85), (.06, .90), (.21, 1.00), (.22, 1.00), (.05, .88)], 16, 'y'); cyl(sub, M('yellow'), .286, [(.2875, .34), (.2875, .52)], 20, 'y')
+write_mesh(os.path.join(IT, 'rigit_waste_drum.mesh'), sub)
+
 # gas can: the first item made for the game, its mesh is kept as is
 GC = os.path.join(HERE, 'source_gascan')
 shutil.copy(os.path.join(GC, 'rigit_gascan.png'), IT); write_mesh(os.path.join(IT, 'rigit_gascan.mesh'), own(load_mesh('rigit_gascan.mesh', GC)))

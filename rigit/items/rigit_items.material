@@ -163,3 +163,39 @@ material rigit_item_glass
     }
   }
 }
+material rigit_it_wet_oil
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.06 0.042 0.026
+      diffuse 0.06 0.042 0.026
+      specular .75 .75 .75 60
+    }
+  }
+}
+material rigit_it_wet_coolant
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.1 0.46 0.2
+      diffuse 0.1 0.46 0.2
+      specular .75 .75 .75 60
+    }
+  }
+}
+material rigit_it_wet_atf
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.52 0.05 0.05
+      diffuse 0.52 0.05 0.05
+      specular .75 .75 .75 60
+    }
+  }
+}

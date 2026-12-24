@@ -1231,6 +1231,12 @@ rigit/glug
 	sound unpitched rigit_glug.wav
 }
 
+rigit/stream
+{
+	trigger_source repair
+	sound unpitched rigit_stream.wav
+}
+
 rigit/garage_door
 {
 	trigger_source repair

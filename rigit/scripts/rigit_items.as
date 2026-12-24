@@ -24,7 +24,7 @@ string itemTitle(string kind)
 {
     if (kind == "wheel") return "wheel";
     if (isWheel(kind)) return lower(kindTitle(kind));
-    if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) return "rim, " + sizeName(kind); if (kind == "compressor") return "air compressor";
+    if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) return "rim, " + sizeName(kind); if (kind == "compressor") return "air compressor"; if (kind == "drain_pan") return "drain pan";
     if (kind == "gascan") return "gas can";
     if (kind == "oil") return "jug of oil";
     if (kind == "coolant") return "jug of coolant";
