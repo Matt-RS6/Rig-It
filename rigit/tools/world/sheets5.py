@@ -23,7 +23,7 @@ def tiles():
     # bricks, 4 m a side: 8 cm courses are too fine to see, 16 look right
     r = y//21; off = (r % 2)*26; k = (x+off) % 52; g = np.random.default_rng(5).uniform(-26, 22, (25, 11)); a = 208+g[r % 25, ((x+off)//52) % 10]+noise((512, 512), 6, (128, 6)); m = ((y % 21) < 3) | (k < 3); save('brick', np.where(m[..., None], (236, 232, 226), G3(a)))
     # asphalt out of the road's own picture, so junctions match
-    rd = np.asarray(Image.open(os.path.join(os.environ.get('RIGIT', '/home/claude/rig-it'), 'resources/textures/road2.dds')).convert('RGB')).astype(np.float32)[100:235]; t = np.vstack([rd, rd[::-1]])[:256]; t = np.hstack([t, t[:, ::-1]])[:, :512]; save('asph', cv2.resize(t, (512, 512), interpolation=cv2.INTER_LINEAR))
+    import road_sheet; a = cv2.resize(road_sheet.asphalt(512, 141, (58, 61, 62)), (512, 512), interpolation=cv2.INTER_AREA); save('asph', a)
 
 def window(d, n, x, y, w, h, frame, glass, sill=None, bars=(1, 1), lit=None, rng=None, blind=True):
     d.rectangle([x, y, x+w, y+h], fill=frame); x0, y0, x1, y1 = x+3, y+3, x+w-3, y+h-3; d.rectangle([x0, y0, x1, y1], fill=glass)
@@ -122,11 +122,15 @@ def numbers():
         d.text((64, 48), str(n), font=F(ANT, sz), fill=(232, 228, 214), anchor='mm'); a = np.asarray(t).astype(float); w = r.random((24, 32)) < .06; w = np.kron(w, np.ones((4, 4)))[..., None]; t = Image.fromarray((a*(1-w*.45)+np.array(bg)*w*.45).astype('uint8')); x, y = k % 16*128, 1280+k//16*96; im.paste(t, (x, y)); ni.paste((0, 0, 0), (x, y, x+128, y+96))
     im.save(OUT+'rigit_b_parts.png'); ni.save(OUT+'rigit_b_parts_n.png')
 class Signs:
-    """A sheet of 4 x 32 signs, 512 x 128 each."""
-    def __init__(s): s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.ni = Image.new('RGB', (2048, 4096)); s.n = 0; s.cells = {}
-    def add(s, key, text, bg, fg, font=ANT, lit=.9, sub=None, border=None, arrow=None):
+    """A sheet of 4 x 32 signs, 512 x 128 each; small ones share a place, four to each."""
+    def __init__(s): s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.ni = Image.new('RGB', (2048, 4096)); s.n = 0; s.cells = {}; s.sub = []
+    def add(s, key, text, bg, fg, font=ANT, lit=.9, sub=None, border=None, arrow=None, small=False):
         if key in s.cells: return s.cells[key]
-        k, r = s.n % 4, s.n//4; s.n += 1; assert r < 32, 'sign sheet full'; x, y = k*512, r*128; t = Image.new('RGB', (512, 128), bg); d = ImageDraw.Draw(t)
+        if small and s.sub: x, y = s.sub.pop()
+        else:
+            k, r = s.n % 4, s.n//4; s.n += 1; assert r < 32, 'sign sheet full'; x, y = k*512, r*128
+            if small: s.sub = [(x+256, y+64), (x, y+64), (x+256, y)]
+        t = Image.new('RGB', (512, 128), bg); d = ImageDraw.Draw(t)
         if border: d.rectangle([5, 5, 506, 122], outline=border, width=5)
         sz = 104 if not sub else 66; W = 512-44-(70 if arrow else 0); cx = 256-(30 if arrow else 0)
         while d.textlength(text, font=F(font, sz)) > W: sz -= 2
@@ -136,9 +140,9 @@ class Signs:
             while d.textlength(sub, font=F(DJ, z)) > W: z -= 2
             d.text((cx, 99), sub, font=F(DJ, z), fill=fg, anchor='mm')
         if arrow: d.line([(440, 100), (484, 32)], fill=fg, width=13); d.polygon([(494, 14), (456, 34), (488, 56)], fill=fg)
-        s.im.paste(t, (x, y)); 
+        w, h = (256, 64) if small else (512, 128); t = t.resize((w, h), Image.LANCZOS) if small else t; s.im.paste(t, (x, y))
         if lit: s.ni.paste(t.point(lambda v: int(v*lit)), (x, y))
-        s.cells[key] = ((x+3)/2048, (y+3)/4096, (x+509)/2048, (y+125)/4096); return s.cells[key]
+        s.cells[key] = ((x+3)/2048, (y+3)/4096, (x+w-3)/2048, (y+h-3)/4096); return s.cells[key]
     def save(s): s.im.save(OUT+'rigit_b_signs.png'); s.ni.save(OUT+'rigit_b_signs_n.png')
 
 # what a building part is made of: sheet and colour

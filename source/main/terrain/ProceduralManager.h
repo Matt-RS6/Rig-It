@@ -44,6 +44,7 @@ struct ProceduralPoint: public RefCountingObject<ProceduralPoint>
         bwidth(orig.bwidth),
         bheight(orig.bheight),
         pillartype(orig.pillartype),
+        paint(orig.paint),
         comments(orig.comments){}
 
     virtual ~ProceduralPoint() override {};
@@ -55,6 +56,7 @@ struct ProceduralPoint: public RefCountingObject<ProceduralPoint>
     float bwidth = 0.f;
     float bheight = 0.f;
     int pillartype = 0;
+    int paint = 1;        //!< Rig It: which strip of rigit_road.dds, see RoadPaint.inl; 16 more turns it over
     std::string comments; //!< Comment line(s) preceding the point-line in the .TOBJ file.
 };
 

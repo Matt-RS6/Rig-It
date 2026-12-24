@@ -73,7 +73,9 @@ mountain_forest = S(0.95, 0.75, dm)*S(1750, 1500, hb)*S(0.25, 0.32, dm)    # the
 copses = S(.75, 1.15, big(61, 260)*.8+big(62, 90)*.5)*.85      # little woods between the fields
 hill_forest = np.maximum(patch*S(30, 120, hb), copses*S(3, 12, hb))
 base = np.clip(np.maximum(mountain_forest*(0.75+0.25*patch), hill_forest), 0, 1)*ok*clear
-conifer = S(450, 900, hb+big(53, 80)*120)
+_c = CASCADES; _q = np.hypot((u-_c[0])/_c[2], (v-_c[1])/_c[3])+.10*big(81, 40); casc = S(1.12, .88, _q)          # Cascades State Forest: dense, tall and dark, with a clearing here and there
+base = np.maximum(base, casc*(hb > 4)*(slope < 1.0)*S(6, 16, road_d)*S(5, 14, water_d)*(1-town)*(.80+.2*patch)*(1-.85*S(1.15, 1.5, big(82, 150))))
+conifer = np.maximum(S(450, 900, hb+big(53, 80)*120), casc*.92)
 # farm country: hedges and rows of trees between the lots, bushes at the edge of the woods
 lot, edge, h_ = parcels(B); farm = S(420, 300, hb)*S(4, 9, hb)*S(.16, .09, slope)*clear*(1-np.clip(base*3, 0, 1)); rim = S(20, 8, edge)
 rowk = h_(lot, lot//7, 3); hedge = farm*rim*(rowk < .5); trees_ = farm*rim*((rowk > .35) & (rowk < .7))

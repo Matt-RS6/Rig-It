@@ -259,6 +259,7 @@ void TObjParser::ProcessProceduralLine()
         &point.width, &point.bwidth, &point.bheight, obj_name.GetBuffer());
 
     point.rotation = this->CalcRotation(rot, m_rot_yxz);
+    if (char* mark = strchr(obj_name.GetBuffer(), '/')) { point.paint = atoi(mark + 1); *mark = 0; } // Rig It: "flat/2", the kind of road paint
 
          if (obj_name == "flat"             ) { point.type = RoadType::ROAD_FLAT;  }
     else if (obj_name == "left"             ) { point.type = RoadType::ROAD_LEFT;  }

@@ -227,6 +227,17 @@ for e in EXITS:
         if r['cls'] != 'interstate' or r['name'] != e['road']: continue
         s = arclen(r['xz']); k = int(np.argmin(np.linalg.norm(r['xz']-[e['x'], e['z']], axis=1))); q = s[k]+720
         if q < s[-1]-30: nsg += roadsign(SG['exit '+e['town']], r, q, 1, 7.2, 1.8, 3.2, 2.2, -1)
+for r in ROADS:                                      # the left lane ends where the carriageway goes on as a ramp
+    if r['cls'] == 'interstate' and r['one'][0]:
+        for q in (190, 420): nsg += roadsign(SG['lane left'], r, q, 1, 5.2, 1.3, 2.6, 2.0, -1)
+_c = np.array(CASCADES); _in = lambda p: np.hypot((p[:, 0]/W-_c[0])/_c[2], (p[:, 1]/W-_c[1])/_c[3]) < .97
+for r in ROADS:                                      # where a road goes into Cascades State Forest
+    if r['cls'] == 'ramp' or arclen(r['xz'])[-1] < 160 or r['cls'] == 'street' and r['zone'] < 4: continue
+    m = _in(r['xz']); s = arclen(r['xz'])
+    for i in np.flatnonzero(m[1:] != m[:-1]): 
+        fc = 1 if m[i+1] else -1
+        if fc == 1 and r['cls'] == 'interstate': continue           # they drive against the points there
+        nsg += bool(roadsign(SG['cascades'], r, float(np.clip(s[i], 20, s[-1]-20)), 1, 5.0, 1.25, 1.1, 2.4, fc))
 def hung(cell, r, q, w, h, y):
     """Over the lanes, from the roof of a tunnel; read by the traffic, which runs against the points"""
     s = arclen(r['xz']); k = int(np.clip(np.searchsorted(s, q), 1, len(s)-1)); a, b = r['xz'][k-1], r['xz'][k]; t = -unit(b-a) if 'unit' in globals() else -(b-a)/np.linalg.norm(b-a); f = (q-s[k-1])/(s[k]-s[k-1]); O = a+(b-a)*f

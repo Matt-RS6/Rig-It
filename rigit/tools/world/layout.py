@@ -33,7 +33,20 @@ CITIES = {
     "Gull Bay":    (0.47,  0.900, "town",   0.017),
     "Sandhaven":   (0.56,  0.912, "town",   0.016),
     "Cedar Point": (0.6320, 0.8960, "town",   0.015),
+    # small towns in between, new ones always at the end: jobs and saves count them in this order
+    "Copper Fork":   (0.3117, 0.6717, "town", 0.0115),
+    "Sweetwater":    (0.4374, 0.6689, "town", 0.0115),
+    "Alder Creek":   (0.4958, 0.6680, "town", 0.0110),
+    "Maple Bend":    (0.5897, 0.7228, "town", 0.0120),
+    "Whitecap":      (0.8466, 0.3480, "town", 0.0120),
+    "Haldane":       (0.6336, 0.1643, "town", 0.0115),
+    "Calder Falls":  (0.6125, 0.5098, "town", 0.0110),
+    "Cape Ironwood": (0.1672, 0.6150, "town", 0.0115),
+    "Pelican Point": (0.6555, 0.8342, "town", 0.0115),
+    "Sunfield":      (0.4213, 0.7589, "town", 0.0110),
 }
+NEW_TOWNS = list(CITIES)[14:]
+CASCADES = (.768, .338, .070, .072)      # Cascades State Forest, north of Harbor City: middle and half width, half height
 CAPITOL = (0.235, 0.705)
 DOWNTOWN = (0.835, 0.885, 0.49, 0.545)   # u0,u1,v0,v1 of the dense grid by the shore
 

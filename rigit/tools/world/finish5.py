@@ -8,7 +8,7 @@ from shapely.geometry import LineString
 from scipy.spatial.transform import Rotation
 T0 = time.time(); arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
 RD, LINE, SYSR, _, _, RAMPS, TERM, ENDS, EXITS = pickle.load(open('stage3.pkl', 'rb'))
-CLASS['state'].update(width=8.0); CLASS['arterial'].update(width=13.0); CLASS['street'].update(width=8.6)
+CLASS['state'].update(width=7.6); CLASS['arterial'].update(width=13.0); CLASS['street'].update(width=7.8)
 GM = {'state': .095, 'arterial': .075, 'street': .11}; LAM = {'state': 70., 'arterial': 50., 'street': 36.}
 
 # points: a little level piece on either side of every crossing
@@ -130,6 +130,19 @@ for r in ENDS:
 print(len(ROADS), 'roads, %.0f km, %d points; steepest exit ramp %.1f%%' % (sum(arclen(r['xz'])[-1] for r in ROADS)/1000, sum(len(r['xz']) for r in ROADS), 100*max(np.abs(np.gradient(r['y'])/8).max() for r in RAMPS)))
 
 import planes; JUNC = planes.tilt(ROADS); pickle.dump(JUNC, open('plates.pkl', 'wb'))
+unit = lambda v: v/(np.linalg.norm(v)+1e-9)
+# a carriageway that goes on as a ramp gets narrower: its left lane has ended before that (traffic.py ends it, paint.py paints it)
+TAPER = 115.
+RE = np.array([r['xz'][e] for r in ROADS if r['cls'] == 'ramp' for e in (0, -1)]); RY = np.array([r['y'][e] for r in ROADS if r['cls'] == 'ramp' for e in (0, -1)]); RT = np.array([unit(r['xz'][a]-r['xz'][b]) for r in ROADS if r['cls'] == 'ramp' for a, b in ((0, 1), (-1, -2))]); n_t = 0
+for r in ROADS:
+    r['w'] = np.full(len(r['xz']), float(r['width'])); r['one'] = [False, False]
+    if r['cls'] != 'interstate': continue
+    s = arclen(r['xz'])
+    for e, a, b in ((0, 0, 1), (1, -1, -2)):
+        p = r['xz'][a]; h = unit(p-r['xz'][b]); d = np.linalg.norm(RE-p, axis=1)
+        if not ((d < 6) & (np.abs(RY-r['y'][a]) < 1.5) & (RT@h < -.95)).any(): continue
+        q = np.clip(((s if e == 0 else s[-1]-s)-8)/(TAPER-8), 0, 1); q = q*q*(3-2*q); r['w'] = np.minimum(r['w'], CLASS['ramp']['width']+q*(r['width']-CLASS['ramp']['width'])); r['one'][e] = True; n_t += 1
+print(n_t, 'ends of a carriageway narrowed to a ramp')
 # ------------------------------------------------------------------ the ground
 order = {'street': 0, 'arterial': 1, 'state': 2, 'interstate': 3, 'ramp': 4}; segs = []
 for r in sorted(ROADS, key=lambda r: order[r['cls']]):
@@ -155,12 +168,12 @@ for r, ok_ in zip(ROADS, OPEN):
     out += ['begin_procedural_roads', '  smoothing_num_splits 0', '  collision_enabled true']
     for i in range(len(p)):
         yaw = math.degrees(math.atan2(-a_[i, 1], a_[i, 0])); tip = euler(yaw, r['bank'][i])
-        if r['tunnel'][i]: out.append('  %.2f, %.2f, %.2f, 0, %.2f, 0, %.1f, %.1f, %.2f, both' % (p[i, 0], yy[i]+.05, p[i, 1], yaw, r['width'], .6, .9))
-        else: out.append('  %.2f, %.3f, %.2f, %s, %.1f, %.1f, %.2f, %s' % (p[i, 0], yy[i]+.05+li, p[i, 1], tip, r['width'], r['bwidth'], .6, walls.NAME[(bool(ok_[i, 0]), bool(ok_[i, 1]))] if br[i] else 'flat'))
+        if r['tunnel'][i]: out.append('  %.2f, %.2f, %.2f, 0, %.2f, 0, %.2f, %.1f, %.2f, both' % (p[i, 0], yy[i]+.05, p[i, 1], yaw, r['w'][i], .6, .9))
+        else: out.append('  %.2f, %.3f, %.2f, %s, %.2f, %.1f, %.2f, %s' % (p[i, 0], yy[i]+.05+li, p[i, 1], tip, r['w'][i], r['bwidth'], .6, walls.NAME[(bool(ok_[i, 0]), bool(ok_[i, 1]))] if br[i] else 'flat'))
     out.append('end_procedural_roads')
 open('roads.tobj', 'w').write('\n'.join(out)+'\n')
 json.dump([dict(name=r['name'], cls=r['cls'], xz=np.round(r['xz'], 1).tolist(), divided=r['divided'], zone=int(r['zone']), town=r['town']) for r in ROADS], open('roads.json', 'w')); json.dump(EXITS, open('exits.json', 'w'))
-pickle.dump([{k: r[k] for k in ('name', 'cls', 'xz', 'y', 'width', 'bwidth', 'zone', 'town', 'bridge', 'jn', 'bank')} for r in ROADS], open('roads5.pkl', 'wb'))
+pickle.dump([{k: r[k] for k in ('name', 'cls', 'xz', 'y', 'width', 'bwidth', 'zone', 'town', 'bridge', 'jn', 'bank', 'w', 'one', 'divided')} for r in ROADS], open('roads5.pkl', 'wb'))
 bores = []
 for r in ROADS:
     i = np.flatnonzero(r['tunnel'])

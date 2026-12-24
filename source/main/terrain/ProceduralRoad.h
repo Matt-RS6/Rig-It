@@ -69,6 +69,7 @@ public:
     ProceduralRoad();
     virtual ~ProceduralRoad() override;
 
+    int paint = 1; //!< Rig It: see ProceduralPoint
     void addBlock(Ogre::Vector3 pos, Ogre::Quaternion rot, RoadType type, float width, float bwidth, float bheight, int pillartype = 1);
     /**
      * @param p1 Top left point.
@@ -129,6 +130,7 @@ private:
     float lastwidth = 0.f;
     RoadType lasttype;
     int mid = 0;
+    double run = 0.0, lastrun = 0.0;   //!< Rig It: metres along the road, so the dashes go on from piece to piece
     bool collision = true; //!< Register collision triangles?
     std::vector<int> registeredCollTris;
 };

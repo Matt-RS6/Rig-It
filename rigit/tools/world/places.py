@@ -9,5 +9,6 @@ L += ['    vector3(%.1f, %.1f, %.1f)%s  // %s' % (s['x'], s['y']+OFF, s['z'], ',
 L += ['array<float> GAS_YAW = {' + ', '.join('%.1f' % s['yaw'] for s in S) + '};', '',
       '// Stations on other maps (kept out of the generated list above)', 'array<vector3> EXTRA_STATIONS = {', '    vector3(560.0, 0.0, 500.0)  // test level', '};', '']
 out = WORLD+'/rigit_places.as'
+L.append('const array<string> TOWN = {%s};' % ', '.join('"%s"' % t for t in CITIES))
 L.append('// where the names of the towns go on the map, as a share of its width\nconst array<float> TOWN_U = {%s}, TOWN_V = {%s};\n' % (', '.join('%.4ff' % v[0] for v in CITIES.values()), ', '.join('%.4ff' % v[1] for v in CITIES.values())))
 open(out, 'w').write('\n'.join(L))

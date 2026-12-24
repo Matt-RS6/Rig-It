@@ -42,10 +42,11 @@ CIV = {k: S.add('civ '+k, t, bg, fg, border=fg) for k, t, bg, fg in (('police', 
 GREEN = (18, 92, 62); POP = {'Harbor City': '1,480,000', 'Westfield': '212,000'}
 TOWNS = {t: S.add('town '+t, t.upper(), GREEN, W_, DJ, .35, 'POP. '+POP.get(t, '{:,}'.format(2100+(sum(map(ord, t))*37) % 9000)), W_) for t in CITIES}
 WT = {t: S.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT, .5) for t in CITIES if CITIES[t][2] == 'town'}
-SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state'}, key=lambda n: int(n[3:])); SHLD = {n: S.add('sr '+n, ('COUNTY ROAD ' if n[0] == 'C' else 'STATE ROUTE ')+n[3:], (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22)) for n in SR}
+SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state'}, key=lambda n: int(n[3:])); SHLD = {n: S.add('sr '+n, ('COUNTY ROAD ' if n[0] == 'C' else 'STATE ROUTE ')+n[3:], (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22), small=True) for n in SR}
 EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arrow=True) for t in sorted({e['town'] for e in EXITS})}
 BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
-WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
+WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('lane left', 'LEFT LANE ENDS', 'MERGE RIGHT'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
+S.add('cascades', 'CASCADES', (92, 58, 34), (240, 222, 176), DJ, .3, sub='STATE FOREST', border=(240, 222, 176))
 sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
 TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []; ROOMS = []; PARK = []; DRV = []; AT = [None]

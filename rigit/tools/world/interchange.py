@@ -91,10 +91,10 @@ def trumpet(LINE, S, at_end, M, X, R=50., Rd=130., phi=36., R3=150.):
     s = arclen(line); print('  %s onto %s at %.0f, %.0f: bend %.0f m, S steepest %.1f%%, up to %.0f m over the land' % (S, M, *F.X, Rr, 100*np.abs(np.diff(z)/np.diff(s))[n0:].max(), (z-g)[len(a):].max()))
     LINE[S] = tuple(v if at_end else v[::-1] for v in (line, z, bridge, tun)); o = np.argsort(r_[len(a):]); yS = lambda r: np.interp(r, r_[len(a):][o], z[len(a):][o])
     A = math.radians(phi); L1 = (R+(R+2*O)*math.cos(A)-R3*(1-math.cos(A)))/math.sin(A); out = []
-    out.append(ramp(F, 'trumpet ramp', Path(-(Rd+SIDE+135), IN, 0).shift(SIDE-IN).go(80).turn(90, Rd).go(60).shift(IN-SIDE), yS))                              # M forward -> S out: right turn
-    out.append(ramp(F, 'trumpet ramp', Path(IN, SIDE+Rd+115, -90).shift(SIDE-IN).go(60).turn(90, Rd).go(80).shift(IN-SIDE), yS))                                # S in -> M forward: right turn
+    out.append(ramp(F, 'trumpet ramp', Path(-(Rd+SIDE+235), IN, 0).shift(SIDE-IN).go(180).turn(90, Rd).go(60).shift(IN-SIDE), yS))                              # M forward -> S out: right turn
+    out.append(ramp(F, 'trumpet ramp', Path(IN, SIDE+Rd+115, -90).shift(SIDE-IN).go(60).turn(90, Rd).go(250).shift(IN-SIDE, 80), yS))                                # S in -> M forward: right turn
     out.append(ramp(F, 'trumpet loop', Path(175, -IN, 180).shift(SIDE-IN).go(175-55+O+R).turn(270, R).go(14), yS))                                                # M back -> S out: the loop
-    out.append(ramp(F, 'trumpet ramp', Path(O, -(over-14), -90).go(14).turn(-(90+phi), R+2*O).go(max(L1, 1)).turn(phi, R3).go(110).shift(IN-SIDE), yS))           # S in -> M back: round the loop
+    out.append(ramp(F, 'trumpet ramp', Path(O, -(over-14), -90).go(14).turn(-(90+phi), R+2*O).go(max(L1, 1)).turn(phi, R3).go(250).shift(IN-SIDE, 80), yS))           # S in -> M back: round the loop
     return out
 def wye(LINE, S, M, j):
     """S leaves M at a small angle, in the direction of M. Only the two natural movements, as real ones in the mountains: S in -> M back joins from the
@@ -103,7 +103,7 @@ def wye(LINE, S, M, j):
     def local(p): d = p-F.X; return np.array([d@F.t, d@F.n])
     def bez(a, ha, b, hb, k): L = np.linalg.norm(b-a); u = np.linspace(0, 1, max(8, int(L/5)))[:, None]; return (1-u)**3*a+3*(1-u)**2*u*(a+ha*L*k)+3*(1-u)*u*u*(b-hb*L*k)+u**3*b
     hl = np.array([h@F.t, h@F.n]); E = np.array([1., 0]); res = []; z0 = float(y[0])
-    a, b = local(inn), np.array([-560., -SIDE]); q = bez(a, -hl, b, -E, .36); path = Path(*b, 180); path.p = [np.array(v) for v in q]; path.go(90).shift(IN-SIDE); res.append((path.pts(), 'wye ramp', None))
+    a, b = local(inn), np.array([-560., -SIDE]); q = bez(a, -hl, b, -E, .36); path = Path(*b, 180); path.p = [np.array(v) for v in q]; path.go(230).shift(IN-SIDE, 80); res.append((path.pts(), 'wye ramp', None))
     b = local(out_); st = Path(-700, IN, 0).shift(SIDE-IN).go(190); a = st.p[-1]; q = bez(a, E, b, hl, .38); st.p += [np.array(v) for v in q[1:]]; res.append((st.pts(), 'wye flyover', CLEAR)); out = []
     for q, name, over in res[::-1]:
         p = F.world(q); far_ = 24 if over else 0; nq = len(q)

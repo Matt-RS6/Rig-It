@@ -39,6 +39,10 @@ using namespace Ogre;
 using namespace RoR;
 
 static int id_counter = 0;
+#include "RoadPaint.inl"
+static const int ROAD_KINDS = sizeof(ROAD_PAINT) / sizeof(ROAD_PAINT[0]);
+/// Up and down over a strip of the sheet, turning round at its edges
+static float OnStrip(const float* strip, float f) { f = std::fmod(std::abs(f), 2.f); return strip[0] + (strip[1] - strip[0]) * (f > 1.f ? 2.f - f : f); }
 
 /// Rig It: does somebody drive where this pillar would stand? Bridges got one every few yards, no matter what runs below.
 /// The lanes of the traffic know every road (rigit_traffic.bin, see gameplay/Traffic); they are read once per terrain, for the first bridge.
@@ -52,16 +56,16 @@ static bool SomebodyDrivesHere(Vector3 const& at)
         if (ResourceGroupManager::getSingleton().resourceExists(group, "rigit_traffic.bin"))
         {
             DataStreamPtr f = ResourceGroupManager::getSingleton().openResource("rigit_traffic.bin", group); struct { char tag[4]; uint32 version, count; } head;
-            if (f->read(&head, 12) == 12 && memcmp(head.tag, "RITR", 4) == 0 && head.version == 1 && head.count < 200000) for (uint32 i = 0; i < head.count; i++)
+            if (f->read(&head, 12) == 12 && memcmp(head.tag, "RITR", 4) == 0 && head.version == 2 && head.count < 200000) for (uint32 i = 0; i < head.count; i++)
             {
-                unsigned char a[4]; uint16 n[2]; int32 node; f->read(a, 4); f->read(n, 4); if (f->read(&node, 4) != 4) break; Vector3 last;
+                unsigned char a[4]; uint16 n[2]; int32 node; f->read(a, 4); f->read(n, 4); if (f->read(&node, 4) != 4) break; Vector3 last; unsigned char more[28]; f->read(more, 28);
                 for (int k = 0; k < n[0]; k++)
                 {
                     float q[3]; f->read(q, 12); const Vector3 p(q[0], q[1], q[2]); const int steps = k ? 1 + (int)(p.distance(last) / 1.5f) : 1;
                     for (int j = 1; j <= steps; j++) { const Vector3 m = k ? last + (p - last) * ((float)j / steps) : p; std::vector<float>& c = s_driven[DrivenCell(m.x, m.z)]; if (c.empty() || std::abs(c.back() - m.y) > 0.5f) c.push_back(m.y); }
                     last = p;
                 }
-                f->skip(4 * n[1]);
+                f->skip(4 * n[1] + 8 * more[25]);
             }
         }
     }
@@ -263,7 +267,7 @@ void ProceduralRoad::addBlock(Vector3 pos, Quaternion rot, RoadType type, float 
     Vector3 pts[8];
     if (!first)
     {
-        Vector3 lpts[8];
+        Vector3 lpts[8]; lastrun = run; run = std::fmod(run, (double)ROAD_LONG); lastrun = run; run += Vector2(pos.x - lastpos.x, pos.z - lastpos.z).length();
         if (type == RoadType::ROAD_MONORAIL)
             pos.y += 2;
 
@@ -588,27 +592,15 @@ void ProceduralRoad::textureFit(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4, 
             Vector3 trv = forward * (ps[i] - pref1);
             if (texfit == TextureFit::TEXFIT_BRICKWALL)
             {
-                float ty = 0.746 - trv.y * 0.25 / 4.5;
-                // fix overlapping
-                if (ty > 1)
-                    ty = 1;
-                texc[i] = Vector2(trv.x / 10.0, ty);
+                texc[i] = Vector2(trv.x / 10.0, OnStrip(ROAD_BLOCKS, trv.y / 4.5f));
             }
             if (texfit == TextureFit::TEXFIT_CONCRETEWALL)
             {
-                // fix overlapping
-                float ty = 0.496 - (trv.y - 0.7) * 0.25 / 4.5;
-                if (ty > 1)
-                    ty = 1;
-                texc[i] = Vector2(trv.x / 10.0, ty);
+                texc[i] = Vector2(trv.x / 10.0, OnStrip(ROAD_CONCRETE, (trv.y - 0.7f) / 4.5f));
             }
             if (texfit == TextureFit::TEXFIT_CONCRETEWALLI)
             {
-                float ty = 0.496 + trv.y * 0.25 / 4.5;
-                // fix overlapping
-                if (ty > 1)
-                    ty = 1;
-                texc[i] = Vector2(trv.x / 10.0, ty);
+                texc[i] = Vector2(trv.x / 10.0, OnStrip(ROAD_CONCRETE, trv.y / 4.5f));
             }
         }
         return;
@@ -648,41 +640,20 @@ void ProceduralRoad::textureFit(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4, 
             {
                 if (i == 0)
                     trvrefz = trv.z;
-                texc[i] = Vector2(trv.x / 10.0, 0.621 + (trv.z - trvrefz) * 0.25 / 4.5);
+                texc[i] = Vector2(trv.x / 10.0, OnStrip(ROAD_CONCRETE, 0.5f + (trv.z - trvrefz) / 4.5f));
             }
             else
             {
-                float v1 = 0.072;
-                float v2 = 0.423;
-                if (texfit == TextureFit::TEXFIT_ROADS1)
-                {
-                    v1 = 0.001;
-                    v2 = 0.036;
-                };
-                if (texfit == TextureFit::TEXFIT_ROADS2)
-                {
-                    v1 = 0.036;
-                    v2 = 0.072;
-                };
-                if (texfit == TextureFit::TEXFIT_ROADS3)
-                {
-                    v1 = 0.423;
-                    v2 = 0.458;
-                };
-                if (texfit == TextureFit::TEXFIT_ROADS4)
-                {
-                    v1 = 0.458;
-                    v2 = 0.493;
-                };
-                if (texfit == TextureFit::TEXFIT_CONCRETEUNDER)
-                {
-                    v1 = 0.496;
-                    v2 = 0.745;
-                };
-                if (i < 2)
-                    texc[i] = Vector2(trv.x / 10.0, v1);
-                else
-                    texc[i] = Vector2(trv.x / 10.0, v2);
+                const float* strip = ROAD_PAINT[std::min(std::max(paint & 15, 0), ROAD_KINDS - 1)]; float v1 = strip[0], v2 = strip[1];
+                if (paint & 16) std::swap(v1, v2);
+                if (texfit == TextureFit::TEXFIT_ROADS1) { v1 = ROAD_S1[0]; v2 = ROAD_S1[1]; }
+                if (texfit == TextureFit::TEXFIT_ROADS2) { v1 = ROAD_S2[0]; v2 = ROAD_S2[1]; }
+                if (texfit == TextureFit::TEXFIT_ROADS3) { v1 = ROAD_S3[0]; v2 = ROAD_S3[1]; }
+                if (texfit == TextureFit::TEXFIT_ROADS4) { v1 = ROAD_S4[0]; v2 = ROAD_S4[1]; }
+                if (texfit == TextureFit::TEXFIT_CONCRETEUNDER) { v1 = ROAD_CONCRETE[0]; v2 = ROAD_CONCRETE[1]; }
+                // along the middle of the road, not the slanted end of a piece in a curve: corners 1 and 2 lie at the last point
+                const float u = (float)((i == 1 || i == 2 ? lastrun : run) / ROAD_LONG);
+                texc[i] = Vector2(u, i < 2 ? v1 : v2);
             }
         }
         return;

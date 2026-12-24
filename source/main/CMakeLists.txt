@@ -33,6 +33,7 @@ set(SOURCE_FILES
         gameplay/TyrePressure.{h,cpp}
         gameplay/VehicleAI.{h,cpp}
         gameplay/Traffic.{h,cpp}
+        gameplay/TrafficDrivers.cpp
         gameplay/TrafficCar.{h,cpp}
         gameplay/Interiors.{h,cpp}
         gameplay/People.{h,cpp}

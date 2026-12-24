@@ -14,12 +14,13 @@ def noise(seed, cells, octaves=5, gain=.5, ridged=False, warp=None):
         o += a*((1-2*np.abs(np.clip(z*.5, -1, 1))) if ridged else z); t += a; a *= gain
     return o/t
 yy, xx = np.mgrid[0:n, 0:n].astype(np.float32); wrp = (xx+noise(3, 9, 3)*70, yy+noise(4, 9, 3)*70)
-# where the land may change: not near roads and towns, not on the beach
-R = pickle.load(open('roads5.pkl', 'rb')); m = np.full((n, n), 255, np.uint8); mg = m.copy()
+# where the land may change: not near roads and towns, not on the beach. roads_v6.pkl: the roads as they were on the old land, a copy of roads5.pkl made once
+R = pickle.load(open('roads_v6.pkl', 'rb')); m = np.full((n, n), 255, np.uint8); mg = m.copy()
 for r in R:
     gorge = r['name'] == 'I-75' and r['xz'][:, 1].min() < 9000
     if gorge: k = r['xz'][:, 1] < 13200; cv2.polylines(mg, [np.round(r['xz'][k]/cell).astype(np.int32).reshape(-1, 1, 2)], False, 0, 1); cv2.polylines(m, [np.round(r['xz'][~k]/cell).astype(np.int32).reshape(-1, 1, 2)], False, 0, 1)
     else: cv2.polylines(m, [np.round(r['xz']/cell).astype(np.int32).reshape(-1, 1, 2)], False, 0, 1)
+for t in NEW_TOWNS: cu_, cv__, _k, r_ = CITIES[t]; cv2.circle(m, (int(cu_*W/cell), int(cv__*W/cell)), int(r_*W*1.5/cell), 0, -1)
 dist = lambda q: cv2.distanceTransform(q, cv2.DIST_L2, 5)*cell
 d_road, d_g = dist(m), dist(mg); land = h0 > .5; d_sea = np.load('coastdist.npy')[::D, ::D].astype(np.float32); d_main = dist_to_lines([spline(GORGE, 25)])[::D, ::D]
 S_ = lambda a, b, t: (lambda x: x*x*(3-2*x))(np.clip((t-a)/(b-a), 0, 1))
@@ -53,4 +54,12 @@ H = H*(1-F*S(.35, .8, st))+cv2.GaussianBlur(H, (0, 0), 1.6)*F*S(.35, .8, st)
 bend = fbm(61, 60, 3)*12+fbm(62, 14, 2)*40; T = 46.; z = (H+bend)/T; f = z-np.floor(z); bench = (np.floor(z)+(lambda k: k*k*(3-2*k))(np.clip((f-.2)/.6, 0, 1)))*T-bend
 s = S(.60, 1.0, st)*F*S(20, 60, H)*S(-.1, .9, fbm(65, 22, 3)); H = H*(1-.55*s)+bench*.55*s
 rib = fbm(63, 180, 4, .6); crag = 1-2*np.abs(np.clip(fbm(64, 420, 3, .6)*.6, -1, 1)); H += (rib*5+crag*4.5)*S(.35, .95, st)*F
-H = np.where(H0 < .5, H0, np.maximum(H, .9)); np.save('height.npy', H.astype(np.float32)); print('mountains: up to %.0f m, moved %.1f%% of the land' % (H.max(), 100*(np.abs(H-H0) > 3)[H0 > .5].mean()))
+H = np.where(H0 < .5, H0, np.maximum(H, .9))
+# level enough for a main street
+Y, X = np.mgrid[0:N, 0:N].astype(np.float32)*px
+for t in NEW_TOWNS:
+    cu_, cv__, _k, r_ = CITIES[t]; r_ = r_*W*1.25; d = np.hypot(X-cu_*W, Y-cv__*W); k = (d < r_) & (H > 1.5); A = np.stack([X[k]-cu_*W, Y[k]-cv__*W, np.ones(k.sum())], 1); c = np.linalg.lstsq(A, H[k], rcond=None)[0]; g = np.hypot(c[0], c[1]); f_ = min(1, .055/max(g, 1e-6))
+    P = np.maximum((X-cu_*W)*c[0]*f_+(Y-cv__*W)*c[1]*f_+c[2], 4.); w = np.clip((r_+420-d)/420, 0, 1); w = w*w*(3-2*w)*.82*np.clip((H+1)/6, 0, 1); H = H*(1-w)+P*w; print('  %-14s slope %.3f -> %.3f, %.0f m up' % (t, g, g*f_, c[2]))
+# a shoulder to turn round on, where SR-7 ends high on the mountain (VIEW in net5.py)
+cu_, cv__ = .4320*W, .4560*W; d = np.hypot(X-cu_, Y-cv__); w = np.clip((190-d)/115, 0, 1); w = w*w*(3-2*w); H = H*(1-w)+np.median(H[d < 60])*w
+np.save('height.npy', H.astype(np.float32)); print('mountains: up to %.0f m, moved %.1f%% of the land' % (H.max(), 100*(np.abs(H-H0) > 3)[H0 > .5].mean()))

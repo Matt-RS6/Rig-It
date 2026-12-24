@@ -1359,3 +1359,10 @@ rigit/traffic
 	near 3.2
 	sound 60 rigit_car_by.wav
 }
+
+rigit/carhorn
+{
+	trigger_source repair
+	near 6
+	sound 60 rigit_horn.wav
+}

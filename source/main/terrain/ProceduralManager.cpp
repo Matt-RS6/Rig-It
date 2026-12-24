@@ -145,7 +145,7 @@ void ProceduralManager::rebuildObjectMesh(ProceduralObjectPtr po)
             {
                 if (i_point == 0)
                 {
-                    po->road->addBlock(pp->position, pp->rotation, pp->type, pp->width, pp->bwidth, pp->bheight, pp->pillartype);
+                    po->road->paint = pp->paint; po->road->addBlock(pp->position, pp->rotation, pp->type, pp->width, pp->bwidth, pp->bheight, pp->pillartype);
                 }
                 else
                 {
@@ -158,14 +158,14 @@ void ProceduralManager::rebuildObjectMesh(ProceduralObjectPtr po)
                     const float smooth_bwidth = Math::lerp(prev_pp->bwidth, pp->bwidth, progress);
                     const float smooth_bheight = Math::lerp(prev_pp->bheight, pp->bheight, progress);
 
-                    po->road->addBlock(smooth_pos, smooth_rot, pp->type, smooth_width, smooth_bwidth, smooth_bheight, pp->pillartype);
+                    po->road->paint = pp->paint; po->road->addBlock(smooth_pos, smooth_rot, pp->type, smooth_width, smooth_bwidth, smooth_bheight, pp->pillartype);
                 }
             }
         }
         else
         {
             // smoothing off
-            po->road->addBlock(pp->position, pp->rotation, pp->type, pp->width, pp->bwidth, pp->bheight, pp->pillartype);
+            po->road->paint = pp->paint; po->road->addBlock(pp->position, pp->rotation, pp->type, pp->width, pp->bwidth, pp->bheight, pp->pillartype);
         }
     }
     po->road->finish(pGroupingSceneNode);

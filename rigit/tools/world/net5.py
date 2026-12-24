@@ -79,7 +79,8 @@ TOWN = {'Harbor City': (0, 200, 100, 4, 8, (0, 1.0, 1.75, 2.35)), 'Westfield': (
         'Pinecrest': (.35, 130, 110, 3, 4, (.35, 1., 1.7, 3.2)), 'Millbrook': (.0, 130, 110, 3, 4, (.35, .9, 1.5, 2.2)), 'Northshore': (.45, 130, 110, 3, 4, (.35, 1., 1.8, 2.8)),
         'Elk Ridge': (-.1, 130, 110, 3, 4, (.35, 1., 1.8, 2.8)), 'Dunmore': (.55, 130, 110, 3, 4, (.35, 1., 1.8, 3.4)), 'Fairhaven': (.1, 130, 110, 3, 4, (.35, 1.05, 1.9, 3.2)),
         'Southport': (-.55, 130, 110, 3, 4, (.35, 1., 1.8, 2.9)), 'Redfield': (.03, 140, 115, 3, 4, (.35, 1.05, 2.0, 4.4)), 'Seabright': (.15, 130, 110, 3, 4, (.35, 1., 1.8, 3.0)),
-        'Gull Bay': (.05, 130, 110, 3, 4, (.35, 1., 1.7, 2.6)), 'Sandhaven': (-.1, 130, 110, 3, 4, (.35, 1., 1.7, 2.6)), 'Cedar Point': (-.3, 130, 110, 3, 4, (.35, 1., 1.8, 3.0))}
+        'Gull Bay': (.05, 130, 110, 3, 4, (.35, 1., 1.7, 2.6)), 'Sandhaven': (-.1, 130, 110, 3, 4, (.35, 1., 1.7, 2.6)), 'Cedar Point': (-.3, 130, 110, 3, 4, (.35, 1., 1.8, 3.0)),
+        **{t: (a, 122, 100, 3, 3, (.42, .95, 1.45, 2.4)) for t, a in (('Copper Fork', .25), ('Sweetwater', -.15), ('Alder Creek', .12), ('Maple Bend', -.4), ('Whitecap', 1.05), ('Haldane', .32), ('Calder Falls', -.3), ('Cape Ironwood', 1.35), ('Pelican Point', .95), ('Sunfield', .05))}}
 # in metres along the two directions of the grid, from the middle of town
 DIAGONAL = {'Harbor City': [(-200, -400, -4600, -4800), (-400, -200, -5200, -2600), (-200, 600, -3800, 4200), (-600, 1000, -5000, 3200), (600, -300, 2000, -3100), (600, 600, 1800, 3000)],
             'Westfield': [(75, 75, 1500, 1500), (-75, 75, -1500, 1500), (75, -75, 1500, -1500), (-75, -75, -1500, -1500)]}
@@ -254,27 +255,28 @@ def xpt(iname, u, v):
     c = LINE[iname.strip('!')][0]; ok = np.flatnonzero(OKX[iname]) if iname[-1] != '!' else np.arange(3, len(c)-3); i = ok[np.argmin(np.linalg.norm(c[ok]-np.array([u, v])*W, axis=1))]; t = unit(c[min(i+2, len(c)-1)]-c[i-2]); return i, c[i], np.array([-t[1], t[0]])
 LEGS = [  # route, from, to, points on the way; ('I-80', u, v) crosses that interstate at an exit near there, ('I-75!', u, v) without one
     # ends: a town, a town's avenue nearest to a point, or '@' a road already there nearest to a point
-    ('SR-1', ('Harbor City', .905, .425), ('Northshore', .825, .29), [(.877, .37)]), ('SR-1', 'Northshore', 'Millbrook', [(.755, .185), (.69, .150), (.60, .128)]),
+    ('SR-1', ('Harbor City', .905, .425), 'Whitecap', []), ('SR-1', 'Whitecap', ('Northshore', .825, .29), []), ('SR-1', 'Northshore', 'Haldane', [(.755, .185), (.69, .150)]), ('SR-1', 'Haldane', 'Millbrook', [(.60, .128)]),
     ('SR-1', ('Southport', .775, .72), ('Harbor City', .84, .66), [(.806, .737), (.838, .700)]),
-    ('SR-1', 'Cedar Point', 'Southport', [(.683, .845), (.695, .795)]), ('SR-1', 'Sandhaven', 'Cedar Point', []), ('SR-1', 'Gull Bay', 'Sandhaven', []), ('SR-1', 'Seabright', 'Gull Bay', []), ('SR-1', 'Dunmore', 'Seabright', []),
-    ('SR-48', 'Westfield', 'Redfield', [(.33, .690), (.42, .665), (.50, .672), ('I-75', .574, .648)]),
-    ('SR-14', ('@SR-48', .325, .695), 'Elk Ridge', []),
+    ('SR-1', 'Cedar Point', 'Pelican Point', []), ('SR-1', 'Pelican Point', 'Southport', [(.695, .795)]), ('SR-1', 'Sandhaven', 'Cedar Point', []), ('SR-1', 'Gull Bay', 'Sandhaven', []), ('SR-1', 'Seabright', 'Gull Bay', []), ('SR-1', 'Dunmore', 'Seabright', []),
+    ('SR-48', 'Westfield', 'Copper Fork', []), ('SR-48', 'Copper Fork', 'Sweetwater', []), ('SR-48', 'Sweetwater', 'Alder Creek', []), ('SR-48', 'Alder Creek', 'Redfield', [('I-75', .574, .648)]),
+    ('SR-14', 'Copper Fork', 'Elk Ridge', []),
     ('SR-16', 'Elk Ridge', ('Pinecrest', .455, .560), [(.38, .575)]),
-    ('SR-21', ('Pinecrest', .49, .56), ('Harbor City', .72, .47), [(.545, .540), ('I-75N!', .6235, .5395), (.665, .505)]),
+    ('SR-21', ('Pinecrest', .49, .56), 'Calder Falls', [(.545, .540)]), ('SR-21', 'Calder Falls', ('Harbor City', .72, .47), [('I-75N!', .6235, .5395), (.665, .505)]),
     ('SR-30', 'Westfield', 'Dunmore', []),
-    ('SR-33', 'Seabright', 'Pinecrest', [('I-80', .400, .801), (.415, .700), ]),
-    ('SR-44', ('@SR-48', .545, .660), 'Pinecrest', [(.520, .610)]),
+    ('SR-33', 'Seabright', 'Sunfield', [('I-80', .400, .801)]), ('SR-33', 'Sunfield', 'Sweetwater', []), ('SR-33', 'Sweetwater', 'Pinecrest', []),
+    ('SR-44', 'Alder Creek', 'Pinecrest', [(.520, .610)]),
     ('SR-52', 'Fairhaven', 'Gull Bay', []),
-    ('SR-56', ('Fairhaven', .535, .83), ('Redfield', .62, .685), [('I-80', .566, .805), (.600, .735)]),
+    ('SR-56', ('Fairhaven', .535, .83), 'Maple Bend', [('I-80', .566, .805)]), ('SR-56', 'Maple Bend', ('Redfield', .62, .685), []),
     ('SR-58', 'Sandhaven', ('Redfield', .65, .69), [('I-80', .607, .789)]),
     ('SR-60', 'Southport', 'Redfield', []),
-    ('SR-40', 'Redfield', 'Harbor City', [('I-195', .700, .584)]),
+    ('SR-40', 'Redfield', 'Harbor City', [('I-195', .700, .584)]), ('SR-19', 'Cape Ironwood', 'Westfield', []),
     # county roads: neighbours have more than one way to each other
     ('CR-2', ('Westfield', .215, .745), ('Dunmore', .275, .795), []), ('CR-3', ('Westfield', .285, .72), ('Dunmore', .32, .795), []), ('CR-4', ('Dunmore', .30, .835), ('Seabright', .36, .885), []),
     ('CR-5', ('Seabright', .405, .875), ('Gull Bay', .452, .885), []), ('CR-6', ('Fairhaven', .475, .85), ('Gull Bay', .455, .88), []), ('CR-7', ('Fairhaven', .53, .845), ('Sandhaven', .55, .885), []),
     ('CR-8', ('Seabright', .39, .855), ('Fairhaven', .46, .825), []), ('CR-9', ('Sandhaven', .575, .905), ('Cedar Point', .615, .90), []), ('CR-10', ('Gull Bay', .49, .905), ('Sandhaven', .54, .915), []),
-    ('CR-11', ('Cedar Point', .65, .87), ('Southport', .72, .76), [(.665, .815)]), ('CR-12', ('Redfield', .665, .68), ('Southport', .72, .70), []), ('CR-14', ('Redfield', .67, .625), ('Harbor City', .72, .615), []),
+    ('CR-11', ('Pelican Point', .66, .823), ('Southport', .72, .76), []), ('CR-12', ('Redfield', .665, .68), ('Southport', .72, .70), []), ('CR-14', ('Redfield', .67, .625), ('Harbor City', .72, .615), []),
     ('CR-15', ('Southport', .765, .705), ('Harbor City', .79, .655), []), ('CR-16', ('Elk Ridge', .27, .625), ('Westfield', .245, .68), []), ('CR-17', ('Redfield', .605, .66), ('Fairhaven', .52, .80), []),
+    ('CR-18', ('Copper Fork', .32, .68), ('Sunfield', .41, .755), [(.37, .728)]), ('CR-19', ('Sunfield', .43, .757), ('Alder Creek', .492, .677), []), ('CR-20', ('Maple Bend', .60, .73), ('Southport', .72, .745), []), ('CR-21', ('Alder Creek', .50, .677), ('Fairhaven', .497, .812), [(.492, .745)]),
 ]
 from route import PRESET
 PRESET['route'] = dict(PRESET['connector'], blur=110, smax=.095, turn_w=.9, slope_w=1.2, side_w=.7, viaduct_max=450, kmax=30); PRESET['steep'] = dict(PRESET['route'], smax=.13)
@@ -351,11 +353,14 @@ for name, a, b, via in LEGS:
     line = resample(q, 20); STATE.append(dict(name=name, cls='state', xz=line, town='', zone=5, keep=True)); 
     i, j = (line[:, 0]/32).astype(int), (line[:, 1]/32).astype(int); m = np.zeros((M32, M32), np.float32); m[j, i] = 1; used = np.maximum(used, .55*cv2.GaussianBlur(cv2.dilate(m, np.ones((7, 7))), (0, 0), 2))
 print(len(STATE), 'state legs, %.0f km, %.0f s' % (sum(arclen(r['xz'])[-1] for r in STATE)/1000, time.time()-T0))
-# SR-7: the old hairpins up Mount Rigby, now starting at Pinecrest
-hp = OLDSR7['xz']; i0 = int(np.argmin(np.linalg.norm(hp-np.array([.40, .52])*W, axis=1))); up = hp[i0:]; A = gate('Pinecrest', up[0])
-cells, fails = pf_route('SR-7 Pinecrest', [A, up[0]], 'steep', 1, extra=np.clip(base+used, 0, None)); print('SR-7 fails', fails)
-line, _ = smooth_path(cells, 12); line[0] = A; top = up[-1]; t = unit(up[-1]-up[-4]); nn = np.array([-t[1], t[0]]); an = np.linspace(0, 2*math.pi*.97, 26); loop = top+t*20*np.sin(an)[:, None]+nn*20*(1-np.cos(an))[:, None]
-STATE.append(dict(name='SR-7', cls='state', xz=resample(np.vstack([line[:-1], up, loop[1:]]), 12), town='', zone=5, keep=True))
+# SR-7: up the shoulder of Mount Rigby from Pinecrest, to a place to turn round high over the island
+VIEW = np.array([.4320, .4560])*W; A = gate('Pinecrest', VIEW); MX = _noise(5, M32)*.6+.55*np.clip(base-_noise(9, M32), 0, None)
+g32 = hsample(cellp).reshape(M32, M32); bump = np.abs(g32-cv2.GaussianBlur(g32.astype(np.float32), (0, 0), 5)); MX = MX+np.clip(bump-25, 0, 160)/60.                          # along the shoulders, not across the ravines
+PRESET['climb'] = dict(PRESET['mountain'], blur=150, smax=.105, turn=6, turn_w=.10, slope_w=.8, side_w=1.4, kmax=26); cells, fails = pf_route('SR-7 Pinecrest', [A, VIEW], 'climb', 1, extra=MX); print('SR-7 fails', fails)
+line, _ = smooth_path(cells, 14); q = line.copy()
+for _ in range(5): q[1:-1] = (q[:-2]+2*q[1:-1]+q[2:])/4
+line = q; line[0] = A; top = line[-1]; t = unit(line[-1]-line[-4]); nn = np.array([-t[1], t[0]]); an = np.linspace(0, 2*math.pi*.97, 26); loop = top+t*20*np.sin(an)[:, None]+nn*20*(1-np.cos(an))[:, None]
+STATE.append(dict(name='SR-7', cls='state', xz=resample(np.vstack([line, loop[1:]]), 14), town='', zone=5, keep=True)); print('  SR-7: %.1f km, from %.0f to %.0f m' % (arclen(line)[-1]/1000, hsample(A[None])[0], hsample(top[None])[0]))
 
 # ------------------------------------------------------------------ where an interstate ends the two halves join and go on as a state road
 TERM = []; ENDS = []
@@ -380,7 +385,7 @@ for n, start in (('I-95', True), ('I-95', False), ('I-75N', False), ('I-80', Tru
     best = None
     for r in RD+STATE:
         if r['cls'] == 'street' and r.get('zone', 4) != 4: continue
-        if n == 'I-195' and r['town'] != 'Westfield': continue
+        if n == 'I-195' and r['town'] != 'Cape Ironwood': continue
         for k in range(0, len(r['xz']), 2):
             v = r['xz'][k]-T; d = np.linalg.norm(v)
             if d < 40: continue
@@ -449,7 +454,7 @@ for x in chosen:
         for eps in (-1, 1):
             top_ = max(hsample(C[None])[0], np.interp(x['s'], sl, yl)+7.3); far_ = 380
             for _ in range(3): far_ = float(np.clip(abs(top_-np.interp(x['s']+eps*far_, sl, yl))/.052+70, 380, 620))
-            tp = np.array([on(eps*q, sg*(9.0+3.5*(far_+100-q)/100)) for q in np.linspace(far_+100, far_, 6)]); path = np.vstack([tp, bez(on(eps*far_, sg*12.5), on(eps*far_*.32, sg*34), pT, 50)[1:]]); RAMPS.append(dict(name=x['hw']+' exit ramp', cls='ramp', xz=resample(path, 8), hw=x['hw'], ds=eps, x=C, pT=pT, town='', zone=5))
+            tp = np.array([on(eps*q, sg*(9.0+4.6*(lambda t: t*t*(3-2*t))(min(1., (far_+230-q)/75.)))) for q in np.linspace(far_+230, far_, 24)]); path = np.vstack([tp, bez(on(eps*far_, sg*13.6), on(eps*far_*.32, sg*34), pT, 50)[1:]]); RAMPS.append(dict(name=x['hw']+' exit ramp', cls='ramp', xz=resample(path, 8), hw=x['hw'], ds=eps, x=C, pT=pT, town='', zone=5))
     EXITS.append(dict(road=x['hw'], x=float(C[0]), z=float(C[1]), town=town_of(C), connectors=[]))
 # streets in the way of a ramp stop short of it; what is left hanging goes
 rp = KD(np.vstack([r['xz'] for r in RAMPS])); rT = KD(np.array([r['pT'] for r in RAMPS])); out = []
@@ -473,6 +478,7 @@ def loose(RD):
             p = r['xz'][e]; L_ = arclen(r['xz'])[-1]
             if any(O_[i] != k for i in T.query_ball_point(p, 12.)) or any(G[j].distance(Point(p)) < 9 for j in TR.query(Point(p).buffer(9)) if j != k): continue
             if any(np.linalg.norm(p-t[1]) < 30 for t in TERM): continue
+            if np.linalg.norm(p-top) < 90: continue                       # the place to turn round up on the mountain
             out.append((k, e))
     return out, G, TR
 def mend(RD):
