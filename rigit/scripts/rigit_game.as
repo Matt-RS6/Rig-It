@@ -304,7 +304,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); domeFrame(dt); radioFrame(dt); selfFrame(dt); if (story) flatsFrame(dt); homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); cityFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); domeFrame(dt); radioFrame(dt); selfFrame(dt); if (story) flatsFrame(dt); homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();

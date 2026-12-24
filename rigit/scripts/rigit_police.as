@@ -100,6 +100,7 @@ class Event { int kind; array<int> units, people; vector3 at, goal; float t = 0.
 array<Event@> evs; float evNext = 60.f; string lastPlace = ""; float placeT = 0.f;
 void endEvent(Event@ e) { for (uint i = 0; i < e.units.length(); i++) game.removeUnit(e.units[i]); for (uint i = 0; i < e.people.length(); i++) game.removePerson(e.people[i]); }
 const array<string> EV_CAR = {"sedan", "hatch", "wagon", "suv", "pickup", "van"};
+string anyLook(int k) { string was = manLook, about = manAbout; dressSuspect(int(now) * 3 + k * 31); string l = manLook; manLook = was; manAbout = about; return l; }
 string anyCar() { return EV_CAR[int(game.rangeRandom(0.f, 5.99f))]; }
 void eventsFrame(float dt)
 {
@@ -110,13 +111,25 @@ void eventsFrame(float dt)
     {
         Event@ e = evs[i]; e.t += dt; bool over_ = false;
         if (e.kind == 1 || e.kind == 4) { int s = e.units.length() > 0 ? game.unitState(e.units[0]) : -1; vector3 a = pos; if (s >= 0) a = game.unitAt(e.units[0]); over_ = s < 0 || s == 3 || e.t > 150.f || (s == 2 && flat(a, pos) > 220.f) || (flat(a, pos) > 700.f && e.t > 8.f); if (s == 2) for (uint k = 0; k < e.units.length(); k++) game.lightUnit(e.units[k], 1); }
-        else over_ = flat(e.at, pos) > 640.f || e.t > 900.f;
+        else { if (e.kind == 5) over_ = rageFrame(e, dt); over_ = over_ || flat(e.at, pos) > 640.f || e.t > 900.f; }
         if (over_) { endEvent(e); evs.removeAt(i); }
     }
     evNext -= dt; if (evNext > 0.f || evs.length() >= 2 || poState >= PO_CHASE) return; float r = roughAt(pos); bool city = hoodAt(pos) >= 0, late = isLate();
     if (startEvent(pickEvent(r, late))) evNext = (city ? 95.f : 190.f) * (1.f - 0.55f * r) * (late ? 0.62f : 1.f) * game.rangeRandom(0.7f, 1.5f); else evNext = 7.f;
 }
-int pickEvent(float r, bool late) { float x = game.rangeRandom(0.f, 1.f); if (x < 0.42f) return 1; if (x < 0.60f) return 2; if (x < 0.86f - 0.12f * r) return 3; return 4; }
+int pickEvent(float r, bool late) { float x = game.rangeRandom(0.f, 1.f); if (x < 0.36f) return 1; if (x < 0.53f) return 2; if (x < 0.68f + 0.04f * r) return 5; if (x < 0.88f - 0.12f * r) return 3; return 4; }
+/// Two drivers who would like to discuss something: horns first, then they get out. After a while one has had enough and leaves, and so does the other
+const array<string> RAGE = {"You cut me off!", "Learn to drive!", "You brake-checked me!", "That's my bumper!", "Where'd you get your license?", "It was GREEN!", "I've got a dash cam!", "Say that again!"};
+bool rageFrame(Event@ e, float dt)
+{
+    if (e.people.length() < 2 || e.units.length() < 2) return true; float d = flat(e.at, pos), t0 = e.t - dt; bool near_ = d < 26.f;
+    for (int k = 0; k < 2; k++) if (int((e.t + k * 1.3f) / 2.9f) != int((t0 + k * 1.3f) / 2.9f)) { if (e.t < 45.f) game.posePerson(e.people[k], game.rangeRandom(0.f, 1.f) < 0.55f ? 13 : -1); if (game.rangeRandom(0.f, 1.f) < (e.t < 45.f ? 0.22f : 0.f)) play("carhorn", game.unitAt(e.units[k]), 0.8f); }
+    if (near_ && e.t < 45.f && int(e.t / 5.f) != int(t0 / 5.f) && flashTime <= 0.f) say("\"" + RAGE[int(game.rangeRandom(0.f, 7.99f))] + "\"", 3.f);
+    if (e.t >= 45.f && t0 < 45.f) { for (int k = 0; k < 2; k++) { game.posePerson(e.people[k], -1); game.directPerson(e.people[k], 1, game.unitAt(e.units[k]), 1.9f); } }
+    if (e.t >= 50.f && t0 < 50.f) { for (int k = 0; k < 2; k++) game.removePerson(e.people[k]); play("carhorn", game.unitAt(e.units[0]), 0.7f); game.orderUnit(e.units[0], 3, vector3(0, 0, 0), 48.f); }
+    if (e.t >= 55.f && t0 < 55.f) game.orderUnit(e.units[1], 3, vector3(0, 0, 0), 34.f);
+    if (e.t > 56.f && (d > 420.f || e.t > 130.f)) { e.people.resize(0); return true; } return false;
+}
 bool startEvent(int kind)
 {
     Event e; e.kind = kind; vector3 a, u, b, w; float v = @me != null ? me.getNodeVelocity(0).length() : 0.f, turn = game.rangeRandom(0.f, 360.f);
@@ -130,7 +143,13 @@ bool startEvent(int kind)
     {
         if (!roadside(300.f, 0.6f, a, u)) return false; if (game.speedLimit(a) < 24.f) return false; float y = yawOf(u); vector3 r(-u.z, 0, u.x); int p = game.addUnit(anyCar(), a, y + game.rangeRandom(12.f, 30.f)), q = game.addUnit(anyCar(), a - u * 5.1f + r * 0.7f, y - game.rangeRandom(4.f, 16.f)); e.units.insertLast(p); e.units.insertLast(q);
         vector3 back = a - u * 17.f + r * 2.2f; int c = game.addUnit("police", back, y); e.units.insertLast(c); game.lightUnit(c, 1); if (game.rangeRandom(0.f, 1.f) < 0.6f) { int h = game.addUnit("ambulance", a + u * 13.f + r * 2.6f, y + 8.f); e.units.insertLast(h); game.lightUnit(h, 1); }
-        for (int k = 0; k < 3; k++) { vector3 s = a + r * (4.6f + 0.5f * k) + u * (-3.f + 2.6f * k); s.y = game.getSurfaceHeight(vector3(s.x, a.y + 2.f, s.z)) + 0.05f; if (k == 0) { int m = game.addPerson(copLook(), s, 0.f); if (m >= 0) { e.people.insertLast(m); game.directPerson(m, 0, s, atan2(-r.z, -r.x)); } } else { string was = manLook, about = manAbout; dressSuspect(int(now) * 3 + k * 31); int m = game.addPerson(manLook, s, 0.f); manLook = was; manAbout = about; if (m >= 0) { e.people.insertLast(m); game.directPerson(m, 0, s, atan2(-r.z, -r.x) + (k == 1 ? 1.2f : -1.f)); } } } e.at = a;
+        for (int k = 0; k < 3; k++) { vector3 s = a + r * (4.6f + 0.5f * k) + u * (-3.f + 2.6f * k); s.y = game.getSurfaceHeight(vector3(s.x, a.y + 2.f, s.z)) + 0.05f; if (k == 0) { int m = game.addPerson(copLook(), s, 0.f); if (m >= 0) { e.people.insertLast(m); game.directPerson(m, 0, s, atan2(-r.z, -r.x)); } } else { int m = game.addPerson(anyLook(k), s, 0.f); if (m >= 0) { e.people.insertLast(m); game.directPerson(m, 0, s, atan2(-r.z, -r.x) + (k == 1 ? 1.2f : -1.f)); } } } e.at = a;
+    }
+    else if (kind == 5)                                                  // road rage
+    {
+        if (!roadside(isLate() ? 210.f : 250.f, 2.2f, a, u) || game.speedLimit(a) < 24.f) return false; float y = yawOf(u); vector3 r(-u.z, 0, u.x); int p = game.addUnit(anyCar(), a, y - 9.f), q = game.addUnit(anyCar(), a - u * 7.6f, y + 3.f); if (p < 0 || q < 0) { if (p >= 0) game.removeUnit(p); if (q >= 0) game.removeUnit(q); return false; }
+        e.units.insertLast(p); e.units.insertLast(q); e.at = a - u * 3.8f; for (int k = 0; k < 2; k++) { vector3 s = e.at + u * (k == 0 ? 0.62f : -0.62f) + r * 0.25f; s.y = game.getSurfaceHeight(vector3(s.x, a.y + 2.f, s.z)) + 0.05f; int m = game.addPerson(anyLook(k), s, 0.f); if (m >= 0) { e.people.insertLast(m); vector3 to = k == 0 ? u * -1.f : u; game.directPerson(m, 0, s, atan2(to.z, to.x)); } }
+        if (e.people.length() < 2) { endEvent(e); return false; } play("carhorn", a, 1.f);
     }
     else                                                                 // somebody else got caught
     {

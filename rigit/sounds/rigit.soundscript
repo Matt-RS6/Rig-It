@@ -1431,6 +1431,90 @@ rigit/crowd
 	sound unpitched rigit_crowd.wav
 }
 
+rigit/city_horn_1
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_horn_1.wav
+}
+
+rigit/city_horn_2
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_horn_2.wav
+}
+
+rigit/city_horn_3
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_horn_3.wav
+}
+
+rigit/city_dog_1
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_dog_1.wav
+}
+
+rigit/city_dog_2
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_dog_2.wav
+}
+
+rigit/city_dog_3
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_dog_3.wav
+}
+
+rigit/city_alarm
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_alarm.wav
+}
+
+rigit/city_pops
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_pops.wav
+}
+
+rigit/city_train
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_train.wav
+}
+
+rigit/city_ship
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_city_ship.wav
+}
+
+rigit/city_hum
+{
+	trigger_source repair
+	near 8
+	sound unpitched rigit_city_hum.wav
+}
+
+rigit/city_music
+{
+	trigger_source repair
+	near 5
+	sound unpitched rigit_city_music.wav
+}
+
 rigit/carhorn
 {
 	trigger_source repair

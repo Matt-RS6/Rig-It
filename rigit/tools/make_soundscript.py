@@ -35,5 +35,8 @@ t('rigit/traffic', 'trigger_source repair', 'near 3.2', 'sound 60 rigit_car_by.w
 for n in ('wail', 'yelp', 'fire'): t(f'rigit/siren_{n}', 'trigger_source repair', 'near 9', f'sound unpitched rigit_siren_{n}.wav')
 t('rigit/fw_boom', 'trigger_source repair', 'near 60', 'start_sound unpitched rigit_fw_boom.wav')
 t('rigit/crowd', 'trigger_source repair', 'near 9', 'sound unpitched rigit_crowd.wav')
+for n in 'horn_1 horn_2 horn_3 dog_1 dog_2 dog_3 alarm pops train ship'.split(): t(f'rigit/city_{n}', 'trigger_source repair', 'near 8', f'start_sound unpitched rigit_city_{n}.wav')
+t('rigit/city_hum', 'trigger_source repair', 'near 8', 'sound unpitched rigit_city_hum.wav')
+t('rigit/city_music', 'trigger_source repair', 'near 5', 'sound unpitched rigit_city_music.wav')
 t('rigit/carhorn', 'trigger_source repair', 'near 6', 'sound 60 rigit_horn.wav')
 open(os.path.join(OUT, 'rigit.soundscript'), 'w').write('\n'.join(o)+'\n'); print(sum(l == '{' for l in o), 'sounds')

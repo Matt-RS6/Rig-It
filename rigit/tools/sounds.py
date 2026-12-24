@@ -299,6 +299,39 @@ def fun():
         f0 = r.uniform(95, 240); syl = .5+.5*np.sign(np.sin(2*np.pi*q*np.round(r.uniform(2.2, 4.4)*8)/8+r.uniform(0, 6))); syl = filt(syl, lp(9, 1)); v = filt(r.normal(0, 1, n), bp(f0*2.4, f0*7, 2)); a += v/np.std(v)*np.clip(syl, 0, 1)*r.uniform(.3, 1)
     save('rigit_crowd', a, .4)
 
+def city():
+    """a city from a few blocks away: soft, dull, with the houses answering. Played by cityFrame in rigit_sound.as"""
+    def far(a, name, cut, echo=.5): return outdoors(filt(np.r_[a, np.zeros(int(.6*SR))], lp(cut, 1)), name, echo)
+    r = seed('hum'); n = int(14*SR); q = np.arange(n)/SR; w = lambda k, p: 1+.35*np.sin(2*np.pi*q*k/14+p)+.2*np.sin(2*np.pi*q*(k+3)/14+p*2)
+    x = filt(r.normal(0, 1, n), bp(45, 260, 1)); y = filt(r.normal(0, 1, n), bp(260, 1100, 1)); z = filt(r.normal(0, 1, n), bp(900, 2600, 2)); h = sum(np.sin(2*np.pi*round(f*14)/14*q+r.uniform(0, 6))*(1+.6*np.sin(2*np.pi*q*k/14+k)) for k, f in ((1, 61.3), (2, 74.8), (3, 92.1), (2, 118.4)))
+    save('rigit_city_hum', x/np.std(x)*w(1, 0)+.42*y/np.std(y)*w(2, 2)+.10*z/np.std(z)*w(3, 4)+.25*h/np.std(h), rms=.13)
+    for k, (f1, f2, beats) in enumerate((((405, 510, ((0, .16), (.26, .55)))), ((352, 440, ((0, .9),))), ((430, 545, ((0, .12), (.2, .12), (.42, .32)))))):
+        r = seed('fh%d' % k); a = np.zeros(int(1.4*SR))
+        for w_, d in beats: m = int(d*SR); t = np.arange(m)/SR; at(a, np.tanh(1.6*(np.sin(2*np.pi*f1*t)+np.sin(2*np.pi*f2*t)+.4*np.sin(4*np.pi*f1*t+1)))*np.minimum(1, t/.008)*np.minimum(1, (d-t)/.03), w_)
+        save('rigit_city_horn_%d' % (k+1), far(a, 'fh%d' % k, 900), .55)
+    for k, (f0, n_) in enumerate(((330, 3), (240, 2), (430, 5))):
+        r = seed('dog%d' % k); a = np.zeros(int((.5*n_+.4)*SR)); w_ = 0.
+        for _ in range(n_):
+            d = r.uniform(.13, .19); m = int(d*SR); t = np.arange(m)/SR; f = f0*r.uniform(.94, 1.06)*(1+.55*np.sin(np.pi*np.minimum(1, t/d))**.7); ph = 2*np.pi*np.cumsum(f)/SR; v = sum(np.sin(j*ph+j)/j**.8 for j in range(1, 9))+.7*r.normal(0, 1, m); v = filt(np.r_[v, np.zeros(800)], lambda q_: bp(350, 2600, 1)(q_)*peak(1050, 2.2, 2.4)(q_))[:m]
+            at(a, v/np.std(v)*np.sin(np.pi*np.minimum(1, t/d))**.6, w_); w_ += d+r.uniform(.12, .42)
+        save('rigit_city_dog_%d' % (k+1), far(a, 'dog%d' % k, 1500, .4), .5)
+    n = int(5.4*SR); q = np.arange(n)/SR; f = np.where((q % 1.8) < .9, 760+520*((q*3.3) % 1), np.where((q*5) % 1 < .5, 1180, 820)); a = np.tanh(2*np.sin(2*np.pi*np.cumsum(f)/SR))*np.minimum(1, (5.4-q)/.05); save('rigit_city_alarm', far(a, 'alarm', 1000, .7), .5)
+    r = seed('pops'); a = np.zeros(int(2.4*SR)); w_ = 0.
+    for k in range(5): m = int(.5*SR); t = np.arange(m)/SR; x = filt(r.normal(0, 1, m), lp(420, 1)); at(a, (x/np.std(x)*np.exp(-t/.035)+.8*np.sin(2*np.pi*(95*t-60*t*t))*np.exp(-t/.05))*r.uniform(.7, 1.), w_); w_ += r.choice([.19, .22, .55])
+    save('rigit_city_pops', far(a, 'pops', 480, 1.1), .6)
+    a = np.zeros(int(11.5*SR))
+    for w_, d in ((0, 2.7), (3.5, 2.6), (6.8, .7), (8.2, 3.1)):
+        m = int(d*SR); t = np.arange(m)/SR; v = sum(np.tanh(1.5*np.sin(2*np.pi*f*t*(1-.012*np.exp(-t*7))+f))*g for f, g in ((311.1, 1), (370, .9), (415.3, .8), (493.9, .8), (622.3, .6))); at(a, v*np.minimum(1, t/.09)*np.minimum(1, (d-t)/.25), w_)
+    save('rigit_city_train', far(a, 'train', 620, .9), .5)
+    m = int(4.2*SR); t = np.arange(m)/SR; v = sum(np.sin(2*np.pi*f*t+f)/k for k, f in enumerate((73, 146, 219, 110, 292), 1)); save('rigit_city_ship', far(np.tanh(1.4*v)*np.minimum(1, t/.35)*np.minimum(1, (4.2-t)/.6), 'ship', 380, .8), .55)
+    r = seed('club'); bpm = 96.; b = 60/bpm; n = int(8*b*SR); a = np.zeros(n+SR); q = np.arange(n)/SR                                   # somebody's stereo through a wall, mostly the bass of it
+    for k in range(16):
+        w_ = k*b/2
+        if k % 4 in (0,) or k in (6, 11, 14): m = int(.24*SR); t = np.arange(m)/SR; at(a, 1.3*np.sin(2*np.pi*(52*t+3.2*(1-np.exp(-t*38))))*np.exp(-t*13), w_)
+        if k % 8 == 4 or k == 12: m = int(.18*SR); t = np.arange(m)/SR; x = filt(r.normal(0, 1, m), bp(180, 900, 1)); at(a, .5*x/np.std(x)*np.exp(-t*24), w_)
+        f = (55, 55, 65.4, 55, 49, 49, 58.3, 73.4)[k//2]; m = int(b/2*.86*SR); t = np.arange(m)/SR; at(a, .55*(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t))*np.minimum(1, t/.01)*np.minimum(1, (m/SR-t)/.03), w_)
+    a[:SR] += a[n:n+SR]; save('rigit_city_music', filt(a[:n], lp(230, 1)), rms=.16)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature'): g[f]()

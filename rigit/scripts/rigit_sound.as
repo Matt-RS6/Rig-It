@@ -50,10 +50,32 @@ float chance() { birdSeed = birdSeed * 1103515245 + 12345; return float((birdSee
 void natureFrame(float dt)
 {
     if (dt <= 0.f || dt > 0.5f) return; bool in_ = inGarage(pos) || indoors(), aboard = @me != null; float h = game.getHour(), hush = in_ ? 0.30f : aboard ? (abs(me.getSpeed()) > 9.f ? 0.f : 0.40f) : 1.f;
-    if (isDark()) { if (hush > 0.f && pos.y < 700.f) playLoop("nature_crickets", ear() + vector3(5, 0, 3), 0.16f * hush); return; }
-    birdWait -= dt; if (birdWait > 0.f) return; birdWait = 2.5f + 9.f * chance() * (h > 5.f && h < 9.f ? 0.5f : 1.f); if (hush <= 0.f || pos.y > 1100.f) return;
+    if (isDark()) { if (hush > 0.f && pos.y < 700.f) playLoop("nature_crickets", ear() + vector3(5, 0, 3), 0.16f * hush * (1.f - 0.8f * townie)); return; }
+    birdWait -= dt; if (birdWait > 0.f) return; birdWait = (2.5f + 9.f * chance() * (h > 5.f && h < 9.f ? 0.5f : 1.f)) * (1.f + 1.6f * townie); if (hush <= 0.f || pos.y > 1100.f) return;
     bool sea = pos.y < 62.f; int k = int(chance() * BIRDS.length()) % int(BIRDS.length()); if (k == birdLast) k = (k + 1) % int(BIRDS.length()); birdLast = k; string b = h > 5.f && h < 7.6f && !sea && chance() < 0.10f ? "rooster" : BIRDS[k];
     float a = chance() * 6.283f, d = 9.f + 20.f * chance(); play("bird_" + b, ear() + vector3(cos(a) * d, 4.f + 6.f * chance(), sin(a) * d), (0.22f + 0.16f * chance()) * hush);
+}
+
+// ---- the city: a hum that never quite stops, and what goes on a few blocks away. Every neighborhood has its own ----
+float townie = 0.f, cityWait = 8.f, townTick = 0.f, townWant = 0.f, townRough = 0.f, clubWait = 0.f; vector3 clubAt; int townHood = -1;
+void aside(string name, float gain) { float a = chance() * 6.283f; play("city_" + name, ear() + vector3(cos(a) * 24.f, 3.f, sin(a) * 24.f), gain); }
+void cityFrame(float dt)
+{
+    if (dt <= 0.f || dt > 0.5f) return; townTick -= dt;
+    if (townTick <= 0.f) { townTick = 1.f; townHood = hoodAt(pos); townRough = roughAt(pos); townWant = townHood >= 0 ? (HOOD[townHood] == "Downtown" ? 1.f : townRough < 0.12f ? 0.55f : 0.8f) : townAt(pos) >= 0 ? 0.32f : 0.f; }
+    townie += clamp(townWant - townie, -dt * 0.12f, dt * 0.12f); if (townie < 0.04f) { cityWait = 6.f; return; }
+    bool late = isLate(), in_ = indoors() || inGarage(pos), aboard = @me != null; float v = aboard ? abs(me.getSpeed()) : 0.f, hush = (in_ ? 0.30f : aboard ? clamp(0.55f - v * 0.03f, 0.f, 0.55f) : 1.f); if (hush <= 0.f) return;
+    playLoop("city_hum", ear() + vector3(4, 2, -4), 0.20f * townie * hush * (late ? 0.55f : 1.f));
+    // somebody's stereo, late, down where nobody complains
+    clubWait -= dt; if (late && townRough > 0.45f && !in_) { if (clubAt.x != 0.f && flat(clubAt, pos) < 75.f) playLoop("city_music", clubAt, 0.55f * hush); else if (clubWait <= 0.f) { clubWait = 20.f; float a = chance() * 6.283f; clubAt = chance() < 0.6f ? pos + vector3(cos(a) * 38.f, 1.f, sin(a) * 38.f) : vector3(0, 0, 0); } }
+    cityWait -= dt; if (cityWait > 0.f) return; cityWait = (7.f + 20.f * chance()) / (0.35f + 0.65f * townie) * (late ? 1.5f - 0.8f * townRough : 1.f); if (v > 14.f) return;
+    float x = chance(), g = (0.16f + 0.16f * chance()) * hush; bool homes_ = townRough < 0.3f; string h = townHood >= 0 ? HOOD[townHood] : "";
+    if (late && townRough > 0.5f && x < 0.13f) { aside("pops", g * 1.3f); if (evNext > 9.f && chance() < 0.7f) evNext = 9.f; }      // and a minute later the ones in a hurry come by
+    else if (x < 0.13f + 0.10f * townRough) aside("alarm", g * 0.7f);
+    else if (x < 0.42f) aside("dog_" + (1 + int(chance() * 2.99f)), g * (homes_ || late ? 1.f : 0.7f));
+    else if (x < 0.50f && (h == "Ironside" || h == "Stockyards" || h == "South Calumet" || h == "Old Mill" || h == "The Flats")) aside("train", g * 1.2f);
+    else if (x < 0.50f && (h == "Harbor Point" || h == "Bayfront" || h == "Downtown" || h == "Uptown")) aside("ship", g * 1.2f);
+    else if (townHood >= 0 || x > 0.8f) aside("horn_" + (1 + int(chance() * 2.99f)), g * (late ? 0.7f : 1.f));
 }
 
 // ---- your own feet ----
