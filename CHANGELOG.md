@@ -5,7 +5,7 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## 0.3 - The world is alive, and so is your engine
 
-*Not released yet.*
+*December 23, 2026*
 
 ### Highlights
 - **Go inside.** Nearly 32,000 buildings have a door that opens and rooms behind it: houses, shops, apartments, office lobbies, warehouses, churches, schools
