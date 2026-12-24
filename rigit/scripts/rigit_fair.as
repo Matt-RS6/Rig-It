@@ -10,7 +10,7 @@ const array<string> FF = {"Corn dog", "Funnel cake", "Lemonade"}; const array<fl
 array<int> crowd; float crowdLook = 0.f, fairSaid = 0.f; int saidDay = -1;
 
 // ---- floodlights: over the booths, over the ring, at the gate, or over the start of the drag strip. Whichever place you are at
-array<int> flood; const array<float> FL_X = {-22.f, -68.f, 72.f, 0.f}, FL_Z = {74.f, 74.f, 100.f, 30.f}, FL_R = {30.f, 30.f, 34.f, 24.f};
+array<int> flood; const array<float> FL_X = {-22.f, -68.f, 72.f, 0.f}, FL_Z = {59.f, 59.f, 100.f, 28.f}, FL_R = {34.f, 34.f, 40.f, 30.f};
 void floodFrame()
 {
     float dark = darkness(), a = flat(pos, FAIR_GATE), b = flat(pos, DRAG_START); bool strip = b < a, on = dark > 0.05f && (strip ? b < 420.f : a < 420.f && fairOpen()); if (!on && flood.length() == 0) return;

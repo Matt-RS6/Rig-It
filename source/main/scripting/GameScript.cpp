@@ -329,6 +329,7 @@ void GameScript::lightPool(const std::string& name, const std::string& material,
     d.normalise();
     const Ogre::Vector3 side(-d.z, 0.f, d.x);
     Collisions* col = App::GetGameContext()->GetTerrain()->GetCollisions();
+    const Ogre::Vector3 lens = App::GetCameraManager()->GetCameraNode()->_getDerivedPosition();
     float level = from.y;
     for (int j = 0; j <= ROWS; j++)
     {
@@ -339,12 +340,12 @@ void GameScript::lightPool(const std::string& name, const std::string& material,
         {
             const float s = (static_cast<float>(i) / COLS - 0.5f) * 2.f;
             const Ogre::Vector3 p = from + d * r + side * (s * w * 0.5f);
-            float y = col->getSurfaceHeightBelow(p.x, p.z, level + 1.0f);
+            float y = col->getSurfaceHeightBelow(p.x, p.z, near_dist > 0.f ? level + 1.0f : from.y + 0.6f);      // from a mast: on the ground, not on tables and counters
             const float slope = std::abs(y - from.y) / std::max(r, 1.f);
             const float v = strength * Ogre::Math::Clamp(1.6f - slope * 2.2f, 0.f, 1.f);
             if (i == COLS / 2) mid = y;
             // nearer the lamp the light meets the ground more squarely; the net floats a little higher far away, against flicker
-            mo->position(p.x, y + 0.03f + r * 0.0035f, p.z);
+            mo->position(p.x, y + 0.03f + std::min(r, Ogre::Vector2(p.x - lens.x, p.z - lens.z).length()) * 0.0035f, p.z);
             mo->textureCoord(static_cast<float>(i) / COLS, 1.f - (r - near_dist) / (far_dist - near_dist));
             mo->colour(v, v, v);
         }

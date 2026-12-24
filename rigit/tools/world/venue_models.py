@@ -76,6 +76,10 @@ def tent(b, x0, x1, z0, z1, k, h=2.5, rise=1.6, open_=True):
         for z in (z0+.1, z1-.1): b.prism('trimw', x, z, -.3, h, .06, .06, 4)
 def booth(b, x, z, k, key=None, w=4., d=3., face=1):
     z0, z1 = (z, z+d); b.box('deck', x-w/2, x+w/2, 0, 1.0, z0 if face > 0 else z1-.5, z0+.5 if face > 0 else z1, solid=True); b.walls('sideA', x-w/2, x+w/2, 0, 2.4, z0, z1, 4., 4., 'brl' if face > 0 else 'frl'); b.solid(x-w/2, x+w/2, 0, 2.4, z1-.15 if face > 0 else z0, z1 if face > 0 else z0+.15); tent(b, x-w/2-.4, x+w/2+.4, z0-.5, z1+.5, k, 2.6, 1.1)
+    L = arch.LITE; uvl = ((L[0], L[1]), (L[2], L[1]), (L[2], L[3]), (L[0], L[3])); f_ = -1 if face > 0 else 1; ze = (z0-.52) if face > 0 else (z1+.52); zi = (z0+z1)/2       # bulbs along the edge, a lamp inside
+    for i in range(int(w/.55)+1):
+        xb = x-w/2+i*.55; Q = ((xb+.07, 2.02, ze+f_*.01), (xb-.07, 2.02, ze+f_*.01), (xb-.07, 2.14, ze+f_*.01), (xb+.07, 2.14, ze+f_*.01)); b.quad('parts', Q if face > 0 else tuple((2*xb-a, y, z_) for a, y, z_ in Q), uvl, True)
+    b.quad('parts', ((x-.5, 2.38, zi-.12), (x+.5, 2.38, zi-.12), (x+.5, 2.38, zi+.12), (x-.5, 2.38, zi+.12)), uvl, True)
     if key:
         zf = z0-.6 if face > 0 else z1+.6; q = ((x+1.6, 2.7, zf), (x-1.6, 2.7, zf), (x-1.6, 3.4, zf), (x+1.6, 3.4, zf)); b.quad('v', q if face > 0 else tuple((2*x-a, y, z_) for a, y, z_ in q), uv4(SIGN[key]))
 def table(b, x, z, turn=False):
