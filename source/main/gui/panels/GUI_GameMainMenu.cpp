@@ -51,13 +51,29 @@ using namespace GUI;
 
 static std::string SavePath(std::string const& slot) { return PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"); }
 static const int MAX_SAVES = 24;
+// Saves made by hand are copies ("rigit_kept_N", with a line saying which game they belong to). Playing one puts it back in the place of that game
+static std::string KeptSlot(int i) { return fmt::format("rigit_kept_{}", i); }
+static std::string CopySave(std::string const& from_slot, std::string const& to_slot, std::string const& origin)
+{
+    std::ifstream from(SavePath(from_slot), std::ios::binary); if (!from) return "";
+    std::string line, was; std::vector<std::string> lines; while (std::getline(from, line)) { if (!line.empty() && line.back() == '\r') line.pop_back(); if (line.compare(0, 7, "origin=") == 0) was = line.substr(7); else lines.push_back(line); }
+    from.close(); const std::string to_ = to_slot.empty() ? was : to_slot; if (to_.empty()) return "";
+    std::ofstream to(SavePath(to_), std::ios::binary); for (std::string const& l : lines) to << l << "\n"; if (!origin.empty()) to << "origin=" << origin << "\n"; return to_;
+}
+
+bool GameMainMenu::KeepSave()
+{
+    int slot = 0; std::time_t oldest = 0; for (int i = 1; i <= MAX_SAVES && !slot; i++) if (!FileExists(SavePath(KeptSlot(i)))) slot = i;
+    if (!slot) for (int i = 1; i <= MAX_SAVES; i++) { const std::time_t t = GetFileLastModifiedTime(SavePath(KeptSlot(i))); if (!slot || t < oldest) { slot = i; oldest = t; } } // all taken: the oldest makes room
+    const bool ok = !CopySave(App::rigit_slot->getStr(), KeptSlot(slot), App::rigit_slot->getStr()).empty(); m_kept_at = ok ? ImGui::GetTime() : -100.0; m_saves_known = false; return ok;
+}
 
 void GameMainMenu::RefreshSaves()
 {
     m_saves.clear();
-    for (int i = 1; i <= MAX_SAVES; i++)
+    for (int k = 0; k < 2 * MAX_SAVES; k++)
     {
-        SaveInfo info; info.number = i; info.slot = (i == 1) ? "rigit_story" : fmt::format("rigit_story_{}", i);
+        const int i = k % MAX_SAVES + 1; SaveInfo info; info.number = i; info.kept = k >= MAX_SAVES; info.slot = info.kept ? KeptSlot(i) : (i == 1) ? "rigit_story" : fmt::format("rigit_story_{}", i);
         std::ifstream f(SavePath(info.slot));
         if (!f) continue;
         info.when = GetFileLastModifiedTime(SavePath(info.slot));
@@ -89,8 +105,9 @@ std::string GameMainMenu::FreeSlot() const
     return "";
 }
 
-void GameMainMenu::PlaySave(std::string const& slot, bool fresh)
+void GameMainMenu::PlaySave(std::string const& slot_, bool fresh)
 {
+    std::string slot = slot_;
     if (App::app_state->getEnum<AppState>() == AppState::SIMULATION) // close the running game first, then come back here
     {
         m_pending_slot = slot; m_pending_fresh = fresh; m_pending_frames = 0;
@@ -98,6 +115,7 @@ void GameMainMenu::PlaySave(std::string const& slot, bool fresh)
         App::GetGameContext()->PushMessage(Message(MSG_GUI_OPEN_MENU_REQUESTED));
         return;
     }
+    if (slot.compare(0, 11, "rigit_kept_") == 0) { slot = CopySave(slot, "", ""); if (slot.empty()) { m_saves_known = false; return; } } // the old game is closed by now and won't write over it
     this->SetVisible(false);
     App::rigit_slot->setStr(slot);
     App::rigit_new_game->setVal(fresh);
@@ -133,7 +151,7 @@ void GameMainMenu::DrawSaves()
             ImGui::PushStyleColor(ImGuiCol_ChildBg, current ? ImVec4(0.16f, 0.22f, 0.20f, 1.f) : ImVec4(0.14f, 0.15f, 0.17f, 1.f));
             ImGui::BeginChild("card", ImVec2(0.f, line * 3.f + 30.f), true, ImGuiWindowFlags_NoScrollbar);
             char when[80] = ""; if (std::tm* t = std::localtime(&s.when)) std::strftime(when, sizeof(when), "%b %d, %Y  %I:%M %p", t);
-            ImGui::TextColored(ImVec4(1.f, 0.82f, 0.32f, 1.f), "%s %d", _LC("MainMenu", "Save"), s.number);
+            ImGui::TextColored(ImVec4(1.f, 0.82f, 0.32f, 1.f), "%s %d", s.kept ? _LC("MainMenu", "Saved by you") : _LC("MainMenu", "Game"), s.number);
             ImGui::SameLine(); ImGui::TextDisabled("%s%s", when, current ? _LC("MainMenu", "   playing now") : "");
             ImGui::Text("%s", s.about.c_str());
             const bool miles = App::gfx_speedo_imperial->getBool();
@@ -151,7 +169,7 @@ void GameMainMenu::DrawSaves()
             else
             {
                 ImGui::SetCursorPos(ImVec2(right - bw * 3.f - 16.f, top)); if (!current && ImGui::Button(_LC("MainMenu", "Play"), ImVec2(bw, 0.f))) play = i;
-                ImGui::SetCursorPos(ImVec2(right - bw * 2.f - 8.f, top)); if (!free_slot.empty() && ImGui::Button(_LC("MainMenu", "Copy"), ImVec2(bw, 0.f))) copy = i;
+                ImGui::SetCursorPos(ImVec2(right - bw * 2.f - 8.f, top)); if (!s.kept && !free_slot.empty() && ImGui::Button(_LC("MainMenu", "Copy"), ImVec2(bw, 0.f))) copy = i;
                 ImGui::SetCursorPos(ImVec2(right - bw, top)); if (!current && ImGui::Button(_LC("MainMenu", "Delete"), ImVec2(bw, 0.f))) m_confirm_delete = i;
             }
             ImGui::EndChild();
@@ -223,7 +241,7 @@ void GameMainMenu::DrawMenuPanel()
     }
     else
     {
-        m_num_buttons = App::rigit_story->getBool() ? 6 : 5;
+        m_num_buttons = App::rigit_story->getBool() ? 7 : 5;
         if (App::mp_state->getEnum<MpState>() == MpState::CONNECTED)
         {
             title = "Menu";
@@ -267,7 +285,7 @@ void GameMainMenu::DrawMenuPanel()
             // Rig It: the single-player story. The game script restores or creates everything.
             if (!m_saves.empty() && HighlightButton(_LC("MainMenu", "Continue"), btn_size, button_index++))
             {
-                std::string slot = m_saves[0].slot; // the one played last, or the newest if that's gone
+                std::string slot = m_saves[0].slot; for (SaveInfo const& q : m_saves) if (!q.kept) { slot = q.slot; break; } // the one played last, or the newest if that's gone
                 for (SaveInfo const& q : m_saves) if (q.slot == App::rigit_slot->getStr()) slot = q.slot;
                 this->PlaySave(slot, false);
             }
@@ -306,7 +324,8 @@ void GameMainMenu::DrawMenuPanel()
                 App::GetGameContext()->PushMessage(Message(MSG_SIM_UNPAUSE_REQUESTED));
                 this->SetVisible(false);
             }
-            if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Saved games"), btn_size, button_index++))
+            if (App::rigit_story->getBool() && HighlightButton(ImGui::GetTime() - m_kept_at < 2.5 ? _LC("MainMenu", "Saved") : _LC("MainMenu", "Save game"), btn_size, button_index++)) this->KeepSave(); // the game wrote its file when it was paused
+            if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Load game"), btn_size, button_index++))
             {
                 m_saves_known = false; // the game saved itself when it was paused
                 m_show_saves = true;

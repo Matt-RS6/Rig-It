@@ -540,6 +540,8 @@ public:
     LooseItem*                 spawnItem(const std::string& kind, const Ogre::Vector3& on_floor, float yaw_degrees);
     void                       removeItem(int id);
     AngelScript::CScriptArray* getAllItems();
+    AngelScript::CScriptArray* getTrafficCars(); //!< Rig It: the other cars on the road
+    AngelScript::CScriptArray* ItemsWhere(bool traffic);
     /// @}
 
     /**

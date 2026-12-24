@@ -88,6 +88,18 @@ for n, L in into.items():
                 q = [j for j in c if not (a['c'] == 'interstate' and lanes[j]['c'] == 'ramp' and a['off'] > 0) and not (a['c'] == 'ramp' and lanes[j]['c'] == 'interstate' and lanes[j]['off'] > 0)]; c = q or c
         if not c and a['c'] not in ('interstate', 'ramp'): c = [j for j in outof[n] if lanes[j]['k'] == a['k'] and lanes[j]['back'] != a['back']]          # a dead end: round and back
         a['next'] = c; dead += not c; nx += len(c)
+# two lanes that go on as one: the left one ends well before that and moves over, giving way (it used to end beside the other, and two cars stood there for good)
+def cut(P, back):
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; at = s[-1]-back; k = int(np.searchsorted(s, at)); q = P[k-1]+(P[k]-P[k-1])*(at-s[k-1])/max(s[k]-s[k-1], 1e-6); return np.vstack([P[:k], q]), np.vstack([q, P[k:]])
+drops = 0
+for i in range(len(lanes)):
+    a = lanes[i]
+    if a['c'] != 'interstate' or a['off'] >= 0 or len(a['next']) != 1 or lanes[a['next'][0]]['c'] != 'ramp': continue
+    for j in into[a['node']]:
+        b = lanes[j]; L = np.linalg.norm(np.diff(a['P'], axis=0), axis=1).sum()
+        if b is a or b['c'] != 'interstate' or b['k'] != a['k'] or b['back'] != a['back'] or b['off'] <= 0 or b['next'] != a['next'] or L < 90: continue
+        w = min(130., L*.4); m = dict(a); a1, m['P'] = cut(a['P'], w); node = 100000+drops; a.update(P=a1, node=node, ctl=0, next=[len(lanes)]); b.update(P=cut(b['P'], w+min(70., L*.25))[0], node=node, ctl=4, next=[len(lanes)]); lanes.append(m); drops += 1; break
+print(drops, 'places where a highway lane ends')
 for i, a in enumerate(lanes):
     if not a['next']: print('   leads nowhere:', R[a['k']]['name'], a['c'], a['P'][-1].round().tolist())
 b = bytearray(struct.pack('<4sII', b'RITR', 1, len(lanes))); C = {'interstate': 0, 'state': 1, 'arterial': 2, 'street': 3, 'ramp': 4}

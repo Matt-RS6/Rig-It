@@ -112,6 +112,15 @@ def parts():
     x, y = cell(5, 4); d.rectangle([x, y, x+c, y+c], fill=(214, 40, 30)); n.rectangle([x, y, x+c, y+c], fill=(255, 60, 40))
     im.save(OUT+'rigit_b_parts.png'); ni.save(OUT+'rigit_b_parts_n.png')
 
+NUMS = list(range(1, 13))+[k*100+i for k in (1, 2, 3, 4) for i in range(1, 17)]
+def numbers():
+    """Stencilled numbers for parking spaces, in the free lower part of the parts sheet (cells of 128 x 96): 1 to 12 and the ground floor on asphalt, the rest on concrete."""
+    im = Image.open(OUT+'rigit_b_parts.png').convert('RGB'); ni = Image.open(OUT+'rigit_b_parts_n.png').convert('RGB'); r = np.random.default_rng(3)
+    for k, n in enumerate(NUMS):
+        bg = (50, 53, 54) if n < 200 else (143, 141, 135); t = Image.new('RGB', (128, 96), bg); d = ImageDraw.Draw(t); sz = 92
+        while d.textlength(str(n), font=F(ANT, sz)) > 108: sz -= 2
+        d.text((64, 48), str(n), font=F(ANT, sz), fill=(232, 228, 214), anchor='mm'); a = np.asarray(t).astype(float); w = r.random((24, 32)) < .06; w = np.kron(w, np.ones((4, 4)))[..., None]; t = Image.fromarray((a*(1-w*.45)+np.array(bg)*w*.45).astype('uint8')); x, y = k % 16*128, 1280+k//16*96; im.paste(t, (x, y)); ni.paste((0, 0, 0), (x, y, x+128, y+96))
+    im.save(OUT+'rigit_b_parts.png'); ni.save(OUT+'rigit_b_parts_n.png')
 class Signs:
     """A sheet of 4 x 32 signs, 512 x 128 each."""
     def __init__(s): s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.ni = Image.new('RGB', (2048, 4096)); s.n = 0; s.cells = {}
@@ -151,4 +160,4 @@ def materials():
     for n, seq in (('siga', 'gggyrrrr'), ('sigb', 'rrrrgggy')):
         M.append(f"material rigit_b_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      lighting off\n      texture_unit\n      {{\n        anim_texture {' '.join('rigit_sig_%s.png' % q for q in seq)} 40\n        filtering trilinear\n      }}\n    }}\n  }}\n}}\n")
     open(OUT+'rigit_buildings.material', 'w').write('\n'.join(M))
-if __name__ == '__main__': tiles(); facades(); parts(); materials()
+if __name__ == '__main__': tiles(); facades(); parts(); numbers(); materials()

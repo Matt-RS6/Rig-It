@@ -39,8 +39,12 @@ enum class RoadType
     ROAD_RIGHT,
     ROAD_BOTH,
     ROAD_BRIDGE,
-    ROAD_MONORAIL
+    ROAD_MONORAIL,
+    ROAD_BRIDGE_LEFT,  //!< Rig It: a bridge with a wall on its left (+z) side only, where another road joins it on the right
+    ROAD_BRIDGE_RIGHT,
+    ROAD_BRIDGE_OPEN
 };
+inline bool IsRoadBridge(RoadType t) { return t == RoadType::ROAD_BRIDGE || t == RoadType::ROAD_BRIDGE_LEFT || t == RoadType::ROAD_BRIDGE_RIGHT || t == RoadType::ROAD_BRIDGE_OPEN; }
 
 enum class TextureFit
 {

@@ -257,7 +257,7 @@ void ProceduralRoad::addBlock(Vector3 pos, Quaternion rot, RoadType type, float 
             addQuad(pts[6], lpts[6], lpts[5], pts[5], TextureFit::TEXFIT_CONCRETETOP, pos, lastpos, width, (type == RoadType::ROAD_FLAT || type == RoadType::ROAD_LEFT));
             addQuad(pts[2], lpts[2], lpts[1], pts[1], TextureFit::TEXFIT_CONCRETETOP, pos, lastpos, width, !(type == RoadType::ROAD_FLAT || type == RoadType::ROAD_RIGHT));
         }
-        if (type == RoadType::ROAD_BRIDGE || lasttype == RoadType::ROAD_BRIDGE || type == RoadType::ROAD_MONORAIL || lasttype == RoadType::ROAD_MONORAIL)
+        if (IsRoadBridge(type) || IsRoadBridge(lasttype) || type == RoadType::ROAD_MONORAIL || lasttype == RoadType::ROAD_MONORAIL)
         {
             //walls
             addQuad(pts[1], lpts[1], lpts[0], pts[0], TextureFit::TEXFIT_CONCRETEWALL, pos, lastpos, width);
@@ -271,7 +271,7 @@ void ProceduralRoad::addBlock(Vector3 pos, Quaternion rot, RoadType type, float 
             addQuad(pts[1], lpts[1], lpts[0], pts[0], TextureFit::TEXFIT_BRICKWALL, pos, lastpos, width);
             addQuad(lpts[6], pts[6], pts[7], lpts[7], TextureFit::TEXFIT_BRICKWALL, pos, lastpos, width);
         }
-        if ((type == RoadType::ROAD_BRIDGE || type == RoadType::ROAD_MONORAIL) && pillartype > 0)
+        if ((IsRoadBridge(type) || type == RoadType::ROAD_MONORAIL) && pillartype > 0)
         {
             /* this is the basic bridge pillar mod.
              * it will create on pillar for each segment!
@@ -434,15 +434,17 @@ void ProceduralRoad::computePoints(Vector3* pts, Vector3 pos, Quaternion rot, Ro
         pts[6] = pos + rot * Vector3(0, -bheight, -bwidth - width / 2.0);
         pts[7] = baseOf(pts[6]);
     }
-    if (type == RoadType::ROAD_BRIDGE)
+    if (IsRoadBridge(type))
     {
+        // where another road joins there is no wall on that side, only the edge of the deck, a finger below the asphalt
+        const bool wall_l = type == RoadType::ROAD_BRIDGE || type == RoadType::ROAD_BRIDGE_LEFT, wall_r = type == RoadType::ROAD_BRIDGE || type == RoadType::ROAD_BRIDGE_RIGHT;
         pts[0] = pos + rot * Vector3(0, -0.4, bwidth + width / 2.0);
-        pts[1] = pos + rot * Vector3(0, bheight, bwidth + width / 2.0);
-        pts[2] = pos + rot * Vector3(0, bheight, width / 2.0);
+        pts[1] = pos + rot * Vector3(0, wall_l ? bheight : -0.03f, bwidth + width / 2.0);
+        pts[2] = pos + rot * Vector3(0, wall_l ? bheight : -0.015f, width / 2.0 + (wall_l ? 0.f : 0.05f));
         pts[3] = pos + rot * Vector3(0, 0, width / 2.0);
         pts[4] = pos + rot * Vector3(0, 0, -width / 2.0);
-        pts[5] = pos + rot * Vector3(0, bheight, -width / 2.0);
-        pts[6] = pos + rot * Vector3(0, bheight, -bwidth - width / 2.0);
+        pts[5] = pos + rot * Vector3(0, wall_r ? bheight : -0.015f, -width / 2.0 - (wall_r ? 0.f : 0.05f));
+        pts[6] = pos + rot * Vector3(0, wall_r ? bheight : -0.03f, -bwidth - width / 2.0);
         pts[7] = pos + rot * Vector3(0, -0.4, -bwidth - width / 2.0);
     }
     if (type == RoadType::ROAD_MONORAIL)

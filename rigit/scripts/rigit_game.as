@@ -122,7 +122,7 @@ void startStory()
     else
     {
         readHome(); load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
-        if (!moved && flat(was, G_LIFT) > 6.f) { at = was; yaw = db.getFloat("truckYaw"); onLift = false; }
+        if (!moved && (flat(was, G_LIFT) > 6.f || db.exists("truckLift"))) { at = was; yaw = db.getFloat("truckYaw"); onLift = db.exists("truckLift") && db.getBool("truckLift"); }
     }
     BeamClass@ t = spawnRigAt(rig, at, yaw); if (@t == null) return;
     truckId = rig.id; setFuel(t, fuel); t.setParkingBrake(true);
@@ -130,7 +130,7 @@ void startStory()
     {
         game.setPersonPosition(G_START); game.setPersonRotation(radian(atan2(G_BENCH.z - G_START.z, G_BENCH.x - G_START.x)));
         ItemClass@ st = spawnItem("engine_stand", garagePoint(6.9f, -4.6f, 0.02f), GARAGE_YAW + 180.f); ItemClass@ w = spawnItem("wheel", G_WHEEL + vector3(0, 0.05f, 0), GARAGE_YAW + 90, 0.5f); if (@w != null) { paintItem(w, STOCK1, STOCK2, 0.7f); w.carryTo(G_WHEEL + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); }
-        spawnItem("gascan", G_CAN + vector3(0, 0.05f, 0), GARAGE_YAW);
+        spawnItem("gascan", G_CAN + vector3(0, 0.05f, 0), GARAGE_YAW); askTour(true);
     }
     else
     {
@@ -179,14 +179,19 @@ string newName(string k)
 /// Miles in two parts: a float alone is only good to a few yards
 void saveKm(string k, double km) { int w = int(km); db.setFloat(k, w); db.setFloat(k + "M", float((km - w) * 1000.0)); }
 double loadKm(string k) { double v = double(db.getFloat(k)); if (db.exists(k + "M")) v += double(db.getFloat(k + "M")) / 1000.0; return v; }
+/// On the lift, or over it: standing along it, whichever way it faces
+bool overLift(BeamClass@ t)
+{
+    vector3 d = t.getVehiclePosition() - gLift, x = gx(); return abs(d.dotProduct(x)) < 1.6f && abs(d.dotProduct(vector3(-x.z, 0, x.x))) < 0.7f && abs(sin((truckYaw(t) - GARAGE_YAW) * 0.0174533f)) < 0.2f;
+}
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
     db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
-    bool onLift = flat(t.getVehiclePosition(), gLift) < 6.f;
-    db.setVector3("truckPos", onLift ? garagePoint(-1.42f, 0) : fromTruck(t, vector3(0, -rig.rideUp(), 0))); db.setFloat("truckYaw", onLift ? GARAGE_YAW : truckYaw(t));
+    vector3 axle = fromTruck(t, vector3(0, -rig.rideUp(), 0)); float turned = truckYaw(t); bool onLift = overLift(t); if (onLift) { bool nose_in = cos((turned - GARAGE_YAW) * 0.0174533f) < 0.f; vector3 l = axle - garagePoint(0, 0); axle = garagePoint(nose_in ? clamp(l.dotProduct(gx()), 0.4f, 2.6f) : clamp(l.dotProduct(gx()), -2.6f, -0.4f), 0); turned = GARAGE_YAW + (nose_in ? 180.f : 0.f); }
+    db.setVector3("truckPos", axle); db.setFloat("truckYaw", turned); db.setBool("truckLift", onLift);
     db.setFloat("fuel", fuelIn(t)); EngineClass@ en = t.getEngine();
     db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("transFluid", rig.fluid); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
     if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
@@ -369,6 +374,7 @@ void menuChoice(int n)
     if (menuId == "shop" || menuId == "paint") { if (n >= 0) shopChoice(n); }
     else if (menuId == "counter") { if (n >= 0) counterChoice(n); }
     else if (menuId == "goods") goodsChoice(n);
+    else if (menuId == "tour") tourChoice(n);
     else if (menuId == "diner") dinerChoice(n);
     else if (menuId == "mart") martChoice(n);
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }

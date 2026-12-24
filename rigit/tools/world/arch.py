@@ -3,7 +3,7 @@ x along the street, y up, z away from the street (the front is at z = 0 and face
 import math, numpy as np
 
 class B:
-    def __init__(s): s.q = []; s.d = []; s.c = []; s.lamps = []; s.trees = []; s.h = 0.; s.p = []                    # p: doors, windows and signs, for the rooms behind them (tools/interiors)
+    def __init__(s): s.q = []; s.d = []; s.c = []; s.lamps = []; s.trees = []; s.h = 0.; s.drives = []; s.tilt = []; s.spaces = []; s.p = []                    # p: doors, windows and signs, for the rooms behind them (tools/interiors)
     def quad(s, mat, P, uv, detail=False): (s.d if detail else s.q).append((mat, P, uv))
     def solid(s, *b): s.c.append(b); s.h = max(s.h, b[3])
     def walls(s, mat, x0, x1, y0, y1, z0, z1, tu, tv, faces='fbrl', detail=False, yb=None, off=0.):
@@ -53,11 +53,24 @@ class B:
         """A small street or garden tree: only its place; the engine's forest plants it (forests.py, rigit_gardens.bin)."""
         s.trees.append((x, z, h, kind or rng.choice(['leafA', 'leafB', 'leafC']))); [rng.uniform() for _ in range(2)]
 
+    # drives: where cars come in from the road (x0, x1, z, y, what it is paved with), street5.py opens the sidewalk there; tilt: a sloping slab (x0, x1, z from, z to, y from, y to, thickness, how far its top lies above that line); spaces: places to park (x, y, z, the way the nose points: degrees from +z to +x, number)
     def lot(s, x0, x1, z0, z1, mat='asphalt', y=.07): s.quad(mat, ((x1, y, z0), (x0, y, z0), (x0, y, z1), (x1, y, z1)), ((x1/8, z0/8), (x0/8, z0/8), (x0/8, z1/8), (x1/8, z1/8)))
     def bays(s, x0, x1, z0, z1, y=.10):
         """Painted parking bays between x0 and x1, 2.7 m each."""
         n = int((x1-x0)/2.7)
         for i in range(n+1): x = x0+i*2.7; s.quad('paint', ((x+.05, y, z0), (x-.05, y, z0), (x-.05, y, z1), (x+.05, y, z1)), ((0, 0), (1, 0), (1, 1), (0, 1)), True)
+    def up(s, mat, P, detail=True):
+        """A patch on the ground, whichever way its corners were given."""
+        a, b, c = P[:3]; n = (b[2]-a[2])*(c[0]-b[0])-(b[0]-a[0])*(c[2]-b[2]); s.quad(mat, tuple(P if n > 0 else P[::-1]), ((0, 0), (1, 0), (1, 1), (0, 1)), detail)
+    def number(s, n, x, z, fx, fz, h=.62, y=.10):
+        """A stencilled number on the ground, to be read looking along (fx, fz)."""
+        k = NUMS.index(n); u0, v0 = (k % 16*128+3)/2048, (1280+k//16*96+3)/2048; u1, v1 = u0+122/2048, v0+90/2048; rx, rz = -fz, fx; w = h*122/90
+        s.quad('parts', tuple((x+rx*a+fx*b, y, z+rz*a+fz*b) for a, b in ((-w/2, -h/2), (w/2, -h/2), (w/2, h/2), (-w/2, h/2)))[::1], ((u0, v1), (u1, v1), (u1, v0), (u0, v0)), True)
+    def spot(s, x0, x1, z0, z1, y, nose, n, first=False):
+        """One numbered space whose nose points to +x or -x; lines on both sides, the number where you drive in."""
+        for z in (z0, z1) if first else (z1,): s.up('paint', [(x0, y+.03, z-.05), (x1, y+.03, z-.05), (x1, y+.03, z+.05), (x0, y+.03, z+.05)])
+        s.number(n, x1-.8 if nose < 0 else x0+.8, (z0+z1)/2, nose, 0, y=y+.035); s.spaces.append(((x0+x1)/2, y, (z0+z1)/2, 90 if nose > 0 else -90, n)); a, b = (x0+.35, x0+.50) if nose < 0 else (x1-.50, x1-.35); m, q0, q1 = (z0+z1)/2, y-.05, y+.12; f = b if nose < 0 else a
+        s.up('found', [(a, q1, m-.85), (b, q1, m-.85), (b, q1, m+.85), (a, q1, m+.85)]); P = ((f, q0, m+.85), (f, q0, m-.85), (f, q1, m-.85), (f, q1, m+.85)); s.quad('found', P if nose < 0 else P[::-1], ((0, 0), (1, 0), (1, .1), (0, .1)), True)
     def sign(s, cell, face, at, c, y, w, h): s.pic(cell, face, at, c, y, w, h, 'signs', .08)
     def post_sign(s, cell, x, z, y, w, h, n=2, side='l'):
         """A sign on its own posts, both faces."""
@@ -65,10 +78,12 @@ class B:
         f = ('l', 'r') if side in 'lr' else ('f', 'b')
         for k in f: s.pic(cell, k, x-.15 if k == 'l' else x+.15 if k == 'r' else z-.15 if k == 'f' else z+.15, z if side in 'lr' else x, y, w, h, 'signs', .02)
 
+from sheets5 import NUMS
 # cells of the parts sheet, eighths: (column, row, columns, rows)
 def C(c, r, w=1, h=1, e=.004): return (c/8+e, r/8+e, (c+w)/8-e, (r+h)/8-e)
 WIN, WINW, WINB, WINSH, DOOR, DOORG, GAR, DOCK = C(0, 0), C(1, 0), C(2, 0), C(3, 0), C(4, 0), C(5, 0), C(6, 0), C(7, 0)
 SHOP = [C(0, 1, 2), C(2, 1, 2), C(4, 1, 2), C(6, 1, 2)]; AWN = [C(0, 2, 2), C(2, 2, 2), C(4, 2, 2), C(6, 2, 2)]
+LITE = C(4, 4)
 GLASSD, VENT, ACU, CLOCK, CROSS, HYD, PHONE, BARN = (C(k, 3) for k in range(8))
 
 def house(rng, w, d, rich=False):
@@ -91,7 +106,7 @@ def house(rng, w, d, rich=False):
         for x in (px0+.15, px1-.15): b.prism('trimw', x, z0-1.95, .28, 2.8, .1, .1, 3)
     b.quad('walk', ((dx+.6, .04, -.5), (dx-.6, .04, -.5), (dx-.6, .05, z0-.2), (dx+.6, .05, z0-.2)), ((0, 0), (.3, 0), (.3, 2), (0, 2)), True)
     if rng.random() < .5: cx = x0+hw*rng.uniform(.25, .75); b.box('brick', cx-.4, cx+.4, y, y+3.4, z0+hd*.55, z0+hd*.55+.8, detail=True)
-    if gar: g0 = x1; g1 = x1+3.6; b.walls(m, g0, g1, 0, 2.7, z0+1.5, z0+hd-.5, 4., 4., 'fbr'); b.gable(m, rf, g0, g1, 2.7, z0+1.5, z0+hd-.5, 1.1, 'z', .3); b.pic(GAR, 'f', z0+1.5, (g0+g1)/2, 0, 2.9, 2.25); b.solid(g0, g1, -1, 3.5, z0+1.5, z0+hd-.5); b.lot(g0+.3, g1-.3, -1.2, z0+1.5, 'walk', .05)
+    if gar: g0 = x1; g1 = x1+3.6; b.walls(m, g0, g1, 0, 2.7, z0+1.5, z0+hd-.5, 4., 4., 'fbr'); b.gable(m, rf, g0, g1, 2.7, z0+1.5, z0+hd-.5, 1.1, 'z', .3); b.pic(GAR, 'f', z0+1.5, (g0+g1)/2, 0, 2.9, 2.25); b.solid(g0, g1, -1, 3.5, z0+1.5, z0+hd-.5); b.lot(g0+.3, g1-.3, -1.2, z0+1.5, 'walk', .05); b.drives.append((g0+.3, g1-.3, -1.2, .05, 'walk'))
     for _ in range(int(rng.choice([0, 0, 1, 1, 2]))): b.tree(rng.uniform(-w/2+1.2, w/2-1.2), rng.choice([rng.uniform(1.2, z0-3) if z0 > 6.5 else z0+hd+4, z0+hd+rng.uniform(2, 6)]), rng.uniform(4.5, 8.5), rng, 'leafP' if rng.random() < .2 else None)
     return b, (w, z0+hd+6)
 def flats(rng, w, d):
@@ -111,11 +126,66 @@ def shops(rng, w, d, signs, up=None):
     b.pic(DOCK, 'b', z1, x0+2, .1, 2.4, 2.6); b.pic(VENT, 'b', z1, x1-1.6, 1.6, 1.1, 1.1)
     for _ in range(rng.integers(0, 3)): q = rng.uniform(x0+2, x1-2); b.box('metal', q-.8, q+.8, H-.35, H+.9, z1-5, z1-3.6, detail=True)
     return b, (w, z1+2.5)
-def apartments(rng, w, d):
-    b = B(); n = int(rng.integers(3, 7)); m = rng.choice(['wbrick', 'wbrick2', 'wconc', 'wbrick3']); z0 = 4.; z1 = z0+rng.uniform(13, 16); x0, x1 = -w/2+2, w/2-2; H = .3+n*3.2; b.base(x0, x1, z0, z1); b.walls(m, x0, x1, .3, H, z0, z1, 12.8, 12.8); b.walls('trims', x0-.1, x1+.1, H, H+.7, z0-.1, z1+.1, 4., 4.); b.top('roof', x0, x1, H+.3, z0, z1); b.solid(x0, x1, -1, H+.7, z0, z1)
-    b.box('trims', -2, 2, -.4, 3.1, z0-1.6, z0, detail=True); b.pic(DOORG, 'f', z0-1.6, 0, 0, 2.6, 2.5); b.box('wconc' if m != 'wconc' else 'trims', -2.2, 2.2, H+.3, H+2.9, z0+4, z0+8, 12.8, 12.8, 'roof'); b.quad('walk', ((1.2, .05, -.5), (-1.2, .05, -.5), (-1.2, .05, z0-1.6), (1.2, .05, z0-1.6)), ((0, 0), (.6, 0), (.6, 1), (0, 1)), True)
-    for s_ in (-1, 1): b.tree(s_*(w/2-rng.uniform(3, 6)), 1.8, rng.uniform(4.5, 6.5), rng)
+def apartments(rng, w, d, b=None, xc=0., n=None):
+    b = b or B(); n = n or int(rng.integers(3, 7)); m = rng.choice(['wbrick', 'wbrick2', 'wconc', 'wbrick3']); z0 = 4.; z1 = z0+rng.uniform(13, 16); x0, x1 = xc-w/2+2, xc+w/2-2; H = .3+n*3.2; b.base(x0, x1, z0, z1); b.walls(m, x0, x1, .3, H, z0, z1, 12.8, 12.8); b.walls('trims', x0-.1, x1+.1, H, H+.7, z0-.1, z1+.1, 4., 4.); b.top('roof', x0, x1, H+.3, z0, z1); b.solid(x0, x1, -1, H+.7, z0, z1)
+    b.box('trims', xc-2, xc+2, -.4, 3.1, z0-1.6, z0, detail=True); b.pic(DOORG, 'f', z0-1.6, xc, 0, 2.6, 2.5); b.box('wconc' if m != 'wconc' else 'trims', xc-2.2, xc+2.2, H+.3, H+2.9, z0+4, z0+8, 12.8, 12.8, 'roof'); b.quad('walk', ((xc+1.2, .05, -.5), (xc-1.2, .05, -.5), (xc-1.2, .05, z0-1.6), (xc+1.2, .05, z0-1.6)), ((0, 0), (.6, 0), (.6, 1), (0, 1)), True)
+    for s_ in (-1, 1): b.tree(xc+s_*(w/2-rng.uniform(3, 6)), 1.8, rng.uniform(4.5, 6.5), rng)
     return b, (w, z1+5)
+LOT_W, DECK_W, DECK_D, TOWN_W = 17.4, 21.8, 37., 6.2
+def apart_lot(rng, w, d, cell):
+    """Apartments with their own parking lot beside them: numbered spaces on both sides of an aisle."""
+    b = B(); bw = w-LOT_W; left = rng.random() < .5; apartments(rng, bw, d, b, LOT_W/2 if left else -LOT_W/2, int(rng.integers(3, 6))); x0 = -w/2+.2 if left else w/2-LOT_W+.2; x1 = x0+LOT_W-.4; n = 6; z = 2.6
+    b.lot(x0, x1, -1.4, z+n*2.7+.6); b.drives.append((x0+5.4, x1-5.4, -1.4, .07, 'asphalt'))
+    for i in range(n): b.spot(x0+.2, x0+5.3, z+i*2.7, z+(i+1)*2.7, .07, -1, i+1, i == 0); b.spot(x1-5.3, x1-.2, z+i*2.7, z+(i+1)*2.7, .07, 1, 2*n-i, i == 0)
+    zb = z+n*2.7+.6; b.box('found', x0, x1, -.4, .22, zb, zb+.18); b.post_sign(cell, x0+1.2 if left else x1-1.2, 1.1, 1.7, 2.6, .65, side='f'); b.lamps += [(x0+.1, z+n*1.35), (x1-.1, z+n*1.35)]
+    for k in (.25, .75): b.tree(x0+(x1-x0)*k, zb+1.9, rng.uniform(4.5, 6.5), rng)
+    return b, (w, max(d, zb+3.6))
+def deck(b, x0, z0, levels, cells):
+    """A parking garage you can drive through: two rows of spaces with an aisle, and straight ramps up along the +x side. Up the ramp, back along the aisle, up the next one."""
+    W, D, h, th = DECK_W, DECK_D, 3.1, .28; X = lambda x: x0+x; Z = lambda z: z0+z; xr = 17.2; zr, ze, zb = 8.6, 28.6, 7.7; C_ = 'trims'; F_ = 'walk'; pr = .95
+    b.lot(X(0), X(W), -1.4, Z(D)); b.drives += [(X(5.3), X(11.9), -1.4, .07, 'asphalt'), (X(xr), X(W-.2), -1.4, .07, 'asphalt')]; rail = lambda a, c, y0, y1, p, q, det=False: (b.box(C_, X(a), X(c), y0, y1, Z(p), Z(q), detail=det), b.solid(X(a), X(c), y0, y1, Z(p), Z(q)))
+    def slab(a, c, y, p, q): b.top(F_, X(a), X(c), y, Z(p), Z(q)); b.under(C_, X(a), X(c), y-th, Z(p), Z(q)); b.solid(X(a), X(c), y-th, y, Z(p), Z(q))
+    b.solid(X(0), X(.2), -1, pr, Z(0), Z(D)); b.box(C_, X(0), X(.2), -.6, pr, Z(0), Z(D)); rail(W-.2, W, -.6, pr, 0, D); rail(.2, W-.2, -.6, pr, D-.2, D); rail(.2, 5.2, -.6, pr, 0, .2); rail(12., 17., -.6, pr, 0, .2); rail(xr-.2, xr, -.4, pr, zr, ze)      # ground floor: a low wall, open where you drive in
+    for k in range(1, levels):
+        y = k*h; slab(0, xr, y, 0, D); slab(xr, W, y, 0, zr); slab(xr, W, y, ze, D)
+        for a, c, p, q in ((0, .2, 0, D), (.2, W, 0, .2), (.2, W, D-.2, D), (W-.2, W, .2, zr), (W-.2, W, ze, D-.2)): rail(a, c, y-th-.12, y+pr, p, q)
+        rail(xr-.2, xr, y-th, y+pr, zr, ze)
+        for x_, s_ in ((xr, 1),): b.quad(C_, ((X(xr), y-th, Z(zr)), (X(W), y-th, Z(zr)), (X(W), y, Z(zr)), (X(xr), y, Z(zr)))[::-1] if False else ((X(xr), y-th, Z(zr)), (X(W), y-th, Z(zr)), (X(W), y, Z(zr)), (X(xr), y, Z(zr))), ((0, 0), (1, 0), (1, .1), (0, .1)), True)
+        a = y-h; L = ze-zr; b.quad(F_, ((X(W-.2), a, Z(zr)), (X(xr), a, Z(zr)), (X(xr), y, Z(ze)), (X(W-.2), y, Z(ze))), ((W/8, 0), (xr/8, 0), (xr/8, L/8), (W/8, L/8))); b.quad(C_, ((X(xr), a-th, Z(zr)), (X(W-.2), a-th, Z(zr)), (X(W-.2), y-th, Z(ze)), (X(xr), y-th, Z(ze))), ((0, 0), (1, 0), (1, 5), (0, 5)))
+        b.tilt.append((X(xr), X(W), Z(zr), Z(ze), a, y, th))
+        for x_ in (W-.2, W):                                   # the wall beside the ramp climbs with it
+            P = ((X(x_), a-th-.12, Z(zr)), (X(x_), y-th-.12, Z(ze)), (X(x_), y+pr, Z(ze)), (X(x_), a+pr, Z(zr))); b.quad(C_, P if x_ < W else (P[1], P[0], P[3], P[2]), ((0, 0), (L/4, 0), (L/4, -.4), (0, -.4)))
+        b.quad(C_, ((X(W), a+pr, Z(zr)), (X(W-.2), a+pr, Z(zr)), (X(W-.2), y+pr, Z(ze)), (X(W), y+pr, Z(ze))), ((0, 0), (1, 0), (1, 5), (0, 5))); b.tilt.append((X(W-.2), X(W), Z(zr), Z(ze), a+pr, y+pr, pr+th))
+        u = 'paint'; [b.up(u, [(X(xr+.25), a+(t-zr)/L*h+.03, Z(t)), (X(W-.45), a+(t-zr)/L*h+.03, Z(t)), (X(W-.45), a+(t+.12-zr)/L*h+.03, Z(t+.12)), (X(xr+.25), a+(t+.12-zr)/L*h+.03, Z(t+.12))]) for t in (zr+.3, ze-.5)]
+        for t in (4., 11., 18.5, 26., 33.): b.quad('parts', ((X(8.6-.6), y-th-.02, Z(t-.25)), (X(8.6+.6), y-th-.02, Z(t-.25)), (X(8.6+.6), y-th-.02, Z(t+.25)), (X(8.6-.6), y-th-.02, Z(t+.25))), ((LITE[0], LITE[1]), (LITE[2], LITE[1]), (LITE[2], LITE[3]), (LITE[0], LITE[3])), True)
+    y = (levels-1)*h; rail(xr, W-.2, y-th, y+pr, zr-.2, zr)      # nothing above the roof: no way on at the foot of the last ramp
+    for x in (5.35, 11.85, xr-.1):
+        for t in range(5): z = zb+t*5.4 if x < 15 else zr+.2+t*(ze-zr-.4)/4; b.walls(C_, X(x-.2), X(x+.2), -.5, y-th, Z(z-.2), Z(z+.2), 4., 4.); b.solid(X(x-.2), X(x+.2), -1, y-th, Z(z-.2), Z(z+.2))
+    for k in range(levels):
+        for i in range(8): b.spot(X(.3), X(5.1), Z(zb+i*2.7), Z(zb+(i+1)*2.7), k*h if k else .07, -1, (k+1)*100+i+1, i == 0); b.spot(X(12.1), X(16.9), Z(zb+i*2.7), Z(zb+(i+1)*2.7), k*h if k else .07, 1, (k+1)*100+16-i, i == 0)
+    b.sign(cells[0], 'f', Z(0), X(8.6), h-th-.06, 5.2, 1.08); b.sign(cells[1], 'f', Z(0), X((xr+W)/2), h-th-.06, 4., .84); b.sign(cells[0], 'f', Z(0), X(8.6), y-.2, 5.6, 1.12) if levels > 2 else None
+    b.lamps += [(X(-.9), Z(-1.2))]
+def apart_deck(rng, w, d, cells):
+    """The big ones: seven floors and up, with a parking garage beside them."""
+    b = B(); bw = w-DECK_W-1.; left = rng.random() < .5; o = (DECK_W+1)/2; n = int(rng.integers(6, 10)); apartments(rng, bw, 24., b, o if left else -o, n); deck(b, -w/2 if left else w/2-DECK_W, 1.2, 4 if n > 7 else 3, cells); b.h = max(b.h, n*3.2)
+    return b, (w, DECK_D+2.4)
+def townhomes(rng, n):
+    """A row of homes, each with its own garage under it and a door from the garage into the house."""
+    b = B(); u = TOWN_W; x0 = -n*u/2; x1 = -x0; z0 = 6.4; z1 = z0+11.4; pitched = rng.random() < .55; pal = list(rng.permutation(['brick', 'sideA', 'sideB', 'sideC', 'sideD', 'sideE', 'sideF', 'stucco'])); rf = 'shing'+rng.choice(list('AABC')); b.walls('found', x0-.06, x1+.06, -2.2, .02, z0-.06, z1+.06, 4., 4.)
+    if rng.random() < .4: pal = [pal[0], pal[1]]*4
+    for i in range(n):
+        a, c = x0+i*u, x0+(i+1)*u; sd = 1 if i % 2 == 0 else -1; m = pal[i % len(pal)]; H = 8.7 if pitched else 9.1+.35*int(rng.integers(0, 3)); cg = a+1.85 if sd > 0 else c-1.85; cd = cg+2.92*sd
+        b.walls(m, a, c, 0, H, z0, z1, 4., 4., 'fb'+('l' if i == 0 or not pitched else '')+('r' if i == n-1 or not pitched else '')); b.solid(a, c, -1, H, z0, z1)
+        if pitched: b.gable(m, rf, a, c, H, z0, z1, 2.1, 'z', .28)
+        else: b.top('roof', a, c, H-.4, z0, z1); b.walls('trims', a-.02, c+.02, H-.55, H+.05, z0-.14, z1+.05, 4., 4.); b.top('trims', a, c, H+.05, z0-.14, z0+.2)
+        b.pic(GAR, 'f', z0, cg, .02, 2.9, 2.25); b.pic(DOOR, 'f', z0, cd, .02, 1.1, 2.2); b.box('trims', cd-.85, cd+.85, 2.42, 2.56, z0-1.0, z0, detail=True, bottom=True); b.box('trims', a+.1, c-.1, 2.78, 2.94, z0-.07, z0, detail=True)
+        for f in (1, 2):
+            for q in (cg-.8, cg+.8, cd): b.pic(WIN, 'f', z0, q, f*2.9+.95, 1.15, 1.5)
+            for q in (a+1.6, c-1.6): b.pic(WIN, 'b', z1, q, f*2.9+.95, 1.15, 1.5)
+        for q in (a+1.6, c-1.6): b.pic(WIN, 'b', z1, q, .95, 1.15, 1.3)
+        b.lot(cg-1.6, cg+1.6, -1.4, z0, 'walk', .05); b.drives.append((cg-1.6, cg+1.6, -1.4, .05, 'walk')); b.lot(cd-.55, cd+.55, -.6, z0, 'walk', .05); b.spaces.append((cg, .05, z0+3.5, 0, i+1)); b.spaces.append((cg, .05, z0-3.1, 0, i+1))
+        if sd > 0 and i < n-1: b.tree(c, 2.4, rng.uniform(4.5, 6.5), rng)
+    return b, (n*u, z1+5)
 def midrise(rng, w, d, signs, n=None):
     b = B(); n = n or int(rng.integers(5, 14)); m = rng.choice(['wstone', 'wbrick', 'wbrick2', 'wconc', 'wglass']); z0 = 1.2; z1 = z0+d-3; x0, x1 = -w/2+.4, w/2-.4; G = 4.4; H = G+n*3.2; b.base(x0, x1, z0, z1); b.walls('trims', x0, x1, 0, G, z0, z1, 4., 4.); b.walls(m, x0, x1, G, H, z0, z1, 12.8, 12.8); b.walls('trims', x0-.2, x1+.2, H, H+1., z0-.2, z1+.2, 4., 4.); b.top('roof', x0, x1, H+.4, z0, z1); b.solid(x0, x1, -1, H+1, z0, z1)
     k = max(1, int(w/7)); sw = (x1-x0)/k
@@ -136,13 +206,13 @@ def tower(rng, w, d, H, signs):
     if H > 90: b.prism('metal', 0, (z0+z1)/2, H, H+rng.uniform(14, 34), .5, .12, 5, False); b.beacon = (0, H+16, (z0+z1)/2)
     return b, (w, d)
 def warehouse(rng, w, d, signs):
-    b = B(); m = 'corr'+rng.choice(list('ABCD')); H = rng.uniform(7, 11); z0 = rng.uniform(13, 17); z1 = d-3; x0, x1 = -w/2+3, w/2-3; b.lot(-w/2+1, w/2-1, -1.4, z0+.2); b.base(x0, x1, z0, z1); b.walls(m, x0, x1, .3, H, z0, z1, 4., 4.)
+    b = B(); m = 'corr'+rng.choice(list('ABCD')); H = rng.uniform(7, 11); z0 = rng.uniform(13, 17); z1 = d-3; x0, x1 = -w/2+3, w/2-3; b.lot(-w/2+1, w/2-1, -1.4, z0+.2); b.drives.append((-w/2+3, w/2-3, -1.4, .07, 'asphalt')); b.base(x0, x1, z0, z1); b.walls(m, x0, x1, .3, H, z0, z1, 4., 4.)
     b.gable(m, 'metalr', x0, x1, H, z0, z1, 2.2, 'x', .3); b.solid(x0, x1, -1, H+1.5, z0, z1); n = max(1, int((x1-x0)/8))
     for i in range(n): c = x0+(i+.5)*(x1-x0)/n; b.pic(DOCK, 'f', z0, c, .3 if i else .1, 3.6, 4.0)
     b.sign(signs(), 'f', z0, 0, H-2.1, min(w*.35, 14), min(w*.35, 14)/4*.62); b.pic(DOOR, 'f', z0, x1-1.4, .3, 1.1, 2.2)
     return b, (w, d)
 def factory(rng, w, d, signs):
-    b = B(); H = 9.; z0 = 14.; z1 = d-3; x0, x1 = -w/2+3, w/2-3; b.lot(-w/2+1, w/2-1, -1.4, z0+.2); b.base(x0, x1, z0, z1); b.walls('wbrick', x0, x1, .3, H, z0, z1, 12.8, 12.8); b.solid(x0, x1, -1, H+3, z0, z1); n = int((z1-z0)/8)
+    b = B(); H = 9.; z0 = 14.; z1 = d-3; x0, x1 = -w/2+3, w/2-3; b.lot(-w/2+1, w/2-1, -1.4, z0+.2); b.drives.append((-w/2+3, w/2-3, -1.4, .07, 'asphalt')); b.base(x0, x1, z0, z1); b.walls('wbrick', x0, x1, .3, H, z0, z1, 12.8, 12.8); b.solid(x0, x1, -1, H+3, z0, z1); n = int((z1-z0)/8)
     for i in range(n):                                 # north-light roof
         a, c = z0+i*(z1-z0)/n, z0+(i+1)*(z1-z0)/n; b.quad('metalr', ((x1, H, a), (x0, H, a), (x0, H+3.2, c), (x1, H+3.2, c)), ((x1/4, 0), (x0/4, 0), (x0/4, 2), (x1/4, 2))); b.quad('wglass', ((x0, H, c), (x1, H, c), (x1, H+3.2, c), (x0, H+3.2, c)), ((0, 0), ((x1-x0)/12.8, 0), ((x1-x0)/12.8, -.25), (0, -.25)))
         for x, s_ in ((x0, 0), (x1, 1)): P = ((x, H, a), (x, H, c), (x, H+3.2, c), (x, H+3.2, c)); b.quad('brick', P if not s_ else (P[1], P[0], P[2], P[3]), ((0, 0), (2, 0), (2, -.8), (2, -.8)) if not s_ else ((2, 0), (0, 0), (2, -.8), (2, -.8)))
@@ -155,7 +225,7 @@ def tanks(rng, w, d):
         for j in range(max(1, int((d-8)/20))): r = rng.uniform(6, 8.5); x = -w/2+10+i*20; z = 14+j*20; H = rng.uniform(8, 13); b.prism('tankw', x, z, -1, H, r, r, 14, False); b.prism('roofd', x, z, H, H+1.2, r, .1, 14, False); b.solid(x-r*.85, x+r*.85, -1, H, z-r*.85, z+r*.85)
     return b, (w, d)
 def strip(rng, w, d, signs):
-    b = B(); z0 = 24.; z1 = z0+15; x0, x1 = -w/2+1.5, w/2-1.5; H = 4.6; b.lot(-w/2, w/2, -1.4, z0-1.6); b.box('found', x0, x1, -.6, .16, z0-2.6, z0, roof='walk'); b.base(x0, x1, z0, z1); b.walls('stucco', x0, x1, 0, H, z0, z1, 4., 4.); b.top('roof', x0, x1, H-.3, z0, z1); b.solid(x0, x1, -1, H, z0, z1); n = int((x1-x0)/7.5); sw = (x1-x0)/n
+    b = B(); z0 = 24.; z1 = z0+15; x0, x1 = -w/2+1.5, w/2-1.5; H = 4.6; b.lot(-w/2, w/2, -1.4, z0-1.6); b.drives += [(-w/2+4.5, -w/2+11.5, -1.4, .07, 'asphalt'), (w/2-11, w/2-4, -1.4, .07, 'asphalt')]; b.box('found', x0, x1, -.6, .16, z0-2.6, z0, roof='walk'); b.base(x0, x1, z0, z1); b.walls('stucco', x0, x1, 0, H, z0, z1, 4., 4.); b.top('roof', x0, x1, H-.3, z0, z1); b.solid(x0, x1, -1, H, z0, z1); n = int((x1-x0)/7.5); sw = (x1-x0)/n
     for i in range(n): c = x0+(i+.5)*sw; b.pic(SHOP[rng.integers(4)], 'f', z0, c, .16, sw-.7, 2.8); b.sign(signs(), 'f', z0-2.6, c, 3.35, sw*.72, sw*.72/6.2)
     b.box('trimr', x0-.2, x1+.2, 3.2, 4.6, z0-2.6, z0+.1, bottom=True)
     for i in range(n+1): b.box('trimw', x0+i*sw-.12, x0+i*sw+.12, .1, 3.2, z0-2.5, z0-2.26, detail=True)

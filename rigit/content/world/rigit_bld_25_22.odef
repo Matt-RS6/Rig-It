@@ -2,63 +2,43 @@ rigit_bld_25_22.mesh
 1, 1, 1
 standard
 beginbox
-boxcoords -132.98, -122.96, 53.92, 59.82, -471.09, -462.99
-rotate 0, -76.84, 0
+boxcoords -54.08, -46.08, 47.84, 53.34, -130.17, -123.67
+rotate 0, -78.01, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -153.26, -140.26, 53.92, 62.92, -449.55, -430.55
-rotate 0, -76.84, 0
+boxcoords -157.10, -149.10, 30.16, 35.66, 194.96, 201.46
+rotate 0, -147.98, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -147.58, -143.67, 53.92, 69.13, -452.54, -448.63
-rotate 0, -76.84, 0
+boxcoords -247.07, -239.07, 13.01, 18.51, 469.05, 475.55
+rotate 0, -0.20, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -32.69, -21.58, 49.80, 58.40, -198.40, -189.02
-rotate 0, 102.48, 0
+boxcoords 406.03, 416.63, 6.20, 12.10, 241.08, 249.31
+rotate 0, -146.31, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -14.96, -1.96, 49.80, 58.80, -229.88, -210.88
-rotate 0, 102.48, 0
+boxcoords 403.35, 406.95, 6.20, 10.70, 245.60, 251.83
+rotate 0, -146.31, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -11.67, -7.76, 49.80, 65.21, -211.81, -207.90
-rotate 0, 102.48, 0
+boxcoords 371.30, 384.30, 6.20, 15.20, 227.95, 246.95
+rotate 0, -146.31, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords 2.26, 10.26, 36.18, 41.68, 52.13, 58.63
-rotate 0, 93.54, 0
+boxcoords 386.11, 390.02, 6.20, 21.26, 232.86, 236.77
+rotate 0, -146.31, 0
 stdfriction concrete
 endbox
 beginbox
-boxcoords -40.47, -32.47, 30.56, 36.06, 164.60, 171.10
-rotate 0, 32.38, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords -378.10, -370.10, 19.94, 25.44, 420.83, 427.33
-rotate 0, -179.40, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 255.83, 265.06, 5.85, 11.75, 337.73, 346.87
-rotate 0, -147.22, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 252.98, 256.58, 5.85, 10.35, 341.79, 348.93
-rotate 0, -147.22, 0
-stdfriction concrete
-endbox
-beginbox
-boxcoords 221.89, 234.89, 5.85, 14.85, 326.62, 345.62
-rotate 0, -147.22, 0
+boxcoords 402.20, 412.20, 6.20, 10.60, 199.42, 201.42
+rotate 0, -146.31, 0
 stdfriction concrete
 endbox
 end

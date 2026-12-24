@@ -280,6 +280,9 @@ void TerrainEditor::WriteSeparateOutputFile()
                     case RoadType::ROAD_RIGHT: type_str = "right"; break;
                     case RoadType::ROAD_BOTH: type_str = "both"; break;
                     case RoadType::ROAD_BRIDGE: type_str = (point->pillartype == 1) ? "bridge" : "bridge_no_pillars"; break;
+                    case RoadType::ROAD_BRIDGE_LEFT: type_str = "bridge_left"; break;
+                    case RoadType::ROAD_BRIDGE_RIGHT: type_str = "bridge_right"; break;
+                    case RoadType::ROAD_BRIDGE_OPEN: type_str = "bridge_open"; break;
                     case RoadType::ROAD_MONORAIL: type_str = (point->pillartype == 2) ? "monorail" : "monorail2"; break;
                     }
 

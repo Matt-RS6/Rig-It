@@ -7,7 +7,7 @@ import layouts as L
 from plan import *
 from kit import KIT, COL, NAMES, GLOW
 T0 = time.time(); F = lambda v, q: math.floor(v/q+1e-6)*q; C = lambda v, q: math.ceil(v/q-1e-6)*q
-KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift']
+KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift']
 cache = {}; MISS = collections.Counter()
 def template(key, make):
     if key not in cache:
@@ -44,12 +44,15 @@ def units(tag, pics, solids, lm, seed):
         for at, c, y, w, h, _ in P['BARN']:
             s = sol(at, c)
             if s is not None and fl(.12, .28, .33) is not None: U.append((('barn', v), L.barn, c, at, fl(.12, .28, .33), 'barn', '', [s]))
+    elif tag == 'town' and fl(.05, .15):
+        for i, (at, c, *_) in enumerate(sorted(P['GAR'], key=lambda q: q[1])):
+            sd = 1 if any(abs(q[1]-c-2.92) < .1 for q in P['DOOR']) else -1; U.append((('town', sd, (v+i) % 8), lambda k, sd=sd: L.town(k, sd), c, at, fl(.05, .15), 'townhome', str(i+1), [sol(at, c)]))
     elif tag == 'cabin' and fl(.3, .33) and P['DOOR']:
         at, c = P['DOOR'][0][:2]; U.append((('cabin', v), L.cabin, c, at, fl(.3, .33), 'cabin', '', [sol(at, c)]))
     elif tag == 'flats' and fl(.33) and P['DOOR']:
         at, c = P['DOOR'][0][:2]; s = sol(at, c); side = 1 if c < (s[0]+s[1])/2 else -1; w, d = F(s[1]-s[0]-.4, .5), F(min(s[5]-s[4]-T_, 9.5), .5); U.append((('flats', side, w, d, v), lambda sd: L.flats(sd, side, w, d), c, at, .33, 'flats', '', [s]))
     elif tag == 'apart' and fl(.28, .31) and P['DOORG']:
-        at, c = P['DOORG'][0][:2]; s = sol(at+1.6, c); half = min(F(s[1]-T_, .5), 12.5); U.append((('aparts', half, v), lambda sd: L.aparts(sd, half, 14.), c, at+1.6, fl(.28, .31), 'apartments', '', [s]))
+        at, c = P['DOORG'][0][:2]; s = sol(at+1.6, c); half = min(F(s[1]-c-T_, .5), 12.5); U.append((('aparts', half, v), lambda sd: L.aparts(sd, half, 14.), c, at+1.6, fl(.28, .31), 'apartments', '', [s]))
     elif tag == 'motel' and fl(.17, .26):
         for i, (at, c, *_) in enumerate(P['DOOR']): U.append((('motel', (v+i) % 8), L.motel, c, at, fl(.17, .26), 'motel', str(i+1), [sol(at, c)]))
     elif tag == 'church' and fl(.31, .33):

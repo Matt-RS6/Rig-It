@@ -1460,9 +1460,11 @@ ActorPtr GameScript::spawnRig(const std::string& file, const Ogre::Vector3& pos,
     if (!a || a->ar_num_nodes == 0) return a;
     // The truck file's origin goes to `pos`, however long the frame is; then up until every tyre clears the ground
     Ogre::Vector3 at = pos + rq.asr_rotation * a->ar_nodes_spawn_offsets[0];
-    float sunk = 0.f;
+    float sunk = 0.f, low = 1e9f;
+    for (int i = 0; i < a->ar_num_nodes; i++) low = std::min(low, a->ar_nodes_spawn_offsets[i].y);
     for (int i = 0; i < a->ar_num_nodes; i++)
     {
+        if (a->ar_nodes_spawn_offsets[i].y > low + 0.8f) continue; // only what is near the ground looks for it: over the cab there may be the next floor of a parking garage
         const Ogre::Vector3 p = pos + rq.asr_rotation * a->ar_nodes_spawn_offsets[i];
         sunk = std::max(sunk, App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(p.x, p.z, p.y + 1.5f) - p.y);
     }
@@ -1500,12 +1502,15 @@ void GameScript::removeItem(int id)
     App::GetGameContext()->GetActorManager()->GetLooseItems().Remove(id);
 }
 
-AngelScript::CScriptArray* GameScript::getAllItems()
+AngelScript::CScriptArray* GameScript::getAllItems() { return this->ItemsWhere(false); }
+AngelScript::CScriptArray* GameScript::getTrafficCars() { return this->ItemsWhere(true); }
+
+AngelScript::CScriptArray* GameScript::ItemsWhere(bool traffic)
 {
     auto& items = App::GetGameContext()->GetActorManager()->GetLooseItems().GetItems();
     // the cars of the traffic are loose items too, but nobody picks those up or puts them in a saved game
     static std::vector<int> mine; mine.clear();
-    for (int i = 0; i < (int)items.size(); i++) if (items[i]->getKind().compare(0, 4, "car_") != 0) mine.push_back(i);
+    for (int i = 0; i < (int)items.size(); i++) if ((items[i]->getKind().compare(0, 4, "car_") == 0) == traffic) mine.push_back(i);
     AngelScript::CScriptArray* arr = AngelScript::CScriptArray::Create(AngelScript::asGetActiveContext()->GetEngine()->GetTypeInfoByDecl("array<ItemClass@>"), (AngelScript::asUINT)mine.size());
     for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++)
         arr->SetValue(i, &items[mine[i]]);

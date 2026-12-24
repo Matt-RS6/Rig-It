@@ -13,6 +13,22 @@ void endTutorial()
     menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTires, brakes and shocks wear out, and tires lose air, so keep an eye on them: the compressor is by the paint shelf. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.\n\nWhen the garage gets too small: grey houses on the map (M) are for sale, orange bags are stores you can walk into.";
     saveSoon();
 }
+/// The first thing a new game asks, and what F7 asks for as long as the tour runs
+void askTour(bool fresh)
+{
+    openMenu("tour", fresh ? "WELCOME TO CALDER COUNTY" : "SKIP THE TOUR?"); menuNote = fresh ? "The tour takes you from the first wrench to the first paid job, about ten minutes." : "The truck gets put together, filled up and parked, and you start with $400.";
+    menuLine(fresh ? "Show me around" : "No, carry on"); menuLine(fresh ? "Skip the tour" : "Yes, skip it");
+}
+void tourChoice(int n) { closeMenu(); if (n == 1 && tutStep >= 0) skipTour(); }
+void skipTour()
+{
+    if (job.type != J_NONE) { job.first = false; failJob("Halvorsen will find somebody else"); } tutStep = -1; unmark();
+    BeamClass@ t = actorById(truckId); if (@t == null) return; hasKeys = true; if (@keyProp != null) { keyProp.setVisible(false); @keyProp = null; }
+    for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) { rig.set(S_WHEEL[i], rig.kind[S_WHEEL[0]] != "" ? rig.kind[S_WHEEL[0]] : rig.kind[S_WHEEL[2]], 0.7f); rig.psi[i] = rig.psi[(i + 1) % 4]; } if (!rig.has(S_PADS[i]) || rig.cond[S_PADS[i]] < 0.5f) rig.set(S_PADS[i], "pads", 0.9f); }
+    array<ItemClass@>@ all = game.getAllItems(); for (uint i = 0; i < all.length(); i++) if (all[i].getKind() == "wheel" || (all[i].getKind() == "pads" && info(all[i]).cond < 0.8f)) if (flat(all[i].getPosition(), gLift) < 14.f && all[i].getId() != carryId) dropItem(all[i].getId());
+    @t = refit(rig); applyRig(rig, t); if (fuelIn(t) < 45.f) setFuel(t, 45.f); if (money < 400.f) money = 400.f;
+    openMenu("done", "OPEN FOR BUSINESS"); menuNote = "The garage is yours, and so is the pickup on the lift. If it's up, Q at the yellow box lets it down.\n\nThe job board on the wall has work. R takes out the wrench, M opens the map, and the computer sells parts."; saveSoon();
+}
 void setupTutorial()
 {
     // the truck as the late uncle left it: filthy, dry, one wheel off, front left pads gone to metal
@@ -33,7 +49,7 @@ void updateTutorial(float dt)
     BeamClass@ t = actorById(truckId); BeamClass@ l = theLift();
     if (@t == null) return;
     float h = @l == null ? 0.f : liftHeight(l);
-    objTitle = "GETTING STARTED   " + (tutStep + 1) + " / " + (TUT_LAST + 1);
+    objTitle = "GETTING STARTED   " + (tutStep + 1) + " / " + (TUT_LAST + 1) + "     F7: skip"; if (menuId == "" && screen == SCR_NONE && inputs.isKeyDownValueBounce(KC_F7, 0.5f)) askTour(false);
     if (!hasKeys && @keyProp == null) @keyProp = spawnProp("rigit_keys.mesh", garagePoint(-8.88f, 4.0f, 1.52f), GARAGE_YAW);
     favSlot = (tutStep >= 2 && tutStep <= 4) || tutStep == 6 ? S_PADS[1] : tutStep == 7 ? S_WHEEL[1] : -1;
     if (tutStep == 0)

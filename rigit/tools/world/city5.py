@@ -28,7 +28,10 @@ def free(P):
     c = P.mean(0); e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a, b = min(1.3, l0*.2)*e0/l0, min(1.6, l1*.2)*e1/l1; r = roi(np.array([P[0]+a+b, P[1]-a+b, P[2]-a-b, P[3]+a-b])); 
     if r is None: return False
     lo, hi, m = r; return not (occ[lo[1]:hi[1], lo[0]:hi[0]] & m).any()
-def take(P): lo, hi, m = roi(P); occ[lo[1]:hi[1], lo[0]:hi[0]] |= m
+TK = np.zeros((N, N), bool); GUARD = [False]                    # samples of the land that somebody's building already stands on
+def take(P):
+    lo, hi, m = roi(P); occ[lo[1]:hi[1], lo[0]:hi[0]] |= m
+    c = P.mean(0); k = np.maximum(np.linalg.norm(P-c, axis=1), 1.)[:, None]; g = np.round((c+(P-c)*(k+px*.8)/k)/px).astype(np.int32); a, b = g.min(0)-1, g.max(0)+2; t = np.zeros((b[1]-a[1], b[0]-a[0]), np.uint8); cv2.fillPoly(t, [g-a], 1); TK[a[1]:b[1], a[0]:b[0]] |= t > 0
 # ------------------------------------------------------------------ signs
 DJ = sheets5.DJ; S = sheets5.Signs(); W_ = (246, 244, 236)
 SHOPN = [('DINER', (150, 34, 30)), ('HARDWARE', (36, 70, 52)), ('PAWN', (196, 146, 36)), ('BAKERY', (120, 74, 44)), ('BOOKS', (44, 60, 100)), ('PHARMACY', (30, 96, 72)), ('LAUNDROMAT', (40, 96, 150)), ('BARBER', (150, 40, 44)), ('CAFE', (86, 56, 38)), ('RECORDS', (40, 38, 44)), ('TV REPAIR', (62, 66, 74)), ('SHOES', (110, 44, 60)), ('FLOWERS', (120, 60, 110)), ('PIZZA', (178, 46, 34)), ('DONUTS', (212, 108, 120)), ('GROCERY', (44, 104, 48)), ('LIQUOR', (90, 32, 80)), ('TAILOR', (52, 52, 66)), ('CAMERAS', (34, 34, 38)), ('TOYS', (222, 120, 34)), ('OPTICIAN', (34, 84, 110)), ('BUTCHER', (140, 36, 36)), ('FURNITURE', (104, 78, 46)), ('MUSIC', (60, 40, 92)), ('SPORTS', (30, 78, 130)), ('TAVERN', (66, 44, 28))]
@@ -45,7 +48,7 @@ BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in e
 WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
 sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
-TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []; ROOMS = []
+TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []; ROOMS = []; PARK = []; DRV = []; AT = [None]
 MIDX = {m: i for i, m in enumerate(sheets5.MAT)}
 def emit(b, O, ex, ez, y0, tag=''):
     key = (int(O[0]//TILE), int(O[1]//TILE)); t = tiles.setdefault(key, dict(q=[], d=[], c=[])); c = np.array([(key[0]+.5)*TILE, (key[1]+.5)*TILE])
@@ -61,6 +64,12 @@ def emit(b, O, ex, ez, y0, tag=''):
     for x0, x1, a, h, z0, z1 in b.c:
         m = O+ex*(x0+x1)/2+ez*(z0+z1)/2-c; t['c'].append((m[0]-(x1-x0)/2, m[0]+(x1-x0)/2, y0+a, y0+h, m[1]-(z1-z0)/2, m[1]+(z1-z0)/2, yaw)); P = poly(O, ex, ez, x0, x1, z0, z1)
         if h > 2.5 and (x1-x0) > 3: ALLB.append((P.min(0)[0], P.max(0)[0], P.min(0)[1], P.max(0)[1], y0, y0+h))
+    for x0, x1, z0, z1, ya, yb, th in b.tilt:                       # a ramp: a slab turned round two axes. The engine turns first round z, then y, then x
+        L = math.hypot(z1-z0, yb-ya); s_, c_ = (yb-ya)/L, (z1-z0)/L; m = O+ex*(x0+x1)/2+ez*((z0+z1)/2+s_*th/2)-c; y = y0+(ya+yb)/2-c_*th/2; w_ = math.radians(yaw); M = np.array([[math.cos(w_), 0, math.sin(w_)], [0, 1, 0], [-math.sin(w_), 0, math.cos(w_)]])@np.array([[1, 0, 0], [0, c_, s_], [0, -s_, c_]])
+        ry = math.asin(max(-1., min(1., M[0, 2]))); rx, rz = (math.atan2(-M[1, 2], M[2, 2]), math.atan2(-M[0, 1], M[0, 0])) if abs(M[0, 2]) < .99999 else (math.atan2(M[2, 1], M[1, 1]), 0.)
+        t['c'].append((m[0]-(x1-x0)/2, m[0]+(x1-x0)/2, y-th/2, y+th/2, m[1]-L/2, m[1]+L/2, 0., (math.degrees(rx), math.degrees(ry), math.degrees(rz))))
+    if b.drives and AT[0]: DRV.append((*AT[0], O, ex, ez, float(y0), b.drives))
+    if b.spaces: PARK.append((tag, [(O[0]+x*ex[0]+z*ez[0], y0+y, O[1]+x*ex[1]+z*ez[1], math.degrees(math.atan2(ex[0]*math.sin(math.radians(q))+ez[0]*math.cos(math.radians(q)), ex[1]*math.sin(math.radians(q))+ez[1]*math.cos(math.radians(q)))), n_) for x, y, z, q, n_ in b.spaces]))
     count[tag] = count.get(tag, 0)+1
 from scipy.spatial import cKDTree as _KD
 def road_samples():
@@ -86,7 +95,7 @@ def under_roads(c, r):
 def pad(P, y, blend=22.):
     """Level the land under a lot, roads stay as they are."""
     c = P.mean(0); r = np.linalg.norm(P-c, axis=1).max()+blend+8; i0, i1 = int((c[0]-r)/px), int((c[0]+r)/px)+2; j0, j1 = int((c[1]-r)/px), int((c[1]+r)/px)+2; jj, ii = np.mgrid[j0:j1, i0:i1]; X = np.stack([ii*px, jj*px], -1).astype(float)
-    e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a = (X-P[0])@(e0/l0); b = (X-P[0])@(e1/l1); d = np.hypot(np.maximum(np.maximum(-a, a-l0), 0), np.maximum(np.maximum(-b, b-l1), 0)); w = np.clip((blend+6-d)/blend, 0, 1); w = w*w*(3-2*w); keep = RM[j0:j1, i0:i1] > 0; blk = H[j0:j1, i0:i1]; H[j0:j1, i0:i1] = np.where(keep, blk, blk*(1-w)+(y-.06)*w); under_roads(c, r)
+    e0, e1 = P[1]-P[0], P[3]-P[0]; l0, l1 = np.linalg.norm(e0), np.linalg.norm(e1); a = (X-P[0])@(e0/l0); b = (X-P[0])@(e1/l1); d = np.hypot(np.maximum(np.maximum(-a, a-l0), 0), np.maximum(np.maximum(-b, b-l1), 0)); w = np.clip((blend+6-d)/blend, 0, 1); w = w*w*(3-2*w); keep = RM[j0:j1, i0:i1] > 0; keep = keep | (TK[j0:j1, i0:i1] & (d > 1.)) if GUARD[0] else keep; blk = H[j0:j1, i0:i1]; H[j0:j1, i0:i1] = np.where(keep, blk, blk*(1-w)+(y-.06)*w); under_roads(c, r)
 def place(b, ext, O, ex, ez, yr, tag, level=False, tol=2.0):
     """b: building, O: middle of the front edge, yr: road height there."""
     w, d = ext; P = poly(O, ex, ez, -w/2, w/2, 0, d)
@@ -222,6 +231,20 @@ print('not found:', '; '.join(MISS)); print('civic done, %.0f s' % (time.time()-
 # ------------------------------------------------------------------ all the rest, street by street
 IND = [(np.array([.795, .640])*W, 1500), (np.array([.765, .478])*W, 900), (np.array([.872, .598])*W, 700), (np.array([.262, .742])*W, 900), (np.array([.735, .722])*W, 380), (np.array([.86, .47])*W, 0)]
 def industrial(p): return any(np.linalg.norm(p-c) < r for c, r in IND if r)
+PKS = [S.add('park deck', 'PARKING', (28, 78, 150), W_, sub='RESIDENTS.  CLEARANCE 9 FT'), S.add('park up', 'LEVELS 2 AND UP', (240, 190, 40), (28, 28, 32)), S.add('park lot', 'RESIDENT PARKING', (28, 78, 150), W_, sub='NUMBERED SPACES. WE DO COUNT.')]
+def row(u, z, t):
+    """Now and then a row of townhomes where flats or houses would be."""
+    return rng.random() < ({1: .10, 2: .13, 3: .05} if t in ('Harbor City', 'Westfield') else {1: 0., 2: .05, 3: .02}).get(z, 0)
+def tries(k, w, d, z, t):
+    """What to put down, best first: apartments want their parking, a garage in the big city, else a lot, else none."""
+    L = [(k, w, d)]
+    if k in ('flats', 'house') and z <= 3 and row(k, z, t): n = int(rng.integers(3, 6)); L = [('town', n*arch.TOWN_W+.4, 22.8), ('town', 3*arch.TOWN_W+.4, 22.8)]+L
+    if k == 'apart':
+        big = rng.random() < {'Harbor City': .30, 'Westfield': .2}.get(t, 0.); L = [('apartL', rng.uniform(22, 27)+arch.LOT_W, 24), ('apartL', 20+arch.LOT_W, 24)]+L
+        if big: L = [('apartG', rng.uniform(26, 33)+arch.DECK_W+1, arch.DECK_D+2.4), ('apartG', 24+arch.DECK_W+1, arch.DECK_D+2.4)]+L
+    if k not in ('house', 'flats', 'farm', 'cabin'): L.append(('shops', 13., 18.) if z <= 2 else ('house', 13., 25))
+    elif k == 'house' and w > 15: L.append(('house', 13.2, 22.))
+    return L
 def choose(f, p):
     """Kind of building, its frontage and depth, for a spot on a frontage."""
     r = f.r; t, z, a = r['town'], r['zone'], r['cls'] == 'arterial'; u = rng.random()
@@ -253,6 +276,9 @@ def build(k, w, d, p):
     if k == 'shops': return arch.shops(rng, w, d, sg)
     if k == 'flats': return arch.flats(rng, w, d)
     if k == 'apart': return arch.apartments(rng, w, d)
+    if k == 'apartL': return arch.apart_lot(rng, w, d, PKS[2])
+    if k == 'apartG': return arch.apart_deck(rng, w, d, PKS)
+    if k == 'town': return arch.townhomes(rng, int(w/arch.TOWN_W))
     if k == 'house': return arch.house(rng, w, d)
     if k == 'strip': return arch.strip(rng, w, d, sg)
     if k == 'warehouse': return arch.warehouse(rng, w, d, si)
@@ -260,8 +286,9 @@ def build(k, w, d, p):
     if k == 'tanks': return arch.tanks(rng, w, d)
     if k == 'farm': return arch.farmstead(rng, w, d)
     if k == 'cabin': return arch.cabin(rng, w, d)
-LEVEL = {'strip', 'warehouse', 'factory', 'tanks', 'tower'}; TIGHT = {'shops', 'mid', 'flats', 'tower'}
+LEVEL = {'strip', 'warehouse', 'factory', 'tanks', 'tower', 'apartL', 'apartG', 'town'}; TIGHT = {'shops', 'mid', 'flats', 'tower'}
 order = sorted(range(len(FR)), key=lambda i: ({'arterial': 0, 'state': 2, 'street': 1}[FR[i].r['cls']], FR[i].r['zone'], i))
+GUARD[0] = True; RID = {id(r): i for i, r in enumerate(ROADS)}
 for i in order:
     f = FR[i]; r = f.r; z = r['zone']
     if z == 5: continue
@@ -277,14 +304,14 @@ for i in order:
             if c is None: break
             k, w, d = c; g = .15 if k in ('shops', 'flats', 'mid') else 2.5 if k in ('tower', 'apart') else 1.; ok = False
             if k in ('flats', 'house') and rng.random() < {1: .02, 2: .05, 3: .14}.get(z, 0): q += w; continue        # an empty lot now and then
-            for kk, ww, dd in ((k, w, d),)+((('shops' if z <= 2 else 'house', 13., 18. if z <= 2 else 25),) if k not in ('house', 'flats', 'farm', 'cabin') else (('house', 13.2, 22.),) if k == 'house' and w > 15 else ()):
+            for kk, ww, dd in tries(k, w, d, z, r['town']):
                 O, ex, ez, yr, br, sl = f.at(q+ww/2, side)
                 if q+ww > f.s[-1]-4 or br or sl > (.045 if kk in LEVEL else .13): continue
                 if not free(poly(O, ex, ez, -ww/2, ww/2, 0, dd)): continue
-                b, ext = build(kk, ww, dd, O); 
-                if place(b, (ww, max(dd, ext[1]) if kk in LEVEL else ext[1]), O, ex, ez, yr, kk, level=kk in LEVEL, tol=1.3 if kk in TIGHT else 2.0): q += ww+g; ok = True; break
+                b, ext = build(kk, ww, dd, O); AT[0] = (RID[id(r)], side, q+ww/2)
+                if place(b, (ww, max(dd, ext[1]) if kk in LEVEL else ext[1]), O, ex, ez, yr, 'apart' if kk in ('apartL', 'apartG') else kk, level=kk in LEVEL, tol=1.3 if kk in TIGHT else 2.0): q += ww+g; ok = True; break
             if not ok: q += 5.
-print('buildings done, %.0f s' % (time.time()-T0), count)
+AT[0] = None; print('buildings done, %.0f s' % (time.time()-T0), count)
 # along the state roads: a farm or a cabin here and there, boards near towns
 for f in FR:
     if f.r['cls'] != 'state': continue
@@ -293,7 +320,7 @@ for f in FR:
         side = 1 if rng.random() < .5 else -1; O, ex, ez, yr, br, sl = f.at(q, side)
         if not br and sl < .07: high = yr > 430; k = ('cabin', 24, 28) if high or rng.random() < .3 else ('farm', 62, 66); b, ext = build(*k, O); place(b, (k[1], k[2]), O+ez*(6 if k[0] == 'cabin' else 3), ex, ez, yr, k[0], tol=2.2)
         q += rng.uniform(260, 760)
-np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w')); pickle.dump((ROOMS, S.cells, {k: getattr(arch, k) for k in ('WIN', 'WINW', 'WINB', 'WINSH', 'DOOR', 'DOORG', 'GAR', 'DOCK', 'GLASSD', 'BARN', 'SHOP', 'VENT')}), open('rooms_src.pkl', 'wb'))      # -> tools/interiors
+pickle.dump(DRV, open('drives.pkl', 'wb')); pickle.dump(PARK, open('parking.pkl', 'wb')); print(sum(len(q[1]) for q in PARK), 'numbered spaces at', len(PARK), 'buildings'); np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w')); pickle.dump((ROOMS, S.cells, {k: getattr(arch, k) for k in ('WIN', 'WINW', 'WINB', 'WINSH', 'DOOR', 'DOORG', 'GAR', 'DOCK', 'GLASSD', 'BARN', 'SHOP', 'VENT')}), open('rooms_src.pkl', 'wb'))      # -> tools/interiors
 PAVED += [[c_ for a in q for c_ in a] for l in LOTS for q in l['paved']]; 
 for b_ in json.load(open('tunnels.json')) if os.path.exists('tunnels.json') else []:                 # the hill is cut away in the mouths of the tunnels: nothing grows there
     p_ = np.array(b_['xz'], float); w_ = b_['width']/2+4.4

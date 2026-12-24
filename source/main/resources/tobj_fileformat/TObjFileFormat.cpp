@@ -265,6 +265,9 @@ void TObjParser::ProcessProceduralLine()
     else if (obj_name == "right"            ) { point.type = RoadType::ROAD_RIGHT; }
     else if (obj_name == "both"             ) { point.type = RoadType::ROAD_BOTH;  }
     else if (obj_name == "bridge"           ) { point.type = RoadType::ROAD_BRIDGE;    point.pillartype = 1; }
+    else if (obj_name == "bridge_left"      ) { point.type = RoadType::ROAD_BRIDGE_LEFT;  point.pillartype = 1; } // Rig It
+    else if (obj_name == "bridge_right"     ) { point.type = RoadType::ROAD_BRIDGE_RIGHT; point.pillartype = 1; }
+    else if (obj_name == "bridge_open"      ) { point.type = RoadType::ROAD_BRIDGE_OPEN;  point.pillartype = 1; }
     else if (obj_name == "monorail"         ) { point.type = RoadType::ROAD_MONORAIL;  point.pillartype = 2; }
     else if (obj_name == "monorail2"        ) { point.type = RoadType::ROAD_MONORAIL;  point.pillartype = 0; }
     else if (obj_name == "bridge_no_pillars") { point.type = RoadType::ROAD_BRIDGE;    point.pillartype = 0; }
@@ -569,6 +572,9 @@ void TObj::WriteToStream(TObjDocumentPtr doc, Ogre::DataStreamPtr stream)
             case RoadType::ROAD_RIGHT: type_str = "right"; break;
             case RoadType::ROAD_BOTH: type_str = "both"; break;
             case RoadType::ROAD_BRIDGE: type_str = (point->pillartype == 1) ? "bridge" : "bridge_no_pillars"; break;
+            case RoadType::ROAD_BRIDGE_LEFT: type_str = "bridge_left"; break;
+            case RoadType::ROAD_BRIDGE_RIGHT: type_str = "bridge_right"; break;
+            case RoadType::ROAD_BRIDGE_OPEN: type_str = "bridge_open"; break;
             case RoadType::ROAD_MONORAIL: type_str = (point->pillartype == 2) ? "monorail" : "monorail2"; break;
             }
 

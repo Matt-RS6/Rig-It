@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../items/'); V = lambda *a: np.array(a, float)
 PAL = {'tire': (24, 24, 26), 'glass': (34, 42, 50), 'chrome': (176, 180, 184), 'head': (236, 234, 220), 'tail': (176, 24, 20), 'trim': (34, 35, 37), 'grey': (112, 115, 118), 'amber': (226, 132, 26), 'white': (226, 226, 220), 'hub': (142, 146, 150), 'plate': (214, 214, 200), 'under': (18, 18, 19)}
-GLOW = {'head': (150, 146, 124), 'tail': (120, 10, 8), 'amber': (0, 0, 0)}; KEY = list(PAL)
+GLOW = {'head': (255, 250, 228), 'tail': (225, 22, 14), 'amber': (0, 0, 0)}; KEY = list(PAL)
 class M:
     def __init__(s): s.t = {'paint': [], 'rest': []}
     def tri(s, m, a, b, c):

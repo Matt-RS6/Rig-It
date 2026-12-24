@@ -120,6 +120,12 @@ for st in ST:
     O, ex, ez = lots.frame(st); r = ROADS[st['road']]; p = r['xz']; s = arclen(p); i = int(np.clip(np.searchsorted(s, st['at']), 1, len(s)-1)); t = (p[i]-p[i-1])/np.linalg.norm(p[i]-p[i-1]); sd = 1 if ez@np.array([-t[1], t[0]]) > 0 else -1; g = 1 if ex@t > 0 else -1
     DRIVES.setdefault((st['road'], sd), []).extend(sorted((st['at']+g*a, st['at']+g*b)) for a, b in lots.STATION['drives'])
 for l in json.load(open('homes.json')): DRIVES.setdefault((l['road'], l['side']), []).extend(l['drives'])
+nd = 0
+for k_, sd, at, O, ex, ez, y0, dv in pickle.load(open('drives.pkl', 'rb')):        # from the road over the shoulder up to the lots and garages of the town (city5.py)
+    r = ROADS[k_]; p = r['xz']; s = arclen(p); i = int(np.clip(np.searchsorted(s, at), 1, len(s)-1)); g = 1 if ex@(p[i]-p[i-1]) > 0 else -1; front = -(r['bwidth']+(2.6 if r['zone'] <= 2 else 1.8))-.35
+    for x0, x1, z, y, mat in dv:
+        a = (O+ex*x0+ez*front, O+ex*x1+ez*front); h = lots.along(r, at, np.array(a))+.05+LIFT[r['cls']]-.012; b = arch.B(); b.quad(mat, ((x1, h[1]-y0, front), (x0, h[0]-y0, front), (x0, y, z), (x1, y, z)), ((x1/8, front/8), (x0/8, front/8), (x0/8, z/8), (x1/8, z/8)), True); kit(b, O, ex, ez, y0); nd += 1; DRIVES.setdefault((k_, sd), []).append(sorted((at+g*x0, at+g*x1)))
+print(nd, 'driveways')
 def gaps(f0, f1, s0, L, cuts):
     o = [(f0, f1)]
     for a, b in cuts: a, b = (a-.2-s0)/L, (b+.2-s0)/L; o = [q for u, v in o for q in (((u, v),) if b <= u or a >= v else ((u, a), (b, v)))]
@@ -244,7 +250,7 @@ def export(name, m, P, U):
 def of_kit(b): L = b.q+b.d; return np.array([MIDX[q[0]] for q in L], np.uint8), np.array([q[1] for q in L], np.float32), np.array([q[2] for q in L], np.float32)
 def boxes(L): 
     o = []
-    for b in L: o += ['beginbox', 'boxcoords %.2f, %.2f, %.2f, %.2f, %.2f, %.2f' % tuple(b[:6])]+(['rotate 0, %.2f, 0' % b[6]] if len(b) > 6 and abs(b[6]) > .05 else [])+['stdfriction concrete', 'endbox']
+    for b in L: o += ['beginbox', 'boxcoords %.2f, %.2f, %.2f, %.2f, %.2f, %.2f' % tuple(b[:6])]+(['rotate %.4f, %.4f, %.4f' % b[7]] if len(b) > 7 else ['rotate 0, %.2f, 0' % b[6]] if len(b) > 6 and abs(b[6]) > .05 else [])+['stdfriction concrete', 'endbox']
     return o
 g, _ = arch.gas(rng, SG['civ gas']); export('rigit_gas_station.mesh', *of_kit(g)); open(OUT+'rigit_gas_station.odef', 'w').write('\n'.join(['rigit_gas_station.mesh', '1, 1, 1', 'standard']+boxes(g.c)+['end'])+'\n')
 for i, st in enumerate(ST):                           # the lot of each one fits its own bit of street, so it has its own mesh, the same one for the wheels

@@ -238,8 +238,11 @@ float Traffic::Pilot(Car& c, int index, float dt)
     if (gap < 1e3f) a = std::min(a, A * (1.f - std::pow(v / free, 4.f) - (want / std::max(0.25f, gap)) * (want / std::max(0.25f, gap))));
     if (gap < 0.4f) a = -8.f;
     if (v < 0.25f) c.stood += dt; else if (v > 2.f) c.stood = 0.f;
+    static const bool why = std::getenv("RIGIT_TRAFFIC_WHY") != nullptr;
+    if (why && c.stood > 6.f && c.stood - dt <= 6.f + 8.f * std::floor((c.stood - 6.f) / 8.f) && !(here.control >= 2 && here.control <= 3)) LOG("[RigIt|Traffic] why: " + TOSTRING(index) + " stood " + TOSTRING(c.stood) + " at " + TOSTRING(c.pos) + " lane " + TOSTRING(here.lane) + " cls " + TOSTRING(here.lane >= 0 ? (int)m_lanes[here.lane].cls : -1) + " control " + TOSTRING(here.control) + " s " + TOSTRING(c.s) + "/" + TOSTRING(here.length) + " pieces left " + TOSTRING((int)c.way.size() - c.at - 1) + " gap " + TOSTRING(gap) + " free " + TOSTRING(free) + " who " + (who ? TOSTRING(who->car) + " at " + TOSTRING(who->at) : std::string("-")));
     // stuck behind each other for good: one of them squeezes past
-    if (c.stood > (here.lane < 0 ? 3.f + (index % 5) * 1.1f : 80.f + (index % 7) * 5.f) && !player && !(here.control >= 2 && here.control <= 3 && this->Light(here.control) != 2)) { if (!c.seen || c.stood > (here.lane < 0 ? 25.f : 200.f)) { c.ghost = 5.f; c.stood = 0.f; } }
+    const bool open_ = here.lane < 0 || (here.control == 0 && who && !fixed); // no sign, no light, only another driver: nobody waits here for long
+    if (c.stood > (open_ ? 3.f + (index % 5) * 1.1f : 80.f + (index % 7) * 5.f) && !player && !(here.control >= 2 && here.control <= 3 && this->Light(here.control) != 2)) { if (!c.seen || c.stood > (open_ ? 12.f + (index % 5) * 2.f : 200.f)) { c.ghost = 5.f; c.stood = 0.f; } }
     c.ghost = std::max(0.f, c.ghost - dt); return Math::Clamp(a, -8.f, A);
 }
 

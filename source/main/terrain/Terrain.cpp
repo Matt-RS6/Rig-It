@@ -572,7 +572,7 @@ void RoR::Terrain::LoadPavedGround()
 float RoR::Terrain::GetPavedHeight(float x, float z, Ogre::Vector3* normal, float above) const
 {
     float best = -1e9f; const float size = m_paved_side * 128.f; if (m_paved.empty() || !(x >= 0.f && z >= 0.f && x < size && z < size)) return best; // also when x is not a number
-    const int i = (int)(x * 0.125f), j = (int)(z * 0.125f);
+    const int i = (int)(x * 0.125f), j = (int)(z * 0.125f); if ((unsigned)i >= (unsigned)m_paved_side * 16u || (unsigned)j >= (unsigned)m_paved_side * 16u) return best; // the compiler drops checks for "not a number", this one holds
     const std::vector<PavedCell>& b = m_paved_blocks[(j >> 4) * m_paved_side + (i >> 4)]; if (b.empty()) return best;
     const PavedCell& c = b[(j & 15) * 16 + (i & 15)]; if (c.count == 0 || c.top < above) return best;
     for (uint32_t k = c.first; k < c.first + c.count; k++)

@@ -20,8 +20,13 @@ void playLoop(string name, vector3 at, float gain = 1.f)
     i.setPosition(at); i.setGain(gain);
     if (!s.looping) { s.looping = true; loops_.insertLast(name); i.start(); }
 }
+class Span { string name; float until, gain; vector3 at; }
+array<Span@> spans_;
+/// A sound that runs on by itself: for this many seconds only
+void playFor(string name, float secs, vector3 at, float gain = 1.f) { Span s; s.name = name; s.until = now + secs; s.at = at; s.gain = gain; spans_.insertLast(s); }
 void soundFrame(bool all = false)
 {
+    if (all) spans_.resize(0); for (int k = int(spans_.length()) - 1; k >= 0; k--) { Span@ s = spans_[k]; if (now > s.until || s.until > now + 60.f) spans_.removeAt(k); else playLoop(s.name, s.at, s.gain * clamp((s.until - now) * 1.5f, 0.1f, 1.f)); }
     for (int k = int(loops_.length()) - 1; k >= 0; k--)
     {
         Snd@ s = snd(loops_[k]); if (!all && s.used == sndFrame) continue;
@@ -40,14 +45,14 @@ string dropSound(string kind)
 }
 
 // ---- birds by day, crickets by night, all of it quiet ----
-const array<string> BIRDS = {"robin", "sparrow", "chickadee", "cardinal", "warbler", "robin", "dove", "crow", "sparrow"}; float birdWait = 4.f; uint birdSeed = 91; int birdLast = -1;
+const array<string> BIRDS = {"thrush_1", "thrush_2", "chirp_1", "chirp_2", "song_1", "song_2", "garden_1", "garden_3", "mixed_1", "crow_1", "crow_2", "crow_3"}; float birdWait = 4.f; uint birdSeed = 91; int birdLast = -1;
 float chance() { birdSeed = birdSeed * 1103515245 + 12345; return float((birdSeed >> 8) & 0xffff) / 65536.f; }
 void natureFrame(float dt)
 {
     if (dt <= 0.f || dt > 0.5f) return; bool in_ = inGarage(pos) || indoors(), aboard = @me != null; float h = game.getHour(), hush = in_ ? 0.30f : aboard ? (abs(me.getSpeed()) > 9.f ? 0.f : 0.40f) : 1.f;
     if (isDark()) { if (hush > 0.f && pos.y < 700.f) playLoop("nature_crickets", ear() + vector3(5, 0, 3), 0.16f * hush); return; }
     birdWait -= dt; if (birdWait > 0.f) return; birdWait = 2.5f + 9.f * chance() * (h > 5.f && h < 9.f ? 0.5f : 1.f); if (hush <= 0.f || pos.y > 1100.f) return;
-    bool sea = pos.y < 62.f; int k = int(chance() * BIRDS.length()) % int(BIRDS.length()); if (k == birdLast) k = (k + 1) % int(BIRDS.length()); birdLast = k; string b = sea && chance() < 0.6f ? "gull" : BIRDS[k];
+    bool sea = pos.y < 62.f; int k = int(chance() * BIRDS.length()) % int(BIRDS.length()); if (k == birdLast) k = (k + 1) % int(BIRDS.length()); birdLast = k; string b = h > 5.f && h < 7.6f && !sea && chance() < 0.10f ? "rooster" : BIRDS[k];
     float a = chance() * 6.283f, d = 9.f + 20.f * chance(); play("bird_" + b, ear() + vector3(cos(a) * d, 4.f + 6.f * chance(), sin(a) * d), (0.22f + 0.16f * chance()) * hush);
 }
 

@@ -126,7 +126,18 @@ void roomLamps()
 }
 float min(float a, float b) { return a < b ? a : b; }
 float max(float a, float b) { return a > b ? a : b; }
-bool looksAt(Place@ a, vector3 eye) { vector3 d = a.p((HK_X0[a.kind] + HK_X1[a.kind]) * 0.5f, (HK_Z0[a.kind] + HK_Z1[a.kind]) * 0.5f) - eye; d.y = 0; float l = d.length(); return l < 16.f || d.dotProduct(game.getCameraDirection()) > l * 0.35f; }
+/// A wall with doors or windows you can see through (0 front, 1 back, 2 and 3 the sides): are you on its outer side, and is it in the picture?
+bool wallSeen(Place@ a, vector3 eye, int w)
+{
+    float x0 = HK_X0[a.kind], x1 = HK_X1[a.kind], z0 = HK_Z0[a.kind], z1 = HK_Z1[a.kind]; vector3 l = a.local(eye); if (w == 0 ? l.x < x1 : w == 1 ? l.x > x0 : w == 2 ? l.z > z0 : l.z < z1) return false; vector3 look = game.getCameraDirection();
+    for (int i = 0; i < 5; i++) { float t = i * 0.25f; vector3 d = (w < 2 ? a.p(w == 0 ? x1 : x0, z0 + (z1 - z0) * t, 1.4f) : a.p(x0 + (x1 - x0) * t, w == 2 ? z0 : z1, 1.4f)) - eye; float n = d.length(); if (n < 4.f || d.dotProduct(look) > n * 0.3f) return true; } return false;
+}
+/// The rooms are drawn only when a door or window that you can see through is in the picture
+bool looksAt(Place@ a, vector3 eye)
+{
+    if (a.kind == HK_GARAGE || a.kind == HK_WAREHOUSE || a.kind == HK_ANNEX) return (a.up[0] > 0.01f || a.up[1] > 0.01f) && wallSeen(a, eye, a.kind == HK_ANNEX ? 3 : 0);
+    if (a.kind == HK_SUPPLY || a.kind == HK_OUTFIT) return wallSeen(a, eye, 0); for (int w = 0; w < 4; w++) if (wallSeen(a, eye, w)) return true; return false;
+}
 /// Is there a person, a truck or a part in the line of the door?
 bool rollBlocked(Place@ a, int d)
 {

@@ -52,7 +52,28 @@ void lightsFrame(float dt)
         vector3 ahead = t.getOrientation() * vector3(0, 0, -1); game.lightPool("beam" + n, "rigit_beam", t.getPosition() + ahead * 2.2f, ahead, 0.6f, 60.f, 3.4f, 30.f, dark * 0.85f); beams[n] = true; n++;
     }
     for (uint i = 0; i < beams.length(); i++) if (!beams[i]) game.lightPool("beam" + i, "rigit_beam", pos, fwd, 0, 1, 1, 1, 0.f);
+    trafficBeams(dark);
     if (torchOn) { vector3 d = game.getCameraDirection(); game.aimLamp(torch, pos + vector3(0, 1.35f, 0) + fwd * 0.35f, d); }
+}
+/// The four nearest cars of the traffic throw light on the road as well
+array<ItemClass@> litCar(4); float litTick = 0.f;
+void trafficBeams(float dark)
+{
+    litTick -= 0.016f; if (dark < 0.05f) { if (litTick < -1.f) return; litTick = -2.f; for (uint i = 0; i < litCar.length(); i++) { @litCar[i] = null; game.lightPool("car" + i, "rigit_beam", pos, fwd, 0, 1, 1, 1, 0.f); } return; }
+    if (litTick <= 0.f)
+    {
+        litTick = 0.4f; array<float> best(litCar.length()); for (uint i = 0; i < best.length(); i++) { best[i] = 95.f; @litCar[i] = null; } array<ItemClass@>@ all = game.getTrafficCars(); vector3 eye = game.getCameraPosition(), look = game.getCameraDirection();
+        for (uint i = 0; i < all.length(); i++)
+        {
+            ItemClass@ c = all[i]; if (@c == null || c.isRemoved()) continue; vector3 d = c.getPosition() - eye; float l = flat(c.getPosition(), eye); if (l > 95.f || (l > 25.f && d.dotProduct(look) < 0.f)) continue;
+            for (uint k = 0; k < best.length(); k++) if (l < best[k]) { best.insertAt(k, l); best.removeLast(); litCar.insertAt(k, @c); litCar.removeLast(); break; }
+        }
+    }
+    for (uint i = 0; i < litCar.length(); i++)
+    {
+        ItemClass@ c = litCar[i]; if (@c == null || c.isRemoved()) { game.lightPool("car" + i, "rigit_beam", pos, fwd, 0, 1, 1, 1, 0.f); continue; }
+        vector3 a = c.getRotation() * vector3(1, 0, 0); game.lightPool("car" + i, "rigit_beam", c.getPosition() + a * 2.f, a, 0.6f, 38.f, 2.8f, 20.f, dark * 0.6f);
+    }
 }
 float glowAge = 0.f; array<bool> beams(6); float lampTint = -1.f;
 vector3 gx() { vector3 d = garagePoint(1, 0) - garagePoint(0, 0); d.y = 0; return d; }
@@ -64,8 +85,8 @@ void nightTown(bool on)
     for (uint i = 0; i < NIGHT_MATS.length(); i++) game.glowMaterial(NIGHT_MATS[i], on ? NIGHT_GLOW[i] : 0.f);
 }
 // the towns' windows, shop signs, street lamps and the light they throw on the ground
-const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_lamp_pool"};
-const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f};
+const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_lamp_pool", "rigit_car_rest"};
+const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f, 1.f};
 /// The two switches beside the garage door
 void offerSwitches()
 {

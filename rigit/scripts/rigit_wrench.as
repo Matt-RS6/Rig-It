@@ -360,7 +360,7 @@ bool wrenchAction(BeamClass@ t, string id)
     array<string>@ f = id.split(":"); if (f.length() < 2) return false; int s = parseInt(f[1]);
     if (f[0] == "drain" && @t != null)
     {
-        Rig@ r = rigOf(t); float was = fluidIn(r, s); setFluid(r, s, 0.f); if (s == F_OIL) r.oilLife = 1.f; blockStart(r, t); play("part_off", pos, 0.8f); later("glug", 0.25f, pickPos, 0.7f);
+        Rig@ r = rigOf(t); float was = fluidIn(r, s); setFluid(r, s, 0.f); if (s == F_OIL) r.oilLife = 1.f; blockStart(r, t); play("part_off", pos, 0.8f); playFor("glug", clamp(was * 0.35f, 0.8f, 2.6f), pickPos, 0.6f);
         say(qt(was) + " of " + lower(F_TITLE[s - 1000]) + " out"); scanAt = -9.f; saveSoon(); return true;
     }
     if ((f[0] != "off" && f[0] != "fit") || f.length() < 3) return false;

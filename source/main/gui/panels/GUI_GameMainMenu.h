@@ -57,13 +57,15 @@ private:
     void             HandleInputEvents();
     bool             m_is_visible = false;
     // Rig It: the saves page
-    struct SaveInfo { std::string slot, about; int number = 0; float money = 0.f, odo = 0.f, hour = 0.f; int step = -1; std::time_t when = 0; };
+    struct SaveInfo { std::string slot, about; int number = 0; bool kept = false; float money = 0.f, odo = 0.f, hour = 0.f; int step = -1; std::time_t when = 0; };
     void             DrawSaves();
+    bool             KeepSave();                   //!< Rig It: a copy of the game as it is now, that no autosave touches
     void             RefreshSaves();
     void             PlaySave(std::string const& slot, bool fresh);
     std::string      FreeSlot() const;
     std::vector<SaveInfo> m_saves;                 //!< newest first
     bool             m_show_saves = false;
+    double           m_kept_at = -100.0;           //!< when "Save game" was pressed last
     bool             m_saves_known = false;
     int              m_confirm_delete = -1;
     std::string      m_pending_slot;               //!< waiting for the running game to close

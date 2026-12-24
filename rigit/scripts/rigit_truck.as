@@ -396,10 +396,10 @@ void drawDash(BeamClass@ t)
     EngineClass@ e = t.getEngine(); if (@e == null) return;
     if (panel("rigit_dash", 0.5f, 0.98f, 0.5f, 1.f, 1.1f))
     {
-        ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   M: map");
+        ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   N: lights   M: map");
         if (hasFrame(t))
         {
-            Rig@ r = rigOf(t); string w = "", p = startProblem(r);
+            Rig@ r = rigOf(t); string w = isDark() && e.isRunning() && !t.getHeadlightsVisible() ? "It's dark. N turns on the lights" : "", p = startProblem(r);
             for (int i = 0; i < 4; i++) { if (r.has(S_WHEEL[i]) && r.cond[S_WHEEL[i]] < 0.2f) w = "Tires worn"; if (r.has(S_WHEEL[i]) && psiOf(r.psi[i]) < 20.f) w = "The " + W_NAME[i] + " tire is " + (psiOf(r.psi[i]) < 5.f ? "flat" : "low on air"); }
             for (int i = 0; i < 4; i++) { if (!r.has(S_PADS[i]) || r.cond[S_PADS[i]] < 0.2f) w = "Brakes worn"; }
             for (int i = 0; i < 4; i++) if (!r.has(S_WHEEL[i])) w = "The " + W_NAME[i] + " wheel is missing";

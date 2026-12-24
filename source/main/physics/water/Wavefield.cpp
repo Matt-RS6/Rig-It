@@ -169,6 +169,7 @@ void Wavefield::FrameStepWaveField(float dt)
 
 float Wavefield::GetWaveHeight(Vec3 pos)
 {
+    if (m_map_size.x > 8000.f) return 0.08f; // Rig It: a calm sea, about a foot; it grew with the size of the map
     // calculate how high the waves should be at this point
     //  (mapsize.x * m_waterplane_mesh_scale) / 2 = terrain width / 2
     //  (mapsize.z * m_waterplane_mesh_scale) / 2 = terrain height / 2

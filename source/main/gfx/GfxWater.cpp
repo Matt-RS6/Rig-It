@@ -319,7 +319,7 @@ void GfxWater::SetReflectionPlaneHeight(float centerheight)
 
 void GfxWater::ShowWave(Vector3 refpos)
 {
-    if (!m_waterplane_vert_buf_local)
+    if (!m_waterplane_vert_buf_local || m_map_size.x > 8000.f) // Rig It: the net is far too coarse for waves on a big map; rigit_sea.cg draws them
         return;
 
     float xScaled = m_map_size.x * m_waterplane_mesh_scale;
