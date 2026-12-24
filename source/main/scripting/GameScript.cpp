@@ -167,6 +167,11 @@ void GameScript::movePerson(const Vector3& vec)
     App::GetGameContext()->GetPlayerCharacter()->move(vec);
 }
 
+void GameScript::leadPerson(float speed)
+{
+    if (this->HavePlayerAvatar(__FUNCTION__)) App::GetGameContext()->GetPlayerCharacter()->lead(speed);
+}
+
 void GameScript::setPersonRotation(const Radian& rot)
 {
     if (!this->HavePlayerAvatar(__FUNCTION__))

@@ -301,6 +301,8 @@ public:
     void              setStartBlocked(bool blocked);
     void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
+    void              pushBy(Ogre::Vector3 const& force, float steer); //!< Rig It: somebody pushes by hand. Call it every frame, it lasts a quarter second. steer -1..1
+    Ogre::Vector3     m_push = Ogre::Vector3::ZERO; float m_push_time = 0.f, m_push_steer = 0.f;
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
     void              rigitStir();                         //!< Rig It: awake, so what moves on it is seen
     void              setPanel(std::string const& mesh, Ogre::Vector3 hinge_a, Ogre::Vector3 hinge_b, float angle); //!< Rig It: draws a body part turned about a line, truck coordinates; see RigItPanels.cpp

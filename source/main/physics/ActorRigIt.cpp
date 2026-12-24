@@ -241,6 +241,11 @@ void Actor::wakeUp()
     ar_sleep_counter = 0.f;
 }
 
+void Actor::pushBy(Vector3 const& force, float steer)
+{
+    m_push = force; m_push_steer = Math::Clamp(steer, -1.f, 1.f); m_push_time = 0.25f; this->wakeUp();
+}
+
 void Actor::setStartBlocked(bool blocked)
 {
     if (!ar_engine) return;

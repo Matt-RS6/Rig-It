@@ -3,6 +3,11 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## 0.3.1 (hotfix)
+
+### Added
+- Push a truck by hand: stand at the front or the back, hold G, steer with A and D. Let go and the brake goes on
+
 ## 0.3 - The world is alive, and so is your engine
 
 *December 23, 2026*

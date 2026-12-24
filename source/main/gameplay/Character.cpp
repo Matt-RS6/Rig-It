@@ -341,6 +341,7 @@ void Character::update(float dt)
             }
         }
 
+        const Ogre::Vector3 led_from = position; const Ogre::Radian led_facing = m_character_rotation; const std::string led_anim = m_anim_name; const float led_anim_time = m_anim_time; // Rig It: see lead()
         bool idleanim = true;
         float tmpGoForward = RoR::App::GetInputEngine()->getEventValue(EV_CHARACTER_FORWARD)
                              + RoR::App::GetInputEngine()->getEventValue(EV_CHARACTER_ROT_UP);
@@ -462,6 +463,12 @@ void Character::update(float dt)
             {
                 this->SetAnimState("Idle_sway", dt * 1.0f);
             }
+        }
+
+        if (m_led > 0.f) // whatever the keys said
+        {
+            m_led -= dt; position.x = led_from.x; position.z = led_from.z; m_character_rotation = led_facing; m_anim_name = led_anim; m_anim_time = led_anim_time;
+            if (std::abs(m_led_speed) > 0.08f) this->SetAnimState("Walk", dt * m_character_h_speed * m_led_speed / 2.5f); else this->SetAnimState("Idle_sway", dt);
         }
 
         App::GetGfxScene()->GetPeople().PushOut(position);

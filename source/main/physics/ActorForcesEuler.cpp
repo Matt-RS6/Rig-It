@@ -47,6 +47,12 @@ using namespace RoR;
 void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
 {
     this->CalcNodes(); // must be done directly after the inter truck collisions are handled
+    if (m_push_time > 0.f) // Rig It: pushed by hand, spread over everything that isn't a wheel so nothing bends
+    {
+        m_push_time -= PHYSICS_DT; ar_hydro_dir_command = m_push_time > 0.f ? m_push_steer : 0.f; int body = 0;
+        for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) body++;
+        if (body > 0) for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) ar_nodes[i].Forces += m_push / (float)body;
+    }
     this->UpdateBoundingBoxes();
     this->CalcEventBoxes();
     this->CalcReplay();

@@ -64,6 +64,8 @@ public:
     float          getCrouch() const                    { return m_crouch; }   //!< Rig It: 0 = upright, 1 = all the way down
     int            getJumps() const                     { return m_jumps; }    //!< Rig It: how often it has jumped so far
     void           move(Ogre::Vector3 offset);
+    void           lead(float speed) { m_led = 0.2f; m_led_speed = speed; } //!< Rig It: a script moves the person and says how fast the feet go. Call it every frame
+    float          m_led = 0.f, m_led_speed = 0.f;
     // Rig It: getting in and out takes a moment and a door
     enum Boarding { BOARD_NONE, BOARD_WALK, BOARD_OPEN, BOARD_IN, BOARD_PULL, BOARD_PUSH, BOARD_OUT, BOARD_SHUT };
     void           startBoarding(ActorPtr actor);           //!< Walk to the door, open it, get in, pull it shut

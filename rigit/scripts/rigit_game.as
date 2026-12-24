@@ -31,6 +31,7 @@
 #include "rigit_gear.as"           // bat, guns, handcuffs, keys
 #include "rigit_lift.as"
 #include "rigit_tow.as"
+#include "rigit_push.as"
 #include "rigit_shop.as"
 #include "rigit_shop_art.as"      // product pictures (generated)
 #include "rigit_computer.as"
@@ -327,7 +328,7 @@ void frameStep(float dt)
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
         if (act != "") { doAction(act, t); forgetSpots(); @t = workTruck(); }      // the markers were about how it was before
-        walkHints(t); drawSpots(); drawBar(); drawDip();
+        pushFrame(story ? truckHere() : t, dt); walkHints(t); drawSpots(); drawBar(); drawDip();
     }
     else
     {

@@ -485,6 +485,7 @@ public:
      * @param vec translation vector
      */
     void movePerson(const Ogre::Vector3& vec);
+    void leadPerson(float speed); //!< Rig It: the script moves the person (setPersonPosition), the keys do not, and the feet walk at this speed. Every frame
 
     /**
      * sets the character rotation
