@@ -50,6 +50,7 @@ GfxWater::GfxWater(Ogre::Vector3 terrn_size, float initial_water_height) :
 
 GfxWater::~GfxWater()
 {
+    m_sea.reset();
     if (m_refract_cam != nullptr)
     {
         App::GetGfxScene()->GetSceneManager()->destroyCamera(m_refract_cam);
@@ -240,6 +241,8 @@ void GfxWater::PrepareWater()
             m_reflect_cam->enableCustomNearClipPlane(m_reflect_plane);
         }
 
+        if (m_map_size.x > 8000.f) { m_sea.reset(new Sea(App::GetGfxScene()->GetSceneManager(), App::GetGameContext()->GetTerrain()->getWater(), m_visual_water_height, true)); m_reflect_listener.sea = m_sea.get(); return; } // Rig It
+
         m_waterplane_mesh = MeshManager::getSingleton().createPlane("ReflectPlane",
             ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
             m_water_plane,
@@ -253,6 +256,8 @@ void GfxWater::PrepareWater()
     }
     else
     {
+        if (m_map_size.x > 8000.f) { m_sea.reset(new Sea(App::GetGfxScene()->GetSceneManager(), App::GetGameContext()->GetTerrain()->getWater(), m_visual_water_height, false)); return; } // Rig It
+
         m_waterplane_mesh = MeshManager::getSingleton().createPlane("WaterPlane",
             ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME,
             m_water_plane,
@@ -299,7 +304,7 @@ void GfxWater::PrepareWater()
 
 void GfxWater::SetWaterVisible(bool value)
 {
-    m_water_visible = value;
+    m_water_visible = value; if (m_sea) m_sea->SetVisible(value);
     if (m_waterplane_entity)
         m_waterplane_entity->setVisible(value);
     if (m_waterplane_node)
@@ -371,6 +376,7 @@ void GfxWater::UpdateWater()
     const Ogre::Quaternion camera_rot = (m_cam_forced) ? m_cam_forced_orientation : App::GetCameraManager()->GetCameraNode()->getOrientation();
     const Ogre::Radian     camera_fov = (m_cam_forced) ? m_cam_forced_fovy : App::GetCameraManager()->GetCamera()->getFOVy();
 
+    if (m_sea) m_sea->Update(camera_pos, m_visual_water_height);
     if (m_waterplane_node)
     {
         const Vector3 water_cam_pos(camera_pos.x, m_visual_water_height, camera_pos.z);
@@ -506,11 +512,11 @@ void GfxWater::RefractionListener::postRenderTargetUpdate(const Ogre::RenderTarg
 void GfxWater::ReflectionListener::preRenderTargetUpdate(const Ogre::RenderTargetEvent& evt)
 {
     this->scene_mgr->getRenderQueue()->getQueueGroup(RENDER_QUEUE_MAIN)->setShadowsEnabled(false);
-    this->waterplane_entity->setVisible(false);
+    if (this->sea) this->sea->SetVisible(false); else this->waterplane_entity->setVisible(false);
 }
 
 void GfxWater::ReflectionListener::postRenderTargetUpdate(const Ogre::RenderTargetEvent& evt)
 {
     this->scene_mgr->getRenderQueue()->getQueueGroup(RENDER_QUEUE_MAIN)->setShadowsEnabled(true);
-    this->waterplane_entity->setVisible(true);
+    if (this->sea) this->sea->SetVisible(true); else this->waterplane_entity->setVisible(true);
 }

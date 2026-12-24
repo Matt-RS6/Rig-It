@@ -1,0 +1,120 @@
+material rigit_ocean
+{
+	receive_shadows off
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			cull_hardware none
+			cull_software none
+			vertex_program_ref rigit_ocean_vs
+			{
+			}
+			fragment_program_ref rigit_ocean_ps
+			{
+			}
+			texture_unit
+			{
+				texture rigit_waves_n.png
+				tex_address_mode wrap
+				filtering anisotropic
+				max_anisotropy 4
+			}
+		}
+	}
+	// a graphics card without shaders
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			cull_hardware none
+			cull_software none
+			ambient 0.10 0.22 0.30
+			diffuse 0.10 0.22 0.30 0.88
+		}
+	}
+}
+material rigit_ocean_mirror
+{
+	receive_shadows off
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			cull_hardware none
+			cull_software none
+			vertex_program_ref rigit_ocean_mirror_vs
+			{
+			}
+			fragment_program_ref rigit_ocean_mirror_ps
+			{
+			}
+			texture_unit
+			{
+				texture rigit_waves_n.png
+				tex_address_mode wrap
+				filtering anisotropic
+				max_anisotropy 4
+			}
+			texture_unit
+			{
+				texture Reflection
+				tex_address_mode clamp
+			}
+		}
+	}
+	// a graphics card without shaders
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			cull_hardware none
+			cull_software none
+			ambient 0.10 0.22 0.30
+			diffuse 0.10 0.22 0.30 0.88
+		}
+	}
+}
+// the lakes in the hills: same water, their own spot to count waves from
+material rigit_lake
+{
+	receive_shadows off
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			cull_hardware none
+			cull_software none
+			vertex_program_ref rigit_ocean_vs
+			{
+			}
+			fragment_program_ref rigit_ocean_ps
+			{
+			}
+			texture_unit
+			{
+				texture rigit_waves_n.png
+				tex_address_mode wrap
+				filtering anisotropic
+				max_anisotropy 4
+			}
+		}
+	}
+	// a graphics card without shaders
+	technique
+	{
+		pass
+		{
+			scene_blend alpha_blend
+			cull_hardware none
+			cull_software none
+			ambient 0.10 0.22 0.30
+			diffuse 0.10 0.22 0.30 0.88
+		}
+	}
+}

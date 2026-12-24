@@ -1,0 +1,48 @@
+// Rig It: the sea. Flat triangles that ride on the same four trains of waves as the physics (Wavefield, gfx/Sea). MIRROR: with a real picture of the shore
+float wave(float2 p, float2 eye, float4 dirX, float4 dirZ, float4 freq, float4 height, float4 phase)
+{
+    float d = length(p - eye); float4 reach = float4(740, 520, 300, 170);  // short waves are not worth drawing far away
+    return dot(height * saturate((reach - d) / (reach * 0.35)), sin(freq * (dirX * p.x + dirZ * p.y) + phase));
+}
+
+void ocean_vs(float4 p : POSITION, float4 others : TEXCOORD0, float2 shore : TEXCOORD1,
+    out float4 oP : POSITION, out float4 oW : TEXCOORD0, out float4 oN : TEXCOORD1, out float4 oR : TEXCOORD2
+#ifdef MIRROR
+    , out float4 oS : TEXCOORD3
+#endif
+    , uniform float4x4 wvp, uniform float4x4 world, uniform float4 fog, uniform float3 eye, uniform float t, uniform float4 dirX, uniform float4 dirZ, uniform float4 freq, uniform float4 height, uniform float4 phase)
+{
+    float2 e = eye.xz - mul(world, float4(0, 0, 0, 1)).xz; float y = shore.x * wave(p.xz, e, dirX, dirZ, freq, height, phase);
+    float3 a = float3(others.x, shore.x * wave(p.xz + others.xy, e, dirX, dirZ, freq, height, phase) - y, others.y), b = float3(others.z, shore.x * wave(p.xz + others.zw, e, dirX, dirZ, freq, height, phase) - y, others.w);
+    float3 n = normalize(cross(a, b)); n *= n.y < 0 ? -1 : 1; float4 q = float4(p.x, p.y + y, p.z, 1);
+    oP = mul(wvp, q); float3 w = mul(world, q).xyz; oW = float4(w - eye, saturate(fog.x * (oP.z - fog.y) * fog.w)); oN = float4(n, shore.y + y);
+    float2 r = w.xz - floor(eye.xz / 1024.0) * 1024.0; oR = float4(r / 16.0 + float2(0.019, 0.012) * t, y, shore.x);
+#ifdef MIRROR
+    oS = float4(0.5 * (oP.x + oP.w), 0.5 * (oP.w - oP.y), oP.z, oP.w);
+#endif
+}
+
+float4 ocean_ps(float4 w : TEXCOORD0, float4 shape : TEXCOORD1, float4 r : TEXCOORD2
+#ifdef MIRROR
+    , float4 s : TEXCOORD3
+#endif
+    , uniform sampler2D waves : TEXUNIT0
+#ifdef MIRROR
+    , uniform sampler2D mirror : TEXUNIT1
+#endif
+    , uniform float3 ambient, uniform float3 sun, uniform float4 sunDir, uniform float3 fogCol) : COLOR0
+{
+    float dist = length(w.xyz); float3 v = -w.xyz / dist; float depth = shape.w; float2 fine = tex2D(waves, r.xy).xy * 2 - 1, broad = tex2D(waves, r.xy * 0.21).xy * 2 - 1;
+    // the triangle says which way it faces; ripples only make it glitter a little, and stand in for the waves far out
+    float3 n = normalize(shape.xyz + float3(fine.x, 0, fine.y) * (0.05 * saturate(1 - dist / 200) * saturate(depth)) + float3(broad.x, 0, broad.y) * (0.05 + 0.10 * saturate(dist / 700)));
+    float nv = saturate(dot(n, v)), f = 1 - nv; f = 0.02 + 0.82 * f * f * f * f * f; float day = saturate(sunDir.y * 2.2), up = saturate(reflect(-v, n).y * 1.6 + 0.04); float3 sky = lerp(fogCol * 0.97, ambient * float3(0.46, 0.78, 1.30), sqrt(up));
+#ifdef MIRROR
+    float3 seen = tex2D(mirror, s.xy / s.w + n.xz * 0.05).rgb; sky = lerp(seen, sky, 0.15);
+#endif
+    float thick = 1 - exp(-max(depth, 0) * 0.42); float3 hue = lerp(float3(0.30, 0.56, 0.50), float3(0.045, 0.185, 0.245), thick);
+    float3 light = ambient * 0.72 + sun * (day * 0.55 * saturate(1 + 4.6 * (dot(n, sunDir.xyz) - sunDir.y))); float3 c = lerp(hue * light, sky, f);
+    float3 h = normalize(v + sunDir.xyz); c += sun * (pow(saturate(dot(n, h)), 260) * 1.1 * (1 - sunDir.w) * saturate(sunDir.y * 8));
+    // white water: where it runs up the beach, and on the highest crests
+    float foam = saturate(1.15 - (depth + 0.35 * fine.x) / 0.42) * step(0.02, w.w + 1) + saturate((r.z - 0.50) * 4) * saturate(r.w * 2 - 1) * saturate(0.6 + fine.y * 1.4); foam = saturate(foam) * saturate(1 - dist / 900);
+    c = lerp(c, ambient * 0.80 + sun * day * 0.62, foam * 0.85); return float4(lerp(c, fogCol, w.w), saturate(0.42 + 0.55 * thick + f + foam + dist / 600));
+}

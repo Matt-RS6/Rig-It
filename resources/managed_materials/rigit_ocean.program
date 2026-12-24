@@ -1,0 +1,67 @@
+// Rig It: see rigit_ocean.cg
+vertex_program rigit_ocean_vs cg
+{
+	source rigit_ocean.cg
+	profiles vs_3_0 vs_2_x arbvp1
+	entry_point ocean_vs
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto world world_matrix
+		param_named_auto fog fog_params
+		param_named_auto eye camera_position
+		param_named_auto t time_0_x 10000
+		param_named dirX float4 0 0 0 0
+		param_named dirZ float4 1 1 1 1
+		param_named freq float4 1 1 1 1
+		param_named height float4 0 0 0 0
+		param_named phase float4 0 0 0 0
+	}
+}
+fragment_program rigit_ocean_ps cg
+{
+	source rigit_ocean.cg
+	profiles ps_3_0 ps_2_x arbfp1
+	entry_point ocean_ps
+	default_params
+	{
+		param_named_auto ambient ambient_light_colour
+		param_named_auto sun light_diffuse_colour 0
+		param_named_auto sunDir light_position 0
+		param_named_auto fogCol fog_colour
+	}
+}
+vertex_program rigit_ocean_mirror_vs cg
+{
+	source rigit_ocean.cg
+	profiles vs_3_0 vs_2_x arbvp1
+	entry_point ocean_vs
+	compile_arguments -DMIRROR
+	default_params
+	{
+		param_named_auto wvp worldviewproj_matrix
+		param_named_auto world world_matrix
+		param_named_auto fog fog_params
+		param_named_auto eye camera_position
+		param_named_auto t time_0_x 10000
+		param_named dirX float4 0 0 0 0
+		param_named dirZ float4 1 1 1 1
+		param_named freq float4 1 1 1 1
+		param_named height float4 0 0 0 0
+		param_named phase float4 0 0 0 0
+	}
+}
+fragment_program rigit_ocean_mirror_ps cg
+{
+	source rigit_ocean.cg
+	profiles ps_3_0 ps_2_x arbfp1
+	entry_point ocean_ps
+	compile_arguments -DMIRROR
+	default_params
+	{
+		param_named_auto ambient ambient_light_colour
+		param_named_auto sun light_diffuse_colour 0
+		param_named_auto sunDir light_position 0
+		param_named_auto fogCol fog_colour
+	}
+}

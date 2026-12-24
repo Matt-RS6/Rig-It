@@ -30,6 +30,9 @@
 
 #include <Ogre.h>
 
+#include <algorithm>
+#include <array>
+
 using namespace RoR;
 
 Wavefield::Wavefield(Vec3 terrn_size) :
@@ -37,6 +40,15 @@ Wavefield::Wavefield(Vec3 terrn_size) :
 {
     if (m_map_size.x < 1500 && m_map_size.z < 1500)
         m_waterplane_mesh_scale = 1.5f;
+
+    if (this->IsBig()) // Rig It: a breeze from the southwest
+    {
+        for (auto const& t : { std::array<float, 3>{ 41.f, .38f, 42.f }, { 23.f, .27f, 66.f }, { 13.1f, .165f, 15.f }, { 8.3f, .095f, 88.f } })
+        {
+            WaveTrain w; w.wavelength = t[0]; w.amplitude = w.maxheight = t[1]; w.direction = t[2] * 0.0174533f; w.dir_sin = std::sin(w.direction); w.dir_cos = std::cos(w.direction); w.wavespeed = 1.25f * std::sqrt(t[0]); m_wavetrain_defs.push_back(w); m_max_ampl += t[1];
+        }
+        return;
+    }
 
     char line[1024] = {};
     std::string filepath = PathCombine(RoR::App::sys_config_dir->getStr(), "wavefield.cfg");
@@ -169,7 +181,13 @@ void Wavefield::FrameStepWaveField(float dt)
 
 float Wavefield::GetWaveHeight(Vec3 pos)
 {
-    if (m_map_size.x > 8000.f) return 0.08f; // Rig It: a calm sea, about a foot; it grew with the size of the map
+    if (this->IsBig()) // Rig It
+    {
+        if (m_open.empty()) return 0.2f; const float cell = m_map_size.x / SHORE, u = Ogre::Math::Clamp(pos.x / cell - .5f, 0.f, SHORE - 1.01f), v = Ogre::Math::Clamp(pos.z / cell - .5f, 0.f, SHORE - 1.01f); const int i = (int)u, k = (int)v; const float a = u - i, b = v - k;
+        const float o = (m_open[k * SHORE + i] * (1 - a) + m_open[k * SHORE + i + 1] * a) * (1 - b) + (m_open[(k + 1) * SHORE + i] * (1 - a) + m_open[(k + 1) * SHORE + i + 1] * a) * b;
+        const float s = Ogre::Math::Clamp((o - .28f) / .42f, 0.f, 1.f), deep = Ogre::Math::Clamp((m_water_height - this->GroundAt(pos.x, pos.z)) / 3.f, .10f, 1.f); // they break on the beach
+        return (.14f + .86f * s * s * (3.f - 2.f * s)) * deep;
+    }
     // calculate how high the waves should be at this point
     //  (mapsize.x * m_waterplane_mesh_scale) / 2 = terrain width / 2
     //  (mapsize.z * m_waterplane_mesh_scale) / 2 = terrain height / 2
@@ -181,3 +199,31 @@ float Wavefield::GetWaveHeight(Vec3 pos)
 }
 
 
+
+void Wavefield::LearnShore(std::function<float(float, float)> height)
+{
+    m_ground = height; if (!this->IsBig()) return; const float cell = m_map_size.x / SHORE; std::vector<float> wet(SHORE * SHORE), tmp(SHORE * SHORE);
+    for (int k = 0; k < SHORE; k++) for (int i = 0; i < SHORE; i++) wet[k * SHORE + i] = height((i + .5f) * cell, (k + .5f) * cell) < m_water_height ? 1.f : 0.f;
+    // is there any within 900 m?
+    const int R = std::max(1, (int)std::ceil(900.f / cell)); m_near.assign(SHORE * SHORE, 0); std::vector<char> row(SHORE * SHORE, 0);
+    for (int k = 0; k < SHORE; k++) for (int i = 0; i < SHORE; i++) for (int d = -R; d <= R && !row[k * SHORE + i]; d++) { const int q = i + d; row[k * SHORE + i] = q < 0 || q >= SHORE || wet[k * SHORE + q] > 0.f; }
+    for (int k = 0; k < SHORE; k++) for (int i = 0; i < SHORE; i++) for (int d = -R; d <= R && !m_near[k * SHORE + i]; d++) { const int q = k + d; m_near[k * SHORE + i] = q < 0 || q >= SHORE || row[q * SHORE + i]; }
+    // open: how much of the mile around is water; beyond the map it all is
+    const int B = std::max(1, (int)std::lround(620.f / cell));
+    for (int pass = 0; pass < 2; pass++)
+    {
+        for (int k = 0; k < SHORE; k++) for (int i = 0; i < SHORE; i++) { float s = 0.f; for (int d = -B; d <= B; d++) { const int q = i + d; s += q < 0 || q >= SHORE ? 1.f : wet[k * SHORE + q]; } tmp[k * SHORE + i] = s / (2 * B + 1); }
+        for (int k = 0; k < SHORE; k++) for (int i = 0; i < SHORE; i++) { float s = 0.f; for (int d = -B; d <= B; d++) { const int q = k + d; s += q < 0 || q >= SHORE ? 1.f : tmp[q * SHORE + i]; } wet[k * SHORE + i] = s / (2 * B + 1); }
+    }
+    m_open = std::move(wet);
+}
+
+bool Wavefield::WaterNear(float x, float z) const
+{
+    if (m_near.empty()) return true; const float cell = m_map_size.x / SHORE; const int i = (int)std::floor(x / cell), k = (int)std::floor(z / cell); return i < 0 || k < 0 || i >= SHORE || k >= SHORE || m_near[k * SHORE + i];
+}
+
+std::vector<Wavefield::Train> Wavefield::GetTrains() const
+{
+    std::vector<Train> o; for (WaveTrain const& w : m_wavetrain_defs) o.push_back({ w.amplitude, w.wavelength, w.wavespeed, w.dir_sin, w.dir_cos }); return o;
+}

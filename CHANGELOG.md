@@ -3,6 +3,14 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## 0.3.4 (hotfix)
+
+### Added
+- New water. The sea has real waves you can see and feel, with foam on the beach and clear shallows. They run high out at sea, lower in a bay, and a river only ripples
+
+### Fixed
+- The north end of Dunmore was at the bottom of a lake
+
 ## 0.3.3 (hotfix)
 
 ### Added

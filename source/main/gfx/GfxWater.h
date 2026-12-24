@@ -23,6 +23,7 @@
 
 #include "IGfxWater.h"
 #include "Application.h"
+#include "Sea.h"
 
 #include <OgreHardwareVertexBuffer.h> // Ogre::HardwareVertexBufferSharedPtr
 #include <OgreMesh.h>
@@ -30,6 +31,7 @@
 #include <OgreRenderTargetListener.h>
 #include <OgreTexture.h>
 #include <OgreVector3.h>
+#include <memory>
 #include <vector>
 
 namespace RoR {
@@ -65,6 +67,7 @@ private:
 
         Ogre::SceneManager* scene_mgr;
         Ogre::Entity*       waterplane_entity;
+        Sea*                sea = nullptr;
     };
 
     struct RefractionListener: Ogre::RenderTargetListener
@@ -91,6 +94,7 @@ private:
     Ogre::Plane           m_water_plane;
     Ogre::MeshPtr         m_waterplane_mesh;
     Ogre::Entity*         m_waterplane_entity = nullptr;
+    std::unique_ptr<Sea>  m_sea;                                        //!< Rig It: on a big map, in place of the plane
     Ogre::SceneNode*      m_waterplane_node = nullptr;
     Ogre::HardwareVertexBufferSharedPtr  m_waterplane_vert_buf;
     float*                m_waterplane_vert_buf_local = nullptr;

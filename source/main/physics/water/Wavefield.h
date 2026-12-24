@@ -24,6 +24,9 @@
 #include "ForwardDeclarations.h"
 #include "Vec3.h"
 
+#include <functional>
+#include <vector>
+
 namespace RoR {
 
 /// @addtogroup Physics
@@ -42,6 +45,15 @@ public:
     void  FrameStepWaveField(float dt);
     bool  IsUnderWater(Vec3 pos);
     float GetWaveHeight(Vec3 pos);
+
+    // Rig It: on a big map the waves know the coast. Out at sea they run high, in a bay lower, a lake or a river only ripples
+    void  LearnShore(std::function<float(float, float)> height);        //!< height: of the ground, by x and z
+    bool  IsBig() const { return m_map_size.x > 8000.f; }
+    bool  WaterNear(float x, float z) const;                            //!< Any within half a mile or so?
+    float GroundAt(float x, float z) const { return m_ground ? m_ground(x, z) : -50.f; }
+    struct Train { float amplitude, length, speed, sin, cos; };
+    std::vector<Train> GetTrains() const;
+    float GetTime() const { return m_sim_time_counter; }
 
 private:
 
@@ -64,6 +76,10 @@ private:
     float  m_max_ampl = 0.f;
     float  m_sim_time_counter = 0.f; //!< Elapsed simulation time in seconds.
     Vec3   m_map_size;
+    static const int SHORE = 512;
+    std::vector<float> m_open;                                          //!< How open the water is, 0..1, over the whole map
+    std::vector<char>  m_near;
+    std::function<float(float, float)> m_ground;
 };
 
 /// @} // addtogroup Physics

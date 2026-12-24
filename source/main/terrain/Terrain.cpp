@@ -407,6 +407,7 @@ void RoR::Terrain::initWater()
 
     m_wavefield = std::unique_ptr<Wavefield>(new Wavefield(this->getMaxTerrainSize()));
     m_wavefield->SetStaticWaterHeight(m_def->water_height);
+    m_wavefield->LearnShore([this](float x, float z) { return m_geometry_manager->getHeightAt(x, z); });         // Rig It: the coast
 
     if (App::gfx_water_mode->getEnum<GfxWaterMode>() == GfxWaterMode::HYDRAX)
     {
