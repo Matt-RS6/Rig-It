@@ -212,6 +212,6 @@ void endNap() { napAt = 0; @napIn = null; game.setPersonLying(false, pos, quater
 /// 7 o'clock: the night did what nights do, and the engines are cold
 void morning()
 {
-    float h = game.getHour(); game.setHour(7.f); saveSoon(); good(h > 20.f || h < 5.f ? "7 in the morning. Slept like a parked truck" : "7 in the morning. That was a long nap");
+    float h = game.getHour(); if (h > 7.f) dayCount++; game.setHour(7.f); hourWas = 7.f; slept(true); saveSoon(); good(h > 20.f || h < 5.f ? "7 in the morning. Slept like a parked truck" : "7 in the morning. That was a long nap");
     for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i])) { EngineClass@ e = actors[i].getEngine(); if (@e != null && e.hasPowertrain() && !e.isRunning()) e.setTemperatures(18.f, 18.f, 18.f); }
 }

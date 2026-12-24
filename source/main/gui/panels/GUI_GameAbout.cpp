@@ -147,6 +147,7 @@ void GameAbout::Draw()
 
 #ifdef USE_CURL
     ImGui::Text("%s%s", "curl:",           " Used for www-server communication");
+    ImGui::Text("%s%s", "minimp3:",        " Used for the internet radio");
 #endif
 #ifdef USE_SOCKETW
     ImGui::Text("%s%s", "SocketW:",        " Used as cross-platform socket abstraction");

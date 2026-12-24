@@ -357,7 +357,7 @@ void drawMini()
 /// The time, on the corner of the small map, or alone where there is none
 void drawClock()
 {
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 12.f || @homeIn != null)); string s = clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 12.f || @homeIn != null)); string s = weekday() + " " + clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
     vector2 b = ImGui::TextSize(F_BOLD, 24 * U, s) + vector2(20, 10) * U, a(26.f * U, map ? DS.y - 276.f * U - b.y - 6.f * U : DS.y - 26.f * U - b.y), q = ImGui::TextSize(F_HEAD, 26 * U, p); float w = b.x + 60.f * U;
     ImGui::SetNextWindowPos(a - vector2(4, 44 * U)); ImGui::SetNextWindowSize(vector2(max(w, q.x) + 30 * U, b.y + 52 * U)); bool open = true; ImGui::Begin("rigit_clock", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
     dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 24 * U, a + vector2(10, 5) * U, rgb(0xffffff), s);
