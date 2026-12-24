@@ -124,6 +124,7 @@ void putDown()
         if (@t != null) { vector3 l = toTruck(t, c.getPosition()); float w = h.x < h.z ? h.z : h.x; if (abs(l.z) < 1.05f + h.z && l.x > -1.1f - h.x && l.x < rigOf(t).tail() + 0.3f + h.x) { bad("Swing it clear of the truck first"); return; } }
         carryId = -1; c.carryTo(vector3(hoistAt.x, gLift.y + h.y + 0.02f, hoistAt.z), yawQ(hoistYaw)); hideChain(); play(dropSound(info(c).kind), c.getPosition()); return;
     }
+    if (shelfAimed(c)) { putOnShelf(c); return; }
     play(dropSound(info(c).kind), pos, 0.6f);
     carryId = -1; float ahead = 0.42f + (h.x > h.z ? h.x : h.z); holdItem(c, ahead, h.y + 0.12f); game.personTouch(pos + fwd * (ahead < 0.7f ? ahead : 0.7f) + vector3(0, h.y + 0.12f, 0), 0.45f);
 }
@@ -196,7 +197,7 @@ void offerItems()
             }
         }
         offerTies(t); offerProp(t); offerCreep(t);
-        offer("drop", isRolled(k) ? "Leave the " + itemTitle(k) + " here" : "Put down the " + itemTitle(k), 5.f);
+        bool on = !isRolled(k) && !heavyKind(k) && shelfAimed(c); offer("drop", isRolled(k) ? "Leave the " + itemTitle(k) + " here" : on ? "Put the " + itemTitle(k) + " on there" : "Put down the " + itemTitle(k), on ? 0.9f : 5.f);
         return;
     }
     vector3 hand = pos + fwd * 0.7f + vector3(0, 0.5f, 0);

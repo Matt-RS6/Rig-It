@@ -10,9 +10,10 @@ int barFind(string head) { for (int i = 0; i < BAR_N; i++) if (barHead(bar_[i]) 
 int barFree() { for (int i = 2; i < BAR_N; i++) if (bar_[i] == "") return i; return -1; }
 bool pocketable(string k) { int i = kindOf(k); return i >= 0 && KD_KG[i] <= POCKET_KG; }
 
+bool bagWas = false;
 void updateBar()
 {
-    int keys = 0;
+    bool bag = inputs.isKeyDown(KC_I); if (bag && !bagWas && menuId == "" && screen == SCR_NONE && @me == null && darkT < 0.f && napAt == 0) openPack(); bagWas = bag;
     for (int i = 0; i < BAR_N; i++) { bool d = inputs.isKeyDown(keyCodes(KC_1 + i)); bool edge = d && !barWas[i]; barWas[i] = d; if (edge && menuId == "" && screen == SCR_NONE) useBar(i); }
     if (sprayAt >= 0 && tool != T_SPRAY) { if (barHead(bar_[sprayAt]) == "spray") bar_[sprayAt] = sprayed >= 1.f ? "" : "spray|" + sprayNo + "|" + num(sprayed); sprayAt = -1; }
 }
@@ -23,10 +24,10 @@ void useBar(int i)
     {
         string k = carriedKind(); ItemClass@ c = carried();
         if (h != "") { say(k == "" ? "Your hands are full" : "Put the " + itemTitle(k) + " down first"); return; }
-        if (!pocketable(k)) { say("The " + itemTitle(k) + " doesn't fit in a pocket"); return; }
+        if (!pocketable(k)) { say("The " + itemTitle(k) + " doesn't fit in a pocket" + (packable(k) && packFree() > 0 ? ". Press I to put it in your backpack" : "")); return; }
         Item@ it = info(c); bar_[i] = k + "|" + num(it.cond); destroyCarried(); play("pick", pos); say(upper1(itemTitle(k)) + " in pocket " + (i + 1), 1.5f); saveSoon(); return;
     }
-    if (h == "") return;
+    if (h == "") return; if (h == "food") { eatFood(bar_[i]); bar_[i] = oneLess(bar_[i]); saveSoon(); return; }
     if (h == "wrench") { if (tool == T_WRENCH) tool = T_NONE; else { tool = T_WRENCH; play("step_metal_2", pos, 0.25f); } }
     else if (h == "light") toggleTorch();
     else if (gearKind(h)) useGear(i, h);
@@ -98,7 +99,8 @@ void drawBar()
         vector2 p = a + vector2(i * (s + gap), 0); string h = barHead(bar_[i]); bool on = (h == "wrench" && tool == T_WRENCH) || (h == "light" && torchOn) || (h == "brush" && tool == T_BRUSH) || (h == "gauge" && tool == T_GAUGE) || (tool == T_SPRAY && sprayAt == i) || (h == "bat" && tool == T_BAT) || (h == "cuffs" && tool == T_CUFFS) || (h == "key" && tool == T_KEY) || (tool == T_GUN && gunAt == i);
         dl.AddRectFilled(p, p + vector2(s, s), rgb(0x11161a, h == "" ? 0.45f : 0.72f), 7 * U); dl.AddRect(p, p + vector2(s, s), on ? color(1, 0.82f, 0.32f, 1) : color(1, 1, 1, h == "" ? 0.12f : 0.25f), 7 * U, 15, on ? 3 * U : 1.5f * U);
         vector2 m = p + vector2(s, s) * 0.5f;
-        if (h == "spray") sprayCan(m, 44.f, canColor(parseInt(barPart(bar_[i], 1))));
+        if (h == "food") thingPic(bar_[i], p, s);
+        else if (h == "spray") sprayCan(m, 44.f, canColor(parseInt(barPart(bar_[i], 1))));
         else if (kindOf(h) >= 0) artPic(h, p - vector2(s, s) * 0.08f, vector2(s, s) * 1.16f);
         else if (h != "") toolPic(h, m, s * 0.86f);
         dl.AddTextSized(F_BOLD, 17 * U, p + vector2(6, 3) * U, color(1, 1, 1, h == "" ? 0.35f : 0.8f), "" + (i + 1));

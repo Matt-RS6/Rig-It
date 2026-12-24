@@ -48,6 +48,7 @@
 #include "rigit_self.as"           // health, sleep, what day it is
 #include "rigit_race.as"           // drag strip, time trials, street races
 #include "rigit_fair.as"           // the county fair, the derby, fireworks, camping
+#include "rigit_cart.as"          // carts, food, the backpack, putting things on shelves
 #include "rigit_lease_at.as"      // apartment towers and motels, for the map (generated)
 #include "rigit_lease.as"         // leasing offices, elevators, apartments on upper floors
 #include "rigit_flats.as"          // apartments to rent or own
@@ -67,7 +68,7 @@ void endGame()
     forgetGear(); manId = -1; riderId = -1; goingAway.resize(0); leftHere.resize(0); cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
     onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
-    for (uint i = 0; i < rep.length(); i++) rep[i] = 0; resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetFlats();
+    for (uint i = 0; i < rep.length(); i++) rep[i] = 0; resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetFlats(); resetPack();
     console.cVarSet("rigit_story", "false");
 }
 
@@ -77,7 +78,7 @@ void begin()
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
     console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
-    resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetFlats(); resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
+    resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetFlats(); resetPack(); resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
     truckId = -1; carryId = -1; onSeat_.resize(0); cabTake = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
@@ -246,7 +247,7 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
-    saveProps(db); lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     // which map these places belong to. A game from before 0.4 that plays this file moves the player and leaves this line as it was: then they are places on its map
     db.setString("placed", spot(db.getVector3("playerPos")) + " " + WORLD_NO);
@@ -255,7 +256,7 @@ void save()
 bool saveSick = false;
 void load()
 {
-    loadLook(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
+    loadLook(db); loadPack(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     tipPath = db.exists("tipPath") ? db.getInt("tipPath") : -1; odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
     radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); }
     if (db.exists("hide")) { poHide = clamp(db.getFloat("hide"), 0.f, HIDE_FOR); poSeen = db.getVector3("playerPos"); } loadFun(db); loadFlats(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
@@ -347,7 +348,7 @@ void frameStep(float dt)
     runGps(dt); panelsFrame(dt); drainFrame(dt); devFrame();
     if (screen != SCR_NONE && @me == null)
     {
-        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else if (screen == SCR_LEASE) runLease(dt); else runShop(dt); return;
+        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else if (screen == SCR_LEASE) runLease(dt); else if (screen == SCR_TILL) runTill(dt); else if (screen == SCR_PACK) runPack(dt); else runShop(dt); return;
     }
     if (menuId != "")
     {
@@ -430,11 +431,7 @@ void doAction(string id, BeamClass@ t)
 void menuChoice(int n)
 {
     if (menuId == "shop" || menuId == "paint") { if (n >= 0) shopChoice(n); }
-    else if (menuId == "counter") { if (n >= 0) counterChoice(n); }
-    else if (menuId == "goods") goodsChoice(n);
     else if (menuId == "tour") tourChoice(n);
-    else if (menuId == "diner") dinerChoice(n);
-    else if (menuId == "mart") martChoice(n);
     else if (menuId == "police") policeChoice(n);
     else if (menuId == "drag") dragChoice(n);
     else if (menuId == "flat") flatChoice(n);

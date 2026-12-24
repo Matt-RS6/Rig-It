@@ -42,7 +42,7 @@ string lookText(array<int>@ k)
     return s;
 }
 uint mixC(uint a, uint b, float k) { uint o = 0; for (int i = 16; i >= 0; i -= 8) o |= uint(lerp(float((a >> i) & 255), float((b >> i) & 255), k)) << i; return o; }
-void sendLook() { game.setPersonLook(lookText(lk)); lookSent = true; }
+void sendLook() { if (packKind < 0 && (lk[LK_CARRY] & 2) != 0) { lk[LK_CARRY] &= 1; if (screen == SCR_WARD) tell("Backpacks are sold at sports and hardware stores", true); } game.setPersonLook(lookText(lk)); lookSent = true; }
 void saveLook(LocalStorageClass@ d) { for (int i = 0; i < LK_N; i++) d.setInt("look_" + LK_KEY[i], lk[i]); }
 void loadLook(LocalStorageClass@ d) { if (d.exists("look_skin")) for (int i = 0; i < LK_N; i++) if (d.exists("look_" + LK_KEY[i])) lk[i] = d.getInt("look_" + LK_KEY[i]); lookSent = false; }
 

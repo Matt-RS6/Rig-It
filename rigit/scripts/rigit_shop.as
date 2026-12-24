@@ -7,7 +7,7 @@ array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), co
                             color(.34f,.10f,.32f,1), color(.25f,.14f,.08f,1), color(.90f,.88f,.80f,1), color(.27f,.29f,.32f,1), color(.05f,.05f,.06f,1), color(.45f,.75f,.65f,1)};
 const float PAINT_COST = 60.f;
 
-int kindCost(string k) { int i = GEAR.find(k); if (i >= 0) return GEAR_COST[i]; i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; if (isRim(k)) return k == "rim" ? 50 : k == "rim_35" ? 130 : 95; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
+int kindCost(string k) { int i = PACK_ID.find(k); if (i >= 0) return PACK_COST[i]; i = GEAR.find(k); if (i >= 0) return GEAR_COST[i]; i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; if (isRim(k)) return k == "rim" ? 50 : k == "rim_35" ? 130 : 95; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
 /// Goes in a pocket, there is nothing to put on a shelf
 bool pocketThing(string k) { return k == "air_gauge" || k == "patch" || GEAR.find(k) >= 0; }
 bool toPocket(string k)
@@ -16,7 +16,7 @@ bool toPocket(string k)
     int b = k == "patch" ? barFind("patch") : -1; if (b >= 0) { bar_[b] = "patch|" + (parseInt(barPart(bar_[b], 1)) + 5); return true; }
     if (k == "air_gauge" && barFind("gauge") >= 0) { bad("You have one already"); return false; } b = barFree(); if (b < 0) { bad("Your pockets are full"); return false; } bar_[b] = k == "patch" ? "patch|5" : "gauge"; return true;
 }
-string kindName(string k) { int g = GEAR.find(k); return g >= 0 ? GEAR_NAME[g] : isTire(k) ? "Tire, " + sizeName(k) : k == "air_gauge" ? "Tire pressure gauge" : k == "patch" ? "Tire patches, five" : k == "drain_pan" ? "Drain pan, 15 quarts" : k == "compressor" ? "Portable air compressor" : k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 quarts" : k == "coolant" ? "Coolant, 5 quarts" : k == "atf" ? "Transmission fluid, 5 quarts" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : k == "floor_jack" ? "Rolling jack, 3 tons" : k == "jack_stand" ? "Jack stand" : k == "creeper" ? "Creeper, to lie on" : k == "straps" ? "Ratchet straps" : kindTitle(k); }
+string kindName(string k) { int g = PACK_ID.find(k); if (g >= 0) return PACK_NAME[g]; g = GEAR.find(k); return g >= 0 ? GEAR_NAME[g] : isTire(k) ? "Tire, " + sizeName(k) : k == "air_gauge" ? "Tire pressure gauge" : k == "patch" ? "Tire patches, five" : k == "drain_pan" ? "Drain pan, 15 quarts" : k == "compressor" ? "Portable air compressor" : k == "gascan" ? "Gas can, full" : k == "oil" ? "Engine oil, 5 quarts" : k == "coolant" ? "Coolant, 5 quarts" : k == "atf" ? "Transmission fluid, 5 quarts" : k == "clutch_kit" ? "Clutch kit" : k == "engine_stand" ? "Engine stand" : k == "floor_jack" ? "Rolling jack, 3 tons" : k == "jack_stand" ? "Jack stand" : k == "creeper" ? "Creeper, to lie on" : k == "straps" ? "Ratchet straps" : kindTitle(k); }
 
 // ---- the parts rack: three shelves along the garage wall ----
 array<float> SHELF_Y = {0.35f, 1.15f, 1.95f}, SHELF_ROOM = {0.72f, 0.72f, 2.4f}; array<int> SHELF_ORDER = {1, 0, 2};

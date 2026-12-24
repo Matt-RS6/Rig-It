@@ -54,7 +54,7 @@ bool leaseAction(string id)
 {
     if (id.findFirst("lease:") != 0) return false; string w = id.substr(6); if (w == "down") { play("switch", pos, 0.5f); goDark(upTower.walk ? "Down the stairs" : "Lobby", "lift down", 0.f, 1.2f); return true; }
     if (roomNow < 0) return true; Tower@ t = towerOf(roomNow); if (@t == null) { say("No plans on the board today", 3.f); return true; } @leaseOf = t;
-    if (w == "office") { leLev = 0; leSlot = -1; for (uint i = 0; i < flats.length(); i++) if (flats[i].up && flat(flats[i].at, t.at) < 3.f) { leLev = flats[i].lev; leSlot = flats[i].slot; } if (leSlot < 0) leLev = min(t.floors - 1, t.floors / 2); openScreen(SCR_LEASE); return true; }
+    if (w == "office") { leLev = 0; leSlot = -1; for (uint i = 0; i < flats.length(); i++) if (flats[i].up && flat(flats[i].at, t.at) < 3.f) { leLev = flats[i].lev; leSlot = flats[i].slot; } if (leSlot < 0) for (int off = 0, mid = min(t.floors - 1, t.floors / 2); off < t.floors; off++) { int found = -1; for (int up = 0; up < 2 && found < 0; up++) { int l = up == 0 ? mid - off : mid + off; if (l < 0 || l >= t.floors) continue; for (int k = 0, n = onFloor(t, l); k < n && found < 0; k++) if (!lived(t, l, k)) found = l; } leLev = found >= 0 ? found : mid; if (found >= 0) break; } openScreen(SCR_LEASE); return true; }
     // the elevator: to what is yours
     array<int> mine; for (uint i = 0; i < flats.length(); i++) if (flats[i].up && flat(flats[i].at, t.at) < 3.f) mine.insertLast(i);
     if (mine.length() == 0) { say((t.walk ? "The door up there is locked. " : "The elevator wants a key card. ") + (game.roomKind(roomNow) == "leasing" ? "They have them at the leasing office" : "Pick an apartment on the board first"), 4.f); return true; }

@@ -22,7 +22,7 @@ void initComputer()
     stores.insertLast(Store("Color Shack", "Spray paint for the body, dye for the inside", "colorshack.com/cans", rgb(0x54307a), w, rgb(0xe4d8f0), f, ""));
     stores.insertLast(Store("My U1500", "What is on your truck, and what it needs", "garage/my-truck", rgb(0x1f3a44), w, rgb(0xcfdde2), g, "truck"));
 }
-void openComputer() { inStore = -1; initComputer(); openScreen(SCR_SHOP); goSite(-1); }
+void openComputer() { inStore = -1; emptyCart(); initComputer(); openScreen(SCR_SHOP); goSite(-1); }
 void goSite(int s, int c = 0) { site = s; chip = c; scrollY = scrollTo = 0.f; }
 /// Open the store that sells this and point at it
 void goPart(string k)
@@ -172,11 +172,12 @@ void window(vector2 a, vector2 s)
         vector2 c = pa + vector2(34, 16) * U; for (int i = 0; i <= int(st.groups.length()); i++) { string t = i == 0 ? "Everything" : groupName(st.groups[i-1]); vector2 z(wide(F_BOLD, 20, t) + 36 * U, 38 * U); bool on = chip == i; if (button(c, z, t, on ? st.bg : rgb(0xe0ddd3), on ? st.fg : rgb(0x3a444b), true, 19, 20)) { chip = i; scrollTo = 0.f; } c.x += z.x + 10 * U; }
         pa.y += 68 * U; ps.y -= 68 * U;
     }
-    else { pa.y += 18 * U; ps.y -= 18 * U; }
+    else { pa.y += 62 * U; ps.y -= 62 * U; }
+    int g = st.groups[0]; if (g != GRP_TRUCK && g != GRP_PAINT) cartButton(vector2(a.x + s.x - 34 * U, b.y + bh + 14 * U), st.bg, st.fg); else cartOpen = false;
     dl.PushClipRect(pa, pa + ps, true); float wh = ImGui::GetMouseWheel(); if (wh != 0.f && over(pa, ps)) scrollTo -= wh * 420.f * U;
     float most = pageH - ps.y + 24 * U; scrollTo = clamp(scrollTo, 0.f, most > 0.f ? most : 0.f); scrollY += (scrollTo - scrollY) * clamp(frameTime * 16.f, 0.f, 1.f);
-    vector2 o(pa.x, pa.y - scrollY); int g = st.groups[0];
-    if (g == GRP_TRUCK) truckPage(o, ps); else if (g == GRP_PAINT) paintPage(o, ps); else goods(o, ps, st);
+    vector2 o(pa.x, pa.y - scrollY);
+    if (cartOpen) cartPage(o, ps, st); else if (g == GRP_TRUCK) truckPage(o, ps); else if (g == GRP_PAINT) paintPage(o, ps); else goods(o, ps, st);
     dl.PopClipRect(); pageBot = 0.f;
     if (most > 0.f) { float th = ps.y * ps.y / pageH, ty = pa.y + (ps.y - th) * (scrollY / most); vector2 q(a.x + s.x - 13 * U, ty); fillBox(q, vector2(7 * U, th), color(0.2f, 0.25f, 0.28f, 0.35f), 4); if (pressing && pressAt.x > a.x + s.x - 24 * U && pressAt.y > pa.y) scrollTo = clamp((MP.y - pa.y - th * 0.5f) / (ps.y - th), 0.f, 1.f) * most; }
 }
@@ -190,7 +191,7 @@ bool card(vector2 a, vector2 s, string pic_, string title, string about, string 
     float ih = 176 * U; fillBox(a, vector2(s.x, ih), rgb(0xe9e7e0), 9, 3); if (pocketThing(pic_)) toolPic(pic_ == "patch" ? "patch" : "gauge", a + vector2(s.x, ih) * 0.5f, 120 * U); else if (pic_ != "") artPic(pic_, a + vector2(0, 4) * U, vector2(s.x, ih - 8 * U));
     vector2 p = a + vector2(18 * U, ih + 12 * U); txt(F_BOLD, 23, p, rgb(0x1f272c), title); txt(F_TEXT, 19, p + vector2(0, 31) * U, rgb(0x5c666e), about, s.x - 34 * U);
     dl.AddCircleFilled(p + vector2(6, 95) * U, 6 * U, sc, 16); txt(F_BOLD, 18, p + vector2(19, 83) * U, sc, state, s.x - 54 * U);
-    txt(F_HEAD, 38, vector2(p.x, a.y + s.y - 54 * U), rgb(0x1f272c), price); vector2 b(126 * U, 44 * U); return button(a + s - b - vector2(16, 13) * U, b, act, bg, fg, can);
+    txt(F_HEAD, 38, vector2(p.x, a.y + s.y - 54 * U), rgb(0x1f272c), price); if (act == "") return false; vector2 b(126 * U, 44 * U); return button(a + s - b - vector2(16, 13) * U, b, act, bg, fg, can);
 }
 void goods(vector2 o, vector2 ps, Store@ st)
 {
@@ -203,12 +204,12 @@ void goods(vector2 o, vector2 ps, Store@ st)
             vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; int need = units(rig.kind[S_CAB]) + units(rig.kind[S_BED]); bool on = f == rig.frame, fits = closedBody(rig.kind[S_CAB]) ? need == f : need <= f;
             if (card(a, z, "frame_" + f, FRAME_TITLE[f] + " frame", "Room for a " + room(f) + ".", on ? "Under your truck" : fits ? "Fits what you have" : "Too short for your cab and bed", on || fits ? S_OK : S_WARN, on ? "" : cash(frameCost(f)), on ? "Fitted" : "Swap", !on, st.bg, st.fg, false)) buyFrame(f);
         }
-        else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); if (card(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : isTire(k) ? "Just the tire. Off with the wheel, let the air out, and the old one comes off its rim with the wrench." : k == "air_gauge" ? "Hold it to a tire to read the pressure. 35 psi is right for a U1500." : k == "patch" ? "For a tire with a nail in it. Goes on from the inside, off the rim." : k == "drain_pan" ? "Slide it under the plug before you pull the plug. In that order." : k == "compressor" ? "Runs off its own battery. Slower than the one in the shop, but it comes along." : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : k == "atf" ? "For automatics and manuals. Goes in at the hood." : k == "engine_stand" ? "Holds an engine at working height. Rolls on four casters." : "Five gallons. Pour it in beside the bed.", t, c, cash(kindCost(k)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k); }
+        else if (g == GRP_SUPPLY) for (uint i = 0; i < SUPPLY.length(); i++) { string k = SUPPLY[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); n++; fitState(k, t, c); int q = kindOf(k); cardBuy(a, z, k, kindName(k), q >= 0 ? KD_ABOUT[q] : isTire(k) ? "Just the tire. Off with the wheel, let the air out, and the old one comes off its rim with the wrench." : k == "air_gauge" ? "Hold it to a tire to read the pressure. 35 psi is right for a U1500." : k == "patch" ? "For a tire with a nail in it. Goes on from the inside, off the rim." : k == "drain_pan" ? "Slide it under the plug before you pull the plug. In that order." : k == "compressor" ? "Runs off its own battery. Slower than the one in the shop, but it comes along." : k == "oil" ? "Top up through the hood, or drain the old oil on the lift first." : k == "coolant" ? "Pour it in once the engine has cooled down." : k == "clutch_kit" ? "Disc, plate and bearing. Fits from below on the lift." : k == "atf" ? "For automatics and manuals. Goes in at the hood." : k == "engine_stand" ? "Holds an engine at working height. Rolls on four casters." : "Five gallons. Pour it in beside the bed.", t, c, kindCost(k), st.bg, st.fg, glow == k); }
         else if (KD_FIT[kindOf("bed_long")][0] == S_BED && SL_GROUP[S_BED] == g && closedBody(rig.kind[S_CAB])) { noBeds(vector2(o.x + m, o.y + 8 * U), ps.x - 2 * m); n = cols; }
         else for (uint q = 0; q < KD_ID.length() * 2; q++)            // first what goes on this truck, then the parts for other engines and bodies
         {
             uint i = q % KD_ID.length(); if (KD_GROUP[i] != g || (suitsMotor(rig.kind[S_ENGINE], KD_ID[i]) && suits(rig, KD_ID[i])) != (q < KD_ID.length())) continue; string k = KD_ID[i]; vector2 a(o.x + m + (n % cols) * (z.x + gap), o.y + 8 * U + (n / cols) * (z.y + gap)); int rowNo = n / cols; n++;
-            if (glow == k && glowTime > 2.4f) scrollTo = (rowNo * (z.y + gap)); if (!shown(a, z.y)) continue; fitState(k, t, c); if (card(a, z, k, KD_TITLE[i], KD_ABOUT[i], t, c, cash(floor(KD_PRICE[i] * storeCut() + 0.5f)), "Buy", true, st.bg, st.fg, glow == k)) buyPart(k);
+            if (glow == k && glowTime > 2.4f) scrollTo = (rowNo * (z.y + gap)); if (!shown(a, z.y)) continue; fitState(k, t, c); cardBuy(a, z, k, KD_TITLE[i], KD_ABOUT[i], t, c, floor(KD_PRICE[i] * storeCut() + 0.5f), st.bg, st.fg, glow == k);
         }
     }
     pageH = 8 * U + ((n + cols - 1) / cols) * (z.y + gap) + 10 * U;

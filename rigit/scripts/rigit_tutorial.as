@@ -89,7 +89,7 @@ void updateTutorial(float dt)
     else if (tutStep == 5)
     {
         ItemClass@ c = carried(); bool old = @c != null && info(c).kind == "pads" && info(c).cond < 0.8f;
-        objText = old ? "Those are scrap. Take them to the parts computer and hold E: it buys used parts, even these. Then order new pads on it, $45." : "Use the parts computer and buy a set of brake pads at Corner Supply, $45."; mark(garagePoint(4.0f, -6.6f), "Parts computer");
+        objText = old ? "Those are scrap. Take them to the parts computer and hold E: it buys used parts, even these. Then order new pads on it, $45." : "Use the parts computer and buy a set of brake pads at Corner Supply, $45."; mark(garagePoint(4.0f, -6.6f), "Parts computer"); if (cartOf("pads") > 0) objText = "The pads are in your cart. Open the cart and check out.";
         if (ownsGoodPads()) nextStep();
     }
     else if (tutStep == 6)

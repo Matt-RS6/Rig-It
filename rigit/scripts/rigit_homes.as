@@ -95,7 +95,7 @@ void homesFrame(float dt)
     if (homesTick == 0.35f)          // someone behind the counter
     {
         Place@ c = @homeNear != null && homeNear.pub && flat(homeNear.at, eye) < 45.f ? homeNear : null;
-        roomClerk(@c != null); if (@c != @clerkAt) { @clerkAt = c; if (@c != null) { vector3 t = HK_TILL[c.kind], f = c.p(1, 0) - c.p(0, 0); game.setClerk(true, c.p(t.x - 0.78f, t.z, 0.02f), atan2(f.z, f.x), clerkLook(c.kind)); } else if (clerkRoom < 0) game.setClerk(false, vector3(0, 0, 0), 0.f); }
+        roomClerk(@c != null); if (@c != @clerkAt) { @clerkAt = c; if (@c != null) { vector3 t = HK_TILL[c.kind], f = c.p(1, 0) - c.p(0, 0); clerkPos = c.p(t.x - 0.78f, t.z, 0.02f); game.setClerk(true, clerkPos, atan2(f.z, f.x), clerkLook(c.kind)); } else if (clerkRoom < 0) game.setClerk(false, vector3(0, 0, 0), 0.f); }
     }
     for (uint i = 0; i < homes.length(); i++)
     {
@@ -186,7 +186,7 @@ void offerHomes()
         if (a.pub) offerShops(a, i);
         if (a.kind == HK_SUPPLY)
         {
-            if (flat(pos, a.p(HK_COUNTER[a.kind])) < 1.5f && facing(a.p(HK_TILL[a.kind]), 0.3f)) { ItemClass@ c = carried(); if (@c == null) offer("home:" + i + ":buyat", "See what they have", 0.2f); else { float v = sellValue(info(c)); if (v >= 0.5f) offer("home:" + i + ":sellat", "Sell the " + itemTitle(info(c).kind) + " for " + cash(v), 0.05f, 1.0f); } }
+            if (flat(pos, a.p(HK_COUNTER[a.kind])) < 1.9f && clerkEyed()) { ItemClass@ c = carried(); if (@c == null) offer("home:" + i + ":buyat", "See what they have", 0.2f); else { float v = sellValue(info(c)); if (v >= 0.5f) offer("home:" + i + ":sellat", "Sell the " + itemTitle(info(c).kind) + " for " + cash(v), 0.05f, 1.0f); } }
             if (empty && flat(pos, a.p(HK_PAINT[a.kind])) < 1.7f && facing(a.p(HK_PAINT[a.kind].x, HK_PAINT[a.kind].z + 1.f), 0.4f)) offer("home:" + i + ":paint", "Pick a spray paint", 0.25f);
         }
     }
@@ -210,19 +210,12 @@ bool homeAction(string id)
     return true;
 }
 // ---------------------------------------------------------------- the counter of a store: what you buy is put on it
-Place@ counterOf = null; array<string> onCounter;
+Place@ counterOf = null;
 void openCounter(Place@ a)
 {
-    @counterOf = a; onCounter.resize(0); openMenu("counter", upper(HK_NAME[a.kind])); menuNote = "Cash only. They buy used parts too: carry them to the counter.";
-    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") { onCounter.insertLast(SUPPLY[i]); int q = kindOf(SUPPLY[i]); menuLine(q >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), cash(kindCost(SUPPLY[i]))); }
-    for (uint i = 0; i < GEAR.length(); i++) { onCounter.insertLast(GEAR[i]); menuLine(GEAR_NAME[i], cash(GEAR_COST[i])); }
-}
-void counterChoice(int n)
-{
-    if (@counterOf == null || n >= int(onCounter.length())) { closeMenu(); return; } string k = onCounter[n]; if (!spend(kindCost(k), lower(menuItems[n]))) return; if (pocketThing(k)) { if (!toPocket(k)) money += kindCost(k); else { good(kindName(k) + " in your pocket"); closeMenu(); } saveSoon(); return; } closeMenu();
-    vector3 c = HK_TILL[counterOf.kind]; float side = 0.75f; for (uint i = 0; i < things.length(); i++) if (flat(things[i].getPosition(), counterOf.p(c.x, c.z + side)) < 0.3f) side = side > 0.f ? -1.0f : 0.75f;
-    ItemClass@ a = spawnItem(k, counterOf.p(c.x, c.z + side, 1.06f), counterOf.yaw); if (@a == null) { bad("Out of stock"); return; }
-    if (kindOf(k) >= 0) paintItem(a, isWheel(k) ? STOCK1 : PRIMER, isWheel(k) ? STOCK2 : PRIMER, 0.f); if (heavyKind(k) || isWheel(k) || isTire(k) || k == "compressor") { vector3 f = counterOf.p(HK_COUNTER[counterOf.kind].x + 0.9f, HK_COUNTER[counterOf.kind].z + 1.2f, 0.f) + vector3(0, 0.05f + a.getHalfSize().y, 0); a.carryTo(f, a.getRotation()); }
+    @counterOf = a; newTill(upper(HK_NAME[a.kind]), "Cash only. They buy used parts too: carry them to the counter.");
+    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") tillAdd(SUPPLY[i], kindOf(SUPPLY[i]) >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), kindCost(SUPPLY[i]));
+    for (uint i = 0; i < GEAR.length(); i++) tillAdd(GEAR[i], GEAR_NAME[i], GEAR_COST[i]); tillAdd("pack_trail", PACK_NAME[1], PACK_COST[1]); openScreen(SCR_TILL);
 }
 void buyHome(Place@ a)
 {

@@ -3,7 +3,7 @@
 
 const array<string> MART = {"gascan", "oil", "coolant", "atf", "drain_pan", "patch", "air_gauge", "pads", "straps", "floor_jack", "jack_stand"};
 const float MART_BACK = 6.f;                                            // where the front wall of the shop is, in the frame of the station (world/arch.py)
-const array<string> FOOD = {"Coffee", "Cheeseburger and fries", "Apple pie", "Beef jerky"}; const array<int> FOOD_COST = {2, 8, 4, 3};
+const array<string> FOOD = {"Coffee", "Cheeseburger and fries", "Apple pie", "Beef jerky"}; const array<int> FOOD_COST = {2, 8, 4, 3}; const array<string> FOOD_KIND = {"eat 600 0", "eat 0 900", "eat 0 420", "eat 0 240"};
 float wired = 0.f, fed = 0.f, tipWait = 0.f; int tipPath = -1;          // seconds left of the coffee and of the meal; whose work pays a quarter extra
 float quick() { return wired > 0.f ? 0.72f : 1.f; }                      // quicker hands: how long parts take to come off and go on
 float tipOf(int type) { return tipPath >= 0 && pathOf(type) == tipPath ? 1.25f : 1.f; }
@@ -12,23 +12,14 @@ void shopsFrame(float dt)
     if (tipWait > 0.f) tipWait -= dt; if (wired > 0.f) { wired -= dt; if (wired <= 0.f) say("The coffee is wearing off"); }
     bool was = fed > 0.f; if (was) { fed -= dt; if (fed <= 0.f) say("Lunch is wearing off"); } game.setPersonPace(fed > 0.f ? 1.18f : 1.f);
 }
-void eat(int n)
-{
-    if (!spend(FOOD_COST[n], lower(FOOD[n]))) return; closeMenu(); play("pick", pos);
-    if (n == 0) { wired = 600.f; good("Coffee. Quick hands: parts come off and go on faster for ten minutes"); }
-    else { float t = n == 1 ? 900.f : n == 2 ? 420.f : 240.f; if (t > fed) fed = t; good(FOOD[n] + ". You run faster for " + int(t / 60.f) + " minutes"); }
-}
-
 // ---- the diner ----
 const array<string> TIP_SAY = {"The depots can't find drivers this week. Next load you haul pays a quarter extra. Say Darlene sent you.", "Somebody big is in town and every cab is taken. Your next fare pays a quarter extra, hon.", "Two wreckers broke down on 95. Your next tow pays a quarter extra.", "The quarry is in a hurry with that nasty stuff. Next hazard load pays a quarter extra. Don't tell your mother.", "The sheriff is short on deputies. Your next law job pays a quarter extra."};
 void openDiner(Place@ a)
 {
-    @counterOf = a; openMenu("diner", upper(HK_NAME[a.kind])); menuNote = "Darlene: \"Sit anywhere, hon. Truckers get the good coffee.\"";
-    for (int i = 0; i < 3; i++) menuLine(FOOD[i], cash(FOOD_COST[i])); menuLine("\"Heard anything?\"", "free");
+    @counterOf = a; newTill(upper(HK_NAME[a.kind]), "Darlene: \"Sit anywhere, hon. Truckers get the good coffee.\""); for (int i = 0; i < 3; i++) tillAdd(FOOD_KIND[i], FOOD[i], FOOD_COST[i]); tillAdd("tip", "\"Heard anything?\"", 0); openScreen(SCR_TILL);
 }
-void dinerChoice(int n)
+void askTip()
 {
-    if (n < 0 || n > 3) { closeMenu(); return; } if (n < 3) { eat(n); return; } closeMenu();
     if (tutStep >= 0) { say("Darlene: \"Get your feet under you first, hon. Then come back.\"", 5.f); return; }
     if (tipPath >= 0) { say("Darlene: \"I already told you! " + TIP_SAY[tipPath] + "\"", 7.f); return; } if (tipWait > 0.f) { say("Darlene: \"Nothing new since the last time. Try the pie.\"", 5.f); return; }
     array<int> can = {0, 0, 1}; if (jobsDone() >= 3) { can.insertLast(2); can.insertLast(4); } if (jobsDone() >= 6) can.insertLast(3);
@@ -38,12 +29,9 @@ void dinerChoice(int n)
 // ---- the shop of a gas station ----
 void openMart(Place@ a)
 {
-    @counterOf = a; onCounter.resize(0); openMenu("mart", "GAS STATION SHOP"); menuNote = "Pumps are outside. Coffee is fresh, the jerky is not.";
-    if (truckAtShop(pos)) { onCounter.insertLast("repairs"); menuLine("Repairs on your truck", "parts + labor"); }
-    onCounter.insertLast("food0"); menuLine(FOOD[0], cash(FOOD_COST[0])); onCounter.insertLast("food3"); menuLine(FOOD[3], cash(FOOD_COST[3]));
-    for (uint i = 0; i < MART.length(); i++) { onCounter.insertLast(MART[i]); menuLine(kindName(MART[i]), cash(kindCost(MART[i]))); }
+    @counterOf = a; newTill("GAS STATION SHOP", "Pumps are outside. Coffee is fresh, the jerky is not."); if (truckAtShop(pos)) tillAdd("repairs", "Repairs on your truck, parts and labor", 0);
+    tillAdd(FOOD_KIND[0], FOOD[0], FOOD_COST[0]); tillAdd(FOOD_KIND[3], FOOD[3], FOOD_COST[3]); tillAdd("eat 480 0", "Energy drink", 3); tillAdd("eat 0 300", "Donut", 1); for (uint i = 0; i < MART.length(); i++) tillAdd(MART[i], kindName(MART[i]), kindCost(MART[i])); tillAdd("pack_day", PACK_NAME[0], PACK_COST[0]); openScreen(SCR_TILL);
 }
-void martChoice(int n) { if (n < 0 || n >= int(onCounter.length())) { closeMenu(); return; } if (onCounter[n] == "repairs") { openRepairs(); return; } if (onCounter[n].findFirst("food") == 0) { eat(parseInt(onCounter[n].substr(4))); return; } counterChoice(n); }
 
 // ---- the sheriff's desk: law work only ----
 void openSheriff(Place@ a)
@@ -59,7 +47,7 @@ void openSheriff(Place@ a)
 
 // ---- Torque Barn: their own page on the counter's screen. A little cheaper than delivered, and it's put outside, next to your truck ----
 int inStore = -1; Place@ storeOf = null; int storeSpot = 0;
-void openStoreAt(Place@ a, int s) { initComputer(); openScreen(SCR_SHOP); inStore = s; @storeOf = a; goSite(s); }
+void openStoreAt(Place@ a, int s) { emptyCart(); initComputer(); openScreen(SCR_SHOP); inStore = s; @storeOf = a; goSite(s); }
 float storeCut() { return inStore >= 0 ? 0.92f : 1.f; }
 bool handOver(string k)
 {
@@ -77,7 +65,7 @@ bool handOver(string k)
 // ---- what you can do in them ----
 void offerShops(Place@ a, int i)
 {
-    if (!some(HK_COUNTER[a.kind]) || flat(pos, a.p(HK_COUNTER[a.kind])) > 1.7f || !facing(a.p(HK_TILL[a.kind]), 0.3f)) return; string h = "home:" + i + ":";
+    if (!some(HK_COUNTER[a.kind]) || flat(pos, a.p(HK_COUNTER[a.kind])) > 2.f || !clerkEyed()) return; string h = "home:" + i + ":";
     if (a.kind == HK_BARN) offer(h + "barn", "Order parts", 0.2f); else if (a.kind == HK_DINER) offer(h + "diner", "Talk to Darlene", 0.2f); else if (a.kind == HK_MART) offer(h + "mart", "See what they have", 0.2f); else if (a.kind == HK_SHERIFF) offer(h + "sheriff", "Ask the deputy for work", 0.2f);
 }
 bool shopsAction(Place@ a, string w)
