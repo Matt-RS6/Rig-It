@@ -8,6 +8,9 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 ### Added
 - Push a truck by hand: stand at the front or the back, hold G, steer with A and D. Let go and the brake goes on
 
+### Fixed
+- Skipping the tour made the truck jump and shake: the missing wheel was put on half inside the garage floor. You get a whole truck standing on its own four wheels now
+
 ## 0.3 - The world is alive, and so is your engine
 
 *December 23, 2026*

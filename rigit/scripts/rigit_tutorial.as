@@ -26,7 +26,17 @@ void skipTour()
     BeamClass@ t = actorById(truckId); if (@t == null) return; hasKeys = true; if (@keyProp != null) { keyProp.setVisible(false); @keyProp = null; }
     for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) { rig.set(S_WHEEL[i], rig.kind[S_WHEEL[0]] != "" ? rig.kind[S_WHEEL[0]] : rig.kind[S_WHEEL[2]], 0.7f); rig.psi[i] = rig.psi[(i + 1) % 4]; } if (!rig.has(S_PADS[i]) || rig.cond[S_PADS[i]] < 0.5f) rig.set(S_PADS[i], "pads", 0.9f); }
     array<ItemClass@>@ all = game.getAllItems(); for (uint i = 0; i < all.length(); i++) if (all[i].getKind() == "wheel" || (all[i].getKind() == "pads" && info(all[i]).cond < 0.8f)) if (flat(all[i].getPosition(), gLift) < 14.f && all[i].getId() != carryId) dropItem(all[i].getId());
-    @t = refit(rig); applyRig(rig, t); if (fuelIn(t) < 45.f) setFuel(t, 45.f); if (money < 400.f) money = 400.f;
+    // A wheel that is put on while that corner sits on the floor starts out half in the concrete and shakes the truck to bits. High on the lift there is room for it, otherwise a whole truck takes the place of this one
+    BeamClass@ l = theLift(); float f = max(fuelIn(t), 45.f);
+    if (t.getSectionConfig() == rig.config() || (upOnLift(t) && @l != null && liftHeight(l) > 0.45f)) @t = refit(rig);
+    else
+    {
+        bool home = flat(t.getVehiclePosition(), gLift) < 6.f; vector3 at = home ? garagePoint(-1.42f, 0) : t.getVehiclePosition() + vector3(0, 0.3f, 0); float yaw = GARAGE_YAW;
+        if (home && @l != null && liftHeight(l) > 0.02f) runLift(l, -1);
+        int old = truckId; game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); t.carryTo(at + vector3(0, 300.f, 0), quaternion(1, 0, 0, 0)); removeActor(old);
+        BeamClass@ n = spawnRigAt(rig, at, yaw); if (@n == null) return; @t = n; truckId = rig.id; t.setParkingBrake(true); lastPosOk = false;
+    }
+    applyRig(rig, t); setFuel(t, f); if (money < 400.f) money = 400.f;
     openMenu("done", "OPEN FOR BUSINESS"); menuNote = "The garage is yours, and so is the pickup on the lift. If it's up, Q at the yellow box lets it down.\n\nThe job board on the wall has work. R takes out the wrench, M opens the map, and the computer sells parts."; saveSoon();
 }
 void setupTutorial()
