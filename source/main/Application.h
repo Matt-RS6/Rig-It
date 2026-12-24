@@ -459,6 +459,8 @@ enum VisibilityMasks
     DEPTHMAP_ENABLED  = BITMASK(1),
     DEPTHMAP_DISABLED = BITMASK(2),
     HIDE_MIRROR       = BITMASK(3),
+    NEAR_SHADOW       = BITMASK(4), // Rig It: instead of DEPTHMAP_ENABLED, for things too small to throw a shadow you would see from 80 yards
+    NO_SHADOW         = BITMASK(5), // Rig It: the same for gauges, levers and pedals, whose shadow nobody ever sees
 };
 
 enum LoaderType //!< Search mode for `ModCache::Query()` & Operation mode for `GUI::MainSelector`

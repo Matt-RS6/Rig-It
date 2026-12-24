@@ -6858,6 +6858,9 @@ Ogre::MaterialPtr ActorSpawner::CreateSimpleMaterial(Ogre::ColourValue color)
 
 void ActorSpawner::SetupNewEntity(Ogre::Entity* ent, Ogre::ColourValue simple_color)
 {
+    bool dash = ent->getNumSubEntities() > 0; for (unsigned i = 0; i < ent->getNumSubEntities(); i++) dash = dash && Ogre::StringUtil::startsWith(ent->getSubEntity(i)->getMaterialName(), "rigit_ck_");
+    ent->setVisibilityFlags(dash ? NO_SHADOW : NEAR_SHADOW); // Rig It: no shadow in the far picture, see ShadowManager
+
     // RULE: Each actor must have it's own material instances (a lookup table is kept for OrigName->CustomName)
     //
     // Setup routine:

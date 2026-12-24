@@ -1025,6 +1025,8 @@ void SoundManager::UpdateSourceFilters(const int hardware_index) const
 
 bool SoundManager::IsHardwareSourceObstructed(const int hardware_index) const
 {
+    if (!App::audio_enable_obstruction->getBool()) return false; // Rig It: this looked through every wall of the island, for every sound that plays, every frame - for an effect that is switched off
+
     if (    hardware_sources_map[hardware_index] == -1                    // no sound assigned to hardware source
          || App::app_state->getEnum<AppState>()  != AppState::SIMULATION) // this is necessary to prevent a crash with enabled main menu music
         { return false; }

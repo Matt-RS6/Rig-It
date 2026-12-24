@@ -30,6 +30,7 @@
 #include "HydraxWater.h"
 #include "GameContext.h"
 #include "GUIManager.h"
+#include "GUI_BugReport.h"
 #include "GUIUtils.h"
 #include "GUI_DirectionArrow.h"
 #include "OverlayWrapper.h"
@@ -142,7 +143,9 @@ void GfxScene::UpdateScene(float dt)
     if (player_gfx_actor != nullptr)
     {
         // Safe to be called here, only modifies OGRE objects, doesn't read any physics state.
+        GUI::BugReport::Lap(GUI::BugReport::SCENE);
         m_envmap.UpdateEnvMap(player_gfx_actor->GetSimDataBuffer().simbuf_pos, player_gfx_actor);
+        GUI::BugReport::Lap(GUI::BugReport::MIRROR);
     }
 
     // Terrain - animated meshes and paged geometry

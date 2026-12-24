@@ -50,6 +50,8 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - The end of I-195 is signed: a warning in the tunnel, arrows around the bend
 
 ### Fixed
+- Much smoother downtown: less than half the work per frame in the middle of Redfield. Reflections, far shadows and sounds all did far more than anybody could see or hear
+- The view from behind the truck glides instead of shaking with the engine and every bump, and lamp posts no longer yank it forward
 - Your truck stands where and how you left it when you load a game. Near the lift it used to be put back on it, facing out
 - Walls that stood across the lanes where highway ramps merge are gone
 - Traffic no longer comes to a dead stop on bridges and ramps: where a highway lane ends, the cars merge in time
@@ -60,6 +62,7 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - The last metric leftover, the fuel tank, is in gallons
 
 ### Good to know
+- Bug reports now say what takes the time when it runs slow
 - Your saves, houses and garages stay as they are
 - This is a full download, not a hotfix
 

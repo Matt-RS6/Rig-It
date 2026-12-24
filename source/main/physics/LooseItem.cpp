@@ -130,7 +130,7 @@ void LooseItem::CreateVisual()
     try
     {
         SceneManager* sm = App::GetGfxScene()->GetSceneManager();
-        m_entity = sm->createEntity("rigit_loose_" + TOSTRING(m_id), m_def.mesh, ITEM_RG);
+        m_entity = sm->createEntity("rigit_loose_" + TOSTRING(m_id), m_def.mesh, ITEM_RG); m_entity->setVisibilityFlags(NEAR_SHADOW);
         m_entity->setRenderingDistance(300.f);
         m_node = sm->getRootSceneNode()->createChildSceneNode();
         // the mesh may be drawn from a corner: centre it on the shape
@@ -187,7 +187,7 @@ void LooseItem::attach(std::string const& mesh, Vector3 at)
     {
         SceneManager* sm = m_entity->_getManager(); static int serial = 0;
         Entity* e = sm->createEntity("rigit_loose_" + TOSTRING(m_id) + "_x" + TOSTRING(serial++), mesh, ITEM_RG);
-        e->setRenderingDistance(300.f);
+        e->setRenderingDistance(300.f); e->setVisibilityFlags(NEAR_SHADOW);
         static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at)->attachObject(e);
         m_extra.push_back(e);
         if (m_dirt >= 0.f) RigItPaintEntity(e, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", m_paint[0], m_paint[1], m_dirt);

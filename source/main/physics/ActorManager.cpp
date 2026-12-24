@@ -40,6 +40,7 @@
 #include "GameContext.h"
 #include "GfxScene.h"
 #include "GUIManager.h"
+#include "GUI_BugReport.h"
 #include "Console.h"
 #include "GUI_TopMenubar.h"
 #include "InputEngine.h"
@@ -1238,7 +1239,9 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
 
     auto func = std::function<void()>([this]()
         {
+            const auto t0 = std::chrono::high_resolution_clock::now();
             this->UpdatePhysicsSimulation();
+            GUI::BugReport::Spent(GUI::BugReport::PHYSICS, std::chrono::duration<float>(std::chrono::high_resolution_clock::now() - t0).count()); // Rig It
         });
     m_sim_task = m_sim_thread_pool->RunTask(func);
 

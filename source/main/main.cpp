@@ -327,6 +327,13 @@ int main(int argc, char *argv[])
         // Main rendering and event handling loop
         // --------------------------------------------------------------
 
+        struct FrameLaps : public Ogre::FrameListener // Rig It
+        {
+            bool frameStarted(const Ogre::FrameEvent&) override { GUI::BugReport::Lap(GUI::BugReport::SCENE); return true; }
+            bool frameRenderingQueued(const Ogre::FrameEvent&) override { GUI::BugReport::Lap(GUI::BugReport::DRAW); return true; } // everything is drawn, what follows is the wait for the graphics card
+        } frame_laps;
+        App::GetAppContext()->GetOgreRoot()->addFrameListener(&frame_laps);
+
         auto start_time = std::chrono::high_resolution_clock::now();
 
         while (App::app_state->getEnum<AppState>() != AppState::SHUTDOWN)
@@ -338,6 +345,7 @@ int main(int argc, char *argv[])
             {
                 App::GetGameContext()->GetActorManager()->SyncWithSimThread();
             }
+            GUI::BugReport::Lap(GUI::BugReport::WAIT); // Rig It: where the time of a frame goes, for the bug report
 
             // Game events
             while (App::GetGameContext()->HasMessages())
@@ -2114,7 +2122,9 @@ int main(int argc, char *argv[])
 #endif // USE_OPENAL
 
 #ifdef USE_ANGELSCRIPT
+            GUI::BugReport::Lap(GUI::BugReport::GAME);
             App::GetScriptEngine()->framestep(dt);
+            GUI::BugReport::Lap(GUI::BugReport::SCRIPT);
 #endif // USE_ANGELSCRIPT
 
             if (App::io_ffb_enabled->getBool() &&
@@ -2153,6 +2163,7 @@ int main(int argc, char *argv[])
                 App::GetGameContext()->UpdateActors(); // *** Start new physics tasks. No reading from Actor N/B beyond this point.
             }
 
+            GUI::BugReport::Lap(GUI::BugReport::WORLD);
             // Scene and GUI updates
             if (App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
             {
@@ -2171,7 +2182,9 @@ int main(int argc, char *argv[])
             }
             else
             {
+                GUI::BugReport::Lap(GUI::BugReport::SCENE);
                 App::GetAppContext()->GetOgreRoot()->renderOneFrame();
+                GUI::BugReport::Lap(GUI::BugReport::FLIP);
                 if (!render_window->isActive() && render_window->isVisible())
                 {
                     render_window->update(); // update even when in background !

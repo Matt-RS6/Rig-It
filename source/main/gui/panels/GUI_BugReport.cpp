@@ -12,6 +12,11 @@
 
 #include "GUI_BugReport.h"
 
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <functional>
+
 #include "Actor.h"
 #include "AppContext.h"
 #include "Character.h"
@@ -93,8 +98,12 @@ void BugReport::Close()
 }
 
 // ---- How it runs: a line every 20 seconds of play, the last ones and the slowest one go into a report ----
-struct Pace { float fps, slowest; size_t batches, triangles; float x, z; };
-static std::deque<Pace> s_pace; static Pace s_pace_low = { 1e9f, 0.f, 0, 0, 0.f, 0.f };
+struct Pace { float fps, slowest; size_t batches, triangles; float x, z; std::array<float, BugReport::PARTS> ms; };
+static std::deque<Pace> s_pace; static Pace s_pace_low = { 1e9f, 0.f, 0, 0, 0.f, 0.f, {} };
+static std::array<std::atomic<float>, BugReport::PARTS> s_spent; static std::chrono::high_resolution_clock::time_point s_lap = std::chrono::high_resolution_clock::now();
+void BugReport::Spent(Part part, float seconds) { s_spent[part].store(s_spent[part].load() + seconds); }
+void BugReport::Lap(Part part) { const auto now = std::chrono::high_resolution_clock::now(); Spent(part, std::chrono::duration<float>(now - s_lap).count()); s_lap = now; }
+static std::string PartsText(Pace const& p) { static const char* name[] = { "waiting for physics", "scripts", "game", "world", "scene", "reflections", "drawing", "graphics card", "physics beside it" }; std::string o; for (int i = 0; i < BugReport::PARTS; i++) o += fmt::format("{}{} {:.1f}", i ? ", " : "ms: ", name[i], p.ms[i]); return o; }
 static std::string PaceText(Pace const& p) { return fmt::format("{:.0f} fps, slowest picture {:.0f} ms, {} batches, {:.2f} M triangles at {:.0f}, {:.0f}", p.fps, p.slowest, p.batches, p.triangles / 1e6f, p.x, p.z); }
 
 // For us: what a picture is made of. Start the game with RIGIT_COUNT=1 in the environment
@@ -121,18 +130,25 @@ void BugReport::NotePace(float dt)
             count->on = false; std::vector<std::pair<int, std::string>> top; for (auto& e : count->seen) top.push_back({ e.second.first, fmt::format("{} {:.0f}k {}", e.second.first, e.second.second / 1e3f, e.first) });
             std::sort(top.rbegin(), top.rend()); std::string o; for (size_t i = 0; i < top.size() && i < 22; i++) o += "\n      " + top[i].second; int most = 0; for (auto& e : count->one) most = std::max(most, e.second); LOG(fmt::format("[RigIt] drawn: {} things, one up to {} times", count->one.size(), most) + o); count->seen.clear(); count->one.clear(); wait = 0;
         }
-        else if (++wait > 100) count->on = true;
+        else if (++wait > 100)
+        {
+            count->on = true; std::map<std::string, int> kinds; int all = 0;
+            std::function<void(Ogre::SceneNode*)> walk = [&](Ogre::SceneNode* n) { all++; for (Ogre::MovableObject* m : n->getAttachedObjects()) { std::string k = m->getName(); k = k.substr(0, std::min(k.find_first_of("0123456789#@"), (size_t)26)); kinds[m->getMovableType() + " " + k + (m->isVisible() ? "" : " (hidden)")]++; } for (Ogre::Node* c : n->getChildren()) walk(static_cast<Ogre::SceneNode*>(c)); };
+            walk(App::GetGfxScene()->GetSceneManager()->getRootSceneNode());
+            std::vector<std::pair<int, std::string>> top; for (auto& k : kinds) top.push_back({ k.second, k.first }); std::sort(top.rbegin(), top.rend()); std::string o; for (size_t i = 0; i < top.size() && i < 25; i++) o += fmt::format("\n      {} {}", top[i].first, top[i].second); LOG(fmt::format("[RigIt] scene: {} nodes", all) + o);
+        }
     }
     static float time = 0.f, slowest = 0.f; static int frames = 0, skip = 0;
-    if (App::app_state->getEnum<AppState>() != AppState::SIMULATION || App::sim_state->getEnum<SimState>() != SimState::RUNNING) { time = slowest = 0.f; frames = 0; skip = 60; return; }
-    if (skip > 0) { skip--; return; } // the first pictures after loading say nothing
+    if (App::app_state->getEnum<AppState>() != AppState::SIMULATION || App::sim_state->getEnum<SimState>() != SimState::RUNNING) { time = slowest = 0.f; frames = 0; skip = 60; for (auto& s : s_spent) s = 0.f; return; }
+    if (skip > 0) { skip--; for (auto& s : s_spent) s = 0.f; return; } // the first pictures after loading say nothing
     time += dt; frames++; slowest = std::max(slowest, dt);
     if (time < 20.f) return;
     ActorPtr t = App::GetGameContext()->GetPlayerActor(); Character* c = App::GetGameContext()->GetPlayerCharacter(); const Ogre::Vector3 at = t ? t->getPosition() : c ? c->getPosition() : Ogre::Vector3::ZERO;
     const Ogre::RenderTarget::FrameStats& now = App::GetAppContext()->GetRenderWindow()->getStatistics();
-    const Pace p = { frames / time, slowest * 1000.f, (size_t)now.batchCount, (size_t)now.triangleCount, at.x, at.z };
+    Pace p = { frames / time, slowest * 1000.f, (size_t)now.batchCount, (size_t)now.triangleCount, at.x, at.z, {} };
+    for (int i = 0; i < PARTS; i++) { p.ms[i] = s_spent[i].load() * 1000.f / frames; s_spent[i] = 0.f; }
     s_pace.push_back(p); if (s_pace.size() > 15) s_pace.pop_front(); if (p.fps < s_pace_low.fps) s_pace_low = p;
-    LOG("[RigIt] pace: " + PaceText(p)); time = slowest = 0.f; frames = 0;
+    LOG("[RigIt] pace: " + PaceText(p) + "; " + PartsText(p)); time = slowest = 0.f; frames = 0;
 }
 
 std::string BugReport::Details(bool all) const
@@ -152,8 +168,8 @@ std::string BugReport::Details(bool all) const
     Ogre::RenderSystem* rs = App::GetAppContext()->GetOgreRoot()->getRenderSystem(); Ogre::RenderWindow* win = App::GetAppContext()->GetRenderWindow();
     if (rs && rs->getCapabilities()) o << "\n- " << rs->getCapabilities()->getDeviceName() << ", " << rs->getName();
     o << "\n- " << win->getWidth() << " x " << win->getHeight() << ", " << win->getStatistics().avgFPS << " fps";
-    if (!s_pace.empty()) o << "\n- Slowest stretch: " << PaceText(s_pace_low);
-    if (all) for (Pace const& p : s_pace) o << "\n    " << PaceText(p);
+    if (!s_pace.empty()) o << "\n- Slowest stretch: " << PaceText(s_pace_low) << "\n- There, " << PartsText(s_pace_low);
+    if (all) for (Pace const& p : s_pace) o << "\n    " << PaceText(p) << "; " << PartsText(p);
     return o.str();
 }
 

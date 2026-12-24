@@ -53,10 +53,12 @@ void RoR::GfxEnvmap::SetupEnvMap()
         m_cameras[face]->setFixedYawAxis(false);
         m_cameras[face]->setFOVy(Ogre::Degree(90));
         m_cameras[face]->setNearClipDistance(0.1f);
-        m_cameras[face]->setFarClipDistance(App::GetCameraManager()->GetCamera()->getFarClipDistance());
+        const float far_clip = App::GetCameraManager()->GetCamera()->getFarClipDistance();
+        m_cameras[face]->setFarClipDistance(far_clip > 0.f ? std::min(far_clip, 300.f) : 300.f); // Rig It: nobody sees more of a town in a fender. The sky comes along, it fits itself to this
 
         Ogre::Viewport* v = m_render_targets[face]->addViewport(m_cameras[face]);
         v->setOverlaysEnabled(false);
+        v->setShadowsEnabled(false); // Rig It: or the shadows of the whole town are drawn again for every side of it
         v->setClearEveryFrame(true);
         v->setBackgroundColour(App::GetCameraManager()->GetCamera()->getViewport()->getBackgroundColour());
         m_render_targets[face]->setAutoUpdated(false);
@@ -206,7 +208,13 @@ RoR::GfxEnvmap::~GfxEnvmap()
 void RoR::GfxEnvmap::UpdateEnvMap(Ogre::Vector3 center, GfxActor* gfx_actor, bool full/*=false*/)
 {
     // how many of the 6 render planes to update at once? Use cvar 'gfx_envmap_rate', unless instructed to do full render.
-    const int update_rate = full ? NUM_FACES : App::gfx_envmap_rate->getInt();
+    int update_rate = full ? NUM_FACES : App::gfx_envmap_rate->getInt();
+    if (!full && update_rate > 0) // Rig It: 2 = one side of the reflection every frame, 1 = every second frame. It was two sides, each as much work as the picture itself
+    {
+        static unsigned frame = 0; frame++;
+        update_rate = (update_rate > 1 || frame % 2 == 0) ? 1 : 0;
+        if (update_rate == 0) return;
+    }
 
     if (!App::gfx_envmap_enabled->getBool())
     {

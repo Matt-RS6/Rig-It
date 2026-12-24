@@ -1044,6 +1044,17 @@ void CameraManager::CameraBehaviorOrbitUpdate()
                 const Vector3 aside = arm.crossProduct(Vector3::UNIT_Y).normalisedCopy() * 0.22f;
                 for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + aside * (float)i));
             }
+            if (m_current_behavior == CAMERA_BEHAVIOR_VEHICLE)
+            {
+                // Lamp posts and sign posts fly by between the truck and the view: only what stays in the way pulls it closer, and gently
+                const float want = clear < 1.f ? std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len : 1.f;
+                m_truck_view_blocked = want < 0.98f ? m_truck_view_blocked + m_cct_dt : 0.f;
+                const float go = want < m_truck_view_clear ? (m_truck_view_blocked > 0.22f ? 9.f : 0.f) : 2.5f;
+                m_truck_view_clear += (want - m_truck_view_clear) * (1.f - std::exp(-go * m_cct_dt));
+                m_cam_arm_position = m_cam_look_at + arm * m_truck_view_clear;
+                this->GetCameraNode()->setPosition(m_cam_arm_position); this->GetCameraNode()->setDirection(-arm, Ogre::Node::TS_WORLD);
+                return; // m_cam_arm keeps its full length
+            }
             if (clear < 1.f)
             {
                 m_cam_clear = std::max(0.4f, clear * (len + 0.6f) - 0.6f) / len;
@@ -1192,7 +1203,19 @@ void CameraManager::UpdateCameraBehaviorVehicle()
 
 	m_cam_dist_min = std::min(m_cct_player_actor->getMinimalCameraRadius() * 2.0f, 33.0f);
 
-	m_cam_look_at = m_cct_player_actor->getPosition();
+	// Rig It: hung on the middle of the truck the view shook with the engine, every bump and every pebble. This follows a steady drive exactly and irons out what is shorter than a blink
+	const Vector3 at = m_cct_player_actor->getPosition(); const double dt = std::max(0.0005f, std::min(m_cct_dt, 0.1f)), keep = std::exp(-dt / 0.14);
+	if (m_truck_view_of != m_cct_player_actor->ar_instance_id || Vector3((float)m_truck_view[0], (float)m_truck_view[1], (float)m_truck_view[2]).squaredDistance(at) > 9.f)
+	{
+		m_truck_view_of = m_cct_player_actor->ar_instance_id;
+		for (int i = 0; i < 3; i++) { m_truck_view[i] = at[i]; m_truck_view_speed[i] = m_cct_player_actor->getVelocity()[i]; }
+	}
+	else for (int i = 0; i < 3; i++)
+	{
+		const double guess = m_truck_view[i] + m_truck_view_speed[i] * dt, off = at[i] - guess;
+		m_truck_view[i] = guess + (1.0 - keep * keep) * off; m_truck_view_speed[i] += (1.0 - keep) * (1.0 - keep) * off / dt;
+	}
+	m_cam_look_at = Vector3((float)m_truck_view[0], (float)m_truck_view[1], (float)m_truck_view[2]);
 
 	CameraManager::CameraBehaviorOrbitUpdate();
 }

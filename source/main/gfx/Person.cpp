@@ -74,7 +74,7 @@ void Person::SetLook(std::string const& look)
         ColourValue col[2] = {ColourValue(0.5f, 0.5f, 0.5f), ColourValue(0.3f, 0.3f, 0.3f)};
         for (size_t i = 1; i < f.size() && i < 3; i++) { ColourValue c; c.setAsRGBA(((RGBA)std::strtoul(f[i].c_str(), nullptr, 16) << 8) | 0xFF); col[i - 1] = c; }
         const std::string mesh_name = "rigit_ps_" + f[0] + ".mesh"; Entity* ent = nullptr;
-        try { ent = scene->createEntity(fmt::format("{}#{}", m_name, m_count++), mesh_name, "RigItItemsRG"); }
+        try { ent = scene->createEntity(fmt::format("{}#{}", m_name, m_count++), mesh_name, "RigItItemsRG"); ent->setVisibilityFlags(NEAR_SHADOW); }
         catch (Ogre::Exception& e) { LOG(fmt::format("[RoR|Person] no piece '{}': {}", mesh_name, e.getDescription())); continue; }
         ent->getMesh()->_setBounds(AxisAlignedBox(-1.3f, -0.4f, -1.3f, 1.3f, 2.4f, 1.3f), false);
         for (unsigned int i = 0; i < ent->getNumSubEntities(); i++)

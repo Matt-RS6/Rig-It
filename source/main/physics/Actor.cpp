@@ -1185,9 +1185,9 @@ void Actor::calculateAveragePosition()
         Vector3 aposition = Vector3::ZERO;
         for (int n = 0; n < ar_num_nodes; n++)
         {
-            aposition += ar_nodes[n].AbsPosition;
+            aposition += ar_nodes[n].RelPosition; // Rig It: 150 numbers around 27,000 add up to millions, where a float knows no less than a quarter. The outside camera shook by up to a quarter inch every frame
         }
-        m_avg_node_position = aposition / ar_num_nodes;
+        m_avg_node_position = ar_origin + aposition / ar_num_nodes;
     }
 }
 
