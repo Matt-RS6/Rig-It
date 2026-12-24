@@ -326,7 +326,9 @@ void SoundScriptManager::update(float dt)
         Ogre::SceneNode* camera_node = App::GetCameraManager()->GetCameraNode();
         static Vector3 last_camera_position;
         Ogre::Vector3 camera_position = camera_node->getPosition();
-        Vector3 camera_velocity = (camera_position - last_camera_position) / dt;
+        // Rig It: how fast the listener moves, over the last fifth of a second. Taken from a single frame it jumped with every uneven frame, and every engine you hear went up and down with it
+        static Vector3 gone[16]; static float took[16]; static int at = 0; gone[at] = camera_position - last_camera_position; took[at] = dt; if (gone[at].length() > 8.f + 120.f * dt) for (int i = 0; i < 16; i++) { gone[i] = Vector3::ZERO; }    // a jump is not a speed
+        Vector3 sum = Vector3::ZERO; float time = 0.f; for (int i = 0; i < 16 && time < 0.2f; i++) { const int k = (at + 16 - i) % 16; sum += gone[k]; time += took[k]; } at = (at + 1) % 16; Vector3 camera_velocity = time > 0.001f ? sum / time : Vector3::ZERO;
         last_camera_position = camera_position;
         Ogre::Vector3 camera_up = camera_node->getOrientation() * Ogre::Vector3::UNIT_Y;
         // Direction points down -Z by default (adapted from Ogre::Camera)

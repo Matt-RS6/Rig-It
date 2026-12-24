@@ -91,6 +91,7 @@ private:
 
     // this value is changed dynamically, depending on whether the input is played or not.
     int hardware_index;
+    float left_at = -1.f; double left_when = 0.0; //!< Rig It: a loop that lost its place to a louder sound: where it was, and when
     ALuint buffer;
 
     Ogre::Vector3 position;

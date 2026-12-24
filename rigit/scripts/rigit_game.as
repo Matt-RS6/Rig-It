@@ -191,7 +191,7 @@ bool overLift(BeamClass@ t)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setBool("goodTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
+    db.setInt("version", 2); db.setBool("goodTires", true); db.setBool("soundTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     vector3 axle = fromTruck(t, vector3(0, -rig.rideUp(), 0)); float turned = truckYaw(t); bool onLift = overLift(t); if (onLift) { bool nose_in = cos((turned - GARAGE_YAW) * 0.0174533f) < 0.f; vector3 l = axle - garagePoint(0, 0); axle = garagePoint(nose_in ? clamp(l.dotProduct(gx()), 0.4f, 2.6f) : clamp(l.dotProduct(gx()), -2.6f, -0.4f), 0); turned = GARAGE_YAW + (nose_in ? 180.f : 0.f); }
@@ -247,7 +247,7 @@ void load()
     }
     else dropKeys();
     if (!db.exists("drainPan")) spawnItem("drain_pan", PAN_HOME(), GARAGE_YAW);
-    if (!db.exists("goodTires")) { bool poor = false; for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) continue; if (holed(rig.psi[i]) || psiOf(rig.psi[i]) < 28.f || rig.cond[S_WHEEL[i]] < 0.7f) poor = true; rig.psi[i] = PSI_GOOD; rig.cond[S_WHEEL[i]] = max(rig.cond[S_WHEEL[i]], 0.9f); } if (poor) good("Four good tires, on the house. The old ones wore out far too fast"); }
+    if (!db.exists("soundTires")) { bool poor = false; for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) continue; if (holed(rig.psi[i]) || psiOf(rig.psi[i]) < 28.f || rig.cond[S_WHEEL[i]] < 0.7f) poor = true; rig.psi[i] = PSI_GOOD; rig.cond[S_WHEEL[i]] = max(rig.cond[S_WHEEL[i]], 0.9f); } if (poor) good("Four good tires, on the house. The old ones picked up far too many nails"); }
 }
 
 /// A save from before the ladder-frame truck: same truck, same wear, whatever was off stays off

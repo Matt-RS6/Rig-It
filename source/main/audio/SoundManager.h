@@ -204,7 +204,7 @@ public:
     static const float MAX_DISTANCE;
     static const float ROLLOFF_FACTOR;
     static const float REFERENCE_DISTANCE;
-    static const unsigned int MAX_HARDWARE_SOURCES = 32;
+    static const unsigned int MAX_HARDWARE_SOURCES = 64; // Rig It: 32 is a truck, and no street
     static const unsigned int MAX_AUDIO_BUFFERS = 8192;
 
 private:
@@ -254,6 +254,7 @@ private:
     bool loadWAVFile(Ogre::String filename, ALuint buffer, Ogre::String resource_group_name = "");
 
     // active audio sources (hardware sources)
+    double m_clock = 0.0;                              //!< Rig It: seconds, for loops that lose their place and get it back
     int    hardware_sources_num = 0;                   //!< total number of allocated hardware sources (<= MAX_HARDWARE_SOURCES)
     int    hardware_sources_in_use_count = 0;
     int    hardware_sources_map[MAX_HARDWARE_SOURCES]; //!< maps from the index of a hardware source to the index of the audio source currently assigned to the corresponding hardware source. -1 = unmapped

@@ -3,6 +3,13 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## 0.3.5 (hotfix)
+
+### Fixed
+- Tires. On Windows the dice were loaded: a random number came up zero every couple of minutes, and every zero was a nail in your tire. Now a good tire picks one up once in thousands of miles, and only bald ones have it coming. Everybody gets four good tires, on the house
+- Sounds no longer cut out and start over when a street is busy or the frame rate drops. Twice as many can play at once, and engines don't warble when frames are uneven
+- Cars in the traffic no longer jitter when they are close to you
+
 ## 0.3.4 (hotfix)
 
 ### Added

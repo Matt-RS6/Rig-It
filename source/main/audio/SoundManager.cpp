@@ -30,6 +30,7 @@
 #include "Sound.h"
 
 #include <OgreResourceGroupManager.h>
+#include <cmath>
 
 #define LOGSTREAM Ogre::LogManager::getSingleton().stream() << "[RoR|Audio] "
 
@@ -423,6 +424,7 @@ void SoundManager::Update(const float dt)
             this->retire(k);
         }
     }
+    m_clock += dt; for (int i = 0; i < hardware_sources_num; i++) if (hardware_sources_map[i] >= 0) audio_sources[hardware_sources_map[i]]->computeAudibility(m_listener_position); // the listener moves, too
     this->recomputeAllSources();
     this->UpdateAlListener();
     this->UpdateListenerEnvironment();
@@ -453,6 +455,7 @@ void SoundManager::UpdateEfxSpecificProperties(const float dt)
 
     for (int hardware_index = 0; hardware_index < hardware_sources_num; ++hardware_index)
     {
+        if (hardware_sources_map[hardware_index] < 0) continue; // Rig It: nothing plays there
         this->UpdateSourceSpecificDopplerFactor(hardware_index);
 
         // update air absorption factor
@@ -1366,6 +1369,7 @@ void SoundManager::recomputeSource(int source_index, int reason, float vfl, Vect
             {
             case Sound::REASON_PLAY:
                 this->UpdateSourceFilters(audio_sources[source_index]->hardware_index);
+                if (audio_sources[source_index]->loop) { ALint state = 0; alGetSourcei(hw_source, AL_SOURCE_STATE, &state); if (state == AL_PLAYING) break; } // Rig It: it runs already, don't jump back to its beginning
                 alSourcePlay(hw_source);
                 break;
             case Sound::REASON_STOP: alSourceStop(hw_source);
@@ -1413,7 +1417,8 @@ void SoundManager::recomputeSource(int source_index, int reason, float vfl, Vect
                     }
                 }
                 // check to ensure that the sound is louder than the faintest sound currently playing
-                if (fv < audio_sources[source_index]->audibility)
+                // Rig It: clearly louder. Two sounds of about the same loudness used to take the place from each other every frame, and each time started over
+                if (fv * 1.45f + 0.002f < audio_sources[source_index]->audibility)
                 {
                     // this new m_audio_sources[source_index] is louder than the faintest!
                     retire(hardware_sources_map[al_faintest]);
@@ -1447,6 +1452,11 @@ void SoundManager::assign(int source_index, int hardware_index)
     if (audio_source->should_play)
     {
         this->UpdateSourceFilters(audio_sources[source_index]->hardware_index);
+        if (audio_source->loop && audio_source->left_at >= 0.f) // Rig It: a loop that comes back goes on where it would be by now
+        {
+            ALint size = 0, bits = 16, channels = 1, rate = 44100; alGetBufferi(audio_source->buffer, AL_SIZE, &size); alGetBufferi(audio_source->buffer, AL_BITS, &bits); alGetBufferi(audio_source->buffer, AL_CHANNELS, &channels); alGetBufferi(audio_source->buffer, AL_FREQUENCY, &rate);
+            const float length = size / std::max(1.f, bits / 8.f * channels * rate); if (length > 0.01f) alSourcef(hw_source, AL_SEC_OFFSET, std::fmod(audio_source->left_at + (m_clock - audio_source->left_when) * audio_source->pitch, length));
+        }
         alSourcePlay(hw_source);
     }
 
@@ -1459,6 +1469,7 @@ void SoundManager::retire(int source_index)
         return;
     if (audio_sources[source_index]->hardware_index == -1)
         return;
+    if (audio_sources[source_index]->loop) { float at = 0.f; alGetSourcef(hardware_sources[audio_sources[source_index]->hardware_index], AL_SEC_OFFSET, &at); audio_sources[source_index]->left_at = at; audio_sources[source_index]->left_when = m_clock; }
     alSourceStop(hardware_sources[audio_sources[source_index]->hardware_index]);
     hardware_sources_map[audio_sources[source_index]->hardware_index] = -1;
     audio_sources[source_index]->hardware_index = -1;
