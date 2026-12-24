@@ -18,8 +18,8 @@ def put(part, at=(0,0,0), n=None, turn=0, axis='Z', about=None):
         c = o.copy(); c.matrix_world = M; S.collection.objects.link(c)
 def dress(f):
     """everything on an engine: f = i4, v6, v8, d4, d4t, d6, d6t"""
-    if f[-1] == 's': f = f[:-1]; b = f.rstrip('t'); return ['engine_'+f, f'head_{b}_s', f'intake_{b}_s', f'manifold_{f}_s', 'starter']+(['airfilter_'+f] if f in ('d4','d6') else [])      # with every upgrade
-    b = f.rstrip('t'); return ['engine_'+f, 'head_'+b, 'intake_'+b, 'manifold_'+f, 'starter']+(['airfilter_'+f] if f in ('d4','d6') else [])
+    if f[-1] == 's': f = f[:-1]; b = f.rstrip('t'); return ['engine_'+b, f'head_{b}_s', f'intake_{b}_s', f'manifold_{f}_s', 'starter']+(['airfilter_'+f] if f in ('d4','d6') else [])      # with every upgrade
+    b = f.rstrip('t'); return ['engine_'+b, 'head_'+b, 'intake_'+b, 'manifold_'+f, 'starter']+(['airfilter_'+f] if f in ('d4','d6') else [])
 CHASSIS = ['engine_i4','trans','radiator','battery','fuel_tank','axle','diff']+[a+s for a in ('arm_low_','arm_up_','knuckle_','tierod_','coil_','brake_F','brake_R','leaf_','shock_') for s in 'LR']
 def chassis(n, at=(0,0,0), skip=(), engine='engine_i4', wheels=True):
     for p in ['frame_%d' % n, 'driveshaft_%d' % n, 'exhaust_%d' % n]+CHASSIS:

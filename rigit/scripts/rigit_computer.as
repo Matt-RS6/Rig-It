@@ -321,9 +321,11 @@ void truckTabs(vector2 a)
 }
 
 // ---- the engine: what it is, how far it has run, what it makes ----
-const array<string> EF = {"i4", "v6s", "v6", "v8", "d4", "d4t", "d6", "d6t"}, EF_LAY = {"Four in a row", "V6, 90 degrees", "V6, 90 degrees", "V8, 90 degrees", "Four in a row", "Four in a row", "V6, 90 degrees", "V6, 90 degrees"}, EF_BORE = {"3.59 x 3.62 in", "3.50 x 2.96 in", "3.86 x 3.13 in", "3.91 x 3.31 in", "3.66 x 4.06 in", "3.66 x 4.06 in", "3.86 x 3.65 in", "3.86 x 3.65 in"}, EF_COMP = {"8.8 to 1", "8.9 to 1", "8.6 to 1", "8.4 to 1", "21 to 1", "19 to 1", "20.5 to 1", "18.5 to 1"};
-const array<int> EF_CI = {146, 171, 220, 318, 171, 171, 256, 256}, EF_CYL = {4, 6, 6, 8, 4, 4, 6, 6};
+const array<string> EF = {"i4", "v6s", "v6", "v8", "d4", "d6"}, EF_LAY = {"Four in a row", "V6, 90 degrees", "V6, 90 degrees", "V8, 90 degrees", "Four in a row", "V6, 90 degrees"}, EF_BORE = {"3.59 x 3.62 in", "3.50 x 2.96 in", "3.86 x 3.13 in", "3.91 x 3.31 in", "3.66 x 4.06 in", "3.86 x 3.65 in"}, EF_COMP = {"8.8 to 1", "8.9 to 1", "8.6 to 1", "8.4 to 1", "20 to 1", "19.5 to 1"};
+const array<int> EF_CI = {146, 171, 220, 318, 171, 256}, EF_CYL = {4, 6, 6, 8, 4, 6};
 string engineCode(string k) { string t = kindTitle(k); int i = t.findFirst(" "); return i < 0 ? t : t.substr(0, i); }
+/// "42DST 2.8 diesel four, turbocharged": the block's name with what is on it
+string engineTitle(Rig@ r) { string n = kindTitle(r.kind[S_ENGINE]); if (!turboOn(r)) return n; string c = engineCode(r.kind[S_ENGINE]); return c + "T" + n.substr(c.length()) + ", turbocharged"; }
 string miles(double km) { return thousand(int(km / 1.609344)) + " mi"; }
 vector2 pen;
 void specLine(float cw, string n, string v, color c) { vector2 p = pen; txt(F_TEXT, 20, p, rgb(0x5c666e), n); txtRight(F_BOLD, 20, p + vector2(cw, 0), c, v); p.y += 27 * U; dl.AddLine(p, p + vector2(cw, 0), rgb(0xddd9cc), U); p.y += 6 * U; pen = p; }
@@ -331,17 +333,17 @@ void enginePage(vector2 o, vector2 ps)
 {
     float m = 34 * U; vector2 a(o.x + m, o.y + 4 * U), s(ps.x - 2 * m, 330 * U); color w(1, 1, 1, 1), dim = rgb(0x9fb3bc), ink = rgb(0x1f272c); fillBox(a, s, rgb(0x152a33), 10); truckTabs(a); pageH = s.y + 40 * U;
     if (!rig.has(S_ENGINE)) { txt(F_HEAD, 44, a + vector2(30, 120) * U, w, "No engine in it"); txt(F_TEXT, 22, a + vector2(30, 176) * U, dim, "Torque Barn has a few that would fit."); return; }
-    string k = rig.kind[S_ENGINE], code = engineCode(k); int f = EF.find(motorOf(k)); if (f < 0) f = 0; bool d = isDiesel(k), t = isTurbo(k);
+    string k = rig.kind[S_ENGINE], code = engineCode(k); bool t = turboOn(rig); if (t) code += "T"; int f = EF.find(motorOf(k)); if (f < 0) f = 0; bool d = isDiesel(k);
     // the code and what each sign in it stands for
     artPic(k, a + vector2(s.x - 470 * U, 34 * U), vector2(440, 262) * U); float x = a.x + 30 * U, y = a.y + 84 * U; array<string> L = {EF_CYL[f] + " cylinders", "2 valves", d ? "diesel" : "petrol", code.substr(3, 1) == "L" ? "large" : "small", "turbo"};
     for (uint i = 0; i < code.length() && i < 5; i++) { float cw = 84 * U; if (wide(F_TEXT, 18, L[i]) + 20 * U > cw) cw = wide(F_TEXT, 18, L[i]) + 20 * U; txtMid(F_HEAD, 104, vector2(x + cw * 0.5f, y + 52 * U), w, code.substr(i, 1)); txtMid(F_TEXT, 18, vector2(x + cw * 0.5f, y + 116 * U), dim, L[i]); x += cw; }
-    string name = kindTitle(k); txt(F_HEAD, 34, a + vector2(34, 232) * U, w, "Solide " + name.substr(code.length() + 1)); txt(F_TEXT, 21, a + vector2(34, 276) * U, dim, miles(rig.eKm) + " on the engine, " + miles(rig.odo) + " on the truck");
+    string name = kindTitle(k); txt(F_HEAD, 34, a + vector2(34, 232) * U, w, "Solide " + name.substr(engineCode(k).length() + 1) + (t ? ", turbocharged" : "")); txt(F_TEXT, 21, a + vector2(34, 276) * U, dim, miles(rig.eKm) + " on the engine, " + miles(rig.odo) + " on the truck");
     // numbers
     BeamClass@ tr = actorById(rig.id); EngineClass@ e = null; if (@tr != null) @e = tr.getEngine(); readDyno(); float hp = 0, hr = 0, tq = 0, qr = 0; for (uint i = 0; i < dyNow.length(); i++) { float r = 600.f + i * DY_STEP, l = dyNow[i] * 0.7376f, p = l * r / 5252.f; if (p > hp) { hp = p; hr = r; } if (l > tq) { tq = l; qr = r; } }
     float gap = 30 * U, cw = (s.x - 2 * gap) / 3.f, y0 = a.y + s.y + 18 * U, low = 0.f, kg = 0.f; array<int> S = {S_ENGINE, S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER, slotOf("exhaust")}; for (uint i = 0; i < 5; i++) if (rig.has(S[i])) kg += KD_KG[kindOf(rig.kind[S[i]])];
     pen = vector2(a.x, y0); txt(F_HEAD, 27, pen, rgb(0x1f3a44), "What it is"); pen.y += 38 * U;
     specLine(cw, "Layout", EF_LAY[f], ink); specLine(cw, "Displacement", EF_CI[f] + " cubic inches", ink); specLine(cw, "Bore x stroke", EF_BORE[f], ink); specLine(cw, "Valves", EF_CYL[f] * 2 + ", two per cylinder", ink); specLine(cw, "Compression", EF_COMP[f], ink); specLine(cw, "Fuel", d ? "Diesel" : "Gasoline", ink);
-    specLine(cw, "Breathes through", !rig.has(S_INTAKE) ? "nothing" : d ? (t ? (sporty(rig, S_MANIFOLD) ? "a big turbo" : "a turbo") : sporty(rig, S_INTAKE) ? "a big plenum" : "a plain manifold") : sporty(rig, S_INTAKE) ? "two carburetors" : "one carburetor", ink); specLine(cw, "Weight", thousand(int(kg * 2.20462f)) + " lb", ink); low = pen.y;
+    specLine(cw, "Breathes through", !rig.has(S_INTAKE) ? "nothing" : t ? (sporty(rig, S_MANIFOLD) ? "a big turbo" : "a turbo") : d ? (sporty(rig, S_INTAKE) ? "a big plenum" : "a plain manifold") : sporty(rig, S_INTAKE) ? "two carburetors" : "one carburetor", ink); specLine(cw, "Weight", thousand(int(kg * 2.20462f)) + " lb", ink); low = pen.y;
     pen = vector2(a.x + cw + gap, y0); txt(F_HEAD, 27, pen, rgb(0x1f3a44), "How it's doing"); pen.y += 38 * U;
     specLine(cw, "Miles on the engine", miles(rig.eKm), ink); specLine(cw, "Condition", pct(rig.cond[S_ENGINE]), condInk(rig.cond[S_ENGINE])); specLine(cw, "Power", int(hp + 0.5f) + " hp at " + thousand(int(hr)), ink); specLine(cw, "Torque", int(tq + 0.5f) + " lb-ft at " + thousand(int(qr)), ink); specLine(cw, "Redline", thousand(int(dyRed)) + " rpm", ink);
     if (@e != null) { float ol = fluidIn(rig, F_OIL) / fluidCap(rig, F_OIL), wa = fluidIn(rig, F_WATER) / fluidCap(rig, F_WATER); specLine(cw, "Oil", qtNum(fluidIn(rig, F_OIL)) + " of " + qt(fluidCap(rig, F_OIL)) + ", life " + pct(rig.oilLife), ol < 0.7f || rig.oilLife < 0.15f ? S_BAD : ink); specLine(cw, "Coolant", qtNum(fluidIn(rig, F_WATER)) + " of " + qt(fluidCap(rig, F_WATER)), wa < 0.7f ? S_BAD : ink); specLine(cw, "Right now", e.isRunning() ? "running, " + temp(e.getCoolantTemp()) + ", " + int(e.getOilPressure() * 0.145038f) + " psi" : "off, " + temp(e.getCoolantTemp()), ink); }
@@ -365,7 +367,7 @@ float dynoCard(vector2 o, float width)
 {
     if (!readDyno()) return 0.f;
     float h = 330 * U, hp = 0, hpAt = 0, tq = 0, tqAt = 0, hp0 = 0, tq0 = 0; for (uint i = 0; i < dyNow.length(); i++) { float r = 600.f + i * DY_STEP, l = dyNow[i] * 0.7376f, p = l * r / 5252.f; if (p > hp) { hp = p; hpAt = r; } if (l > tq) { tq = l; tqAt = r; } if (i < dyPlain.length()) { l = dyPlain[i] * 0.7376f; p = l * r / 5252.f; if (p > hp0) hp0 = p; if (l > tq0) tq0 = l; } }
-    fillBox(o, vector2(width, h), rgb(0x152a33), 9); color w(1, 1, 1, 1), red = rgb(0xe8604c), blue = rgb(0x6fb6d8), dim = rgb(0x9fb3bc); txt(F_HEAD, 30, o + vector2(24, 16) * U, w, "What it makes"); txt(F_TEXT, 19, o + vector2(24, 52) * U, dim, kindTitle(rig.kind[S_ENGINE]));
+    fillBox(o, vector2(width, h), rgb(0x152a33), 9); color w(1, 1, 1, 1), red = rgb(0xe8604c), blue = rgb(0x6fb6d8), dim = rgb(0x9fb3bc); txt(F_HEAD, 30, o + vector2(24, 16) * U, w, "What it makes"); txt(F_TEXT, 19, o + vector2(24, 52) * U, dim, engineTitle(rig));
     vector2 q = o + vector2(24, 92) * U; txt(F_HEAD, 54, q, red, int(hp + 0.5f) + " hp"); txt(F_TEXT, 19, q + vector2(0, 58) * U, dim, "at " + thousand(int(hpAt)) + " rpm" + (hp - hp0 > 1.5f ? ", plain " + int(hp0 + 0.5f) : "")); q.y += 104 * U; txt(F_HEAD, 54, q, blue, int(tq + 0.5f) + " lb-ft"); txt(F_TEXT, 19, q + vector2(0, 58) * U, dim, "at " + thousand(int(tqAt)) + " rpm" + (tq - tq0 > 1.5f ? ", plain " + int(tq0 + 0.5f) : ""));
     vector2 g = o + vector2(330, 26) * U, z(width - 330 * U - 40 * U, h - 74 * U); float top = (hp > tq ? hp : tq) * 1.08f, most = 6000.f, each = top > 400.f ? 100.f : 50.f;
     for (float v = 0.f; v <= top; v += each) { float y = g.y + z.y * (1.f - v / top); dl.AddLine(vector2(g.x, y), vector2(g.x + z.x, y), color(1, 1, 1, v == 0.f ? 0.4f : 0.10f), U); txtRight(F_TEXT, 16, vector2(g.x - 8 * U, y - 11 * U), dim, "" + int(v)); }

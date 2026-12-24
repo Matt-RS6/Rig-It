@@ -402,23 +402,28 @@ ENG = dict(
     engine_d4 = eng(1120, 3900, 251, 46,   .30, 1700, 2.2, 6.6, 11.5, 380, (.62,.84,.95,1.,.99,.95,.89,.80,.62,.30,.0,.0), 1),
     engine_d4t = eng(1060, 3900, 464, 50,  .32, 1750, 2.0, 7.0, 13.0, 380, (.42,.62,.84,1.,1.,.96,.89,.79,.60,.28,.0,.0), 1, (1.1, .46, 1500)),
     engine_d6 = eng(1070, 3800, 402, 70,   .42, 1600, 2.0, 8.6, 16.5, 360, (.62,.85,.96,1.,.99,.94,.87,.76,.56,.25,.0,.0), 1),
-    engine_d6t = eng(1070, 3700, 648, 76,  .46, 1650, 1.9, 9.2, 18.5, 360, (.42,.62,.85,1.,1.,.95,.87,.75,.52,.22,.0,.0), 1, (1.3, .46, 1450)))
+    engine_d6t = eng(1070, 3700, 648, 76,  .46, 1650, 1.9, 9.2, 18.5, 360, (.42,.62,.85,1.,1.,.95,.87,.75,.52,.22,.0,.0), 1, (1.3, .46, 1450)),
+    # the gas engines with a kit on them: nothing much below 2000, a shove in the middle, and out of breath in the same place
+    engine_i4t = eng(1260, 4900, 392, 53,  .19, 2150, 2.1, 4.7, 10.0, 350, (.44,.56,.70,.86,.97,1.,1.,.97,.90,.79,.64,.44), 0, (.85, .33, 2150)),
+    engine_v6st = eng(1270, 5300, 420, 59, .22, 2150, 2.0, 4.9, 11.5, 340, (.43,.56,.70,.86,.97,1.,1.,.98,.93,.84,.70,.52), 0, (.90, .33, 2200)),
+    engine_v6t = eng(1190, 4900, 522, 67,  .25, 2000, 2.0, 5.2, 12.5, 330, (.46,.60,.76,.91,.99,1.,.98,.93,.85,.73,.58,.40), 0, (.95, .32, 2050)),
+    engine_v8t = eng(1100, 4600, 668, 92,  .31, 1850, 1.9, 5.7, 15.0, 320, (.50,.66,.83,.96,1.,.99,.95,.88,.77,.63,.48,.32), 0, (1.05, .31, 1900)))
+BASE = lambda e: e if e[7:] in CODE else e[:-1]          # engine_d4t is an engine_d4 with a turbo kit; the config says "turbo" then
 IDLE, COLD_IDLE = 700, 1500                               # warm, and until the coolant is at 55 C
-assert list(ENG) == ENGINES
+assert sorted({BASE(e) for e in ENG}) == sorted(ENGINES)
 for e, q in ENG.items():
-    k = FAM(e[7:]); line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {IDLE}, 0.12, 0.06, {q['drag']}, {q['diesel']}, {COLD_IDLE}"
+    b_ = BASE(e); t_ = b_ != e; f_ = FAM(b_[7:]); k = f_+'t' if t_ and q['diesel'] else f_; SEC_ = f'{b_}&turbo' if t_ else f'{b_}&!turbo'; line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {IDLE}, 0.12, 0.06, {q['drag']}, {q['diesel']}, {COLD_IDLE}"
     for t, g, opt in (('!trans_m5', GEARS, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans_m5', GEARS5, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")):
-        for d in ('diff_273','diff_342','diff_410'): s = section(f'{e}&{d}&{t}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {g}')
-        s = section(f'{e}&!diff&{t}'); s.line('engine', f'{line}, 3.42, {g}'); section(f'{e}&{t}').line('engoption', opt)
-    s = section(e); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]
+        for d in ('diff_273','diff_342','diff_410'): s = section(f'{SEC_}&{d}&{t}'); s.line('engine', f'{line}, {d[5]}.{d[6:]}, {g}')
+        s = section(f'{SEC_}&!diff&{t}'); s.line('engine', f'{line}, 3.42, {g}'); section(f'{SEC_}&{t}').line('engoption', opt)
+    s = section(SEC_); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]
     s.line('soundsources', f'en_T, rigit/starter_{k}'); s.line('soundsources', f'en_T, rigit/{k}_turn')
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
-        section(e+c).line('soundsources', f'{at}, rigit/{k}_{w}')
-    section(e+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); section(f"{e}&intake_{k.rstrip('t')}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
+        section(SEC_+c).line('soundsources', f'{at}, rigit/{k}_{w}')
+    section(SEC_+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); section(f"{SEC_}&intake_{f_}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
     if not q['diesel']: s.line('soundsources', f'en_T, rigit/{k}_mech')
     if q['diesel']: s.line('soundsources', f'en_T, rigit/{k.rstrip("t")}_clatter')
-    if q['turbo']: t = section(e+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f'en_T, rigit/{k}_whistle')
-    if q['turbo']: section(e+'&!manifold').line('engturbo', f"3, 1, 1, {q['turbo'][1]}, 99999")          # nothing to spin
+    if q['turbo']: t = section(SEC_+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f"en_T, rigit/{'d6t' if f_ in ('v8', 'd6') else 'd4t'}_whistle")
 section('!engine').line('engine', f'1500, 4300, 50.0, 3.42, {GEARS}')
 
 # ---------------------------------------------------------------- write
@@ -518,5 +523,5 @@ if __name__ == '__main__':
     import sys
     if 'engines' in sys.argv:                              # the numbers for tools/drivetrain/sim.cpp
         for e, q in ENG.items():
-            kg = KIND[e]['kg']+sum(KIND[k]['kg'] for k in FAMILY(e).values()); print(e[7:], *(q[k] for k in ('shift','red','Nm','drag','J','stall','ratio','oil','water','die')), kg, q['diesel'], *((q['turbo']) or (1, 0, 1500)), *q['curve'])
+            kg = KIND[BASE(e)]['kg']+sum(KIND[k]['kg'] for k in FAMILY(BASE(e)).values())+(12 if BASE(e) != e else 0); print(e[7:], *(q[k] for k in ('shift','red','Nm','drag','J','stall','ratio','oil','water','die')), kg, q['diesel'], *((q['turbo']) or (1, 0, 1500)), *q['curve'])
     else: main(); trailer()

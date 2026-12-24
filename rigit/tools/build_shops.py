@@ -56,7 +56,7 @@ def shelves(i, HI, r, C5, x0, x1, z, sides=(-1, 1), top=1.45):
 def barn(out, H_):
     """engines you can walk round, gearboxes in the rack, a counter that orders straight from the store's own page"""
     HI, P, HOMES = H_.HI, H_.P, H_.HOMES; z0, z1, x0, H = -8.6, 8.6, -14., 4.2; s, i, r, C5, cx, cz = H_.shopfront(out, 'barn', z0, z1, x0, H, 'corr_r', 'barn')
-    for n, (name, x, z, yaw) in enumerate((('engine_i4', -3.9, 3.3, 200), ('engine_v6', -3.9, 6.4, 165), ('engine_v8', -8.0, 3.3, 205), ('engine_d6t', -8.0, 6.4, 160))):
+    for n, (name, x, z, yaw) in enumerate((('engine_i4', -3.9, 3.3, 200), ('engine_v6', -3.9, 6.4, 165), ('engine_v8', -8.0, 3.3, 205), ('engine_d6', -8.0, 6.4, 160))):
         i.sol(HI('dark'), x-.56, x+.56, .02, .12, z-.48, z+.48); i.sol(HI('book2'), x-.48, x+.48, .12, .62, z-.40, z+.40); i.box(HI('steel'), x-.50, x+.50, .62, .65, z-.42, z+.42); d = put(i, name, x, .65, z, yaw); i.c.append((x-.45, x+.45, .65, .65+float(d[1]), z-.38, z+.38))
         i.box(HI('steel'), x+.80, x+.83, .02, .95, z-.02, z+.02); i.box(HI('white'), x+.80, x+.84, .95, 1.25, z-.22, z+.22); i.box(P('yellow'), x+.841, x+.845, 1.16, 1.23, z-.20, z+.20); i.box(HI('dark'), x+.841, x+.845, 1.02, 1.10, z-.15, z+.15)
     for z in (1.75, 4.85, 7.95): i.box(P('yellow'), -9.4, -2.6, FLOOR+.003, FLOOR+.006, z-.03, z+.03)

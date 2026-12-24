@@ -115,26 +115,24 @@ kind('bed_step_short', 'Short step side bed',      'bed', 140,  700, units=0)
 kind('bed_step_long',  'Long step side bed',       'bed', 165,  820, units=1)
 kind('bed_step_xlong', 'Extra long step side bed', 'bed', 190,  980, units=2)
 kind('tailgate', 'Tailgate', 'tailgate', 24, 150, needs=PLAIN_BED); kind('tailgate_step', 'Step side tailgate', 'tailgate', 19, 140, needs=STEP_BED)
-# engines are the bare long block; what is bolted to it are parts of their own. d = diesel, t = turbo
-# Solide's engine codes: cylinders, valves per cylinder, Petrol or Diesel, Small or Large for its number of cylinders, T = turbo. Stamped on the block, see engines.py
-CODE = dict(i4='42PS', v6s='62PS', v6='62PL', v8='82PS', d4='42DS', d4t='42DST', d6='62DL', d6t='62DLT')
+# engines are the bare long block; what is bolted to it are parts of their own. d = diesel. A turbo is a kit for the block you have: manifold_<f>t
+# Solide's engine codes: cylinders, valves per cylinder, Petrol or Diesel, Small or Large for its number of cylinders, a turbo on it adds a T. Stamped on the block, see engines.py
+CODE = dict(i4='42PS', v6s='62PS', v6='62PL', v8='82PS', d4='42DS', d6='62DL'); TURBO = ('i4', 'v6', 'v8', 'd4', 'd6')
 kind('engine_i4',  '42PS 2.4 four-cylinder',       'engine',  96,  440)
 kind('engine_v6s', '62PS 2.8 V6',                  'engine', 132,  640)      # the small one: same heads and manifolds as the big one
 kind('engine_v6',  '62PL 3.6 V6',                  'engine', 138,  880)
 kind('engine_v8',  '82PS 5.2 V8',                  'engine', 178, 1420)
 kind('engine_d4',  '42DS 2.8 diesel four',         'engine', 160,  860)
-kind('engine_d4t', '42DST 2.8 turbo diesel four',   'engine', 164, 1120)
 kind('engine_d6',  '62DL 4.2 diesel V6',           'engine', 222, 1480)
-kind('engine_d6t', '62DLT 4.2 turbo diesel V6',     'engine', 226, 1860)
 for f, n, h, i, m in (('i4','four-cylinder',(18,130),(7,70),(8,60)), ('v6','V6',(28,240),(12,120),(11,95)), ('v8','V8',(38,380),(14,190),(14,120)), ('d4','diesel four',(30,220),(9,85),(10,75)), ('d6','diesel V6',(46,360),(14,140),(12,110))):
     v = f[0] == 'v' or f == 'd6'; n = {'v6': '62P V6', 'd4': '42DS diesel four'}.get(f, CODE[f]+' '+n)      # 62P: fits the small and the large one
     kind('head_'+f, ('Cylinder heads, ' if v else 'Cylinder head, ')+n, 'head', *h); kind('intake_'+f, 'Intake manifold, '+n, 'intake', *i); kind('manifold_'+f, ('Exhaust manifolds, ' if v else 'Exhaust manifold, ')+n, 'manifold', *m)
-kind('manifold_d4t', 'Turbo and manifold, 42DST diesel four', 'manifold', 24, 620); kind('manifold_d6t', 'Turbo and manifolds, 62DLT diesel V6', 'manifold', 30, 820)
+for f, n, kg_, p in (('i4', '42PS four-cylinder', 19, 740), ('v6', '62P V6', 25, 980), ('v8', '82PS V8', 29, 1290), ('d4', '42DS diesel four', 24, 780), ('d6', '62DL diesel V6', 30, 1080)): kind(f'manifold_{f}t', 'Turbo kit, '+n, 'manifold', kg_, p)
 # upgrades: <part>_s goes where the plain one goes. What they do to the engine: scripts/rigit_motor.as
 for f, n, h, i, m in (('i4','four-cylinder',(15,420),(9,310),(6,240)), ('v6','V6',(23,780),(13,420),(9,330)), ('v8','V8',(31,1150),(15,560),(11,390)), ('d4','diesel four',(28,690),(9,260),(8,230)), ('d6','diesel V6',(43,1050),(13,380),(10,330))):
     v = f[0] == 'v' or f == 'd6'; n = {'v6': '62P V6', 'd4': '42DS diesel four'}.get(f, CODE[f]+' '+n)      # 62P: fits the small and the large one
     kind(f'head_{f}_s', ('Ported heads, ' if v else 'Ported head, ')+n, 'head', *h); kind(f'intake_{f}_s', ('Big plenum intake, ' if f[0] == 'd' else 'Twin carburetors, ')+n, 'intake', *i); kind(f'manifold_{f}_s', 'Headers, '+n, 'manifold', *m)
-kind('manifold_d4t_s', 'Big turbo, 42DST diesel four', 'manifold', 27, 1480); kind('manifold_d6t_s', 'Big turbo, 62DLT diesel V6', 'manifold', 34, 1950)
+kind('manifold_d4t_s', 'Big turbo kit, 42DS diesel four', 'manifold', 27, 1480); kind('manifold_d6t_s', 'Big turbo kit, 62DL diesel V6', 'manifold', 34, 1950)
 kind('starter', 'Starter motor', 'starter', 6, 85)
 kind('radiator', 'Radiator', 'radiator', 14, 130); kind('battery', 'Battery', 'battery', 17, 70)
 kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('exhaust_s', 'Sport exhaust', 'exhaust', 17, 340, 'exhaust_s_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)
@@ -166,11 +164,11 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
     bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
     engine_i4='What it left the factory with. Bare block.', engine_v6s='Six small cylinders. Smooth, light, and happy to rev. Bare block.', engine_v6='Smoother and stronger than the four, lighter than the V8. Bare block.', engine_v8='Much more pull, for towing and heavy loads. Bare block.',
-    engine_d4='Slow, steady and easy on fuel. Bare block.', engine_d4t='Pulls like a V8 from low down. Bare block, takes the turbo manifold.', engine_d6='Heavy and patient, strong off idle. Bare block.', engine_d6t='The strongest there is, made to tow. Bare block, takes the turbo manifolds.',
+    engine_d4='Slow, steady and easy on fuel. Bare block.', engine_d6='Heavy and patient, strong off idle. Bare block.',
     head_i4='Valves, cam and cover, ready to bolt on.', head_v6='Both sides, valves and covers included.', head_v8='Both sides, valves and covers included.', head_d4='Valves, injectors and fuel lines included.', head_d6='Both sides, with injectors and fuel lines.',
     intake_i4='Log, carburetor and air cleaner.', intake_v6='Sits in the valley, with carburetor and air cleaner.', intake_v8='Sits in the valley, with carburetor and air cleaner.', intake_d4='Plain cast log. The air filter comes with it.', intake_d6='Sits in the valley. The air filter comes with it.',
     manifold_i4='Cast iron, with the pipe down to the exhaust.', manifold_v6='Both sides, with the pipes down to the exhaust.', manifold_v8='Both sides, with the pipes down to the exhaust.', manifold_d4='Cast iron, with the pipe down to the exhaust.', manifold_d6='Both sides, with the pipes down to the exhaust.',
-    manifold_d4t='Turbo, manifold and boost pipe. Only for the turbo engine.', manifold_d6t='Turbo, manifolds and boost pipe. Only for the turbo engine.', starter='One fits every engine.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
+    manifold_d4t='Turbo, manifold and boost pipe. Turns a 42DS into a 42DST: twice the pull from low down.', manifold_d6t='Turbo, manifolds and boost pipe. Turns a 62DL into a 62DLT, the strongest there is.', manifold_i4t='Turbo, manifold and boost pipe. The four pulls like a six, once it spins.', manifold_v6t='Turbo behind the engine, fed from both sides. Fits the small and the large V6.', manifold_v8t='Turbo behind the engine, fed from both sides. Bring good tires.', starter='One fits every engine.', radiator='Keeps the engine from overheating.', battery='No battery, no start.', exhaust='One pipe, engine to tail. Cut to your frame.',
     fuel_tank='16 gallons, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
     diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tire.')
@@ -184,8 +182,8 @@ assert set(ABOUT) == set(KIND)
 
 def FAM(f): return 'v6' if f == 'v6s' else f
 def FAMILY(engine):
-    """what bolts to an engine: engine_d4t -> head_d4, intake_d4, manifold_d4t"""
-    f = FAM(engine[7:]); b = f.rstrip('t'); return dict(head='head_'+b, intake='intake_'+b, manifold='manifold_'+f, starter='starter')
+    """what bolts to an engine: engine_d4 -> head_d4, intake_d4, manifold_d4"""
+    f = FAM(engine[7:]); return dict(head='head_'+f, intake='intake_'+f, manifold='manifold_'+f, starter='starter')
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
 # what a body has room for behind the front seat; the first one is what it came with, '-' stands for: empty
 ROOM = dict(cab_ext=dict(seat_rear='seat_jump'), cab_crew=dict(seat_rear='rear_bench rear_bench_cloth rear_captain'),
@@ -219,11 +217,12 @@ def stock(**over):
         out.pop(i, 0); k = (over[i] or '-') if i in over else ROOM.get(out.get('cab'), {}).get(i, '-').split()[0]
         if k != '-': out[i] = k
     return out
-def config(n, fitted): return '+'.join(['f%d' % n]+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{k}' for s, k in fitted.items() if s[:6] == 'wheel_' and k != 'wheel'}))      # which corner has which wheel
+def turbo_on(fitted): return bool(__import__('re').fullmatch(r'manifold_..t(_s)?', fitted.get('manifold') or ''))
+def config(n, fitted): return '+'.join(['f%d' % n]+(['turbo'] if turbo_on(fitted) else [])+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{k}' for s, k in fitted.items() if s[:6] == 'wheel_' and k != 'wheel'}))      # which corner has which wheel
 WIDE = dict(flare_FL='flare_front', flare_FR='flare_front', flare_RL='flare_rear', flare_RR='flare_rear')
 # ready-made trucks for the vehicle list and for traffic: name, frame, changes from stock
 PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext', engine='engine_v6')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),
-           ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong', engine='engine_d6')), ('Flatbed', 1, dict(bed='bed_flat', engine='engine_d4t')),
-           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_d6t', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2', engine='engine_v6')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS}),
+           ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong', engine='engine_d6')), ('Flatbed', 1, dict(bed='bed_flat', engine='engine_d4', manifold='manifold_d4t')),
+           ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_d6', manifold='manifold_d6t', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2', engine='engine_v6')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS}),
            ('Step_side', 0, dict(bed='bed_step_short', engine='engine_v6s')), ('Step_side_long', 1, dict(bed='bed_step_long', engine='engine_v8')), ('Panel_van', 2, dict(cab='cab_van_panel', engine='engine_d4')), ('Passenger_van', 3, dict(cab='cab_van_passx', engine='engine_v8', door_RR='door_RR_van')),
            ('Lifted', 1, dict(lift='lift_4', engine='engine_v8', diff='diff_410', **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_33'))), ('Wide_and_tall', 2, dict(cab='cab_crew', bed='bed_short', lift='lift_6', engine='engine_v8', diff='diff_410', **WIDE, **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_35')))]

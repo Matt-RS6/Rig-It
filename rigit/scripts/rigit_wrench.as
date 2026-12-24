@@ -75,7 +75,7 @@ string packEngine(Rig@ e)
 Rig@ unpackEngine(string p)
 {
     Rig e; array<string>@ a = p.split(";");
-    for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; if (f[0] == "km") { e.eKm = parseFloat(f[1]); continue; } array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
+    for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; if (f[0] == "km") { e.eKm = parseFloat(f[1]); continue; } array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); g[0] = newName(g[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
     if (!e.has(S_ENGINE)) return null; return @e;
 }
 /// What an engine and everything on it is worth

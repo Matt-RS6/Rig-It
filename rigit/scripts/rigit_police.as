@@ -57,7 +57,7 @@ void policeFrame(float dt)
     }
     int s = game.unitState(copId); vector3 c = game.unitAt(copId); float d = flat(c, pos);
     if (s < 0) { copId = -1; if (copMan >= 0) { game.removePerson(copMan); copMan = -1; } poState = PO_NONE; poNext = 60.f; if (menuId == "police") closeMenu(); return; }
-    if (s == 3) { if (poState == PO_CHASE) { bad("That was a police car. They will remember this"); poHeat = 900.f; money = max(0.f, money - 500.f); say("-$500  for the police car", 4.f); } if (menuId == "police") closeMenu(); unitsOff.insertLast(copId); copId = -1; poState = PO_NONE; poNext = 100.f; return; }
+    if (s == 3) { if (poState == PO_CHASE && d < 12.f && v > 4.f) { bad("That was a police car. They will remember this"); poHeat = 900.f; money = max(0.f, money - 500.f); say("-$500  for the police car", 4.f); } if (menuId == "police") closeMenu(); unitsOff.insertLast(copId); copId = -1; poState = PO_NONE; poNext = 100.f; return; }
     if (poState == PO_WATCH)
     {
         poT += dt; if (d > 560.f || poT > 260.f && d > 200.f) { unitLeaves(copId); copId = -1; poState = PO_NONE; poNext = 70.f + game.rangeRandom(0.f, 150.f); return; }

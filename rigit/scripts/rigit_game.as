@@ -178,7 +178,7 @@ color unColor(string s) { array<string>@ f = s.split(","); return f.length() < 3
 /// Items from saves made before every part came off had other names
 string newName(string k)
 {
-    array<string> A = {"door_L", "door_R", "spring_L", "spring_R", "shock_rear_L", "shock_rear_R"}, B = {"door_FL", "door_FR", "coil", "coil", "shock", "shock"};
+    array<string> A = {"door_L", "door_R", "spring_L", "spring_R", "shock_rear_L", "shock_rear_R", "engine_d4t", "engine_d6t"}, B = {"door_FL", "door_FR", "coil", "coil", "shock", "shock", "engine_d4", "engine_d6"};      // a turbo is a kit on an ordinary engine now
     int i = A.find(k); return i >= 0 ? B[i] : k;
 }
 
@@ -230,7 +230,7 @@ void load()
         for (uint i = 0; i < NS; i++)
         {
             if (!db.exists("slot_" + SL_ID[i])) continue; array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
-            rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
+            f[0] = newName(f[0]); rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
         if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
     }

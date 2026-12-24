@@ -1,7 +1,7 @@
 """The engines, part by part: bare long block, cylinder head(s), intake, exhaust manifold(s), starter.
 
 Five families: i4, v6, v8 burn gas, d4 and d6 are diesels. A V engine's heads and manifolds are one part, both sides together.
-The turbo diesels (d4t, d6t) have a stiffer block and a manifold that carries the turbo and its pipes; everything else is shared.
+A turbo is a manifold that carries the turbo and its pipes, for the block as it is; everything else stays.
 Called by model.py. Same axes: x to the back, y to the right, z up. The gearbox bolts on at x = .36, every manifold
 ends at the exhaust pipe's flange (.64, .24, .36), the starter sits low on the left.
 """
@@ -68,8 +68,8 @@ def turbo(s, c, ax, out, r=.070):
     q = c+ax*.046+out*(r*.55); s.beam(q, q+out*.050, .054, .054, up=ax, m=AL)
 def diesel4():
     a, b = -.22, .32; X = [a+.085+i*.127 for i in range(4)]
-    for p in ('engine_d4', 'engine_d4t'):
-        t = p.endswith('t'); s = Soup()
+    for p in ('engine_d4',):
+        t = True; s = Soup()
         s.box((a,-.140,.52), (b,.140,.755), ST); s.box((a-.012,-.142,.505), (b+.012,.142,.545), ST)                                             # block with ribs: it has to take twice the pressure
         for i in range(5):
             x = a+.022+i*.127
@@ -184,8 +184,8 @@ def gas_v(f, v, cover, air):
 
 def diesel_v():
     v = Vee(-.17, .33, 3, .250, .105, .062, .088); pump = (v.x0+.095,0,.850)
-    for p in ('engine_d6', 'engine_d6t'):
-        t = p.endswith('t'); s = Soup(); vee_block(s, v, ST, True, None, v.x0-.14, .365)
+    for p in ('engine_d6',):
+        t = True; s = Soup(); vee_block(s, v, ST, True, None, v.x0-.14, .365)
         s.tube([(v.x0,0,.850),(v.x0+.085,0,.850)], .058, 12, AL); s.tube([(v.x0+.085,0,.850),pump], [.050,.044], 10, FR); s.box((v.x0+.02,-.045,.74), (v.x0+.08,.045,.82), AL); s.box((v.x0-.035,-.062,.79), (v.x0,.062,.900), AL)     # injection pump in the front of the valley
         s.tube([(v.x0+.09,.12,.545),(v.x0+.09,.225,.520)], .048, 8, WH); s.tube([(v.x0+.09,-.175,.500),(v.x0+.09,-.175,.590)], .036, 8, WH); s.box((v.x0+.05,-.215,.590), (v.x0+.13,-.130,.608), ST)                          # oil filter, fuel filter
         vee_stamp(s, v, CODE[p[7:]], (v.x0+v.x1)/2, .034)
@@ -206,6 +206,21 @@ def diesel_v():
         e = v.p(v.x1-.030, sd, up-.006, v.w+.050); s.tube([e,e+V((.050,-sd*.010,.004)),(.395,sd*.235,.785),(.400,sd*.120 if sd > 0 else -.075,.850),(.372,.060,.900)], .029, 8, ST)
     s.tube([c+V((0,.080,0)),c+V((.002,.110,0)),(.395,.190,.955),(.470,.262,.880),(.505,.290,.720),(.520,.272,.530),(.575,.246,.410),(.64,.24,.36)], .033, 8, ST)
     q = c+V((0,-.046,0))+V((-.6,0,.8))*.082; s.tube([q,q+V((-.040,.004,.018)),(.180,-.020,1.040),(.070,-.004,1.034),(-.005,0,1.008),(-.044,0,.955),(-.036,0,.900),(x0-.029,0,.882)], .027, 8, AL); s.to('manifold_d6t', smooth=True)
+
+def gas_turbos():
+    # the four: out of the manifold straight up into the turbo, over the cover and into the side of the air cleaner
+    a, b = -.20, .32; X = [a+.075+i*.125 for i in range(4)]; s = Soup()
+    for x in X: s.tube([(x,.115,.79),(x+.01,.175,.785),(x+.03,.20,.73)], .024, 6, ST)
+    s.beam((a+.07,.205,.72), (b+.0,.205,.70), .06, .07, m=ST); c = V((.105,.255,.885)); s.box((.135,.212,.745), (.195,.280,.830), ST); turbo(s, c, (-1,0,0), (0,.0,1), .068)
+    s.tube([c+V((.080,0,0)),c+V((.110,0,0)),(.265,.268,.840),(.325,.274,.715),(.43,.266,.54),(.55,.245,.42),(.64,.24,.36)], .030, 8, ST)
+    s.tube([c+V((-.046,0,.066)),c+V((-.046,-.012,.096)),(.052,.185,1.010),(.045,.090,1.012),(.050,-.020,.992)], .026, 8, AL); s.to('manifold_i4t', smooth=True)
+    # the Vs: the turbo sits behind the engine, like on the big diesel; one pipe forward into the air cleaner
+    for f, v, air, r in (('v6', Vee(-.14, .33, 3, .235, .095, .055, .080), .140, .074), ('v8', Vee(-.26, .33, 4, .235, .095, .055, .080), .172, .084)):
+        up = lerp(v.deck, v.top, .48); s = Soup(); vee_logs(s, v, .028, up); c = V((.385,.010,.965)); turbo(s, c, (0,-1,0), (-.6,0,.8), r); m = (v.x0+.02+v.x1-.115)/2+.01+air-.006
+        for sd in (-1, 1):
+            e = v.p(v.x1-.030, sd, up-.006, v.w+.050); s.tube([e,e+V((.050,-sd*.010,.004)),(.425,sd*.235,.785),(.440,sd*.120 if sd > 0 else -.075,.850),(.420,.060,.900)], .028, 8, ST)
+        s.tube([c+V((0,.080,0)),c+V((.002,.110,0)),(.435,.190,.950),(.490,.255,.870),(.515,.285,.720),(.530,.270,.530),(.580,.246,.410),(.64,.24,.36)], .032, 8, ST)
+        q = c+V((0,-.046,0))+V((-.6,0,.8))*(r+.004); s.tube([q,q+V((-.030,.006,.012)),(m+.050,-.010,1.006),(m,0,.992)], .027, 8, AL); s.to(f'manifold_{f}t', smooth=True)
 
 def starter():
     """one motor for all of them: the bellhousing is the same"""
@@ -305,5 +320,5 @@ def upgrades():
 
 def build():
     upgrades()
-    inline4(); diesel4(); starter(); small_v6()
+    inline4(); diesel4(); gas_turbos(); starter(); small_v6()
     gas_v('v6', Vee(-.14, .33, 3, .235, .095, .055, .080), ER, .140); gas_v('v8', Vee(-.26, .33, 4, .235, .095, .055, .080), CH, .172); diesel_v()

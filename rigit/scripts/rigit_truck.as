@@ -61,7 +61,7 @@ class Rig
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
     string config() const
     {
-        string s = "f" + frame + "+";
+        string s = "f" + frame + (turboOn(this) ? "+turbo+" : "+");
         for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; if (isWheel(kind[i]) && kind[i] != "wheel") s += SL_ID[i] + "." + kind[i] + "+"; }      // which corner has which wheel
         return s;
     }

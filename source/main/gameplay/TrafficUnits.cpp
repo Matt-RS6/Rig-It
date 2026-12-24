@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <queue>
 
 using namespace Ogre;
@@ -118,6 +119,7 @@ void Traffic::Hunt(Car& c, int index, float dt)
     for (Obstacle const& o : m_obstacles) { if (o.car == index || o.car == -2) continue; const Vector3 d = o.at - c.pos; const float a = d.dotProduct(flat_dir), s = d.dotProduct(right); if (a < 0.f || a > 9.f + v * 1.3f || std::abs(s) > o.half_width + c.wid + 0.7f || std::abs(d.y) > 4.f) continue; to += right * (s > 0.3f ? -3.3f : 3.3f); if (a < c.len + o.half_length + 2.5f) want = std::min(want, std::max(1.5f, o.vel.dotProduct(flat_dir))); }
     Vector3 h = to - c.pos; h.y = 0.f; const float far_ = std::max(0.5f, h.length()); const float aim = std::remainder(std::atan2(-h.z, h.x) - c.yaw, Math::TWO_PI); const float bend = 2.f * std::sin(Math::Clamp(aim, -1.35f, 1.35f)) / std::max(4.f, far_);
     want = std::min(want, std::sqrt(8.5f / std::max(0.004f, std::abs(bend))));
+    static const bool why = std::getenv("RIGIT_TRAFFIC_WHY") != nullptr; static float told = 0.f; told -= dt; if (why && told <= 0.f) { told = 0.25f; LOG("[RigIt|Traffic] hunt v " + TOSTRING(v) + " want " + TOSTRING(want) + " gap " + TOSTRING(gap) + " him " + TOSTRING(m_trail_v) + " straight " + TOSTRING(c.pos.distance(P(last))) + " crumb " + TOSTRING((int)(last - c.crumb)) + " bend " + TOSTRING(bend) + " dt " + TOSTRING(dt)); }
     const float a = Math::Clamp((want - v) * 1.8f, -8.5f, 5.2f); c.v = std::max(0.f, v + a * dt); if (c.v < 0.12f && want < 0.1f) c.v = 0.f; c.brake = a; c.yaw = std::remainder(c.yaw + Math::Clamp(bend, -0.19f, 0.19f) * c.v * dt, Math::TWO_PI); c.pos += Vector3(std::cos(c.yaw), 0.f, -std::sin(c.yaw)) * (c.v * dt); c.there = m_trail_v < 0.6f && gap < 3.f; this->Stand(c, dt);
 }
 
