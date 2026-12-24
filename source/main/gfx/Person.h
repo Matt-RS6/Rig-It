@@ -23,7 +23,7 @@ class Person
 public:
     enum Side { L = 0, R = 1 };
     enum Grip { GRIP_REACH = 0, GRIP_CARRY = 1, GRIP_WRENCH = 2, GRIP_SPRAY = 3, GRIP_SCRUB = 4, GRIP_TORCH = 5, GRIP_POUR = 6,
-                GRIP_AIM = 7, GRIP_LONG = 8, GRIP_HANDSUP = 9, GRIP_CUFFED = 10, GRIP_SWING = 11, GRIP_COWER = 12 }; //!< Aiming: the goal is what is aimed at; hands up, cuffed and cowering need none
+                GRIP_AIM = 7, GRIP_LONG = 8, GRIP_HANDSUP = 9, GRIP_CUFFED = 10, GRIP_SWING = 11, GRIP_COWER = 12, GRIP_WAVE = 13 }; //!< Aiming: the goal is what is aimed at; hands up, cuffed and cowering need none
 
     /// What there is to know about the moment
     struct Moment

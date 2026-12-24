@@ -155,7 +155,8 @@ void Person::Pose(int grip)
 {
     m_grip = grip; for (int s = 0; s < 2; s++)
     {
-        const float g = s == R ? 1.f : -1.f; const V3 at = grip == GRIP_HANDSUP ? V3(0.10f, 1.72f, 0.34f * g) : grip == GRIP_COWER ? V3(0.10f, 1.40f, 0.12f * g) : m_seated ? m_hip + V3(0.34f, 0.10f, 0.05f * g) : V3(-0.17f, 0.92f, 0.05f * g);
+        if (grip == GRIP_WAVE && s != R) continue;
+        const float g = s == R ? 1.f : -1.f; const V3 at = grip == GRIP_WAVE ? V3(0.12f, 1.92f, 0.30f + 0.17f * std::sin(m_work * 8.f)) : grip == GRIP_HANDSUP ? V3(0.10f, 1.72f, 0.34f * g) : grip == GRIP_COWER ? V3(0.10f, 1.40f, 0.12f * g) : m_seated ? m_hip + V3(0.34f, 0.10f, 0.05f * g) : V3(-0.17f, 0.92f, 0.05f * g);
         m_goal[s] = m_goal_time[s] > 0.f ? Mix(m_goal[s], at, 0.25f) : at; m_goal_time[s] = 0.18f;
     }
 }
@@ -313,6 +314,7 @@ void Person::Update(Moment const& now, float dt)
                 else { want.at = grip_at + d * 0.36f + up_ * 0.02f; want.dir = (across * 0.75f + d * 0.4f).normalisedCopy(); want.thumb = d; want.curl = 0.9f; pole = V3(-0.1f, -1.f, -0.4f); }
                 break;
             }
+            case GRIP_WAVE: want.dir = V3(0.10f, 1.f, 0.35f * std::sin(m_work * 8.f)).normalisedCopy(); want.thumb = V3(0.f, 0.f, -1.f); want.curl = 0.05f; pole = V3(-0.2f, -0.6f, 1.f); break;
             case GRIP_HANDSUP: want.dir = V3(0.05f, 1.f, 0.10f * g); want.thumb = V3(0.f, 0.f, -g); want.curl = 0.05f; pole = V3(-0.2f, -0.6f, 1.f * g); break;
             case GRIP_COWER: want.dir = V3(-0.35f, 0.8f, -0.45f * g); want.thumb = V3(-0.8f, -0.3f, -0.2f * g); want.curl = 0.5f; pole = V3(1.f, 0.1f, 0.5f * g); break;
             case GRIP_CUFFED: if (now.seated) { want.dir = V3(0.9f, -0.2f, -0.3f * g); want.thumb = V3::UNIT_Y; pole = V3(-0.8f, -0.4f, 0.6f * g); } else { want.dir = V3(-0.15f, -0.95f, -0.15f * g); want.thumb = V3(-0.3f, 0.f, -g); pole = V3(-1.f, 0.f, 0.35f * g); } want.curl = 0.5f; break;
