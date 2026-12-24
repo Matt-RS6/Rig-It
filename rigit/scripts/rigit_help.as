@@ -7,6 +7,8 @@ const array<string> HR_WHAT = {"pads", "brake", "shock", "coil", "leaf", "hub", 
 const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2.2f, 2.0f, 0.9f, 1.4f, 0.3f, 1.1f, 1.6f, 5.4f, 0.8f, 2.6f, 3.8f, 0.7f, 1.4f, 1.5f, 0.4f, 0.6f, 1.2f, 1.3f, 0.4f, 2.4f, 14.f, 0.6f, 4.5f};
 const array<string> WHICH = {"front right", "front left", "rear right", "rear left"};
 
+vector3 standAt; float standIn = 0.f;      // where to put the player once he is out of his seat
+void standThere(vector3 p) { standAt = p; standIn = 0.6f; game.setPersonPosition(p); }
 float helpHeld = 0.f; array<string> helpDo; array<float> helpCost;
 float tripMiles(vector3 a, vector3 b) { return flat(a, b) * WINDING / MILE; }
 float towCost(vector3 a, vector3 b) { return floor(45.f + 4.f * tripMiles(a, b) + 0.5f); }
@@ -18,6 +20,7 @@ string hoursText(float h) { return f1(h) + (abs(h - 1.f) < 0.05f ? " hour" : " h
 /// Every frame in the open game: the key, and nothing else on the screen
 void helpFrame(float dt)
 {
+    if (standIn > 0.f) { standIn -= dt; if (@me == null) { if (flat(pos, standAt) > 1.5f) game.setPersonPosition(standAt); } else standIn = 0.6f; }
     if (!story || menuId != "" || screen != SCR_NONE || napAt != 0 || !inputs.isKeyDown(KC_BACKSPACE)) { helpHeld = 0.f; return; }
     helpHeld += dt; offId = "help"; offHold = 0; offText = "Calling for help  " + barText(helpHeld / HELP_HOLD); if (helpHeld < HELP_HOLD) return;
     helpHeld = -1.f; openHelp();
@@ -46,7 +49,7 @@ void helpChoice(int n)
         if (money < c) { bad("The taxi is " + cash(c) + ". You have " + cash(money)); return; }
         BeamClass@ t = actorById(truckId); vector3 to = garagePoint(13, 4); if (w == "taxi way") to = wayPoint(); else if (w == "taxi truck") to = fromTruck(t, vector3(1.2f, 0, 2.2f)); float far_ = tripMiles(pos, to); money -= c;
         if (@me != null) { me.setParkingBrake(true); game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); } vector3 g = to; g.y = max(0.f, game.getGroundHeight(g)) + 0.1f; if (w == "taxi way") clearWay();
-        game.setPersonPosition(g); later(0.1f + far_ / 35.f); play("cash"); saveSoon(); good("Here we are. " + cash(c) + ", and he told you all about his knee"); return;
+        standThere(g); later(0.1f + far_ / 35.f); play("cash"); saveSoon(); good("Here we are. " + cash(c) + ", and he told you all about his knee"); return;
     }
     int s = -1; if (w != "tow home") s = int(parseInt(w.substr(4))); callTow(s, c);
 }
@@ -61,7 +64,7 @@ void callTow(int station, float cost)
     at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
     for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
     if (station < 0 && fuelIn(t) < 3.f) setFuel(t, 3.f);
-    vector3 stand = station < 0 ? garagePoint(13, 4) : GAS_STATIONS[station] + yawV(GAS_YAW[station], 9.8f, 4.6f); stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; game.setPersonPosition(stand);
+    vector3 stand = station < 0 ? garagePoint(13, 4) : GAS_STATIONS[station] + yawV(GAS_YAW[station], 11.8f, 2.6f); stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; standThere(stand); vector3 look = at - stand; game.setPersonRotation(radian(atan2(look.z, look.x)));
     later(0.6f + tripMiles(from, at) / 30.f); play("cash"); saveSoon();
     if (paid < cost) say("He took the " + cash(paid) + " you had and called it even", 5.f); else good(station < 0 ? "Home again. The tow driver said nothing, but you could tell" : "Towed to " + stationName(station) + ". Ask for repairs at the counter in the shop");
 }
@@ -89,7 +92,7 @@ void lookOver(BeamClass@ t)
     {
         if (S_WHEEL.find(i) >= 0) continue; bool pad = SL_ID[i].findFirst("pads") == 0;
         if (pad && !r.has(i)) { addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours("pads"), kindCost("pads")); continue; }
-        if (r.has(i) && r.cond[i] < (pad ? 0.45f : 0.5f)) addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
+        if (r.has(i) && r.cond[i] < 0.5f) addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
     }
     if (r.has(S_ENGINE))
     {

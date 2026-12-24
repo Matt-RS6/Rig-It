@@ -49,6 +49,7 @@ public:
     void Touch(Ogre::Vector3 const& target, float seconds); //!< Once: bend to something, touch it, and back
     void Update(Moment const& now, float dt);
     void SetVisible(bool visible);
+    void SetFar(float distance);                            //!< From how far you look at them: no shadows and no buttons across the street
     bool IsIndoors() const { return m_indoors; }
     void SetIndoors(bool in);                               //!< In a room of gameplay/Interiors: drawn along with it, so a window shows them
     bool IsVisible() const { return m_visible; }
@@ -68,7 +69,7 @@ private:
 
     std::string                m_name, m_look, m_tool_name;
     Ogre::SceneNode*           m_node = nullptr;
-    std::vector<Ogre::Entity*> m_pieces; bool m_indoors = false;
+    int m_far = 0; std::vector<Ogre::Entity*> m_pieces; bool m_indoors = false;
     std::vector<Paint>         m_paint;
     Ogre::Entity*              m_tool = nullptr;
     Ogre::SkeletonInstance*    m_skel = nullptr;

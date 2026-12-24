@@ -206,9 +206,23 @@ string swap(string s, string what, string by) { int i = s.findFirst(what); retur
 // ---------------------------------------------------------------- wear, once per frame while driving
 
 vector3 lastPos; bool lastPosOk = false; float shownTimer = 0.f, agedM = 0.f; vector3 vel;    // agedM: the engine ages in steps of a few yards, single frames are too small to count
+/// Running into things: the parts on that side take it. A shop puts them right (rigit_help.as), or you do
+vector3 hitV; float hitT = 0.f, hitSay = 0.f; int hitOf = -1;
+void hitParts(Rig@ r, string parts, float much) { array<string>@ a = parts.split(" "); for (uint i = 0; i < a.length(); i++) { int s = slotOf(a[i]); if (r.has(s)) r.cond[s] = clamp(r.cond[s] - much * (0.45f + 0.55f * chance()), 0.02f, 1.f); } }
+void bumps(BeamClass@ t, Rig@ r, float dt)
+{
+    hitSay -= dt; hitT += min(dt, 0.05f); vector3 v = frameVel(t); if (hitOf != t.getInstanceId() || !lastPosOk) { hitOf = t.getInstanceId(); hitV = v; hitT = 0.f; return; }
+    if (hitT < 0.08f) return; vector3 d = v - hitV; float hard = d.length(); hitV = v; hitT = 0.f; if (hard < 3.4f || hard > 70.f) return;      // 8 mph gone in the blink of an eye
+    vector3 o, x, y, z; frameOf(t, o, x, y, z); float lx = d.dotProduct(x), ly = d.dotProduct(y), lz = d.dotProduct(z), m = clamp((hard - 3.4f) / 16.f, 0.02f, 0.7f);
+    if (abs(ly) > abs(lx) && abs(ly) > abs(lz)) { if (hard < 5.5f) return; hitParts(r, "shock_L shock_R coil_L coil_R leaf_L leaf_R hub_L hub_R", m * 0.7f); }
+    else if (abs(lx) >= abs(lz)) { if (lx > 0.f) { hitParts(r, "bumper_front nose", m * 1.3f); hitParts(r, "hood fender_L fender_R radiator", m * 0.8f); if (hard > 11.f) hitParts(r, "engine", m * 0.15f); } else { hitParts(r, "bumper_rear tailgate", m * 1.2f); hitParts(r, "bed", m * 0.5f); } }
+    else hitParts(r, lz > 0.f ? "door_FR door_RR fender_R hub_R" : "door_FL door_RL fender_L hub_L", m);
+    if (hitSay <= 0.f) { hitSay = 4.f; if (hard > 11.f) bad("That one's going to cost you"); else if (hard > 6.f) say("Something bent. A shop can look it over"); saveSoon(); }
+}
 void wearTruck(BeamClass@ t, float dt)
 {
     Rig@ r = rigOf(t); EngineClass@ e = t.getEngine();
+    if (hasFrame(t)) bumps(t, r, dt);
     vector3 p = t.getVehiclePosition();
     if (!lastPosOk || p.distance(lastPos) > 40.f) { lastPos = p; lastPosOk = true; return; }
     float m = flat(p, lastPos); lastPos = p;

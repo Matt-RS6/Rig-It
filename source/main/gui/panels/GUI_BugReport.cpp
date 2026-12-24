@@ -16,6 +16,7 @@
 #include <atomic>
 #include <chrono>
 #include <functional>
+#include <set>
 
 #include "Actor.h"
 #include "AppContext.h"
@@ -118,7 +119,7 @@ struct DrawCount : public Ogre::RenderObjectListener
         // the same by family and distance, to see what a town costs
         Ogre::SubEntity* part = dynamic_cast<Ogre::SubEntity*>(r); const std::string m = r->getMaterial() ? r->getMaterial()->getName() : "?"; const bool shadow = pass->getParent()->getParent()->getName() != m;
         std::string f = m.compare(0, 8, "rigit_b_") == 0 ? "town" : m.find("rigit_paint_v") == 0 || m.find("[Instance") != std::string::npos || m.find("rigit_ck") == 0 ? "truck" : m.find("OgreTerrain") == 0 ? "land" : m.find("rigit_leaf") == 0 ? "trees" : m.find("rigit_grass") == 0 ? "grass" : m.find("road") == 0 ? "roads" : m.find("rigit_car") == 0 || m.find("rigit_paint_i") == 0 ? "cars and items" : m.find("rigit_ps") == 0 || m.find("Passer") == 0 ? "people" : "other " + m.substr(0, 9);
-        if (part && !shadow) { const float d = part->getParent()->getWorldBoundingBox(false).distance(App::GetCameraManager()->GetCamera()->getDerivedPosition()); f += d < 500.f ? " <500" : d < 1200.f ? " <1200" : d < 2300.f ? " <2300" : " far"; }
+        if (part && !shadow) { const float d = part->getParent()->getWorldBoundingBox(false).distance(App::GetCameraManager()->GetCamera()->getDerivedPosition()); if (d > 2300.f && f.find("pl_") != std::string::npos) { static std::set<std::string> said; const std::string who = part->getParent()->getMesh()->getName() + fmt::format(" rd {:.0f}", part->getParent()->getRenderingDistance()); if (said.insert(who).second) LOG("[RigIt] drawn from afar: " + who); } f += d < 500.f ? " <500" : d < 1200.f ? " <1200" : d < 2300.f ? " <2300" : " far"; }
         family[(shadow ? "shadow " : "") + f]++;
     }
 };

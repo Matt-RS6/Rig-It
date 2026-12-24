@@ -3,6 +3,28 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## 0.3.2 (hotfix)
+
+### Added
+- Hold BACKSPACE to call for help: a tow truck to the nearest repair shop or to your garage, or a taxi home, to your waypoint or to your truck. In the truck or on foot
+- Repairs at every gas station: park next to the shop and ask at the counter. Parts plus labor at $50 an hour, by the hours a shop's book would say
+- Running into things hurts the parts on that side
+- A compass at the top of the screen, with your job, your waypoint and your truck on it
+- A clock on the small map
+
+### Changed
+- The small map turns with you and shows about two blocks around
+- The waypoint and job markers show up within 2,000 feet. From further away, follow the compass
+- Behind the wheel in first person the screen is clean: no map, no gauges, no hints
+
+### Fixed
+- From behind, the truck slid back and forth on the screen whenever the frame rate wasn't even
+- Tires wear many times slower, and a good one hardly ever gets a hole
+- A flat tire shook the whole truck to bits and threw things out of the bed
+- Four good tires for everybody who loads an older save
+- Bridges no longer stand on pillars in the middle of a lane
+- Towns are lighter to draw: far streets, crowds, the land and gas stations on the other side of the island
+
 ## 0.3.1 (hotfix)
 
 ### Added

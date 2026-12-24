@@ -75,27 +75,95 @@ TerrainObjectManager::TerrainObjectManager(Terrain* terrainManager) :
 }
 
 // Rig It: a square kilometre of town is one object with a dozen materials. Nobody sees crossings and shop signs from miles away.
-struct TownTile { Entity* entity; SceneNode* node; int level; };
-static std::vector<TownTile> s_towns; static Vector3 s_town_eye(-1e6f, 0.f, -1e6f);
-static void UpdateTowns(Vector3 const& eye)
+struct TownTile { Entity* entity; SceneNode* node; int level; Entity* far_ = nullptr; bool night = false; };
+static std::vector<TownTile> s_towns; static Vector3 s_town_eye(-1e6f, 0.f, -1e6f); static int s_far_count = 0; static bool s_town_night = false;
+
+/// The colour a wall has from far away: the middle of its picture
+static ColourValue MeanColour(MaterialPtr const& mat)
 {
-    if (s_towns.empty() || eye.squaredDistance(s_town_eye) < 30.f * 30.f) return;
-    s_town_eye = eye;
-    for (TownTile& t : s_towns)
+    static std::map<std::string, ColourValue> known; const std::string name = mat ? mat->getName() : ""; auto it = known.find(name); if (it != known.end()) return it->second;
+    ColourValue sum(0.8f, 0.8f, 0.8f, 1.f);
+    try
     {
-        AxisAlignedBox box = t.entity->getBoundingBox(); box.transform(t.node->_getFullTransform()); const float d = box.distance(eye); const int level = d > 3600.f ? 2 : d > 2300.f ? 1 : 0; if (level == t.level) continue;
-        t.level = level;
-        for (unsigned i = 0; i < t.entity->getNumSubEntities(); i++)
+        Pass* p = mat ? mat->getTechnique(0)->getPass(0) : nullptr;
+        if (p && p->getNumTextureUnitStates() > 0 && p->getTextureUnitState(0)->getContentType() == TextureUnitState::CONTENT_NAMED)
         {
-            const String& m = t.entity->getSubEntity(i)->getMaterialName(); const bool small_ = m == "rigit_b_parts" || m == "rigit_b_signs", lots = m == "rigit_b_asph" || m == "rigit_b_rib";
-            if (small_ || lots) t.entity->getSubEntity(i)->setVisible(level == 0 || (lots && level == 1));
+            Image im; im.load(p->getTextureUnitState(0)->getTextureName(), ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME); sum = ColourValue(0.f, 0.f, 0.f, 0.f); int n = 0;
+            for (size_t y = 3; y < im.getHeight(); y += 7) for (size_t x = 3; x < im.getWidth(); x += 7) { sum += im.getColourAt(x, y, 0); n++; }
+            if (n > 0) sum *= 1.f / n;
         }
     }
+    catch (Ogre::Exception& e) { LOG("[RigIt|Towns] " + e.getDescription()); }
+    sum.a = 1.f; return known[name] = sum;
+}
+
+/// From a mile away a square kilometre of town is one thing to draw instead of a dozen: every wall in its mean colour, no pictures, no trim
+static Entity* MakeFarTown(Entity* near_, SceneNode* node)
+{
+    struct V { Vector3 p, n; uint32 c; Vector2 uv; }; std::vector<V> v; std::vector<uint32> idx; MeshPtr mesh = near_->getMesh(); const VertexElementType ct = Root::getSingleton().getRenderSystem()->getColourVertexElementType();
+    for (unsigned short k = 0; k < mesh->getNumSubMeshes(); k++)
+    {
+        SubMesh* sub = mesh->getSubMesh(k); const String mn = near_->getSubEntity(k)->getMaterialName(); if (mn == "rigit_b_parts" || mn == "rigit_b_signs" || mn.compare(0, 9, "rigit_b_s") == 0 && mn.find("sig") != String::npos) continue;
+        VertexData* vd = sub->useSharedVertices ? mesh->sharedVertexData : sub->vertexData; IndexData* id = sub->indexData; if (!vd || !id || !id->indexBuffer || sub->operationType != RenderOperation::OT_TRIANGLE_LIST) continue;
+        const VertexElement *ep = vd->vertexDeclaration->findElementBySemantic(VES_POSITION), *en = vd->vertexDeclaration->findElementBySemantic(VES_NORMAL), *ec = vd->vertexDeclaration->findElementBySemantic(VES_DIFFUSE); if (!ep || !en) continue;
+        const ColourValue mean = MeanColour(near_->getSubEntity(k)->getMaterial()); const uint32 base = (uint32)v.size(); v.resize(base + vd->vertexCount);
+        std::map<unsigned short, unsigned char*> raw; auto at = [&](const VertexElement* e, size_t i) { HardwareVertexBufferSharedPtr b = vd->vertexBufferBinding->getBuffer(e->getSource()); auto r = raw.find(e->getSource()); if (r == raw.end()) r = raw.emplace(e->getSource(), static_cast<unsigned char*>(b->lock(HardwareBuffer::HBL_READ_ONLY))).first; return r->second + (vd->vertexStart + i) * b->getVertexSize() + e->getOffset(); };
+        for (size_t i = 0; i < vd->vertexCount; i++)
+        {
+            V& q = v[base + i]; memcpy(&q.p.x, at(ep, i), 12); q.uv = Vector2(0.5f, 0.5f);
+            if (en->getType() == VET_FLOAT3) memcpy(&q.n.x, at(en, i), 12); else { const signed char* b = reinterpret_cast<signed char*>(at(en, i)); q.n = Vector3(b[0], b[1], b[2]) / 127.f; }
+            ColourValue c = mean; if (ec) { uint32 raw_c; memcpy(&raw_c, at(ec, i), 4); ColourValue o; if (ec->getType() == VET_COLOUR_ABGR) o.setAsABGR(raw_c); else o.setAsARGB(raw_c); c = c * o; } c.a = 1.f; q.c = VertexElement::convertColourValue(c, ct);
+        }
+        for (auto& r : raw) vd->vertexBufferBinding->getBuffer(r.first)->unlock();
+        const bool wide = id->indexBuffer->getType() == HardwareIndexBuffer::IT_32BIT; const void* r = id->indexBuffer->lock(HardwareBuffer::HBL_READ_ONLY);
+        for (size_t i = id->indexStart; i < id->indexStart + id->indexCount; i++) idx.push_back(base + (wide ? static_cast<const uint32*>(r)[i] : static_cast<const uint16*>(r)[i])); id->indexBuffer->unlock();
+    }
+    if (idx.empty()) return nullptr;
+    const std::string name = "RigItFarTown" + TOSTRING(s_far_count++); MeshPtr m = MeshManager::getSingleton().createManual(name, ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME); SubMesh* sub = m->createSubMesh(); sub->useSharedVertices = false; sub->vertexData = new VertexData(); sub->vertexData->vertexCount = v.size();
+    VertexDeclaration* d = sub->vertexData->vertexDeclaration; d->addElement(0, 0, VET_FLOAT3, VES_POSITION); d->addElement(0, 12, VET_FLOAT3, VES_NORMAL); d->addElement(0, 24, ct, VES_DIFFUSE); d->addElement(0, 28, VET_FLOAT2, VES_TEXTURE_COORDINATES, 0);
+    HardwareVertexBufferSharedPtr vb = HardwareBufferManager::getSingleton().createVertexBuffer(sizeof(V), v.size(), HardwareBuffer::HBU_STATIC_WRITE_ONLY); vb->writeData(0, v.size() * sizeof(V), v.data(), true); sub->vertexData->vertexBufferBinding->setBinding(0, vb);
+    const bool wide = v.size() > 65535; HardwareIndexBufferSharedPtr ib = HardwareBufferManager::getSingleton().createIndexBuffer(wide ? HardwareIndexBuffer::IT_32BIT : HardwareIndexBuffer::IT_16BIT, idx.size(), HardwareBuffer::HBU_STATIC_WRITE_ONLY);
+    if (wide) ib->writeData(0, idx.size() * 4, idx.data(), true); else { std::vector<uint16> s16(idx.begin(), idx.end()); ib->writeData(0, s16.size() * 2, s16.data(), true); }
+    sub->indexData->indexBuffer = ib; sub->indexData->indexCount = idx.size(); sub->operationType = RenderOperation::OT_TRIANGLE_LIST; sub->setMaterialName("rigit_b_far");
+    m->_setBounds(mesh->getBounds(), false); m->_setBoundingSphereRadius(mesh->getBoundingSphereRadius()); m->load();
+    Entity* e = App::GetGfxScene()->GetSceneManager()->createEntity(name, name); e->setCastShadows(false); e->setQueryFlags(0); e->setLightMask(near_->getLightMask()); node->attachObject(e); return e;
+}
+static void DropTowns()
+{
+    for (TownTile& t : s_towns) if (t.far_) { MeshPtr m = t.far_->getMesh(); t.far_->detachFromParent(); App::GetGfxScene()->GetSceneManager()->destroyEntity(t.far_); MeshManager::getSingleton().remove(m); }
+    s_towns.clear(); s_town_eye = Vector3(-1e6f, 0.f, -1e6f);
+}
+/// The far towns get their paint before all materials are lit (LitMaterials)
+static void FarTownPaint()
+{
+    if (MaterialManager::getSingleton().getByName("rigit_b_far")) return; MaterialPtr flat = MaterialManager::getSingleton().getByName("rigit_b_flat"); if (!flat || flat->getNumTechniques() != 1) return;
+    if (!TextureManager::getSingleton().getByName("rigit_b_white")) { TexturePtr t = TextureManager::getSingleton().createManual("rigit_b_white", ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME, TEX_TYPE_2D, 4, 4, 0, PF_BYTE_RGBA); std::vector<uint32> w(16, 0xFFFFFFFF); t->getBuffer()->blitFromMemory(PixelBox(4, 4, 1, PF_BYTE_RGBA, w.data())); }
+    flat->clone("rigit_b_far", true, ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME)->getTechnique(0)->getPass(0)->getTextureUnitState(0)->setTextureName("rigit_b_white");
+}
+
+static void UpdateTowns(Vector3 const& eye)
+{
+    if (s_towns.empty()) return; MaterialPtr lit = MaterialManager::getSingleton().getByName("rigit_b_wbrick"); bool night = false;
+    if (lit && lit->getNumTechniques() > 0 && lit->getTechnique(0)->getNumPasses() > 1) night = lit->getTechnique(0)->getPass(1)->getSelfIllumination().g > 0.02f;
+    if (eye.squaredDistance(s_town_eye) < 30.f * 30.f && night == s_town_night) return;
+    s_town_eye = eye; s_town_night = night; int made = 0;
+    for (TownTile& t : s_towns)
+    {
+        AxisAlignedBox box = t.entity->getBoundingBox(); box.transform(t.node->_getFullTransform()); const float d = box.distance(eye); const int level = d > (t.level > 0 ? 1500.f : 1600.f) ? 1 : 0; if (level == t.level && (level == 0 || night == t.night)) continue;
+        if (level == 1 && !t.far_ && MaterialManager::getSingleton().getByName("rigit_b_far")) { try { t.far_ = MakeFarTown(t.entity, t.node); made++; } catch (Ogre::Exception& e) { LOG("[RigIt|Towns] " + e.getDescription()); } }
+        t.level = level; t.night = night; if (t.far_) t.far_->setVisible(level == 1);
+        for (unsigned i = 0; i < t.entity->getNumSubEntities(); i++)
+        {
+            const String& m = t.entity->getSubEntity(i)->getMaterialName(); const bool window = m.compare(0, 9, "rigit_b_w") == 0, small_ = m == "rigit_b_parts" || m == "rigit_b_signs";
+            t.entity->getSubEntity(i)->setVisible(level == 0 || (t.far_ ? window && night : !small_)); // by night the windows are what you see of a town
+        }
+    }
+    if (made > 0) LOG("[RigIt|Towns] " + TOSTRING(made) + " squares of town in one piece each");
 }
 
 TerrainObjectManager::~TerrainObjectManager()
 {
-    ProceduralRoad::dropTiles(); s_towns.clear(); s_town_eye = Vector3(-1e6f, 0.f, -1e6f); // before all entities go, below
+    ProceduralRoad::dropTiles(); DropTowns(); // before all entities go, below
     m_forest.reset();
     for (MeshObject* mo : m_mesh_objects)
     {
@@ -576,10 +644,12 @@ bool TerrainObjectManager::LoadTerrainObject(const Ogre::String& name, const Ogr
         {
             mo->getEntity()->setCastShadows(odef->header.cast_shadows);
             mo->getEntity()->setRenderingDistance(rendering_distance);
+            // Rig It: gas stations, depots, farms: nobody sees them from the other end of the island, but each one was a dozen things to draw
+            if (rendering_distance == 0 && (name.compare(0, 13, "rigit_gas_sta") == 0 || name.compare(0, 13, "rigit_gas_lot") == 0 || name.compare(0, 12, "rigit_livery") == 0 || name.compare(0, 11, "rigit_depot") == 0 || name.compare(0, 10, "rigit_farm") == 0 || name.compare(0, 12, "rigit_garage") == 0)) mo->getEntity()->setRenderingDistance(1700.f);
             if (name.compare(0, 11, "rigit_home_") != 0 && name != "rigit_garage") // those are built for it, in small squares
             mo->getEntity()->setLightMask(~GameScript::LAMP_LIGHT_MASK); // Rig It: big flat walls can't show a lamp's pool of light, their materials glow instead
             m_mesh_objects.push_back(mo);
-            if (name.compare(0, 10, "rigit_bld_") == 0) s_towns.push_back({ mo->getEntity(), tenode, -1 });
+            if (name.compare(0, 10, "rigit_bld_") == 0) { FarTownPaint(); TownTile tt; tt.entity = mo->getEntity(); tt.node = tenode; tt.level = -1; s_towns.push_back(tt); }
         }
         else
         {

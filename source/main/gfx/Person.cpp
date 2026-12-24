@@ -97,7 +97,7 @@ void Person::SetLook(std::string const& look)
             }
         }
         else ent->shareSkeletonInstanceWith(m_pieces[0]);
-        m_node->attachObject(ent); m_pieces.push_back(ent);
+        m_node->attachObject(ent); m_pieces.push_back(ent); m_far = 0;
     }
     const float glow = m_glow; m_glow = -1.f; this->SetGlow(glow < 0.f ? 0.f : glow); this->SetTool(tool); this->SetVisible(m_visible);
 }
@@ -123,6 +123,18 @@ void Person::SetTool(std::string const& mesh)
 }
 
 void Person::SetIndoors(bool in) { m_indoors = in; for (Entity* e : m_pieces) e->setRenderQueueGroup(in ? 11 : (uint8)RENDER_QUEUE_MAIN); }
+
+void Person::SetFar(float distance)
+{
+    // a town full of people was a quarter of all there was to draw; steps with some room between them, so nothing flickers
+    static const float OUT[3] = {22.f, 45.f, 90.f}; int far_ = 0; while (far_ < 3 && distance > OUT[far_] - (m_far > far_ ? 4.f : 0.f)) far_++;
+    if (far_ == m_far) return; m_far = far_; const size_t least = far_ < 2 ? 0 : far_ == 2 ? 3 * 60 : 3 * 130;
+    for (Entity* e : m_pieces)
+    {
+        e->setCastShadows(far_ == 0);
+        for (unsigned i = 0; i < e->getNumSubEntities(); i++) { SubMesh* m = e->getSubEntity(i)->getSubMesh(); e->getSubEntity(i)->setVisible(!m->indexData || m->indexData->indexCount >= least); }
+    }
+}
 
 void Person::SetVisible(bool visible)
 {

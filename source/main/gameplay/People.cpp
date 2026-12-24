@@ -277,6 +277,6 @@ void People::Play(Part& a, float dt)
     a.speed += Math::Clamp(pace - a.speed, -9.f * dt, 6.f * dt); Vector3 go = goal - a.pos; go.y = 0.f; const float far_ = go.length(); if (far_ > 0.02f && a.speed > 0.01f) a.pos += go / far_ * std::min(far_, a.speed * dt);
     const float heading = !fixed && far_ > 0.1f && a.speed > 0.25f ? std::atan2(go.z, go.x) : !fixed && a.state != 0 ? std::atan2(me.z - a.pos.z, me.x - a.pos.x) : a.yaw; a.yaw += Math::Clamp((float)std::remainder(heading - a.yaw, Math::TWO_PI), -6.f * dt, 6.f * dt);
     if (land) { const float y = land->getSurfaceHeightBelow(a.pos.x, a.pos.z, a.pos.y + 0.9f); if (std::abs(y - a.pos.y) > 1.5f) a.pos.y = y; else a.pos.y += Math::Clamp(y - a.pos.y, -4.f * dt, 4.f * dt); }
-    const float d = Flat(a.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); if (d > 260.f) { a.body->SetVisible(false); return; } a.body->SetVisible(true);
+    const float d = Flat(a.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); if (d > 190.f) { a.body->SetVisible(false); return; } a.body->SetVisible(true); a.body->SetFar(d);
     if (a.pose >= 0) a.body->Pose(a.pose); now.pos = a.pos; now.rot = Quaternion(Radian(-a.yaw), Vector3::UNIT_Y); now.crouch = a.pose == Person::GRIP_COWER ? 0.8f : 0.f; a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); a.body->Update(now, dt);
 }

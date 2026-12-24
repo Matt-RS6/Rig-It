@@ -273,7 +273,7 @@ Ogre::SceneNode@ spawnProp(string mesh, vector3 at, float yawDeg)
     Ogre::Entity@ e = game.getSceneManager().createEntity(n, mesh);
     if (@e == null) { game.log("[RigIt] no mesh " + mesh); return null; }
     Ogre::SceneNode@ node = game.getSceneManager().getRootSceneNode().createChildSceneNode(n, at, yawQ(yawDeg));
-    node.attachObject(e);
+    e.setRenderingDistance(mesh.findFirst("rigit_marker") == 0 ? 6000.f : 900.f); node.attachObject(e);
     return node;
 }
 
