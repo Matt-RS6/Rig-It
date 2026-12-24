@@ -28,6 +28,7 @@ private:
     void DrawDisplay();
     void DrawSound();
     void DrawControls();
+    void DrawRadio();
     void Row(const char* name, const char* note = nullptr);
     void Choice(const char* id, CVar* var, std::vector<std::pair<int, const char*>> const& options, bool restart = false, bool new_map = false);
     void Slider(const char* id, CVar* var, float lo, float hi, float unit, const char* format);
@@ -38,6 +39,7 @@ private:
 
     bool m_is_visible = false, m_known = false, m_restart = false, m_new_map = false;
     int  m_tab = 0;
+    char m_new_name[64] = {}, m_new_link[400] = {};
     std::map<std::string, std::pair<std::string, std::vector<std::string>>> m_screen; //!< Options of the render system: value, choices
 };
 

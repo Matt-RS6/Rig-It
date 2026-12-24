@@ -11,12 +11,14 @@
 #include "GfxScene.h"
 #include "GUIManager.h"
 #include "GUIUtils.h"
+#include "Radio.h"
 #include "Terrain.h"
 
 #include <OgreRoot.h>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 using namespace RoR;
 using namespace GUI;
@@ -146,6 +148,7 @@ void RigItSettings::DrawSound()
     this->Row("Tires");                   this->Slider("##vt", App::audio_volume_tires, 0.f, 1.5f, 100.f, "%.0f %%");
     this->Row("Birds and nature");        this->Slider("##vn", App::audio_volume_nature, 0.f, 1.5f, 100.f, "%.0f %%");
     this->Row("Steps, tools, doors");     this->Slider("##vo", App::audio_volume_other, 0.f, 1.5f, 100.f, "%.0f %%");
+    this->Row("Radio");                   this->Slider("##vr", App::audio_volume_radio, 0.f, 1.f, 100.f, "%.0f %%");
 }
 
 void RigItSettings::DrawControls()
@@ -158,6 +161,30 @@ void RigItSettings::DrawControls()
     if (ImGui::Button("Change keys...", ImVec2(ImGui::GetTextLineHeight() * 9.f, 0.f))) { m_is_visible = false; App::GetGuiManager()->GameControls.SetVisible(true); }
 }
 
+/// The stations of the radio in the truck. A link stays only if music comes out of it
+void RigItSettings::DrawRadio()
+{
+    const float line = ImGui::GetTextLineHeight(), all = ImGui::GetContentRegionAvail().x, wn = line * 9.f, wb = line * 2.2f, wt = line * 11.f, wl = std::max(line * 8.f, all - wn - wt - 2.f * wb - line * 2.6f);
+    ImGui::PushTextWrapPos(all); ImGui::TextColored(DIM, "Internet stations for the radio in the truck. Paste the link of a station's MP3 stream, or of its .m3u or .pls file. Every link is tried when you add it."); ImGui::PopTextWrapPos(); ImGui::Spacing();
+    std::vector<Radio::Station>& list = Radio::Get().GetStations(); int gone = -1;
+    for (int i = 0; i < (int)list.size(); i++)
+    {
+        Radio::Station& s = list[i]; ImGui::PushID(i); char name[64], link[400]; std::snprintf(name, sizeof(name), "%s", s.name.c_str()); std::snprintf(link, sizeof(link), "%s", s.url.c_str());
+        ImGui::PushItemWidth(wn); if (ImGui::InputText("##name", name, sizeof(name))) s.name = name; if (ImGui::IsItemDeactivatedAfterEdit()) Radio::Get().Save(); ImGui::PopItemWidth(); ImGui::SameLine();
+        ImGui::PushItemWidth(wl); if (ImGui::InputText("##link", link, sizeof(link))) { s.url = link; s.state = Radio::UNKNOWN; s.note = "Changed"; } if (ImGui::IsItemDeactivatedAfterEdit()) Radio::Get().Check(i); ImGui::PopItemWidth(); ImGui::SameLine();
+        if (ImGui::Button("Try", ImVec2(wb, 0.f))) Radio::Get().Check(i); ImGui::SameLine(); if (ImGui::Button("X", ImVec2(wb, 0.f))) gone = i; if (ImGui::IsItemHovered()) ImGui::SetTooltip("Take it off the list"); ImGui::SameLine();
+        ImGui::TextColored(s.state == Radio::WORKS ? ImVec4(0.45f, 0.85f, 0.45f, 1.f) : s.state == Radio::BROKEN ? ImVec4(0.95f, 0.45f, 0.35f, 1.f) : DIM, "%s", s.note.empty() ? (s.state == Radio::WORKS ? "Works" : "") : s.note.c_str()); if (ImGui::IsItemHovered() && !s.note.empty()) ImGui::SetTooltip("%s", s.note.c_str());
+        ImGui::PopID();
+    }
+    if (gone >= 0) { list.erase(list.begin() + gone); Radio::Get().Save(); }
+    if (list.empty()) ImGui::TextColored(DIM, "No stations yet.");
+    ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing(); if (list.size() >= 40) { ImGui::TextColored(DIM, "The dial is full."); return; }
+    ImGui::TextUnformatted("Add a station"); ImGui::PushItemWidth(wn); ImGui::InputTextWithHint("##nn", "Name (or leave empty)", m_new_name, sizeof(m_new_name)); ImGui::PopItemWidth(); ImGui::SameLine();
+    ImGui::PushItemWidth(wl); const bool enter = ImGui::InputTextWithHint("##nl", "http://...", m_new_link, sizeof(m_new_link), ImGuiInputTextFlags_EnterReturnsTrue); ImGui::PopItemWidth(); ImGui::SameLine();
+    if (ImGui::Button("Paste")) { const char* c = ImGui::GetClipboardText(); if (c) { std::snprintf(m_new_link, sizeof(m_new_link), "%s", c); for (char* p = m_new_link; *p; p++) if ((unsigned char)*p < ' ') { *p = 0; break; } } } ImGui::SameLine();
+    if ((ImGui::Button("Add") || enter) && std::strstr(m_new_link, "://")) { Radio::Station s; s.name = m_new_name; s.url = m_new_link; list.push_back(s); Radio::Get().Check(list.size() - 1); m_new_name[0] = m_new_link[0] = 0; }
+}
+
 void RigItSettings::Draw()
 {
     const ImVec2 screen = ImGui::GetIO().DisplaySize; const float line = ImGui::GetTextLineHeight();
@@ -165,15 +192,15 @@ void RigItSettings::Draw()
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.082f, 0.098f, 0.106f, 0.97f)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(line, line)); ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.f);
     ImGui::Begin("Settings##rigit", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
     ImGui::TextColored(GOLD, "SETTINGS"); ImGui::SameLine(line * 9.f);
-    const char* tabs[] = {"Display", "Sound", "Mouse and keys"};
-    for (int i = 0; i < 3; i++)
+    const char* tabs[] = {"Display", "Sound", "Mouse and keys", "Radio"};
+    for (int i = 0; i < 4; i++)
     {
         ImGui::SameLine(); ImGui::PushStyleColor(ImGuiCol_Button, i == m_tab ? ImVec4(0.94f, 0.73f, 0.24f, 0.9f) : ImVec4(0.17f, 0.20f, 0.22f, 1.f)); ImGui::PushStyleColor(ImGuiCol_Text, i == m_tab ? ImVec4(0.1f, 0.08f, 0.02f, 1.f) : ImVec4(0.9f, 0.9f, 0.88f, 1.f));
         if (ImGui::Button(tabs[i], ImVec2(line * 8.f, 0.f))) m_tab = i;
         ImGui::PopStyleColor(2);
     }
     ImGui::Separator();
-    ImGui::BeginChild("rows", ImVec2(0.f, -line * 4.6f)); if (m_tab == 0) this->DrawDisplay(); else if (m_tab == 1) this->DrawSound(); else this->DrawControls(); ImGui::EndChild();
+    ImGui::BeginChild("rows", ImVec2(0.f, -line * 4.6f)); if (m_tab == 0) this->DrawDisplay(); else if (m_tab == 1) this->DrawSound(); else if (m_tab == 2) this->DrawControls(); else this->DrawRadio(); ImGui::EndChild();
     ImGui::Separator();
     if (m_restart) ImGui::TextColored(GOLD, "Some of this takes effect after you restart the game."); else if (m_new_map) ImGui::TextColored(GOLD, "Some of this takes effect the next time a game is loaded."); else ImGui::TextColored(DIM, "Changes are saved by themselves.");
     if (ImGui::Button("Back", ImVec2(line * 8.f, 0.f))) this->Close();

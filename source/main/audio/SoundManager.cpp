@@ -21,6 +21,7 @@
 
 #ifdef USE_OPENAL
 
+#include "Radio.h"
 #include "SoundManager.h"
 
 #include "AeroEngine.h"
@@ -252,6 +253,7 @@ SoundManager::SoundManager()
 
 SoundManager::~SoundManager()
 {
+    Radio::Get().Shutdown(); // Rig It: it has a source of its own
     // delete the sources and buffers
     alDeleteSources(MAX_HARDWARE_SOURCES, hardware_sources);
     alDeleteBuffers(MAX_AUDIO_BUFFERS, audio_buffers);

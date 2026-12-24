@@ -160,7 +160,7 @@ void GUIManager::DrawSimulationGui(float dt)
 {
     if (App::app_state->getEnum<AppState>() == AppState::SIMULATION)
     {
-        if (!App::rigit_story->getBool()) this->TopMenubar.Draw(dt);
+        if (!App::rigit_story->getBool() && !this->RigItSettings.IsVisible()) this->TopMenubar.Draw(dt);
 
         if (this->GameMainMenu.IsVisible())
         {

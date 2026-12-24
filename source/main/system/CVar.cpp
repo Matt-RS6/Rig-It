@@ -164,6 +164,7 @@ void Console::cVarSetupBuiltins()
     App::audio_volume_wind = this->cVarCreate("audio_volume_wind", "Rig It volume wind", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::audio_volume_tires = this->cVarCreate("audio_volume_tires", "Rig It volume tires", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::audio_volume_nature = this->cVarCreate("audio_volume_nature", "Rig It volume nature", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::audio_volume_radio = this->cVarCreate("audio_volume_radio", "Rig It volume radio", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "0.7");
     App::audio_volume_other = this->cVarCreate("audio_volume_other", "Rig It volume other", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
 
     App::audio_master_volume                       = this->cVarCreate("audio_master_volume",                       "Sound Volume",                          CVAR_ARCHIVE | CVAR_TYPE_FLOAT,   "1.0");

@@ -54,6 +54,7 @@
 #include "PlatformUtils.h"
 #include "Network.h"
 #include "RoRVersion.h"
+#include "Radio.h"
 #include "ScriptEngine.h"
 #include "ScriptUtils.h"
 #include "SkyManager.h"
@@ -684,6 +685,15 @@ std::string GameScript::roomName(int room) { return Rooms().NameOf(room); }
 Vector3 GameScript::roomPoint(int room, const std::string& what) { return Rooms().PointOf(room, what); }
 Vector3 GameScript::roomPointLook(int room, const std::string& what) { return Rooms().PointLook(room, what); }
 
+void GameScript::radioTune(const std::string& url) { Radio::Get().Tune(url); }
+void GameScript::radioSound(float gain, float muffled) { Radio::Get().SetSound(gain * App::audio_volume_radio->getFloat(), muffled); }
+std::string GameScript::radioSong() { return Radio::Get().GetSong(); }
+AngelScript::CScriptArray* GameScript::radioStations()
+{
+    std::vector<std::string> v; for (Radio::Station const& s : Radio::Get().GetStations()) if (s.state == Radio::WORKS) v.push_back(s.name + "|" + s.url);
+    AngelScript::CScriptArray* arr = AngelScript::CScriptArray::Create(AngelScript::asGetActiveContext()->GetEngine()->GetTypeInfoByDecl("array<string>"), (AngelScript::asUINT)v.size());
+    for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++) arr->SetValue(i, &v[i]); return arr;
+}
 void GameScript::setPersonProne(bool on) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setProne(on); }
 void GameScript::setPersonPace(float pace) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->SetPace(pace); }
 

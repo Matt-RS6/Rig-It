@@ -12,6 +12,8 @@ set(SOURCE_FILES
         AppContext.{h,cpp}
         GameContext.{h,cpp}
         audio/MumbleIntegration.{h,cpp}
+        audio/Radio.{h,cpp}
+        audio/minimp3.h
         audio/Sound.{h,cpp}
         audio/SoundManager.{h,cpp}
         audio/SoundScriptManager.{h,cpp}

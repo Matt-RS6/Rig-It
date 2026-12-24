@@ -220,6 +220,7 @@ CVar* audio_volume_engine;
 CVar* audio_volume_wind;
 CVar* audio_volume_tires;
 CVar* audio_volume_nature;
+CVar* audio_volume_radio;
 CVar* audio_volume_other;
               
 // Audio

@@ -768,6 +768,7 @@ extern CVar* audio_volume_engine;
 extern CVar* audio_volume_wind;
 extern CVar* audio_volume_tires;
 extern CVar* audio_volume_nature;
+extern CVar* audio_volume_radio;
 extern CVar* audio_volume_other;
 
 // Audio

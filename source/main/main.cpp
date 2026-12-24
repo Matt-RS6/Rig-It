@@ -52,6 +52,7 @@
 #include "OverlayWrapper.h"
 #include "PlatformUtils.h"
 #include "RoRVersion.h"
+#include "Radio.h"
 #include "ScriptEngine.h"
 #include "Skidmark.h"
 #include "SoundScriptManager.h"
@@ -1069,7 +1070,7 @@ int main(int argc, char *argv[])
                         App::sim_terrain_gui_name->setStr("");
                         App::GetOutGauge()->Close();
                         App::GetSoundScriptManager()->SetListener(/*position:*/Ogre::Vector3::ZERO, /*direction:*/Ogre::Vector3::ZERO, /*up:*/Ogre::Vector3::UNIT_Y, /*velocity:*/Ogre::Vector3::ZERO);
-                        App::GetSoundScriptManager()->getSoundManager()->CleanUp();
+                        App::GetSoundScriptManager()->getSoundManager()->CleanUp(); Radio::Get().Tune("");
                         App::GetGameContext()->GetRaceSystem().ResetRaceUI();
                     }
                     catch (...)
@@ -2120,6 +2121,7 @@ int main(int argc, char *argv[])
 #ifdef USE_OPENAL
             App::GetSoundScriptManager()->update(dt); // update 3d audio listener position
 #endif // USE_OPENAL
+            Radio::Get().Update(); // Rig It
 
 #ifdef USE_ANGELSCRIPT
             GUI::BugReport::Lap(GUI::BugReport::GAME);

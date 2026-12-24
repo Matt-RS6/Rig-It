@@ -38,6 +38,26 @@ bool seatAction(string id, BeamClass@ t)
     return false;
 }
 
+// ---- the radio: your own list of internet stations, see the settings
+int radioAt = 0; string radioName = ""; float radioK = 0.f, radioMuf = 0.f;
+void tuneRadio(int step)
+{
+    array<string>@ L = game.radioStations(); if (L.length() == 0) { radioName = ""; game.radioTune(""); return; }
+    radioAt = (radioAt + step + int(L.length())) % int(L.length()); array<string>@ a = L[radioAt].split("|"); radioName = a[0]; if (a.length() > 1) game.radioTune(L[radioAt].substr(a[0].length() + 1)); saveSoon();
+}
+string radioText()
+{
+    if (!radioOn) return "Turn the radio on"; if (radioName == "") return "No stations. Add some under Settings, Radio"; string s = game.radioSong(); if (s.length() > 60) s = s.substr(0, 58) + "..."; return radioName + ":  " + s + "      tap: next, hold: off";
+}
+/// Every frame: it plays with the key on, and from outside you hear it through the doors
+void radioFrame(float dt)
+{
+    BeamClass@ t = @me != null ? me : actorById(truckId); bool on = radioOn && @t != null && hasFrame(t) && rigOf(t).has(slotOf("battery")); if (on && !story && @me == null) on = false;
+    if (on) { EngineClass@ e = t.getEngine(); on = @e == null || e.hasContact() || e.isRunning(); }
+    if (on && radioName == "") { tuneRadio(0); on = radioName != ""; } if (!on) { if (radioK > 0.f) { radioK = 0.f; game.radioSound(0.f, 0.f); game.radioTune(""); radioName = ""; } return; }
+    bool in_ = @me != null && ownEyes(t); float d = @me != null ? 0.f : flat(pos, t.getVehiclePosition()), want = in_ ? 1.f : @me != null ? 0.55f : 0.65f * clamp(1.f - (d - 1.5f) / 22.f, 0.f, 1.f) * (cabDoorOpen(rigOf(t)) ? 1.f : 0.6f), muf = in_ ? 0.f : @me != null ? 0.25f : cabDoorOpen(rigOf(t)) ? 0.35f : 0.92f;
+    float k = clamp(dt * 5.f, 0.f, 1.f); radioK += (want - radioK) * k; radioMuf += (muf - radioMuf) * k; game.radioSound(max(radioK, 0.001f), radioMuf);
+}
 /// Through your own eyes, not from outside
 bool ownEyes(BeamClass@ t) { return @t != null && hasFrame(t) && (toTruck(t, game.getCameraPosition()) - vector3(1.52f, 1.42f, 0.40f)).length() < 0.35f; }
 void cabFrame(BeamClass@ t, float dt)
@@ -47,7 +67,7 @@ void cabFrame(BeamClass@ t, float dt)
     // what you look at
     float best = 0.075f; int take = -1; string text = "";
     float k = aimOff(fromTruck(t, CAB_KEY)); if (@e != null && k < best) { best = k; cabAim = "key"; text = e.isRunning() ? "Turn the engine off" : e.hasContact() ? "Hold: start the engine" : "Turn the key"; }
-    k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = "Radio"; }
+    k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = radioText(); }
     k = aimOff(fromTruck(t, domePlace(rigOf(t)))); if (k < best) { best = k; cabAim = "dome"; text = "Dome light: " + DOME[domeMode]; }
     for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); if (@a == null) continue; k = aimOff(a.getPosition()) * 0.45f; if (k < best) { best = k; cabAim = "seat"; take = onSeat_[i].id; text = onSeat_[i].id == cabTake ? "You'll take it along" : "Take the " + itemTitle(info(a).kind); } }
     bool down = cabMouse || eDown, edge = (cabMouse && !cabMouseWas) || eEdge;
@@ -62,9 +82,14 @@ void cabFrame(BeamClass@ t, float dt)
         if (down) { cabHeld += dt; if (cabHeld > 0.22f && e.hasContact() && !e.isRunning()) e.holdStarter(); }
         else if (cabHeld > 0.f) { if (cabHeld < 0.22f && !cabFresh && e.hasContact() && !e.isRunning()) e.toggleContact(); cabHeld = 0.f; }       // a tap turns it back off
     }
-    else cabHeld = 0.f;
+    else if (cabAim != "radio") cabHeld = 0.f;
     if (cabAim == "dome" && edge) { domeMode = (domeMode + 1) % 3; if (domeMode == 2) domeStay = 12.f; play("click", fromTruck(t, domePlace(rigOf(t))), 0.6f); saveSoon(); }
-    if (cabAim == "radio" && edge) { radioOn = !radioOn; play("click", fromTruck(t, CAB_RADIO), 0.6f); }                                     // no stations yet
+    if (cabAim == "radio")
+    {
+        if (edge) { cabHeld = 0.f; cabFresh = true; play("click", fromTruck(t, CAB_RADIO), 0.6f); if (!radioOn) { radioOn = true; cabFresh = false; tuneRadio(0); } }
+        if (down) { cabHeld += dt; if (cabFresh && cabHeld > 0.55f) { cabFresh = false; radioOn = false; play("click", fromTruck(t, CAB_RADIO), 0.6f); } }       // hold it: off
+        else if (cabFresh) { cabFresh = false; tuneRadio(1); }                                                                                          // a tap: the next station
+    }
     if (cabAim == "seat" && edge && take >= 0)
     {
         ItemClass@ a = itemById(take); string kind = info(a).kind; int free = barFree();
