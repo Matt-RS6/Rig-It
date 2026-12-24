@@ -73,7 +73,7 @@ def clear(objs):
 
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 290, 193, 7
-PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand')                       # items that aren't truck parts
+PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand', 'floor_jack', 'jack_stand', 'creeper', 'straps')                       # items that aren't truck parts
 ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan']; SHEET = 2048 if len(ids) <= 2048//CH*COLS else 4096; assert len(ids) <= SHEET//CH*COLS, 'picture sheet is full'
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
