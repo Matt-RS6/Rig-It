@@ -7,7 +7,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../items/'); 
 PAL = {'tire': (24, 24, 26), 'glass': (34, 42, 50), 'chrome': (176, 180, 184), 'head': (236, 234, 220), 'tail': (176, 24, 20), 'trim': (34, 35, 37), 'grey': (112, 115, 118), 'amber': (226, 132, 26), 'white': (226, 226, 220), 'hub': (142, 146, 150), 'plate': (214, 214, 200), 'under': (18, 18, 19)}
 GLOW = {'head': (255, 250, 228), 'tail': (225, 22, 14), 'amber': (0, 0, 0)}; KEY = list(PAL)
 class M:
-    def __init__(s): s.t = {'paint': [], 'rest': []}
+    def __init__(s): s.t = {'paint': [], 'rest': []}; s.w = []; s.tail = []; s.amber = []
     def tri(s, m, a, b, c):
         n = np.cross(V(*b)-a, V(*c)-a); l = np.linalg.norm(n)
         if l > 1e-9: s.t['paint' if m == 'paint' else 'rest'].append((m, (a, b, c), n/l))
@@ -24,16 +24,27 @@ class M:
                 for i, j in ((0, 0), (1, 0), (1, 1), (0, 1)): p = np.zeros(3); p[k] = e[k]; p[u] = (a, b)[i][u]; p[v] = (a, b)[j][v]; q.append(p)
                 d = np.zeros(3); d[k] = sg; s.poly(m, q, d)
     def write(s, name):
+        """rigit_car_<name>: all of it, for cars far away. _b: without the wheels; _f: the front wheel on the right, around its hub; _r: the rear axle with both wheels.
+        _stop, _left, _right: what lights up, a finger's width in front of the lamps. And where the wheels are, for source/main/gameplay/Traffic.cpp"""
+        import copy; full = copy.deepcopy(s)
+        for w in s.w: real_wheel(full, *w)
+        full.save('car_'+name); s.save('car_'+name+'_b'); xs = sorted({w[0] for w in s.w}); xr, xf = xs[0], xs[-1]; f = next(w for w in s.w if w[0] == xf and w[1] > 0); q = next(w for w in s.w if w[0] == xr and w[1] > 0)
+        a = M(); real_wheel(a, 0, f[3]/2, f[2], f[3], 0); a.save('car_'+name+'_f'); a = M(); [real_wheel(a, 0, k*q[1], q[2], q[3], 0) for k in (-1, 1)]; a.save('car_'+name+'_r')
+        CARS.append('    { "%s", %.3ff, %.3ff, %.3ff, %.3ff, %.3ff },' % (name, xf, xr, f[1]-f[3]/2, f[2], q[2]))
+        def lit(m_, L): a = M(); [a.box(m_, p-V(.012, .012, .012), q+V(.012, .012, .012)) for p, q in L]; return a
+        lit('tail', s.tail).save('car_'+name+'_stop', 'rigit_car_stop'); [lit('amber', [(np.minimum(p, q), np.maximum(p, q)) for p, q in s.amber if (p[2]+q[2])*k > 0]).save('car_'+name+n, 'rigit_car_blink') for k, n in ((-1, '_left'), (1, '_right'))]
+    def save(s, name, material=None):
         x = ['<mesh><submeshes>']
         for part, T in s.t.items():
+            if not T: continue
             idx = {}; F = []
             for m, P, n in T:
                 k = KEY.index(m) if m != 'paint' else 0; uv = ((k % 4+.5)/4, (k//4+.5)/4); f = []
                 for p in P: q = tuple(np.round([*p, *n, *uv], 5)); f.append(idx.setdefault(q, len(idx)))
                 F.append(f)
-            x.append(f'<submesh material="rigit_car_{"paint_0" if part == "paint" else "rest"}" usesharedvertices="false" use32bitindexes="false" operationtype="triangle_list"><faces count="{len(F)}">'+''.join('<face v1="%d" v2="%d" v3="%d"/>' % tuple(f) for f in F)+f'</faces><geometry vertexcount="{len(idx)}"><vertexbuffer positions="true" normals="true" texture_coord_dimensions_0="float2" texture_coords="1">')
+            x.append(f'<submesh material="{material or ("rigit_car_paint_0" if part == "paint" else "rigit_car_rest")}" usesharedvertices="false" use32bitindexes="false" operationtype="triangle_list"><faces count="{len(F)}">'+''.join('<face v1="%d" v2="%d" v3="%d"/>' % tuple(f) for f in F)+f'</faces><geometry vertexcount="{len(idx)}"><vertexbuffer positions="true" normals="true" texture_coord_dimensions_0="float2" texture_coords="1">')
             x += ['<vertex><position x="%g" y="%g" z="%g"/><normal x="%g" y="%g" z="%g"/><texcoord u="%g" v="%g"/></vertex>' % q for q in idx]; x.append('</vertexbuffer></geometry></submesh>')
-        x.append('</submeshes></mesh>'); p = OUT+f'rigit_car_{name}.mesh'; open(p+'.xml', 'w').write(''.join(x)); subprocess.run(['OgreXMLConverter', '-q', '-log', '/tmp/ogx.log', p+'.xml', p], check=True, stdout=subprocess.DEVNULL); os.remove(p+'.xml'); print(name, sum(len(t) for t in s.t.values()), 'triangles')
+        x.append('</submeshes></mesh>'); p = OUT+f'rigit_{name}.mesh'; open(p+'.xml', 'w').write(''.join(x)); subprocess.run(['OgreXMLConverter', '-q', '-log', '/tmp/ogx.log', p+'.xml', p], check=True, stdout=subprocess.DEVNULL); os.remove(p+'.xml'); print(name, sum(len(t) for t in s.t.values()), 'triangles')
 
 def body(m, side, w, c=.07, mat='paint', bottom='under'):
     """side: outline seen from the right, nose first, clockwise from the lower front corner. Rounded off along its upper edges"""
@@ -60,14 +71,19 @@ def house(m, x0, x1, t0, t1, y0, y1, w0, w1, roof='paint', posts=(), solid=(), p
         m.poly('paint', [q[3]+o, q[2]+o, q[2]+o-V(0, .06, -s*.01), q[3]+o-V(0, .06, -s*.01)], V(0, 0, s))
     for k, (i, j, sg) in enumerate(((0, 3, 1), (1, 2, -1))):          # the corners seen from ahead and behind
         for z, q in ((-1, L), (1, R)): d = V(sg*.008, .004, 0); m.poly('paint', [q[i]+d, q[i]+d-V(0, 0, z*pw), q[j]+d-V(0, 0, z*pw), q[j]+d], V(sg, .3, 0))
-def wheel(m, x, z, r, w):
-    s = 1 if z > 0 else -1; n = 10; a = [2*math.pi*(i+.5)/n for i in range(n)]; o, i_ = z, z-s*w; ring = lambda q, R: [V(x+R*math.cos(t), r+R*math.sin(t), q) for t in a]
+CARS = []
+def wheel(m, x, z, r, w): m.w.append((x, z, r, w))
+def real_wheel(m, x, z, r, w, y=None):
+    s = 1 if z > 0 else -1; n = 10; a = [2*math.pi*(i+.5)/n for i in range(n)]; o, i_ = z, z-s*w; y = r if y is None else y; ring = lambda q, R: [V(x+R*math.cos(t), y+R*math.sin(t), q) for t in a]
     A, B = ring(o, r), ring(i_, r); m.poly('tire', A, V(0, 0, s)); m.poly('hub', ring(o+s*.006, r*.58), V(0, 0, s)); m.poly('trim', ring(o+s*.010, r*.20), V(0, 0, s))
+    for k in range(5): t = 2*math.pi*k/5; c_, s_ = math.cos(t), math.sin(t); m.poly('trim', [V(x+c_*u*r-s_*v*r, y+s_*u*r+c_*v*r, o+s*.009) for u, v in ((.30, -.055), (.49, -.085), (.49, .085), (.30, .055))], V(0, 0, s))      # slots: you see it turn
     for k in range(n): j = (k+1) % n; m.poly('tire', [A[k], A[j], B[j], B[k]], V(math.cos(a[k]), math.sin(a[k]), 0))
+def sorted_box(a, b): return np.minimum(a, b), np.maximum(a, b)
 def arch(m, x, z, r):
     s = 1 if z > 0 else -1; P = [V(x+r*math.cos(t), max(.24, r*.96+r*math.sin(t)), z+s*.004) for t in np.linspace(-.25, math.pi+.25, 9)]; m.poly('under', P, V(0, 0, s))
 def lamps(m, xf, xr, w, yf, yr, hf=.15, hr=.16, wf=.36, wr=.30, grill=True, plate=True):
     for s in (-1, 1):
+        q = w/2-.07; m.tail.append(sorted_box(V(xr+.05, yr-hr/2, s*(q-wr*.32)), V(xr-.012, yr+hr/2, s*(q-wr)))); m.amber.append(sorted_box(V(xr+.05, yr-hr/2, s*q), V(xr-.012, yr+hr/2, s*(q-wr*.30)))); m.amber.append(sorted_box(V(xf-.05, yf-hf/2, s*(w/2-.03)), V(xf+.004, yf+hf/2, s*(w/2-.10))))
         m.box('head', V(xf-.05, yf-hf/2, s*(w/2-.10)), V(xf+.012, yf+hf/2, s*(w/2-.10-wf))); m.box('amber', V(xf-.05, yf-hf/2, s*(w/2-.03)), V(xf+.004, yf+hf/2, s*(w/2-.10))); m.box('tail', V(xr+.05, yr-hr/2, s*(w/2-.07)), V(xr-.012, yr+hr/2, s*(w/2-.07-wr)))
     if grill: m.box('trim', V(xf-.05, yf-hf*.55, -(w/2-.50)), V(xf+.008, yf+hf*.55, w/2-.50)); m.box('chrome', V(xf-.05, yf-.012, -(w/2-.52)), V(xf+.014, yf+.012, w/2-.52))
     if plate: m.box('plate', V(xr+.02, yr-.09, -.16), V(xr-.014, yr+.05, .16))
@@ -97,13 +113,13 @@ def bed(m):
     m.poly('trim', [V(-.72, 1.085, -.76), V(-2.52, 1.085, -.76), V(-2.52, 1.085, .76), V(-.72, 1.085, .76)], V(0, 1, 0))
 car('pickup', 5.4, 1.94, [(2.62, .38), (2.70, .68), (2.66, 1.00), (1.42, 1.08), (1.26, 1.10), (-.60, 1.10), (-2.62, 1.08), (-2.68, .70), (-2.66, .38)], (1.30, -.62, .80, -.44, 1.08, 1.74, 1.76, 1.54), (1.72, -1.62), r=.38, ww=.26, belt=1.08, doors=(1.36, .18), posts=(.94,), yf=.86, yr=.90, extra=bed, bump='chrome')
 car('van', 5.1, 1.96, [(2.46, .34), (2.54, .64), (2.50, .98), (2.02, 1.12), (-2.46, 1.14), (-2.52, .70), (-2.50, .34)], (1.98, -2.50, 1.30, -2.46, 1.10, 2.02, 1.88, 1.72), (1.66, -1.52), r=.34, ww=.22, belt=1.10, doors=(1.92, .92, -.42), posts=(.24, .52), yf=.82, yr=1.00)
-def cargo(m): m.box('white', V(1.15, .95, -1.16), V(-3.55, 3.05, 1.16)); m.box('under', V(1.2, .58, -.5), V(-3.5, .95, .5)); [m.box('trim', V(-3.56, 1.05, s*.02), V(-3.575, 2.95, s*.05)) for s in (-1, 1)]; [m.box('tail', V(-3.55, .80, s*.7), V(-3.58, .92, s*1.05)) for s in (-1, 1)]
+def cargo(m): m.box('white', V(1.15, .95, -1.16), V(-3.55, 3.05, 1.16)); m.box('under', V(1.2, .58, -.5), V(-3.5, .95, .5)); [m.box('trim', V(-3.56, 1.05, s*.02), V(-3.575, 2.95, s*.05)) for s in (-1, 1)]; [(m.box('tail', V(-3.55, .80, s*.7), V(-3.58, .92, s*1.05)), m.tail.append(sorted_box(V(-3.55, .80, s*.7), V(-3.58, .92, s*.92))), m.amber.append(sorted_box(V(-3.55, .80, s*.94), V(-3.58, .92, s*1.05)))) for s in (-1, 1)]
 def boxtruck():
-    m = M(); body(m, [(3.42, .46), (3.50, .85), (3.46, 1.18), (2.72, 1.34), (1.30, 1.36), (1.26, .46)], 2.10); house(m, 2.78, 1.32, 2.30, 1.34, 1.34, 2.16, 1.96, 1.78, solid=('back',), posts=()); cargo(m)
+    m = M(); body(m, [(3.42, .46), (3.50, .85), (3.46, 1.18), (2.72, 1.34), (1.30, 1.36), (1.26, .46)], 2.10); house(m, 2.78, 1.32, 2.30, 1.34, 1.34, 2.16, 1.96, 1.78, solid=('back',), posts=())
     for x in (2.62, -2.25):
         for s in (-1, 1): wheel(m, x, s*1.10, .45, .28 if x > 0 else .50)
         if x > 0: [arch(m, x, s*1.05, .54) for s in (-1, 1)]
-    lamps(m, 3.50, 1.4, 2.10, .92, .8, plate=False); m.box('chrome', V(3.40, .44, -1.02), V(3.60, .66, 1.02)); mirrors(m, 2.6, 1.42, 2.10); m.write('boxtruck')
+    lamps(m, 3.50, 1.4, 2.10, .92, .8, plate=False); m.tail.clear(); m.amber[:] = [q for q in m.amber if q[0][0] > 2]; cargo(m); m.box('chrome', V(3.40, .44, -1.02), V(3.60, .66, 1.02)); mirrors(m, 2.6, 1.42, 2.10); m.write('boxtruck')
 boxtruck()
 def bus():
     m = M(); w = 2.50; body(m, [(5.30, .34), (5.42, .80), (5.40, 1.35), (-5.36, 1.35), (-5.42, .80), (-5.36, .34)], w, .05); house(m, 5.38, -5.38, 5.22, -5.32, 1.33, 2.72, 2.48, 2.40, posts=[k/9 for k in range(1, 9)], pw=.09); body(m, [(5.24, 2.70), (5.20, 3.02), (-5.30, 3.02), (-5.34, 2.70)], 2.44, .10, 'white', 'white')
@@ -128,4 +144,6 @@ pal.save(OUT+'rigit_cars.png'); glo.save(OUT+'rigit_cars_n.png')
 COL = [(.80, .80, .78), (.10, .10, .11), (.45, .46, .48), (.68, .69, .71), (.45, .06, .06), (.07, .14, .34), (.09, .24, .15), (.52, .44, .30), (.30, .16, .08), (.22, .36, .50), (.86, .62, .08), (.62, .24, .08), (.34, .05, .10), (.16, .19, .22)]
 T = ['// Written by rigit/tools/traffic/build_cars.py']+[f'material rigit_car_paint_{i}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {r} {g} {b}\n      diffuse {r} {g} {b}\n      specular 0.25 0.25 0.25 1 30\n    }}\n  }}\n}}' for i, (r, g, b) in enumerate(COL)]
 T.append('material rigit_car_rest\n{\n  technique\n  {\n    pass\n    {\n      texture_unit\n      {\n        texture rigit_cars.png\n        filtering none\n      }\n    }\n    pass glow\n    {\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive 0 0 0\n      scene_blend add\n      depth_write off\n      depth_func equal\n      fog_override true none\n      texture_unit\n      {\n        texture rigit_cars_n.png\n        filtering none\n      }\n    }\n  }\n}')
+for n, c in (('stop', '1 .10 .05'), ('blink', '1 .52 .06')): T.append(f'material rigit_car_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n    pass\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive {c}\n      fog_override false\n    }}\n  }}\n}}')
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../source/main/gameplay/TrafficModels.inl'), 'w').write('// Written by rigit/tools/traffic/build_cars.py: name, front axle, rear axle, middle of the front wheel from the middle of the car, wheel radius front and rear\n'+'\n'.join(CARS)+'\n')
 open(OUT+'rigit_cars.material', 'w').write('\n'.join(T)+'\n')

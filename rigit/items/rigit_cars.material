@@ -196,3 +196,31 @@ material rigit_car_rest
     }
   }
 }
+material rigit_car_stop
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 .10 .05
+      fog_override false
+    }
+  }
+}
+material rigit_car_blink
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 .52 .06
+      fog_override false
+    }
+  }
+}

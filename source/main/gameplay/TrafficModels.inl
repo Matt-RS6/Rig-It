@@ -1,0 +1,10 @@
+// Written by rigit/tools/traffic/build_cars.py: name, front axle, rear axle, middle of the front wheel from the middle of the car, wheel radius front and rear
+    { "sedan", 1.400f, -1.320f, 0.807f, 0.310f, 0.310f },
+    { "hatch", 1.220f, -1.220f, 0.757f, 0.290f, 0.290f },
+    { "wagon", 1.420f, -1.300f, 0.807f, 0.310f, 0.310f },
+    { "suv", 1.400f, -1.360f, 0.837f, 0.370f, 0.370f },
+    { "pickup", 1.720f, -1.620f, 0.852f, 0.380f, 0.380f },
+    { "van", 1.660f, -1.520f, 0.882f, 0.340f, 0.340f },
+    { "boxtruck", 2.620f, -2.250f, 0.960f, 0.450f, 0.450f },
+    { "bus", 3.550f, -2.750f, 1.112f, 0.490f, 0.490f },
+    { "tow", 2.020f, -1.720f, 0.867f, 0.385f, 0.385f },

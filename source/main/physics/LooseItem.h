@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "TrafficCar.h"
 #include "Application.h"
 #include "ForwardDeclarations.h"
 #include "RefCountingObject.h"
@@ -86,6 +87,8 @@ public:
     void               setVisible(bool visible);
     void               Drive(Ogre::Vector3 centre, Ogre::Quaternion rot, Ogre::Vector3 velocity, float yaw_rate); //!< Rig It: moved along a road by a driver (gameplay/Traffic). A knock makes it a loose thing again
     bool               isDriven() const { return m_driven; }
+    CarLooks*          MakeCar(CarLooks::Shape const& shape);               //!< Rig It: a car of the traffic, with wheels and springs up close
+    CarLooks*          GetCar() { return m_car.get(); }
     void               setMaterial(int part, std::string const& name, std::string const& group);
     void               setViewDistance(float metres);
     void               SetIndoors(bool in);                                  //!< Rig It: in a room of gameplay/Interiors, drawn along with it
@@ -126,6 +129,7 @@ private:
     std::vector<Ogre::Entity*> m_extra;                                     //!< see attach()
     Ogre::ColourValue  m_paint[2]; float m_dirt = -1.f;                     //!< for what gets attached later
     std::unique_ptr<DecalSkin> m_decals;
+    std::unique_ptr<CarLooks>  m_car;
 
     // Broad phase, rebuilt every frame
     struct NearTri { Actor* actor; int a, b, c; };

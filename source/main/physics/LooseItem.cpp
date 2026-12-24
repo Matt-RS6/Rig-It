@@ -88,6 +88,10 @@ void LooseItem::setMaterial(int part, std::string const& name, std::string const
 {
     if (m_entity && part < (int)m_entity->getNumSubEntities()) m_entity->getSubEntity(part)->setMaterialName(name, group);
 }
+CarLooks* LooseItem::MakeCar(CarLooks::Shape const& shape)
+{
+    if (!m_car && m_entity && m_node) m_car.reset(new CarLooks(m_node, m_entity, m_entity->getMesh()->getBounds().getCenter(), shape)); return m_car.get();
+}
 void LooseItem::SetIndoors(bool in)
 {
     if (m_indoors == in) return; m_indoors = in; const uint8 q = in ? 11 : (uint8)RENDER_QUEUE_MAIN;
@@ -143,7 +147,7 @@ void LooseItem::CreateVisual()
 void LooseItem::DestroyVisual()
 {
     this->detachAll();
-    m_decals.reset();
+    m_decals.reset(); m_car.reset();
     if (m_entity) { SceneManager* sm = m_entity->_getManager(); m_entity->detachFromParent(); sm->destroyEntity(m_entity); m_entity = nullptr; }
     if (m_node) { SceneManager* sm = m_node->getCreator(); m_node->removeAndDestroyAllChildren(); sm->destroySceneNode(m_node); m_node = nullptr; }
 }

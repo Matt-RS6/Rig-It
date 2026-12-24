@@ -43,6 +43,7 @@ private:
         LooseItemPtr       body;
         std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
         float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
+        CarLooks::Pose     pose; float heave_v = 0.f, pitch_v = 0.f, roll_v = 0.f, climb = 0.f, slope = 0.f, tip = 0.f, went = 0.f, stop_t = 0.f; int shape = 0; //!< on its springs: see Ride()
         Ogre::Vector3      pos, dir; float brake = 0.f; std::vector<Ogre::Vector3> look; bool committed = false, seen = true;       //!< look: where it will be, every 2 m, when a junction is near
     };
 
@@ -58,6 +59,7 @@ private:
     bool         Put(unsigned lane, float s, int model);
     bool         Spawn(Ogre::Vector3 const& around, Ogre::Vector3 const& eye, Ogre::Vector3 const& look);
     void         Place(Car& c, float dt);
+    void         Ride(Car& c, float dt, float yaw, float distance);     //!< Springs, wheels and lamps
     int          Light(int control) const;                              //!< 0 red, 1 yellow, 2 green
     float        Rnd(float a, float b) { return std::uniform_real_distribution<float>(a, b)(m_rng); }
 
@@ -67,6 +69,7 @@ private:
     std::vector<Car>   m_cars;
     std::vector<Obstacle> m_obstacles;
     std::mt19937       m_rng{ 1967 };
+    Ogre::Vector3      m_eye = Ogre::Vector3::ZERO;
     float              m_next_spawn = 0.f, m_target = 0.f, m_count_t = 0.f, m_took = 0.f;
     bool               m_defined = false;
     struct Voice; std::vector<std::shared_ptr<Voice>> m_voices;              //!< The few nearest cars can be heard
