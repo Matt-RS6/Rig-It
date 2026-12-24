@@ -2,7 +2,7 @@
 import pickle, json, time, sys, glob, os, struct
 from common import *
 from scipy.spatial import cKDTree as KD
-import arch, sheets5, ogremesh
+import arch, sheets5, ogremesh, layout
 from arch import C
 T0 = time.time(); OUT = 'out/'; OFF = 50.; px = W/(N-1); rng = np.random.default_rng(5); TILE = 1024.
 tiles, WARM, BEAC, ALLB, count, SG = pickle.load(open('city5.pkl', 'rb')); ROADS = pickle.load(open('roads5.pkl', 'rb')); H = np.load('height_roads.npy').astype(np.float64); SITES = json.load(open('sites.json')); ST = json.load(open('stations.json')); EXITS = json.load(open('exits.json'))
@@ -37,6 +37,12 @@ def surface(V):
     return y
 LAMP = arch.B(); LAMP.prism('metal', 0, 0, -.5, 7.2, .10, .06, 4); LAMP.box('metal', -.05, .05, 7.0, 7.1, -2.1, 0); LAMP.box('metal', -.16, .16, 6.92, 7.08, -2.6, -1.9); L_ = C(4, 4); LAMP.quad('parts', ((-.14, 6.9, -2.55), (.14, 6.9, -2.55), (.14, 6.9, -1.95), (-.14, 6.9, -1.95)), ((L_[0], L_[1]), (L_[2], L_[1]), (L_[2], L_[3]), (L_[0], L_[3])))
 LOTL = arch.B(); LOTL.prism('metal', 0, 0, -.5, 6.2, .10, .07, 4); LOTL.box('metal', -.9, .9, 6.1, 6.24, -.16, .16); [LOTL.quad('parts', ((s_*.6-.26, 6.08, -.14), (s_*.6+.26, 6.08, -.14), (s_*.6+.26, 6.08, .14), (s_*.6-.26, 6.08, .14)), ((L_[0], L_[1]), (L_[2], L_[1]), (L_[2], L_[3]), (L_[0], L_[3]))) for s_ in (-1, 1)]
+DARK = arch.B(); DARK.prism('metalr', 0, 0, -.5, 7.2, .10, .06, 4); DARK.box('metalr', -.05, .05, 7.0, 7.1, -2.1, 0); DARK.box('metalr', -.16, .16, 6.92, 7.08, -2.6, -1.9)
+LR = np.random.default_rng(404); nd = nj = 0; JUNK = [arch.B() for _ in range(4)]
+for x_, z_, r_, h_ in ((0, 0, .34, .5), (.55, .15, .30, .42), (.2, .5, .28, .36)): JUNK[0].prism('roofd', x_, z_, -.05, h_*.6, r_*.8, r_, 6); JUNK[0].prism('roofd', x_, z_, h_*.6, h_, r_, .07, 6)          # bags
+JUNK[1].box('deck', -.35, .35, -.05, .42, -.25, .25, detail=True); JUNK[1].box('deck', .42, .85, -.05, .3, -.2, .3, detail=True); JUNK[1].box('deck', -.2, .25, .42, .72, -.2, .15, detail=True)               # boxes
+for k_ in range(2): JUNK[2].prism('roofd', 0, k_*.12, -.02+k_*.2, .18+k_*.2, .33, .33, 9, cap=True)                                                                                                         # tires
+JUNK[3].box('sideB', -1., 1., -.02, .2, -.5, .5, detail=True); JUNK[3].prism('roofd', 1.3, .2, -.05, .3, .26, .3, 6); JUNK[3].prism('roofd', 1.3, .2, .3, .5, .3, .06, 6)                                    # a mattress
 TAKEN = KD(np.array([[(b[0]+b[1])/2, (b[2]+b[3])/2] for b in ALLB])); nl = 0
 J = []                                               # every junction: roads and directions
 for k, r in enumerate(ROADS):
@@ -52,9 +58,14 @@ for r in ROADS:
         k = int(np.clip(np.searchsorted(s, q), 1, len(s)-1)); a, b = r['xz'][k-1], r['xz'][k]; f = (q-s[k-1])/max(s[k]-s[k-1], 1e-6); t = (b-a)/max(np.linalg.norm(b-a), 1e-6); nn = np.array([-t[1], t[0]])*side; p = a+(b-a)*f; y = r['y'][k-1]+(r['y'][k]-r['y'][k-1])*f; side = -side if r['cls'] == 'arterial' or r['zone'] == 1 else side
         O = p+nn*e; y += (r['bank'][k-1]+(r['bank'][k]-r['bank'][k-1])*f)*e*(nn@np.array([-t[1], t[0]]))
         if (RT.query(O, 6)[0] < e-.4).any() or r['bridge'][k]: continue
-        kit(LAMP, O, np.array([nn[1], -nn[0]]), nn, y); nl += 1; pool(p+nn*(e-2.4), surface, 9.5, t)
+        bad_ = layout.hood(O[0]/W, O[1]/W)[1] if metro else 0.; dead = LR.random() < bad_*.42*(bad_ > .4)        # nobody fixes the lamps down there
+        kit(DARK if dead else LAMP, O, np.array([nn[1], -nn[0]]), nn, y); nl += 1
+        if dead: nd += 1
+        else: pool(p+nn*(e-2.4), surface, 9.5, t)
+        for q_ in range(3 if bad_ > .5 else 0):                    # and nobody picks up the trash
+            if LR.random() < bad_*.5: P_ = O+t*LR.uniform(4, gap-4)+nn*LR.uniform(.1, .7); a_ = LR.uniform(0, 6.28); kit(JUNK[LR.integers(len(JUNK))], P_, np.array([math.cos(a_), math.sin(a_)]), np.array([-math.sin(a_), math.cos(a_)]), y+.02); nj += 1
 for O, y, ex, kind in WARM: kit(LOTL, O, ex, np.array([-ex[1], ex[0]]), y-.1); pool(O, surface, 10., ex); nl += 1
-print(nl, 'lamps, %.0f s' % (time.time()-T0))
+print(nl, 'lamps,', nd, 'of them dark,', nj, 'heaps of trash, %.0f s' % (time.time()-T0))
 # ------------------------------------------------------------------ junctions: bare asphalt in the middle, crossings, stop signs, signals
 par = list(range(len(J)))
 def f_(x):
@@ -319,5 +330,9 @@ tobj.append('set_default_rendering_distance 0')
 POL = [c for c in json.load(open('civic.json')) if c[1] == 'police']      # where people in handcuffs are brought: the road in front of every police station
 POL = ['array<string> POLICE_TOWN = {'+', '.join('"%s"' % c[0] for c in POL)+'};', 'array<vector3> POLICE_AT = {'+', '.join('vector3(%.2f, %.2f, %.2f)' % (c[2]-c[4]*4, c[6]+OFF, c[3]-c[5]*4) for c in POL)+'};']
 HOS = [c for c in json.load(open('civic.json')) if c[1] in ('hospital', 'clinic')]; POL += ['array<string> HOSPITAL_TOWN = {'+', '.join('"%s"' % c[0] for c in HOS)+'};', 'array<vector3> HOSPITAL_AT = {'+', '.join('vector3(%.2f, %.2f, %.2f)' % (c[2]-c[4]*2, c[6]+OFF, c[3]-c[5]*2) for c in HOS)+'};']      # and where you wake up after a bad crash
+PK_ = []                                                  # one numbered space for whoever lives there, at every building that has them: ground floor, not the first one
+for tag, sp in pickle.load(open('parking.pkl', 'rb')):
+    low = min(q[1] for q in sp); g = [q for q in sp if q[1] < low+.5]; q = g[len(g)//2]; PK_.append((q[0], q[1]+OFF, q[2], math.sin(math.radians(q[3])), math.cos(math.radians(q[3])), q[4]))
+POL += ['array<vector3> SPACE_AT = {'+', '.join('vector3(%.2f, %.2f, %.2f)' % q[:3] for q in PK_)+'}, SPACE_DIR = {'+', '.join('vector3(%.3f, 0, %.3f)' % q[3:5] for q in PK_)+'};', 'array<int> SPACE_NO = {'+', '.join(str(q[5]) for q in PK_)+'};']
 K = list(build_homes.HOMES); open('rigit_lots.as', 'w').write('\n'.join(['// Generated by the world tools (city5.py, street5.py): the places for sale. Kinds: rigit_home_kinds.as', '', 'array<int> LOT_KIND = {'+', '.join(str(K.index(l['kind'])) for l in LOTS)+'};', 'array<vector3> LOT_AT = {'+', '.join(v3(l) for l in LOTS)+'};', 'array<float> LOT_YAW = {'+', '.join('%.2ff' % l['yaw'] for l in LOTS)+'}, LOT_COST = {'+', '.join('%.3ff' % l['f'] for l in LOTS)+'};', 'array<string> LOT_TOWN = {'+', '.join('"%s"' % l['town'] for l in LOTS)+'};', *POL, '']))
 open('objects.tobj', 'w').write('\n'.join(tobj)+'\n'); np.save('buildings.npy', np.array(ALLB, np.float32))

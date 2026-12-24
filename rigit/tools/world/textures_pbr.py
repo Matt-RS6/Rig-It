@@ -4,12 +4,13 @@
 import numpy as np, sys
 from PIL import Image
 SRC = '/home/claude/assets/acg/'; OUT = 'out/'; S = 1024
-SETS = {'grass': 'Grass004', 'field': 'Ground037', 'rock': 'Rock030', 'sand': 'Ground054', 'snow': 'Snow006', 'urban': 'Concrete034'}
+SETS = {'grass': 'Grass004', 'field': 'Ground037', 'rock': 'Rock023', 'sand': 'Ground054', 'snow': 'Snow006', 'urban': 'Concrete034'}
 L = lambda id_, m, mode='RGB': np.asarray(Image.open(f'{SRC}{id_}/{id_}_2K-JPG_{m}.jpg').convert(mode).resize((S, S), Image.LANCZOS), np.float32)/255
 for name, id_ in SETS.items():
     import os
     col = L(id_, 'Color'); rough = L(id_, 'Roughness', 'L')
     ao = L(id_, 'AmbientOcclusion', 'L') if os.path.exists(f'{SRC}{id_}/{id_}_2K-JPG_AmbientOcclusion.jpg') else np.ones((S, S), np.float32)
+    if name == 'rock': col = np.clip(col*np.array([1.06, 1.0, .90], np.float32)*.74, 0, 1)           # a warmer gray
     nrm = L(id_, 'NormalGL'); disp = L(id_, 'Displacement', 'L')
     ds = np.dstack([col*(0.55+0.45*ao[..., None]), (1-rough)**2*0.6])
     nh = np.dstack([nrm, disp])

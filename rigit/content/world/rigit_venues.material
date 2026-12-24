@@ -1,0 +1,32 @@
+material rigit_b_v
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_v.png
+        tex_address_mode clamp
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_v_n.png
+        filtering trilinear
+      }
+    }
+  }
+}

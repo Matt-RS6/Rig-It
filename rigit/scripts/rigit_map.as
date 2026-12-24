@@ -235,6 +235,7 @@ void listPlaces()
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
     place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); place(gLift, 6, "Your garage");
+    for (uint i = 0; i < flats.length(); i++) place(flats[i].at, 12, (flats[i].town2 ? "Your townhome in " : "Your apartment in ") + flats[i].town);
     for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name()); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
 }
 

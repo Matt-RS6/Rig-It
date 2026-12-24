@@ -37,7 +37,7 @@ public:
 
 private:
     struct Shape { std::vector<Ogre::Vector3> pos, normal; std::vector<Ogre::Vector2> uv; std::vector<Ogre::uint32> index; };
-    struct Kind  { Shape full, plain; std::string material, name; };
+    struct Kind  { Shape full, plain; std::string material, name; bool still = false; };
     struct Tree  { float x, z; Ogre::uint8 kind, scale, yaw, tint; };
     struct Patch { Ogre::Entity* entity = nullptr; Ogre::MeshPtr mesh; };
     struct Tile  { std::vector<Tree> trees; Patch full, plain; Ogre::SceneNode* node = nullptr; };

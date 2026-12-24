@@ -190,7 +190,7 @@ def shed(out, kind, x0, x1, z0, z1, H, rolls, siding, roof, price, racks, frame_
     c, w, h = rolls[0]; HOMES[kind] = dict(price=price, back=D+5.5, door=None, roll=[(c, z1+.08) if side_roll else (x1+.08, c) for c, _, _ in rolls], rollw=w, rollh=h, air=(ax+.75, z0+1.2), sign=(x1+.6, (frame_door[0]+frame_door[1])/2) if frame_door else (3.2, gd[-1][1]+1.6), bed=None, ward=None, store=(x0+1.35, cz+.65), storelook=(x0+.3, cz+.65), light=(lx-.35, lz+.06), box=(x0-T, x1+T, z0-T, z1+T), size=(D, max(-z0, z1)+2), sideroll=side_roll, drives=[(a-.5, b+.5) for a, b, _, _ in gd])
     HOMES[kind]['panels'] = rollup(w, h, P('steel') if len(rolls) > 1 or side_roll else P('white'), kind, out, len(rolls) == 1 and not side_roll)
 
-TITLE = dict(cottage='Cottage', house='House', garage='Garage', warehouse='Warehouse', annex='Warehouse behind the garage', supply='Corner Supply', outfit='Calder Outfitters', flats='Flat', barn='Torque Barn', diner='Blue Heron Diner', mart='Gas station shop', sheriff="Sheriff's office")
+TITLE = dict(cottage='Cottage', house='House', garage='Garage', warehouse='Warehouse', annex='Warehouse behind the garage', supply='Corner Supply', outfit='Calder Outfitters', flats='Apartment', barn='Torque Barn', diner='Blue Heron Diner', mart='Gas station shop', sheriff="Sheriff's office")
 def write_as(path):
     """what rigit_homes.as has to know, in each building's own frame"""
     K = list(HOMES); v = lambda q: 'vector3(%.2ff, 0, %.2ff)' % tuple(q) if q else 'vector3(0, 0, 0)'; L = ['// Written by rigit/tools/build_homes.py: the kinds of places you can buy, in their own frame: +x to the road, the front wall at x = 0. All zero: it has none.', '']

@@ -7,11 +7,12 @@ def door(p, room, kind, w, top, var=0, plane=0.): p.out(room, 'f', kind, 0, w, 0
 def art(p, k, n=2, sides='lrb'):
     for _ in range(n): p.wall(k, p.r.choice(sides), 'picture')
 # ---------------------------------------------------------------- homes
-def living(p, k, tight=False):
+def living(p, k, tight=False, nap=False):
     r = p.r; x0, x1, z0, z1 = p.rooms[k]['b']; W, D = x1-x0, z1-z0; s = r.choice('lr') if W > 3.6 else 'b'
     if r.random() < .22 and W > 3.4: p.wall(k, s, 'fireplace', .5)
     else: p.wall(k, s, 'tv', .5)
     o = {'l': 'r', 'r': 'l', 'b': 'f'}[s]; got = p.wall(k, o, 'sofa', .5) or p.wall(k, 'b', 'sofa', .5) or p.wall(k, o, 'armchair', .5)
+    if nap and got: x, z, kk = got; dx, dz = R4[kk](0, 1.4); p.pt('sleep', *_in(p, k, x+dx, z+dz), kk*90)      # no bed on this floor: the sofa
     if not tight:
         cx, cz = (x0+x1)/2, (z0+z1)/2; p.mid(k, 'rug', cx, cz, r.choice((0, 1)) if min(W, D) > 2.6 else 0, True) if W > 3 and D > 2.4 else None
         if W > 3.8: p.mid(k, 'coffee_table', cx+(.35 if o == 'r' else -.35), cz, 1)
@@ -79,7 +80,7 @@ def town(seed, sd):
     h = p.room(*m(1.65+IW, 4.02), T, 6.6, 2.6, f, w); p.out(h, 'f', HOUSE, 2.92*sd, 1.1, 0, 2.2, 0, 0.); lv = p.room(*m(.9+IW, 4.02), 6.6+IW, 11.1, 2.6, f, r.choice(WALLS_H)); kt = p.room(*m(-1.65, .9), 6.6+IW, 11.1, 2.6, r.choice(('checker', 'lino', 'tiles')), r.choice(('white', 'mint', 'paleblue')))
     p.link(g, h, 5.6, .9); p.link(h, lv, 2.3*sd, 1.0); p.link(lv, kt, 8.4, 1.5, 2.2); p.windows(lv, 'b', 1, 1.15, .95, 2.25); p.windows(kt, 'b', 1, 1.15, .95, 2.25); o = 'l' if sd > 0 else 'r'
     p.wall(h, 'b', 'stairs', .99 if sd > 0 else .01); p.wall(h, o, 'coats', .3); p.wall(h, o, 'picture', .1); p.wall(g, o, r.choice(('workbench', 'shelving')), .75) if r.random() < .35 else p.mid(g, 'boxes', -1.1*sd, 6.0)
-    kitchen(p, kt, False); living(p, lv, True); return p
+    kitchen(p, kt, False); living(p, lv, True, True); return p
 def cabin(seed):
     p = Plan(seed); k = p.room(-2.4, 5.2, T, 6.2, 2.5, 'pinefloor', 'logs', 'beams'); r = p.r; door(p, k, HOUSE, 1., 2.1); p.windows(k, 'l', 1, 1.2, .8, 2.1); p.windows(k, 'f', 2, 1.2, .8, 2.1); p.wall(k, 'b', 'fireplace', .85); p.wall(k, 'r', 'bed1', .3) and p.pt('sleep', 3.2, 3.2, 90); p.wall(k, 'l', 'stove', .8); p.wall(k, 'l', 'sofa', .3) if False else None; p.wall(k, 'b', 'kitchen', .2); p.mid(k, 'cafe_table', .8, 3.2); p.mid(k, 'armchair', 3.3, 4.1, 0); p.wall(k, 'r', 'bookshelf', .8); p.mid(k, 'rug', 2., 3.6, 0, True); p.wall(k, 'f', 'coats', .9); return p
 def flats(seed, side, w, d):

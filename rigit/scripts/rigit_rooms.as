@@ -12,7 +12,7 @@ const array<string> AT_CHURCH = {"All are welcome. Even truckers.", "Mind the th
 void leaveHost() { if (hostId >= 0) game.removePerson(hostId); hostId = -1; hostRoom = -1; }
 void meetHost(int r)
 {
-    string k = game.roomKind(r); vector3 p = game.roomPoint(r, "host"); if (hostRoom == r || p.length() < 1.f) return; leaveHost(); hostRoom = r; if (mixed(r, dayNo()) % 100 >= (k == "church" || k == "school" ? 80 : 42)) return;
+    string k = game.roomKind(r); vector3 p = game.roomPoint(r, "host"); if (hostRoom == r || p.length() < 1.f || flatKind(k)) return; leaveHost(); hostRoom = r; if (mixed(r, dayNo()) % 100 >= (k == "church" || k == "school" ? 80 : 42)) return;
     vector3 d = pos - p; hostId = game.addPerson("", p + vector3(0, 0.02f, 0), atan2(d.z, d.x)); hostTalk = 1.4f;
 }
 void hostFrame(float dt)

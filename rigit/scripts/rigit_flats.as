@@ -1,0 +1,71 @@
+// Rig It: a place of your own in town. Every apartment you can walk into is for rent by the week or for sale: a bed, a wardrobe, a cabinet, and a numbered space in the
+// lot or the garage next door if the building has one. Included by rigit_game.as. The rooms: gameplay/Interiors, see rigit_rooms.as.
+
+class Flat { vector3 at; string town = "", id = ""; bool owned = false, town2 = false; int until = 0; array<string> store; int space = -1; bool warned = false; }
+array<Flat@> flats; vector3 flatAsk; float flatTick = 0.f; int flatIn = -1; bool flatSaid = false;
+bool flatKind(string k) { return k == "flats" || k == "apartments" || k == "townhome"; }
+bool flatTown = false;                                          // a townhome: no bed downstairs, but a sofa, and a garage of its own
+Flat@ flatAt(vector3 p) { for (uint i = 0; i < flats.length(); i++) if (flat(flats[i].at, p) < 2.f && abs(flats[i].at.y - p.y) < 2.5f) return flats[i]; return null; }
+string whereIs(vector3 p) { string s = placeName(p); return s == "" ? "the country" : s; }
+/// Rough streets are cheap, big buildings are not
+float flatRent(vector3 p) { float r = roughAt(p); int s = spaceNear(p); return floor((hoodAt(p) >= 0 ? 210.f : 130.f) * (1.15f - 0.72f * r) / 5.f) * 5.f + (s >= 0 ? 25.f : 0.f); }
+float rentOf(vector3 p, bool town) { return town ? floor(flatRent(p) * 1.7f / 5.f) * 5.f : flatRent(p); }
+float priceOf(vector3 p, bool town) { return floor(rentOf(p, town) * 52.f / 100.f + 0.5f) * 100.f; }
+int spaceNear(vector3 p) { int b = -1; float bd = 48.f; for (uint i = 0; i < SPACE_AT.length(); i++) { if (abs(SPACE_AT[i].x - p.x) > 60.f) continue; float d = flat(SPACE_AT[i], p); if (d < bd) { bd = d; b = i; } } return b; }
+vector3 bedOf(int room) { return game.roomPoint(room, "sleep"); }
+
+void offerFlats()
+{
+    if (roomNow < 0 || !flatKind(game.roomKind(roomNow)) || tutStep >= 0) { flatIn = -1; return; } vector3 b = bedOf(roomNow); if (b.length() < 1.f) return; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"), side(l.z, 0, -l.x);
+    if (flatIn != roomNow) { flatIn = roomNow; flatTown = game.roomKind(roomNow) == "townhome"; if (@f == null && !flatSaid && !flatTown) { flatSaid = true; say("There's an apartment for rent in here. The papers are in the bedroom", 4.f); } }
+    if (flat(pos, b) > 2.3f || carryId >= 0) { if (@f != null && carryId >= 0 && flat(pos, b) < 2.3f && storable(info(carried()))) offer("flat:in", "Put the " + itemTitle(carriedKind()) + " in your cabinet", 0.1f); return; }
+    if (@f == null) { offer("flat:deal", (flatTown ? "Rent or buy this townhome, from " : "Rent or buy this apartment, from ") + cash(rentOf(b, flatTown)) + " a week", 0.3f); return; }
+    // the bed at your side, the cabinet by the wall at its head, the wardrobe in the other half of the room
+    vector3 d = game.getCameraDirection(); d.y = 0.f; d = d.normalisedCopy(); float bed = -d.dotProduct(side), wall = -d.dotProduct(l); if (flatTown) { float t = bed; bed = wall; wall = t; } if (bed > 0.6f) offer("flat:sleep", "Sleep until morning", 0.2f); else if (wall > 0.5f) offer("flat:store", "Open your cabinet", 0.2f); else if ((flatTown ? d.dotProduct(side) : d.dotProduct(l)) > 0.7f) offer("flat:deal", f.owned ? "The deed" : "The lease: paid until " + WEEK[f.until % 7], 0.2f); else offer("flat:ward", "Open your wardrobe", 0.2f);
+}
+void openFlat(Flat@ f)
+{
+    float rent = rentOf(flatAsk, flatTown), price = priceOf(flatAsk, flatTown); int s = flatTown ? -1 : spaceNear(flatAsk); openMenu("flat", (flatTown ? "TOWNHOME IN " : "APARTMENT IN ") + upper(whereIs(flatAsk))); menuNote = flatTown ? "A living room, a kitchen, and a garage right under it." : "One bedroom, a kitchen, neighbors." + (s >= 0 ? " Comes with parking space number " + SPACE_NO[s] + "." : " Street parking.") + (@f != null ? f.owned ? " It's yours." : " Paid until " + WEEK[f.until % 7] + "." : "");
+    if (@f == null || !f.owned) { menuLine(@f == null ? "Rent it for a week" : "Another week", cash(rent)); menuLine("Buy it", cash(price)); } if (@f != null) menuLine(f.owned ? "Sell it" : "Move out", f.owned ? cash(price * 0.7f) : "");
+}
+void flatChoice(int n)
+{
+    if (n < 0) return; Flat@ f = flatAt(flatAsk); float rent = rentOf(flatAsk, flatTown), price = priceOf(flatAsk, flatTown); closeMenu(); bool buys = (@f == null || !f.owned);
+    if (buys && n < 2)
+    {
+        if (!spend(n == 0 ? rent : price, n == 0 ? "a week's rent" : flatTown ? "the townhome" : "the apartment")) return; bool fresh = @f == null; if (fresh) { @f = Flat(); f.at = flatAsk; f.town = whereIs(flatAsk); f.town2 = flatTown; f.space = flatTown ? -1 : spaceNear(flatAsk); f.until = dayCount; flats.insertLast(f); }
+        if (n == 0) { f.until += 7; good("Paid until " + WEEK[f.until % 7] + " next week" + (fresh ? flatTown ? ". The sofa folds out, more or less" : ". The bed is made" : "")); } else { f.owned = true; good("It's yours. The leak in the kitchen, too"); } play("cash"); saveSoon(); return;
+    }
+    if (@f == null) return; if (f.store.length() > 0) { bad("Take your things out of the cabinet first"); return; } if (f.owned) { float p = floor(price * 0.7f); money += p; good("Sold, +" + cash(p)); } else say("Keys on the bed. Bye"); flats.removeAt(flats.findByRef(f)); saveSoon();
+}
+bool flatAction(string id)
+{
+    if (id.findFirst("flat:") != 0) return false; vector3 b = roomNow < 0 ? vector3(0, 0, 0) : bedOf(roomNow); if (b.length() < 1.f) return true; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"); string w = id.substr(5); if (w == "deal") { flatAsk = b; openFlat(f); return true; } if (@f == null) return true;
+    if (w == "sleep") { bedSide = vector3(l.z, 0, -l.x); bedFoot = b - bedSide * 0.95f + l * 0.42f + vector3(0, 0.62f, 0); bedDir = l * -1.f; if (flatTown) { bedSide = l; bedFoot = b - l * 0.86f + vector3(l.z, 0, -l.x) * 0.72f + vector3(0, 0.5f, 0); bedDir = vector3(-l.z, 0, l.x); } startNap(1, null); }
+    else if (w == "ward") { wardSpot = pos; wardFront = l; @wardHome = null; openWardrobe(); }
+    else if (w == "store") { @stored = f.store; play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
+    else if (w == "in") { @stored = f.store; if (putAway()) play("pick", pos); } return true;
+}
+/// Rent runs out; the landlord is patient for a day
+void flatsFrame(float dt)
+{
+    flatTick -= dt; if (flatTick > 0.f) return; flatTick = 1.f;
+    for (int i = int(flats.length()) - 1; i >= 0; i--)
+    {
+        Flat@ f = flats[i]; if (f.owned) continue; int left = f.until - dayCount; if (left > 0) { f.warned = false; continue; }
+        if (left == 0 || f.warned == false) { if (!f.warned && flashTime <= 0.f) { f.warned = true; bad("The rent for your place in " + f.town + " is due"); } continue; }
+        float r = rentOf(f.at, f.town2); if (money >= r) { money -= r; f.until += 7; f.warned = false; say("-" + cash(r) + "  rent for your place in " + f.town, 4.f); } else if (left < -2 && !(flatIn >= 0 && flat(f.at, pos) < 20.f)) { for (uint k = 0; k < f.store.length(); k++) homeStore.insertLast(f.store[k]); bad("You lost your place in " + f.town + ". Your things are in the cabinet at the garage"); flats.removeAt(i); } saveSoon();
+    }
+    // your parking space
+    for (uint i = 0; i < flats.length() && @me != null; i++) { int s = flats[i].space; if (s < 0 || s >= int(SPACE_AT.length())) continue; float d = flat(SPACE_AT[s], pos); if (d < 60.f && d > 3.f && me.getSpeed() < 14.f && flashTime <= 0.f && flatNear != s) { flatNear = s; say("Your parking space is number " + SPACE_NO[s], 4.f); } else if (d > 160.f && flatNear == s) flatNear = -1; }
+}
+int flatNear = -1;
+void resetFlats() { flats.resize(0); flatIn = -1; flatSaid = false; flatNear = -1; }
+void saveFlats(LocalStorageClass@ d)
+{
+    d.setInt("flats", flats.length()); for (uint i = 0; i < flats.length(); i++) { string k = "flat" + i; Flat@ f = flats[i]; d.setVector3(k + "at", f.at); d.setString(k + "town", f.town); d.setBool(k + "own", f.owned); d.setBool(k + "th", f.town2); d.setInt(k + "till", f.until); string s = ""; for (uint n = 0; n < f.store.length(); n++) s += (n > 0 ? "&" : "") + f.store[n]; d.setString(k + "store", s == "" ? "-" : s); }
+}
+void loadFlats(LocalStorageClass@ d)
+{
+    flats.resize(0); if (!d.exists("flats")) return; int n = d.getInt("flats"); for (int i = 0; i < n && i < 40; i++) { string k = "flat" + i; Flat f; f.at = d.getVector3(k + "at"); f.town = d.getString(k + "town"); f.owned = d.getBool(k + "own"); f.until = d.getInt(k + "till"); f.town2 = d.exists(k + "th") && d.getBool(k + "th"); f.space = f.town2 ? -1 : spaceNear(f.at); string s = d.getString(k + "store"); if (s != "-" && s != "") f.store = s.split("&"); flats.insertLast(f); }
+}

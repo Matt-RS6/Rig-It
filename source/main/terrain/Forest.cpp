@@ -126,7 +126,7 @@ int Forest::Plant(std::string const& mesh_name, std::string const& density_map, 
         Kind kind; MeshPtr mesh = MeshManager::getSingleton().load(name + ".mesh", ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME);
         kind.full = ReadShape(mesh); kind.material = mesh->getSubMesh(0)->getMaterialName(); kind.plain = kind.full;
         if (ResourceGroupManager::getSingleton().resourceExistsInAnyGroup(name + "_far.mesh")) kind.plain = ReadShape(MeshManager::getSingleton().load(name + "_far.mesh", ResourceGroupManager::AUTODETECT_RESOURCE_GROUP_NAME));
-        kind.name = name; m_kinds.push_back(kind);
+        kind.name = name; kind.still = stem.find("_rock") != std::string::npos; m_kinds.push_back(kind);
     }
     const size_t brothers = m_kinds.size() - first;
 
@@ -203,7 +203,7 @@ Forest::Patch Forest::Build(int index, bool full)
         const float tint = 0.70f + 0.24f * (t.tint & 63) / 63.f, warm = ((t.tint >> 6) & 3) / 3.f; ColourValue col(std::min(1.f, tint * (0.88f + 0.16f * warm)), std::min(1.f, tint), std::min(1.f, tint * (1.f - 0.16f * warm)));
         for (size_t i = 0; i < s.pos.size(); i++)
         {
-            Vector3 const& p = s.pos[i]; Vector3 const& q = s.normal[i]; col.a = Math::Clamp(std::hypot(p.x, p.z) * 0.36f - 0.06f, 0.f, 1.f) * Math::Clamp(p.y * 0.16f, 0.f, 1.f);    // how far the wind moves it
+            Vector3 const& p = s.pos[i]; Vector3 const& q = s.normal[i]; col.a = Math::Clamp(std::hypot(p.x, p.z) * 0.36f - 0.06f, 0.f, 1.f) * Math::Clamp(p.y * 0.16f, 0.f, 1.f); if (kind.still) col.a = 0.f;    // how far the wind moves it
             v.push_back({ foot.x + (p.x * c + p.z * n) * k, foot.y + p.y * k, foot.z + (p.z * c - p.x * n) * k, q.x * c + q.z * n, q.y, q.z * c - q.x * n, VertexElement::convertColourValue(col, m_colour_type), s.uv[i].x, s.uv[i].y });
         }
         for (uint32 i : s.index) idx.push_back(base + i);

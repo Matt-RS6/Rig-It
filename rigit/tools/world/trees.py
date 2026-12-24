@@ -75,6 +75,7 @@ put('b_oak', bark('Bark001', .85), 0, 1024); put('b_pine', bark('Bark014', 1.0, 
 bi = bark('Bark007', 1.25, (1.02, 1., 1.06))
 for _ in range(26): x, y, w = rng.integers(0, 110), rng.integers(4, 250), rng.integers(8, 34); cv2.ellipse(bi, (int(x), int(y)), (int(w), int(rng.integers(1, 4))), 0, 0, 360, (.16, .16, .17, 1), -1, cv2.LINE_AA)
 put('b_birch', bi, 384, 1024)
+ROCK_SRC = '/home/claude/assets/acg/Rock023/Rock023_2K-JPG_Color.jpg'; rk = cv2.resize(cv2.imread(ROCK_SRC).astype(np.float32)/255, (256, 256), interpolation=cv2.INTER_AREA)*np.array([.50, .555, .59], np.float32); put('rock', np.dstack([rk, np.ones((256, 256), np.float32)]), 0, 1280)
 put('grass', tuft(blade, 44, 11), 512, 1024); put('grass2', tuft(blade+wild, 40, 12, .7), 768, 1024); put('dry', tuft(seed_+wild+seed_, 26, 13, .45, hi=(.6, 1.)), 1024, 1024); put('weed', tuft(box+blade, 20, 14, .9, hi=(.4, .85)), 1280, 1024)
 # ---------------------------------------------------------------- the trees: (points, normals, uv) of quads and triangles
 class T:
@@ -127,6 +128,35 @@ def pinetree(seed, H, R, r0):
     lobes.append((P(H*.95), R*.42, .8)); crown(t, lobes, ['pine'], R*.95, 52, g, P(H*.66), .6); return t
 def shrub(seed, r, h, cells, n):
     g = np.random.default_rng(seed); t = T(); lobes = [((g.normal(0, r*.35), h*.48, g.normal(0, r*.35)), r*.72, h/r*.62) for _ in range(3)]; crown(t, lobes, cells, r*1.05, n, g, (0, 0, 0), .5); return t
+def boulder(seed, r, flat_=.75, cuts=11, fine=1):
+    """a lump with corners knocked off: a ball pressed against planes, a third of it under the ground"""
+    g = np.random.default_rng(seed); q = (1+5**.5)/2; V = [unit(p) for p in ((-1,q,0),(1,q,0),(-1,-q,0),(1,-q,0),(0,-1,q),(0,1,q),(0,-1,-q),(0,1,-q),(q,0,-1),(q,0,1),(-q,0,-1),(-q,0,1))]
+    F = [(0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1)]
+    for _ in range(fine):
+        mid = {}; G = []
+        def m_(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in mid: mid[k] = len(V); V.append(unit(V[a]+V[b]))
+            return mid[k]
+        for a, b, c in F: x, y, z = m_(a, b), m_(b, c), m_(c, a); G += [(a, x, z), (x, b, y), (z, y, c), (x, y, z)]
+        F = G
+    P = np.array(V)*g.uniform(.94, 1.06, (len(V), 1))
+    for _ in range(cuts): n = unit(g.normal(0, 1, 3)*np.array([1, .8, 1])); d = g.uniform(.52, .86); over = np.maximum(P@n-d, 0); P -= over[:, None]*n
+    P *= np.array([r*g.uniform(.8, 1.15), r*flat_, r*g.uniform(.8, 1.15)]); P[:, 1] += r*flat_*.32; t = T(); u0, v0, u1, v1 = CELL['rock']; w = u1-u0
+    for f in F:
+        a, b, c = (P[i] for i in f); n = np.cross(b-a, c-a); n /= np.linalg.norm(n)+1e-9; n = n if n@(a+b+c-3*np.array([0, r*flat_*.32, 0])) > 0 else -n; ax = [(2, 1), (0, 2), (0, 1)][int(np.argmax(np.abs(n)))]; k = len(t.v)
+        for p in (a, b, c): t.v.append((*p, *unit(n+unit(p)*.35), u0+w*(.5+.46*p[ax[0]]/(r*1.25)), v0+w*(.5-.46*(p[ax[1]]-(r*flat_*.32 if ax[1] == 1 else 0))/(r*1.25))))
+        t.f.append((k, k+1, k+2) if np.cross(b-a, c-a)@n > 0 else (k, k+2, k+1))
+    return t
+def pebble(seed, r, flat_):
+    """the same from far away: eleven points"""
+    g = np.random.default_rng(seed); t = T(); u0, v0, u1, v1 = CELL['rock']; w = u1-u0; h = r*flat_
+    for y, q in ((-.6*h, .80), (.75*h, .78)):
+        for i in range(5): a = i*2*math.pi/5+g.uniform(-.2, .2); x, z = math.cos(a), math.sin(a); k = r*q*g.uniform(.85, 1.1); t.v.append((x*k, y*g.uniform(.8, 1.1), z*k, *unit((x, .45 if y > 0 else .1, z)), u0+w*(.1+.16*i), v0+w*(.2 if y > 0 else .8)))
+    t.v.append((g.uniform(-.2, .2)*r, h*1.12, g.uniform(-.2, .2)*r, 0, 1, 0, u0+w*.5, v0+w*.05))
+    for i in range(5): j = (i+1) % 5; t.f += [(i, 5+i, j), (j, 5+i, 5+j), (5+i, 10, 5+j)]
+    return t
+ROCKS = {'rock': (71, 1.25, .78), 'rock_2': (72, .85, .62), 'rock_3': (74, 1.7, .95)}
 KIND = {'oak': broad(21, 11.0, 4.8, ['oak', 'oak2'], 2.7, 104, 'b_oak', .36, .4, .92, .24, 7), 'oak_2': broad(22, 13.5, 4.2, ['elm'], 2.6, 104, 'b_spruce', .33, tall=1.25), 'oak_3': broad(23, 10.5, 3.9, ['maple'], 2.5, 92, 'b_oak', .29, tall=1.12), 'oak_4': broad(24, 9.0, 4.9, ['oak2', 'oak'], 2.6, 100, 'b_oak', .40, .8, .80, .20, 8),
         'birch': broad(31, 12.0, 2.7, ['birch'], 2.1, 78, 'b_birch', .17, .6, 1.5, .28, 7, .6), 'birch_2': broad(32, 10.0, 2.4, ['birch'], 1.9, 66, 'b_birch', .14, .9, 1.45, .26, 6, .6), 'spruce': spruce(41, 15.0, 3.0, .26), 'spruce_2': spruce(42, 12.0, 2.7, .22, .5, 15), 'spruce_3': spruce(43, 17.5, 2.8, .28, 1.4, 20),
         'pine': pinetree(51, 14.5, 3.6, .30), 'pine_2': pinetree(52, 12.0, 3.3, .27), 'bush': shrub(61, 1.25, 1.7, ['bush'], 15), 'bush_2': shrub(62, 1.5, 2.2, ['elm', 'bush'], 16), 'bush_3': shrub(63, .95, 1.1, ['bush'], 11)}
@@ -150,6 +180,8 @@ def far(n, pic=None):
     return t
 SIZE['spruce_2'] = tuple(np.array([[np.abs(np.array([v[:3] for v in KIND['spruce_2'].v])[:, [0, 2]]).max()], [max(v[1] for v in KIND['spruce_2'].v)]]).ravel())
 if __name__ == '__main__':
+    for n, (s_, r_, f_) in ROCKS.items(): boulder(s_, r_, f_).write(n); pebble(s_, r_, f_).write(n+'_far')
+    c_ = boulder(71, 1.25, .78, 11, 0); c_.write('rock_coll')
     for n, t in KIND.items(): t.write(n); print('%-9s %4d triangles' % (n, len(t.f)))
     for n, *_ in FAR: far(n).write(n+'_far')
     far('spruce_2', 'spruce').write('spruce_2_far')

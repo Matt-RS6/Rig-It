@@ -342,7 +342,7 @@ void RoR::Terrain::initLight()
 void RoR::Terrain::initFog()
 {
     if (m_sight_range >= UNLIMITED_SIGHTRANGE)
-        App::GetGfxScene()->GetSceneManager()->setFog(FOG_NONE);
+        App::GetGfxScene()->GetSceneManager()->setFog(FOG_NONE, ColourValue::White, 0.f); // Rig It: no density either, our shaders go by that alone
     else
         App::GetGfxScene()->GetSceneManager()->setFog(FOG_LINEAR, m_def->ambient_color, 0.000f, m_sight_range * 0.65f, m_sight_range*0.9);
 }

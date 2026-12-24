@@ -1195,6 +1195,17 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpLayer(
     // generate UV
     outStream << "	float2 uv" << layer << " = layerUV" << uvIdx << uvChannels << ";\n";
 
+    // Rig It: rock on a cliff is looked at from the side, or the texture would run down it in long streaks. Layers of stone lie across it.
+    const bool rock = layer > 0 && tt == HIGH_LOD && terrain->getLayerTextureName(layer, 0).find("rock") != String::npos;
+    if (rock)
+    {
+        const float tile = 0.55f / terrain->getLayerWorldSize(layer), ws = terrain->getWorldSize();
+        outStream << "	float3 rkN = abs(normal); float rkSide = saturate((0.86 - rkN.y) * 5.0); float rkTurn = saturate((rkN.x - rkN.z) * 4.0 + 0.5);\n"
+                  << "	float2 rkAt = uvMisc.xy * " << ws << ";\n"
+                  << "	float2 rkUv = float2(rkTurn > 0.5 ? rkAt.y : rkAt.x, -position.y) * " << tile << ";\n"
+                  << "	float2 rkUvA = float2(rkAt.x, -position.y) * " << tile << "; float2 rkUvB = float2(rkAt.y, -position.y) * " << tile << ";\n";
+    }
+
     // calculate lighting here if normal mapping
     if (prof->isLayerNormalMappingEnabled())
     {
@@ -1211,6 +1222,8 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpLayer(
             outStream << "	TSnormal = expand(tex2D(normtex" << layer << ", uv" << layer << ")).rgb;\n";
         else
             outStream << "	TSnormal = float3(0, 0, 1);\n";
+        if (rock && layer < BUMPY_LAYERS)
+            outStream << "	TSnormal = lerp(TSnormal, expand(tex2D(normtex" << layer << ", rkUv)).rgb, rkSide);\n";
         outStream << "	TShalfAngle = normalize(TSlightDir + TSeyeDir);\n";
         outStream << "	litResLayer = lit(dot(TSlightDir, TSnormal), dot(TShalfAngle, TSnormal), scaleBiasSpecular.z);\n";
         if (!layer)
@@ -1222,6 +1235,12 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateFpLayer(
     // sample diffuse texture
     outStream << "	float4 diffuseSpecTex" << layer
         << " = tex2D(difftex" << layer << ", uv" << layer << ");\n";
+    if (rock)
+    {
+        outStream << "	float rkBand = tex2D(difftex" << layer << ", float2(dot(rkAt, float2(0.0007, 0.0008)), position.y * 0.0037)).g * 1.6 + tex2D(difftex" << layer << ", rkAt * 0.0023 + float2(position.y * 0.0021, 0.37)).g * 0.8;\n"
+                  << "	float3 rkHue = lerp(float3(0.62, 0.60, 0.60), float3(1.34, 1.26, 1.12), saturate((rkBand - 0.62) * 1.25));\n"
+                  << "	diffuseSpecTex" << layer << " = lerp(diffuseSpecTex" << layer << ", lerp(tex2D(difftex" << layer << ", rkUvA), tex2D(difftex" << layer << ", rkUvB), rkTurn) * float4(rkHue, 1.0), rkSide);\n";
+    }
 
     // apply to common
     if (!layer)
