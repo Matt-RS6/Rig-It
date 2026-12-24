@@ -222,8 +222,9 @@ void Character::update(float dt)
         const float pace = m_pace * (1.f - 0.58f * m_crouch);
 
         // gravity force is always on
-        position.y += m_character_v_speed * dt;
-        m_character_v_speed += dt * -9.8f;
+        const float fall = std::min(dt, 0.05f); // Rig It: in a slow picture he sank into the road and got thrown back out
+        position.y += m_character_v_speed * fall;
+        m_character_v_speed += fall * -9.8f;
 
         // Trigger script events and handle mesh (ground) collision
         Vector3 query = position;
