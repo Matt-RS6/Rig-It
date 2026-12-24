@@ -263,8 +263,8 @@ for x in (-L, L): rod(sub, M('steel'), (x, 0, 0), (x, H_+.05, 0), .03)
 write_mesh(os.path.join(IT, 'rigit_tent.mesh'), sub)
 for n in ('fred', 'fgold', 'fblue', 'fgreen', 'fwhite'):
     sub = {}
-    for i in range(110):
-        y = 1-2*(i+.5)/110; r = math.sqrt(1-y*y); a = i*2.39996; d = (r*math.cos(a), y, r*math.sin(a)); q = .86+.14*((i*37) % 11)/10; rod(sub, 'rigit_it_g_'+n, tuple(v*q*.90 for v in d), tuple(v*q for v in d), .022)
+    for i in range(170):
+        y = 1-2*(i+.5)/170; r = math.sqrt(1-y*y); a = i*2.39996; d = (r*math.cos(a), y, r*math.sin(a)); q = .86+.14*((i*37) % 11)/10; rod(sub, 'rigit_it_g_'+n, tuple(v*q*.90 for v in d), tuple(v*q for v in d), .011)
     write_mesh(os.path.join(IT, f'rigit_marker_{n}.mesh'), sub)
 sub = {}; rod(sub, 'rigit_it_g_fgold', (0, -1, 0), (0, 0, 0), .12); write_mesh(os.path.join(IT, 'rigit_marker_rocket.mesh'), sub)
 

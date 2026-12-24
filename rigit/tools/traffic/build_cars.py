@@ -172,6 +172,13 @@ def firetruck():
         for s_ in (-1, 1): arch(m, x, s_*w/2, .60); wheel(m, x, s_*(w/2+.012), .51, .30 if x > 0 else .52)
     lamps(m, 4.40, -4.30, w, .92, .90, plate=False); mirrors(m, 4.2, 1.6, w); m.write('firetruck')
 firetruck()
+def fast(m):                                                          # two stripes, a wing, a scoop
+    for s_ in (-1, 1):
+        z0, z1 = s_*.10, s_*.30; P = lambda pts: [m.poly('white', [V(a[0], a[1]+.006, z0), V(b[0], b[1]+.006, z0), V(b[0], b[1]+.006, z1), V(a[0], a[1]+.006, z1)], V(0, 1, 0)) for a, b in zip(pts, pts[1:])]
+        P([(2.22, .705), (.72, .858), (.56, .884)]); P([(-.22, 1.31), (-1.03, 1.31)]); P([(-1.80, .930), (-2.14, .921)])
+        m.box('paint', V(-2.12, .92, s_*.62), V(-2.02, 1.09, s_*.66))
+    m.box('paint', V(-2.24, 1.09, -.80), V(-1.96, 1.125, .80)); m.box('trim', V(1.05, .83, -.09), V(1.55, .885, .09))
+car('coupe', 4.6, 1.86, [(2.22, .24), (2.30, .50), (2.24, .70), (.72, .85), (.52, .88), (-1.55, .93), (-2.16, .92), (-2.26, .60), (-2.20, .26)], (.62, -1.80, -.20, -1.05, .89, 1.31, 1.66, 1.20), (1.38, -1.30), r=.33, ww=.26, belt=.89, doors=(.66, -.66), posts=(.60,), yf=.60, extra=fast)
 pal, glo = Image.new('RGB', (64, 64)), Image.new('RGB', (64, 64))
 for k, n in enumerate(KEY): pal.paste(PAL[n], (k % 4*16, k//4*16, k % 4*16+16, k//4*16+16)); glo.paste(GLOW.get(n, (0, 0, 0)), (k % 4*16, k//4*16, k % 4*16+16, k//4*16+16))
 pal.save(OUT+'rigit_cars.png'); glo.save(OUT+'rigit_cars_n.png')

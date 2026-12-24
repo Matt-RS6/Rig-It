@@ -9,10 +9,22 @@ const array<float> FOOD_X = {-88.f, -61.f, -34.f, -7.f, 20.f}, GAME_X = {-79.f, 
 const array<string> FF = {"Corn dog", "Funnel cake", "Lemonade"}; const array<float> FF_COST = {5, 6, 3};
 array<int> crowd; float crowdLook = 0.f, fairSaid = 0.f; int saidDay = -1;
 
+// ---- floodlights: over the booths, over the ring, at the gate, or over the start of the drag strip. Whichever place you are at
+array<int> flood; const array<float> FL_X = {-22.f, -68.f, 72.f, 0.f}, FL_Z = {74.f, 74.f, 100.f, 30.f}, FL_R = {30.f, 30.f, 34.f, 24.f};
+void floodFrame()
+{
+    float dark = darkness(), a = flat(pos, FAIR_GATE), b = flat(pos, DRAG_START); bool strip = b < a, on = dark > 0.05f && (strip ? b < 420.f : a < 420.f && fairOpen()); if (!on && flood.length() == 0) return;
+    if (flood.length() == 0) for (uint i = 0; i < 4; i++) flood.insertLast(game.addLamp(pos, color(0.6f, 0.58f, 0.52f, 1), 58.f));
+    for (uint i = 0; i < 4; i++)
+    {
+        game.setLamp(flood[i], on); if (!on) { game.lightPool("flood" + i, "rigit_spot", pos, fwd, 0, 1, 1, 1, 0.f); continue; } vector3 c = strip ? DRAG_START + dgAlong() * (i * 32.f - 26.f) : fairAt(FL_X[i], FL_Z[i]); float r = strip ? 26.f : FL_R[i], k = 0.16f + 0.62f * dark;
+        game.aimLamp(flood[i], c + vector3(0, 9.f, 0), vector3(0, 0, 0)); game.tintLamp(flood[i], color(k, k * 0.96f, k * 0.86f, 1)); vector3 d(1, 0, 0); game.lightPool("flood" + i, "rigit_spot", c - d * r, d, 0.f, r * 2.f, r * 2.f, r * 2.f, dark * 0.75f);
+    }
+}
 void fairFrame(BeamClass@ t, float dt)
 {
     float d = flat(pos, FAIR_GATE); bool open = fairOpen(); if (story && tutStep < 0 && saidDay != dayCount && weekend() && game.getHour() > 9.f && game.getHour() < 20.f) { saidDay = dayCount; if (flashTime <= 0.f) say(dayCount % 7 == 5 ? "Saturday: county fair, demolition derby, fireworks at 9" : "Sunday: county fair, demolition derby, car show until 5", 6.f); }
-    fireworksFrame(dt); if (d > 700.f && crowd.length() == 0 && dbState == 0) return; crowdLook -= dt;
+    fireworksFrame(dt); floodFrame(); if (d > 700.f && crowd.length() == 0 && dbState == 0) return; crowdLook -= dt;
     if (crowdLook <= 0.f)
     {
         crowdLook = 0.6f; if ((!open || d > 260.f) && crowd.length() > 0) { for (uint i = 0; i < crowd.length(); i++) letGo(crowd[i]); crowd.resize(0); }
@@ -139,6 +151,6 @@ bool campAction(string id, BeamClass@ t)
     if (id == "camptent") { if (!spend(12, "the camp site")) return true; int p = nearSpot(CAMP_PAD, 3.8f); if (p < 0) return true; hideNode(tentNode); @tentNode = null; tentAt = p; play("bed_down", pos, 0.6f); say("It stands. Two poles left over, but it stands"); saveSoon(); return true; }
     if (id == "campsleep") { startNap(3, null); return true; } return false;
 }
-void resetFair() { crowd.resize(0); saidDay = shownDay = -1; shells.resize(0); dbCar.resize(0); dbSmoke.resize(0); swingT = -1.f; fireAt = tentAt = fireLamp = -1; @fireWood = null; @fireFlame = null; @tentNode = null; }
+void resetFair() { flood.resize(0); crowd.resize(0); saidDay = shownDay = -1; shells.resize(0); dbCar.resize(0); dbSmoke.resize(0); swingT = -1.f; fireAt = tentAt = fireLamp = -1; @fireWood = null; @fireFlame = null; @tentNode = null; }
 void saveFun(LocalStorageClass@ d) { d.setFloat("dgBest", dgBest); for (uint i = 0; i < trBest.length(); i++) d.setFloat("trial" + i, trBest[i]); d.setInt("shown", shownDay); d.setInt("tent", tentAt); d.setInt("fire", fireLeft > 0.f ? fireAt : -1); }
 void loadFun(LocalStorageClass@ d) { if (!d.exists("dgBest")) return; dgBest = d.getFloat("dgBest"); for (uint i = 0; i < trBest.length(); i++) if (d.exists("trial" + i)) trBest[i] = d.getFloat("trial" + i); shownDay = d.getInt("shown"); tentAt = d.getInt("tent"); fireAt = d.getInt("fire"); if (tentAt >= int(CAMP_PAD.length())) tentAt = -1; if (fireAt >= int(CAMP_RING.length())) fireAt = -1; if (fireAt >= 0) fireLeft = 700.f; }

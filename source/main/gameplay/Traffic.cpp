@@ -30,7 +30,7 @@ static const char* const PACK_GROUP = "RigItItemsRG";
 struct Model { const char* name; float l, h, w, kg; float share; int colours; };
 static const Model MODELS[] = { { "sedan", 4.75f, 1.42f, 1.84f, 1350.f, 30.f, 14 }, { "hatch", 4.05f, 1.43f, 1.74f, 1050.f, 17.f, 14 }, { "wagon", 4.8f, 1.46f, 1.84f, 1450.f, 12.f, 14 }, { "suv", 4.8f, 1.78f, 1.94f, 1950.f, 13.f, 14 },
     { "pickup", 5.45f, 1.74f, 1.98f, 1900.f, 15.f, 14 }, { "van", 5.15f, 2.02f, 2.0f, 1950.f, 7.f, 14 }, { "boxtruck", 7.2f, 3.05f, 2.34f, 5200.f, 4.f, 4 }, { "bus", 10.9f, 3.02f, 2.52f, 11000.f, 2.f, 3 }, { "tow", 6.1f, 1.95f, 2.0f, 2900.f, 0.7f, 14 },
-    { "police", 4.8f, 1.60f, 1.84f, 1750.f, 0.f, -1 }, { "ambulance", 5.95f, 2.8f, 2.25f, 3900.f, 0.f, -8 }, { "firetruck", 9.05f, 2.95f, 2.5f, 14500.f, 0.f, -4 } };   // colours < 0: always this one
+    { "police", 4.8f, 1.60f, 1.84f, 1750.f, 0.f, -1 }, { "ambulance", 5.95f, 2.8f, 2.25f, 3900.f, 0.f, -8 }, { "firetruck", 9.05f, 2.95f, 2.5f, 14500.f, 0.f, -4 }, { "coupe", 4.65f, 1.31f, 1.90f, 1420.f, 3.f, 14 } };   // colours < 0: always this one
 static const int MODEL_N = sizeof(MODELS) / sizeof(MODELS[0]);
 static const CarLooks::Shape SHAPES[] = {
 #include "TrafficModels.inl"
