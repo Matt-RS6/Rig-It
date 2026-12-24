@@ -34,7 +34,8 @@ class Section:
     def body(s, mesh, nodes, dx=0., dy=0.): s.flex.append((mesh, list(nodes), dx, dy))
 
 SEC = []
-LOCK = float(os.environ.get('RIG_LOCK', .245))                      # how far the steering arms travel: 38 degrees at the inner wheel
+LOCK = float(os.environ.get('RIG_LOCK', .275))                      # how far the steering arms travel: 32 degrees
+RACK = float(os.environ.get('RACK', .04))                           # the rack sits behind the arms: tie rod and arm only line up at 70 degrees, so a bump can't throw a wheel over to the other side of that point
 def section(cond): s = Section(cond); SEC.append(s); return s
 
 # ---------------------------------------------------------------- the frame, four lengths
@@ -62,7 +63,7 @@ def build_frame(n):
         t = section(f'f{n}&{c}')
         for sd, g in SIDE:
             M = []; o = 'L' if sd == 'R' else 'R'
-            for k, x, y, z in (('LF',-.22,.36,.38),('LR',.22,.36,.38),('UF',-.18,.58,.36),('UR',.18,.58,.36),('ST',0,.92,.50),('RK',.17,.455,.371)):
+            for k, x, y, z in (('LF',-.22,.36,.38),('LR',.22,.36,.38),('UF',-.18,.58,.36),('UR',.18,.58,.36),('ST',0,.92,.50),('RK',RACK,.455,.371)):
                 M.append(f'fr_{k}{sd}')
                 if k != 'ST': t.node(M[-1], x, y-L, z*g, 7, 'c')
                 elif not L: nd(M[-1], x, y, z*g, 7, 'c')
@@ -161,18 +162,22 @@ for n in range(4):
     section(f'exhaust&!exhaust_s&f{n}').body('exhaust_%d' % n, fr); section(f'exhaust_s&f{n}').body('exhaust_s_%d' % n, fr); q = section(f'exhaust&f{n}'); pipe = {'ex_T': (XR(n)-.30,.41,TIP*.97), 'ex_D': (XR(n)-.42,.41,TIP*.70)}       # the end of the tailpipe, where the smoke comes out
     for k, at in pipe.items(): q.node(k, *at, 2)
     q.beam('ex_T','ex_D','mount'); bolt(n, q, pipe); q.line('exhausts', 'ex_T, ex_D, 1, default'); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
-    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.1))
+    for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.32))
 for sd, g in SIDE:
     for c, L, q in LIFT:
         s = section(f'hub_{sd}&{c}'); H = {}
-        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70-T_('ACK', .036))): H[f'h{sd}_{k}'] = (x, y-L, z*g)
+        for k, x, y, z in (('BL',0,.26,.70),('BU',0,.54,.68),('AI',0,.39,.725),('AO',0,.39,.965),('SA',.17,.39,.70-T_('ACK', .048))): H[f'h{sd}_{k}'] = (x, y-L, z*g)
         for k, p in H.items(): s.node(k, *p, 14 if k[-2:] in ('AI','AO') else 9)
         s.mesh(H, 'susp')
         for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
-        s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-LOCK*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i'); s.contact += [f'h{sd}_AO', f'h{sd}_BL']
+        s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-LOCK*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], (0,.92,.50*g), 1, L)}, 1.0, i')
+        if RACK < .1:                                      # steering stops, as on a real knuckle: 40 to 50 degrees either way
+            p = H[f'h{sd}_SA']; a, b = math.dist(p, (-.22,.36-L,.38*g)), math.dist(p, (.22,.36-L,.38*g))
+            s.line('stops', f'h{sd}_SA, fr_LF{sd}, 1, 1, {(a-.36)/a:.3f}, 0.4, 1.0, i'); s.line('stops', f'h{sd}_SA, fr_LR{sd}, 1, 1, 0.6, {(.425-b)/b:.3f}, 1.0, i')
+        s.contact += [f'h{sd}_AO', f'h{sd}_BL']
         s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL'], dy=-L); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU'], dy=-L); s.body('knuckle_'+sd, H, dy=-L); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'], dy=-L)
         section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']+([f'fr_UR{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'] if L else [])); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
-    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', .95))
+    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', 1.05))
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}

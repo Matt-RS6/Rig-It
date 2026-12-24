@@ -635,17 +635,24 @@ void Actor::CalcHydros()
     //direction
     if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling && !(ar_vehicle_ai && ar_vehicle_ai->isActive()))
     {
-        // Rig It: a key is all or nothing, a driver isn't. Full lock at walking pace; faster than that no further than the front tires can
-        // still bite (0.7 g), plus whatever it takes to catch a slide. The wheel goes over smoothly and comes back by itself
-        const float v = ar_nodes[0].Velocity.length(), LOCK = 36.f, BASE = 3.1f;
-        float most = Math::ATan2(BASE * 7.f, std::max(1.f, v * v)).valueDegrees() * 1.25f;
-        if (v > 4.f)
+        // Rig It: a key is all or nothing, a driver isn't. Full lock at walking pace; faster than that the front wheels point only as far away from
+        // where the front axle is going as a tire still bites, and less than that once the tail steps out, down to steering into the slide.
+        // The wheel goes over smoothly and comes back by itself
+        const float PULL = 4.f, TAIL = 3.f, LOCK = 36.f, v = ar_nodes[0].Velocity.length(); float most = LOCK, want = ar_hydro_dir_command;
+        if (v > 3.f && !ar_parking_brake)
         {
-            const Vector3 ahead = this->getDirection(), going = ar_nodes[0].Velocity / v, right = ahead.crossProduct(Vector3::UNIT_Y); const float along = Math::Clamp(ahead.dotProduct(going), -1.f, 1.f);
-            if (along > 0.f && right.dotProduct(going) * ar_hydro_dir_command > 0.f) most += Math::ACos(along).valueDegrees() * 1.2f; // into the slide, not further round
+            const Vector3 ahead = this->getDirection(), right = ahead.crossProduct(Vector3::UNIT_Y).normalisedCopy(); float x0 = -1e9f, x1 = 1e9f; Vector3 vf = ar_nodes[0].Velocity, vr = vf;
+            for (int i = 0; i < ar_num_wheels; i++) { const node_t* n = ar_wheels[i].wh_axis_node_0; if (!n) continue; const float x = n->RelPosition.dotProduct(ahead); if (x > x0) { x0 = x; vf = n->Velocity; } if (x < x1) { x1 = x; vr = n->Velocity; } }
+            if (vf.dotProduct(ahead) > 2.f && vr.dotProduct(ahead) > 0.f)
+            {
+                const float front = Math::ATan2(vf.dotProduct(right), vf.dotProduct(ahead)).valueDegrees(), rear = Math::ATan2(vr.dotProduct(right), vr.dotProduct(ahead)).valueDegrees();
+                m_steer_front += (front - m_steer_front) * 0.01f; m_steer_rear += (rear - m_steer_rear) * 0.01f; // 50 ms: a bump must not turn the wheel
+                const float side = want < 0.f ? -1.f : 1.f, out = -side * m_steer_rear, bite = PULL + 1.7f * Math::Clamp((22.f - v) / 8.f, 0.f, 1.f) + 34.f * Math::Clamp((8.5f - v) / 5.f, 0.f, 1.f);
+                if (want != 0.f) { most = Math::Clamp(side * m_steer_front + bite * Math::Clamp(1.f - (out - TAIL) / 4.f, 0.f, 1.f), -20.f, LOCK); want = std::min(std::abs(want), most / LOCK) * side; }
+                else if (std::abs(m_steer_rear) > TAIL) want = m_steer_front / LOCK * Math::Clamp((std::abs(m_steer_rear) - TAIL) / 5.f, 0.f, 0.7f); // nobody holds it: the front wheels trail along
+            }
         }
-        const float want = ar_hydro_dir_command * Math::Clamp(most / LOCK, 0.03f, 1.f), diff = want - ar_hydro_dir_state;
-        const float rate = std::abs(want) > std::abs(ar_hydro_dir_state) && want * ar_hydro_dir_state >= 0.f ? 1.9f : 2.4f;
+        const float diff = want - ar_hydro_dir_state, rate = std::abs(want) > std::abs(ar_hydro_dir_state) && want * ar_hydro_dir_state >= 0.f ? 1.9f : 2.4f;
         ar_hydro_dir_state += Math::Clamp(diff * 7.f, -rate, rate) * PHYSICS_DT; if (std::abs(ar_hydro_dir_state) < 1e-4f && want == 0.f) ar_hydro_dir_state = 0.f;
     }
     else if (ar_hydro_dir_state != 0 || ar_hydro_dir_command != 0)
