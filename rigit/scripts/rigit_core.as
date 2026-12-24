@@ -243,7 +243,8 @@ void drawTag(string id, vector3 at3, string label, color c)
     if (ImGui::Begin(id, open, WF | 512)) ImGui::TextColored(c, text);
     endPanel();
 }
-void drawMark() { if (menuId != "") return; if (markLabel != "") drawTag("rigit_mark", markAt, markLabel, C_GOLD); if (hasWay) drawTag("rigit_way", wayPoint(), "Waypoint", color(0.55f, 0.75f, 1, 1)); }
+const float TAG_REACH = 609.6f;      // 2,000 feet; from further away the compass shows the way
+void drawMark() { if (menuId != "") return; if (markLabel != "" && flat(pos, markAt) < TAG_REACH) drawTag("rigit_mark", markAt, markLabel, C_GOLD); if (hasWay && flat(pos, wayPoint()) < TAG_REACH) drawTag("rigit_way", wayPoint(), "Waypoint", color(0.55f, 0.75f, 1, 1)); }
 void mark(vector3 at, string label)
 {
     markAt = at; markLabel = label;

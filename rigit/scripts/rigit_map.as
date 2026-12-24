@@ -157,7 +157,9 @@ float routeMinutes() { float s = 0.f; for (int i = routeAt; i < int(routeP.lengt
 // ---------------------------------------------------------------- drawing
 
 vector2 vC; float vS = 0.04f; vector2 vA, vB, vM;       // the view being drawn: centre (m), pixels per metre, corners, middle on screen
-vector2 toMap(vector2 w) { return (w - vC) * vS + vM; }
+float vTurn = 0.f;            // the small map turns with you; the big one never does
+vector2 turned(vector2 d) { float c = cos(vTurn), n = sin(vTurn); return vector2(d.x * c - d.y * n, d.x * n + d.y * c); }
+vector2 toMap(vector2 w) { return vTurn == 0.f ? (w - vC) * vS + vM : turned((w - vC) * vS) + vM; }
 vector2 fromMap(vector2 s) { return (s - vM) / vS + vC; }
 array<int> visBig, visMini; float visT = 0.f; vector2 visC; float visS = 0.f;
 void pickVisible(array<int>@ outp, float margin)
@@ -331,23 +333,57 @@ void mapPanel(vector2 a, vector2 s)
 // ---------------------------------------------------------------- the small map in the corner
 
 float miniS = 0.f;
+/// About two blocks each way, a little more at highway speed
 void drawMini()
 {
     if (!mapReady || (@me == null && (flat(pos, gLift) < 12.f || @homeIn != null))) return;
     DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vA = vector2(26 * U, DS.y - 26 * U - side); vB = vA + vector2(side * 1.18f, side); vM = (vA + vB) * 0.5f; vC = v2(pos);
-    float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.62f : clamp(0.42f - v * 0.0095f, 0.16f, 0.42f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
+    float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
     ImGui::Begin("rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
-    visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 90.f); }
-    drawView(visMini, true);
+    visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 260.f); }
+    float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
     if (plP.length() == 0) listPlaces();
     for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14)) { if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
-    arrow(vM, heading(), 13.f, color(1, 1, 1, 1));
+    arrow(vM, -1.5707963f, 13.f, color(1, 1, 1, 1));
+    vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
     vector2 to; if (gpsTarget(to) && routeP.length() > 1) { string s = kmText(routeKm * 1000.f); vector2 b = ImGui::TextSize(F_BOLD, 20 * U, s) + vector2(18, 8) * U; vector2 a(vA.x + 3 * U, vB.y - b.y - 2 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 20 * U, a + vector2(9, 4) * U, rgb(0x7db4ff), s); }
     dl.PopClipRect(); ImGui::End();
+    vTurn = 0.f;
+}
+/// The time, on the corner of the small map, or alone where there is none
+void drawClock()
+{
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 12.f || @homeIn != null)); string s = clockText(); vector2 b = ImGui::TextSize(F_BOLD, 24 * U, s) + vector2(20, 10) * U, a(26.f * U, map ? DS.y - 276.f * U - b.y - 6.f * U : DS.y - 26.f * U - b.y);
+    ImGui::SetNextWindowPos(a - vector2(4, 4)); ImGui::SetNextWindowSize(b + vector2(8, 8)); bool open = true; ImGui::Begin("rigit_clock", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
+    dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 24 * U, a + vector2(10, 5) * U, rgb(0xffffff), s); ImGui::End();
+}
+/// The strip at the top: which way you look, and where the job, the waypoint and your truck are
+const array<string> WIND = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+float bearingTo(vector2 d) { float b = atan2(d.x, -d.y) * 57.29578f; return b < 0.f ? b + 360.f : b; }
+float turnTo(float b, float from) { float d = b - from; while (d > 180.f) d -= 360.f; while (d < -180.f) d += 360.f; return d; }
+void compassPin(vector2 at, float look, float w, vector2 c, color col)
+{
+    vector2 d = at - v2(pos); if (d.length() < 12.f) return; float x = clamp(turnTo(bearingTo(d), look) / 62.f, -1.f, 1.f) * w; vector2 p = c + vector2(x, 23.f * U);
+    dl.AddTriangleFilled(p + vector2(0, -9) * U, p + vector2(8, 5) * U, p + vector2(-8, 5) * U, col);
+}
+void drawCompass()
+{
+    if (napAt != 0) return; DS = game.getDisplaySize(); U = DS.y / 1080.f; vector3 f = game.getCameraDirection(); float look = bearingTo(vector2(f.x, f.z)), w = 290.f * U; vector2 c(DS.x * 0.5f, 34.f * U);
+    ImGui::SetNextWindowPos(c - vector2(w + 20.f * U, 30.f * U)); ImGui::SetNextWindowSize(vector2(w * 2.f + 40.f * U, 78.f * U)); bool open = true; ImGui::Begin("rigit_compass", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
+    dl.AddRectFilled(c - vector2(w + 10.f * U, 18.f * U), c + vector2(w + 10.f * U, 16.f * U), rgb(0x14191d, 0.55f), 5 * U);
+    for (int i = 0; i < 24; i++)
+    {
+        float d = turnTo(i * 15.f, look); if (abs(d) > 62.f) continue; float x = d / 62.f * w, fade = clamp((62.f - abs(d)) / 14.f, 0.f, 1.f); vector2 p = c + vector2(x, 0);
+        if (i % 3 == 0) txtMid(F_HEAD, i % 6 == 0 ? 25 : 18, p, i == 0 ? rgb(0xf4c95c, fade) : rgb(0xffffff, fade), WIND[i / 3]); else dl.AddLine(p + vector2(0, -5) * U, p + vector2(0, 5) * U, rgb(0xffffff, 0.45f * fade), 2.f * U);
+    }
+    BeamClass@ t = actorById(truckId); if (@t != null && @me == null) compassPin(v2(t.getVehiclePosition()), look, w, c, color(1, 1, 1, 0.9f));
+    if (markLabel != "") compassPin(v2(markAt), look, w, c, C_GOLD); if (hasWay) compassPin(way, look, w, c, rgb(0x5aa0ff));
+    dl.AddTriangleFilled(c + vector2(0, -14) * U, c + vector2(-6, -23) * U, c + vector2(6, -23) * U, color(1, 1, 1, 0.95f));
+    ImGui::End();
 }
 void edgePin(vector2 w, int cx, int cy, float s) { vector2 c = toMap(w); float m = s * 0.5f * U; c.x = clamp(c.x, vA.x + m, vB.x - m); c.y = clamp(c.y, vA.y + (cy == 1 ? s * U * 0.9f : m), vB.y - m); if (cy == 1) pin(cx, c, s); else icon(cx, cy, c, s); }

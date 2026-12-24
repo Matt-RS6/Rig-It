@@ -109,12 +109,17 @@ static std::string PaceText(Pace const& p) { return fmt::format("{:.0f} fps, slo
 // For us: what a picture is made of. Start the game with RIGIT_COUNT=1 in the environment
 struct DrawCount : public Ogre::RenderObjectListener
 {
-    std::map<std::string, std::pair<int, size_t>> seen; std::map<Ogre::Renderable*, int> one; bool on = false;
+    std::map<std::string, std::pair<int, size_t>> seen; std::map<Ogre::Renderable*, int> one; std::map<std::string, int> family; bool on = false;
     void notifyRenderSingleObject(Ogre::Renderable* r, const Ogre::Pass* pass, const Ogre::AutoParamDataSource*, const Ogre::LightList*, bool) override
     {
         if (!on) return;
         Ogre::RenderOperation op; r->getRenderOperation(op); const size_t n = op.useIndexes && op.indexData ? op.indexData->indexCount : op.vertexData ? op.vertexData->vertexCount : 0;
         auto& e = seen[(r->getMaterial() ? r->getMaterial()->getName() : std::string("?")) + " / " + (pass->getParent()->getParent()->getName() == (r->getMaterial() ? r->getMaterial()->getName() : std::string()) ? "" : "shadow") + fmt::format(" pass {}", pass->getIndex())]; e.first++; e.second += n / 3; one[r]++;
+        // the same by family and distance, to see what a town costs
+        Ogre::SubEntity* part = dynamic_cast<Ogre::SubEntity*>(r); const std::string m = r->getMaterial() ? r->getMaterial()->getName() : "?"; const bool shadow = pass->getParent()->getParent()->getName() != m;
+        std::string f = m.compare(0, 8, "rigit_b_") == 0 ? "town" : m.find("rigit_paint_v") == 0 || m.find("[Instance") != std::string::npos || m.find("rigit_ck") == 0 ? "truck" : m.find("OgreTerrain") == 0 ? "land" : m.find("rigit_leaf") == 0 ? "trees" : m.find("rigit_grass") == 0 ? "grass" : m.find("road") == 0 ? "roads" : m.find("rigit_car") == 0 || m.find("rigit_paint_i") == 0 ? "cars and items" : m.find("rigit_ps") == 0 || m.find("Passer") == 0 ? "people" : "other " + m.substr(0, 9);
+        if (part && !shadow) { const float d = part->getParent()->getWorldBoundingBox(false).distance(App::GetCameraManager()->GetCamera()->getDerivedPosition()); f += d < 500.f ? " <500" : d < 1200.f ? " <1200" : d < 2300.f ? " <2300" : " far"; }
+        family[(shadow ? "shadow " : "") + f]++;
     }
 };
 
@@ -128,7 +133,7 @@ void BugReport::NotePace(float dt)
         if (count->on)
         {
             count->on = false; std::vector<std::pair<int, std::string>> top; for (auto& e : count->seen) top.push_back({ e.second.first, fmt::format("{} {:.0f}k {}", e.second.first, e.second.second / 1e3f, e.first) });
-            std::sort(top.rbegin(), top.rend()); std::string o; for (size_t i = 0; i < top.size() && i < 22; i++) o += "\n      " + top[i].second; int most = 0; for (auto& e : count->one) most = std::max(most, e.second); LOG(fmt::format("[RigIt] drawn: {} things, one up to {} times", count->one.size(), most) + o); count->seen.clear(); count->one.clear(); wait = 0;
+            std::sort(top.rbegin(), top.rend()); std::string o; for (size_t i = 0; i < top.size() && i < 22; i++) o += "\n      " + top[i].second; int most = 0; for (auto& e : count->one) most = std::max(most, e.second); LOG(fmt::format("[RigIt] drawn: {} things, one up to {} times", count->one.size(), most) + o); { std::vector<std::pair<int, std::string>> fam; for (auto& e : count->family) fam.push_back({ e.second, e.first }); std::sort(fam.rbegin(), fam.rend()); std::string l; for (auto& e : fam) l += fmt::format("{} {}, ", e.first, e.second); LOG("[RigIt] families: " + l); count->family.clear(); } count->seen.clear(); count->one.clear(); wait = 0;
         }
         else if (++wait > 100)
         {

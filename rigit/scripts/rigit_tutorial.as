@@ -10,7 +10,7 @@ void endTutorial()
 {
     tutStep = -1; unmark();
     openMenu("done", "OPEN FOR BUSINESS");
-    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTires, brakes and shocks wear out, and tires lose air, so keep an eye on them: the compressor is by the paint shelf. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow home.\n\nWhen the garage gets too small: grey houses on the map (M) are for sale, orange bags are stores you can walk into.";
+    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTires, brakes and shocks wear out, and tires lose air, so keep an eye on them: the compressor is by the paint shelf. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow truck or a taxi.\n\nWhen the garage gets too small: grey houses on the map (M) are for sale, orange bags are stores you can walk into.";
     saveSoon();
 }
 /// The first thing a new game asks, and what F7 asks for as long as the tour runs
@@ -33,8 +33,7 @@ void skipTour()
     {
         bool home = flat(t.getVehiclePosition(), gLift) < 6.f; vector3 at = home ? garagePoint(-1.42f, 0) : t.getVehiclePosition() + vector3(0, 0.3f, 0); float yaw = GARAGE_YAW;
         if (home && @l != null && liftHeight(l) > 0.02f) runLift(l, -1);
-        int old = truckId; game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); t.carryTo(at + vector3(0, 300.f, 0), quaternion(1, 0, 0, 0)); removeActor(old);
-        BeamClass@ n = spawnRigAt(rig, at, yaw); if (@n == null) return; @t = n; truckId = rig.id; t.setParkingBrake(true); lastPosOk = false;
+        BeamClass@ n = freshTruck(at, yaw, f); if (@n == null) return; @t = n;
     }
     applyRig(rig, t); setFuel(t, f); if (money < 400.f) money = 400.f;
     openMenu("done", "OPEN FOR BUSINESS"); menuNote = "The garage is yours, and so is the pickup on the lift. If it's up, Q at the yellow box lets it down.\n\nThe job board on the wall has work. R takes out the wrench, M opens the map, and the computer sells parts."; saveSoon();

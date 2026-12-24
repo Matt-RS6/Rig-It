@@ -39,10 +39,11 @@ void dinerChoice(int n)
 void openMart(Place@ a)
 {
     @counterOf = a; onCounter.resize(0); openMenu("mart", "GAS STATION SHOP"); menuNote = "Pumps are outside. Coffee is fresh, the jerky is not.";
+    if (truckAtShop(pos)) { onCounter.insertLast("repairs"); menuLine("Repairs on your truck", "parts + labor"); }
     onCounter.insertLast("food0"); menuLine(FOOD[0], cash(FOOD_COST[0])); onCounter.insertLast("food3"); menuLine(FOOD[3], cash(FOOD_COST[3]));
     for (uint i = 0; i < MART.length(); i++) { onCounter.insertLast(MART[i]); menuLine(kindName(MART[i]), cash(kindCost(MART[i]))); }
 }
-void martChoice(int n) { if (n < 0 || n >= int(onCounter.length())) { closeMenu(); return; } if (onCounter[n].findFirst("food") == 0) { eat(parseInt(onCounter[n].substr(4))); return; } counterChoice(n); }
+void martChoice(int n) { if (n < 0 || n >= int(onCounter.length())) { closeMenu(); return; } if (onCounter[n] == "repairs") { openRepairs(); return; } if (onCounter[n].findFirst("food") == 0) { eat(parseInt(onCounter[n].substr(4))); return; } counterChoice(n); }
 
 // ---- the sheriff's desk: law work only ----
 void openSheriff(Place@ a)

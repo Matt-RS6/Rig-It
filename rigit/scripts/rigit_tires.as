@@ -31,9 +31,9 @@ void wearTires(Rig@ r, BeamClass@ t, float km, float speed, bool braking)
     {
         int s = S_WHEEL[i]; if (!r.has(s)) continue; float p = psiOf(r.psi[i]), k = p < 28.f ? 1.f + (28.f - p) * 0.10f : p > 42.f ? 1.4f : 1.f; int w = wheelNo(t, i);
         float slip = w >= 0 && t.isWheelOnGround(w) ? clamp(abs(abs(t.getWheelSpin(w)) - speed), 0.f, 30.f) : 0.f; if (slip < 1.2f) slip = 0.f;
-        r.cond[s] = clamp(r.cond[s] - km * 0.0035f * k - (braking && speed > 5.f ? km * 0.02f : 0.f) - slip * frameTime * 0.00022f - (p < 6.f && speed > 4.f ? km * 0.45f : 0.f), 0.f, 1.f);
+        r.cond[s] = clamp(r.cond[s] - km * 0.0007f * k - (braking && speed > 5.f ? km * 0.003f : 0.f) - slip * frameTime * 0.00003f - (p < 6.f && speed > 4.f ? km * 0.06f : 0.f), 0.f, 1.f);
         // a nail, a shard, a pothole. A bald tire finds them all
-        float bald = 1.f - r.cond[s], risk = km * (0.0035f + 0.05f * bald * bald * bald) * (p < 20.f ? 2.5f : 1.f);
+        float bald = 1.f - r.cond[s], risk = km * (0.00012f + 0.012f * bald * bald * bald * bald * bald) * (p < 20.f ? 1.5f : 1.f);      // a good set: once in a thousand miles or so
         if (tutStep < 0 && !holed(r.psi[i]) && p > 8.f && game.rangeRandom(0.f, 1.f) < risk) { r.psi[i] += HOLE; play("hiss", pos, 0.7f); say("Something sharp on the road. The " + W_NAME[i] + " tire is losing air", 5.f); saveSoon(); }
         if (r.cond[s] <= 0.f && p > 10.f && speed > 8.f && !holed(r.psi[i])) { r.psi[i] = HOLE; play("tire_pop", pos, 1.f); bad("The " + W_NAME[i] + " tire blew out"); saveSoon(); }
     }

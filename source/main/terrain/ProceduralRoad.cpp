@@ -30,12 +30,48 @@
 
 #include <Ogre.h>
 #include <OgreLodStrategy.h>
+#include <cmath>
+#include <cstring>
 #include <map>
+#include <unordered_map>
 
 using namespace Ogre;
 using namespace RoR;
 
 static int id_counter = 0;
+
+/// Rig It: does somebody drive where this pillar would stand? Bridges got one every few yards, no matter what runs below.
+/// The lanes of the traffic know every road (rigit_traffic.bin, see gameplay/Traffic); they are read once per terrain, for the first bridge.
+static std::unordered_map<int64_t, std::vector<float>> s_driven; static bool s_driven_read = false;
+static int64_t DrivenCell(float x, float z) { return ((int64_t)std::floor(x * 0.5f) << 32) ^ (uint32)(int)std::floor(z * 0.5f); }
+static bool SomebodyDrivesHere(Vector3 const& at)
+{
+    if (!s_driven_read)
+    {
+        s_driven_read = true; const String group = App::GetGameContext()->GetTerrain()->getTerrainFileResourceGroup();
+        if (ResourceGroupManager::getSingleton().resourceExists(group, "rigit_traffic.bin"))
+        {
+            DataStreamPtr f = ResourceGroupManager::getSingleton().openResource("rigit_traffic.bin", group); struct { char tag[4]; uint32 version, count; } head;
+            if (f->read(&head, 12) == 12 && memcmp(head.tag, "RITR", 4) == 0 && head.version == 1 && head.count < 200000) for (uint32 i = 0; i < head.count; i++)
+            {
+                unsigned char a[4]; uint16 n[2]; int32 node; f->read(a, 4); f->read(n, 4); if (f->read(&node, 4) != 4) break; Vector3 last;
+                for (int k = 0; k < n[0]; k++)
+                {
+                    float q[3]; f->read(q, 12); const Vector3 p(q[0], q[1], q[2]); const int steps = k ? 1 + (int)(p.distance(last) / 1.5f) : 1;
+                    for (int j = 1; j <= steps; j++) { const Vector3 m = k ? last + (p - last) * ((float)j / steps) : p; std::vector<float>& c = s_driven[DrivenCell(m.x, m.z)]; if (c.empty() || std::abs(c.back() - m.y) > 0.5f) c.push_back(m.y); }
+                    last = p;
+                }
+                f->skip(4 * n[1]);
+            }
+        }
+    }
+    for (float x = -2.5f; x < 2.6f; x += 1.25f) for (float z = -2.5f; z < 2.6f; z += 1.25f)
+    {
+        if (x * x + z * z > 6.8f) continue; auto it = s_driven.find(DrivenCell(at.x + x, at.z + z)); if (it == s_driven.end()) continue;
+        for (float y : it->second) if (y < at.y - 2.5f && y > at.y - 60.f) return true;
+    }
+    return false;
+}
 
 // ---- Rig It: roads in tiles ----------------------------------------------------------------------
 namespace {
@@ -105,6 +141,7 @@ static int MakeRoadPiece(String const& name, RoadTile& t, SceneNode* parent, boo
 
 void ProceduralRoad::endTiles(SceneNode* parent)
 {
+    s_driven.clear(); s_driven_read = false;
     s_collecting = false; std::map<std::pair<int, int>, RoadTile> wide; std::map<std::pair<int, int>, std::vector<int>> in; std::map<std::pair<int, int>, AxisAlignedBox> boxes;
     for (auto& entry : s_tiles)
     {
@@ -326,6 +363,8 @@ void ProceduralRoad::addBlock(Vector3 pos, Quaternion rot, RoadType type, float 
 
             if (pillartype == 2)
                 width2 = 0.2;
+
+            if (builtpillars && width2 >= 0.2 && SomebodyDrivesHere(middle)) builtpillars = false; // Rig It
 
             if (width2 >= 0.2 && builtpillars)
             {

@@ -32,6 +32,7 @@
 #include "rigit_lift.as"
 #include "rigit_tow.as"
 #include "rigit_push.as"
+#include "rigit_help.as"          // tow truck, taxi, repairs
 #include "rigit_shop.as"
 #include "rigit_shop_art.as"      // product pictures (generated)
 #include "rigit_computer.as"
@@ -42,7 +43,7 @@
 #include "rigit_law.as"            // repo work, bail jumpers, house clear-outs
 #include "rigit_tutorial.as"
 
-bool ready = false; string mapName = ""; float recover = 0.f; bool enterTold = false;
+bool bareView = false, ready = false; string mapName = ""; float recover = 0.f; bool enterTold = false;
 
 void main() {}
 
@@ -188,7 +189,7 @@ bool overLift(BeamClass@ t)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
+    db.setInt("version", 2); db.setBool("goodTires", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     vector3 axle = fromTruck(t, vector3(0, -rig.rideUp(), 0)); float turned = truckYaw(t); bool onLift = overLift(t); if (onLift) { bool nose_in = cos((turned - GARAGE_YAW) * 0.0174533f) < 0.f; vector3 l = axle - garagePoint(0, 0); axle = garagePoint(nose_in ? clamp(l.dotProduct(gx()), 0.4f, 2.6f) : clamp(l.dotProduct(gx()), -2.6f, -0.4f), 0); turned = GARAGE_YAW + (nose_in ? 180.f : 0.f); }
@@ -243,6 +244,7 @@ void load()
         stage = 1; string h = db.exists("jobHome") ? db.getString("jobHome") : ""; if (job.type != J_BOUNTY) { job.src = -1; for (uint i = 0; i < homes.length(); i++) if (homes[i].id == h) job.src = i; } if (job.src < 0 || (job.type == J_BOUNTY && job.src >= int(POLICE_AT.length()))) { Job none; job = none; stage = 0; } else { dropKeys(); startLawJob(); }
     }
     else dropKeys();
+    if (!db.exists("goodTires")) { bool poor = false; for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) continue; if (holed(rig.psi[i]) || psiOf(rig.psi[i]) < 28.f || rig.cond[S_WHEEL[i]] < 0.7f) poor = true; rig.psi[i] = PSI_GOOD; rig.cond[S_WHEEL[i]] = max(rig.cond[S_WHEEL[i]], 0.9f); } if (poor) good("Four good tires, on the house. The old ones wore out far too fast"); }
 }
 
 /// A save from before the ladder-frame truck: same truck, same wear, whatever was off stays off
@@ -328,7 +330,7 @@ void frameStep(float dt)
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
         if (act != "") { doAction(act, t); forgetSpots(); @t = workTruck(); }      // the markers were about how it was before
-        pushFrame(story ? truckHere() : t, dt); walkHints(t); drawSpots(); drawBar(); drawDip();
+        pushFrame(story ? truckHere() : t, dt); walkHints(t); helpFrame(dt); drawSpots(); drawBar(); drawDip();
     }
     else
     {
@@ -336,10 +338,11 @@ void frameStep(float dt)
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) { wearTruck(me, dt); tiresFrame(me, dt); } lvOffer();
         updateTutorial(dt); updateJob(dt); offerNap(me);
         string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act) && !lawAction(act)) hitchAction(act, me);
-        if (screen == SCR_NONE) { drawDash(me); drawCluster(me); cabFrame(me, dt); }
-        if (story) towHome(me, dt);
+        bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
+        helpFrame(dt);
     }
-    if (screen == SCR_MAP) runMap(dt); else { drawTop(); drawMark(); drawPrompt(); drawMini(); }
+    if (screen == SCR_MAP) runMap(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
+    else { drawTop(); if (story) drawCompass(); drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     if (story) { saveTimer -= dt; if (saveTimer <= 0.f) { saveTimer = 20.f; save(); } }
 }
 /// Sandbox: whatever pickup is around becomes the one you can work on
@@ -378,6 +381,8 @@ void menuChoice(int n)
     else if (menuId == "tour") tourChoice(n);
     else if (menuId == "diner") dinerChoice(n);
     else if (menuId == "mart") martChoice(n);
+    else if (menuId == "help") helpChoice(n);
+    else if (menuId == "repairs") repairChoice(n);
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }
     else closeMenu();
 }
@@ -389,20 +394,4 @@ void walkHints(BeamClass@ t)
     Rig@ r = rigOf(t);
     if (tool == T_WRENCH) { if (@aim == null && d < 2.6f) sideHint = raised(t) || !inGarage(pos) ? "R: put the wrench away" : "Raise the truck to get at what's under it    R: put the wrench away"; return; }
     if (d < 2.6f) sideHint = !r.has(S_CAB) ? "No cab on it    R: wrench" : !r.has(S_SEAT) ? "No seat to sit on    R: wrench" : !hasKeys ? "Locked. The keys must be around here somewhere" : upOnLift(t) ? "Lower the lift to get in    R: wrench" : "ENTER: get in    R: wrench    M: map";
-}
-/// Hold Backspace: a tow back to the garage, truck set upright
-void towHome(BeamClass@ t, float dt)
-{
-    if (t.getInstanceId() != truckId || !inputs.isKeyDown(KC_BACKSPACE)) { recover = 0; return; }
-    recover += dt; offId = "tow"; offHold = 0; offText = "Calling a tow home, $50  " + barText(recover / 2.f);
-    if (recover < 2.f) return;
-    recover = -3.f; if (money >= 50) money -= 50; else money = 0;
-    vector3 at = garagePoint(17, 0, 0.1f);
-    float f = fuelIn(t); int old = truckId;
-    if (job.type != J_NONE && !job.first) failJob("Towed home, job lost"); else if (job.first) { failJob("Towed home. Halvorsen will wait"); }
-    game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
-    removeActor(old);
-    BeamClass@ n = spawnRigAt(rig, at, GARAGE_YAW); if (@n == null) return;
-    truckId = rig.id; setFuel(n, f < 3.f ? 3.f : f); n.setParkingBrake(true); lastPosOk = false;
-    game.setPersonPosition(garagePoint(13, 4)); good("Home again. The tow driver said nothing, but you could tell");
 }

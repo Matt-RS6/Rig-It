@@ -161,7 +161,7 @@ void Actor::setWheelPressure(int wheel, float pressure)
         }
     }
     pressure = Math::Clamp(pressure, 0.f, 1.6f); if (std::abs(pressure - w.air) < 0.004f) return;
-    w.air = pressure; const float k = 0.012f + 0.988f * std::pow(pressure, 1.4f), d = 1.f + 0.5f * std::max(0.f, 1.f - pressure);
+    w.air = pressure; const float k = 0.05f + 0.95f * std::pow(pressure, 1.4f), d = 1.f + 1.4f * std::max(0.f, 1.f - pressure); // a flat one still has its rubber: softer than that, it jumped about and shook the truck to bits
     for (size_t i = 0; i < w.beams.size(); i++) { ar_beams[w.beams[i]].k = w.stiff[i].first * k; ar_beams[w.beams[i]].d = w.stiff[i].second * d; }
     this->rigitStir();
 }
@@ -239,6 +239,20 @@ void Actor::wakeUp()
 {
     if (ar_state == ActorState::LOCAL_SLEEPING) ar_state = ActorState::LOCAL_SIMULATED;
     ar_sleep_counter = 0.f;
+}
+
+float Actor::getBent(int third)
+{
+    float lo = 1e9f, hi = -1e9f; for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) { lo = std::min(lo, ar_nodes_spawn_offsets[i].x); hi = std::max(hi, ar_nodes_spawn_offsets[i].x); }
+    int all = 0; float bent = 0.f;
+    for (int i = 0; i < ar_num_beams; i++)
+    {
+        const beam_t& b = ar_beams[i];
+        if (!b.p1 || !b.p2 || b.bm_inter_actor || b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.refL < 0.02f || b.p1->nd_tyre_node || b.p2->nd_tyre_node || b.p1->nd_rim_node || b.p2->nd_rim_node) continue;
+        const float x = (ar_nodes_spawn_offsets[b.p1->pos].x + ar_nodes_spawn_offsets[b.p2->pos].x) * 0.5f; if (Math::Clamp((int)((x - lo) / std::max(0.1f, hi - lo) * 3.f), 0, 2) != third) continue;
+        all++; if (b.bm_broken) bent += 1.f; else bent += Math::Clamp((std::abs(b.L / b.refL - 1.f) - 0.004f) / 0.03f, 0.f, 1.f);
+    }
+    return all > 0 ? bent / all : 0.f;
 }
 
 void Actor::pushBy(Vector3 const& force, float steer)

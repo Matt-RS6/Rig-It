@@ -128,6 +128,12 @@ BeamClass@ spawnRigAt(Rig@ r, vector3 at, float yaw)
     EngineClass@ e = t.getEngine(); if (@e != null && e.isRunning()) e.switchOff();
     @actors = game.getAllTrucks(); applyRig(r, t); return t;
 }
+/// A straight, whole truck with the same parts takes the place of your old one. The old one goes up and away first, two trucks in one spot blow apart
+BeamClass@ freshTruck(vector3 at, float yaw, float gallonsAtLeast = 0.f)
+{
+    BeamClass@ t = actorById(truckId); float f = 0.f; if (@t != null) { f = fuelIn(t); if (@me != null && me.getInstanceId() == truckId) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); t.carryTo(at + vector3(0, 300.f, 0), quaternion(1, 0, 0, 0)); removeActor(truckId); }
+    BeamClass@ n = spawnRigAt(rig, at, yaw); if (@n == null) return null; truckId = rig.id; n.setParkingBrake(true); lastPosOk = false; setFuel(n, max(f, gallonsAtLeast)); return n;
+}
 /// Bring the vehicle in line with its list of parts. Everything that stays on stays exactly where and how it is.
 BeamClass@ refit(Rig@ r, string fresh = "")
 {

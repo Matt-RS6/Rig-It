@@ -1204,13 +1204,13 @@ void CameraManager::UpdateCameraBehaviorVehicle()
 	m_cam_dist_min = std::min(m_cct_player_actor->getMinimalCameraRadius() * 2.0f, 33.0f);
 
 	// Rig It: hung on the middle of the truck the view shook with the engine, every bump and every pebble. This follows a steady drive exactly and irons out what is shorter than a blink
-	const Vector3 at = m_cct_player_actor->getPosition(); const double dt = std::max(0.0005f, std::min(m_cct_dt, 0.1f)), keep = std::exp(-dt / 0.14);
+	const Vector3 at = m_cct_player_actor->getPosition(); const double dt = App::GetGameContext()->GetActorManager()->GetTimeOfLastFrame() /* not the clock: with uneven frames the truck slid back and forth in the picture */, keep = std::exp(-dt / 0.14);
 	if (m_truck_view_of != m_cct_player_actor->ar_instance_id || Vector3((float)m_truck_view[0], (float)m_truck_view[1], (float)m_truck_view[2]).squaredDistance(at) > 9.f)
 	{
 		m_truck_view_of = m_cct_player_actor->ar_instance_id;
 		for (int i = 0; i < 3; i++) { m_truck_view[i] = at[i]; m_truck_view_speed[i] = m_cct_player_actor->getVelocity()[i]; }
 	}
-	else for (int i = 0; i < 3; i++)
+	else if (dt > 0.0) for (int i = 0; i < 3; i++)
 	{
 		const double guess = m_truck_view[i] + m_truck_view_speed[i] * dt, off = at[i] - guess;
 		m_truck_view[i] = guess + (1.0 - keep * keep) * off; m_truck_view_speed[i] += (1.0 - keep) * (1.0 - keep) * off / dt;

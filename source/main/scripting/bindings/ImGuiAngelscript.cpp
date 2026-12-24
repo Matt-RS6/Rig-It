@@ -85,6 +85,13 @@ static void RigItAddPath(ImDrawList* dl, CScriptArray const& pts, int first, int
     if (buf.size() > 1) dl->AddPolyline(buf.data(), (int)buf.size(), RigItColor(col), false, thickness);
 }
 
+/// Rig It: everything drawn since vertex number `from` turns round `centre`
+static void RigItTurn(ImDrawList* dl, int from, Ogre::Vector2 const& centre, float angle)
+{
+    const float c = std::cos(angle), n = std::sin(angle);
+    for (int i = std::max(0, from); i < dl->VtxBuffer.Size; i++) { ImVec2& v = dl->VtxBuffer[i].pos; const float x = v.x - centre.x, y = v.y - centre.y; v.x = centre.x + x * c - y * n; v.y = centre.y + x * n + y * c; }
+}
+
 void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
 {
     // ENUMS (global namespace)
@@ -237,6 +244,8 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
     engine->RegisterObjectMethod("ImDrawList", "void AddRectGradient(const vector2&in p_min, const vector2&in p_max, const color&in top, const color&in bottom)", asFUNCTIONPR([](ImDrawList* dl, Vector2 const& a, Vector2 const& b, ColourValue const& t, ColourValue const& m) { dl->AddRectFilledMultiColor(ImVec2(a.x, a.y), ImVec2(b.x, b.y), RigItColor(t), RigItColor(t), RigItColor(m), RigItColor(m)); }, (ImDrawList*, Vector2 const&, Vector2 const&, ColourValue const&, ColourValue const&), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void PushClipRect(const vector2&in p_min, const vector2&in p_max, bool intersect = true)", asFUNCTIONPR([](ImDrawList* dl, Vector2 const& a, Vector2 const& b, bool i) { dl->PushClipRect(ImVec2(a.x, a.y), ImVec2(b.x, b.y), i); }, (ImDrawList*, Vector2 const&, Vector2 const&, bool), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void PopClipRect()", asFUNCTIONPR([](ImDrawList* dl) { dl->PopClipRect(); }, (ImDrawList*), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "int VtxCount()", asFUNCTIONPR([](ImDrawList* dl) { return dl->VtxBuffer.Size; }, (ImDrawList*), int), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void Turn(int from, const vector2&in centre, float angle)", asFUNCTION(RigItTurn), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddPath(const array<vector2>&in world, int first, int count, const vector2&in origin, float scale, const vector2&in offset, const color&in col, float thickness)", asFUNCTIONPR(RigItAddPath, (ImDrawList*, CScriptArray const&, int, int, Vector2 const&, float, Vector2 const&, ColourValue const&, float), void), asCALL_CDECL_OBJFIRST);
 
     // FUNCTIONS (namespace ImGui)

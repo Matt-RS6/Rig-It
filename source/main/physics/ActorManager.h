@@ -91,6 +91,7 @@ public:
     float          GetSimulationSpeed() const              { return m_simulation_speed; };
     bool           IsSimulationPaused() const              { return m_simulation_paused; }
     void           SetSimulationPaused(bool v)             { m_simulation_paused = v; }
+    float          GetTimeOfLastFrame() const          { return m_simulation_paused ? 0.f : m_physics_steps * PHYSICS_DT; } //!< Rig It: how far everything has moved on since the frame before: never quite the time that passed on the clock
     float          GetTotalTime() const                    { return m_total_sim_time; }
     RoR::CmdKeyInertiaConfig& GetInertiaConfig()           { return m_inertia_config; }
     

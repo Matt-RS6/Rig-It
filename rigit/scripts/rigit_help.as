@@ -1,0 +1,130 @@
+// Help on the phone: hold Backspace for a tow truck or a taxi. And the men at the gas stations, who fix trucks for parts plus labor.
+// Hours are what a shop's book would say for a pickup like this one, give or take.
+
+const float LABOR = 50.f, HELP_HOLD = 0.6f; const float MILE = 1609.344f, WINDING = 1.3f;          // roads are never straight
+const vector3 BAY = vector3(14.8f, 0, 9.0f);                                                         // the middle parking space next to the shop, in the frame of the station
+const array<string> HR_WHAT = {"pads", "brake", "shock", "coil", "leaf", "hub", "wheel", "engine", "head", "intake", "manifold", "starter", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff", "axle", "hood", "nose", "fender", "flare", "bumper", "door", "hatch", "tailgate", "bed", "cab", "seat", "lift"};
+const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2.2f, 2.0f, 0.9f, 1.4f, 0.3f, 1.1f, 1.6f, 5.4f, 0.8f, 2.6f, 3.8f, 0.7f, 1.4f, 1.5f, 0.4f, 0.6f, 1.2f, 1.3f, 0.4f, 2.4f, 14.f, 0.6f, 4.5f};
+const array<string> WHICH = {"front right", "front left", "rear right", "rear left"};
+
+float helpHeld = 0.f; array<string> helpDo; array<float> helpCost;
+float tripMiles(vector3 a, vector3 b) { return flat(a, b) * WINDING / MILE; }
+float towCost(vector3 a, vector3 b) { return floor(45.f + 4.f * tripMiles(a, b) + 0.5f); }
+float taxiCost(vector3 a, vector3 b) { return floor(4.f + 2.5f * tripMiles(a, b) + 0.5f); }
+int stationNear(vector3 p) { int best = 0; float bd = 1e9f; for (uint i = 0; i < GAS_STATIONS.length(); i++) { float d = flat(GAS_STATIONS[i], p); if (d < bd) { bd = d; best = i; } } return best; }
+void later(float hours) { float h = game.getHour() + hours; while (h >= 24.f) h -= 24.f; game.setHour(h); }
+string hoursText(float h) { return f1(h) + (abs(h - 1.f) < 0.05f ? " hour" : " hours"); }
+
+/// Every frame in the open game: the key, and nothing else on the screen
+void helpFrame(float dt)
+{
+    if (!story || menuId != "" || screen != SCR_NONE || napAt != 0 || !inputs.isKeyDown(KC_BACKSPACE)) { helpHeld = 0.f; return; }
+    helpHeld += dt; offId = "help"; offHold = 0; offText = "Calling for help  " + barText(helpHeld / HELP_HOLD); if (helpHeld < HELP_HOLD) return;
+    helpHeld = -1.f; openHelp();
+}
+void helpLine(string what, string text, float cost) { helpDo.insertLast(what); helpCost.insertLast(cost); menuLine(text, cost > 0.f ? cash(cost) : ""); }
+void openHelp()
+{
+    helpDo.resize(0); helpCost.resize(0); openMenu("help", "WHO DO YOU CALL?"); BeamClass@ t = actorById(truckId); vector3 home = garagePoint(17, 0);
+    if (@t != null)
+    {
+        vector3 at = t.getVehiclePosition(); int s = stationNear(at); bool there = flat(GAS_STATIONS[s], at) < 45.f;
+        if (!there) helpLine("tow " + s, "Tow truck, to the repair shop in " + stationName(s), towCost(at, GAS_STATIONS[s]));
+        if (flat(at, home) > 60.f) helpLine("tow home", "Tow truck, to your garage", towCost(at, home));
+    }
+    if (flat(pos, home) > 150.f) helpLine("taxi home", "Taxi to your garage", taxiCost(pos, home));
+    if (hasWay && flat(pos, wayPoint()) > 150.f) helpLine("taxi way", "Taxi to your waypoint", taxiCost(pos, wayPoint()));
+    if (@t != null && flat(pos, t.getVehiclePosition()) > 150.f) helpLine("taxi truck", "Taxi to your truck", taxiCost(pos, t.getVehiclePosition()));
+    if (helpDo.length() == 0) { closeMenu(); say("You're home, and so is the truck. Nobody to call"); return; }
+    menuNote = job.type != J_NONE ? "A tow is paid right away, and the job you're on is lost." : "The tow is paid right away. The shop bills parts and " + cash(LABOR) + " an hour."; helpLine("no", "Never mind", 0.f);
+}
+void helpChoice(int n)
+{
+    if (n < 0 || n >= int(helpDo.length())) { closeMenu(); return; } string w = helpDo[n]; float c = helpCost[n]; closeMenu(); if (w == "no") return;
+    if (w.findFirst("taxi") == 0)
+    {
+        if (money < c) { bad("The taxi is " + cash(c) + ". You have " + cash(money)); return; }
+        BeamClass@ t = actorById(truckId); vector3 to = garagePoint(13, 4); if (w == "taxi way") to = wayPoint(); else if (w == "taxi truck") to = fromTruck(t, vector3(1.2f, 0, 2.2f)); float far_ = tripMiles(pos, to); money -= c;
+        if (@me != null) { me.setParkingBrake(true); game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); } vector3 g = to; g.y = max(0.f, game.getGroundHeight(g)) + 0.1f; if (w == "taxi way") clearWay();
+        game.setPersonPosition(g); later(0.1f + far_ / 35.f); play("cash"); saveSoon(); good("Here we are. " + cash(c) + ", and he told you all about his knee"); return;
+    }
+    int s = -1; if (w != "tow home") s = int(parseInt(w.substr(4))); callTow(s, c);
+}
+/// The truck goes as it is, dents and all, with what lies in the bed
+void callTow(int station, float cost)
+{
+    BeamClass@ t = actorById(truckId); if (@t == null) return; float paid = min(money, cost); money -= paid; vector3 from = t.getVehiclePosition();
+    if (job.type != J_NONE) { bool f = job.first; failJob(f ? "Towed. Halvorsen will wait" : "Towed, and the job is lost"); }
+    t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
+    float yaw = station < 0 ? GARAGE_YAW : GAS_YAW[station] + 90.f; vector3 at = station < 0 ? garagePoint(18.4f, 0) : GAS_STATIONS[station] + yawV(GAS_YAW[station], BAY.x, BAY.z);
+    array<ItemClass@> load; array<vector3> lie; for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId) continue; vector3 l = toTruck(t, things[i].getPosition()); if (l.x > 0.6f && l.x < 6.5f && abs(l.z) < 0.95f && l.y > 0.45f && l.y < 2.4f) { load.insertLast(things[i]); lie.insertLast(l); } }
+    at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
+    for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
+    if (station < 0 && fuelIn(t) < 3.f) setFuel(t, 3.f);
+    vector3 stand = station < 0 ? garagePoint(13, 4) : GAS_STATIONS[station] + yawV(GAS_YAW[station], 9.8f, 4.6f); stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; game.setPersonPosition(stand);
+    later(0.6f + tripMiles(from, at) / 30.f); play("cash"); saveSoon();
+    if (paid < cost) say("He took the " + cash(paid) + " you had and called it even", 5.f); else good(station < 0 ? "Home again. The tow driver said nothing, but you could tell" : "Towed to " + stationName(station) + ". Ask for repairs at the counter in the shop");
+}
+
+// ---------------------------------------------------------------- the repair shop at the counter
+
+class Fix { string what; int kind = 0, arg = 0; float hours = 0.f, parts = 0.f; float cost() const { return floor(parts + hours * LABOR + 0.5f); } }      // kind: 0 body, 1 a part, 2 a wheel that is missing, 3 air, 4 a fluid
+array<Fix@> fixes; int fixAt = -1;
+float bookHours(string slot) { for (uint i = 0; i < HR_WHAT.length(); i++) if (slot.findFirst(HR_WHAT[i]) == 0) return HR[i]; return 1.f; }
+void addFix(string what, int kind, int arg, float hours, float parts) { Fix f; f.what = what; f.kind = kind; f.arg = arg; f.hours = hours; f.parts = parts; fixes.insertLast(@f); }
+/// Everything a mechanic would write down about your truck
+void lookOver(BeamClass@ t)
+{
+    fixes.resize(0); Rig@ r = rig; float bent = 0.f, worst = 0.f; int where = 0;
+    for (int i = 0; i < 3; i++) { float b = t.getBent(i); if (b > worst) { worst = b; where = i; } if (b > 0.01f) bent += min(1.f, b * 3.f); }
+    if (bent > 0.f) addFix("Straighten the body, mostly the " + (where == 0 ? "front" : where == 1 ? "middle" : "back"), 0, 0, 1.f + floor(bent * 24.f + 0.5f) * 0.5f, floor(40.f + bent * 420.f));
+    for (int i = 0; i < 4; i++)
+    {
+        int w = S_WHEEL[i]; string c = WHICH[i];
+        if (!r.has(w)) { string k = "wheel"; for (int j = 0; j < 4; j++) if (r.has(S_WHEEL[j])) k = r.kind[S_WHEEL[j]]; addFix("New wheel, " + c, 2, i, bookHours("wheel"), kindCost(k)); continue; }
+        if (isWheel(r.kind[w]) && r.cond[w] < 0.35f) addFix("New tire, " + c, 1, w, 0.5f, kindCost("tire" + sizeOf(r.kind[w])));
+        else if (isWheel(r.kind[w]) && (holed(r.psi[i]) || psiOf(r.psi[i]) < 27.f)) addFix((holed(r.psi[i]) ? "Patch and air, " : "Air, ") + c, 3, i, holed(r.psi[i]) ? 0.3f : 0.1f, holed(r.psi[i]) ? 4.f : 0.f);
+    }
+    for (uint i = 0; i < NS; i++)
+    {
+        if (S_WHEEL.find(i) >= 0) continue; bool pad = SL_ID[i].findFirst("pads") == 0;
+        if (pad && !r.has(i)) { addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours("pads"), kindCost("pads")); continue; }
+        if (r.has(i) && r.cond[i] < (pad ? 0.45f : 0.5f)) addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
+    }
+    if (r.has(S_ENGINE))
+    {
+        if (r.oilLife < 0.4f || fluidIn(r, F_OIL) < fluidCap(r, F_OIL) * 0.7f) addFix("Oil change", 4, F_OIL, 0.5f, 18.f);
+        if (r.has(S_RADIATOR) && fluidIn(r, F_WATER) < fluidCap(r, F_WATER) * 0.7f) addFix("Fill up the coolant", 4, F_WATER, 0.3f, 12.f);
+        if (r.has(S_TRANS) && fluidIn(r, F_TRANS) < fluidCap(r, F_TRANS) * 0.7f) addFix("Transmission fluid", 4, F_TRANS, 0.7f, 16.f);
+    }
+}
+bool truckAtShop(vector3 shop) { BeamClass@ t = actorById(truckId); return @t != null && hasFrame(t) && flat(t.getVehiclePosition(), shop) < 45.f; }
+void openRepairs()
+{
+    BeamClass@ t = actorById(truckId); if (@t == null) { closeMenu(); return; } lookOver(t); openMenu("repairs", "REPAIRS");
+    if (fixes.length() == 0) { menuNote = "\"Nothing wrong with it that I can find. Runs better than mine.\""; menuLine("Good to know"); return; }
+    float h = 0.f, c = 0.f; for (uint i = 0; i < fixes.length(); i++) { h += fixes[i].hours; c += fixes[i].cost(); }
+    menuNote = "\"Here's what I'd do.\" Parts, and labor at " + cash(LABOR) + " an hour."; menuLine("All of it, " + hoursText(h), cash(c));
+    for (uint i = 0; i < fixes.length() && i < 11; i++) menuLine(fixes[i].what + ", " + f1(fixes[i].hours) + " h", cash(fixes[i].cost()));
+    menuLine("Not today");
+}
+void repairChoice(int n)
+{
+    int many = int(fixes.length()), shown_ = min(many, 11); if (many == 0 || n < 0 || n > shown_) { closeMenu(); return; }
+    float h = 0.f, c = 0.f; bool whole = false; array<Fix@> todo; if (n == 0) todo = fixes; else todo.insertLast(fixes[n - 1]);
+    for (uint i = 0; i < todo.length(); i++) { h += todo[i].hours; c += todo[i].cost(); }
+    if (money < c) { bad("That's " + cash(c) + ". You have " + cash(money)); return; }
+    BeamClass@ t = actorById(truckId); if (@t == null) { closeMenu(); return; } money -= c; Rig@ r = rig;
+    for (uint i = 0; i < todo.length(); i++)
+    {
+        Fix@ f = todo[i];
+        if (f.kind == 0) whole = true;
+        else if (f.kind == 1) { if (!r.has(f.arg)) r.set(f.arg, "pads", 1.f); else r.cond[f.arg] = 1.f; int w = S_WHEEL.find(f.arg); if (w >= 0) r.psi[w] = PSI_GOOD; if (f.arg == S_ENGINE) r.eKm = 0.f; }
+        else if (f.kind == 2) { string k = "wheel"; for (int j = 0; j < 4; j++) if (r.has(S_WHEEL[j])) k = r.kind[S_WHEEL[j]]; r.set(S_WHEEL[f.arg], k, 1.f); r.psi[f.arg] = PSI_GOOD; whole = true; }
+        else if (f.kind == 3) r.psi[f.arg] = PSI_GOOD;
+        else { setFluid(r, f.arg, fluidCap(r, f.arg)); if (f.arg == F_OIL) r.oilLife = 1.f; }
+    }
+    if (whole) { vector3 at = fromTruck(t, vector3(0, -r.rideUp(), 0)); at.y = max(0.f, game.getGroundHeight(at)); @t = freshTruck(at, truckYaw(t)); if (@t == null) return; } else @t = refit(r);
+    applyRig(r, t); blockStart(r, t); later(h * 0.5f); play("cash"); saveSoon(); lookOver(t);      // two men on it
+    good(cash(c) + ". Done, " + hoursText(h) + " of work and he only swore twice"); if (fixes.length() > 0) openRepairs(); else closeMenu();
+}
