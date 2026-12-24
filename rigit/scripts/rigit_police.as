@@ -21,9 +21,9 @@ string placeName(vector3 p)
 
 // ---------------------------------------------------------------- the one after you
 const int PO_NONE = 0, PO_WATCH = 1, PO_CHASE = 2, PO_STOP = 3; int poState = PO_NONE, copId = -1, copMan = -1, backId = -1; float poT = 0.f, poNext = 45.f, poLost = 0.f, poStill = 0.f, poOver = 0.f, poLimit = 0.f, poHeat = 0.f, poRun = 0.f; string poWhy = ""; bool poFled = false; array<int> unitsOff;
-float ticketFor() { float f = (poWhy == "" ? 75.f + 6.f * poOver : 250.f) + (poFled ? 400.f : 0.f); return float(int(f / 5.f) * 5); }
+float ticketFor() { float f = (poWhy == "" ? 75.f + 6.f * poOver : 250.f) + (poFled ? 400.f : 0.f); f += min(5, poHits) * 200.f; return float(int(f / 5.f) * 5); }
 string copLook() { array<int> k(LK_N); for (int i = 0; i < LK_N; i++) k[i] = 0; int s = int(now) % 97; k[LK_SKIN] = s % 6; k[LK_HAIR] = 1 + s % 3; k[LK_HAIRC] = s % 4; k[LK_BEARD] = s % 3 == 0 ? 1 : 0; k[LK_TOP] = 4; k[LK_TOPC] = 11; k[LK_LEGS] = 2; k[LK_LEGSC] = 10; k[LK_SHOES] = 0; k[LK_SHOESC] = 17; k[LK_HAT] = 6; k[LK_HATC] = 10; return lookText(k); }
-void resetPolice() { poHide = 0.f; hunters.resize(0); copIds.resize(0); poState = PO_NONE; copId = copMan = backId = -1; poNext = 45.f; poHeat = 0.f; unitsOff.resize(0); evs.resize(0); evNext = 60.f; lastPlace = ""; placeT = 0.f; }
+void resetPolice() { poHide = 0.f; poHits = 0; poDown = 0.f; hurtCops.resize(0); hunters.resize(0); copIds.resize(0); poState = PO_NONE; copId = copMan = backId = -1; poNext = 45.f; poHeat = 0.f; unitsOff.resize(0); evs.resize(0); evNext = 60.f; lastPlace = ""; placeT = 0.f; }
 /// Every police car that is about, whatever it is doing. Any of them can see you
 array<int> copIds;
 int newCop(vector3 at, float yaw) { int id = game.addUnit("police", at, yaw); if (id >= 0) copIds.insertLast(id); return id; }
@@ -63,7 +63,7 @@ void lostThem()
 }
 /// The one behind you is out of it: is there another?
 void nextCar() { if (backId >= 0 && game.unitState(backId) == 1) { copId = backId; backId = -1; poState = PO_CHASE; poLost = poStill = 0.f; return; } backId = -1; lostThem(); }
-void squareWithThem() { poHide = 0.f; poHeat = 0.f; for (uint i = 0; i < hunters.length(); i++) unitLeaves(hunters[i]); hunters.resize(0); }
+void squareWithThem() { poHide = 0.f; poHeat = 0.f; poHits = 0; for (uint i = 0; i < hunters.length(); i++) unitLeaves(hunters[i]); hunters.resize(0); }
 /// Somewhere to look next
 bool huntOn(int id)
 {
@@ -115,9 +115,20 @@ void drawWanted()
 }
 /// Their cars on the small map, while they are after you
 void mapCops() { if (!wantedNow()) return; bool blink = int(now * 3.f) % 2 == 0; for (uint i = 0; i < copIds.length(); i++) { if (game.unitState(copIds[i]) < 0) continue; vector2 c = toMap(v2(game.unitAt(copIds[i]))); if (!inView(c, 8)) continue; dl.AddCircleFilled(c, 8.5f * U, rgb(0x14191d)); dl.AddCircleFilled(c, 6.5f * U, blink ? rgb(0xe03a2c) : rgb(0x3a7bff)); } }
+/// You touched one of their cars. Whatever it was doing, now it is after you
+float poDown = 0.f; int poHits = 0; array<int> hurtCops;
+void copBumps()
+{
+    float v = @me != null ? me.getNodeVelocity(0).length() : 0.f; for (int i = int(hurtCops.length()) - 1; i >= 0; i--) if (game.unitState(hurtCops[i]) != 3) hurtCops.removeAt(i);
+    for (uint i = 0; i < copIds.length(); i++)
+    {
+        int id = copIds[i]; if (game.unitState(id) != 3 || hurtCops.find(id) >= 0) continue; hurtCops.insertLast(id); if (@me == null || flat(game.unitAt(id), pos) > 9.f || v < 1.5f) continue; poHits++;
+        if (poState >= PO_CHASE) { poFled = true; if (poHits == 1 || poHits % 4 == 0) bad("You hit a police car. That goes on the ticket"); continue; } poWhy = "You hit a police car"; takeOver(id); startChase(poHide > 0.f); return;
+    }
+}
 void policeFrame(float dt)
 {
-    seenOff(dt); if (poHeat > 0.f) poHeat -= dt; if (!story || tutStep >= 0) return; if (poHide > 0.f && poState < PO_CHASE) { hideFrame(dt); return; } float v = @me != null ? me.getNodeVelocity(0).length() : 0.f, mph = v * 2.23694f;
+    seenOff(dt); if (poHeat > 0.f) poHeat -= dt; if (!story || tutStep >= 0) return; copBumps(); if (poHide > 0.f && poState < PO_CHASE) { hideFrame(dt); return; } float v = @me != null ? me.getNodeVelocity(0).length() : 0.f, mph = v * 2.23694f;
     if (poState == PO_NONE)
     {
         if (v < 6.f) return; poNext -= dt * (poHeat > 0.f ? 2.f : 1.f) * (isLate() ? 1.3f : 1.f) * (1.f + roughAt(pos)); if (poNext > 0.f) return; poNext = 14.f; vector3 at, along; if (!roadside(330.f, 5.4f, at, along) || game.speedLimit(at - vector3(-along.z, 0, along.x) * 5.4f) < 24.f) return; vector3 w, u; if (game.nearestLane(at, w, u) < 3.4f) return;
@@ -125,7 +136,9 @@ void policeFrame(float dt)
     }
     int s = game.unitState(copId); vector3 c = game.unitAt(copId); float d = flat(c, pos);
     if (s < 0) { copId = -1; if (copMan >= 0) { game.removePerson(copMan); copMan = -1; } bool ran = poState >= PO_CHASE; poState = PO_NONE; poNext = 60.f; if (menuId == "police") closeMenu(); if (ran) nextCar(); return; }
-    if (s == 3) { if (poState == PO_CHASE && d < 12.f && v > 4.f) { bad("That was a police car. They will remember this"); poHeat = 900.f; money = max(0.f, money - 500.f); say("-$500  for the police car", 4.f); } if (menuId == "police") closeMenu(); unitsOff.insertLast(copId); copId = -1; if (copMan >= 0) { game.removePerson(copMan); copMan = -1; } bool ran = poState >= PO_CHASE; poState = PO_NONE; poNext = 100.f; if (ran) nextCar(); return; }
+    // a bump doesn't end it: they shake their heads and come after you again. A wreck does
+    if (s == 3) poDown += dt; else poDown = max(0.f, poDown - 2.f * dt); if (s == 3 && poDown < 4.5f) { poLost = 0.f; return; }
+    if (s == 3) { poDown = 0.f; if (poState >= PO_CHASE && poHits > 0) { bad("You wrecked a police car. They will remember this"); poHeat = 900.f; money = max(0.f, money - 500.f); say("-$500  for the police car", 4.f); } if (menuId == "police") closeMenu(); unitsOff.insertLast(copId); copId = -1; if (copMan >= 0) { game.removePerson(copMan); copMan = -1; } bool ran = poState >= PO_CHASE; poState = PO_NONE; poNext = 100.f; if (ran) nextCar(); return; }
     if (poState == PO_WATCH)
     {
         poT += dt; if (d > 560.f || poT > 260.f && d > 200.f) { unitLeaves(copId); copId = -1; poState = PO_NONE; poNext = 70.f + game.rangeRandom(0.f, 150.f); return; }

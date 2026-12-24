@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Birds, crows, a rooster and the crickets of the night, cut from public domain (CC0) recordings.
-They come from the ESC-50 collection (github.com/karolpiczak/ESC-50); only clips whose own license is CC0 are used, their makers are named in CLIPS.
+The sirens of the police, ambulances and fire trucks too. All come from the ESC-50 collection (github.com/karolpiczak/ESC-50); only clips whose own license is CC0 are used, their makers are named in CLIPS.
 Usage: sounds_nature.py            (fetches the clips into /tmp/rigit_nature, writes rigit/sounds/rigit_bird_*.wav and rigit_nature_crickets.wav)"""
 import os, sys, urllib.request, numpy as np
 from scipy.signal import stft, istft, butter, sosfiltfilt
@@ -25,7 +25,22 @@ def fade(x, i=.03, o=.18): n, m = int(i*SR), int(o*SR); x = x.copy(); x[:n] *= n
 def save(name, a, rms, top): a = a*rms/np.sqrt((a**2).mean()); a = a*min(1, top/abs(a).max()); sf.write(OUT+'rigit_'+name+'.wav', np.clip(a, -1, 1), SR, subtype='PCM_16')
 def loop(a, over=.8):
     n = int(over*SR); w = np.linspace(0, np.pi/2, n); b = a[n:].copy(); b[-n:] = b[-n:]*np.cos(w)+a[:n]*np.sin(w); return b
+# sirens: the clip, and between which seconds one round of it is looked for (the end goes back to the beginning at the same pitch)
+SIRENS = {'wail': ('2-70936-A-42', 'guitarguy1985', .25, 4.2, 5.0), 'yelp': ('2-70939-A-42', 'guitarguy1985', .50, 4.2, 4.6), 'hilo': ('2-70938-A-42', 'guitarguy1985', .03, 2.2, 2.44), 'fire': ('5-117122-A-42', 'UncleSigmund', 1.5, 4.7, 4.97)}
+def sirens():
+    for name, (f, _, t0, t1, t2) in SIRENS.items():
+        CLIPS[name] = (f, _); a = clip(name); a = sosfiltfilt(butter(2, (180, 7000), 'band', fs=SR, output='sos'), a); n = int(.060*SR); w = np.hanning(n); best = (-9,)
+        starts = range(int(t0*SR), int((t0+(1.6 if name == 'fire' else .34))*SR), int(.004*SR))           # every beginning against every end: the pair that fits best, in pitch and in phase
+        E = a[int(t1*SR):int(t2*SR)]; L = len(E)-n; e2 = np.sqrt(np.maximum(np.convolve(E**2, w[::-1]**2, 'valid')[:L], 1e-9))
+        for i in starts:
+            x = a[i:i+n]*w*w; c = np.correlate(E, x, 'valid')[:L]/(e2*np.sqrt((a[i:i+n]**2*w**2).sum())+1e-9); k = int(c.argmax())
+            if c[k] > best[0]: best = (c[k], i, int(t1*SR)+k)
+        _, i, j = best; h = np.linspace(0, np.pi/2, n); b = a[i:j].copy(); b = np.r_[a[j:j+n]*np.cos(h)**2+a[i:i+n]*np.sin(h)**2, a[i+n:j]]
+        r = np.random.default_rng(3); m = int(.22*SR); tail = r.normal(0, 1, m)*np.exp(-np.arange(m)/(.05*SR)); tail /= np.sqrt((tail**2).sum()); q = np.fft.irfft(np.fft.rfft(b)*np.fft.rfft(np.r_[tail, np.zeros(len(b)-m)]), len(b))       # the street answers a little
+        g = np.sqrt(np.convolve(np.r_[b, b, b]**2, np.ones(4001)/4001, 'same')[len(b):2*len(b)]); b = b/np.maximum(g, .25*g.max())**.6; print('siren_%-5s %.2f s, fits %.2f' % (name, len(b)/SR, best[0])); save('siren_'+name, b+.16*q, .17, .85)
 if __name__ == '__main__':
+    sirens()
+    if sys.argv[1:] == ['sirens']: sys.exit()
     for f in os.listdir(OUT):
         if f.startswith('rigit_bird_'): os.remove(OUT+f)
     for n, (k, a, b, lo, h) in CUTS.items(): x = hush(high(clip(k), lo), h); save('bird_'+n, fade(x[int(a*SR):int(b*SR)]), .11, .7)

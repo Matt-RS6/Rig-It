@@ -66,6 +66,8 @@
 #include "VehicleAI.h"
 #include "GfxWater.h"
 
+#include <chrono>
+#include <random>
 #include <rapidjson/document.h>
 #include <rapidjson/writer.h>
 
@@ -1035,7 +1037,9 @@ int GameScript::setMaterialTextureScale(const String& materialName, int techniqu
 
 float GameScript::rangeRandom(float from, float to)
 {
-    return Math::RangeRandom(from, to);
+    // Rig It: not rand(). On Windows that knows 32768 different numbers and hands out a plain 0 every few minutes, so what should happen once in a thousand miles happened all the time
+    static std::mt19937 gen(std::random_device{}() ^ (unsigned)std::chrono::steady_clock::now().time_since_epoch().count());
+    return from + (to - from) * (float)((gen() >> 8) * (1.0 / 16777216.0));
 }
 
 int GameScript::getLoadedTerrain(String& result)

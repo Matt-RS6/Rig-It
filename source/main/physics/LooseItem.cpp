@@ -287,7 +287,7 @@ void LooseItemManager::PrepareFrame(ActorPtrVec& actors, float dt)
             else { it.m_held = 0; it.m_near_ground = true; it.m_asleep = it.m_strap_now->ar_state == ActorState::LOCAL_SLEEPING; continue; }
         }
         if (it.m_held > 0) { it.m_held--; it.m_near_ground = false; continue; }
-        it.m_near_ground = true; it.m_on_vehicle = false;
+        it.m_near_ground = true; it.m_on_vehicle = false; if (it.m_driven) it.m_pos.add(it.m_drive_vel * -dt);      // its driver has said where it is at the end of this step; the physics brings it there. (Both added up made it jump with every uneven frame.)
         const Vector3 at = it.m_pos.toFloat();
         for (ActorPtr& actor : actors)
         {

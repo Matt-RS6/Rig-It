@@ -1410,6 +1410,13 @@ rigit/siren_yelp
 	sound unpitched rigit_siren_yelp.wav
 }
 
+rigit/siren_hilo
+{
+	trigger_source repair
+	near 9
+	sound unpitched rigit_siren_hilo.wav
+}
+
 rigit/siren_fire
 {
 	trigger_source repair

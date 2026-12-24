@@ -277,11 +277,7 @@ def outdoors(a, name, far=.35):
     """the woods answer a little, high tones less"""
     r = seed(name+'air'); n = int(.55*SR); t = np.arange(n)/SR; h = r.normal(0, 1, n)*np.exp(-t/.13); h = filt(h, bp(500, 5200, 1)); h /= np.sqrt((h**2).sum()); L = len(a)+n; w = np.fft.irfft(np.fft.rfft(a, L)*np.fft.rfft(h, L), L); return np.r_[a, np.zeros(n)]+far*w
 def nature():
-    # sirens: a horn on the roof of a car, its pitch going up and down. Slow for driving through town, fast right behind you; the fire truck growls
-    def siren(name, period, lo, hi, up, secs, drive=2.2):
-        N = int(secs*SR); T = np.arange(N)/SR; p = (T/period) % 1; f = lo*(hi/lo)**np.where(p < up, (1-np.cos(np.pi*p/up))/2, (1+np.cos(np.pi*(p-up)/(1-up)))/2); ph = 2*np.pi*np.cumsum(f)/SR; ph *= round(ph[-1]/(2*np.pi))*2*np.pi/ph[-1]; x = np.tanh(drive*np.sin(ph)+.5*np.sin(2*ph+.4)+.25*np.sin(3*ph)); save(name, filt(x, bp(420, 4200, 2)), rms=.16)
-    siren('rigit_siren_wail', 4.6, 560, 1420, .42, 4.6); siren('rigit_siren_yelp', .30, 640, 1500, .5, 2.4); siren('rigit_siren_fire', 6.4, 300, 1060, .36, 6.4, 3.)
-    # birds and crickets are recordings now: sounds_nature.py
+    # sirens, birds and crickets are recordings now: sounds_nature.py
     r = seed('by'); N = int(3*SR); T = np.arange(N)/SR; x = filt(r.normal(0, 1, N), lambda f: bp(120, 1500, 1)(f)*peak(720, 1.2, 1.4)(f)); h = sum(np.sin(2*np.pi*round(52*k*3)/3*T+r.uniform(0, 6))/k for k in range(1, 9)); save('rigit_car_by', x/np.std(x)+.28*h/np.std(h), rms=.16)
 def fun():
     r = seed('fun'); n = int(1.5*SR); q = np.arange(n)/SR

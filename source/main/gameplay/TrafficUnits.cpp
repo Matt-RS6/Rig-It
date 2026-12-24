@@ -82,8 +82,10 @@ float Traffic::RoadTrip(Vector3 const& from, Vector3 const& to, float& metres) c
 
 void Traffic::OrderUnit(int id, int what, Vector3 const& goal, float mph)
 {
-    Car* c = this->Unit(id); if (!c || c->crashed >= 0.f) return; c->racing = what == 6; c->manner = c->racing ? mph / 100.f : 1.f; if (c->racing) { what = 1; mph = 110.f; } c->top = mph * MPH; c->there = false; c->hunt_t = 0.f;
+    Car* c = this->Unit(id); if (!c || (c->crashed >= 0.f && what != 2)) return; c->racing = what == 6;       // after you he goes even when you have just run into him
+    c->manner = c->racing ? mph / 100.f : 1.f; if (c->racing) { what = 1; mph = 110.f; } c->top = mph * MPH; c->there = false; c->hunt_t = 0.f;
     if (what == 0) { c->order = 0; c->roam = true; c->way.clear(); c->v = 0.f; return; }
+    c->body->setFirm(what == 2 ? 4.f : 1.f); if (what == 2 && c->hp <= 0.f) { c->hp = 45.f; c->body->takeHardestHit(); }
     if (what == 2) { c->order = 2; c->roam = true; c->way.clear(); c->crumb = -1; return; }
     // onto the road
     Vector3 p, d; unsigned l; float s; if (c->way.empty() || c->roam)
@@ -114,6 +116,7 @@ void Traffic::Stand(Car& c, float dt)
 /// Behind the player, along the very way he took
 void Traffic::Hunt(Car& c, int index, float dt)
 {
+    if (c.firm_t > 0.f) { c.firm_t -= dt; if (c.firm_t <= 0.f) c.body->setFirm(4.f); }
     const float v = c.v; c.hunt_t += dt; if (m_trail.empty()) { c.v = std::max(0.f, v - 6.f * dt); this->Stand(c, dt); return; }
     const long last = m_trail_base + (long)m_trail.size() - 1; auto P = [&](long k) -> Vector3 const& { return m_trail[(size_t)std::min(std::max(k - m_trail_base, 0L), (long)m_trail.size() - 1)]; };
     if (c.crumb < m_trail_base || c.hunt_t > 1.f) { float best = 1e9f; long b = last; const long a = std::max(m_trail_base, c.crumb < 0 ? m_trail_base : c.crumb - 3); for (long k = a; k <= last; k++) { const float d = P(k).distance(c.pos) - (c.crumb < 0 ? 0.04f * (k - m_trail_base) : 0.f); if (d < best) { best = d; b = k; } } c.crumb = b; c.hunt_t = 0.f; }
@@ -188,6 +191,12 @@ void Traffic::Brawl(Car& c, int index, float dt)
 bool Traffic::BackUp(Car& c)
 {
     if (!c.body) return false;
+    if (c.order == 2)                                        // the police: a bump, a push, a spin, and he is after you again. Only on its roof, or after a really hard one, is it over
+    {
+        const float hit = c.body->takeHardestHit(); if (hit > 3.f) c.hp -= hit; const Quaternion q = c.body->getRotation(); const Vector3 d = q * Vector3::UNIT_X, up = q * Vector3::UNIT_Y, u = c.body->getVelocity(); if (c.hp <= 0.f) return false; if (up.y < 0.75f) { if (c.crashed > 5.f) c.hp = 0.f; return false; }
+        const float ahead = u.dotProduct(d), aside = (u - d * ahead).length(); if (c.crashed < 0.25f || (aside > 2.2f && c.crashed < 2.f) || (ahead < -3.f && c.crashed < 2.f)) return false;
+        c.yaw = std::atan2(-d.z, d.x); c.pos = c.body->getPosition(); c.pos.y = Ground(c.pos.x, c.pos.y, c.pos.z); c.v = Math::Clamp(ahead, 0.f, c.top); c.crashed = -1.f; c.crumb = -1; c.hunt_t = 0.f; c.firm_t = 1.5f; c.body->setFirm(8.f); this->Stand(c, 0.f); return true;
+    }
     const float hit = c.body->takeHardestHit(); if (hit > 0.4f) c.hp -= hit; const Vector3 up = c.body->getRotation() * Vector3::UNIT_Y; if (c.hp <= 0.f || c.crashed < 0.55f) return false; if (up.y < 0.7f) { if (c.crashed > 6.f) c.hp = 0.f; return false; }
     if (c.body->getVelocity().length() > 3.5f && c.crashed < 2.5f) return false;
     const Vector3 d = c.body->getRotation() * Vector3::UNIT_X; c.yaw = std::atan2(-d.z, d.x); c.pos = c.body->getPosition(); c.pos.y = Ground(c.pos.x, c.pos.y, c.pos.z); c.v = 0.f; c.crashed = -1.f; c.reverse = c.reverse > 0.f ? 0.f : 1.1f; c.firm_t = 1.3f; c.body->setFirm(7.f);      // whoever leans on it does not stop it from getting away
@@ -207,17 +216,39 @@ void Traffic::Units(ActorPtr const& mine, Vector3 const& me, float dt)
     std::sort(loud.begin(), loud.end());
     for (size_t k = 0; k < loud.size(); k++)
     {
-        Car& c = m_cars[loud[k].second]; if (k > 2 || loud[k].first > 900.f * 900.f) { if (c.siren) this->Quiet(c); continue; } const bool fire = c.len > 4.f; const int mode = fire ? 4 : c.lights;
-        if (!c.siren || c.siren_mode != mode) { this->Quiet(c); c.siren = App::GetSoundScriptManager()->createInstance(mode == 4 ? "rigit/siren_fire" : mode == 3 ? "rigit/siren_yelp" : "rigit/siren_wail", SoundScriptInstance::ACTOR_ID_TERRAIN_OBJECT); c.siren_mode = mode; if (c.siren) { c.siren->setGain(0.8f); c.siren->setPosition(c.pos); c.siren->start(); } }
+        Car& c = m_cars[loud[k].second]; if (k > 2 || loud[k].first > 900.f * 900.f) { if (c.siren) this->Quiet(c); continue; } const bool fire = c.len > 4.f; const int mode = fire ? 4 : c.wid > 1.1f ? 5 : c.lights;      // the wide one is the ambulance
+        if (!c.siren || c.siren_mode != mode) { this->Quiet(c); c.siren = App::GetSoundScriptManager()->createInstance(mode == 4 ? "rigit/siren_fire" : mode == 5 ? "rigit/siren_hilo" : mode == 3 ? "rigit/siren_yelp" : "rigit/siren_wail", SoundScriptInstance::ACTOR_ID_TERRAIN_OBJECT); c.siren_mode = mode; if (c.siren) { c.siren->setGain(0.8f); c.siren->setPosition(c.pos); c.siren->start(); } }
         if (c.siren) { c.siren->setPosition(c.pos + Vector3(0.f, 1.5f, 0.f)); }
     }
     (void)dt;
 }
 
-/// Somebody comes with a siren: over to the right, and let him by
-bool Traffic::MakeWay(Car const& c) const
+/// Somebody comes with a siren. Everybody hears it from far away, from behind and from the front, also when he is stuck behind you
+int Traffic::MakeWay(Car const& c, float& how_far) const
 {
-    if (c.role) return false;
-    for (int i : m_blaring) { Car const& u = m_cars[i]; if (u.v < 3.f) continue; const Vector3 to = u.pos - c.pos; if (std::abs(to.y) > 6.f || std::hypot(to.x, to.z) > 85.f) continue; const float ahead = to.dotProduct(c.dir), same = u.dir.dotProduct(c.dir), side = std::abs(to.x * c.dir.z - to.z * c.dir.x); if (side > 16.f) continue; if (same > 0.5f ? ahead < 3.f && ahead > -80.f : same < -0.5f ? ahead > -4.f && ahead < 60.f && side < 9.f : false) return true; }
+    int way = 0; how_far = 1e4f; if (c.role) return 0;
+    for (int i : m_blaring)
+    {
+        Car const& u = m_cars[i]; if (u.there && u.order == 1) continue; const Vector3 to = u.pos - c.pos; const float d = std::hypot(to.x, to.z); if (std::abs(to.y) > 9.f || d > 170.f) continue;
+        const float ahead = to.dotProduct(c.dir), same = u.dir.dotProduct(c.dir), right = to.x * -c.dir.z + to.z * c.dir.x, in = 14.f + d * 0.16f; if (std::abs(right) > in) continue;
+        if (same > 0.4f ? (ahead < 9.f && ahead > -40.f - u.v * 5.5f) : same < -0.5f ? (ahead > -6.f && ahead < 30.f + u.v * 3.f && std::abs(right) < 13.f) : false) { if (d < how_far) { how_far = d; way = same > 0.4f && d < 45.f && right > 2.6f ? 2 : 1; } }
+    }
+    return way;
+}
+
+bool Traffic::SirenAt(Vector3 const& junction, Car const& c) const
+{
+    for (int i : m_blaring)
+    {
+        Car const& u = m_cars[i]; if (&u == &c || (u.there && u.order == 1)) continue; Vector3 to = junction - u.pos; if (std::abs(to.y) > 9.f) continue; to.y = 0.f; const float d = to.length();
+        if (d < 14.f || (d < 45.f + u.v * 4.5f && to.dotProduct(u.dir) > 0.86f * d)) return true;
+    }
+    return false;
+}
+
+bool Traffic::Alongside(Car const& c, int index, float shift) const
+{
+    const Vector3 right(-c.dir.z, 0.f, c.dir.x);
+    for (Obstacle const& o : m_obstacles) { if (o.car == index) continue; const Vector3 to = o.at - c.pos; const float a = to.dotProduct(c.dir), s = to.dotProduct(right) + c.shift - shift; if (std::abs(to.y) < 4.f && a > -(c.len + o.half_length + 1.5f) && a < c.len + o.half_length + 9.f && std::abs(s) < o.half_width + c.wid + 0.45f) return true; }
     return false;
 }
