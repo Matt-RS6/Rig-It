@@ -51,8 +51,7 @@ LocalStorage::LocalStorage(std::string fileName_in, const std::string& sectionNa
 
 LocalStorage::~LocalStorage()
 {
-    // save everything
-    saveDict();
+    // Rig It: nothing. An old one that is cleaned up long after another game was loaded must not write over that one's file
 }
 
 void LocalStorage::copyFrom(LocalStoragePtr other)
@@ -197,23 +196,30 @@ void LocalStorage::set(std::string key, const Ogre::Degree &value)
     saved = false;
 }
 
-void LocalStorage::saveDict()
+bool LocalStorage::saveDict()
 {
     if (this->saved)
     {
-        return;
+        return true;
     }
 
     try
     {
+        if (m_resource_group == RGN_SAVEGAMES) // Rig It
+        {
+            std::string all; for (auto const& part : mSettingsPtr) { if (!part.first.empty()) all += "[" + part.first + "]\n"; for (auto const& line : *part.second) all += line.first + "=" + line.second + "\n"; }
+            if (!WriteWholeFile(PathCombine(App::sys_savegames_dir->getStr(), m_filename), all)) throw std::runtime_error("the file could not be written");
+            this->saved = true; return true;
+        }
         this->saveImprovedCfg(m_filename, m_resource_group);
-        this->saved = true;
+        this->saved = true; return true;
     }
     catch (std::exception& e)
     {
         RoR::LogFormat("[RoR|Scripting|LocalStorage]"
                        "Error saving file '%s' (resource group '%s'), message: '%s'",
                         m_filename.c_str(), m_resource_group.c_str(), e.what());
+        return false;
     }
 }
 

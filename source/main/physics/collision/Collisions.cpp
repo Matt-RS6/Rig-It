@@ -702,6 +702,22 @@ static float EnterBox(Ogre::Vector3 a, Ogre::Vector3 b, collision_box_t const& b
     return inside ? 1.f : enter;
 }
 
+Ogre::Vector3 Collisions::keepOff(Ogre::Vector3 at, float r, bool updown)
+{
+    // away from whatever is closest, then again: a corner takes two, a narrow gap ends in its middle
+    for (int k = 0; k < 4; k++)
+    {
+        float best = 0.995f; Ogre::Vector3 off = Ogre::Vector3::ZERO;
+        for (int i = 0; i < (updown ? 10 : 8); i++)
+        {
+            const float a = i * 0.7853982f; const Ogre::Vector3 d = i < 8 ? Ogre::Vector3(std::cos(a), 0.f, std::sin(a)) : Ogre::Vector3(0.f, i == 8 ? 1.f : -1.f, 0.f);
+            const float f = this->nearestTri(at, at + d * r); if (f < best) { best = f; off = d * (-(1.f - f) * r); }
+        }
+        if (off == Ogre::Vector3::ZERO) break; at += off * (k < 2 ? 1.f : 0.5f);
+    }
+    return at;
+}
+
 float Collisions::nearestTri(Ogre::Vector3 from, Ogre::Vector3 to)
 {
     const Ogre::Vector3 span = to - from;

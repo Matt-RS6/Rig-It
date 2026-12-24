@@ -7,7 +7,7 @@ import layouts as L
 from plan import *
 from kit import KIT, COL, NAMES, GLOW
 T0 = time.time(); F = lambda v, q: math.floor(v/q+1e-6)*q; C = lambda v, q: math.ceil(v/q-1e-6)*q
-KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease']
+KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse', 'walk-up']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease']
 cache = {}; MISS = collections.Counter()
 def template(key, make):
     if key not in cache:
@@ -136,7 +136,7 @@ if __name__ == '__main__':
     print('%.0f s: %d buildings of %d, %d units, %d plans' % (time.time()-T0, len(BLD), len(SRCB), len(INST), len(TL))); print(' in:', dict(done)); print(' out:', dict(left)); print(' units:', dict(units_n)); print(' why not:', dict(MISS.most_common(14)))
     n0 = len(TL)
     for kind in L.UP:                                       # what the elevator goes to: put into a building by the game when somebody rides up
-        for v in range({'studio': 8, 'one bedroom': 10, 'two bedroom': 8, 'penthouse': 4}[kind]):
+        for v in range({'studio': 8, 'one bedroom': 10, 'two bedroom': 8, 'penthouse': 4, 'walk-up': 8}[kind]):
             for t in range(5):
                 try: p = L.upstairs(v*131+t*977+17, kind)
                 except ValueError: continue

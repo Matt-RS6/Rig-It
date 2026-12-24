@@ -14,8 +14,16 @@ float priceOf(vector3 p, bool town) { return floor(rentOf(p, town) * 52.f / 100.
 int spaceNear(vector3 p) { int b = -1; float bd = 48.f; for (uint i = 0; i < SPACE_AT.length(); i++) { if (abs(SPACE_AT[i].x - p.x) > 60.f) continue; float d = flat(SPACE_AT[i], p); if (d < bd) { bd = d; b = i; } } return b; }
 vector3 bedOf(int room) { return game.roomPoint(room, "sleep"); }
 
+/// A townhome is offered like a house: at its front door
+void offerTownhome()
+{
+    if (roomNow >= 0 || carryId >= 0 || tutStep >= 0) return; int d = game.nearRoomDoor(pos, fwd); if (d < 0 || game.roomDoorKind(d) != 1) return; int r = game.roomOfDoor(d); if (r < 0 || game.roomKind(r) != "townhome") return; vector3 b = bedOf(r); if (b.length() < 1.f || @flatAt(b) != null) return;
+    float rent = rentOf(b, true); offer("flat:front", "Rent or buy this townhome", 0.3f, 0.5f); offerTap("room:door:" + d, game.isRoomDoorOpen(d) ? "Close the door" : "Open the door"); sideHint = cash(rent) + " a week, or yours for " + cash(priceOf(b, true)); townDoor = b;
+}
+vector3 townDoor;
 void offerFlats()
 {
+    offerTownhome();
     if (roomNow < 0 || !flatKind(game.roomKind(roomNow)) || tutStep >= 0) { flatIn = -1; return; } vector3 b = bedOf(roomNow); if (b.length() < 1.f) return; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"), side(l.z, 0, -l.x);
     if (flatIn != roomNow) { flatIn = roomNow; flatTown = game.roomKind(roomNow) == "townhome"; if (@f == null && !flatSaid && !flatTown && upRoom < 0) { flatSaid = true; say("There's an apartment for rent in here. The papers are in the bedroom", 4.f); } }
     if (flat(pos, b) > 2.3f || carryId >= 0) { if (@f != null && carryId >= 0 && flat(pos, b) < 2.3f && storable(info(carried()))) offer("flat:in", "Put the " + itemTitle(carriedKind()) + " in your cabinet", 0.1f); return; }
@@ -40,7 +48,7 @@ void flatChoice(int n)
 }
 bool flatAction(string id)
 {
-    if (id.findFirst("flat:") != 0) return false; vector3 b = roomNow < 0 ? vector3(0, 0, 0) : bedOf(roomNow); if (b.length() < 1.f) return true; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"); string w = id.substr(5); if (w == "deal") { flatAsk = b; openFlat(f); return true; } if (@f == null) return true;
+    if (id.findFirst("flat:") != 0) return false; if (id == "flat:front") { flatAsk = townDoor; flatTown = true; openFlat(null); return true; } vector3 b = roomNow < 0 ? vector3(0, 0, 0) : bedOf(roomNow); if (b.length() < 1.f) return true; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"); string w = id.substr(5); if (w == "deal") { flatAsk = b; openFlat(f); return true; } if (@f == null) return true;
     if (w == "sleep") { bedSide = vector3(l.z, 0, -l.x); bedFoot = b - bedSide * 0.95f + l * 0.42f + vector3(0, 0.62f, 0); bedDir = l * -1.f; if (flatTown) { bedSide = l; bedFoot = b - l * 0.86f + vector3(l.z, 0, -l.x) * 0.72f + vector3(0, 0.5f, 0); bedDir = vector3(-l.z, 0, l.x); } startNap(1, null); }
     else if (w == "ward") { wardSpot = pos; wardFront = l; @wardHome = null; openWardrobe(); }
     else if (w == "store") { @stored = f.store; play("door_open", pos, 0.35f); openScreen(SCR_STORE); }

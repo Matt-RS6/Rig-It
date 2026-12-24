@@ -68,7 +68,7 @@ public:
     Ogre::Degree getDegree(std::string key);
     void set(std::string key, const Ogre::Degree& value);
 
-    void saveDict();
+    bool saveDict();
     // int extendDict();
     bool loadDict();
 

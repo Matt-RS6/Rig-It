@@ -351,6 +351,14 @@ void CameraManager::UpdateInputEvents(float dt) // Called every frame
     if (m_current_behavior != CAMERA_BEHAVIOR_INVALID)
     {
         this->UpdateCurrentBehavior();
+        // Rig It: on foot nothing in front of the eyes is cut away. Far land needs the picture to begin half a yard out, but not in a room
+        float from = 0.5f; Collisions* walls = App::GetGameContext()->GetTerrain() ? App::GetGameContext()->GetTerrain()->GetCollisions() : nullptr;
+        if (m_current_behavior == CAMERA_BEHAVIOR_CHARACTER && walls)
+        {
+            const Vector3 at = this->GetCameraNode()->getPosition(); if (walls->nearestTri(at, at + Vector3(0.f, 4.8f, 0.f)) < 1.f) from = 0.12f;
+            else for (int i = 0; i < 8 && from > 0.12f; i++) { const float a = i * 0.7853982f; if (walls->nearestTri(at, at + Vector3(std::cos(a), 0.f, std::sin(a))) < 1.f) from = 0.12f; }
+        }
+        if (m_current_behavior == CAMERA_BEHAVIOR_CHARACTER ? m_camera->getNearClipDistance() != from : m_camera->getNearClipDistance() == 0.12f) m_camera->setNearClipDistance(from);
     }
     else
     {
@@ -1046,6 +1054,7 @@ void CameraManager::CameraBehaviorOrbitUpdate()
             {
                 const Vector3 aside = arm.crossProduct(Vector3::UNIT_Y).normalisedCopy() * 0.22f;
                 for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + aside * (float)i));
+                const Vector3 above = aside.crossProduct(arm).normalisedCopy() * 0.22f; for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + above * (float)i)); // ceilings and table tops
             }
             if (m_current_behavior == CAMERA_BEHAVIOR_VEHICLE)
             {
@@ -1066,6 +1075,10 @@ void CameraManager::CameraBehaviorOrbitUpdate()
         }
     }
 
+    if (m_current_behavior == CAMERA_BEHAVIOR_CHARACTER && m_cam_limit_movement && m_cam_clear < 0.999f && App::GetGameContext()->GetTerrain()->GetCollisions()) // Rig It: along a wall there is always a corner of the picture that would reach into it
+    {
+        const Vector3 at = m_cam_look_at + m_cam_arm, off = App::GetGameContext()->GetTerrain()->GetCollisions()->keepOff(at, 0.24f, true); if (off.squaredDistance(m_cam_look_at) > 0.04f) m_cam_arm = off - m_cam_look_at;
+    }
     m_cam_arm_position = m_cam_look_at + m_cam_arm;
     this->GetCameraNode()->setPosition(m_cam_arm_position);
     if (m_cam_arm.squaredLength() > 1e-8f)

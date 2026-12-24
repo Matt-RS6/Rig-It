@@ -446,6 +446,7 @@ bool Interiors::IsDoorOpen(int k) const { Door const* d = this->FindDoor(k); ret
 void Interiors::SetDoor(int k, bool open) { if (Door* d = const_cast<Door*>(this->FindDoor(k))) d->open = open; }
 Vector3 Interiors::DoorAt(int k) const { Door const* d = this->FindDoor(k); return d ? d->at : Vector3::ZERO; }
 int Interiors::DoorKindOf(int k) const { Door const* d = this->FindDoor(k); return d ? d->o.kind : 0; }
+int Interiors::RoomOf(int k) const { Door const* d = this->FindDoor(k); return d ? d->unit : -1; }
 int Interiors::RoomAt(Vector3 const& at) const { for (auto& l : m_live) { Building const& b = m_buildings[l->building]; const Vector3 p = this->Local(b, at); for (LiveUnit const& u : l->units) if (this->Inside(b, m_units[u.unit], p, .05f)) return u.unit; } return -1; }
 std::string Interiors::KindOf(int r) const { return r < 0 || r >= (int)m_units.size() ? "" : m_kinds[m_plans[m_units[r].plan].kind]; }
 std::string Interiors::NameOf(int r) const { return r < 0 || r >= (int)m_units.size() ? "" : m_names[m_units[r].name]; }
@@ -479,7 +480,7 @@ bool Interiors::Block(int room, float& x0, float& x1, float& z0, float& z1, floa
 float Interiors::BlockSize(int room, int what) const
 {
     float x0, x1, z0, z1, top; if (!this->Block(room, x0, x1, z0, z1, top)) return 0.f; const float STOREY = 3.2f; float ground = 6.4f, n = std::round((top - ground) / STOREY); const std::string name = this->NameOf(room); const bool tower = name == "MERIDIAN HOUSE" || name == "LAKE STREET TOWER";      // the names over the doors of towers, see bake.py
-    if (this->KindOf(room) == "apartments") { ground = 3.5f; n = (top - .7f - ground) / STOREY; } else if (!tower) { ground = 4.4f; n = (top - 1.f - ground) / STOREY; }
+    if (this->KindOf(room) == "apartments") { ground = 3.5f; n = (top - .7f - ground) / STOREY; } else if (this->KindOf(room) == "flats") { ground = 3.5f; n = (top - 1.f - ground) / STOREY; } else if (!tower) { ground = 4.4f; n = (top - 1.f - ground) / STOREY; }
     Building const& b = m_buildings[m_unit_building[room]]; switch (what) { case 0: return x1 - x0; case 1: return z1 - z0; case 2: return ground; case 3: return std::floor(n + .1f); case 4: return std::atan2(-b.ex.x, b.ex.y); default: return 0.f; }
 }
 
@@ -493,7 +494,7 @@ int Interiors::OpenUpstairs(int lobby, std::string const& kind, int variant, int
     if (side == 0) px = mx - along; else if (side == 1) { px = x1; pz = mz - along; ix = -1.f; iz = 0.f; } else if (side == 2) { px = mx + along; pz = z1; iz = -1.f; } else { px = x0; pz = mz + along; ix = 1.f; iz = 0.f; }
     b.at = this->World(h, px, y, pz); const Vector2 in(ix * h.ex.x - iz * h.ex.y, ix * h.ex.y + iz * h.ex.x); b.ex = Vector2(in.y, -in.x); b.first = (uint32)m_units.size(); b.count = 1;
     Unit u; u.plan = (uint16)plans[variant % plans.size()]; u.name = m_units[lobby].name; u.x = u.y = u.z = 0.f;
-    for (auto const& r : m_plans[u.plan].rooms) { Box16 q; q[0] = r[0] - 14; q[1] = r[1] + 14; q[2] = -40; q[3] = 0; q[4] = r[2] - 25; q[5] = r[3] + 14; b.rest.push_back(q); }
+    for (auto const& r : m_plans[u.plan].rooms) { Box16 q; q[0] = r[0] - 14; q[1] = r[1] + 14; q[2] = -40; q[3] = 0; q[4] = r[2] - 25; q[5] = r[3] + 14; b.rest.push_back(q); q[2] = r[4]; q[3] = r[4] + 40; b.rest.push_back(q); }
     m_units.push_back(u); m_buildings.push_back(b); m_unit_building.push_back((uint32)m_buildings.size() - 1); m_up = (int)m_buildings.size() - 1; this->Wake(m_up); Live& up = *m_live.back(); this->Open(up, true); this->Model(up, up.units[0]); up.units[0].shown = true;
     if (std::getenv("RIGIT_ROOMS_LOG")) LOG("[RigIt|Rooms] upstairs: building " + TOSTRING(m_up) + " at " + TOSTRING(b.at) + ", walls " + TOSTRING(up.walls.size()) + ", hollow " + TOSTRING(m_hollow) + " with " + TOSTRING(l->walls.size()));
     return (int)b.first;

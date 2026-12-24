@@ -78,7 +78,7 @@ void RoR::RegisterLocalStorage(asIScriptEngine *engine)
     r = engine->RegisterObjectMethod("LocalStorageClass", "void setInt(string, int)",  asMETHODPR(LocalStorage,set,(std::string, const int),void), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
     r = engine->RegisterObjectMethod("LocalStorageClass", "void setInteger(string, int)",  asMETHODPR(LocalStorage,set,(std::string, const int),void), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
 
-    r = engine->RegisterObjectMethod("LocalStorageClass", "void save()",   asMETHOD(LocalStorage,saveDict), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
+    r = engine->RegisterObjectMethod("LocalStorageClass", "bool save()",   asMETHOD(LocalStorage,saveDict), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
     r = engine->RegisterObjectMethod("LocalStorageClass", "bool reload()", asMETHOD(LocalStorage,loadDict), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
 
     r = engine->RegisterObjectMethod("LocalStorageClass", "bool exists(string &in) const", asMETHOD(LocalStorage,exists), asCALL_THISCALL); ROR_ASSERT( r >= 0 );

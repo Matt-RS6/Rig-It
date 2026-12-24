@@ -687,6 +687,7 @@ std::string GameScript::roomKind(int room) { return Rooms().KindOf(room); }
 std::string GameScript::roomName(int room) { return Rooms().NameOf(room); }
 Vector3 GameScript::roomPoint(int room, const std::string& what) { return Rooms().PointOf(room, what); }
 Vector3 GameScript::roomPointLook(int room, const std::string& what) { return Rooms().PointLook(room, what); }
+int  GameScript::roomOfDoor(int door) { return Rooms().RoomOf(door); }
 float GameScript::roomBlock(int room, int what) { return Rooms().BlockSize(room, what); }
 int  GameScript::openUpstairs(int lobby, const std::string& kind, int variant, int side, float along, float y) { return Rooms().OpenUpstairs(lobby, kind, variant, side, along, y); }
 void GameScript::leaveUpstairs() { Rooms().LeaveUpstairs(); }

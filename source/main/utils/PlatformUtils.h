@@ -37,6 +37,8 @@ namespace RoR {
 
 extern char PATH_SLASH;
 
+/// Rig It: the whole file or none of it. Written beside it first and then put in its place, again and again if somebody (OneDrive, a virus scanner) is holding on to the old one
+bool WriteWholeFile(std::string const& path, std::string const& text);
 bool FileExists(const char* path);   //!< Path must be UTF-8 encoded.
 bool FolderExists(const char* path); //!< Path must be UTF-8 encoded.
 void CreateFolder(const char* path); //!< Path must be UTF-8 encoded.

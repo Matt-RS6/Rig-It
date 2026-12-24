@@ -113,7 +113,7 @@ vector3 tidy(vector3 p)
 }
 int tidied = 0;
 /// 0.4 has another land: other roads, other lots. What lay about out there comes along with the truck, with the house it was in, or lies on whatever is there now
-const int WORLD_NO = 4; bool otherWorld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
+const int WORLD_NO = 4; bool otherWorld = false, playedOld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
 vector3 alongTruck(vector3 p) { float a = wentTurn * 0.0174533f, dx = p.x - truckWas.x, dz = p.z - truckWas.z; return vector3(truckIs.x + dx * cos(a) + dz * sin(a), truckIs.y + p.y - truckWas.y, truckIs.z - dx * sin(a) + dz * cos(a)); }
 vector3 newPlace(vector3 p)
 {
@@ -145,7 +145,7 @@ vector3 movedPlace(vector3 p)
 
 void startStory()
 {
-    moved = otherWorld = truckWent = false;
+    moved = otherWorld = truckWent = playedOld = false;
     gLift = G_LIFT; gYaw = GARAGE_YAW; tidied = 0; listHomes();
     CVarClass@ slot = console.cVarFind("rigit_slot"); @db = LocalStorageClass(@slot != null && slot.getStr() != "" ? slot.getStr() : "rigit_story", "game", "Savegames");
     CVarClass@ fresh = console.cVarFind("rigit_new_game");
@@ -155,7 +155,7 @@ void startStory()
     if (isNew) setupTutorial();
     else
     {
-        otherWorld = !db.exists("world") || db.getInt("world") != WORLD_NO; readHome(); load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
+        playedOld = db.exists("placed") && db.getString("placed").findFirst(spot(db.getVector3("playerPos")) + " ") != 0; otherWorld = !db.exists("world") || db.getInt("world") != WORLD_NO || playedOld; if (playedOld) game.log("[RigIt] an older version has played this save, its places are on the old map"); readHome(); load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
         if (!moved && (flat(was, G_LIFT) > 6.f || db.exists("truckLift"))) { at = was; yaw = db.getFloat("truckYaw"); onLift = db.exists("truckLift") && db.getBool("truckLift"); if (!onLift) truckAlong(at, yaw); }
     }
     BeamClass@ t = spawnRigAt(rig, at, yaw); if (@t == null) return;
@@ -248,8 +248,11 @@ void save()
     }
     saveProps(db); lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
-    db.save();
+    // which map these places belong to. A game from before 0.4 that plays this file moves the player and leaves this line as it was: then they are places on its map
+    db.setString("placed", spot(db.getVector3("playerPos")) + " " + WORLD_NO);
+    if (!db.save()) { if (!saveSick) bad("Your game could not be saved. Is something else using the file?"); saveSick = true; } else saveSick = false;
 }
+bool saveSick = false;
 void load()
 {
     loadLook(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");

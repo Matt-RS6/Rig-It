@@ -474,6 +474,12 @@ void Character::update(float dt)
         }
 
         App::GetGfxScene()->GetPeople().PushOut(position);
+        // Rig It: shoulders. A point walks right up to the wallpaper, and the eyes end up behind it
+        if (m_prone < 0.01f && (std::abs(position.x - m_prev_position.x) + std::abs(position.z - m_prev_position.z)) > 1e-5f && App::GetGameContext()->GetTerrain()->GetCollisions())
+        {
+            Collisions* walls = App::GetGameContext()->GetTerrain()->GetCollisions(); const float up = 1.35f - 0.55f * m_crouch;
+            for (float h : { 0.5f, up }) { const Vector3 p = position + Vector3(0.f, h, 0.f), q = walls->keepOff(p, 0.27f, false); position.x += q.x - p.x; position.z += q.z - p.z; }
+        }
         m_character_position = position;
     }
     else if (m_actor_coupling) // The character occupies a vehicle or machine

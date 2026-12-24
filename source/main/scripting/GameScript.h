@@ -418,6 +418,7 @@ public:
     Ogre::Vector3 roomPoint(int room, const std::string& what);
     Ogre::Vector3 roomPointLook(int room, const std::string& what);
     float roomBlock(int room, int what);
+    int  roomOfDoor(int door);
     int  openUpstairs(int lobby, const std::string& kind, int variant, int side, float along, float y);
     void leaveUpstairs();
 

@@ -43,6 +43,7 @@ public:
     Ogre::Vector3 DoorAt(int door) const;
     int           DoorKindOf(int door) const;
     int           RoomAt(Ogre::Vector3 const& at) const;
+    int           RoomOf(int door) const;                               //!< the room behind it
     std::string   KindOf(int room) const;
     std::string   NameOf(int room) const;                               //!< What the sign says
     Ogre::Vector3 PointOf(int room, std::string const& what) const;     //!< "clerk", "till", "sleep", "host", "lift", "lease"; zero if there is none

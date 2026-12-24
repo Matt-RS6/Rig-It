@@ -179,6 +179,8 @@ public:
     const int GetCellSize() const { return CELL_SIZE; }
 
     std::pair<bool, Ogre::Real> intersectsTris(Ogre::Ray ray);
+    /// Rig It: moves a point away from walls (and floors and ceilings, if they count) until it has r metres of room, if there are any
+    Ogre::Vector3 keepOff(Ogre::Vector3 at, float r, bool updown);
     float nearestTri(Ogre::Vector3 from, Ogre::Vector3 to); //!< Rig It: how far along from..to (0..1) the first wall is; 1 = clear
 
     /**

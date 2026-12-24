@@ -40,6 +40,8 @@
 #include <OgrePlatform.h>
 #include <OgreFileSystem.h>
 #include <string>
+#include <cstdio>
+#include <fstream>
 
 namespace RoR {
 
@@ -101,6 +103,17 @@ std::string MSW_WcharToUtf8(const wchar_t* wstr) // wstr _must_ be NUL-terminate
     return dst;
 }
 
+bool WriteWholeFile(std::string const& path, std::string const& text)
+{
+    const std::wstring to = MSW_Utf8ToWchar(path.c_str()), beside = to + L".new"; auto write = [&](std::wstring const& name)
+    {
+        HANDLE f = CreateFileW(name.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr); if (f == INVALID_HANDLE_VALUE) return false;
+        DWORD done = 0; const bool ok = WriteFile(f, text.data(), (DWORD)text.size(), &done, nullptr) && done == text.size(); if (ok) FlushFileBuffers(f); CloseHandle(f); return ok;
+    };
+    if (write(beside)) for (int i = 0; i < 8; i++) { if (MoveFileExW(beside.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) return true; Sleep(12); }
+    return write(to);
+}
+
 bool FileExists(const char *path)
 {
     DWORD file_attrs = MSW_GetFileAttrs(path);
@@ -159,6 +172,12 @@ void OpenUrlInDefaultBrowser(std::string const& url)
 // -------------------------- File/path utils for Linux/*nix --------------------------
 
 char PATH_SLASH = '/';
+
+bool WriteWholeFile(std::string const& path, std::string const& text)
+{
+    const std::string beside = path + ".new"; { std::ofstream f(beside, std::ios::binary); f << text; f.flush(); if (!f) return false; }
+    return std::rename(beside.c_str(), path.c_str()) == 0;
+}
 
 bool FileExists(const char *path)
 {
