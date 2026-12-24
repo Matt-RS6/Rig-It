@@ -17,10 +17,23 @@ int stationNear(vector3 p) { int best = 0; float bd = 1e9f; for (uint i = 0; i <
 void later(float hours) { float h = game.getHour() + hours; while (h >= 24.f) h -= 24.f; game.setHour(h); }
 string hoursText(float h) { return f1(h) + (abs(h - 1.f) < 0.05f ? " hour" : " hours"); }
 
+/// The road trip nobody wants to watch: the screen goes dark, says what is going on, and whatever has to happen happens meanwhile
+float darkT = -1.f, darkLong = 2.6f; bool darkDone = true; string darkText = "", darkDo = ""; float darkCost = 0.f;
+void goDark(string text, string what, float cost) { darkT = 0.f; darkDone = false; darkText = text; darkDo = what; darkCost = cost; }
+void darkFrame(float dt)
+{
+    if (darkT < 0.f) return; darkT += min(dt, 0.1f); standStill();
+    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
+    float a = darkT < 0.6f ? darkT / 0.6f : darkT > darkLong ? 1.f - (darkT - darkLong) / 0.7f : 1.f; if (darkT > darkLong + 0.7f) { darkT = -1.f; return; }
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dark", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
+    dl.AddRectFilled(vector2(0, 0), DS, color(0.02f, 0.025f, 0.03f, clamp(a, 0.f, 1.f))); float b = clamp(a * 1.6f - 0.6f, 0.f, 1.f); txtMid(F_HEAD, 46, DS * 0.5f, color(1, 1, 1, b), darkText);
+    for (int i = 0; i < 3; i++) dl.AddCircleFilled(DS * 0.5f + vector2((i - 1) * 34.f, 62.f) * U, 7.f * U, color(0.96f, 0.79f, 0.36f, b * (int(darkT * 3.f) % 3 == i ? 1.f : 0.25f))); dl.PopClipRect(); ImGui::End();
+}
 /// Every frame in the open game: the key, and nothing else on the screen
 void helpFrame(float dt)
 {
     if (standIn > 0.f) { standIn -= dt; if (@me == null) { if (flat(pos, standAt) > 1.5f) game.setPersonPosition(standAt); } else standIn = 0.6f; }
+    if (darkT >= 0.f) return;
     if (!story || menuId != "" || screen != SCR_NONE || napAt != 0 || !inputs.isKeyDown(KC_BACKSPACE)) { helpHeld = 0.f; return; }
     helpHeld += dt; offId = "help"; offHold = 0; offText = "Calling for help  " + barText(helpHeld / HELP_HOLD); if (helpHeld < HELP_HOLD) return;
     helpHeld = -1.f; openHelp();
@@ -32,6 +45,7 @@ void openHelp()
     if (@t != null)
     {
         vector3 at = t.getVehiclePosition(); int s = stationNear(at); bool there = flat(GAS_STATIONS[s], at) < 45.f;
+        vector3 road, along; float off = game.nearestLane(at, road, along); vector3 o, x, y, z; frameOf(t, o, x, y, z); if (off > 7.f || (off >= 0.f && y.y < 0.55f)) helpLine("tow road", "Tow truck, back onto the road", roadCost(off));
         if (!there) helpLine("tow " + s, "Tow truck, to the repair shop in " + stationName(s), towCost(at, GAS_STATIONS[s]));
         if (flat(at, home) > 60.f) helpLine("tow home", "Tow truck, to your garage", towCost(at, home));
     }
@@ -44,25 +58,39 @@ void openHelp()
 void helpChoice(int n)
 {
     if (n < 0 || n >= int(helpDo.length())) { closeMenu(); return; } string w = helpDo[n]; float c = helpCost[n]; closeMenu(); if (w == "no") return;
-    if (w.findFirst("taxi") == 0)
-    {
-        if (money < c) { bad("The taxi is " + cash(c) + ". You have " + cash(money)); return; }
-        BeamClass@ t = actorById(truckId); vector3 to = garagePoint(13, 4); if (w == "taxi way") to = wayPoint(); else if (w == "taxi truck") to = fromTruck(t, vector3(1.2f, 0, 2.2f)); float far_ = tripMiles(pos, to); money -= c;
-        if (@me != null) { me.setParkingBrake(true); game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); } vector3 g = to; g.y = max(0.f, game.getGroundHeight(g)) + 0.1f; if (w == "taxi way") clearWay();
-        standThere(g); later(0.1f + far_ / 35.f); play("cash"); saveSoon(); good("Here we are. " + cash(c) + ", and he told you all about his knee"); return;
-    }
-    int s = -1; if (w != "tow home") s = int(parseInt(w.substr(4))); callTow(s, c);
+    if (w.findFirst("taxi") == 0) { if (money < c) { bad("The taxi is " + cash(c) + ". You have " + cash(money)); return; } goDark("The taxi is on its way", w, c); }
+    else goDark(w == "tow road" ? "The tow truck pulls you out" : "The tow truck is on its way", w, c);
+}
+void rideTaxi(string w, float c)
+{
+    BeamClass@ t = actorById(truckId); vector3 to = garagePoint(13, 4); if (w == "taxi way") to = wayPoint(); else if (w == "taxi truck") to = fromTruck(t, vector3(1.2f, 0, 2.2f)); float far_ = tripMiles(pos, to); money -= c;
+    if (@me != null) { me.setParkingBrake(true); game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); } vector3 g = to; g.y = max(0.f, game.getGroundHeight(g)) + 0.1f; if (w == "taxi way") clearWay();
+    standThere(g); later(0.1f + far_ / 35.f); play("cash"); saveSoon(); good("Here we are. " + cash(c) + ", and he told you all about his knee");
+}
+/// A winch, some rope and a lot of head shaking: the further from the road, the more of each
+float roadCost(float metres) { return min(600.f, floor(25.f + max(0.f, metres) * 0.30f + 0.5f)); }
+/// Everything in and on the truck comes along
+void moveTruck(BeamClass@ t, vector3 at, float yaw)
+{
+    array<ItemClass@> load; array<vector3> lie; for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId) continue; vector3 l = toTruck(t, things[i].getPosition()); if (l.x > 0.6f && l.x < 6.5f && abs(l.z) < 0.95f && l.y > 0.45f && l.y < 2.4f) { load.insertLast(things[i]); lie.insertLast(l); } }
+    at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
+    for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
+}
+void unhitch(BeamClass@ t) { t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); }
+void towToRoad(float cost)
+{
+    BeamClass@ t = actorById(truckId); if (@t == null) return; vector3 road, along; if (game.nearestLane(t.getVehiclePosition(), road, along) < 0.f) return; float paid = min(money, cost); money -= paid; bool seated = @me != null; unhitch(t);
+    moveTruck(t, road, atan2(along.z, -along.x) * 57.29578f); if (!seated) { vector3 stand = road + vector3(-along.z, 0, along.x) * 3.2f; stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; standThere(stand); vector3 look = road + along * 4.f - stand; game.setPersonRotation(radian(atan2(look.z, look.x))); }
+    game.sendCar("tow", road + along * 11.f); later(0.4f); play("cash"); saveSoon(); if (paid < cost) say("He took the " + cash(paid) + " you had and called it even", 5.f); else good("Back on the road for " + cash(cost) + ". He's already on his way to the next one");
 }
 /// The truck goes as it is, dents and all, with what lies in the bed
 void callTow(int station, float cost)
 {
     BeamClass@ t = actorById(truckId); if (@t == null) return; float paid = min(money, cost); money -= paid; vector3 from = t.getVehiclePosition();
     if (job.type != J_NONE) { bool f = job.first; failJob(f ? "Towed. Halvorsen will wait" : "Towed, and the job is lost"); }
-    t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
+    unhitch(t); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
     float yaw = station < 0 ? GARAGE_YAW : GAS_YAW[station] + 90.f; vector3 at = station < 0 ? garagePoint(18.4f, 0) : GAS_STATIONS[station] + yawV(GAS_YAW[station], BAY.x, BAY.z);
-    array<ItemClass@> load; array<vector3> lie; for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId) continue; vector3 l = toTruck(t, things[i].getPosition()); if (l.x > 0.6f && l.x < 6.5f && abs(l.z) < 0.95f && l.y > 0.45f && l.y < 2.4f) { load.insertLast(things[i]); lie.insertLast(l); } }
-    at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
-    for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
+    moveTruck(t, at, yaw);
     if (station < 0 && fuelIn(t) < 3.f) setFuel(t, 3.f);
     vector3 stand = station < 0 ? garagePoint(13, 4) : GAS_STATIONS[station] + yawV(GAS_YAW[station], 11.8f, 2.6f); stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; standThere(stand); vector3 look = at - stand; game.setPersonRotation(radian(atan2(look.z, look.x)));
     later(0.6f + tripMiles(from, at) / 30.f); play("cash"); saveSoon();

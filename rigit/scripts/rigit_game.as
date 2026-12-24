@@ -330,7 +330,7 @@ void frameStep(float dt)
         if (@t != null) workOnBody(t, dt);
         string act = takeAction(dt);
         if (act != "") { doAction(act, t); forgetSpots(); @t = workTruck(); }      // the markers were about how it was before
-        pushFrame(story ? truckHere() : t, dt); walkHints(t); helpFrame(dt); drawSpots(); drawBar(); drawDip();
+        pushFrame(story ? truckHere() : t, dt); walkHints(t); helpFrame(dt); if (darkT < 0.f) { drawSpots(); drawBar(); drawDip(); }
     }
     else
     {
@@ -341,7 +341,7 @@ void frameStep(float dt)
         bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
         helpFrame(dt);
     }
-    if (screen == SCR_MAP) runMap(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
+    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
     else { drawTop(); if (story) drawCompass(); drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     if (story) { saveTimer -= dt; if (saveTimer <= 0.f) { saveTimer = 20.f; save(); } }
 }

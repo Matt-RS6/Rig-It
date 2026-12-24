@@ -111,6 +111,17 @@ def bus():
         for s in (-1, 1): arch(m, x, s*w/2, .58); wheel(m, x, s*(w/2+.012), .49, .30)
     lamps(m, 5.42, -5.42, w, .72, .95, grill=False); m.box('amber', V(5.18, 2.76, -.8), V(5.262, 2.94, .8)); lines(m, w, (4.55, 3.0), .42, 1.30); m.write('bus')
 bus()
+def tow():
+    m = M(); w = 1.98; body(m, [(2.92, .38), (3.00, .68), (2.96, 1.00), (1.72, 1.08), (1.56, 1.10), (-.30, 1.10), (-.34, .38)], w); house(m, 1.60, -.32, 1.10, -.14, 1.08, 1.76, 1.78, 1.56, posts=(.94,))
+    m.box('white', V(-.42, .62, -.99), V(-2.90, 1.04, .99)); m.box('under', V(-.5, .42, -.45), V(-2.8, .62, .45)); m.box('trim', V(-.50, 1.04, -.93), V(-2.84, 1.06, .93)); m.box('trim', V(-.46, 1.04, -.9), V(-.56, 1.55, .9))
+    for s_ in (-1, 1):                                                  # the boom: two legs from the deck to the tail, a crossbar and the hook
+        m.poly('grey', [V(-.9, 1.06, s_*.62), V(-1.06, 1.06, s_*.62), V(-3.05, 1.86, s_*.10), V(-2.95, 1.94, s_*.10)], V(0, 0, s_)); m.poly('grey', [V(-.9, 1.06, s_*.56), V(-1.06, 1.06, s_*.56), V(-3.05, 1.86, s_*.04), V(-2.95, 1.94, s_*.04)], V(0, 0, -s_)); m.poly('grey', [V(-.9, 1.06, s_*.62), V(-.9, 1.06, s_*.56), V(-2.95, 1.94, s_*.04), V(-2.95, 1.94, s_*.10)], V(.4, 1, 0))
+        m.box('trim', V(-2.0, 1.06, s_*.30), V(-2.08, 1.52, s_*.38))
+    m.box('trim', V(-2.93, 1.84, -.12), V(-3.07, 1.96, .12)); m.box('trim', V(-3.0, .95, -.012), V(-3.02, 1.86, .012)); m.box('chrome', V(-2.96, .82, -.05), V(-3.06, .95, .05)); m.box('amber', V(.72, 1.765, -.62), V(.52, 1.87, .62))
+    for x in (2.02, -1.72):
+        for s_ in (-1, 1): arch(m, x, s_*w/2, .45); wheel(m, x, s_*(w/2+.012), .385, .27 if x > 0 else .40)
+    lamps(m, 3.00, -2.90, w, .86, .86, plate=False); bumper(m, 3.00, -2.92, w, mat='chrome'); lines(m, w, (1.66, .48), .34, 1.05); mirrors(m, 1.46, 1.08, w); m.write('tow')
+tow()
 pal, glo = Image.new('RGB', (64, 64)), Image.new('RGB', (64, 64))
 for k, n in enumerate(KEY): pal.paste(PAL[n], (k % 4*16, k//4*16, k % 4*16+16, k//4*16+16)); glo.paste(GLOW.get(n, (0, 0, 0)), (k % 4*16, k//4*16, k % 4*16+16, k//4*16+16))
 pal.save(OUT+'rigit_cars.png'); glo.save(OUT+'rigit_cars_n.png')

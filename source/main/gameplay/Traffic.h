@@ -30,6 +30,8 @@ public:
     int  CountCars() const { return (int)m_cars.size(); }
     bool IsComing(Ogre::Vector3 const& at, float seconds) const;        //!< Is a car about to pass this spot?
     bool IsLoaded() const { return !m_lanes.empty(); }
+    float NearestLane(Ogre::Vector3 const& at, Ogre::Vector3& p, Ogre::Vector3& dir, unsigned& lane, float& s) const; //!< How far it is, -1 = there are no roads. Ramps don't count
+    bool Send(std::string const& model, Ogre::Vector3 const& at);       //!< This car drives on from here
 
 private:
     struct Lane { unsigned char cls, speed, control, zone; int node; std::vector<Ogre::Vector3> p; std::vector<unsigned> next; float length; };
@@ -52,6 +54,7 @@ private:
     float        Pilot(Car& c, int index, float dt);                    //!< The speed change its driver wants
     void         Hush();
     void         Sounds(Ogre::Vector3 const& ear, float dt);
+    bool         Put(unsigned lane, float s, int model);
     bool         Spawn(Ogre::Vector3 const& around, Ogre::Vector3 const& eye, Ogre::Vector3 const& look);
     void         Place(Car& c, float dt);
     int          Light(int control) const;                              //!< 0 red, 1 yellow, 2 green

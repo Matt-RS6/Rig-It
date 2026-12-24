@@ -29,7 +29,8 @@ static const float CELL = 128.f, MPH = 0.44704f, SEE = 95.f;           // SEE: h
 static const char* const PACK_GROUP = "RigItItemsRG";
 struct Model { const char* name; float l, h, w, kg; float share; int colours; };
 static const Model MODELS[] = { { "sedan", 4.75f, 1.42f, 1.84f, 1350.f, 30.f, 14 }, { "hatch", 4.05f, 1.43f, 1.74f, 1050.f, 17.f, 14 }, { "wagon", 4.8f, 1.46f, 1.84f, 1450.f, 12.f, 14 }, { "suv", 4.8f, 1.78f, 1.94f, 1950.f, 13.f, 14 },
-    { "pickup", 5.45f, 1.74f, 1.98f, 1900.f, 15.f, 14 }, { "van", 5.15f, 2.02f, 2.0f, 1950.f, 7.f, 14 }, { "boxtruck", 7.2f, 3.05f, 2.34f, 5200.f, 4.f, 4 }, { "bus", 10.9f, 3.02f, 2.52f, 11000.f, 2.f, 3 } };
+    { "pickup", 5.45f, 1.74f, 1.98f, 1900.f, 15.f, 14 }, { "van", 5.15f, 2.02f, 2.0f, 1950.f, 7.f, 14 }, { "boxtruck", 7.2f, 3.05f, 2.34f, 5200.f, 4.f, 4 }, { "bus", 10.9f, 3.02f, 2.52f, 11000.f, 2.f, 3 }, { "tow", 6.1f, 1.95f, 2.0f, 2900.f, 0.7f, 14 } };
+static const int MODEL_N = sizeof(MODELS) / sizeof(MODELS[0]);
 
 static int CellOf(float x, float z) { return (int)std::floor(x / CELL) * 4096 + (int)std::floor(z / CELL); }
 static float Flat(Vector3 const& a, Vector3 const& b) { return std::hypot(a.x - b.x, a.z - b.z); }
@@ -255,6 +256,44 @@ void Traffic::Place(Car& c, float dt)
     c.body->Drive(at, q, d * c.v, Math::Clamp(yaw, -2.f, 2.f));
 }
 
+/// A car of this model on that lane, s metres from its start
+bool Traffic::Put(unsigned lane, float s, int model)
+{
+    const Lane& l = m_lanes[lane]; const Model& m = MODELS[model]; unsigned seg = 0; float left = s; while (seg + 2 < l.p.size() && left > (l.p[seg + 1] - l.p[seg]).length()) { left -= (l.p[seg + 1] - l.p[seg]).length(); seg++; }
+    const Vector3 p = l.p[seg] + (l.p[seg + 1] - l.p[seg]).normalisedCopy() * left;
+    Car c; c.manner = this->Rnd(0.86f, 1.12f); c.len = m.l * 0.5f; c.wid = m.w * 0.5f;
+    std::vector<Vector3> lead = { l.p[0] - (l.p[1] - l.p[0]).normalisedCopy() * 12.f, l.p[0] }; c.way.push_back(this->MakePiece(lead, l.speed * MPH, 1.f));
+    Piece q = this->MakePiece(l.p, l.speed * MPH * c.manner, c.manner); q.lane = (int)lane; q.control = l.control; q.node = l.node; c.way.push_back(q); c.at = 1; c.s = s; c.v = std::min(q.limit * 0.8f, std::sqrt(2.f * 2.f * std::max(0.f, l.length - s - 6.f)));
+    LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems(); c.body = items.Spawn(std::string("car_") + m.name, p, 0.f); if (!c.body) return false;
+    const int col = std::uniform_int_distribution<int>(0, m.colours - 1)(m_rng); c.body->setMaterial(0, "rigit_car_paint_" + TOSTRING(std::string(m.name) == "bus" ? 10 : col), PACK_GROUP); c.body->setViewDistance(420.f);
+    this->Extend(c); c.dir = (l.p[seg + 1] - l.p[seg]).normalisedCopy(); this->Place(c, 0.f); m_cars.push_back(c); return true;
+}
+
+float Traffic::NearestLane(Vector3 const& at, Vector3& p, Vector3& dir, unsigned& lane, float& s) const
+{
+    float best = 1e9f; const int cx = (int)std::floor(at.x / CELL), cz = (int)std::floor(at.z / CELL);
+    for (int r = 0; r < 40; r++)
+    {
+        if (best < (r - 1) * CELL) break; // nothing nearer can come
+        for (int x = cx - r; x <= cx + r; x++) for (int z = cz - r; z <= cz + r; z++)
+        {
+            if (std::max(std::abs(x - cx), std::abs(z - cz)) != r) continue; auto cell = m_grid.find(x * 4096 + z); if (cell == m_grid.end()) continue;
+            for (auto const& e : cell->second)
+            {
+                Lane const& l = m_lanes[e.first]; const Vector3 a = l.p[e.second], b = l.p[e.second + 1] - a; const float n = b.x * b.x + b.z * b.z; if (n < 0.01f || l.cls == 4) continue; // not on a ramp
+                const float t = Math::Clamp(((at.x - a.x) * b.x + (at.z - a.z) * b.z) / n, 0.f, 1.f); const Vector3 q = a + b * t; const float d = Flat(q, at) + std::abs(q.y - at.y) * 0.25f;
+                if (d < best) { best = d; p = q; dir = b.normalisedCopy(); lane = e.first; s = b.length() * t; for (unsigned k = 0; k < e.second; k++) s += (l.p[k + 1] - l.p[k]).length(); }
+            }
+        }
+    }
+    return best < 1e8f ? best : -1.f;
+}
+
+bool Traffic::Send(std::string const& model, Vector3 const& at)
+{
+    Vector3 p, dir; unsigned lane; float s; if (this->NearestLane(at, p, dir, lane, s) < 0.f) return false; for (int k = 0; k < MODEL_N; k++) if (model == MODELS[k].name) return this->Put(lane, std::max(1.f, s), k); return false;
+}
+
 bool Traffic::Spawn(Vector3 const& around, Vector3 const& eye, Vector3 const& look)
 {
     for (int tries = 0; tries < 6; tries++)
@@ -264,13 +303,8 @@ bool Traffic::Spawn(Vector3 const& around, Vector3 const& eye, Vector3 const& lo
         const Vector3 p = l.p[pick.second]; const float d = Flat(p, eye); if (d < 125.f || d > 400.f) continue;
         const Vector3 to = p - eye; if (d < 240.f && to.normalisedCopy().dotProduct(look) > 0.35f) continue;      // not out of thin air
         bool free = true; for (Obstacle const& o : m_obstacles) if (o.at.squaredDistance(p) < 17.f * 17.f) { free = false; break; } if (!free) continue;
-        float sum = 0.f; for (Model const& m : MODELS) sum += m.share; float x = this->Rnd(0.f, sum); int k = 0; while (k + 1 < 8 && x > MODELS[k].share) { x -= MODELS[k].share; k++; } if (k == 7 && (l.cls == 3 || l.zone > 3)) k = 0; const Model& m = MODELS[k];
-        Car c; c.manner = this->Rnd(0.86f, 1.12f); c.len = m.l * 0.5f; c.wid = m.w * 0.5f; float s = 0.f; for (unsigned i = 1; i <= pick.second; i++) s += (l.p[i] - l.p[i - 1]).length(); if (l.length - s < 8.f || s < 1.f) continue;
-        std::vector<Vector3> lead = { l.p[0] - (l.p[1] - l.p[0]).normalisedCopy() * 12.f, l.p[0] }; c.way.push_back(this->MakePiece(lead, l.speed * MPH, 1.f));
-        Piece q = this->MakePiece(l.p, l.speed * MPH * c.manner, c.manner); q.lane = (int)pick.first; q.control = l.control; q.node = l.node; c.way.push_back(q); c.at = 1; c.s = s; c.v = std::min(q.limit * 0.8f, std::sqrt(2.f * 2.f * std::max(0.f, l.length - s - 6.f)));
-        LooseItemManager& items = App::GetGameContext()->GetActorManager()->GetLooseItems(); c.body = items.Spawn(std::string("car_") + m.name, p, 0.f); if (!c.body) return false;
-        const int col = std::uniform_int_distribution<int>(0, m.colours - 1)(m_rng); c.body->setMaterial(0, "rigit_car_paint_" + TOSTRING(k == 7 ? 10 : col), PACK_GROUP); c.body->setViewDistance(420.f);
-        this->Extend(c); c.dir = (l.p[pick.second + 1] - p).normalisedCopy(); this->Place(c, 0.f); m_cars.push_back(c); return true;
+        float sum = 0.f; for (Model const& m : MODELS) sum += m.share; float x = this->Rnd(0.f, sum); int k = 0; while (k + 1 < MODEL_N && x > MODELS[k].share) { x -= MODELS[k].share; k++; } if (k == 7 && (l.cls == 3 || l.zone > 3)) k = 0; float s = 0.f; for (unsigned i = 1; i <= pick.second; i++) s += (l.p[i] - l.p[i - 1]).length(); if (l.length - s < 8.f || s < 1.f) continue;
+        return this->Put(pick.first, s, k);
     }
     return false;
 }

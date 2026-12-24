@@ -301,10 +301,10 @@ void aimSpots(BeamClass@ t)
         if (b > a && (p.have || (@p.fit != null && p.fit.getId() == carryId))) { p.hit = true;      // an empty place has nothing to look at but its marker
             p.score = a; if (a < first) first = a; }
     }
-    // the marker you point at, or else the part you point at, or else whatever is close and can be worked on
+    // the marker you point at, or else the part you point at. Nothing else says anything (the tour helps out with its own part)
     for (uint i = 0; i < spots.length(); i++)
     {
-        Spot@ p = spots[i]; if (!p.seen) continue; float sc = p.off < 58.f ? p.off + (first < 90.f ? clamp(((p.at - cam).length() - first) * 40.f, 0.f, 45.f) : 0.f) : p.reach ? 230.f + p.off * 0.6f + (p.ready ? 0.f : 260.f) : 9999.f;
+        Spot@ p = spots[i]; if (!p.seen) continue; bool shown_ = p.s == favSlot && @p.h.t != null && p.reach; float sc = p.off < 34.f ? p.off + (first < 90.f ? clamp(((p.at - cam).length() - first) * 40.f, 0.f, 45.f) : 0.f) : shown_ ? 230.f + p.off * 0.6f : 9999.f;
         if (p.hit) { vector3 z = p.hi - p.lo; float v = 36.f + 60.f * pow(z.x * z.y * z.z, 0.3333f) + 120.f * (p.score - first); if (v < sc) sc = v; }
         if (sc > 9000.f) { p.score = 9999.f; continue; }
         if (!p.reach) sc += 45.f; if (!p.ready) sc += 12.f; if (p.s == favSlot && @p.h.t != null) sc -= 90.f; if (p.id() == aimId) sc -= busy ? 9999.f : 8.f; p.score = sc;

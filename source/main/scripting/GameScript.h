@@ -541,6 +541,8 @@ public:
     LooseItem*                 spawnItem(const std::string& kind, const Ogre::Vector3& on_floor, float yaw_degrees);
     void                       removeItem(int id);
     AngelScript::CScriptArray* getAllItems();
+    float nearestLane(Ogre::Vector3 const& at, Ogre::Vector3& where, Ogre::Vector3& dir); //!< Rig It: the closest lane somebody drives on; metres to it, -1 = no roads
+    bool sendCar(const std::string& model, Ogre::Vector3 const& at); //!< Rig It: a car of the traffic starts out here
     AngelScript::CScriptArray* getTrafficCars(); //!< Rig It: the other cars on the road
     AngelScript::CScriptArray* ItemsWhere(bool traffic);
     /// @}

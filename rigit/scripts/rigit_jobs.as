@@ -55,6 +55,7 @@ int nearDepot(vector3 p)
 }
 int nearStationOf(int depot) { int best = 0; float bd = 1e9f; for (uint i = 0; i < GAS_STATIONS.length(); i++) { float d = flat(GAS_STATIONS[i], DEPOT_PARK[depot]); if (d < bd) { bd = d; best = i; } } return best; }
 
+const float PAY = 1.35f;       // what work is worth around here
 Job@ makeJob(int type, int depot)
 {
     Job j; j.type = type;
@@ -69,7 +70,7 @@ Job@ makeJob(int type, int depot)
         j.km = flat(DEPOT_PARK[depot], DEPOT_PARK[d]) * 1.35f / 1000.f;
         if (j.km * 1000.f < far + tries * 500.f) break;
     }
-    float bonus = 1.f + 0.12f * level(path);
+    float bonus = PAY * (1.f + 0.12f * level(path));
     if (type == J_HAUL)    { j.count = 3 + int(game.rangeRandom(0, 3.9f)); j.cargo = "crate";         j.pay = 60 + 16 * j.km + 6 * j.count; }
     if (type == J_FRAGILE) { j.count = 2 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate_fragile"; j.pay = 90 + 21 * j.km + 12 * j.count; }
     if (type == J_HEAVY)   { j.count = 2 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate_heavy";   j.pay = 110 + 24 * j.km + 18 * j.count; }
@@ -86,7 +87,7 @@ void openBoard(int depot)
 {
     if (tutStep == 12)
     {
-        board.resize(0); Job j; j.type = J_HAUL; j.src = REDFIELD; j.count = 4; j.cargo = "crate"; j.pay = 150; j.first = true;
+        board.resize(0); Job j; j.type = J_HAUL; j.src = REDFIELD; j.count = 4; j.cargo = "crate"; j.pay = 200; j.first = true;
         j.km = flat(DEPOT_PARK[REDFIELD], FARM_ZONE) * 1.35f / 1000.f; board.insertLast(@j); boardSeed = -2;
     }
     else if (boardAt != depot || boardSeed != jobsDone())

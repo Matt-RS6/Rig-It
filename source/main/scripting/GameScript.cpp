@@ -1508,6 +1508,16 @@ void GameScript::removeItem(int id)
 }
 
 AngelScript::CScriptArray* GameScript::getAllItems() { return this->ItemsWhere(false); }
+float GameScript::nearestLane(Vector3 const& at, Vector3& where, Vector3& dir)
+{
+    unsigned lane = 0; float s = 0.f; where = at; dir = Vector3::UNIT_X; return App::GetGameContext()->GetActorManager()->GetTraffic().NearestLane(at, where, dir, lane, s);
+}
+
+bool GameScript::sendCar(const std::string& model, Vector3 const& at)
+{
+    return App::GetGameContext()->GetActorManager()->GetTraffic().Send(model, at);
+}
+
 AngelScript::CScriptArray* GameScript::getTrafficCars() { return this->ItemsWhere(true); }
 
 AngelScript::CScriptArray* GameScript::ItemsWhere(bool traffic)
