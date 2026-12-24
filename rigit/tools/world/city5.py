@@ -19,6 +19,8 @@ for r in ROADS:
 for s in SITES: cv2.circle(occ, (int(s['x']/Q), int(s['z']/Q)), int((52 if s['kind'] != 'garage' else 56)/Q), 1, -1)
 import lots
 for s in ST: O, ex, ez = lots.frame(s); cv2.fillConvexPoly(occ, np.round(np.array([O+ex*a+ez*b for a, b in ((-22, -20), (22, -20), (22, 24), (-22, 24))])/Q*16).astype(np.int32), 1, cv2.LINE_8, 4)
+VEN = json.load(open('venues.json')) if os.path.exists('venues.json') else []
+for s in VEN: O, ex, ez = np.array([s['x'], s['z']]), np.array(s['ex']), np.array(s['ez']); cv2.fillConvexPoly(occ, np.round(np.array([O+ex*a+ez*b for a, b in ((-s['w']/2-6, -12), (s['w']/2+6, -12), (s['w']/2+6, s['d']+8), (-s['w']/2-6, s['d']+8))])/Q*16).astype(np.int32), 1, cv2.LINE_8, 4)
 def poly(O, ex, ez, x0, x1, z0, z1): return np.array([O+ex*x0+ez*z0, O+ex*x1+ez*z0, O+ex*x1+ez*z1, O+ex*x0+ez*z1])
 def roi(P):
     lo = np.floor(P.min(0)/Q).astype(int)-1; hi = np.ceil(P.max(0)/Q).astype(int)+2
@@ -36,18 +38,19 @@ def take(P):
 DJ = sheets5.DJ; S = sheets5.Signs(); W_ = (246, 244, 236)
 SHOPN = [('DINER', (150, 34, 30)), ('HARDWARE', (36, 70, 52)), ('PAWN', (196, 146, 36)), ('BAKERY', (120, 74, 44)), ('BOOKS', (44, 60, 100)), ('PHARMACY', (30, 96, 72)), ('LAUNDROMAT', (40, 96, 150)), ('BARBER', (150, 40, 44)), ('CAFE', (86, 56, 38)), ('RECORDS', (40, 38, 44)), ('TV REPAIR', (62, 66, 74)), ('SHOES', (110, 44, 60)), ('FLOWERS', (120, 60, 110)), ('PIZZA', (178, 46, 34)), ('DONUTS', (212, 108, 120)), ('GROCERY', (44, 104, 48)), ('LIQUOR', (90, 32, 80)), ('TAILOR', (52, 52, 66)), ('CAMERAS', (34, 34, 38)), ('TOYS', (222, 120, 34)), ('OPTICIAN', (34, 84, 110)), ('BUTCHER', (140, 36, 36)), ('FURNITURE', (104, 78, 46)), ('MUSIC', (60, 40, 92)), ('SPORTS', (30, 78, 130)), ('TAVERN', (66, 44, 28))]
 shopc = [S.add('shop '+n, n, c, W_ if sum(c) < 420 else (30, 26, 22), border=tuple(int(v*.6) for v in c)) for n, c in SHOPN]
+rough_c = [S.add('shop '+n, n, c, W_ if sum(c) < 420 else (30, 26, 22), border=tuple(int(v*.6) for v in c)) for n, c in (('LIQUOR', (120, 24, 30)), ('BAIL BONDS', (226, 188, 40)), ('CHECKS CASHED', (30, 84, 50)), ('USED TIRES', (44, 46, 50)))]+[shopc[2], shopc[6]]; HOOD = [0.]
 INDC = [S.add('ind '+n, n, c, W_) for n, c in (('CALDER FREIGHT', (36, 62, 96)), ('HARBOR COLD STORAGE', (60, 110, 140)), ('MERRIN LUMBER', (92, 66, 38)), ('RIGBY STEEL', (74, 78, 84)), ('TOOL AND DIE', (130, 50, 36)), ('SELF STORAGE', (206, 108, 30)))]
 OFFC = [S.add('off '+n, n, (32, 34, 38), (222, 206, 160)) for n in ('CALDER BUILDING', 'HARBOR TRUST', 'MERIDIAN HOUSE', 'COMMERCE CENTER', 'LAKE STREET TOWER', 'NORTHSHORE LIFE')]
 CIV = {k: S.add('civ '+k, t, bg, fg, border=fg) for k, t, bg, fg in (('police', 'POLICE', (24, 42, 84), W_), ('post', 'POST OFFICE', (30, 56, 104), W_), ('fire', 'FIRE DEPT', (160, 30, 26), W_), ('hall', 'TOWN HALL', (206, 198, 180), (52, 46, 38)), ('library', 'LIBRARY', (206, 198, 180), (52, 46, 38)), ('bank', 'SAVINGS BANK', (206, 198, 180), (52, 46, 38)), ('clinic', 'CLINIC', W_, (30, 90, 120)), ('hospital', 'HOSPITAL', W_, (196, 30, 34)), ('school', 'PUBLIC SCHOOL', (206, 198, 180), (52, 46, 38)), ('market', 'FOOD BARN', (190, 38, 32), (250, 226, 120)), ('diner', 'BLUE PLATE DINER', (30, 60, 120), W_), ('motel', 'MOTEL  VACANCY', (24, 84, 80), (250, 214, 110)), ('gas', 'GAS  1.35', (178, 34, 30), W_))}
 GREEN = (18, 92, 62); POP = {'Harbor City': '1,480,000', 'Westfield': '212,000'}
 TOWNS = {t: S.add('town '+t, t.upper(), GREEN, W_, DJ, .35, 'POP. '+POP.get(t, '{:,}'.format(2100+(sum(map(ord, t))*37) % 9000)), W_) for t in CITIES}
-WT = {t: S.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT, .5) for t in CITIES if CITIES[t][2] == 'town'}
+WT = {t: S.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT, .5, small=True) for t in CITIES if CITIES[t][2] == 'town'}
 SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state'}, key=lambda n: int(n[3:])); SHLD = {n: S.add('sr '+n, ('COUNTY ROAD ' if n[0] == 'C' else 'STATE ROUTE ')+n[3:], (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22), small=True) for n in SR}
 EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arrow=True) for t in sorted({e['town'] for e in EXITS})}
 BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
 WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('lane left', 'LEFT LANE ENDS', 'MERGE RIGHT'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
 S.add('cascades', 'CASCADES', (92, 58, 34), (240, 222, 176), DJ, .3, sub='STATE FOREST', border=(240, 222, 176))
-sg = lambda: shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
+sg = lambda: rough_c[rng.integers(len(rough_c))] if HOOD[0] > .5 and rng.random() < .5 else shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
 TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []; ROOMS = []; PARK = []; DRV = []; AT = [None]
 MIDX = {m: i for i, m in enumerate(sheets5.MAT)}
@@ -253,6 +256,7 @@ def choose(f, p):
     if z == 4: return ('farm', 62, 66) if u < .55 else ('cabin', 22, 26)
     if t == 'Harbor City':
         dd = np.linalg.norm(p-DU)/(.03*W)
+        if hood(*(p/W))[1] > .6 and rng.random() < .10: return ('empty', rng.uniform(14, 26), 20)             # an empty lot
         if z <= 2 and industrial(p): return ('warehouse', rng.uniform(38, 58), rng.uniform(38, 46)) if u < .62 else ('factory', 66, 56) if u < .84 else ('tanks', 60, 48)
         if z == 1:
             if dd < .62: return ('tower', rng.uniform(28, 40), rng.uniform(30, 36))
@@ -271,6 +275,7 @@ def choose(f, p):
     if z == 2: return (('strip', 40, 42) if u < .12 else ('shops', rng.uniform(12, 18), 17) if u < .3 else ('warehouse', 40, 40) if u < .36 else ('house', rng.uniform(14, 19), 25)) if a else ('house', rng.uniform(14, 20), 25)
     return ('house', rng.uniform(16, 24), 27) if u < .93 or not a else ('warehouse', 42, 40)
 def build(k, w, d, p):
+    HOOD[0] = hood(*(p/W))[1] if .69 < p[0]/W < .93 and .38 < p[1]/W < .67 else 0.
     if k == 'tower':
         dd = np.linalg.norm(p-DU)/(.03*W); return arch.tower(rng, w, d, float(np.clip(rng.lognormal(math.log(150), .42)*(1.15-.62*dd), 45, 285)), so)
     if k == 'mid': return arch.midrise(rng, w, d, sg)
@@ -303,6 +308,7 @@ for i in order:
                 p = np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])
             c = choose(f, p)
             if c is None: break
+            if c[0] == 'empty': q += c[1]; continue
             k, w, d = c; g = .15 if k in ('shops', 'flats', 'mid') else 2.5 if k in ('tower', 'apart') else 1.; ok = False
             if k in ('flats', 'house') and rng.random() < {1: .02, 2: .05, 3: .14}.get(z, 0): q += w; continue        # an empty lot now and then
             for kk, ww, dd in tries(k, w, d, z, r['town']):
@@ -327,5 +333,5 @@ for b_ in json.load(open('tunnels.json')) if os.path.exists('tunnels.json') else
     p_ = np.array(b_['xz'], float); w_ = b_['width']/2+4.4
     for e_, g_ in ((p_[0], p_[2]), (p_[-1], p_[-3])): d_ = (g_-e_)/np.linalg.norm(g_-e_); n_ = np.array([-d_[1], d_[0]]); PAVED.append([float(v) for q in (e_-d_*2+n_*w_, e_+d_*42+n_*w_, e_+d_*42-n_*w_, e_-d_*2-n_*w_) for v in q])
 pv = np.array(PAVED, np.float32); open(OUT+'rigit_paved.bin', 'wb').write(b'RITP'+np.uint32(len(pv)).tobytes()+pv.tobytes()); print(len(pv), 'paved patches')
-pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); sheets5.materials()
+pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); print(S.n, 'of 128 places on the sign sheet used'); sheets5.materials()
 print('done, %.0f s' % (time.time()-T0), sum(count.values()), 'buildings,', sum(len(q[0]) for t in tiles.values() for q in t['q']), 'quads,', sum(len(q[0]) for t in tiles.values() for q in t['d']), 'detail quads,', sum(len(t['c']) for t in tiles.values()), 'boxes,', S.n, 'signs')

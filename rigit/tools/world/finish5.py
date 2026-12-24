@@ -139,9 +139,9 @@ for r in ROADS:
     if r['cls'] != 'interstate': continue
     s = arclen(r['xz'])
     for e, a, b in ((0, 0, 1), (1, -1, -2)):
-        p = r['xz'][a]; h = unit(p-r['xz'][b]); d = np.linalg.norm(RE-p, axis=1)
-        if not ((d < 6) & (np.abs(RY-r['y'][a]) < 1.5) & (RT@h < -.95)).any(): continue
-        q = np.clip(((s if e == 0 else s[-1]-s)-8)/(TAPER-8), 0, 1); q = q*q*(3-2*q); r['w'] = np.minimum(r['w'], CLASS['ramp']['width']+q*(r['width']-CLASS['ramp']['width'])); r['one'][e] = True; n_t += 1
+        p = r['xz'][a]; h = unit(p-r['xz'][b]); al = (RE-p)@h; d = np.abs((RE-p)@np.array([-h[1], h[0]]))
+        if not ((d < 2.5) & (al < 6) & (al > -18) & (np.abs(RY-r['y'][a]) < 1.5) & (RT@h < -.95)).any(): continue
+        q = np.clip(((s if e == 0 else s[-1]-s)-22)/(TAPER-22), 0, 1); q = q*q*(3-2*q); r['w'] = np.minimum(r['w'], CLASS['ramp']['width']+q*(r['width']-CLASS['ramp']['width'])); r['one'][e] = True; n_t += 1
 print(n_t, 'ends of a carriageway narrowed to a ramp')
 # ------------------------------------------------------------------ the ground
 order = {'street': 0, 'arterial': 1, 'state': 2, 'interstate': 3, 'ramp': 4}; segs = []

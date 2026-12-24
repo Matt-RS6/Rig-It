@@ -46,6 +46,13 @@ CITIES = {
     "Sunfield":      (0.4213, 0.7589, "town", 0.0110),
 }
 NEW_TOWNS = list(CITIES)[14:]
+HOODS = [  # Harbor City: name, middle, how rough it is (0 .. 1). A place belongs to the nearest one
+    ("Cascade Heights", .800, .415, .05), ("Northgate", .738, .425, .15), ("Old Mill", .772, .476, .40), ("Riverside", .812, .470, .25), ("Uptown", .853, .462, .10), ("Harbor Point", .890, .470, .05),
+    ("Westgate", .772, .535, .35), ("Ashland", .728, .560, .30), ("Canal Street", .816, .543, .35), ("Downtown", .866, .540, .20), ("Bayfront", .897, .548, .10),
+    ("Ironside", .814, .592, .85), ("The Flats", .862, .588, .80), ("Lakemoor", .752, .625, .55), ("Stockyards", .812, .640, .95), ("South Calumet", .858, .635, .75)]
+def hood(u, v):
+    """(name, how rough) for a place in Harbor City"""
+    n, _, _, r = min(HOODS, key=lambda h: (h[1]-u)**2+(h[2]-v)**2); return n, r
 CASCADES = (.768, .338, .070, .072)      # Cascades State Forest, north of Harbor City: middle and half width, half height
 CAPITOL = (0.235, 0.705)
 DOWNTOWN = (0.835, 0.885, 0.49, 0.545)   # u0,u1,v0,v1 of the dense grid by the shore

@@ -89,6 +89,7 @@ private:
     Ogre::Vector3      m_eye = Ogre::Vector3::ZERO;
     float              m_next_spawn = 0.f, m_target = 0.f, m_count_t = 0.f, m_took = 0.f;
     bool               m_defined = false;
+    int                m_told[4] = {};                                          //!< for the tests: lanes changed, cars overtaken, thought better of it, horns
     bool               m_beam = false, m_horn = false; float m_beam_t[3] = { 1e3f, 1e3f, 1e3f }, m_horn_t = 0.f;
     std::vector<std::shared_ptr<TrafficHorn>> m_horns;
     struct Voice; std::vector<std::shared_ptr<Voice>> m_voices;              //!< The few nearest cars can be heard

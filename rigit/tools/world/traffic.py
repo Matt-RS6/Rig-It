@@ -64,7 +64,7 @@ def lane(k, a, b, back, na, nb):
     for off in (tuple(o if not back else -o for o in SIDE[c]) if c in SIDE else (0.,) if c == 'ramp' else (-HW, HW)):
         if c == 'interstate':
             # next to the end that goes on as a ramp there is one lane, in the middle
-            e0, e1 = r['one'][0] and a < .1, r['one'][1] and b > r['s'][-1]-.1
+            e0, e1 = r['one'][0] and a < 20, r['one'][1] and b > r['s'][-1]-20
             if off > 0 and (e0 or e1):
                 k_ = (s > (a+TAPER+6 if e0 else -1)) & (s < (b-TAPER-6 if e1 else 1e9))
                 if k_.sum() < 2 or np.ptp(s[k_]) < 60: continue

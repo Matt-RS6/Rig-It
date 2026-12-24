@@ -76,7 +76,7 @@ void Traffic::GetOver(Car& c, View const& w)
 {
     const Lane& n = m_lanes[w.lane]; const Vector3 u = (n.p[1] - n.p[0]).normalisedCopy(); std::vector<Vector3> lead = { n.p[0] - u * 24.f, n.p[0] };
     c.way.clear(); c.way.push_back(this->MakePiece(lead, n.speed * MPH, 1.f)); Piece q = this->MakePiece(n.p, n.speed * MPH * c.manner, c.manner); q.lane = w.lane; q.control = n.control; q.node = n.node; c.way.push_back(q);
-    c.at = 1; c.s = w.s; c.shift = c.shift_r = w.off; c.shift_to = 0.f; c.slide = 0.f; c.changing = true; c.change_t = 0.f; c.want = 0; c.asked = 0.f; this->Extend(c);
+    c.at = 1; c.s = w.s; c.shift = c.shift_r = w.off; c.shift_to = 0.f; c.slide = 0.f; c.changing = true; c.change_t = 0.f; c.want = 0; c.asked = 0.f; this->Extend(c); m_told[0]++;
 }
 
 float Traffic::Lanes(Car& c, int index, float dt, float free, float gap, float lead, Obstacle const* who)
@@ -84,7 +84,8 @@ float Traffic::Lanes(Car& c, int index, float dt, float free, float gap, float l
     float out = 10.f; const float v = c.v; c.change_t += dt; c.think_t -= dt; const Piece& q = c.way[c.at]; if (q.lane < 0) { c.want = 0; return out; } const Lane& l = m_lanes[q.lane];
     auto fits = [&](View const& w, float hurry)                          // hurry 0 .. 1: how little room will do
     {
-        return w.lead > std::max(3.5f - 2.f * hurry, v * (0.50f - 0.32f * hurry) + 1.5f * std::max(0.f, v - w.lead_v)) && w.back > std::max(3.5f - 2.f * hurry, w.back_v * (0.45f - 0.28f * hurry) + (2.f - 0.8f * hurry) * std::max(0.f, w.back_v - v));
+        const float in = std::max(0.f, v - w.lead_v), up = std::max(0.f, w.back_v - v), b = 2.f * (2.6f + 2.2f * hurry);
+        return w.lead > std::max(3.5f - 2.f * hurry, v * (0.50f - 0.32f * hurry) + 0.5f * in + in * in / b) && w.back > std::max(3.5f - 2.f * hurry, w.back_v * (0.45f - 0.28f * hurry) + 0.8f * up + up * up / b);
     };
     // somebody beside me runs out of road: ease off a little and let him in
     bool let_in = false;
@@ -144,7 +145,7 @@ float Traffic::Overtake(Car& c, int index, float dt, float free, float gap, floa
             else if (a > ahead ? a < ahead + who->half_length + o.half_length + 2.f * c.len + 16.f && side < 6.f : a < 0.f && side > 1.8f && side < 6.f) return 10.f;      // no room in front of him, or somebody is already coming past me
         }
         Obstacle const* w2 = nullptr; if (this->Gap(c, index, OTHER_SIDE, 70.f, w2) < 62.f) return 10.f;
-        c.passing = 1; c.pass_who = who->car; c.pass_t = 0.f; c.shift_to = OTHER_SIDE; c.slide = 0.f; return Follow(v, fast, 1e4f, 0.f);
+        m_told[1]++; c.passing = 1; c.pass_who = who->car; c.pass_t = 0.f; c.shift_to = OTHER_SIDE; c.slide = 0.f; return Follow(v, fast, 1e4f, 0.f);
     }
     c.pass_t += dt; Obstacle const* him = nullptr; for (Obstacle const& o : m_obstacles) if (o.car == c.pass_who && (o.car != -1) && o.at.squaredDistance(c.pos) < 90.f * 90.f) him = &o;
     const float ahead = him ? (him->at - c.pos).dotProduct(c.dir) : -1e3f, room = him ? him->half_length + c.len : 0.f; const bool by = ahead < -(room + 5.f);
@@ -153,7 +154,7 @@ float Traffic::Overtake(Car& c, int index, float dt, float free, float gap, floa
     if (c.passing == 1 && !by) for (Obstacle const& o : m_obstacles)     // that was a bad idea
     {
         const Vector3 to = o.at - c.pos; const float a = to.dotProduct(c.dir), side = std::abs(to.x * c.dir.z - to.z * c.dir.x), comes = -o.vel.dotProduct(c.dir);
-        if (o.car != index && comes > 1.f && a > 0.f && side < 7.f && std::abs(to.y) < 8.f && (a - c.len - o.half_length) / (v + comes) < 4.f && ahead > -0.6f * room) { c.passing = 2; break; }
+        if (o.car != index && comes > 1.f && a > 0.f && side < 7.f && std::abs(to.y) < 8.f && (a - c.len - o.half_length) / (v + comes) < 4.f && ahead > -0.6f * room) { c.passing = 2; m_told[2]++; break; }
     }
     if (c.passing == 2) { if (ahead > room + 2.5f) c.shift_to = 0.f; const float him_v = him ? him->vel.length() : 0.f; return v > std::max(0.f, him_v - 5.f) ? -5.f : 0.f; }
     return Follow(v, fast, gap, lead);
@@ -181,7 +182,7 @@ void Traffic::Tempers(Car& c, int index, float dt, float gap, Obstacle const* wh
     else if (who->car == -2 && c.style == 2 && c.v > 6.f && gap < c.v * 0.9f && c.stuck_t > 7.f) { secs = 0.5f; c.stuck_t = 0.f; }
     // that was close
     else if (c.v > 6.f && gap < 2.5f && who->vel.dotProduct(c.dir) < c.v - 4.f) secs = 0.9f;
-    if (secs > 0.f) { c.horn_wait = this->Rnd(4.f, 11.f); if (c.pos.squaredDistance(m_eye) < 170.f * 170.f) Blow(m_horns, c.pos + Vector3(0.f, 0.7f, 0.f), c.dir * c.v, c.len > 3.f ? 41.f : 56.f + (float)(c.body->getId() % 13), secs); }
+    if (secs > 0.f) { m_told[3]++; c.horn_wait = this->Rnd(4.f, 11.f); if (c.pos.squaredDistance(m_eye) < 170.f * 170.f) Blow(m_horns, c.pos + Vector3(0.f, 0.7f, 0.f), c.dir * c.v, c.len > 3.f ? 41.f : 56.f + (float)(c.body->getId() % 13), secs); }
 }
 
 void Traffic::PlayerSignals(ActorPtr const& mine, float dt)
