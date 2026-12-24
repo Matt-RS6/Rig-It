@@ -955,6 +955,30 @@ rigit/jack
 	start_sound unpitched rigit_jack.wav
 }
 
+rigit/fw_launch
+{
+	trigger_source repair
+	start_sound unpitched rigit_fw_launch.wav
+}
+
+rigit/fw_crackle
+{
+	trigger_source repair
+	start_sound unpitched rigit_fw_crackle.wav
+}
+
+rigit/beep_low
+{
+	trigger_source repair
+	start_sound unpitched rigit_beep_low.wav
+}
+
+rigit/beep_high
+{
+	trigger_source repair
+	start_sound unpitched rigit_beep_high.wav
+}
+
 rigit/jump
 {
 	trigger_source repair
@@ -1261,6 +1285,12 @@ rigit/compressor
 	sound unpitched rigit_compressor.wav
 }
 
+rigit/campfire
+{
+	trigger_source repair
+	sound unpitched rigit_campfire.wav
+}
+
 rigit/bird_thrush_1
 {
 	trigger_source repair
@@ -1385,6 +1415,20 @@ rigit/siren_fire
 	trigger_source repair
 	near 9
 	sound unpitched rigit_siren_fire.wav
+}
+
+rigit/fw_boom
+{
+	trigger_source repair
+	near 60
+	start_sound unpitched rigit_fw_boom.wav
+}
+
+rigit/crowd
+{
+	trigger_source repair
+	near 9
+	sound unpitched rigit_crowd.wav
 }
 
 rigit/carhorn

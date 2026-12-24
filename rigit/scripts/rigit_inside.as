@@ -196,6 +196,7 @@ bool runNap(float dt)
     if (napAt == 0) return false; napT += dt; if (napAt == 2) { if (@napIn == null) { endNap(); return false; } panelsFrame(dt); }
     vector3 eye, look, feet; quaternion turn;
     if (napAt == 1) { vector3 h = bedDir; h.y = 0; h = h.normalisedCopy(); feet = bedFoot; turn = quaternion(vector3(0, 1, 0), h, cross(vector3(0, 1, 0), h)); eye = feet - h * 1.13f + bedSide * 1.23f + vector3(0, 1.08f, 0); look = feet + h * 0.87f - bedSide * 0.12f - vector3(0, 0.12f, 0); }
+    else if (napAt == 3) { vector3 p = CAMP_PAD[tentAt], h = levelled(CAMP_RING[tentAt] - p), s = cross(vector3(0, 1, 0), h); p.y = game.getSurfaceHeight(p + vector3(0, 1.f, 0)); feet = p + h * 0.85f + vector3(0, 0.22f, 0); h = h * -1.f; turn = quaternion(vector3(0, 1, 0), h, cross(vector3(0, 1, 0), h)); eye = p - h * 3.6f + s * 1.3f + vector3(0, 1.25f, 0); look = p + vector3(0, 0.55f, 0); }
     else
     {
         Rig@ r = rigOf(napIn); vector3 o, x, y, z; frameOf(napIn, o, x, y, z); float e = r.tail();

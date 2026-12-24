@@ -213,6 +213,10 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "string roomName(int)", asMETHOD(GameScript, roomName), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 roomPoint(int, const string &in)", asMETHOD(GameScript, roomPoint), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 roomPointLook(int, const string &in)", asMETHOD(GameScript, roomPointLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void pathUnit(int, array<vector3>@+, float mph, float pull)", asMETHOD(GameScript, pathUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void arenaUnit(int, const vector3 &in, float radius, float hp)", asMETHOD(GameScript, arenaUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "float unitHp(int)", asMETHOD(GameScript, unitHp), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "float roadTrip(const vector3 &in, const vector3 &in, float &out metres)", asMETHOD(GameScript, roadTrip), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void radioTune(const string &in)", asMETHOD(GameScript, radioTune), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void radioSound(float, float)", asMETHOD(GameScript, radioSound), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string radioSong()", asMETHOD(GameScript, radioSong), asCALL_THISCALL); ROR_ASSERT(result >= 0);

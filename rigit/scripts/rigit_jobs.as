@@ -106,7 +106,7 @@ void openBoard(int depot)
     }
     showBoard("JOB BOARD   " + DEPOT_TOWN[depot]);
 }
-int dutyLine = -1;
+int dutyLine = -1, trialsLine = -1;
 void showBoard(string title)
 {
     openMenu("board", title);
@@ -118,6 +118,7 @@ void showBoard(string title)
         string where = to; if (j.type == J_REPO || j.type == J_CLEAR) where = homes[j.src].town; menuLine(PATH_NAME[pathOf(j.type)] + ": " + j.title() + (j.type == J_REPO || j.type == J_CLEAR || j.type == J_BOUNTY ? " in " + (j.type == J_BOUNTY ? POLICE_TOWN[j.src] : where) : " to " + to) + (bedMissing(j.type) == "" ? "" : "  (" + bedMissing(j.type) + ")"), kmText(j.km * 1000.f) + "   " + cash(j.pay * tipOf(j.type)));
     }
     dutyLine = -1; if (tutStep < 0) { dutyLine = board.length(); menuLine(duty ? "Taxi: go off duty" : "Taxi: go on duty and drive around, people wave you down", duty ? cash(dutyMade) : "meter and tips"); }
+    trialsLine = -1; if (tutStep < 0) { trialsLine = menuItems.length(); menuLine("Time trials, town to town", "medals"); }
     if (tutStep < 0 && jobsDone() < 3) menuLine("(Recovery work opens after 3 jobs)", "");
     else if (tutStep < 0 && jobsDone() < 6) menuLine("(Hazard work opens after 6 jobs)", "");
 }
@@ -127,7 +128,7 @@ string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i <
 void boardChoice(int n)
 {
     if (job.type != J_NONE) { closeMenu(); failJob("Job dropped"); return; }
-    if (n == dutyLine) { closeMenu(); setDuty(!duty); return; } if (n >= int(board.length())) return;
+    if (n == trialsLine && n >= 0) { openTrials(); return; } if (n == dutyLine) { closeMenu(); setDuty(!duty); return; } if (n >= int(board.length())) return;
     if (duty) { endFare(); waitTime = 0; }
     if (bedMissing(board[n].type) != "") { bad("That one needs a " + bedMissing(board[n].type) + " on the truck. The parts computer sells them"); return; }
     job = board[n]; stage = 1; closeMenu(); boardSeed = -3;

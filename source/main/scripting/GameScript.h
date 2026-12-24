@@ -396,6 +396,10 @@ public:
     /** Rig It: someone behind the counter of the store nearby; yaw in radians, like a person's rotation */
     void setClerk(bool on, const Ogre::Vector3& pos, float yaw, const std::string& look);
     void setPersonPace(float pace);
+    void pathUnit(int id, AngelScript::CScriptArray* path, float mph, float pull);
+    void arenaUnit(int id, Ogre::Vector3 const& middle, float radius, float hp);
+    float unitHp(int id);
+    float roadTrip(Ogre::Vector3 const& from, Ogre::Vector3 const& to, float& metres);
     void radioTune(const std::string& url);                 //!< Rig It: "" = off
     void radioSound(float gain, float muffled);
     std::string radioSong();

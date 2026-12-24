@@ -1,6 +1,6 @@
 """Road shields and map badges as one picture, 128 px cells:  python3 icons.py <rigit/ui folder>"""
 import sys, math, cairocffi as C
-S = 128; COLS, ROWS = 8, 2
+S = 128; COLS, ROWS = 8, 4
 srf = C.ImageSurface(C.FORMAT_ARGB32, COLS*S, ROWS*S); c = C.Context(srf)
 WHITE, INK, GOLD, BLUE, RED = (1,1,1), (.11,.13,.15), (.96,.74,.22), (.16,.45,.93), (.80,.18,.16)
 def cell(i, j=0): c.identity_matrix(); c.reset_clip(); c.translate(i*S, j*S); c.new_path()
@@ -52,4 +52,11 @@ badge((.42,.28,.55), 4, 1); house((.42,.28,.55))              # a place of yours
 badge((.62,.66,.68), 5, 1); house((.62,.66,.68))              # a place for sale
 badge((.86,.44,.14), 6, 1); shape((36, 50), (92, 50), (86, 88), (42, 88)); c.set_line_width(6); c.arc(64, 50, 14, math.pi, 0); c.stroke()      # a store: a shopping bag
 badge((.16,.24,.42), 7, 1); shape((52, 36), (76, 36), (98, 48), (90, 64), (82, 60), (82, 88), (46, 88), (46, 60), (38, 64), (30, 48)); c.set_source_rgb(.16,.24,.42); c.arc(64, 36, 9, 0, math.pi); c.fill()   # clothes
+badge((.13,.14,.16), 0, 2)                                  # drag strip: a checkered flag
+c.save(); c.rectangle(44, 34, 48, 36); c.clip(); [(c.rectangle(44+12*i, 34+12*j, 12, 12), c.fill()) for i in range(4) for j in range(3) if (i+j) % 2 == 0]; c.restore(); c.set_line_width(3); c.rectangle(44, 34, 48, 36); c.stroke(); c.set_line_width(6); c.move_to(42, 32); c.line_to(42, 92); c.stroke()
+badge((.72,.20,.42), 1, 2)                                  # fairground: a big wheel
+c.set_line_width(5); c.arc(64, 54, 25, 0, 7); c.stroke(); c.set_line_width(3)
+for k in range(8): a = k*math.pi/4; c.move_to(64, 54); c.line_to(64+25*math.cos(a), 54+25*math.sin(a)); c.stroke(); c.arc(64+25*math.cos(a), 54+25*math.sin(a), 6, 0, 7); c.fill()
+c.set_line_width(5); c.move_to(64, 54); c.line_to(46, 94); c.move_to(64, 54); c.line_to(82, 94); c.stroke()
+badge((.20,.42,.24), 2, 2); shape((64, 34), (98, 84), (30, 84)); c.set_source_rgb(.20,.42,.24); shape((64, 54), (78, 84), (50, 84))       # camp: a tent
 srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')

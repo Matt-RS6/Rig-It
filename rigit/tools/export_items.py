@@ -241,6 +241,33 @@ sub = {}; box(sub, M('glow'), (-.064, .064, -.007, .007, -.049, .049)); write_me
 sub = {}; box(sub, O_, (-.5, .5, -.5, .5, -.5, .5)); write_mesh(os.path.join(IT, 'rigit_strap_band.mesh'), sub)      # a cube, stretched by the script
 sub = {}; box(sub, JD, (-.018, .018, -.028, .028, -.26, .26)); cyl(sub, JS, .02, [(0, -.03), (.020, -.03), (.020, -.02), (.008, -.02), (.008, .012), (0, .012)], 10, 'x'); rod(sub, JS, (-.028, -.045, 0), (-.028, .045, 0), .012); write_mesh(os.path.join(IT, 'rigit_spare_bar.mesh'), sub)      # what holds the spare up: a bar across the rim and a wing bolt, axis = the wheel's
 
+# lamps of the starting tree, a camp fire, a tent, fireworks (rigit_fun.as, rigit_camp.as)
+GLOW = dict(amber=(1,.58,.05), green=(.10,1,.22), red=(1,.10,.06), flame=(1,.42,.05), ember=(1,.80,.25), fred=(1,.22,.16), fgold=(1,.80,.32), fblue=(.35,.55,1), fgreen=(.40,1,.45), fwhite=(1,.97,.92))
+open(os.path.join(IT, 'rigit_items.material'), 'a').write(''.join(f'material rigit_it_g_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive {r} {g} {b}\n      cull_hardware none\n      fog_override true none\n    }}\n  }}\n}}\n' for n, (r, g, b) in GLOW.items()))
+for n in ('amber', 'green', 'red'): sub = {}; cyl(sub, 'rigit_it_g_'+n, .1, [(0, -.03), (.10, -.03), (.10, .03), (0, .03)], 16, 'x'); write_mesh(os.path.join(IT, f'rigit_lamp_{n}.mesh'), sub)
+sub = {}
+for i in range(5):
+    a = i*1.2566; c, s = math.cos(a)*.12, math.sin(a)*.12; m = 'rigit_it_g_flame' if i % 2 else 'rigit_it_g_ember'; h = .62+.12*(i % 3)
+    cyl(sub, m, .1, [(0, h), (.045, h*.62), (.10, h*.25), (.07, 0), (0, 0)][::-1], 6, 'y', c=(c, 0, s))
+cyl(sub, 'rigit_it_g_ember', .1, [(0, .95), (.05, .66), (.13, .24), (.09, 0), (0, 0)][::-1], 7, 'y'); write_mesh(os.path.join(IT, 'rigit_flame.mesh'), sub)
+sub = {}
+for i in range(4): a = i*.785+.3; rod(sub, M('slat' if i % 2 else 'wood'), (-.42*math.cos(a), .05+.05*i, -.42*math.sin(a)), (.42*math.cos(a), .05+.05*i, .42*math.sin(a)), .10)
+write_mesh(os.path.join(IT, 'rigit_firewood.mesh'), sub)
+sub = {}; L, W_, H_ = 1.15, .95, 1.25                                                  # an A-frame tent, open at +x
+def face(m, P):
+    u, w = [[P[k][i]-P[0][i] for i in range(3)] for k in (1, 2)]; n = (u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]); l = math.hypot(*n); vs, fs = sub.setdefault(m, ([], []))
+    for s_, o in ((1, 1), (-1, -1)): k = len(vs); vs += [(p, tuple(s_*v/l for v in n), (.5, .5)) for p in P]; fs += [(k, k+i, k+i+1)[::o] for i in range(1, len(P)-1)]
+for s_ in (-1, 1): face(M('orange'), [(-L, 0, s_*W_), (L, 0, s_*W_), (L, H_, 0), (-L, H_, 0)][::s_]); face(M('yellow'), [(L, 0, s_*W_), (L+.28, 0, s_*(W_+.35)), (L, H_, 0)])
+face(M('yellow'), [(-L, 0, -W_), (-L, 0, W_), (-L, H_, 0)]); box(sub, M('dark'), (-L, L, 0, .02, -W_, W_)); box(sub, M('blue'), (-.95, .85, .02, .12, -.38, .38)); box(sub, M('white'), (-.92, -.55, .12, .20, -.28, .28))
+for x in (-L, L): rod(sub, M('steel'), (x, 0, 0), (x, H_+.05, 0), .03)
+write_mesh(os.path.join(IT, 'rigit_tent.mesh'), sub)
+for n in ('fred', 'fgold', 'fblue', 'fgreen', 'fwhite'):
+    sub = {}
+    for i in range(110):
+        y = 1-2*(i+.5)/110; r = math.sqrt(1-y*y); a = i*2.39996; d = (r*math.cos(a), y, r*math.sin(a)); q = .86+.14*((i*37) % 11)/10; rod(sub, 'rigit_it_g_'+n, tuple(v*q*.90 for v in d), tuple(v*q for v in d), .022)
+    write_mesh(os.path.join(IT, f'rigit_marker_{n}.mesh'), sub)
+sub = {}; rod(sub, 'rigit_it_g_fgold', (0, -1, 0), (0, 0, 0), .12); write_mesh(os.path.join(IT, 'rigit_marker_rocket.mesh'), sub)
+
 # changing fluids: a drain pan, what stands in it, what runs out of the plug (one unit long, hanging down), what is on the floor when there was no pan, and the drum for the old stuff
 FLUID = dict(oil=(.060,.042,.026), coolant=(.10,.46,.20), atf=(.52,.05,.05))
 open(os.path.join(IT, 'rigit_items.material'), 'a').write(''.join(f'material rigit_it_wet_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {r} {g} {b}\n      diffuse {r} {g} {b}\n      specular .75 .75 .75 60\n    }}\n  }}\n}}\n' for n, (r, g, b) in FLUID.items()))

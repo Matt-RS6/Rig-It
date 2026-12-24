@@ -241,7 +241,7 @@ float Traffic::Pilot(Car& c, int index, float dt)
             if (here.control == 1) stop = c.wait < 1.1f || (busy && c.stood < 14.f) || (crossing && c.stood < 11.f);
             else if (here.control == 4) stop = crossing && c.stood < 9.f;
             else { const int l = this->Light(here.control); stop = l == 0 || (l == 1 && d > v * v / (2.f * 3.4f)) || (here.turn < 0 && crossing) || (busy && d < 3.f && c.stood < 6.f); }
-            if (c.role && c.lights >= 2) { if (stop && d < 40.f) free = std::min(free, 7.f); stop = false; }           // carefully, but over it
+            if (c.role && (c.lights >= 2 || c.racing)) { if (stop && d < 40.f) free = std::min(free, 7.f); stop = false; }           // carefully, but over it
             if (d < 2.6f && v < 0.4f) c.wait += dt;
         }
         if (stop) { if (d - 0.3f < gap) { gap = std::max(0.f, d - 0.3f); lead = 0.f; } }
@@ -430,7 +430,7 @@ void Traffic::Update(ActorPtrVec& actors, float dt)
     for (Car& c : m_cars) { if (c.crashed < 0.f && !c.roam) this->Extend(c); this->LookAhead(c); const Vector3 to = c.pos - eye; const float d = to.length(); c.seen = d < 25.f || (d < 260.f && to.dotProduct(look) > 0.35f * d); }
     for (int i = 0; i < (int)m_cars.size(); i++)
     {
-        Car& c = m_cars[i]; if (c.crashed >= 0.f) { c.crashed += dt; continue; } if (c.roam) { if (c.order == 2) this->Hunt(c, i, dt); else this->Stand(c, dt); continue; }
+        Car& c = m_cars[i]; if (c.crashed >= 0.f) { c.crashed += dt; if (c.order != 5 || !this->BackUp(c)) continue; } if (c.roam) { if (c.order == 2) this->Hunt(c, i, dt); else if (c.order == 4) this->Follow(c, dt); else if (c.order == 5) this->Brawl(c, i, dt); else this->Stand(c, dt); continue; }
         const float a = this->Pilot(c, i, dt); const float was = c.v; c.v = std::max(0.f, c.v + a * dt); if (c.v < 0.05f && a < 0.f) c.v = 0.f; c.brake = a; c.s += 0.5f * (was + c.v) * dt;
         while (c.s > c.way[c.at].length && c.at + 1 < (int)c.way.size()) { c.s -= c.way[c.at].length; c.at++; }
         if (c.s > c.way[c.at].length) { c.s = c.way[c.at].length; c.v = 0.f; }

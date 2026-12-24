@@ -685,6 +685,13 @@ std::string GameScript::roomName(int room) { return Rooms().NameOf(room); }
 Vector3 GameScript::roomPoint(int room, const std::string& what) { return Rooms().PointOf(room, what); }
 Vector3 GameScript::roomPointLook(int room, const std::string& what) { return Rooms().PointLook(room, what); }
 
+void GameScript::pathUnit(int id, AngelScript::CScriptArray* path, float mph, float pull)
+{
+    std::vector<Vector3> p; if (path) { for (AngelScript::asUINT i = 0; i < path->GetSize(); i++) p.push_back(*(Vector3*)path->At(i)); } App::GetGameContext()->GetActorManager()->GetTraffic().PathUnit(id, p, mph, pull);
+}
+void GameScript::arenaUnit(int id, Vector3 const& middle, float radius, float hp) { App::GetGameContext()->GetActorManager()->GetTraffic().ArenaUnit(id, middle, radius, hp); }
+float GameScript::roadTrip(Vector3 const& from, Vector3 const& to, float& metres) { return App::GetGameContext()->GetActorManager()->GetTraffic().RoadTrip(from, to, metres); }
+float GameScript::unitHp(int id) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitHp(id); }
 void GameScript::radioTune(const std::string& url) { Radio::Get().Tune(url); }
 void GameScript::radioSound(float gain, float muffled) { Radio::Get().SetSound(gain * App::audio_volume_radio->getFloat(), muffled); }
 std::string GameScript::radioSong() { return Radio::Get().GetSong(); }

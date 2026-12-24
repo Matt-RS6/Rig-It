@@ -45,6 +45,8 @@
 #include "rigit_law.as"            // repo work, bail jumpers, house clear-outs
 #include "rigit_venues.as"         // drag strip, fair, campgrounds (generated)
 #include "rigit_self.as"           // health, sleep, what day it is
+#include "rigit_race.as"           // drag strip, time trials, street races
+#include "rigit_fair.as"           // the county fair, the derby, fireworks, camping
 #include "rigit_taxi.as"           // on duty, people wave you down
 #include "rigit_police.as"         // the police, and what goes on in the streets
 #include "rigit_dev.as"          // F9
@@ -61,7 +63,7 @@ void endGame()
     forgetGear(); manId = -1; riderId = -1; goingAway.resize(0); leftHere.resize(0); cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
     onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
-    for (uint i = 0; i < rep.length(); i++) rep[i] = 0; resetPolice(); resetTaxi(); resetSelf();
+    for (uint i = 0; i < rep.length(); i++) rep[i] = 0; resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair();
     console.cVarSet("rigit_story", "false");
 }
 
@@ -71,7 +73,7 @@ void begin()
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
     console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
-    resetPolice(); resetTaxi(); resetSelf(); resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
+    resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
     truckId = -1; carryId = -1; onSeat_.resize(0); cabTake = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
     story = mapName == "Calder County" && !online;
@@ -221,7 +223,7 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
-    saveProps(db); lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setInt("day", dayCount); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveProps(db); lvSave(db); saveLook(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setInt("day", dayCount); saveFun(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     db.save();
 }
@@ -230,7 +232,7 @@ void load()
     loadLook(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     tipPath = db.exists("tipPath") ? db.getInt("tipPath") : -1; odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
     radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); }
-    if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
+    loadFun(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
     if (db.exists("duty")) duty = db.getBool("duty");
     if (db.exists("dome")) domeMode = clampI(db.getInt("dome"), 0, 2);
     if (db.exists("bar0")) { shopLight = db.getBool("shopLight"); yardLight = db.getBool("yardLight"); for (int i = 0; i < BAR_N; i++) { bar_[i] = db.getString("bar" + i); if (bar_[i] == "-") bar_[i] = ""; } }
@@ -341,7 +343,7 @@ void frameStep(float dt)
             BeamClass@ at = story ? truckHere() : t; if (@at != null) { panelOn = at.getInstanceId(); offerPanels(at); }          // the doors of any truck, not just your own
             if (@t != null) { offerNap(t); offerSeat(t); } }
         }
-        updateTutorial(dt); updateJob(dt);
+        updateTutorial(dt); funFrame(t, dt); updateJob(dt);
         gasCan(t, dt); serviceEngine(t, dt); drainOffers();
         if (@t != null) workOnBody(t, dt); jackFrame(dt);
         string act = takeAction(dt);
@@ -352,8 +354,8 @@ void frameStep(float dt)
     {
         if (tool != T_NONE) tool = T_NONE;
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) { wearTruck(me, dt); tiresFrame(me, dt); } lvOffer();
-        updateTutorial(dt); updateJob(dt); offerNap(me); jackFrame(dt);
-        string act = takeAction(dt); if (act != "" && !napAction(act, me) && !lvAction(act) && !lawAction(act)) hitchAction(act, me);
+        updateTutorial(dt); funFrame(actorById(truckId), dt); updateJob(dt); offerNap(me); jackFrame(dt);
+        string act = takeAction(dt); if (act != "" && !funAction(act, me) && !napAction(act, me) && !lvAction(act) && !lawAction(act)) hitchAction(act, me);
         bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
         helpFrame(dt);
     }
@@ -361,6 +363,11 @@ void frameStep(float dt)
     else { drawTop(); if (story) drawCompass(); drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     drawSelf(dt);
     if (story) { saveTimer -= dt; if (saveTimer <= 0.f) { saveTimer = 20.f; save(); } }
+}
+/// Races, the fair, camping
+void funFrame(BeamClass@ t, float dt)
+{
+    if (!story || tutStep >= 0) return; dragFrame(t, dt); trialFrame(t, dt); streetFrame(t, dt); fairFrame(t, dt); campFrame(dt); if (carryId < 0) { fairOffers(t); campOffers(); }
 }
 /// Sandbox: whatever pickup is around becomes the one you can work on
 void adoptTruck()
@@ -382,6 +389,7 @@ void doAction(string id, BeamClass@ t)
     else if (houseAction(id)) {}
     else if (tireAction(id)) {}
     else if (tieAction(id, t)) {}
+    else if (funAction(id, t)) {}
     else if (jackAction(id, t)) {}
     else if (seatAction(id, t)) {}
     else if (lvAction(id)) {}
@@ -402,6 +410,10 @@ void menuChoice(int n)
     else if (menuId == "diner") dinerChoice(n);
     else if (menuId == "mart") martChoice(n);
     else if (menuId == "police") policeChoice(n);
+    else if (menuId == "drag") dragChoice(n);
+    else if (menuId == "trials") trialsChoice(n);
+    else if (menuId == "street") streetChoice(n);
+    else if (menuId == "fairfood") fairFoodChoice(n);
     else if (menuId == "help") helpChoice(n);
     else if (menuId == "repairs") repairChoice(n);
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }

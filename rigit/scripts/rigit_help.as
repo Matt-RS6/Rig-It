@@ -23,7 +23,7 @@ void goDark(string text, string what, float cost) { darkT = 0.f; darkDone = fals
 void darkFrame(float dt)
 {
     if (darkT < 0.f) return; darkT += min(dt, 0.1f); standStill();
-    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else if (darkDo == "hospital") wakeUp(darkCost); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
+    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else if (darkDo == "hospital") wakeUp(darkCost); else if (darkDo == "show") judge(); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
     float a = darkT < 0.6f ? darkT / 0.6f : darkT > darkLong ? 1.f - (darkT - darkLong) / 0.7f : 1.f; if (darkT > darkLong + 0.7f) { darkT = -1.f; return; }
     DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dark", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
     dl.AddRectFilled(vector2(0, 0), DS, color(0.02f, 0.025f, 0.03f, clamp(a, 0.f, 1.f))); float b = clamp(a * 1.6f - 0.6f, 0.f, 1.f); txtMid(F_HEAD, 46, DS * 0.5f, color(1, 1, 1, b), darkText);

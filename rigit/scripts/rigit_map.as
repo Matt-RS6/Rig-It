@@ -196,7 +196,7 @@ array<vector2> takenA, takenB;
 bool freeSpot(vector2 c, vector2 half) { vector2 a = c - half, b = c + half; for (uint i = 0; i < takenA.length(); i++) if (a.x < takenB[i].x && b.x > takenA[i].x && a.y < takenB[i].y && b.y > takenA[i].y) return false; return true; }
 void take(vector2 c, vector2 half) { takenA.insertLast(c - half); takenB.insertLast(c + half); }
 bool inView(vector2 s, float m = 0.f) { return s.x > vA.x - m && s.y > vA.y - m && s.x < vB.x + m && s.y < vB.y + m; }
-void icon(int cx, int cy, vector2 c, float size) { vector2 h(size * U * 0.5f, size * U * 0.5f); dl.AddImage(texIcon, c - h, c + h, vector2(cx / 8.f, cy / 2.f), vector2((cx + 1) / 8.f, (cy + 1) / 2.f), color(1, 1, 1, 1)); }
+void icon(int cx, int cy, vector2 c, float size) { vector2 h(size * U * 0.5f, size * U * 0.5f); dl.AddImage(texIcon, c - h, c + h, vector2(cx / 8.f, cy / 4.f), vector2((cx + 1) / 8.f, (cy + 1) / 4.f), color(1, 1, 1, 1)); }
 void pin(int cx, vector2 c, float size) { icon(cx, 1, c - vector2(0, size * U * 0.48f), size); }        // its tip is on the spot
 void numberSign(vector2 c, int num, bool big, float s)
 {
@@ -204,9 +204,9 @@ void numberSign(vector2 c, int num, bool big, float s)
     if (big)
     {
         float u0 = 0.f, u1 = 0.125f; if (num > 99) { h.x *= 172.f / 128.f; u0 = 0.125f; u1 = 0.125f + 172.f / 1024.f; }
-        dl.AddImage(texIcon, c - h, c + h, vector2(u0, 0), vector2(u1, 0.5f), color(1, 1, 1, 1)); txtMid(F_HEAD, s * 0.56f, c + vector2(0, s * U * 0.07f), color(1, 1, 1, 1), t);
+        dl.AddImage(texIcon, c - h, c + h, vector2(u0, 0), vector2(u1, 0.25f), color(1, 1, 1, 1)); txtMid(F_HEAD, s * 0.56f, c + vector2(0, s * U * 0.07f), color(1, 1, 1, 1), t);
     }
-    else { dl.AddImage(texIcon, c - h, c + h, vector2(0.375f, 0), vector2(0.5f, 0.5f), color(1, 1, 1, 1)); txtMid(F_HEAD, s * 0.66f, c + vector2(0, -s * U * 0.005f), rgb(0x1c2126), t); }
+    else { dl.AddImage(texIcon, c - h, c + h, vector2(0.375f, 0), vector2(0.5f, 0.25f), color(1, 1, 1, 1)); txtMid(F_HEAD, s * 0.66f, c + vector2(0, -s * U * 0.005f), rgb(0x1c2126), t); }
 }
 void numberSigns(float gap, float size)
 {
@@ -233,6 +233,7 @@ void listPlaces()
     plP.resize(0); plI.resize(0); plT.resize(0);
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
+    for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
     place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); place(gLift, 6, "Your garage");
     for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name()); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
 }
@@ -267,7 +268,7 @@ void runMap(float dt)
     string tip = ""; vector2 tipAt; int snap = -1; array<vector2> bP; array<int> bI; array<float> bS;
     for (uint i = 0; i < plP.length(); i++)
     {
-        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && z < 0.05f) || (plI[i] == 13 && z < 0.085f)) continue;
+        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f)) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }
@@ -288,7 +289,7 @@ void runMap(float dt)
         vector2 c = toMap(vector2(SIGHT_U[i], SIGHT_V[i]) * WORLD); if (!inView(c, 100) || (z < 0.05f && i >= 3 && i <= 6)) continue; float s = i == 0 || i == 7 ? 25.f : 20.f; vector2 t = ImGui::TextSize(F_TEXT, s * U, SIGHT[i]);
         if (!freeSpot(c, t * 0.5f)) continue; take(c, t * 0.5f); halo(F_TEXT, s, c, SIGHT_WET[i] ? rgb(0x1f4a66) : rgb(0x5a4a3a), fade(SIGHT_WET[i] ? rgb(0xbcd8e6) : pale, 0.7f), SIGHT[i], 1.4f);
     }
-    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
+    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 16) icon(bI[i] - 16, 2, bP[i], bS[i]); else if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
     numberSigns(230.f, 40.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null && flat(t.getVehiclePosition(), pos) > 12.f) { vector2 c = toMap(v2(t.getVehiclePosition())); icon(7, 0, c, 38); if (MP.distance(c) < 20 * U) { tip = "Your truck"; tipAt = c; } }
     if (markLabel != "") { vector2 c = toMap(v2(markAt)); pin(0, c, 50); if (MP.distance(c - vector2(0, 24 * U)) < 26 * U) { tip = markLabel; tipAt = c - vector2(0, 30 * U); } }
@@ -343,7 +344,7 @@ void drawMini()
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 260.f); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
     if (plP.length() == 0) listPlaces();
-    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14)) { if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);

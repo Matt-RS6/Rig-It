@@ -187,6 +187,146 @@ material rigit_it_glow
     }
   }
 }
+material rigit_it_g_amber
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.58 0.05
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_green
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.1 1 0.22
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_red
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.1 0.06
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_flame
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.42 0.05
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_ember
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.8 0.25
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_fred
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.22 0.16
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_fgold
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.8 0.32
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_fblue
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.35 0.55 1
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_fgreen
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.4 1 0.45
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
+material rigit_it_g_fwhite
+{
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.97 0.92
+      cull_hardware none
+      fog_override true none
+    }
+  }
+}
 material rigit_it_wet_oil
 {
   technique

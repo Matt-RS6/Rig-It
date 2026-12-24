@@ -38,7 +38,7 @@ string pickLine(array<string> a) { return a[int(game.rangeRandom(0.f, a.length()
 /// On the way in your truck, every frame. False: nothing to do with taxis now
 bool dutyFrame(BeamClass@ t, float dt)
 {
-    if (!duty || !story || tutStep >= 0 || job.type != J_NONE || @t == null) return false;
+    if (!duty || !story || tutStep >= 0 || job.type != J_NONE || @t == null || raceOn() || srState != 0 && fareStage == 0) return false;
     vector3 tp = t.getVehiclePosition(); bool driving = @me != null && me.getInstanceId() == truckId, stopped = abs(t.getSpeed()) < 0.6f; float v = t.getNodeVelocity(0).length();
     objTitle = "TAXI, ON DUTY   " + cash(dutyMade);
     if (fareStage == 0)

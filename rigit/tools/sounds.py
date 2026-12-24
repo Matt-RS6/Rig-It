@@ -283,6 +283,22 @@ def nature():
     siren('rigit_siren_wail', 4.6, 560, 1420, .42, 4.6); siren('rigit_siren_yelp', .30, 640, 1500, .5, 2.4); siren('rigit_siren_fire', 6.4, 300, 1060, .36, 6.4, 3.)
     # birds and crickets are recordings now: sounds_nature.py
     r = seed('by'); N = int(3*SR); T = np.arange(N)/SR; x = filt(r.normal(0, 1, N), lambda f: bp(120, 1500, 1)(f)*peak(720, 1.2, 1.4)(f)); h = sum(np.sin(2*np.pi*round(52*k*3)/3*T+r.uniform(0, 6))/k for k in range(1, 9)); save('rigit_car_by', x/np.std(x)+.28*h/np.std(h), rms=.16)
+def fun():
+    r = seed('fun'); n = int(1.5*SR); q = np.arange(n)/SR
+    x = filt(r.normal(0, 1, n), bp(1400, 7000, 1)); save('rigit_fw_launch', (x/np.std(x)*.3*np.clip(q*9, 0, 1)*np.exp(-q*2.2)+.35*np.sin(2*np.pi*(1500*q+260*q*q))*np.exp(-q*2.8)*np.clip(q*5, 0, 1)), .6)
+    n = int(2.6*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), lp(260, 1)); y = filt(r.normal(0, 1, n), bp(300, 2600, 1)); save('rigit_fw_boom', x/np.std(x)*np.exp(-q*3.1)*1.2+y/np.std(y)*np.exp(-q*11)*.8+.9*np.sin(2*np.pi*(62*q-9*q*q))*np.exp(-q*4.5), .92)
+    n = int(1.8*SR); a = np.zeros(n)
+    for k in range(120): i = int((r.uniform(0, 1)**.8)*(n-900)); e = np.exp(-np.arange(800)/r.uniform(40, 130)); a[i:i+800] += filt(r.normal(0, 1, 800), hp(1800, 1))*e*r.uniform(.2, 1)
+    save('rigit_fw_crackle', a, .7)
+    n = int(6*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(90, 700, 1)); a = .10*x/np.std(x)*(1+.35*np.sin(2*np.pi*q*3/6)+.25*np.sin(2*np.pi*q*7/6+1))
+    for k in range(75): i = int(r.uniform(0, 1)*(n-1500)); w = int(r.uniform(300, 1400)); a[i:i+w] += filt(r.normal(0, 1, w), bp(700, 6000, 1))*np.exp(-np.arange(w)/(w*.13))*r.uniform(.08, .7)
+    save('rigit_campfire', a, .5)
+    n = int(.5*SR); q = np.arange(n)/SR; save('rigit_beep_low', np.sin(2*np.pi*520*q)*np.clip((.22-q)*40, 0, 1)*np.clip(q*200, 0, 1), .45); n = int(1.*SR); q = np.arange(n)/SR; save('rigit_beep_high', (np.sin(2*np.pi*1040*q)+.3*np.sin(2*np.pi*2080*q))*np.clip((.7-q)*8, 0, 1)*np.clip(q*200, 0, 1), .5)
+    n = int(8*SR); q = np.arange(n)/SR; a = np.zeros(n)                                     # people talking all at once, no words in it
+    for k in range(26):
+        f0 = r.uniform(95, 240); syl = .5+.5*np.sign(np.sin(2*np.pi*q*np.round(r.uniform(2.2, 4.4)*8)/8+r.uniform(0, 6))); syl = filt(syl, lp(9, 1)); v = filt(r.normal(0, 1, n), bp(f0*2.4, f0*7, 2)); a += v/np.std(v)*np.clip(syl, 0, 1)*r.uniform(.3, 1)
+    save('rigit_crowd', a, .4)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature'): g[f]()
