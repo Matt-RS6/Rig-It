@@ -70,7 +70,7 @@ void offerRooms()
     if (@me != null) return; int d = game.nearRoomDoor(pos, fwd);
     if (d >= 0) { int k = game.roomDoorKind(d); bool o = game.isRoomDoorOpen(d); offer("room:door:" + d, (o ? "Close the " : "Open the ") + (k == 5 ? "roll-up door" : k == 6 ? "barn" : "door"), 0.35f); }
     if (roomNow < 0) return; string kind = game.roomKind(roomNow); vector3 t = game.roomPoint(roomNow, "till");
-    if (t.length() > 1.f && clerkRoom == roomNow && flat(pos, t) < 1.7f && facing(game.roomPoint(roomNow, "clerk"), 0.4f))
+    if (kind != "leasing" && t.length() > 1.f && clerkRoom == roomNow && flat(pos, t) < 1.7f && facing(game.roomPoint(roomNow, "clerk"), 0.4f))
     {
         ItemClass@ c = carried(); if (@c != null && game.roomName(roomNow) == "PAWN" && sellValue(info(c)) >= 0.5f) offer("room:sell", "Sell the " + itemTitle(info(c).kind) + " for " + cash(sellValue(info(c)) * 0.8f), 0.05f, 1.0f); else offer("room:talk", @goodsOf(roomNow) != null || kind == "police" ? "See what they have" : "Talk", 0.2f);
     }

@@ -6,14 +6,14 @@ const array<string> HOME_MAT = {"cream", "oak", "carpet", "tile", "sofa", "sheet
 vector3 bedFoot, bedDir, bedSide, wardSpot, wardFront; Place@ wardHome = null; array<string> homeStore; array<string>@ stored = homeStore;
 void offerHouse()
 {
-    offerRooms(); offerFlats(); offerHomes(); if (gLift.x == 0.f || flat(pos, gLift) > 12.f) return; bool empty = carryId < 0;
+    offerRooms(); offerFlats(); offerLease(); offerHomes(); if (gLift.x == 0.f || flat(pos, gLift) > 12.f) return; bool empty = carryId < 0;
     if (empty && flat(pos, garagePoint(-7.3f, 5.2f)) < 1.25f && facing(garagePoint(-7.3f, 6.4f), 0.55f)) offer("ward", "Open the wardrobe", 0.1f);
     if (flat(pos, garagePoint(7.6f, 5.6f)) < 1.2f && facing(garagePoint(8.6f, 5.6f), 0.6f)) { if (empty) offer("store", "Open the storage cabinet", 0.1f); else if (storable(info(carried()))) offer("storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
     if (empty && flat(pos, garagePoint(-7.5f, 5.0f)) < 1.3f && facing(garagePoint(-8.5f, 5.5f), 0.6f)) offer("sleep", "Sleep until morning", 0.2f);
 }
 bool houseAction(string id)
 {
-    if (roomAction(id) || flatAction(id) || homeAction(id)) return true;
+    if (roomAction(id) || flatAction(id) || leaseAction(id) || homeAction(id)) return true;
     if (id == "ward") { wardSpot = garagePoint(-7.3f, 5.0f, 0.03f); wardFront = garagePoint(0, -1) - garagePoint(0, 0); @wardHome = null; openWardrobe(); }
     else if (id == "store") { @stored = homeStore; game.personTouch(garagePoint(8.3f, 5.6f, 1.05f), 0.6f); play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
     else if (id == "storein") { @stored = homeStore; if (putAway()) { game.personTouch(garagePoint(8.3f, 5.6f, 1.1f), 0.5f); play("pick", pos); } }

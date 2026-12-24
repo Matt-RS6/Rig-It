@@ -417,6 +417,9 @@ public:
     std::string roomName(int room);
     Ogre::Vector3 roomPoint(int room, const std::string& what);
     Ogre::Vector3 roomPointLook(int room, const std::string& what);
+    float roomBlock(int room, int what);
+    int  openUpstairs(int lobby, const std::string& kind, int variant, int side, float along, float y);
+    void leaveUpstairs();
 
     /// Rig It: people a script directs (gameplay/People). Yaw in radians like a person's rotation. way: 0 stand (speed = yaw), 1 go to a place,
     /// 2 follow the player, 3 run from the player along the sidewalks, 4 ride beside the driver of actor `to.x`

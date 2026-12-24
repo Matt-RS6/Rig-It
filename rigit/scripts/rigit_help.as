@@ -8,7 +8,7 @@ const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2
 const array<string> WHICH = {"front right", "front left", "rear right", "rear left"};
 
 vector3 standAt; float standIn = 0.f;      // where to put the player once he is out of his seat
-void standThere(vector3 p) { standAt = p; standIn = 0.6f; game.setPersonPosition(p); }
+void standThere(vector3 p) { menuPinned = false; standAt = p; standIn = 0.6f; game.setPersonPosition(p); }
 float helpHeld = 0.f; array<string> helpDo; array<float> helpCost;
 float tripMiles(vector3 a, vector3 b) { return flat(a, b) * WINDING / MILE; }
 float towCost(vector3 a, vector3 b) { return floor(45.f + 4.f * tripMiles(a, b) + 0.5f); }
@@ -19,11 +19,11 @@ string hoursText(float h) { return f1(h) + (abs(h - 1.f) < 0.05f ? " hour" : " h
 
 /// The road trip nobody wants to watch: the screen goes dark, says what is going on, and whatever has to happen happens meanwhile
 float darkT = -1.f, darkLong = 2.6f; bool darkDone = true; string darkText = "", darkDo = ""; float darkCost = 0.f;
-void goDark(string text, string what, float cost) { darkT = 0.f; darkDone = false; darkText = text; darkDo = what; darkCost = cost; }
+void goDark(string text, string what, float cost, float long_ = 2.6f) { darkLong = long_; darkT = 0.f; darkDone = false; darkText = text; darkDo = what; darkCost = cost; }
 void darkFrame(float dt)
 {
     if (darkT < 0.f) return; darkT += min(dt, 0.1f); standStill();
-    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else if (darkDo == "hospital") wakeUp(darkCost); else if (darkDo == "show") judge(); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
+    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("lift") == 0) liftRide(darkDo == "lift up"); else if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else if (darkDo == "hospital") wakeUp(darkCost); else if (darkDo == "show") judge(); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
     float a = darkT < 0.6f ? darkT / 0.6f : darkT > darkLong ? 1.f - (darkT - darkLong) / 0.7f : 1.f; if (darkT > darkLong + 0.7f) { darkT = -1.f; return; }
     DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dark", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
     dl.AddRectFilled(vector2(0, 0), DS, color(0.02f, 0.025f, 0.03f, clamp(a, 0.f, 1.f))); float b = clamp(a * 1.6f - 0.6f, 0.f, 1.f); txtMid(F_HEAD, 46, DS * 0.5f, color(1, 1, 1, b), darkText);

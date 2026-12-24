@@ -256,6 +256,34 @@ def pills(g, r):
 def reception(g): g.box('walnut', -1.3, 1.3, 0, 1.08, .10, .30, True, 'd'); g.box('dgrey', -1.35, 1.35, 1.08, 1.12, .02, .36); g.box('oak', -1.3, 1.3, .70, .74, -.45, .10, True); g.box('dark', -.6, -.2, .74, 1.02, -.15, -.05); g.box('paper', .3, .55, .74, .76, -.3, -.1, skip='d'); g.box('gold', -.4, .4, .5, .7, .30, .305, skip='b')
 @piece()
 def elevator(g): g.box('steel', -.75, .75, 0, 2.35, 0, .04, skip='bd'); [g.box('chrome', x, x+.52, .02, 2.12, .04, .05, skip='b') for x in (-.53, .01)]; g.box('dark', -.004, .004, .02, 2.12, .05, .052, skip='b'); g.box('dark', -.18, .18, 2.17, 2.30, .04, .05, skip='b'); g.box('lamp', -.04, .04, 2.20, 2.27, .05, .055, skip='b'); g.box('gold', .60, .68, 1.0, 1.18, .04, .05, skip='b')
+FONT3 = dict(L='100100100100111', E='111100110100111', A='010101111101101', S='011100010001110', I='111010010010111', N='110101101101101', G='011100101101011', O='010101101101010', F='111100110100100', C='011100100100011')
+def letters(g, c, text, x, y, u, z):
+    """square letters on a wall; who looks at it has +x on his right"""
+    for ch in text:
+        if ch in FONT3:
+            for row in range(5):
+                bits = FONT3[ch][row*3:row*3+3]; k = 0
+                while k < 3:
+                    n = k
+                    while n < 3 and bits[n] == '1': n += 1
+                    if n > k: g.box(c, x+k*u, x+n*u, y+(4-row)*u, y+(5-row)*u, z, z+.004, skip='bdulr')
+                    k = max(n, k+1)
+        x += 4*u if ch != ' ' else 2.5*u
+@piece()
+def leasesign(g): g.box('dgreen', -1.15, 1.15, 2.12, 2.48, 0, .04, skip='b'); g.box('gold', -1.11, 1.11, 2.16, 2.165, .04, .043, skip='b'); g.box('gold', -1.11, 1.11, 2.435, 2.44, .04, .043, skip='b'); letters(g, 'cream', 'LEASING OFFICE', -1.0125, 2.215, .0375, .041)
+@piece()
+def planboard(g):                                        # the floors on paper, green dots where somebody moved out
+    r = random.Random(11); g.box('walnut', -1.05, 1.05, .95, 2.05, 0, .03, skip='b'); g.box('paper', -1.0, 1.0, 1.0, 2.0, .03, .033, skip='b')
+    for x0 in (-.92, .06):
+        g.box('navy', x0, x0+.86, 1.9, 1.94, .033, .036, skip='b')
+        for i in range(5):
+            for j in range(4):
+                if 0 < i < 4 and 0 < j < 3: continue
+                x, y = x0+i*.175, 1.08+j*.195; g.box('navy', x, x+.16, y, y+.18, .033, .035, skip='b'); g.box(r.choice(('paper', 'paper', 'paper', 'sky', 'green')), x+.012, x+.148, y+.012, y+.168, .035, .037, skip='b')
+@piece(mid=True)
+def scalemodel(g):                                       # what the architect promised
+    g.box('walnut', -.55, .55, 0, .80, -.45, .45, True, 'd'); g.box('sheet', -.53, .53, .80, .82, -.43, .43, skip='d'); g.box('green', -.48, .48, .82, .825, -.38, .38, skip='dlrfb'); g.box('white', -.17, .17, .82, 1.62, -.15, .15, skip='d'); g.box('white', -.11, .11, 1.62, 1.86, -.10, .10, skip='d')
+    [g.box('glass', *b, y, y+.035, *z, skip='ud') for y in [.90+k*.075 for k in range(9)] for b, z in (((-.155, .155), (.15, .153)), ((-.155, .155), (-.153, -.15)), ((.17, .173), (-.13, .13)), ((-.173, -.17), (-.13, .13)))]; [g.box('leaf', x-.03, x+.03, .825, .91, z-.03, z+.03, skip='d') for x, z in ((-.38, .28), (-.36, -.24), (.36, .26), (.40, -.10), (.30, -.30), (-.40, .02))]; g.solid(-.5, .5, .8, 1.8, -.4, .4)
 @piece()
 def mailboxes(g): g.box('steel', -.75, .75, .75, 1.65, 0, .16, skip='b'); [g.box('chrome', -.71+k*.24, -.50+k*.24, .79+m*.21, .97+m*.21, .16, .165, skip='b') for k in range(6) for m in range(4)]
 @piece(mid=True)

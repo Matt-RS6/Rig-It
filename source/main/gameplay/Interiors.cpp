@@ -32,7 +32,7 @@ using namespace RoR;
 
 static const float CELL = 64.f, WAKE = 46.f, SLEEP = 62.f, OPEN_AT = 14.f, SHUT_AT = 22.f, SEE_IN = 42.f, SHEET = 0.09f;
 static const uint8 QUEUE_ROOM = 11, QUEUE_HOLE = 12;                    // before the land and the towns
-static const char* const WHAT[] = { "clerk", "till", "sleep", "host", "lift" };
+static const char* const WHAT[] = { "clerk", "till", "sleep", "host", "lift", "lease" };
 static const char* const ROOM_FILES = "RigItRooms";
 static int CellOf(float x, float z) { return (int)std::floor(x / CELL) * 65536 + (int)std::floor(z / CELL); }
 static bool ByHand(int kind) { return kind == Interiors::HOUSE || kind == Interiors::ROLL || kind == Interiors::BARN; }
@@ -52,7 +52,7 @@ static void Materials()
 
 void Interiors::Load(std::string const& group)
 {
-    this->Clear(); m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
+    this->Clear(); m_up = m_hollow = -1; m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
     if (!ResourceGroupManager::getSingleton().resourceExists(group, "rigit_rooms.bin")) return;
     try
     {
@@ -129,6 +129,7 @@ void Interiors::Open(Live& l, bool on)
         auto add = [&](Box16 const& q, float x, float y, float z) { w.push_back(this->AddBox(b, x + q[0] * .01f, x + q[1] * .01f, y + q[2] * .01f, y + q[3] * .01f, z + q[4] * .01f, z + q[5] * .01f)); };
         for (Box16 const& q : b.rest) add(q, 0.f, 0.f, 0.f);
         for (Box16 const& q : l.step_boxes) add(q, 0.f, 0.f, 0.f);
+        if (l.building == m_up) for (Opening const& o : m_plans[m_units[b.first].plan].open) if (o.kind == WINDOW) { Unit const& u = m_units[b.first]; const float a = u.x + (o.c - o.w * .5f) * .01f, e = u.x + (o.c + o.w * .5f) * .01f, p0 = u.z + std::min(o.plane, o.inner) * .01f, p1 = u.z + std::max(o.plane, o.inner) * .01f; w.push_back(this->AddBox(b, a, e, u.y, u.y + o.y1 * .01f, p0, p1)); }      // nobody falls out of a window up there
         for (int k = 0; k < b.count; k++)
         {
             Unit const& u = m_units[b.first + k]; Plan const& p = m_plans[u.plan];
@@ -381,10 +382,10 @@ void Interiors::Update(float dt)
         for (size_t i = 0; i < m_live.size();)
         {
             Live& l = *m_live[i]; Building const& b = m_buildings[l.building]; const Vector3 p = this->Local(b, feet); bool in = false; for (LiveUnit& u : l.units) if (this->Inside(b, m_units[u.unit], p, .3f)) in = true;
-            if (l.d > SLEEP && !in) { this->Sleep(l); m_live.erase(m_live.begin() + i); continue; }
+            if (l.d > SLEEP && !in && l.building != m_hollow && l.building != m_up) { this->Sleep(l); m_live.erase(m_live.begin() + i); continue; }
             float door = 1e9f; for (Door const& d : l.doors) door = std::min(door, d.at.distance(me)); bool left = false;
             if (l.open) for (LooseItemPtr& q : items) if (!q->isRemoved() && q->getPosition().squaredDistance(b.at) < 60.f * 60.f) { const Vector3 v = this->Local(b, q->getPosition()); for (LiveUnit& u : l.units) { const bool here = this->Inside(b, m_units[u.unit], v, 0.f); if (here) left = true; home[q.GetRef()] |= here; } }
-            if (in || door < OPEN_AT) this->Open(l, true); else if (door > SHUT_AT && !left) this->Open(l, false);
+            if (l.building == m_hollow) {} else if (in || door < OPEN_AT || l.building == m_up) this->Open(l, true); else if (door > SHUT_AT && !left) this->Open(l, false);
             i++;
         }
         for (auto& q : home) q.first->SetIndoors(q.second);
@@ -463,4 +464,45 @@ Vector3 Interiors::PointLook(int r, std::string const& what) const
 int Interiors::NearRoom(Vector3 const& at, float within, std::string const& what) const
 {
     int got = -1; float best = within; for (auto& l : m_live) for (LiveUnit const& u : l->units) { const Vector3 p = this->PointOf(u.unit, what); if (p == Vector3::ZERO) continue; const float d = p.distance(at); if (d < best) { best = d; got = u.unit; } } return got;
+}
+
+// ---------------------------------------------------------------- upper floors
+
+/// What stands above the rooms of a house: the box that is left of it. The street is at y = 0
+bool Interiors::Block(int room, float& x0, float& x1, float& z0, float& z1, float& top) const
+{
+    if (room < 0 || room >= (int)m_units.size()) return false; Building const& b = m_buildings[m_unit_building[room]]; int16 t = -30000; for (Box16 const& q : b.rest) t = std::max(t, q[3]); if (t < 300) return false;
+    x0 = z0 = 1e9f; x1 = z1 = -1e9f; for (Box16 const& q : b.rest) if (q[3] >= t - 3) { x0 = std::min(x0, q[0] * .01f); x1 = std::max(x1, q[1] * .01f); z0 = std::min(z0, q[4] * .01f); z1 = std::max(z1, q[5] * .01f); } top = t * .01f; return true;
+}
+
+/// what: 0 width of the front, 1 depth, 2 how high the first floor above the street level is, 3 how many floors there are from there up, 4 the angle its front looks (radians, 0 = +x, turning towards +z)
+float Interiors::BlockSize(int room, int what) const
+{
+    float x0, x1, z0, z1, top; if (!this->Block(room, x0, x1, z0, z1, top)) return 0.f; const float STOREY = 3.2f; float ground = 6.4f, n = std::round((top - ground) / STOREY); const std::string name = this->NameOf(room); const bool tower = name == "MERIDIAN HOUSE" || name == "LAKE STREET TOWER";      // the names over the doors of towers, see bake.py
+    if (this->KindOf(room) == "apartments") { ground = 3.5f; n = (top - .7f - ground) / STOREY; } else if (!tower) { ground = 4.4f; n = (top - 1.f - ground) / STOREY; }
+    Building const& b = m_buildings[m_unit_building[room]]; switch (what) { case 0: return x1 - x0; case 1: return z1 - z0; case 2: return ground; case 3: return std::floor(n + .1f); case 4: return std::atan2(-b.ex.x, b.ex.y); default: return 0.f; }
+}
+
+/// Puts an apartment into an upper floor of a house. side: 0 front, 1 to 3 on round; along: metres from the middle of that side; y: its floor above the street. The house around it goes hollow until LeaveUpstairs()
+int Interiors::OpenUpstairs(int lobby, std::string const& kind, int variant, int side, float along, float y)
+{
+    App::GetGameContext()->GetActorManager()->SyncWithSimThread(); this->LeaveUpstairs(); float x0, x1, z0, z1, top; if (!this->Block(lobby, x0, x1, z0, z1, top)) return -1; std::vector<int> plans; for (int i = 0; i < (int)m_plans.size(); i++) if (m_kinds[m_plans[i].kind] == kind) plans.push_back(i); if (plans.empty()) return -1;
+    const int home = (int)m_unit_building[lobby]; Live* l = this->Find(home); if (!l) { this->Wake(home); l = m_live.back().get(); } if (!l->open) this->Open(*l, true);
+    Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions(); for (int i : l->walls) c->setCollisionBoxEnabled(i, false); m_hollow = home;
+    Building const h = m_buildings[home]; Building b; const float mx = (x0 + x1) * .5f, mz = (z0 + z1) * .5f; float px = mx, pz = z0, ix = 0.f, iz = 1.f;                 // a point of that side, and the way in from there
+    if (side == 0) px = mx - along; else if (side == 1) { px = x1; pz = mz - along; ix = -1.f; iz = 0.f; } else if (side == 2) { px = mx + along; pz = z1; iz = -1.f; } else { px = x0; pz = mz + along; ix = 1.f; iz = 0.f; }
+    b.at = this->World(h, px, y, pz); const Vector2 in(ix * h.ex.x - iz * h.ex.y, ix * h.ex.y + iz * h.ex.x); b.ex = Vector2(in.y, -in.x); b.first = (uint32)m_units.size(); b.count = 1;
+    Unit u; u.plan = (uint16)plans[variant % plans.size()]; u.name = m_units[lobby].name; u.x = u.y = u.z = 0.f;
+    for (auto const& r : m_plans[u.plan].rooms) { Box16 q; q[0] = r[0] - 14; q[1] = r[1] + 14; q[2] = -40; q[3] = 0; q[4] = r[2] - 25; q[5] = r[3] + 14; b.rest.push_back(q); }
+    m_units.push_back(u); m_buildings.push_back(b); m_unit_building.push_back((uint32)m_buildings.size() - 1); m_up = (int)m_buildings.size() - 1; this->Wake(m_up); Live& up = *m_live.back(); this->Open(up, true); this->Model(up, up.units[0]); up.units[0].shown = true;
+    if (std::getenv("RIGIT_ROOMS_LOG")) LOG("[RigIt|Rooms] upstairs: building " + TOSTRING(m_up) + " at " + TOSTRING(b.at) + ", walls " + TOSTRING(up.walls.size()) + ", hollow " + TOSTRING(m_hollow) + " with " + TOSTRING(l->walls.size()));
+    return (int)b.first;
+}
+
+void Interiors::LeaveUpstairs()
+{
+    if (m_up < 0) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions();
+    for (size_t i = 0; i < m_live.size(); i++) if (m_live[i]->building == m_up) { this->Sleep(*m_live[i]); m_live.erase(m_live.begin() + i); break; }
+    m_walls.erase(m_up); m_units.pop_back(); m_buildings.pop_back(); m_unit_building.pop_back(); m_up = -1;
+    if (Live* l = this->Find(m_hollow)) { for (int i : l->walls) c->setCollisionBoxEnabled(i, true); for (Door& d : l->doors) if (d.box >= 0) c->setCollisionBoxEnabled(d.box, d.pos < .5f); } m_hollow = -1;
 }

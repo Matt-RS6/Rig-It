@@ -7,7 +7,7 @@ import layouts as L
 from plan import *
 from kit import KIT, COL, NAMES, GLOW
 T0 = time.time(); F = lambda v, q: math.floor(v/q+1e-6)*q; C = lambda v, q: math.ceil(v/q-1e-6)*q
-KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift']
+KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease']
 cache = {}; MISS = collections.Counter()
 def template(key, make):
     if key not in cache:
@@ -71,7 +71,9 @@ def units(tag, pics, solids, lm, seed):
             else: iw = F(max(.27*S, 6.4), .25)
             top = round(y+h-f, 2); d = F(min(s[5]-s[4]-T_, 10. if tag == 'mid' else 12.), 1.); hh = max(3.6, top+.3)
             if iw < w+.2: MISS['lobby too narrow'] += 1; continue
-            U.append((('lobby', iw, d, w, top, v), lambda sd: L.lobby(sd, iw, d, SLIDE, w, top, hh), c, at, f, 'lobby', next((q[2].split(' ', 1)[1] for q in signs if abs(q[0]-c) < 2), ''), [s]))
+            sign = next((q[2].split(' ', 1)[1] for q in signs if abs(q[0]-c) < 2), '') if tag == 'tower' else ''
+            if (sign in LIVE_IN if tag == 'tower' else seed*2654435761 % 4294967296 / 4294967296 < .38) and iw >= 6.4: U.append((('leasing', iw, d, w, top, v), lambda sd: L.leasing(sd, iw, d, SLIDE, w, top, hh), c, at, f, 'leasing', sign or HOUSES[seed*7919 % 104729 % len(HOUSES)], [s]))
+            else: U.append((('lobby', iw, d, w, top, v), lambda sd: L.lobby(sd, iw, d, SLIDE, w, top, hh), c, at, f, 'lobby', next((q[2].split(' ', 1)[1] for q in signs if abs(q[0]-c) < 2), ''), [s]))
     elif tag in ('warehouse', 'factory'):
         f = fl(.08, .2, .33)
         if f is None or not P['DOCK']: return U
@@ -88,6 +90,8 @@ def units(tag, pics, solids, lm, seed):
     elif tag == 'fire station' and fl(.12, .28) and P['GAR']: g = sorted(P['GAR'], key=lambda q: q[1]); at, c = g[1][:2]; s = sol(at, c); W = F(s[1]-s[0]-.4, .5); U.append(((tag, W, v % 3), lambda sd: L.civic(sd, tag, W), c, at, fl(.12, .28), tag, '', [s]))
     elif tag == 'hospital' and fl(.12, .28) and P['GLASSD']: at, c = P['GLASSD'][0][:2]; s = sol(at, c); W = min(34., F(s[1]-s[0]-.4, .5)); U.append(((tag, W), lambda sd: L.civic(sd, tag, W), c, at, fl(.12, .28), tag, '', [s]))
     return [u for u in U if u[7] and all(q is not None for q in u[7])]
+LIVE_IN = ('MERIDIAN HOUSE', 'LAKE STREET TOWER')         # towers people live in; the other four are offices
+HOUSES = ('THE ALDER', 'HARBOR ARMS', 'REDFIN COURT', 'THE WHITCOMB', 'CANAL HOUSE', 'THE BEACON', 'STERLING FLATS', 'THE CORONET', 'PIER POINT', 'THE ASHBY', 'UNION TERRACE', 'THE MARLOWE', 'GRANITE HOUSE', 'THE LINDEN', 'FOUNDRY LOFTS', 'THE PARAMOUNT')
 T_ = .20
 def subtract(R, q):                                       # rectangles left of R when q is taken out
     o = []
@@ -130,6 +134,19 @@ if __name__ == '__main__':
         if tag == 'flats': d_ = next(q for q in pics if q[1] == tuple(SRC['DOOR'])); rest += [(d_[4]-1, d_[4]+1, -.9, .32, d_[3]-1.5, d_[3]-.02), (d_[4]-1, d_[4]+1, -.9, .16, d_[3]-2., d_[3]-1.5)]      # its stoop
         BLD.append((O, ex, y0, [(O[0]+(s[0]+s[1])/2*ex[0]+(s[4]+s[5])/2*ez[0], O[1]+(s[0]+s[1])/2*ex[1]+(s[4]+s[5])/2*ez[1]) for s in used], rest, len(INST), len(got))); INST += [(t, x, z, f, nm) for t, x, z, f, nm, *_ in got]
     print('%.0f s: %d buildings of %d, %d units, %d plans' % (time.time()-T0, len(BLD), len(SRCB), len(INST), len(TL))); print(' in:', dict(done)); print(' out:', dict(left)); print(' units:', dict(units_n)); print(' why not:', dict(MISS.most_common(14)))
+    n0 = len(TL)
+    for kind in L.UP:                                       # what the elevator goes to: put into a building by the game when somebody rides up
+        for v in range({'studio': 8, 'one bedroom': 10, 'two bedroom': 8, 'penthouse': 4}[kind]):
+            for t in range(5):
+                try: p = L.upstairs(v*131+t*977+17, kind)
+                except ValueError: continue
+                lift = next(q for q in p.pts if q[0] == 'lift')
+                if p.reach((lift[1], lift[2])): TL.append((kind, p)); break
+    print(' upstairs: %d plans' % (len(TL)-n0)); assert len(TL) < 65536
+    # and a list of the towers people live in, for the map
+    lease = [(names[nm], O, y0, ex, z, x) for O, ex, y0, S, rest, first, cnt in BLD for t, x, z, f, nm in INST[first:first+cnt] if TL[t][0] == 'leasing']; big = [q for q in lease if q[0] in LIVE_IN]
+    V = lambda q: 'vector3(%.1f, %.1f, %.1f)' % (q[1][0]+q[5]*q[3][0]-(q[4]-1.5)*q[3][1], q[2]+50, q[1][1]+q[5]*q[3][1]+(q[4]-1.5)*q[3][0])
+    open(os.path.join(OUT, 'rigit_lease_at.as'), 'w').write('// Written by tools/interiors/bake.py: the front doors of the apartment towers, and the motels, for the map\nconst array<vector3> LEASE_AT = {'+', '.join(V(q) for q in big)+'};\nconst array<string> LEASE_NAME = {'+', '.join('"%s"' % q[0] for q in big)+'};\n// and the motels\nconst array<vector3> MOTEL_AT = {'+', '.join('vector3(%.1f, %.1f, %.1f)' % (B[1][0], B[4]+50, B[1][1]) for B in SRCB if B[0] == 'motel')+'};\n'); print(' leasing offices: %d, %d of them in towers' % (len(lease), len(big)))
     # ---------------------------------------------------------------- the file
     o = bytearray(b'RIRM'+struct.pack('<I', 1)); cm = lambda *v: struct.pack('<%dh' % len(v), *[max(-32767, min(32767, round(q*100))) for q in v]); mm = lambda *v: struct.pack('<%dh' % len(v), *[round(q*1000) for q in v]); st = lambda s: struct.pack('<B', len(s))+s.encode()
     o += struct.pack('<B', len(COL)); 

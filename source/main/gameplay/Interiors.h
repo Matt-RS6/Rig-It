@@ -45,9 +45,12 @@ public:
     int           RoomAt(Ogre::Vector3 const& at) const;
     std::string   KindOf(int room) const;
     std::string   NameOf(int room) const;                               //!< What the sign says
-    Ogre::Vector3 PointOf(int room, std::string const& what) const;     //!< "clerk", "till", "sleep", "host", "lift"; zero if there is none
+    Ogre::Vector3 PointOf(int room, std::string const& what) const;     //!< "clerk", "till", "sleep", "host", "lift", "lease"; zero if there is none
     Ogre::Vector3 PointLook(int room, std::string const& what) const;   //!< Which way somebody there faces
     int           NearRoom(Ogre::Vector3 const& at, float within, std::string const& what) const;   //!< The nearest room that has such a place
+    float         BlockSize(int room, int what) const;                  //!< The house above a lobby, see the .cpp
+    int           OpenUpstairs(int lobby, std::string const& kind, int variant, int side, float along, float y);   //!< An apartment on an upper floor; its room number, -1 = no
+    void          LeaveUpstairs();
     int           CountLive() const { return (int)m_live.size(); }
 
 private:
@@ -103,6 +106,8 @@ private:
     std::unordered_map<Ogre::int64, int> m_solids;                      //!< where a collision box has its middle -> its number
     std::vector<std::unique_ptr<Live>> m_live;
     std::unordered_map<int, std::vector<int>> m_walls;                  //!< building -> collision boxes it already has, switched off while it sleeps
+    int                      m_up = -1, m_hollow = -1;                  //!< the building that holds the apartment upstairs, and the house it is in
+    bool                     Block(int room, float& x0, float& x1, float& z0, float& z1, float& top) const;
     float                    m_look_t = 0.f, m_near_t = 0.f, m_took = 0.f, m_model_ms = 0.f; int m_named = 0, m_modelled = 0;
 };
 

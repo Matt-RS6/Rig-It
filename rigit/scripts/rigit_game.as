@@ -48,6 +48,8 @@
 #include "rigit_self.as"           // health, sleep, what day it is
 #include "rigit_race.as"           // drag strip, time trials, street races
 #include "rigit_fair.as"           // the county fair, the derby, fireworks, camping
+#include "rigit_lease_at.as"      // apartment towers and motels, for the map (generated)
+#include "rigit_lease.as"         // leasing offices, elevators, apartments on upper floors
 #include "rigit_flats.as"          // apartments to rent or own
 #include "rigit_taxi.as"           // on duty, people wave you down
 #include "rigit_police.as"         // the police, and what goes on in the streets
@@ -231,7 +233,7 @@ void save()
     db.setFloat("fuel", fuelIn(t)); EngineClass@ en = t.getEngine();
     db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("transFluid", rig.fluid); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
     if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
-    db.setVector3("playerPos", @me == null ? pos : fromTruck(t, vector3(1.3f, 0, 1.6f)));
+    db.setVector3("playerPos", @me == null ? streetPos(pos) : fromTruck(t, vector3(1.3f, 0, 1.6f)));
     for (int i = 0; i < 4; i++) db.setFloat("psi" + i, rig.psi[i]);
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
     db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setString("jobHome", @jobHome() == null ? "none" : jobHome().id); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
@@ -324,7 +326,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); cityFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); domeFrame(dt); radioFrame(dt); selfFrame(dt); if (story) flatsFrame(dt); homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); cityFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); domeFrame(dt); radioFrame(dt); selfFrame(dt); if (story) { flatsFrame(dt); leaseFrame(dt); } homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
@@ -342,7 +344,7 @@ void frameStep(float dt)
     runGps(dt); panelsFrame(dt); drainFrame(dt); devFrame();
     if (screen != SCR_NONE && @me == null)
     {
-        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else runShop(dt); return;
+        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else if (screen == SCR_LEASE) runLease(dt); else runShop(dt); return;
     }
     if (menuId != "")
     {
@@ -433,6 +435,7 @@ void menuChoice(int n)
     else if (menuId == "police") policeChoice(n);
     else if (menuId == "drag") dragChoice(n);
     else if (menuId == "flat") flatChoice(n);
+    else if (menuId == "lift") liftChoice(n);
     else if (menuId == "trials") trialsChoice(n);
     else if (menuId == "street") streetChoice(n);
     else if (menuId == "fairfood") fairFoodChoice(n);

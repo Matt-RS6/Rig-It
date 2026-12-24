@@ -59,4 +59,6 @@ c.set_line_width(5); c.arc(64, 54, 25, 0, 7); c.stroke(); c.set_line_width(3)
 for k in range(8): a = k*math.pi/4; c.move_to(64, 54); c.line_to(64+25*math.cos(a), 54+25*math.sin(a)); c.stroke(); c.arc(64+25*math.cos(a), 54+25*math.sin(a), 6, 0, 7); c.fill()
 c.set_line_width(5); c.move_to(64, 54); c.line_to(46, 94); c.move_to(64, 54); c.line_to(82, 94); c.stroke()
 badge((.20,.42,.24), 2, 2); shape((64, 34), (98, 84), (30, 84)); c.set_source_rgb(.20,.42,.24); shape((64, 54), (78, 84), (50, 84))       # camp: a tent
+badge((.10,.42,.60), 3, 2); rr(28, 40, 7, 46, 3); c.fill(); rr(28, 66, 72, 12, 3); c.fill(); rr(93, 60, 7, 26, 3); c.fill(); rr(56, 54, 38, 14, 5); c.fill(); c.arc(45, 58, 7.5, 0, 7); c.fill()       # motel: a bed
+badge((.52,.34,.20), 4, 2); rr(46, 28, 36, 62, 3); c.fill(); c.set_source_rgb(.52,.34,.20); [(c.rectangle(52+j*10, 35+i*10, 5, 6), c.fill()) for i in range(4) for j in range(3)]; c.rectangle(59, 78, 10, 12); c.fill()      # apartments
 srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')
