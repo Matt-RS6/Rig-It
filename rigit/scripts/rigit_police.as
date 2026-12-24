@@ -65,7 +65,7 @@ void policeFrame(float dt)
     }
     if (poState == PO_CHASE)
     {
-        poRun += dt; bool sees = game.unitSees(copId, pos); poLost = sees ? 0.f : poLost + dt * (d > 200.f ? 2.f : 1.f); game.lightUnit(copId, d < 45.f && poRun > 6.f ? 3 : 2); if (poRun > 11.f && v > 9.f) poFled = true;
+        poRun += dt; bool sees = game.unitSees(copId, pos); poLost = sees ? 0.f : poLost + dt * (d > 200.f ? 2.f : 1.f); game.lightUnit(copId, d < 45.f && poRun > 6.f ? 3 : 2); if (poRun > 11.f && v > 9.f || poRun > 45.f && v > 1.5f) poFled = true;
         if (poLost > 6.f || d > 480.f) { good("You lost them. They know the truck, though"); poHeat = 420.f; poWhy = ""; copLeaves(); return; }
         if (poFled && poRun > 40.f && backId < 0) { vector3 at, along; if (roadside(-190.f, 0.f, at, along)) { backId = game.addUnit("police", at, yawOf(along)); if (backId >= 0) { game.orderUnit(backId, 2, pos, 112.f); game.lightUnit(backId, 2); } } }
         if (v < 1.2f && d < 26.f) { poStill += dt; if (poStill > 1.3f) { poState = PO_STOP; poT = 0.f; game.lightUnit(copId, 1); if (backId >= 0) game.lightUnit(backId, 1); } } else poStill = 0.f; return;
