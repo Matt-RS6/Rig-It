@@ -8,7 +8,8 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 *Not released yet.*
 
 ### Highlights
-- **Go inside.** Houses, shops, apartments, offices, warehouses, churches, schools: ordinary buildings all over the island have a door that opens and rooms behind it
+- **Go inside.** Nearly 32,000 buildings have a door that opens and rooms behind it: houses, shops, apartments, office lobbies, warehouses, churches, schools
+- **Apartments with parking.** Townhomes with a garage under every home, parking lots, and parking garages you can drive through, ramps and all
 - **Know your engine.** Solide engine codes, upgrade parts, a power chart measured from your own engine, and miles on every engine
 - **Places with something to do.** Torque Barn, the Blue Heron Diner, the county sheriff and a shop at every gas station
 
@@ -18,6 +19,16 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - A new engine, the 62PS: a 2.8 V6 that sits between the four-cylinder and the 3.6
 - 18 upgrade parts, each with its own sound: ported heads, twin carburetors, big plenum intakes for diesels, headers, big turbos for the 42DST and 62DLT, a sport exhaust
 - An "Engine" tab under My U1500 in the parts computer: what the code means, specs, condition, oil and coolant, weight, what is bolted to it, and a power chart with a dashed line for stock parts
+
+**Going inside**
+- E opens doors, garage doors and barns. Shops that are open just let you in
+- Clerks sell what the sign says: tools and fluids at the hardware store, a bat or a revolver at the pawn shop (which also buys your used parts), food, haircuts, clothes
+- Motel rooms by the night, law work at every police station, and sometimes somebody is home
+
+**Apartments**
+- Townhomes: a row of homes with a garage each and a door from the garage into the hall
+- Mid-size apartments have their own lot with 12 numbered spaces, the big ones a parking garage with 3 or 4 levels
+- Driveways that cross the sidewalk properly, all over the towns
 
 **Truck**
 - A real odometer: rolling number drums in the dash and the same on the HUD
@@ -29,12 +40,21 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - Sheriff's offices in 9 towns, with cells, wanted posters and a board of law work only
 - A shop you can walk into at all 33 gas stations
 
+**Game**
+- "Save game" in the pause menu keeps a copy that no autosave touches. "Load game" lists them with the rest
+- Skip the tour: a new game asks, and F7 does it at any time during the tour
+
 ### Changed
 - 8% more power for every engine
 - Insides are drawn only when you are in them or can really see them through a door or a window
 - The end of I-195 is signed: a warning in the tunnel, arrows around the bend
 
 ### Fixed
+- Your truck stands where and how you left it when you load a game. Near the lift it used to be put back on it, facing out
+- Walls that stood across the lanes where highway ramps merge are gone
+- Traffic no longer comes to a dead stop on bridges and ramps: where a highway lane ends, the cars merge in time
+- With waves turned on the sea rose and fell by up to 22 feet and flooded streets. It keeps its level now
+- The sound of draining fluid went on forever
 - The mileage never moved, now it counts every yard
 - Engines hardly wore at low speed, because steps that small were rounded away
 - The last metric leftover, the fuel tank, is in gallons
@@ -42,6 +62,18 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 ### Good to know
 - Your saves, houses and garages stay as they are
 - This is a full download, not a hotfix
+
+## 0.2.4 (hotfix)
+
+### Fixed
+- Birds, crows and crickets are real recordings (public domain), no more beeping. A rooster joins in at dawn
+- Traffic drives with headlights and taillights at night, and the nearest cars light up the road
+- Your truck and trailer have taillights when the lights are on. N turns the lights on, and the dash tells you when it's dark
+
+## 0.2.3 (hotfix)
+
+### Fixed
+- The game could close by itself when you switched cameras in the truck with C
 
 ## 0.2.2 (hotfix)
 
