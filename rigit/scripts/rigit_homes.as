@@ -4,7 +4,7 @@
 
 class Place
 {
-    int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false, guest = false;
+    int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false, guest = false, went = false; vector3 wasAt; float wasYaw = 0.f;
     float swing = 0.f; array<float> up = {0.f, 0.f}, upTo = {0.f, 0.f}; array<Ogre::SceneNode@> pan, leaf; array<string> store;
     vector3 p(float x, float z, float h = 0.f) { float a = yaw * 0.0174533f; return vector3(at.x + x * cos(a) + z * sin(a), at.y + h, at.z - x * sin(a) + z * cos(a)); }
     vector3 p(vector3 q, float h = 0.f) { return p(q.x, q.z, h); }
@@ -235,11 +235,17 @@ void saveHomes(LocalStorageClass@ d)
 {
     int n = 0; for (uint i = 0; i < homes.length(); i++) if (homes[i].mine)
     {
-        Place@ a = homes[i]; string k = "home" + n; n++; d.setString(k + "id", a.id); d.setInt(k + "price", a.price); d.setBool(k + "light", a.light); d.setBool(k + "up0", a.upTo[0] > 0.5f); d.setBool(k + "up1", a.upTo[1] > 0.5f); d.setInt(k + "stored", a.store.length());
+        Place@ a = homes[i]; string k = "home" + n; n++; d.setString(k + "id", a.id); d.setVector3(k + "at", a.at); d.setFloat(k + "yaw", a.yaw); d.setInt(k + "price", a.price); d.setBool(k + "light", a.light); d.setBool(k + "up0", a.upTo[0] > 0.5f); d.setBool(k + "up1", a.upTo[1] > 0.5f); d.setInt(k + "stored", a.store.length());
         for (uint j = 0; j < a.store.length(); j++) d.setString(k + "store" + j, a.store[j]);
     }
     d.setInt("homes", n);
 }
+/// Something left in or at a place of yours that stands somewhere else on a newer map: where it is now. Otherwise null
+Place@ wentFrom(vector3 w)
+{
+    for (uint i = 0; i < homes.length(); i++) { Place@ a = homes[i]; if (!a.mine || !a.went || a.annex) continue; vector3 l = wasLocal(a, w); if (l.x > HK_X0[a.kind] - 9.f && l.x < HK_X1[a.kind] + 20.f && l.z > HK_Z0[a.kind] - 8.f && l.z < HK_Z1[a.kind] + 8.f && abs(l.y) < 9.f) return a; } return null;
+}
+vector3 wasLocal(Place@ a, vector3 w) { float r = a.wasYaw * 0.0174533f, dx = w.x - a.wasAt.x, dz = w.z - a.wasAt.z; return vector3(dx * cos(r) - dz * sin(r), w.y - a.wasAt.y, dx * sin(r) + dz * cos(r)); }
 void loadHomes(LocalStorageClass@ d)
 {
     int n = d.exists("homes") ? d.getInt("homes") : 0;
@@ -247,6 +253,7 @@ void loadHomes(LocalStorageClass@ d)
     {
         string k = "home" + i, id = d.getString(k + "id"); Place@ a = null; for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id) @a = homes[j];
         if (@a == null) { money += d.getInt(k + "price"); game.log("[RigIt] " + id + " is no longer there, its price is paid back"); continue; }
+        int o = OLD_LOT.find(id); a.went = d.exists(k + "at") || o >= 0; if (d.exists(k + "at")) { a.wasAt = d.getVector3(k + "at"); a.wasYaw = d.getFloat(k + "yaw"); } else if (o >= 0) { a.wasAt = OLD_LOT_AT[o]; a.wasYaw = OLD_LOT_YAW[o]; } if (a.went && flat(a.wasAt, a.at) < 0.5f && abs(a.wasYaw - a.yaw) < 0.5f && abs(a.wasAt.y - a.at.y) < 0.2f) a.went = false;
         a.mine = true; a.light = d.getBool(k + "light"); a.up[0] = a.upTo[0] = d.getBool(k + "up0") ? 1.f : 0.f; a.up[1] = a.upTo[1] = d.getBool(k + "up1") ? 1.f : 0.f; int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j));
         buildHome(a); furnish(a);                                                    // at once: things may be lying on its shelves
     }

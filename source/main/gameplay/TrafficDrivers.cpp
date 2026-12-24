@@ -202,5 +202,5 @@ void Traffic::PlayerSignals(ActorPtr const& mine, float dt)
     const float test = c->fed_up > 3 ? 0.22f : 0.04f; if (c->v > 8.f && x < test) { c->test_brake = this->Rnd(0.7f, 1.3f); c->fed_up = 0; }
     else if (x - test < (flashed ? obliging : polite)[c->style]) { c->asked = 14.f; c->asked_in = this->Rnd(0.5f, 2.4f); }
     else if (c->fed_up > 2 && c->pos.squaredDistance(m_eye) < 120.f * 120.f) { Blow(m_horns, c->pos, c->dir * c->v, 58.f, 0.7f); c->fed_up = 0; }
-    (void)v;
+    (void)v; if (std::getenv("RIGIT_TRAFFIC_LOG")) LOG(std::string("[RigIt|Traffic] signal: ") + (flashed ? "beams" : "horn") + " to one " + TOSTRING(best) + " m ahead at " + TOSTRING(c->v / MPH) + " mph, style " + TOSTRING(c->style) + ": " + (c->test_brake > 0.f ? "brakes" : c->asked > 0.f ? "moves over if it can" : "nothing") + ", fed up " + TOSTRING(c->fed_up));
 }

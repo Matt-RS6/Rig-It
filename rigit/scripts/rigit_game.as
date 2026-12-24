@@ -27,6 +27,7 @@
 #include "rigit_person.as"
 #include "rigit_home_kinds.as"     // the kinds of places for sale (generated)
 #include "rigit_lots.as"           // and where they are (generated)
+#include "rigit_old_lots.as"
 #include "rigit_homes.as"
 #include "rigit_house.as"
 #include "rigit_hotbar.as"
@@ -109,7 +110,26 @@ vector3 tidy(vector3 p)
     if (abs(g.x) < 9.05f && abs(g.z) > 4.9f && abs(g.z) < 8.1f) return garagePoint(g.x, g.z - (g.z > 0.f ? 1.3f : -1.3f), g.y); return p;
 }
 int tidied = 0;
-vector3 newPlace(vector3 p) { return tidy(movedPlace(p)); }
+/// 0.4 has another land: other roads, other lots. What lay about out there comes along with the truck, with the house it was in, or lies on whatever is there now
+const int WORLD_NO = 4; bool otherWorld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
+vector3 alongTruck(vector3 p) { float a = wentTurn * 0.0174533f, dx = p.x - truckWas.x, dz = p.z - truckWas.z; return vector3(truckIs.x + dx * cos(a) + dz * sin(a), truckIs.y + p.y - truckWas.y, truckIs.z - dx * sin(a) + dz * cos(a)); }
+vector3 newPlace(vector3 p)
+{
+    if (otherWorld && !moved && flat(p, G_LIFT) > 60.f)
+    {
+        if (truckWent && flat(p, truckWas) < 9.f) return alongTruck(p); Place@ a = wentFrom(p); if (@a != null) { vector3 l = wasLocal(a, p); return a.p(l.x, l.z, l.y); }
+        p.y = game.getSurfaceHeight(vector3(p.x, 3000.f, p.z)) + 0.05f; return p;
+    }
+    return tidy(movedPlace(p));
+}
+/// Where the truck stands on the new map: in front of the same house, or on the nearest road
+void truckAlong(vector3 &inout at, float &inout yaw)
+{
+    if (!otherWorld || moved || flat(at, G_LIFT) < 60.f) return; truckWas = at; float was = yaw; Place@ a = wentFrom(at);
+    if (@a != null) { vector3 l = wasLocal(a, at); at = a.p(l.x, l.z, l.y); yaw += a.yaw - a.wasYaw; }
+    else { vector3 r, d; float off = game.nearestLane(at, r, d); if (off < 0.f) return; at = r + vector3(-d.z, 0, d.x) * 0.9f; at.y = game.getSurfaceHeight(vector3(at.x, r.y + 3.f, at.z)) + 0.03f; yaw = yawOf(d) + 180.f; }
+    truckIs = at; wentTurn = yaw - was; truckWent = true; game.log("[RigIt] another map since this save: the truck went from " + spot(truckWas) + " to " + spot(at));
+}
 vector3 movedPlace(vector3 p)
 {
     if (!moved) return p;
@@ -123,7 +143,7 @@ vector3 movedPlace(vector3 p)
 
 void startStory()
 {
-    moved = false;
+    moved = otherWorld = truckWent = false;
     gLift = G_LIFT; gYaw = GARAGE_YAW; tidied = 0; listHomes();
     CVarClass@ slot = console.cVarFind("rigit_slot"); @db = LocalStorageClass(@slot != null && slot.getStr() != "" ? slot.getStr() : "rigit_story", "game", "Savegames");
     CVarClass@ fresh = console.cVarFind("rigit_new_game");
@@ -133,8 +153,8 @@ void startStory()
     if (isNew) setupTutorial();
     else
     {
-        readHome(); load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
-        if (!moved && (flat(was, G_LIFT) > 6.f || db.exists("truckLift"))) { at = was; yaw = db.getFloat("truckYaw"); onLift = db.exists("truckLift") && db.getBool("truckLift"); }
+        otherWorld = !db.exists("world") || db.getInt("world") != WORLD_NO; readHome(); load(); fuel = db.getFloat("fuel"); vector3 was = db.getVector3("truckPos");
+        if (!moved && (flat(was, G_LIFT) > 6.f || db.exists("truckLift"))) { at = was; yaw = db.getFloat("truckYaw"); onLift = db.exists("truckLift") && db.getBool("truckLift"); if (!onLift) truckAlong(at, yaw); }
     }
     BeamClass@ t = spawnRigAt(rig, at, yaw); if (@t == null) return;
     truckId = rig.id; setFuel(t, fuel); t.setParkingBrake(true);
@@ -146,7 +166,7 @@ void startStory()
     }
     else
     {
-        vector3 stood = db.getVector3("playerPos"); game.setPersonPosition(moved && flat(stood, oldHome) >= 40.f ? G_START : newPlace(stood));
+        vector3 stood = db.getVector3("playerPos"); game.setPersonPosition(moved && flat(stood, oldHome) >= 40.f ? G_START : otherWorld && !moved && flat(stood, G_LIFT) > 60.f && @wentFrom(stood) == null && !truckWent ? G_START : newPlace(stood));
         int n = db.getInt("items");
         for (int i = 0; i < n; i++)
         {
@@ -203,7 +223,7 @@ bool overLift(BeamClass@ t)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setBool("goodTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
+    db.setInt("version", 2); db.setInt("world", WORLD_NO); db.setBool("goodTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     vector3 axle = fromTruck(t, vector3(0, -rig.rideUp(), 0)); float turned = truckYaw(t); bool onLift = overLift(t); if (onLift) { bool nose_in = cos((turned - GARAGE_YAW) * 0.0174533f) < 0.f; vector3 l = axle - garagePoint(0, 0); axle = garagePoint(nose_in ? clamp(l.dotProduct(gx()), 0.4f, 2.6f) : clamp(l.dotProduct(gx()), -2.6f, -0.4f), 0); turned = GARAGE_YAW + (nose_in ? 180.f : 0.f); }
