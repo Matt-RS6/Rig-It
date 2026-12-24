@@ -241,6 +241,9 @@ for e in EXITS:
 for r in ROADS:                                      # the left lane ends where the carriageway goes on as a ramp
     if r['cls'] == 'interstate' and r['one'][0]:
         for q in (190, 420): nsg += roadsign(SG['lane left'], r, q, 1, 5.2, 1.3, 2.6, 2.0, -1)
+_ends = np.array([r['xz'][e] for r in ROADS if r['name'].endswith(' end') for e in (0, -1)])
+for r in ROADS:                                      # and where the highway is over: say so half a mile ahead
+    if r['cls'] == 'interstate' and arclen(r['xz'])[-1] > 1500 and np.linalg.norm(_ends-r['xz'][0], axis=1).min() < 30 and not (r['name'] == 'I-195' and r['xz'][0][0] < .2*W): nsg += any(roadsign(SG['hwy ends'], r, q, 1, 6.4, 1.6, 2.8, 2.2, -1) for q in (800, 760, 840, 700))
 _c = np.array(CASCADES); _in = lambda p: np.hypot((p[:, 0]/W-_c[0])/_c[2], (p[:, 1]/W-_c[1])/_c[3]) < .97
 for r in ROADS:                                      # where a road goes into Cascades State Forest
     if r['cls'] == 'ramp' or arclen(r['xz'])[-1] < 160 or r['cls'] == 'street' and r['zone'] < 4: continue
@@ -255,7 +258,7 @@ def hung(cell, r, q, w, h, y):
     B_ = arch.B(); [B_.box('metal', x-.05, x+.05, y+h, y+h+1.1, .02, .10) for x in (-w*.36, w*.36)]; B_.pic(cell, 'f', 0, 0, y, w, h, 'signs', .03); B_.quad('metal', ((-w/2, y, .13), (w/2, y, .13), (w/2, y+h, .13), (-w/2, y+h, .13)), ((0, 0), (1, 0), (1, 1), (0, 1))); kit(B_, O, np.array([t[1], -t[0]]), t, float(r['y'][k-1]+(r['y'][k]-r['y'][k-1])*f)); return 1
 for r in ROADS:                                      # I-195 comes out of the mountain, high over the coast, and is over: say so in time, inside the tunnel
     if r['cls'] == 'interstate' and r['name'] == 'I-195' and r['xz'][0][0] < .2*W: nsg += hung(SG['hwy ends'], r, 920, 6.4, 1.6, 5.1)+hung(SG['hwy curve'], r, 360, 5.6, 1.4, 5.2)
-    if r['name'] == 'I-195 end':
+    if r['name'] == 'I-195 end' and r['xz'][0][0] < .2*W:
         for q in np.arange(12, arclen(r['xz'])[-1]-20, 17.): nsg += roadsign(SG['chev left'], r, q, 1, 2.4, .6, 1.2, 1.2, 1, 1)
 print(nsg, 'signs, %.0f s' % (time.time()-T0))
 # ------------------------------------------------------------------ gas stations: one mesh, placed by the scripts' coordinates

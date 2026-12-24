@@ -114,7 +114,7 @@ vector3 tidy(vector3 p)
 }
 int tidied = 0;
 /// 0.4 has another land: other roads, other lots. What lay about out there comes along with the truck, with the house it was in, or lies on whatever is there now
-const int WORLD_NO = 4; bool otherWorld = false, playedOld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
+const int WORLD_NO = 5; bool otherWorld = false, playedOld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
 vector3 alongTruck(vector3 p) { float a = wentTurn * 0.0174533f, dx = p.x - truckWas.x, dz = p.z - truckWas.z; return vector3(truckIs.x + dx * cos(a) + dz * sin(a), truckIs.y + p.y - truckWas.y, truckIs.z - dx * sin(a) + dz * cos(a)); }
 vector3 newPlace(vector3 p)
 {

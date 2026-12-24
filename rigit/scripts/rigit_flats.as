@@ -65,9 +65,10 @@ void flatsFrame(float dt)
         float r = f.up ? f.rent : rentOf(f.at, f.town2); if (money >= r) { money -= r; f.until += 7; f.warned = false; say("-" + cash(r) + "  rent for your place in " + f.town, 4.f); } else if (left < -2 && !(flatIn >= 0 && flat(f.at, pos) < 20.f)) { for (uint k = 0; k < f.store.length(); k++) homeStore.insertLast(f.store[k]); bad("You lost your place in " + f.town + ". Your things are in the cabinet at the garage"); flats.removeAt(i); } saveSoon();
     }
     // your parking space
+    if (moveNews != "" && now > 5.f && flashTime <= 0.f) { say(moveNews, 9.f); moveNews = ""; }
     for (uint i = 0; i < flats.length() && @me != null; i++) { int s = flats[i].space; if (s < 0 || s >= int(SPACE_AT.length())) continue; float d = flat(SPACE_AT[s], pos); if (d < 60.f && d > 3.f && me.getSpeed() < 14.f && flashTime <= 0.f && flatNear != s) { flatNear = s; say("Your parking space is number " + SPACE_NO[s], 4.f); } else if (d > 160.f && flatNear == s) flatNear = -1; }
 }
-int flatNear = -1;
+int flatNear = -1; string moveNews = "";
 void resetFlats() { resetLease(); flats.resize(0); flatIn = -1; flatSaid = false; flatNear = -1; }
 void saveFlats(LocalStorageClass@ d)
 {
@@ -76,4 +77,7 @@ void saveFlats(LocalStorageClass@ d)
 void loadFlats(LocalStorageClass@ d)
 {
     flats.resize(0); if (!d.exists("flats")) return; int n = d.getInt("flats"); for (int i = 0; i < n && i < 40; i++) { string k = "flat" + i; Flat f; f.at = d.getVector3(k + "at"); f.town = d.getString(k + "town"); f.owned = d.getBool(k + "own"); f.until = d.getInt(k + "till"); f.town2 = d.exists(k + "th") && d.getBool(k + "th"); f.up = d.exists(k + "up") && d.getBool(k + "up"); if (f.up) { f.lev = d.getInt(k + "lev"); f.slot = d.getInt(k + "slot"); f.rent = d.getFloat(k + "rent"); f.id = d.getString(k + "no"); } f.space = f.town2 ? -1 : spaceNear(f.at); string s = d.getString(k + "store"); if (s != "-" && s != "") f.store = s.split("&"); flats.insertLast(f); }
+    if (!otherWorld || flats.length() == 0) return;                  // another map: that house stands somewhere else now, or not at all. The money comes back, the things wait in the cabinet at the garage
+    float back = 0.f; int left = 0; for (uint i = 0; i < flats.length(); i++) { Flat@ f = flats[i]; if (f.owned) back += f.up ? floor(f.rent * 52.f / 100.f + 0.5f) * 100.f : priceOf(f.at, f.town2); else back += f.up ? f.rent : flatRent(f.at); for (uint k = 0; k < f.store.length(); k++) { homeStore.insertLast(f.store[k]); left++; } }
+    money += back; game.log("[RigIt] " + flats.length() + " apartments were on another map, " + cash(back) + " back"); flats.resize(0); moveNews = "The city was rebuilt, and the place you had is gone. " + cash(back) + " back" + (left > 0 ? ", your things are in the cabinet at the garage" : "");
 }

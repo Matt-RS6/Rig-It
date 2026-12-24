@@ -44,8 +44,15 @@ CITIES = {
     "Cape Ironwood": (0.1672, 0.6150, "town", 0.0115),
     "Pelican Point": (0.6555, 0.8342, "town", 0.0115),
     "Sunfield":      (0.4213, 0.7589, "town", 0.0110),
+    # up in the mountains (0.4)
+    "Timber Gap":    (0.6800, 0.2880, "town", 0.0085),
+    "Bear Hollow":   (0.6120, 0.2270, "town", 0.0080),
+    "Fern Hollow":   (0.7640, 0.2960, "town", 0.0085),
+    "Stony Pass":    (0.2390, 0.5480, "town", 0.0085),
 }
-NEW_TOWNS = list(CITIES)[14:]
+# towns nobody drew with a ruler: their streets follow the slope and the shore, and the highway is their main street. name: direction of the main street where the land is level
+ORGANIC = ["Northshore", "Whitecap", "Haldane", "Calder Falls", "Cape Ironwood", "Pelican Point", "Timber Gap", "Bear Hollow", "Fern Hollow", "Stony Pass"]
+NEW_TOWNS = list(CITIES)[14:24]
 HOODS = [  # Harbor City: name, middle, how rough it is (0 .. 1). A place belongs to the nearest one
     ("Cascade Heights", .800, .415, .05), ("Northgate", .738, .425, .15), ("Old Mill", .772, .476, .40), ("Riverside", .812, .470, .25), ("Uptown", .853, .462, .10), ("Harbor Point", .890, .470, .05),
     ("Westgate", .772, .535, .35), ("Ashland", .728, .560, .30), ("Canal Street", .816, .543, .35), ("Downtown", .866, .540, .20), ("Bayfront", .897, .548, .10),

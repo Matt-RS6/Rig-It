@@ -8,10 +8,11 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 *Not out yet*
 
 ### Highlights
-- **A new land.** Ten more towns between the old ones, canyons that water cut into the mountains, layered cliffs, and Cascades State Forest north of Harbor City
+- **A new land.** Fourteen more towns, four of them up in the mountains, canyons that water cut, layered cliffs, and Cascades State Forest north of Harbor City
+- **Highway 1.** One road from the north end of the island to the south, and four lanes along the ocean in Harbor City
 - **Things to do.** A drag strip, time trials, street races, a demolition derby, a county fair, fireworks and camping
 - **Police.** Radar traps, chases, tickets. Losing them is only half of it
-- **Your place.** Every apartment and every townhome is for rent or for sale
+- **Your place.** Every apartment and every townhome is for rent or for sale. Downtown towers have hundreds, and a leasing office where you pick yours from the floor plan
 
 ### Added
 **Activities**
@@ -27,10 +28,22 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - Lose them, and they keep looking for you. Stay out of sight of every police car for five minutes and they give up. If one spots you, the chase is back on, and after that the five minutes start over
 - With the police after you there is no sleeping, no tow truck and no taxi. A roof over your head hides you
 - Ambulances, fire trucks, accidents, traffic stops and road rage. More of all of it at night and in the rough parts of town
+- Traffic makes way for sirens. Drivers pull over or squeeze aside, and the sirens are real recordings
 - Harbor City has 16 neighborhoods. In the southern ones lamps stay dark, trash stays where it is, and rent is cheap
 - City sounds: a hum downtown, dogs, horns, trains, ships by the bay, and somebody's stereo at 2 a.m.
 
+**The island**
+- Highway 1 runs along the coast from Millbrook to Pelican Point and on to Dunmore, one road that goes through or past every town on the way. By the ocean in Harbor City it has four lanes with a wall in the middle, and lights at the avenues
+- I-195 goes on past I-95, through a full cloverleaf, down to the ocean. Two exits on the way
+- I-95 ends properly at Northshore: the two halves come together, run down the hill and join Highway 1. New exits at Northshore, Whitecap, Cascades State Forest and the north end of Harbor City
+- Mountain roads: up to the high plains by Timber Gap and Bear Hollow, round the foot of the range, over Stony Pass, and a coast road round the back of Mount Rigby, between the cliffs and the sea
+- Four mountain towns, log cabins and all, and five more campgrounds up there and out on the wild coast
+- Northshore, Whitecap, Haldane, Calder Falls, Cape Ironwood and Pelican Point are no longer grids. Their streets follow the slope and the shore
+- The capitol: a new building with a copper dome, gardens and long pools, a big park with fountains and statues, and an old quarter of limestone, columns and mansard roofs around it. Supreme Court, State Museum, State Library, Treasury and the Grand Opera too
+
 **A place to live**
+- Apartment towers in downtown Harbor City. Every apartment house has a leasing office: pick a floor and an apartment, look at it, rent it or buy it, and ride the elevator up
+- Townhomes are offered at their own front door, for sale like a house or for rent
 - Rent by the week or buy: a bed, a wardrobe and a cabinet for your things. Many come with a numbered parking space, townhomes with their own garage
 
 **Truck and garage**
@@ -42,15 +55,29 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - Internet radio: add your own stations in the settings. Every link is tried when you add it
 
 **You**
+- Backpacks with 8, 16 or 24 slots, from hardware and sports stores, supermarkets and gas stations. Press I
+- Food and drinks to take along. Coffee makes your hands quicker, a good meal makes you run faster
+- Every store has a cart: pick how many of what, then pay once. The parts computer too
+- Put parts and tools back on shelves, benches and counters: look at the spot and press E
+- The cabinet takes bigger things: straps, jack stands, the rolling jack, the creeper, the drain pan
 - Health, hospitals and their bills. A long day makes you tired
 - Days of the week
 
 ### Changed
+- The truck turns far better at speed. The front wheels go exactly as far as the tires still bite, at 50 mph that is a curve of 210 ft radius where it used to be 370, and if the tail steps out you steer into it by yourself. More grip on stock tires
+- You talk to a clerk by looking at him. What you bought is easy to pick up now
+- Motels within two miles of your truck are on the map, and so are the apartment towers
 - Drivers use the lanes that are painted, change them, let others in, and overtake. Most keep to the limit, some don't, a few crawl
 - Flash your high beams (Shift+N) at someone in the left lane and they may move over. Honk too much and they may hit the brakes
 - Highways merge over a long lane that ends early, not at the last second
 - Roads, houses and cars fit each other in size
 - A save from 0.3 comes along: your homes, what is in them and your truck move to where they belong on the new map
+
+### Fixed
+- A front wheel can't be thrown over to a wrong angle by a bump any more, and the steering has real stops
+- The police don't give up when they touch your truck. Ramming them costs extra
+- The camera stays out of walls, ceilings and furniture indoors
+- Loading a game could put you a few blocks from your garage if an older version of the game had used the same save. The game notices that now, and writes its saves so that they can't end up half done
 
 ## 0.3.5 (hotfix)
 

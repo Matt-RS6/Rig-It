@@ -52,7 +52,8 @@ for k in solo:
 grp = np.array([f(k) for k in range(len(ALL))]); u, var = np.unique(grp, return_inverse=True); NV = len(u); print(len(ALL), 'points,', NV, 'heights to find, %.0f s' % (time.time()-T0))
 cls = np.array([r['cls'] for r in RD])[rid]
 ground = hsample(ALL); Gs = cv2.GaussianBlur(np.maximum(H0, .6).astype(np.float32), (0, 0), 2.0); gsm = hsample(ALL, Gs)
-wet = ground < .8
+wet = ground < .8; SHOREROAD = np.array([r['name'] in ('SR-1', 'SR-9') and r['cls'] != 'street' for r in RD])[rid]             # out of reach of the waves
+MEDIAN = 16.4                                         # four lanes with a wall between them: how wide
 # over (or under) the interstates
 need = np.full(len(ALL), -1e9); cap = np.full(len(ALL), 1e9); over = np.zeros(len(ALL), bool)
 for n, (c, y, br, tu) in LINE.items():
@@ -70,7 +71,7 @@ fix = {}
 for n, Tp, h in TERM:
     c, y, *_ = LINE[n]; e = y[0] if np.linalg.norm(c[0]-Tp) < np.linalg.norm(c[-1]-Tp) else y[-1]; q = TA.query(Tp)[1]; fix[int(q)] = float(e)
 seg = np.array([(a+i, a+i+1) for a, b in zip(n0[:-1], n0[1:]) for i in range(b-a-1)]); ds = np.maximum(np.linalg.norm(ALL[seg[:, 1]]-ALL[seg[:, 0]], axis=1), .5)
-tri = np.array([(a+i, a+i+1, a+i+2) for a, b in zip(n0[:-1], n0[1:]) for i in range(b-a-2)]); lam = np.vectorize(LAM.get)(cls).astype(float); gmax = np.vectorize(GM.get)(cls).astype(float)
+tri = np.array([(a+i, a+i+1, a+i+2) for a, b in zip(n0[:-1], n0[1:]) for i in range(b-a-2)]); lam = np.vectorize(LAM.get)(cls).astype(float); gmax = np.vectorize(GM.get)(cls).astype(float); gmax = np.maximum(gmax, np.array([r.get('gm', 0.) for r in RD])[rid])
 wl = np.zeros(len(ALL)); np.add.at(wl, seg[:, 0], ds/2); np.add.at(wl, seg[:, 1], ds/2)
 rank = np.vectorize({'state': 3, 'arterial': 2, 'street': 1}.get)(cls)
 # level pieces at the crossings: the lesser road gives way more
@@ -89,12 +90,18 @@ eq(one, np.ones((len(ALL), 1)), gsm, np.where(wet | over, 0, wl)+1e-6)
 d1, d2 = np.linalg.norm(ALL[tri[:, 1]]-ALL[tri[:, 0]], axis=1).clip(.5), np.linalg.norm(ALL[tri[:, 2]]-ALL[tri[:, 1]], axis=1).clip(.5); dm = (d1+d2)/2
 eq(tri, np.stack([1/d1/dm, -(1/d1+1/d2)/dm, 1/d2/dm], 1), np.zeros(len(tri)), lam[tri[:, 1]]**4*dm)
 sv = np.stack([-1/ds, 1/ds], 1); eq(seg, sv, np.zeros(len(seg)), LF**2*ds)
+# at an exit the crossing road keeps close to the highway it goes over, so that the ramps don't have to climb more than they must
+ncap = 0
+for x in EXITS:
+    c, yy_, _b, _t = LINE[x['road']]; C_ = np.array([x['x'], x['z']]); yh = float(yy_[np.argmin(np.linalg.norm(c-C_, axis=1))]); k = np.array([q for q in TA.query_ball_point(C_, 96.) if cls[q] != 'street'], int); lim = max(yh+8.2, float(hsample(C_[None])[0])+1.)
+    if len(k) and yh < float(hsample(C_[None])[0])+8.5: eq(k[:, None], np.ones((len(k), 1)), np.minimum(gsm[k], lim).clip(yh+7.4), np.full(len(k), 60.)); ncap += 1
+print(ncap, 'exits held close to their highway')
 for k, v in fix.items(): eq(np.array([[k]]), np.ones((1, 1)), np.array([v]), np.array([1e5]))
 y = gsm.copy()
 for it in range(14):
     ex = []; g = (y[seg[:, 1]]-y[seg[:, 0]])/ds; gm = gmax[seg[:, 0]]; m = np.abs(g) > gm*.97
     if m.any(): ex.append((seg[m], sv[m], np.sign(g[m])*gm[m], (130.*(1+it/3))**2*ds[m]))
-    clear = np.where(wet, 5.5, -1e9); lo = np.maximum(need, clear); lo = np.maximum(lo, .9); m = (y < lo+.05); 
+    clear = np.where(wet, 5.5, -1e9); lo = np.maximum(need, clear); lo = np.maximum(lo, np.where(SHOREROAD, 4.8, .9)); m = (y < lo+.05); 
     if m.any(): ex.append((one[m], np.ones((m.sum(), 1)), lo[m]+.1, np.full(m.sum(), 4000.)))
     m = y > cap-.05
     if m.any(): ex.append((one[m], np.ones((m.sum(), 1)), cap[m]-.1, np.full(m.sum(), 4000.)))
@@ -106,14 +113,14 @@ kink = np.abs((y[tri[:, 2]]-y[tri[:, 1]])/d2-(y[tri[:, 1]]-y[tri[:, 0]])/d1); pr
 
 # ------------------------------------------------------------------ all roads together
 ROADS = []
-def put(name, cls_, xz, y, bridge, tunnel, zone=5, town='', jn=None, divided=False):
-    c = CLASS[cls_]; ROADS.append(dict(name=name, cls=cls_, xz=xz, y=y, bridge=bridge, tunnel=tunnel, width=c['width'], bwidth=c['bwidth'], blend=c['blend'], divided=divided, zone=zone, town=town, jn=jn, carve_hw=(6+c['width']+2*c['bwidth'])/2+1 if divided else c['width']/2+c['bwidth']+1.2))
+def put(name, cls_, xz, y, bridge, tunnel, zone=5, town='', jn=None, divided=False, median=False):
+    c = dict(CLASS[cls_], width=MEDIAN, blend=16) if median else CLASS[cls_]; ROADS.append(dict(name=name, cls=cls_, xz=xz, y=y, bridge=bridge, tunnel=tunnel, width=c['width'], bwidth=c['bwidth'], blend=c['blend'], divided=divided, median=median, zone=zone, town=town, jn=jn, carve_hw=(6+c['width']+2*c['bwidth'])/2+1 if divided else c['width']/2+c['bwidth']+1.2))
 grow = lambda b: b | np.r_[b[1:], False] | np.r_[False, b[:-1]]
 for n, (c, yy, br, tu) in LINE.items():
     w = CLASS['interstate']['width']; o = 3+w/2
     for off, rev in ((-o, 1), (o, -1)): put(n.rstrip('N'), 'interstate', offset(c, off)[::rev], yy[::rev].copy(), br[::rev].copy(), tu[::rev].copy(), divided=True)
 for k, r in enumerate(RD):
-    a, b = n0[k], n0[k+1]; yy = y[a:b]; gg = ground[a:b]; br = wet[a:b] | (over[a:b] & (yy-gg > 2.5)) | (yy-gg > 9.5); put(r['name'], r['cls'], r['xz'], yy.copy(), grow(br), np.zeros(b-a, bool), r['zone'], r['town'], r['jn'])
+    a, b = n0[k], n0[k+1]; yy = y[a:b]; gg = ground[a:b]; br = wet[a:b] | (over[a:b] & (yy-gg > 2.5)) | (yy-gg > 9.5); put(r['name'], r['cls'], r['xz'], yy.copy(), grow(br), np.zeros(b-a, bool), r['zone'], r['town'], r['jn'], median=bool(r.get('median')))
 def yline(n, p): c, yy, *_ = LINE[n]; G = LineString(c); s = arclen(c); from shapely.geometry import Point as Pt; return np.interp([G.project(Pt(q)) for q in p], s, yy)
 HA = np.vstack([v[0] for v in LINE.values()]); HY = np.concatenate([v[1] for v in LINE.values()]); HK = KD(HA); HI = np.concatenate([np.full(len(v[0]), i) for i, v in enumerate(LINE.values())])
 for r in SYSR: put(r['name'], 'ramp', r['xz'], r['y'], grow(r['bridge']), r['tunnel'])          # their heights come with them, see interchange.py
@@ -124,7 +131,8 @@ def beside(n, p, s, least=13.8):
 from shapely.geometry import Point
 for r in RAMPS:
     s = arclen(r['xz']); r['xz'], i0 = beside(r['hw'], r['xz'], s); s = arclen(r['xz']); i0 = max(i0, int(np.argmin(np.abs(s-100)))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
-    m0 = (yy[i0]-yy[max(i0-6, 0)])/max(s[i0]-s[max(i0-6, 0)], 1); m1 = m0+(yT-y0-m0*L_)/(L_-55); e = y0+m0*q+(m1-m0)*np.where(q < 110, q*q/220, q-55); r['y'] = np.where(s < s[i0], yy, e); gg = hsample(r['xz']); put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10)), np.zeros(len(s), bool))
+    m0 = (yy[i0]-yy[max(i0-6, 0)])/max(s[i0]-s[max(i0-6, 0)], 1); t_ = np.linspace(0, L_, 400); a_ = np.clip(t_/110, 0, 1); b_ = .12+.88*np.clip((L_-t_)/58, 0, 1); h_ = L_/399; m1 = (yT-y0-m0*((1-a_)*b_).sum()*h_)/((a_*b_).sum()*h_); e = y0+np.interp(q, t_, np.r_[0, np.cumsum((m0*(1-a_)+m1*a_)*b_)[:-1]*h_]);      # level where it meets the road
+    r['y'] = np.where(s < s[i0], yy, e); gg = hsample(r['xz']); put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10)), np.zeros(len(s), bool))
 for r in ENDS:
     n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
 print(len(ROADS), 'roads, %.0f km, %d points; steepest exit ramp %.1f%%' % (sum(arclen(r['xz'])[-1] for r in ROADS)/1000, sum(len(r['xz']) for r in ROADS), 100*max(np.abs(np.gradient(r['y'])/8).max() for r in RAMPS)))
@@ -172,8 +180,8 @@ for r, ok_ in zip(ROADS, OPEN):
         else: out.append('  %.2f, %.3f, %.2f, %s, %.2f, %.1f, %.2f, %s' % (p[i, 0], yy[i]+.05+li, p[i, 1], tip, r['w'][i], r['bwidth'], .6, walls.NAME[(bool(ok_[i, 0]), bool(ok_[i, 1]))] if br[i] else 'flat'))
     out.append('end_procedural_roads')
 open('roads.tobj', 'w').write('\n'.join(out)+'\n')
-json.dump([dict(name=r['name'], cls=r['cls'], xz=np.round(r['xz'], 1).tolist(), divided=r['divided'], zone=int(r['zone']), town=r['town']) for r in ROADS], open('roads.json', 'w')); json.dump(EXITS, open('exits.json', 'w'))
-pickle.dump([{k: r[k] for k in ('name', 'cls', 'xz', 'y', 'width', 'bwidth', 'zone', 'town', 'bridge', 'jn', 'bank', 'w', 'one', 'divided')} for r in ROADS], open('roads5.pkl', 'wb'))
+json.dump([dict(name=r['name'], cls=r['cls'], xz=np.round(r['xz'], 1).tolist(), divided=r['divided'], median=r['median'], zone=int(r['zone']), town=r['town']) for r in ROADS], open('roads.json', 'w')); json.dump(EXITS, open('exits.json', 'w'))
+pickle.dump([{k: r[k] for k in ('name', 'cls', 'xz', 'y', 'width', 'bwidth', 'zone', 'town', 'bridge', 'jn', 'bank', 'w', 'one', 'divided', 'median')} for r in ROADS], open('roads5.pkl', 'wb'))
 bores = []
 for r in ROADS:
     i = np.flatnonzero(r['tunnel'])

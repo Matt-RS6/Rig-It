@@ -5,6 +5,7 @@ Everything is laid out in a frame on M: e metres along it, r metres to its right
 right. Every ramp begins and ends inside the lanes it leaves and joins, at their height, so there is no gap and no step."""
 import numpy as np, math
 from roadlib import hsample
+EAST = ((28930., 19235.), 18.)               # where I-195 ends near the ocean, and how high
 O, LANE, RAMP = 7., 8., 5.6                 # middle of a carriageway from the middle of the interstate, its width, a ramp's width
 SIDE = O+(LANE+RAMP)/2                      # a ramp running alongside
 IN = O+1.2                                  # and where it has merged
@@ -79,7 +80,7 @@ def ramp(F, name, path, yS, S_e=None):
     g1 = ~k & (np.abs(r) < SIDE+8) & (np.abs(d[:, 0]) > .85); t[g1] = F.height(e[g1]); w[g1] = .6*np.clip((SIDE+8-np.abs(r[g1]))/6, .05, 1)
     if yS is not None: g2 = ~k & ~g1 & (np.abs(e) < SIDE+8) & (np.abs(d[:, 1]) > .85) & ((r > 0) == (r[onS].mean() > 0) if onS.any() else False); t[g2] = yS(r[g2]); w[g2] = .6*np.clip((SIDE+8-np.abs(e[g2]))/6, .05, 1)
     y = fit(p, t, w); g = np.abs(np.gradient(y)/np.gradient(s)).max(); print('    %-14s %4.0f m, steepest %.1f%%, tightest %3.0f m' % (name, s[-1], 100*g, radius(p[::3]).min())); gg = hsample(p)
-    return dict(name=name, cls='ramp', xz=p, y=y, bridge=(gg < .5) | (y-gg > 9), tunnel=np.zeros(len(p), bool))
+    return dict(name=name, cls='ramp', xz=p, y=y, bridge=(gg < .5) | (y-gg > 9) | (onS & (np.abs(r) < 36) & (y-F.height(e) > 3)), tunnel=np.zeros(len(p), bool))
 
 def trumpet(LINE, S, at_end, M, X, R=50., Rd=130., phi=36., R3=150.):
     c, y, br, tu = (v if at_end else v[::-1] for v in LINE[S]); m = LINE[M] = straighten(LINE[M], X); sM = arclen(m[0]); s0 = sM[np.argmin(np.linalg.norm(m[0]-np.array(X), axis=1))]
@@ -116,9 +117,36 @@ def wye(LINE, S, M, j):
         p, z, gg, s, r, on = (v[:nq] for v in (p, z, gg, s, r, on)); out.append(dict(name=name, cls='ramp', xz=p, y=z, bridge=(gg < .5) | (z-gg > 9) | ((np.abs(r) < 34) & ~on & (over is not None) & (s > 200)), tunnel=np.zeros(len(p), bool)))
     return out
 
+def grade_fit(s, t, w, gmax, stiff=120., fixed=()):
+    """A height line through targets t with weights w, nowhere steeper than gmax; fixed: (index, height)"""
+    n = len(s); d = np.diff(s).clip(.5); D = np.zeros((n-2, n)); G = np.zeros((n-1, n)); y = t.copy()
+    for i in range(n-2): D[i, i:i+3] = 1/d[i], -(1/d[i]+1/d[i+1]), 1/d[i+1]
+    for i in range(n-1): G[i, i:i+2] = -1/d[i], 1/d[i]
+    F_ = np.zeros((len(fixed), n)); f_ = np.zeros(len(fixed))
+    for k, (i, v) in enumerate(fixed): F_[k, i] = 300.; f_[k] = 300.*v
+    for it in range(40):
+        g = G@y; m = np.abs(g) > gmax*.985; A = np.vstack([D*stiff**2/8, np.diag(np.sqrt(w)), G[m]*2500.*(1+it/8), F_]); b = np.r_[np.zeros(n-2), np.sqrt(w)*t, np.sign(g[m])*gmax*.98*2500.*(1+it/8), f_]; y = np.linalg.lstsq(A, b, rcond=None)[0]
+    return y
+def cloverleaf(LINE, S, M, X, end, yend, R=50., Ro=130., D=158.):
+    """S, which used to stop at M, goes over it and on to `end`. Right turns are direct and swing round the four loops"""
+    c, y, br, tu = (v[::-1] for v in LINE[S]); m = LINE[M] = straighten(LINE[M], X); sM = arclen(m[0]); s0 = sM[np.argmin(np.linalg.norm(m[0]-np.array(X), axis=1))]
+    F = Frame(m, s0, False); F = F if (c[-20]-F.X)@F.n > 0 else Frame(m, s0, True); k90 = math.sqrt(.5); reach = SIDE+Ro+k90*D+190
+    keep, tail, Rr = approach(c, y, F.X, F.n, reach); a = c[:-1-keep]; end = np.array(end, float); p0 = F.X-F.n*reach; L = np.linalg.norm(end-p0); u = np.linspace(0, 1, 50)[:, None]; h1 = np.array([1., .0])
+    go = (1-u)**3*p0+3*(1-u)**2*u*(p0-F.n*L*.36)+3*(1-u)*u*u*(end-h1*L*.36)+u**3*end; new = even(np.vstack([tail, F.X-F.n*np.linspace(20, reach, int(reach/16))[:, None], go[1:]]), 20.); line = np.vstack([a, new]); r_ = (line-F.X)@F.n; s = arclen(line); na = len(a)
+    yM = float(F.height(0.)); g = hsample(line); n0 = max(0, na-36); near = np.abs(r_) < 40; near[:na] = False; t = np.r_[y[:na], g[na:]-3.]; east = (r_ < -60) & (np.arange(len(line)) >= na); t[east] = g[east]-7.5; w = np.full(len(line), .004); w[n0:na] = .10; w[n0:n0+4] = 60.; w[east] = .05; t[near] = yM+CLEAR+.4; w[near] = 90.
+    z = np.r_[y[:n0], grade_fit(s[n0:], t[n0:], w[n0:], .062, 90., [(len(line)-1-n0, yend), (len(line)-4-n0, yend+1.2)])]
+    pad = len(line)-na; bridge = np.r_[br[:na], np.zeros(pad, bool)] | near | ((z-g > 10) & (np.arange(len(line)) >= na)); tun = np.r_[tu[:na], np.zeros(pad, bool)]
+    print('  %s over %s at %.0f, %.0f and on to %.0f, %.0f: bend %.0f m, steepest %.1f%%, %.1f m clear, cut at most %.0f m' % (S, M, *F.X, *end, Rr, 100*np.abs(np.diff(z)/np.diff(s))[n0:].max(), z[near].min()-yM, (g-z)[na:].max()))
+    LINE[S] = tuple(v[::-1] for v in (line, z, bridge, tun)); o = np.argsort(r_[na:]); yS = lambda r: np.interp(r, r_[na:][o], z[na:][o]); out = []
+    for q in range(4):                               # the same two ramps from each of the four directions
+        rot = lambda P: P@np.array([[[1, 0], [0, 1]], [[0, 1], [-1, 0]], [[-1, 0], [0, -1]], [[0, -1], [1, 0]]][q], float)
+        e0 = SIDE+Ro+k90*D; out.append(ramp(F, 'cloverleaf ramp', rot(Path(-(e0+115), IN, 0).shift(SIDE-IN).go(60).turn(45, Ro).go(D).turn(45, Ro).go(60).shift(IN-SIDE, 70).pts()), yS))
+        out.append(ramp(F, 'cloverleaf loop', rot(Path(8, IN, 0).shift(SIDE-IN, 50).go(SIDE+R-58).turn(270, R).go(6).shift(IN-SIDE, 50).pts()), yS))
+    return out
+
 def build(LINE):
     """The five junctions of the island. I-75 comes up from the south onto I-195, runs with it for a mile and leaves again into the gorge"""
     c, y, br, tu = LINE['I-75']; k = int(np.argmin(np.linalg.norm(c-np.array([18600., 18760.]), axis=1))); n = int(np.argmin(np.linalg.norm(c-np.array([20260., 17925.]), axis=1)))
     LINE['I-75N'] = tuple(v[n:] for v in LINE['I-75']); LINE['I-75'] = tuple(v[:k] for v in LINE['I-75']); R = []
     R += trumpet(LINE, 'I-75', False, 'I-80', (17060., 26431.)); R += trumpet(LINE, 'I-75', True, 'I-195', (18600., 18548.)); R += wye(LINE, 'I-75N', 'I-195', 0)
-    R += trumpet(LINE, 'I-195', False, 'I-95', (27180., 18990.)); R += trumpet(LINE, 'I-80', True, 'I-95', (26640., 22920.)); return R
+    R += cloverleaf(LINE, 'I-195', 'I-95', (27180., 18990.), EAST[0], EAST[1]); R += trumpet(LINE, 'I-80', True, 'I-95', (26640., 22920.)); return R

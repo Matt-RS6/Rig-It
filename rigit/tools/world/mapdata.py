@@ -9,7 +9,7 @@ ROADS = json.load(open('roads.json'))
 CLS = {'interstate': 0, 'state': 1, 'arterial': 2, 'street': 3, 'ramp': 4}
 # the link roads to the towns were generated without a number
 NUMBER = {}
-label = lambda r: NUMBER.get(r['name'], r['name']) if r['cls'] in ('interstate', 'state') else ''
+label = lambda r: NUMBER.get(r['name'], r['name']) if r['cls'] in ('interstate', 'state') or r['name'] == 'SR-1' else ''          # Highway 1 keeps its number through the towns and as four lanes by the ocean
 
 # ------------------------------------------------------------------ the picture
 def picture(R=4096):
@@ -167,7 +167,7 @@ if __name__ == '__main__':
     num = lambda r: int(label(r).split('-')[1]) if label(r) else 0
     lines = []; pts = []; tot = 0
     for r in ROADS:
-        p = rdp(np.array(r['xz'], float), 2.5 if r['cls'] != 'street' else 3.5); lines += [CLS[r['cls']], num(r), tot, len(p), *p.min(0), *p.max(0)]; pts += p.ravel().tolist(); tot += len(p)
+        p = rdp(np.array(r['xz'], float), 2.5 if r['cls'] != 'street' else 3.5); lines += [1 if r['name'] == 'SR-1' and r['cls'] != 'interstate' else CLS[r['cls']], num(r), tot, len(p), *p.min(0), *p.max(0)]; pts += p.ravel().tolist(); tot += len(p)
     sh = []; done = set()                             # shields: a place for a number every 400 m, the script picks how many of them to show
     for r in ROADS:
         if not label(r) or (r['cls'] == 'interstate' and r['name'] in done): continue

@@ -68,6 +68,10 @@ _t = np.zeros((B, B), np.uint8)                       # paved ground where the t
 for _r in _pk.load(open('roads5.pkl', 'rb')):
     if _r['zone'] == 1 or (_r['zone'] == 2 and _r['town'] == 'Harbor City' and _r['cls'] == 'arterial'): cv2.polylines(_t, [np.round(_r['xz']/px*8).astype(np.int32).reshape(-1, 1, 2)], False, 255, (7 if _r['town'] in ('Harbor City', 'Westfield') else 4) if _r['zone'] == 1 else 3, cv2.LINE_AA, 3)
 urban = S(.25, .7, cv2.GaussianBlur(_t.astype(np.float32)/255, (0, 0), 1.2)+nb*.05)
+if os.path.exists('greens.json'):                      # the parks in the middle of town are lawns
+    import json as _jg; _gr = np.zeros((B, B), np.uint8)
+    for _p in _jg.load(open('greens.json')): cv2.fillPoly(_gr, [np.round(np.array(_p)/px*16).astype(np.int32)], 255, cv2.LINE_AA, 4)
+    urban *= 1-np.clip(_gr.astype(np.float32)/255*1.15, 0, 1)
 urban *= (hb > 1.0); _city = urban.copy()
 roadm = cv2.resize(np.load('roadmask.npy').astype(np.float32), (B, B), interpolation=cv2.INTER_AREA)
 urban = np.maximum(urban, np.clip(roadm*1.5, 0, 1))      # gravel/concrete under road edges hides seams
