@@ -70,10 +70,10 @@ void rideTaxi(string w, float c)
 /// A winch, some rope and a lot of head shaking: the further from the road, the more of each
 float roadCost(float metres) { return min(600.f, floor(25.f + max(0.f, metres) * 0.30f + 0.5f)); }
 /// Everything in and on the truck comes along
-void moveTruck(BeamClass@ t, vector3 at, float yaw)
+void moveTruck(BeamClass@ t, vector3 at, float yaw, float drop = 0.f)
 {
     array<ItemClass@> load; array<vector3> lie; for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId) continue; vector3 l = toTruck(t, things[i].getPosition()); if (l.x > 0.6f && l.x < 6.5f && abs(l.z) < 0.95f && l.y > 0.45f && l.y < 2.4f) { load.insertLast(things[i]); lie.insertLast(l); } }
-    at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
+    at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f + drop, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
     for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
 }
 void unhitch(BeamClass@ t) { t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); }

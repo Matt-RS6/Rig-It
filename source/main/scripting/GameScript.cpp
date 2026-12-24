@@ -46,6 +46,7 @@
 #include "CurlHelpers.h"
 #include "Engine.h"
 #include "GameContext.h"
+#include "GUI_BugReport.h"
 #include "GfxScene.h"
 #include "GUIManager.h"
 #include "GUI_TopMenubar.h"
@@ -1512,6 +1513,15 @@ float GameScript::nearestLane(Vector3 const& at, Vector3& where, Vector3& dir)
 {
     unsigned lane = 0; float s = 0.f; where = at; dir = Vector3::UNIT_X; return App::GetGameContext()->GetActorManager()->GetTraffic().NearestLane(at, where, dir, lane, s);
 }
+
+AngelScript::CScriptArray* GameScript::lanesNear(Vector3 const& at, float r)
+{
+    const std::vector<Vector3> p = App::GetGameContext()->GetActorManager()->GetTraffic().LanesNear(at, r);
+    AngelScript::CScriptArray* arr = AngelScript::CScriptArray::Create(AngelScript::asGetActiveContext()->GetEngine()->GetTypeInfoByDecl("array<vector3>"), (AngelScript::asUINT)p.size());
+    for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++) arr->SetValue(i, const_cast<Vector3*>(&p[i])); return arr;
+}
+
+std::string GameScript::getPace() { return GUI::BugReport::LiveText(); }
 
 bool GameScript::sendCar(const std::string& model, Vector3 const& at)
 {

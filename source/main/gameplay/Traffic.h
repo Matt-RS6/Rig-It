@@ -31,6 +31,7 @@ public:
     bool IsComing(Ogre::Vector3 const& at, float seconds) const;        //!< Is a car about to pass this spot?
     bool IsLoaded() const { return !m_lanes.empty(); }
     float NearestLane(Ogre::Vector3 const& at, Ogre::Vector3& p, Ogre::Vector3& dir, unsigned& lane, float& s) const; //!< How far it is, -1 = there are no roads. Ramps don't count
+    std::vector<Ogre::Vector3> LanesNear(Ogre::Vector3 const& at, float r) const; //!< pairs of points, to draw them
     bool Send(std::string const& model, Ogre::Vector3 const& at);       //!< This car drives on from here
 
 private:

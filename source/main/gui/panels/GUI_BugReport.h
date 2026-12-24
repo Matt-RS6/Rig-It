@@ -28,6 +28,7 @@ public:
     static void NotePace(float dt);                                    //!< Every frame: how fast it runs, for the report
     enum Part { WAIT, SCRIPT, GAME, WORLD, SCENE, MIRROR, DRAW, FLIP, PHYSICS, PARTS };
     static void Lap(Part part);                                        //!< The time since the last call went into this part of the frame
+    static std::string LiveText();                                     //!< The last second, one line per part (developer menu)
     static void Spent(Part part, float seconds);                       //!< For what runs next to the frame (physics)
 
 private:

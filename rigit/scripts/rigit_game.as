@@ -42,6 +42,7 @@
 #include "rigit_rooms.as"          // every other building with a door
 #include "rigit_shops.as"          // Torque Barn, the diner, gas station shops, the sheriff
 #include "rigit_law.as"            // repo work, bail jumpers, house clear-outs
+#include "rigit_dev.as"          // F9
 #include "rigit_tutorial.as"
 
 bool bareView = false, ready = false; string mapName = ""; float recover = 0.f; bool enterTold = false;
@@ -302,10 +303,10 @@ void frameStep(float dt)
     personFrame(dt);
 
     if (runNap(dt)) return;
-    runGps(dt); panelsFrame(dt); drainFrame(dt);
+    runGps(dt); panelsFrame(dt); drainFrame(dt); devFrame();
     if (screen != SCR_NONE && @me == null)
     {
-        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else runShop(dt); return;
+        updateLift(dt); updateTutorial(dt); updateJob(dt); offId = ""; if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (screen == SCR_WARD) runWardrobe(dt); else if (screen == SCR_STORE) runStorage(dt); else if (screen == SCR_LIVERY) runLivery(dt); else runShop(dt); return;
     }
     if (menuId != "")
     {
@@ -343,7 +344,7 @@ void frameStep(float dt)
         bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
         helpFrame(dt);
     }
-    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
+    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
     else { drawTop(); if (story) drawCompass(); drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     if (story) { saveTimer -= dt; if (saveTimer <= 0.f) { saveTimer = 20.f; save(); } }
 }

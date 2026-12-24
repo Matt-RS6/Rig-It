@@ -542,6 +542,8 @@ public:
     void                       removeItem(int id);
     AngelScript::CScriptArray* getAllItems();
     float nearestLane(Ogre::Vector3 const& at, Ogre::Vector3& where, Ogre::Vector3& dir); //!< Rig It: the closest lane somebody drives on; metres to it, -1 = no roads
+    AngelScript::CScriptArray* lanesNear(Ogre::Vector3 const& at, float r); //!< Rig It: pairs of points
+    std::string getPace();                                          //!< Rig It: frames per second and where the time goes, parts with | between
     bool sendCar(const std::string& model, Ogre::Vector3 const& at); //!< Rig It: a car of the traffic starts out here
     AngelScript::CScriptArray* getTrafficCars(); //!< Rig It: the other cars on the road
     AngelScript::CScriptArray* ItemsWhere(bool traffic);

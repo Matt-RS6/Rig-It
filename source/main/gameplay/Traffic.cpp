@@ -289,6 +289,11 @@ float Traffic::NearestLane(Vector3 const& at, Vector3& p, Vector3& dir, unsigned
     return best < 1e8f ? best : -1.f;
 }
 
+std::vector<Vector3> Traffic::LanesNear(Vector3 const& at, float r) const
+{
+    std::vector<Vector3> o; for (Lane const& l : m_lanes) for (size_t i = 0; i + 1 < l.p.size(); i++) if (Flat(l.p[i], at) < r || Flat(l.p[i + 1], at) < r) { o.push_back(l.p[i]); o.push_back(l.p[i + 1]); } return o;
+}
+
 bool Traffic::Send(std::string const& model, Vector3 const& at)
 {
     Vector3 p, dir; unsigned lane; float s; if (this->NearestLane(at, p, dir, lane, s) < 0.f) return false; for (int k = 0; k < MODEL_N; k++) if (model == MODELS[k].name) return this->Put(lane, std::max(1.f, s), k); return false;
