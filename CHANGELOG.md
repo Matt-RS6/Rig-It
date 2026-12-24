@@ -52,6 +52,13 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - Roads, houses and cars fit each other in size
 - A save from 0.3 comes along: your homes, what is in them and your truck move to where they belong on the new map
 
+## 0.3.5 (hotfix)
+
+### Fixed
+- Tires. On Windows the dice were loaded: a random number came up zero every couple of minutes, and every zero was a nail in your tire. Now a good tire picks one up once in thousands of miles, and only bald ones have it coming. Everybody gets four good tires, on the house
+- Sounds no longer cut out and start over when a street is busy or the frame rate drops. Twice as many can play at once, and engines don't warble when frames are uneven
+- Cars in the traffic no longer jitter when they are close to you
+
 ## 0.3.4 (hotfix)
 
 ### Added
