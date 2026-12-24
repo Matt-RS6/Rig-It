@@ -127,7 +127,7 @@ void Person::SetIndoors(bool in) { m_indoors = in; for (Entity* e : m_pieces) e-
 void Person::SetFar(float distance)
 {
     // a town full of people was a quarter of all there was to draw; steps with some room between them, so nothing flickers
-    static const float OUT[3] = {22.f, 45.f, 90.f}; int far_ = 0; while (far_ < 3 && distance > OUT[far_] - (m_far > far_ ? 4.f : 0.f)) far_++;
+    static const float AWAY[3] = {22.f, 45.f, 90.f}; int far_ = 0; while (far_ < 3 && distance > AWAY[far_] - (m_far > far_ ? 4.f : 0.f)) far_++;
     if (far_ == m_far) return; m_far = far_; const size_t least = far_ < 2 ? 0 : far_ == 2 ? 3 * 60 : 3 * 130;
     for (Entity* e : m_pieces)
     {
