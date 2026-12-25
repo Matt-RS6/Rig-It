@@ -37,7 +37,7 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - I-195 goes on past I-95, through a full cloverleaf, down to the ocean. Two exits on the way
 - I-95 ends properly at Northshore: the two halves come together, run down the hill and join Highway 1. New exits at Northshore, Whitecap, Cascades State Forest and the north end of Harbor City
 - Mountain roads: up to the high plains by Timber Gap and Bear Hollow, round the foot of the range, over Stony Pass, and a coast road round the back of Mount Rigby, between the cliffs and the sea
-- Four mountain towns, log cabins and all, and five more campgrounds up there and out on the wild coast
+- Four mountain towns, log cabins and all, and six more campgrounds up there and out on the wild coast
 - Northshore, Whitecap, Haldane, Calder Falls, Cape Ironwood and Pelican Point are no longer grids. Their streets follow the slope and the shore
 - The capitol: a new building with a copper dome, gardens and long pools, a big park with fountains and statues, and an old quarter of limestone, columns and mansard roofs around it. Supreme Court, State Museum, State Library, Treasury and the Grand Opera too
 

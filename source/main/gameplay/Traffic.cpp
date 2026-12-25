@@ -207,7 +207,9 @@ float Traffic::Pilot(Car& c, int index, float dt)
     // something stands there and stays there: go round it, on the left, when nobody comes the other way
     const Piece& on = c.way[c.at]; const bool fixed = who && who->vel.squaredLength() < 0.2f && (who->car < 0 || m_cars[who->car].crashed >= 0.f); if (fixed && c.shift_to == 0.f) gap = std::max(0.f, gap - 3.f);   // room to steer out
     // a siren: get over to the right and stop there, or on a highway slow down and leave him the lane. Out of a junction first
-    float siren_far; const int aside_ = c.passing ? 0 : this->MakeWay(c, siren_far); bool halt_ = false;
+    // (on a divided road the left row goes left: there is a wall, so he comes through between the rows. And nobody changes his mind halfway)
+    float siren_far; int aside_ = c.passing ? 0 : this->MakeWay(c, siren_far); bool halt_ = false;
+    if (aside_ && on.lane >= 0 && m_lanes[on.lane].side[1] >= 0) { if (m_lanes[on.lane].cls == 2 && m_lanes[on.lane].speed >= 50) aside_ = 2; if (aside_ == 2) c.gave = true; else if (c.gave) aside_ = 2; } else c.gave = false;
     if (aside_)
     {
         Lane const* l = on.lane >= 0 ? &m_lanes[on.lane] : nullptr; const bool highway = l && (l->cls == 0 || l->cls == 4), outer = !l || l->side[1] < 0; c.yield = true; c.yield_t += dt;
@@ -229,12 +231,16 @@ float Traffic::Pilot(Car& c, int index, float dt)
         else if (c.look_t <= 0.f && (straight < 14.f + v * 1.6f || c.wide))
         {
             // where is the most room? A line that is a little better is not worth another swerve. in: the lane on the left is his, too
-            c.look_t = 0.4f; const float in = m_lanes[mine].side[0] < 0 ? 0.f : -3.25f, TRY[] = { 0.f, in - 1.1f, in - 1.6f, in - 1.95f, in - 3.4f, 0.9f }; float best = c.shift_to, room = this->Gap(c, index, c.shift_to, 60.f, w3) + 5.f; bool comes = false;
+            // between: the alley that opens when one row goes left and the other right. split: a wall runs along the left
+            Lane const& ml = m_lanes[mine]; const bool split = ml.cls == 2 && ml.speed >= 50; float next = 3.25f; const int beside = ml.side[0] >= 0 ? ml.side[0] : ml.side[1]; if (beside >= 0) { Vector3 way; float off = 0.f; this->OnLane(m_lanes[beside], c.pos, off, way); next = Math::Clamp(std::abs(off - c.shift), 3.f, 4.5f); }
+            const float between = ml.side[0] >= 0 ? (1.1f - next) * 0.5f : ml.side[1] >= 0 ? (1.1f + next) * 0.5f : 0.f;
+            c.look_t = 0.4f; const float in = ml.side[0] < 0 ? 0.f : -next, TRY[] = { 0.f, between, split ? in - 0.4f : in - 1.1f, split ? in : in - 1.6f, split ? in : in - 1.95f, split ? in : in - 3.4f, 0.9f }; float best = c.shift_to, room = this->Gap(c, index, c.shift_to, 60.f, w3) + 5.f; bool comes = false;
             for (Obstacle const& o : m_obstacles) { const Vector3 to = o.at - c.pos; const float ah = to.dotProduct(c.dir), v2 = -o.vel.dotProduct(c.dir); if (o.car != index && v2 > 1.f && ah > 0.f && ah < 60.f + v2 * 5.f && std::abs(to.x * c.dir.z - to.z * c.dir.x) < 9.f && std::abs(to.y) < 6.f) comes = true; }
-            for (float t : TRY) { if ((t < in - 3.f && comes) || (std::abs(t - c.shift) > 0.4f && t > c.shift && this->Alongside(c, index, t))) continue; const float g = std::min(60.f, this->Gap(c, index, t, 60.f, w3)); if (g > room && (t == 0.f || g > straight + 4.f)) { room = g + 1.f; best = t; } }
-            if (best < in - 3.f && comes) best = in - 1.6f; c.shift_to = best; c.wide = best != 0.f;
+            for (float t : TRY) { if ((t < in - 3.f && comes) || (std::abs(t - c.shift) > 0.4f && t > c.shift && this->Alongside(c, index, t))) continue; const float was = c.shift; if (c.stood > 1.5f && t != 0.f) c.shift = t; const float g = std::min(60.f, this->Gap(c, index, t, 60.f, w3)); c.shift = was; if (g > room && (t == 0.f || g > straight + 4.f)) { room = g + 1.f; best = t; } }
+            if (best < in - 3.f && comes) best = split ? in : in - 1.6f; c.shift_to = best; c.wide = best != 0.f;
         }
         if (c.wide) free = std::min(free, 15.f);
+        else if (who && who->car >= 0 && who->vel.squaredLength() < 9.f) gap = std::max(0.05f, gap - 4.5f);      // not up to the bumper: room to steer out
         if (std::abs(c.shift_to - c.shift) > 0.7f) { float g3 = this->Gap(c, index, c.shift, 30.f, w3); if (g3 < 4.f && g3 < gap) { gap = g3; lead = w3 ? std::max(0.f, w3->vel.dotProduct(c.dir)) : 0.f; } }
     }
     else if (c.wide && !this->Alongside(c, index, 0.f)) { c.wide = false; if (!c.changing) c.shift_to = 0.f; }
