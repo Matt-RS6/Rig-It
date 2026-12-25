@@ -305,7 +305,7 @@ public:
     void              pushBy(Ogre::Vector3 const& force, float steer); //!< Rig It: somebody pushes by hand. Call it every frame, it lasts a quarter second. steer -1..1
     Ogre::Vector3     m_push = Ogre::Vector3::ZERO; float m_push_time = 0.f, m_push_steer = 0.f;
     // Rig It: jacks and stands. Something with a flat top stands on the ground under one or two nodes and holds them up
-    float             m_steer_front = 0.f, m_steer_rear = 0.f;               //!< which way the axles are going, degrees to the right of the nose
+    float             m_steer_front = 0.f, m_steer_rear = 0.f, m_slow_grip = 1.f;               //!< which way the axles are going, degrees to the right of the nose
     struct RigItProp { std::string a, b; int na = -1, nb = -1; double top = 0.0, x = 0.0, z = 0.0, x0 = 0.0, z0 = 0.0; float below = 0.f, grip = 0.6f, load = 0.f; bool on = false, gone = false; };
     void              setProp(int i, std::string const& a, std::string const& b, float top, float below, float grip); //!< `top` = world height of the pad, `below` = how far the metal it touches is under the node. A second call for the same place only moves the pad
     void              clearProp(int i);

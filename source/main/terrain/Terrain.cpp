@@ -542,7 +542,7 @@ void RoR::Terrain::LoadPavedGround()
     for (uint32_t k = 0; k < n; k++)
     {
         const float* v = &d[k * 12]; PavedQuad& q = m_paved[k]; float turn = 0.f;
-        for (int i = 0; i < 4; i++) { const int j = (i + 1) % 4; turn += v[i * 3] * v[j * 3 + 2] - v[j * 3] * v[i * 3 + 2]; }
+        for (int i = 0; i < 4; i++) { const int j = (i + 1) % 4; turn += (v[i * 3] - v[0]) * (v[j * 3 + 2] - v[2]) - (v[j * 3] - v[0]) * (v[i * 3 + 2] - v[2]); } // from its first corner: 20 km out a float is too coarse for the products
         for (int i = 0; i < 4; i++) { const float* c = v + 3 * (turn > 0 ? i : 3 - i); q.x[i] = c[0]; q.z[i] = c[2]; }
         q.cx = (v[0] + v[3] + v[6] + v[9]) / 4; q.y = (v[1] + v[4] + v[7] + v[10]) / 4; q.cz = (v[2] + v[5] + v[8] + v[11]) / 4;
         const Ogre::Vector3 a(v[6] - v[0], v[7] - v[1], v[8] - v[2]), b(v[9] - v[3], v[10] - v[4], v[11] - v[5]); Ogre::Vector3 m = a.crossProduct(b); if (m.y < 0) m = -m;

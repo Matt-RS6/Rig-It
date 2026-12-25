@@ -58,7 +58,7 @@ void Actor::rigitApplyWheels() // also called after a reset, which knows nothing
         for (int j = 0; j < w.wh_num_nodes; j++)
         {
             w.wh_nodes[j]->nd_no_ground_contact = gone;
-            w.wh_nodes[j]->friction_coef = m_rigit_wheels[i].friction * m_rigit_wheels[i].grip;
+            w.wh_nodes[j]->friction_coef = m_rigit_wheels[i].friction * m_rigit_wheels[i].grip * m_slow_grip;
         }
         for (int j = 0; j < w.wh_num_rim_nodes; j++)
             w.wh_rim_nodes[j]->nd_no_ground_contact = gone;

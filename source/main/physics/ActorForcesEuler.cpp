@@ -654,6 +654,9 @@ void Actor::CalcHydros()
         }
         const float diff = want - ar_hydro_dir_state, rate = std::abs(want) > std::abs(ar_hydro_dir_state) && want * ar_hydro_dir_state >= 0.f ? 1.9f : 2.4f;
         ar_hydro_dir_state += Math::Clamp(diff * 7.f, -rate, rate) * PHYSICS_DT; if (std::abs(ar_hydro_dir_state) < 1e-4f && want == 0.f) ar_hydro_dir_state = 0.f;
+        // slow and with the wheel well over, the tires hold on: past their best angle they would only plow straight ahead
+        const float hold = 1.f + .5f * Math::Clamp((14.5f - v) / 3.3f, 0.f, 1.f) * Math::Clamp(std::abs(ar_hydro_dir_state) * 2.5f - .3f, 0.f, 1.f);
+        if (std::abs(hold - m_slow_grip) > .02f || (hold == 1.f && m_slow_grip != 1.f)) { m_slow_grip = hold; for (size_t i = 0; i < m_rigit_wheels.size(); i++) for (int j = 0; j < ar_wheels[i].wh_num_nodes; j++) ar_wheels[i].wh_nodes[j]->friction_coef = m_rigit_wheels[i].friction * m_rigit_wheels[i].grip * m_slow_grip; }
     }
     else if (ar_hydro_dir_state != 0 || ar_hydro_dir_command != 0)
     {

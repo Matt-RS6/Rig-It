@@ -5,6 +5,36 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## Next (hotfix)
 
+### Highlights
+- **The map is new again, and stays this way for a long while.** Your homes, trucks and things come along, apartments are paid back once. Harbor City is now **Ashburn**, Mount Rigby is **Mount Utica**
+- **Everything you can use only answers when the dot is on it.** Boxes, beds, cabinets, switches, boards, people, doors
+
+### Added
+- Interstates have new numbers: 95 is 25, 75 is 15, 195 is 125. 15 runs through to Millbrook on the map
+- State Route 16 starts at Highway 1 beside the end of 25 and goes right into downtown Ashburn
+- Gravel forest roads and passes around Mount Utica and Haldane Ridge
+- Eleven more campgrounds, most of them in the middle of nowhere
+- Doors open and shut by their handles only, and there is a lever on the inside: shut the door from the driver's seat
+- A portable radio at Corner Supply. Click: on and next station, hold: off, wheel: volume. It plays wherever you put it
+- Small things can go on the seat or on the floor in front of it, ratchet straps too
+
+### Changed
+- Highway 1 is one road from the north end to the south end
+- 25 turns into Highway 1 at both ends, one lane each way, and every interstate that ends does so with its two halves side by side
+- County Road 17 goes straight down to Fairhaven instead of running beside 56
+- Towns on the coast follow the shore instead of a grid
+- Full steering lock up to 25 mph, and the tires hold on in slow, sharp turns
+- Driveways are solid, and no longer steep. Sidewalks are level with the street up to the curb
+- In the decal shop, hold Shift to move a decal in fine steps
+
+### Fixed
+- Decals stood still and then jumped an inch or more when you moved them
+- Ratchet straps no longer strap down other ratchet straps
+- At the fair people stood behind the stalls, and so did you
+- Some sidewalks and lots were at the wrong height for feet and tires
+
+## 0.4.1 (hotfix)
+
 ### Added
 - A legend on the big map: check or uncheck whole kinds of places, or single ones, and see how far away they are
 - Every house and cabin you can walk into is for rent or for sale, at its front door
