@@ -5,8 +5,6 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## 0.4 - Activities, Festivities, and Plenty of Mischief
 
-*Not out yet*
-
 ### Highlights
 - **A new land.** Fourteen more towns, four of them up in the mountains, canyons that water cut, layered cliffs, and Cascades State Forest north of Harbor City
 - **Highway 1.** One road from the north end of the island to the south, and four lanes along the ocean in Harbor City
