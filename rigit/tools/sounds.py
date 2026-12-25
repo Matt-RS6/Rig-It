@@ -328,6 +328,11 @@ def city():
         f = (55, 55, 65.4, 55, 49, 49, 58.3, 73.4)[k//2]; m = int(b/2*.86*SR); t = np.arange(m)/SR; at(a, .55*(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t))*np.minimum(1, t/.01)*np.minimum(1, (m/SR-t)/.03), w_)
     a[:SR] += a[n:n+SR]; save('rigit_city_music', filt(a[:n], lp(230, 1)), rms=.16)
 
+def hallway():
+    r = seed('hallway'); a = np.zeros(int(1.5*SR)); [at(a, click(r, g, .05, ((f,.42,1),(f*2.76,.16,.28),(f*5.4,.05,.12)), .05), w) for f, g, w in ((1318,1.,0),(1047,.8,.30))]; save('rigit_lift_bell', a, .35)
+    n = int(1.1*SR); q = np.arange(n)/SR; e = np.minimum(1, q/.12)*np.minimum(1, (1.1-q)/.2); x = filt(r.normal(0, 1, n), bp(220, 1600, 1)); y = np.sin(2*np.pi*96*q)*.5; a = e*(x/np.std(x)+y); at(a, click(r, 3.4, .3, ((130,.05,1),(410,.03,.6)), .5), int(.0)); at(a, click(r, 4., .3, ((110,.06,1),(350,.03,.6)), .5), .93); save('rigit_lift_door', a, .4)
+    a = np.zeros(int(.9*SR)); [at(a, click(r, g, .4, ((190,.03,1),(420,.02,.8),(900,.01,.35)), .5, (200, 2500), .008), w) for g, w in ((1.,0),(.85,.17),(1.,.35))]; save('rigit_knock', a, .6)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway'): g[f]()

@@ -1,5 +1,6 @@
 // Rig It: houses full of apartments. In the lobby there is a leasing office (or a board with the plans): pick a floor, pick an apartment, look at it, rent or buy it.
-// Upstairs there is nothing until somebody rides up: then the engine puts that one apartment into its floor (gameplay/Interiors, OpenUpstairs). Included by rigit_game.as.
+// Upstairs there is nothing until somebody rides up: then the engine builds that floor, the whole hallway with everybody's door, and the one apartment you came for
+// (gameplay/Interiors, OpenUpstairs). Open another door you may open, and that apartment takes its place. Included by rigit_game.as.
 
 const array<string> UP_KIND = {"studio", "one bedroom", "two bedroom", "penthouse", "walk-up"}, UP_TITLE = {"Studio", "One bedroom", "Two bedrooms", "Penthouse", "One bedroom"}, UP_NOTE = {"One room for everything, and a bathroom", "Living room, bedroom, kitchen, bath", "Two bedrooms, two baths, a kitchen with a table", "The whole corner. A piano, a pool table, and nobody above you", "Living room, bedroom, kitchen, bath. No elevator, good knees"};
 const array<float> UP_WIDE = {4.6f, 7.4f, 11.f, 15.f, 7.4f}, UP_ASK = {0.62f, 1.f, 1.55f, 3.6f, 0.9f}; const float UP_DEEP = 7.8f, STOREY = 3.2f;
@@ -25,7 +26,7 @@ Flat@ upFlat(vector3 lobby, int lev, int slot) { for (uint i = 0; i < flats.leng
 float upRent(Tower@ t, int lev) { return floor(flatRent(t.at) * UP_ASK[kindOn(t, lev)] * (t.high ? 1.12f + 0.011f * lev : 1.f) / 5.f + 0.5f) * 5.f; }
 const array<string> WAYS = {"north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"};
 string facesTo(Tower@ t, int side) { float a = t.front + side * 1.5707963f, b = bearingTo(vector2(cos(a), sin(a))); while (b < 0.f) b += 360.f; return WAYS[int(b / 45.f + 0.5f) % 8]; }
-bool upstairs() { return upRoom >= 0; }
+bool upstairs() { return upRoom >= 0; } int upHall() { return upRoom + 1; }
 bool atUpBed(vector3 p) { return upRoom >= 0 && flat(p, upBed) < 2.f && abs(p.y - upBed.y) < 2.5f; }
 /// Where a saved game puts you when you are up there: the lobby
 vector3 streetPos(vector3 p) { return upRoom >= 0 ? upTower.at : p; }
@@ -34,26 +35,75 @@ vector3 streetPos(vector3 p) { return upRoom >= 0 ? upTower.at : p; }
 
 void rideUp(Tower@ t, int lev, int slot) { @upTower = t; wantLev = lev; wantSlot = slot; if (screen != SCR_NONE) closeScreen(); play("switch", pos, 0.5f); goDark(kindOn(t, lev) == 3 ? "All the way up" : "Floor " + floorNo(lev), "lift up", 0.f, 1.5f); }
 void turnTo3(vector3 d) { game.setPersonRotation(radian(atan2(d.z, d.x))); }
+/// The engine builds the floor with that apartment open. false: it can't
+bool openFloor(int lev, int slot)
+{
+    int lobby = game.nearRoom(upTower.at, 3.f, "lift"), side; float off, each; if (lobby < 0 || !slotAt(upTower, lev, slot, side, off, each)) return false; int k = kindOn(upTower, lev); leaveTenant();
+    upRoom = game.openUpstairs(lobby, UP_KIND[k], int(mixed(upTower.seed, uint(lev * 64 + slot + 7)) % 1000), slot, lieAlong(upTower, lev, 0), lieAlong(upTower, lev, 1), lieAlong(upTower, lev, 2), lieAlong(upTower, lev, 3), upTower.first + lev * STOREY, k == 3 ? 0 : floorNo(lev) * 100, upTower.walk); if (upRoom < 0) return false;
+    upLev = lev; upSlot = slot; upBed = bedOf(upRoom); upFloor = game.roomPoint(upHall(), "lift"); roomTick = 0.f; flatIn = -1; return true;
+}
 void liftRide(bool up)
 {
-    if (!up) { if (upRoom < 0) return; standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; roomTick = 0.f; saveSoon(); return; }
-    int lobby = game.nearRoom(upTower.at, 3.f, "lift"), side; float off, each; if (lobby < 0 || !slotAt(upTower, wantLev, wantSlot, side, off, each)) { bad(upTower.walk ? "The door upstairs is stuck. Try again" : "The elevator is stuck. Try again"); return; }
-    int k = kindOn(upTower, wantLev); upRoom = game.openUpstairs(lobby, UP_KIND[k], int(mixed(upTower.seed, uint(wantLev * 64 + wantSlot + 7)) % 1000), side, off, upTower.first + wantLev * STOREY); if (upRoom < 0) { bad("The elevator is stuck. Try again"); return; }
-    upLev = wantLev; upSlot = wantSlot; upBed = bedOf(upRoom); upFloor = game.roomPoint(upRoom, "lift"); standThere(upFloor + vector3(0, 0.05f, 0)); turnTo3(upBed - upFloor); roomTick = 0.f; flatIn = -1;
-    string no = doorNo(upTower, upLev, upSlot); if (@upFlat(upTower.at, upLev, upSlot) == null) say("Apartment " + no + ", across the corridor. Have a look around. The papers are by the bed", 5.f); else say("Home sweet home. " + no, 3.f);
+    if (!up) { if (upRoom < 0) return; leaveTenant(); standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; roomTick = 0.f; saveSoon(); return; }
+    if (!openFloor(wantLev, wantSlot)) { bad(upTower.walk ? "The door upstairs is stuck. Try again" : "The elevator is stuck. Try again"); return; }
+    standThere(upFloor + vector3(0, 0.05f, 0)); turnTo3(game.roomPointLook(upHall(), "lift")); tnWait = game.rangeRandom(3.f, 12.f); if (!upTower.walk) { game.setHallDoor(1000, true); liftOpen = 2.6f; play("lift_bell", upFloor + vector3(0, 2.f, 0), 0.6f); }
+    string no = doorNo(upTower, upLev, upSlot); if (@upFlat(upTower.at, upLev, upSlot) == null) say("Apartment " + no + " is on this floor, the number is on the door. The papers are by the bed", 6.f); else say("Home sweet home. Number " + no, 3.f);
+}
+/// Another door on this floor: yours, or one that is for rent
+void swapFlat(int slot)
+{
+    vector3 was = game.hallDoorAt(slot, -0.9f); if (!openFloor(upLev, slot)) { bad("The door is stuck. Try again"); return; } vector3 is_ = game.hallDoorAt(slot, -0.9f);
+    if (flat(was, is_) > 0.1f) { is_.y += 0.05f; standThere(is_); turnTo3(game.hallDoorAt(slot, 1.f) - is_); } game.setHallDoor(slot, true); play("door_open", game.hallDoorAt(slot, 0.f) + vector3(0, 1.f, 0), 0.6f);
+}
+bool mayOpen(int slot) { return slot == upSlot || @upFlat(upTower.at, upLev, slot) != null || !lived(upTower, upLev, slot); }
+float liftOpen = 0.f;
+
+// ---------------------------------------------------------------- the neighbors
+
+const array<string> KNOCK = {"\"Who is it?\" ... \"Nobody's home!\"", "\"We already have a truck, thank you.\"", "The TV gets quieter. Then louder.", "\"If this is about the noise, it was the neighbors.\"", "Somebody walks to the door, looks, and walks away", "\"Leave it on the mat!\"", "\"Wrong number, pal.\"", "A dog barks. Then a man barks", "Nothing. But the light under the door goes out"};
+const array<string> HALLO = {"\"Evening.\"", "\"You the new one? Good luck with the water pressure.\"", "\"Hold the elevator? No? Fine.\"", "\"Somebody's parked in my space again.\"", "\"You didn't hear a drum set last night, did you?\"", "\"Nice boots. Wipe them.\"", "\"Laundry's out of order. Again.\"", "\"Is that your truck out there? It's leaking. Something.\""};
+int tnId = -1, tnSlot = -1, tnStep = 0; bool tnHome = false, tnSaid = false; float tnWait = 8.f, tnT = 0.f; int knocks = 0;
+void leaveTenant() { if (tnId >= 0) game.removePerson(tnId); if (tnSlot >= 0 && upRoom >= 0) { game.setHallDoor(tnSlot, false); game.setHallDoor(1000, false); } tnId = -1; tnSlot = -1; tnStep = 0; tnWait = game.rangeRandom(14.f, 45.f); }
+void tnDoor(int d, bool open) { if (game.isHallDoorOpen(d) == open) return; game.setHallDoor(d, open); vector3 a = game.hallDoorAt(d, 0.f) + vector3(0, 1.2f, 0); if (d >= 1000) { if (open) play("lift_bell", a, 0.5f); play("lift_door", a, 0.5f); } else play(open ? "door_open" : "door_shut", a, 0.5f); }
+/// true: there
+bool tnWalk(vector3 to, float pace = 1.35f) { vector3 at = game.personAt(tnId); if (flat(at, to) < 0.5f) return true; game.directPerson(tnId, 1, game.hallWay(at, to), pace); return false; }
+/// Somebody comes home with the elevator, or goes out: a door opens, they walk, a door shuts
+void tenantFrame(float dt)
+{
+    if (liftOpen > 0.f) { liftOpen -= dt; if (liftOpen <= 0.f && tnStep == 0) { game.setHallDoor(1000, false); play("lift_door", upFloor + vector3(0, 1.f, 0), 0.4f); } }
+    if (tnStep == 0)
+    {
+        tnWait -= dt; if (tnWait > 0.f || roomNow != upHall()) return; float h = game.getHour(); tnWait = game.rangeRandom(14.f, 45.f) * (h < 6.f || h > 23.f ? 3.f : 1.f); array<int> can; for (int i = 0, n = onFloor(upTower, upLev); i < n; i++) if (!mayOpen(i) && game.hallDoorAt(i, 0.f).length() > 1.f) can.insertLast(i);
+        if (can.length() == 0 || (!upTower.walk && game.hallDoorAt(1000, 0.f).length() < 1.f)) return; tnSlot = can[int(game.rangeRandom(0.f, can.length() - 0.01f))]; tnHome = !upTower.walk && game.rangeRandom(0.f, 1.f) < 0.5f; if (upTower.walk && flat(pos, upFloor) < 2.5f) { tnSlot = -1; return; } tnStep = 1; tnT = 0.f; tnSaid = false; return;
+    }
+    tnT += dt; int from = tnHome ? 1000 : tnSlot, to = tnHome ? tnSlot : 1000; bool stairs_ = upTower.walk && !tnHome;
+    if (tnStep == 1) { vector3 a = game.hallDoorAt(from, from >= 1000 ? 0.8f : 1.1f), b = game.hallDoorAt(from, 0.f) - a; a.y += 0.02f; tnId = game.addPerson("", a, atan2(b.z, b.x)); if (tnId < 0) { leaveTenant(); return; } game.directPerson(tnId, 0, a, atan2(b.z, b.x)); tnDoor(from, true); tnStep = 2; tnT = 0.f; }
+    else if (tnStep == 2) { if (tnT < 1.0f) return; if (tnWalk(game.hallDoorAt(from, -0.8f)) || tnT > 5.f) { tnDoor(from, false); tnStep = 3; tnT = 0.f; } }
+    else if (tnStep == 3) { if (tnWalk(stairs_ ? upFloor : game.hallDoorAt(to, -0.75f)) || tnT > 40.f) { if (stairs_) { leaveTenant(); return; } tnDoor(to, true); tnStep = 4; tnT = 0.f; } if (!tnSaid && tnT > 0.8f && roomNow == upHall() && flat(game.personAt(tnId), pos) < 2.4f) { tnSaid = true; if (flashTime <= 0.f) say(HALLO[int(game.rangeRandom(0.f, HALLO.length() - 0.01f))], 3.5f); } }
+    else if (tnStep == 4) { if (tnT < (to >= 1000 ? 1.2f : 0.6f)) return; if (tnWalk(game.hallDoorAt(to, to >= 1000 ? 0.8f : 1.15f)) || tnT > 5.f) { tnDoor(to, false); tnStep = 5; tnT = 0.f; } }
+    else if (tnT > 1.3f) leaveTenant();
 }
 bool liftEyed() { string w = game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.4f); return w == "elevator" || w == "stairs"; }
 void offerLease()
 {
     if (roomNow < 0 || tutStep >= 0) return; vector3 lift = game.roomPoint(roomNow, "lift");
-    if (upRoom >= 0) { if (flat(pos, lift) < 2.2f && liftEyed()) offer("lease:down", upTower.walk ? "Take the stairs down" : "Take the elevator down", 0.3f); return; }
+    if (upRoom >= 0)
+    {
+        int d = game.seenHallDoor(pos, game.getCameraPosition(), game.getCameraDirection()); if (d >= 1000 || (upTower.walk && roomNow == upHall() && game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.6f) == "stairs")) { offer("lease:down", upTower.walk ? "Take the stairs down" : "Take the elevator down", 0.3f); return; }
+        if (d < 0) return; string no = doorNo(upTower, upLev, d); if (d == upSlot) offer("lease:door:" + d, game.isHallDoorOpen(d) ? "Close the door" : "Open the door", 0.3f); else if (roomNow == upHall()) offer("lease:door:" + d, @upFlat(upTower.at, upLev, d) != null ? "Open the door" : mayOpen(d) ? "Have a look at " + no + ", it's for rent" : "Knock", 0.3f); return;
+    }
     string k = game.roomKind(roomNow); if (k != "leasing" && k != "apartments" && k != "flats") return;
     if (lift.length() > 1.f && flat(pos, lift) < 2.2f && liftEyed()) offer("lease:lift", k == "flats" ? "Take the stairs up" : "Call the elevator", 0.3f);
     vector3 d = game.roomPoint(roomNow, "lease"); bool agent = k == "leasing" && clerkRoom == roomNow; if (d.length() > 1.f && flat(pos, d) < (agent ? 2.3f : 1.7f) && (agent ? clerkEyed() : aimOff(d + game.roomPointLook(roomNow, "lease") * 0.95f + vector3(0, 1.45f, 0)) < 0.6f)) offer("lease:office", k == "leasing" ? "Ask about an apartment" : "Look at the floor plans", 0.15f);
 }
 bool leaseAction(string id)
 {
-    if (id.findFirst("lease:") != 0) return false; string w = id.substr(6); if (w == "down") { play("switch", pos, 0.5f); goDark(upTower.walk ? "Down the stairs" : "Lobby", "lift down", 0.f, 1.2f); return true; }
+    if (id.findFirst("lease:") != 0) return false; string w = id.substr(6); if (w == "down") { if (!upTower.walk) { int d = game.seenHallDoor(pos, game.getCameraPosition(), game.getCameraDirection()); tnDoor(d >= 1000 ? d : 1000, true); } else play("switch", pos, 0.5f); goDark(upTower.walk ? "Down the stairs" : "Lobby", "lift down", 0.f, 1.2f); return true; }
+    if (w.findFirst("door:") == 0)
+    {
+        if (upRoom < 0) return true; int d = parseInt(w.substr(5)); if (d == upSlot) { bool o = !game.isHallDoorOpen(d); vector3 h = game.hallDoorAt(d, 0.f) + vector3(0, 1.f, 0); game.setHallDoor(d, o); game.personTouch(h, 0.6f); play(o ? "door_open" : "door_shut", h, 0.6f); }
+        else if (mayOpen(d)) swapFlat(d); else { vector3 h = game.hallDoorAt(d, 0.f) + vector3(0, 1.4f, 0); game.personTouch(h, 0.6f); play("knock", h, 0.7f); say(d == tnSlot && tnStep > 0 ? "\"I just got here. Give me a minute.\"" : KNOCK[(mixed(upTower.seed, uint(d)) + uint(knocks++)) % KNOCK.length()], 4.f); } return true;
+    }
     if (roomNow < 0) return true; Tower@ t = towerOf(roomNow); if (@t == null) { say("No plans on the board today", 3.f); return true; } @leaseOf = t;
     if (w == "office") { leLev = 0; leSlot = -1; for (uint i = 0; i < flats.length(); i++) if (flats[i].up && flat(flats[i].at, t.at) < 3.f) { leLev = flats[i].lev; leSlot = flats[i].slot; } if (leSlot < 0) for (int off = 0, mid = min(t.floors - 1, t.floors / 2); off < t.floors; off++) { int found = -1; for (int up = 0; up < 2 && found < 0; up++) { int l = up == 0 ? mid - off : mid + off; if (l < 0 || l >= t.floors) continue; for (int k = 0, n = onFloor(t, l); k < n && found < 0; k++) if (!lived(t, l, k)) found = l; } leLev = found >= 0 ? found : mid; if (found >= 0) break; } openScreen(SCR_LEASE); return true; }
     // the elevator: to what is yours
@@ -64,7 +114,8 @@ bool leaseAction(string id)
 void liftChoice(int n) { if (n < 0) return; closeMenu(); if (n >= int(liftTo.length()) || @leaseOf == null) return; array<string>@ f = liftTo[n].split(" "); rideUp(leaseOf, int(parseInt(f[0])), int(parseInt(f[1]))); }
 void leaseFrame(float dt)
 {
-    if (upRoom >= 0 && darkT < 0.f && (flat(pos, upFloor) > 60.f || pos.y < upFloor.y - 2.5f || @me != null)) { bool fell = flat(pos, upFloor) < 40.f && @me == null; if (fell) standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; return; }
+    if (upRoom >= 0 && darkT < 0.f && (flat(pos, upFloor) > 60.f || pos.y < upFloor.y - 2.5f || @me != null)) { bool fell = flat(pos, upFloor) < 40.f && @me == null; leaveTenant(); if (fell) standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; return; }
+    if (upRoom >= 0) tenantFrame(dt);
     leaseTick -= dt; if (leaseTick > 0.f || @me != null || tutStep >= 0) return; leaseTick = 0.5f;
     if (leaseTold.findFirst("in") == 0) leaseTold = "";
 }
@@ -126,4 +177,4 @@ void signUp(Tower@ t, int lev, int slot, string how)
     if (!spend(how == "rent" ? rent : price, how == "rent" ? "a week's rent" : "the apartment")) { tell("Not enough money", true); return; } bool fresh = @f == null; if (fresh) { @f = Flat(); f.up = true; f.at = t.at; f.lev = lev; f.slot = slot; f.rent = rent; f.id = doorNo(t, lev, slot); f.town = whereIs(t.at); f.space = spaceNear(t.at); f.until = dayCount; flats.insertLast(f); }
     if (how == "rent") { f.until += 7; tell("Apartment " + f.id + " is paid until " + WEEK[f.until % 7] + " next week"); } else { f.owned = true; tell("Apartment " + f.id + " is yours"); } play("cash"); saveSoon();
 }
-void resetLease() { if (upRoom >= 0) game.leaveUpstairs(); upRoom = -1; @leaseOf = null; @upTower = null; leaseTold = ""; }
+void resetLease() { leaveTenant(); if (upRoom >= 0) game.leaveUpstairs(); upRoom = -1; @leaseOf = null; @upTower = null; leaseTold = ""; }

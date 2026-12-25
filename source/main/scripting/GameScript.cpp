@@ -691,7 +691,12 @@ Vector3 GameScript::roomPoint(int room, const std::string& what) { return Rooms(
 Vector3 GameScript::roomPointLook(int room, const std::string& what) { return Rooms().PointLook(room, what); }
 int  GameScript::roomOfDoor(int door) { return Rooms().RoomOf(door); }
 float GameScript::roomBlock(int room, int what) { return Rooms().BlockSize(room, what); }
-int  GameScript::openUpstairs(int lobby, const std::string& kind, int variant, int side, float along, float y) { return Rooms().OpenUpstairs(lobby, kind, variant, side, along, y); }
+int  GameScript::openUpstairs(int lobby, const std::string& kind, int variant, int slot, int front, int right, int back, int left, float y, int number, bool walk) { return Rooms().OpenUpstairs(lobby, kind, variant, slot, { front, right, back, left }, y, number, walk); }
+int  GameScript::seenHallDoor(const Vector3& person, const Vector3& eye, const Vector3& dir) { return Rooms().SeenHallDoor(person, eye, dir); }
+bool GameScript::isHallDoorOpen(int door) { return Rooms().IsHallDoorOpen(door); }
+void GameScript::setHallDoor(int door, bool open) { Rooms().SetHallDoor(door, open); }
+Vector3 GameScript::hallDoorAt(int door, float in) { return Rooms().HallDoorAt(door, in); }
+Vector3 GameScript::hallWay(const Vector3& from, const Vector3& to) { return Rooms().HallWay(from, to); }
 void GameScript::leaveUpstairs() { Rooms().LeaveUpstairs(); }
 
 void GameScript::pathUnit(int id, AngelScript::CScriptArray* path, float mph, float pull)

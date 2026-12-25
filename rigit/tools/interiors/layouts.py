@@ -147,22 +147,25 @@ def leasing(seed, w, d, kind, dw, top, h=3.6):
     p.wall(k, 'b', 'cabinets', .97 if g > 0 else .03); p.mid(k, 'plant', x1-.4, d-.5) or p.mid(k, 'plant', x0+.4, d-.5); w > 8 and p.mid(k, 'rug', 0, d*.4, 0, True); art(p, k, 3, 'lr'); return p
 UP = {'studio': 4.6, 'one bedroom': 7.4, 'two bedroom': 11., 'penthouse': 15., 'walk-up': 7.4}                      # how much of the front each kind takes
 def upstairs(seed, kind):
-    """An apartment on an upper floor: windows along z = 0, and a piece of the corridor with the elevator behind it"""
+    """An apartment on an upper floor: windows along z = 0, its front door in the wall at the back. The hallway behind that belongs to the whole floor: the game draws it (Interiors::Hallway)"""
     p = Plan(seed); r = p.r; w = UP[kind]-IW; x0, x1 = -w/2, w/2; H = 2.75; f = r.choice(FLOORS_H); w1, w2, w3 = r.sample(WALLS_H, 3); Z = 7.7; kf, kw = r.choice(('checker', 'lino', 'tiles')), r.choice(('white', 'mint', 'paleblue')); tile = r.choice(('tiles', 'bluetiles')); win = dict(y0=.55, y1=2.35, margin=.4)
-    def hall(c):
+    def hall(c, p=None):
+        p = Plan(0); p.r = r                               # only draws the same lots as ever, so everybody's furniture stays where it was
         k = p.room(c-3.6, c+3.6, Z+IW, Z+1.95, 2.7, r.choice(('greencarpet', 'redcarpet', 'greycarpet', 'beigecarpet')), r.choice(('cream', 'sage', 'mustard')), wains='panel', lamps=(3, 1)); g = r.choice((.12, .88))
         if kind == 'walk-up': p.wall(k, 'l' if g < .5 else 'r', 'stairs', .9); p.pt('lift', c-.2 if g < .5 else c+.2, Z+1.2, 270 if g < .5 else 90); return k
         p.wall(k, 'b', 'elevator', g); x = p.props[-1][1]; p.pt('lift', x, Z+1.0, 0); p.wall(k, 'b', 'picture', .5); p.mid(k, 'plant', c-3.3, Z+.45) or p.mid(k, 'plant', c+3.3, Z+.45); return k
+    def entry(k):
+        a, b = p.rooms[k]['b'][:2]; c = (a+b)/2; h = (c-.475, c+.475, 0, 2.1); p.rooms[k]['holes']['b'].append(h); p.thru.append(('b', Z, Z+IW, *h)); p._zone(k, 'b', c, .95, 1.05); p.pt('door', c, Z-.45, 180)
     if kind == 'studio':
         dz = 5.0; lv = p.room(x0, x1, T, dz, H, f, w1); ba = p.room(x0, x0+w*.46, dz+IW, Z, H, tile, 'white'); kt = p.room(x0+w*.46+IW, x1, dz+IW, Z, H, kf, kw); h = hall(x0+w*.75)
-        p.link(kt, h, None, .95); p.link(kt, lv, None, 1.5, 2.3); p.link(ba, kt, None, .8); p.windows(lv, 'f', 2, 1.5, **win); bedroom(p, lv); p.wall(lv, 'l', 'tv', .1) or p.wall(lv, 'r', 'tv', .1); p.wall(lv, 'r', 'armchair', .2) or p.wall(lv, 'l', 'armchair', .2) or p.mid(lv, 'armchair', 0, 1.4, 2); p.wall(lv, 'l', 'bookshelf') or p.wall(lv, 'r', 'bookshelf'); p.mid(lv, 'rug', 0, 2.4, 1, True); kitchen(p, kt, False); bath(p, ba); art(p, lv); return p
+        entry(kt); p.link(kt, lv, None, 1.5, 2.3); p.link(ba, kt, None, .8); p.windows(lv, 'f', 2, 1.5, **win); bedroom(p, lv); p.wall(lv, 'l', 'tv', .1) or p.wall(lv, 'r', 'tv', .1); p.wall(lv, 'r', 'armchair', .2) or p.wall(lv, 'l', 'armchair', .2) or p.mid(lv, 'armchair', 0, 1.4, 2); p.wall(lv, 'l', 'bookshelf') or p.wall(lv, 'r', 'bookshelf'); p.mid(lv, 'rug', 0, 2.4, 1, True); kitchen(p, kt, False); bath(p, ba); art(p, lv); return p
     if kind in ('one bedroom', 'walk-up'):
         m = x0+w*.58; dz = 4.9; lv = p.room(x0, m, T, dz, H, f, w1); br = p.room(m+IW, x1, T, dz, H, r.choice(FLOORS_H[2:]), w2); kt = p.room(x0, x0+w*.36, dz+IW, Z, H, kf, kw); en = p.room(x0+w*.36+IW, x0+w*.60, dz+IW, Z, H, f, w1); ba = p.room(x0+w*.60+IW, x1, dz+IW, Z, H, tile, 'white'); c = x0+w*.48
-        h = hall(c); p.link(en, h, None, .95); p.link(en, lv, None, .95); p.link(kt, lv, None, 1.4, 2.3); p.link(ba, br, None, .8); p.link(lv, br, 3.6, .85); p.windows(lv, 'f', 2, 1.5, **win); p.windows(br, 'f', 1, 1.6, **win)
+        h = hall(c); entry(en); p.link(en, lv, None, .95); p.link(kt, lv, None, 1.4, 2.3); p.link(ba, br, None, .8); p.link(lv, br, 3.6, .85); p.windows(lv, 'f', 2, 1.5, **win); p.windows(br, 'f', 1, 1.6, **win)
         kitchen(p, kt, False); bedroom(p, br); bath(p, ba); living(p, lv); p.wall(en, 'l', 'coats') or p.wall(en, 'r', 'coats'); return p
     big = kind == 'penthouse'; H = 2.9 if big else H; a = x0+w*(.28 if big else .30); b = x0+w*(.74 if big else .72); dz = 4.9; lv = p.room(a+IW, b, T, dz, H, 'darkfloor' if big else f, w1); b1 = p.room(x0, a, T, dz, H, r.choice(FLOORS_H[2:]), w2); b2 = p.room(b+IW, x1, T, dz, H, r.choice(FLOORS_H[2:]), w3); c = a+(b-a)*.72
     ba = p.room(x0, a-.9, dz+IW, Z, H, tile, 'white'); kt = p.room(a-.9+IW, c-.85, dz+IW, Z, H, kf, kw); en = p.room(c-.85+IW, c+.85, dz+IW, Z, H, f, w1); st = p.room(c+.85+IW, x1, dz+IW, Z, H, tile, 'white'); h = hall(c)
-    p.link(en, h, None, .95); p.link(en, lv, None, .95); p.link(kt, lv, None, 1.6, 2.3); p.link(ba, b1, None, .85); p.link(st, b2, None, .85); p.link(lv, b1, 3.9, .85); p.link(lv, b2, 3.9, .85); p.windows(lv, 'f', 3 if big else 2, 1.6, **win); p.windows(b1, 'f', 2 if big else 1, 1.35 if big else 1.6, **win); p.windows(b2, 'f', 2 if big else 1, 1.35 if big else 1.6, **win)
+    entry(en); p.link(en, lv, None, .95); p.link(kt, lv, None, 1.6, 2.3); p.link(ba, b1, None, .85); p.link(st, b2, None, .85); p.link(lv, b1, 3.9, .85); p.link(lv, b2, 3.9, .85); p.windows(lv, 'f', 3 if big else 2, 1.6, **win); p.windows(b1, 'f', 2 if big else 1, 1.35 if big else 1.6, **win); p.windows(b2, 'f', 2 if big else 1, 1.35 if big else 1.6, **win)
     if big: p.wall(lv, 'l', 'fireplace', .4); p.wall(lv, 'r', 'piano', .3) or p.wall(lv, 'b', 'piano')
     kitchen(p, kt); bedroom(p, b1); keep = list(p.pts); (bedroom(p, b2, False) if not big else (p.mid(b2, 'pool', (b+IW+x1)/2, 2.6, 0) or p.mid(b2, 'pool', (b+IW+x1)/2, 2.6, 1), p.wall(b2, 'r', 'bottles'), p.wall(b2, 'b', 'jukebox'), art(p, b2, 2))); p.pts = keep; bath(p, ba); bath(p, st); living(p, lv); p.wall(en, 'l', 'coats') or p.wall(en, 'r', 'coats'); return p
 def lobby(seed, w, d, kind, dw, top, h=3.6, tall=False):

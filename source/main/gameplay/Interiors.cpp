@@ -26,13 +26,14 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <functional>
 
 using namespace Ogre;
 using namespace RoR;
 
 static const float CELL = 64.f, WAKE = 46.f, SLEEP = 62.f, OPEN_AT = 14.f, SHUT_AT = 22.f, SEE_IN = 42.f, SHEET = 0.09f;
 static const uint8 QUEUE_ROOM = 11, QUEUE_HOLE = 12;                    // before the land and the towns
-static const char* const WHAT[] = { "clerk", "till", "sleep", "host", "lift", "lease" };
+static const char* const WHAT[] = { "clerk", "till", "sleep", "host", "lift", "lease", "door" };
 static const char* const ROOM_FILES = "RigItRooms";
 static int CellOf(float x, float z) { return (int)std::floor(x / CELL) * 65536 + (int)std::floor(z / CELL); }
 static bool ByHand(int kind) { return kind == Interiors::HOUSE || kind == Interiors::ROLL || kind == Interiors::BARN; }
@@ -52,7 +53,7 @@ static void Materials()
 
 void Interiors::Load(std::string const& group)
 {
-    this->Clear(); m_up = m_hollow = -1; m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
+    this->Clear(); m_up = m_hollow = -1; m_up_walls.clear(); m_up_key.clear(); m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
     if (!ResourceGroupManager::getSingleton().resourceExists(group, "rigit_rooms.bin")) return;
     try
     {
@@ -64,7 +65,7 @@ void Interiors::Load(std::string const& group)
         m_colours.resize(u8()); for (Colour& c : m_colours) { c.r = u8() / 255.f; c.g = u8() / 255.f; c.b = u8() / 255.f; c.glow = u8() != 0; }
         m_surfaces.resize(u8()); for (Surface& f : m_surfaces) { float v[6]; for (float& q : v) q = u8() / 255.f; f.a = Vector3(v[0], v[1], v[2]); f.b = Vector3(v[3], v[4], v[5]); f.pattern = u8(); }
         m_pieces.resize(u16()); for (Piece& p : m_pieces) { p.q.resize(u16()); for (PieceQuad& q : p.q) { q.colour = u8(); take(q.p.data(), 24); } p.hit.resize(u8()); for (Box16& h : p.hit) take(h.data(), 12); }
-        m_kinds.resize(u8()); for (std::string& t : m_kinds) t = text(); m_names.resize(u16()); for (std::string& t : m_names) t = text();
+        m_kinds.resize(u8()); for (std::string& t : m_kinds) t = text(); m_kinds.push_back("hallway"); m_names.resize(u16()); for (std::string& t : m_names) t = text();
         m_plans.resize(u32());
         for (Plan& p : m_plans)
         {
@@ -87,7 +88,8 @@ void Interiors::Load(std::string const& group)
 
 void Interiors::Clear()
 {
-    for (auto& l : m_live) this->Sleep(*l);
+    for (HallDoor& d : m_hall) for (ManualObject*& m : d.mesh) if (m) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(m); m = nullptr; }
+    m_hall.clear(); for (auto& l : m_live) this->Sleep(*l);
     m_live.clear();
 }
 
@@ -131,7 +133,11 @@ void Interiors::Open(Live& l, bool on)
         auto add = [&](Box16 const& q, float x, float y, float z) { w.push_back(this->AddBox(b, x + q[0] * .01f, x + q[1] * .01f, y + q[2] * .01f, y + q[3] * .01f, z + q[4] * .01f, z + q[5] * .01f)); };
         for (Box16 const& q : b.rest) add(q, 0.f, 0.f, 0.f);
         for (Box16 const& q : l.step_boxes) add(q, 0.f, 0.f, 0.f);
-        if (l.building == m_up) for (Opening const& o : m_plans[m_units[b.first].plan].open) if (o.kind == WINDOW) { Unit const& u = m_units[b.first]; const float a = u.x + (o.c - o.w * .5f) * .01f, e = u.x + (o.c + o.w * .5f) * .01f, p0 = u.z + std::min(o.plane, o.inner) * .01f, p1 = u.z + std::max(o.plane, o.inner) * .01f; w.push_back(this->AddBox(b, a, e, u.y, u.y + o.y1 * .01f, p0, p1)); }      // nobody falls out of a window up there
+        if (l.building == m_up) for (int k = 0; k < b.count; k++) for (Opening const& o : m_plans[m_units[b.first + k].plan].open) if (o.kind == WINDOW)
+        {
+            Unit const& u = m_units[b.first + k]; const float a = (o.c - o.w * .5f) * .01f, e = (o.c + o.w * .5f) * .01f, p0 = std::min(o.plane, o.inner) * .01f, p1 = std::max(o.plane, o.inner) * .01f;
+            if (o.side < 2) w.push_back(this->AddBox(b, u.x + a, u.x + e, u.y, u.y + o.y1 * .01f, u.z + p0, u.z + p1)); else w.push_back(this->AddBox(b, u.x + p0, u.x + p1, u.y, u.y + o.y1 * .01f, u.z + a, u.z + e));
+        }      // nobody falls out of a window up there
         for (int k = 0; k < b.count; k++)
         {
             Unit const& u = m_units[b.first + k]; Plan const& p = m_plans[u.plan];
@@ -400,6 +406,13 @@ void Interiors::Update(float dt)
         if (!d.by_hand) d.open = !mine && far_ < (d.open ? 2.7f : 1.9f) * (d.o.kind == SLIDE ? 1.35f : 1.f); else if (d.open && far_ > 45.f) d.open = false;
         const float to = d.open ? 1.f : 0.f; if (d.pos == to) continue; const float v = d.o.kind == ROLL ? .45f : d.o.kind == BARN ? .7f : 2.4f; d.pos = d.pos < to ? std::min(to, d.pos + v * dt) : std::max(to, d.pos - v * dt); this->MoveDoor(*l, d); if (d.box >= 0 && l->open) col->setCollisionBoxEnabled(d.box, d.pos < .5f);
     }
+    for (HallDoor& d : m_hall)
+    {
+        const float to = d.open ? 1.f : 0.f; if (d.pos == to || !d.leaf[0]) continue; const float v = (d.slides ? 1.1f : 2.2f) * dt; d.pos = d.pos < to ? std::min(to, d.pos + v) : std::max(to, d.pos - v); const float t = d.pos * d.pos * (3.f - 2.f * d.pos);
+        if (d.slides) for (int k = 0; k < 2; k++) { const float s = (k == 0 ? -1.f : 1.f) * .5f * t; d.leaf[k]->setPosition(d.x + d.dz * s + d.dx * .07f, 0.f, d.z - d.dx * s + d.dz * .07f); }
+        else d.leaf[0]->setOrientation(Quaternion(Radian(std::atan2(d.dx, d.dz)) - Degree(98.f * t), Vector3::UNIT_Y));
+        if (d.box >= 0) col->setCollisionBoxEnabled(d.box, d.pos < .5f);
+    }
     // who can see what
     m_look_t -= dt; const bool look = m_look_t <= 0.f; if (look) m_look_t = .12f; int modelled = 0;
     for (auto& l : m_live)
@@ -407,7 +420,7 @@ void Interiors::Update(float dt)
         Building const& b = m_buildings[l->building]; const Vector3 pe = this->Local(b, eye), pm = this->Local(b, feet);
         for (LiveUnit& u : l->units)
         {
-            Unit const& q = m_units[u.unit]; const bool eye_in = this->Inside(b, q, pe, .12f), in = eye_in || this->Inside(b, q, pm, .1f); bool see = in;
+            Unit const& q = m_units[u.unit]; const bool eye_in = this->Inside(b, q, pe, .12f), in = eye_in || this->Inside(b, q, pm, .1f); bool see = in || l->building == m_up;
             for (Door& d : l->doors)
             {
                 if (d.unit != u.unit) continue; const bool through = !d.by_hand || d.pos > .02f;
@@ -516,26 +529,199 @@ float Interiors::BlockSize(int room, int what) const
     Building const& b = m_buildings[m_unit_building[room]]; switch (what) { case 0: return x1 - x0; case 1: return z1 - z0; case 2: return ground; case 3: return std::floor(n + .1f); case 4: return std::atan2(-b.ex.x, b.ex.y); default: return 0.f; }
 }
 
-/// Puts an apartment into an upper floor of a house. side: 0 front, 1 to 3 on round; along: metres from the middle of that side; y: its floor above the street. The house around it goes hollow until LeaveUpstairs()
-int Interiors::OpenUpstairs(int lobby, std::string const& kind, int variant, int side, float along, float y)
+// numbers of the surfaces, see SURF in tools/interiors/plan.py
+enum { S_BEIGE = 8, S_GREEN = 9, S_RED = 10, S_GREY = 11, S_BLUE = 12, S_CREAM = 16, S_SAGE = 18, S_MUSTARD = 21, S_PANEL = 26, S_MARBLE = 30, S_DARKWOOD = 31, S_TRIM = 33, S_CEIL = 34 };
+static const float DEEP = 7.82f, HALL = 1.84f, HALL_H = 2.7f;                                 // how far an apartment reaches in from the outside, how wide a hallway is and how high
+static const float UP_WIDE_[] = { 4.6f, 7.4f, 11.f, 15.f, 7.4f };
+
+/// The hallway of an upper floor. The house is x0..x1, z0..z1 (front at z0); px, pz, ix, iz: where the apartment that is open has its middle on the outside, and the way in. Everything goes into the frame of that apartment
+void Interiors::Hallway(Plan& p, std::vector<Box16>& rest, float x0, float x1, float z0, float z1, float px, float pz, float ix, float iz, int side, int slot, std::array<int, 4> const& lie, Plan const& home, uint32_t seed, bool walk)
+{
+    const float W = x1 - x0, D = z1 - z0, gap = D - 2.f * DEEP, wide = W - 2.f * DEEP; const bool sides = lie[1] + lie[3] > 0; std::vector<HallRoom> rooms; int through = -1; const float e0 = x0 + .16f, e1 = x1 - .16f; float dc = 0.f; for (Point const& q : home.pts) if (std::strcmp(WHAT[q.what], "door") == 0) dc = q.x * .01f;
+    float home_w = 0.f; for (auto const& r : home.rooms) home_w = std::max(home_w, r[1] * .01f);
+    // the hallways, as the house sees them
+    if (!sides && gap <= 5.2f) { const bool thin = gap < 1.6f; rooms.push_back({ e0, e1, thin && side == 2 ? z1 - DEEP - HALL : z0 + DEEP, thin && side != 2 ? z0 + DEEP + HALL : z1 - DEEP }); }
+    else
+    {
+        const float a = side == 3 ? x0 + DEEP : e0, b = side == 1 ? x1 - DEEP : e1; rooms.push_back({ a, b, z0 + DEEP, z0 + DEEP + HALL }); rooms.push_back({ a, b, z1 - DEEP - HALL, z1 - DEEP }); const float m0 = z0 + DEEP + HALL, m1 = z1 - DEEP - HALL;
+        if (!sides) { rooms.push_back({ e0, e0 + HALL, m0, m1 }); rooms.push_back({ e1 - HALL, e1, m0, m1 }); }
+        else if (wide >= 2.f * HALL + 2.f) { rooms.push_back({ x0 + DEEP, x0 + DEEP + HALL, m0, m1 }); rooms.push_back({ x1 - DEEP - HALL, x1 - DEEP, m0, m1 }); }
+        else if (wide >= 1.6f) rooms.push_back({ x0 + DEEP, x1 - DEEP, m0, m1 });
+        else if (side == 1) rooms.push_back({ x1 - DEEP - HALL, x1 - DEEP, m0, m1 }); else rooms.push_back({ x0 + DEEP, x0 + DEEP + HALL, m0, m1 });
+        // beside an open apartment at the side the hallway there runs through from front to back: its door may be anywhere in that wall
+        if (side % 2 == 1) { through = side == 1 && rooms.size() > 3 ? 3 : 2; rooms[through].z0 = z0 + DEEP; rooms[through].z1 = z1 - DEEP; for (int k = 0; k < 2; k++) if (side == 1) rooms[k].x1 = rooms[through].x0; else rooms[k].x0 = rooms[through].x1; }
+    }
+    struct Hole { int room, sd; float u0, u1, y1; }; std::vector<Hole> holes; auto wall = [&](int r, int sd) { HallRoom const& q = rooms[r]; return sd == 0 ? q.z0 : sd == 1 ? q.z1 : sd == 2 ? q.x0 : q.x1; };            // 0 front, 1 back, 2 left, 3 right
+    for (size_t i = 2; i < rooms.size(); i++) if ((int)i == through) for (int k = 0; k < 2; k++) { holes.push_back({ k, side == 1 ? 3 : 2, rooms[k].z0, rooms[k].z1, HALL_H }); holes.push_back({ (int)i, side == 1 ? 2 : 3, rooms[k].z0, rooms[k].z1, HALL_H }); }
+    else { holes.push_back({ 0, 1, rooms[i].x0, rooms[i].x1, HALL_H }); holes.push_back({ 1, 0, rooms[i].x0, rooms[i].x1, HALL_H }); holes.push_back({ (int)i, 0, rooms[i].x0, rooms[i].x1, HALL_H }); holes.push_back({ (int)i, 1, rooms[i].x0, rooms[i].x1, HALL_H }); }
+    auto free_ = [&](int r, int sd, float u0, float u1) { HallRoom const& q = rooms[r]; if (u0 < (sd < 2 ? q.x0 : q.z0) + .02f || u1 > (sd < 2 ? q.x1 : q.z1) - .02f) return false; for (Hole const& h : holes) if (h.room == r && h.sd == sd && u0 < h.u1 && u1 > h.u0) return false; return true; };
+    // a door for everybody who has a wall to put it in
+    m_hall.clear(); int id = 0;
+    for (int s = 0; s < 4; s++) for (int k = 0; k < lie[s]; k++, id++)
+    {
+        const float L = s % 2 == 0 ? W : D - 15.6f, along = (k + .5f) * L / lie[s] - L * .5f; const int sd = s == 0 ? 0 : s == 1 ? 3 : s == 2 ? 1 : 2; const float mx = (x0 + x1) * .5f, mz = (z0 + z1) * .5f;
+        const float u = s == 0 ? mx - along + dc : s == 2 ? mx + along - dc : s == 1 ? mz - along + dc : mz + along - dc; int in = -1;
+        // the row of the apartment that is open stands where it stands, the wall of the others may be a bit off in a thin house. Nobody sees that from in here
+        const float plane = s == 0 ? z0 + DEEP : s == 1 ? x1 - DEEP : s == 2 ? z1 - DEEP : x0 + DEEP;
+        for (int r = 0; r < (int)rooms.size() && in < 0; r++) if ((std::abs(wall(r, sd) - plane) < .05f || rooms.size() == 1 || (s % 2 == 1 && rooms.size() == 3 && r == 2)) && free_(r, sd, u - .60f, u + .60f)) in = r;
+        if (in < 0) continue; holes.push_back({ in, sd, u - .475f, u + .475f, 2.1f }); HallDoor d; d.id = id; const float w = wall(in, sd); d.x = sd < 2 ? u : w; d.z = sd < 2 ? w : u; d.dx = sd == 2 ? -1.f : sd == 3 ? 1.f : 0.f; d.dz = sd == 0 ? -1.f : sd == 1 ? 1.f : 0.f; m_hall.push_back(d);
+    }
+    // the elevators: where there is a wall, and nobody's kitchen behind it
+    const float hx0 = -home_w - .1f, hx1 = home_w + .1f, cx = (x0 + x1) * .5f, cz = (z0 + z1) * .5f; auto to = [&](float x, float z) { const float a = x - px, c = z - pz; return Vector2(a * iz - c * ix, a * ix + c * iz); };       // house -> apartment
+    float lift_x = 0.f, lift_z = 0.f; int lift_turn = 0; auto prop = [&](const char* name, float x, float z, int k) { for (size_t i = 0; i < m_pieces.size(); i++) if (m_pieces[i].name == name) { const Vector2 v = to(x, z); int t = 0; const Vector2 f = to(px + Turned(k, 0.f, 1.f).x, pz + Turned(k, 0.f, 1.f).y); for (int j = 0; j < 4; j++) if (Turned(j, 0.f, 1.f).squaredDistance(f) < .1f) t = j; p.props.push_back({ (uint8)i, (uint8)t, (int16)std::lround(v.x * 100.f), (int16)std::lround(v.y * 100.f) }); return; } };       // k: which wall it has at its back, 0 front, 1 left, 2 back, 3 right
+    static const int TURN[4] = { 0, 2, 1, 3 };
+    if (!walk)
+    {
+        int first = -1; float fu = 0.f; int fr = 0, fs = 0;
+        for (int n = 0; n < (W > 13.f ? 2 : 1); n++)
+        {
+            float best = 1e9f, bu = 0.f; int br = -1, bs = 0;
+            for (int r = 0; r < (int)rooms.size(); r++) for (int sd = 0; sd < 4; sd++)
+            {
+                if (first >= 0 && (r != fr || sd != fs)) continue; HallRoom const& q = rooms[r]; const float a = sd < 2 ? q.x0 : q.z0, b = sd < 2 ? q.x1 : q.z1, w = wall(r, sd);
+                for (float u = a + .95f; u <= b - .95f; u += .2f)
+                {
+                    if (!free_(r, sd, u - .85f, u + .85f)) continue; const float o = sd == 0 || sd == 2 ? -1.f : 1.f; const HallRoom c = sd < 2 ? HallRoom{ u - .75f, u + .75f, std::min(w, w + o * 1.55f), std::max(w, w + o * 1.55f) } : HallRoom{ std::min(w, w + o * 1.55f), std::max(w, w + o * 1.55f), u - .75f, u + .75f }; bool bad = false;
+                    for (size_t i = 0; i < rooms.size(); i++) if ((int)i != r && c.x0 < rooms[i].x1 - .02f && c.x1 > rooms[i].x0 + .02f && c.z0 < rooms[i].z1 - .02f && c.z1 > rooms[i].z0 + .02f) bad = true;
+                    const Vector2 A = to(c.x0, c.z0), B = to(c.x1, c.z1); if (std::min(A.x, B.x) < hx1 && std::max(A.x, B.x) > hx0 && std::min(A.y, B.y) < DEEP - .02f) bad = true; if (bad) continue;
+                    const bool core = c.z0 > z0 + DEEP && c.z1 < z1 - DEEP && (!sides || (c.x0 > x0 + DEEP && c.x1 < x1 - DEEP)); const float x = (c.x0 + c.x1) * .5f, z = (c.z0 + c.z1) * .5f; float v = std::hypot(x - cx, (z - cz) * .3f) + (core ? 0.f : 9.f) + (r > 0 ? .5f : 0.f); if (first >= 0) v = std::abs(u - fu); if (v < best) { best = v; bu = u; br = r; bs = sd; }
+                }
+            }
+            if (br < 0 || (first >= 0 && best > 3.5f)) break; holes.push_back({ br, bs, bu - .53f, bu + .53f, 2.12f }); HallDoor d; d.id = 1000 + n; d.slides = true; const float w = wall(br, bs); d.x = bs < 2 ? bu : w; d.z = bs < 2 ? w : bu; d.dx = bs == 2 ? -1.f : bs == 3 ? 1.f : 0.f; d.dz = bs == 0 ? -1.f : bs == 1 ? 1.f : 0.f; m_hall.push_back(d);
+            if (first < 0) { first = n; fu = bu; fr = br; fs = bs; lift_x = d.x - d.dx * .95f; lift_z = d.z - d.dz * .95f; lift_turn = TURN[bs]; }
+        }
+    }
+    else                                                                 // stairs, at the end that has no door near it
+    {
+        HallRoom const& q = rooms[0]; bool right = true; for (HallDoor const& d : m_hall) if (d.x > q.x1 - 3.6f && std::abs(d.x - q.x1) < std::abs(d.x - q.x0)) right = false; const float z = side == 2 ? q.z0 + .54f : q.z1 - .54f; prop("stairs", right ? q.x1 : q.x0, z, right ? 3 : 1); lift_x = right ? q.x1 - 3.7f : q.x0 + 3.7f; lift_z = z; lift_turn = right ? 3 : 1;
+    }
+    { const Vector2 v = to(lift_x, lift_z), f = to(px + Turned(lift_turn, 0.f, 1.f).x, pz + Turned(lift_turn, 0.f, 1.f).y); int t = 0; for (int j = 0; j < 4; j++) if (Turned(j, 0.f, 1.f).squaredDistance(f) < .1f) t = j; for (int i = 0; i < 6; i++) if (std::strcmp(WHAT[i], "lift") == 0) p.pts.push_back({ (uint8)i, (uint8)t, (int16)std::lround(v.x * 100.f), (int16)std::lround(v.y * 100.f) }); }
+    // daylight at the ends, pictures and plants where there is room
+    std::vector<Hole> win; for (int r = 0; r < (int)rooms.size(); r++) for (int sd = 2; sd < 4; sd++) if (std::abs(wall(r, sd) - (sd == 2 ? e0 : e1)) < .01f) { const float m = (rooms[r].z0 + rooms[r].z1) * .5f; if (walk && (lift_turn == 3) == (sd == 3)) continue; if (free_(r, sd, m - .60f, m + .60f)) win.push_back({ r, sd, m - .55f, m + .55f, 2.25f }); }
+    int serial = 0; auto hash = [&](int k) { return Hash((int)(seed & 0xffff), k, 11); }; static const char* const PIC[5] = { "picture", "picture1", "picture2", "picture3", "picture4" }; static const char* const GREEN[3] = { "plant", "plant1", "plant2" };
+    for (int r = 0; r < (int)rooms.size(); r++) for (int sd = 0; sd < 4; sd++)
+    {
+        HallRoom const& q = rooms[r]; const float a = sd < 2 ? q.x0 : q.z0, b = sd < 2 ? q.x1 : q.z1, w = wall(r, sd); float last = -1e9f;
+        if (sd < 2) for (float u = a + .8f; u < b - .8f; u += .3f) if (u - last > 3.1f && free_(r, sd, u - .62f, u + .62f) && !(walk && std::abs(u - (lift_turn == 3 ? q.x1 : q.x0)) < 3.5f)) { last = u; serial++; const float h = hash(serial); if (h < .55f) prop(PIC[(int)(h * 90.f) % 5], u, w, sd == 0 ? 0 : 2); else if (h < .72f) prop(GREEN[(int)(h * 90.f) % 3], u, w + (sd == 0 ? .34f : -.34f), 0); else if (h < .80f && b - a > 9.f && q.z1 - q.z0 > 1.8f) prop("seats", u, w, sd == 0 ? 0 : 2); }
+    }
+    // into the frame of the apartment
+    m_hall_rooms.clear(); for (HallRoom const& q : rooms) { const Vector2 a = to(q.x0, q.z0), b = to(q.x1, q.z1); m_hall_rooms.push_back({ std::min(a.x, b.x), std::max(a.x, b.x), std::min(a.y, b.y), std::max(a.y, b.y) }); }
+    for (HallDoor& d : m_hall) { const Vector2 a = to(d.x, d.z), b = to(d.x + d.dx, d.z + d.dz); d.x = a.x; d.z = a.y; d.dx = std::round(b.x - a.x); d.dz = std::round(b.y - a.y); }
+    auto cm = [](float v) { return (int16)std::lround(v * 100.f); }; static const uint8 FLOOR[5] = { S_GREEN, S_RED, S_GREY, S_BEIGE, S_BLUE }, PAPER[3] = { S_CREAM, S_SAGE, S_MUSTARD }; const uint8 fl = FLOOR[(seed >> 5) % 5], wl = PAPER[(seed >> 9) % 3], low = (seed >> 13) % 4 == 0 ? S_MARBLE : S_PANEL;
+    auto rect = [&](int way, uint8 sf, float pl, float a, float b, float c, float d) { if (b - a < .004f || d - c < .004f) return; Rect q; q.way = (uint8)way; q.surface = sf; q.v = { cm(pl), cm(a), cm(b), cm(c), cm(d) }; p.q.push_back(q); };
+    for (int r = 0; r < (int)rooms.size(); r++)
+    {
+        HallRoom const& q = m_hall_rooms[r]; rect(2, fl, 0.f, q.x0, q.x1, q.z0, q.z1); rect(3, S_CEIL, HALL_H, q.x0, q.x1, q.z0, q.z1); p.rooms.push_back({ cm(q.x0), cm(q.x1), cm(q.z0), cm(q.z1), cm(HALL_H) });
+        const bool lx = q.x1 - q.x0 > q.z1 - q.z0; const float len = lx ? q.x1 - q.x0 : q.z1 - q.z0; const int n = std::max(1, (int)std::lround(len / 4.2f)); for (int i = 0; i < n; i++) { const float t = (i + .5f) / n; p.lamps.push_back({ cm(lx ? q.x0 + len * t : (q.x0 + q.x1) * .5f), cm(HALL_H - .12f), cm(lx ? (q.z0 + q.z1) * .5f : q.z0 + len * t) }); }
+        for (int sd = 0; sd < 4; sd++)
+        {
+            // which wall of the house this is
+            int hs = 0; const Vector2 c((rooms[r].x0 + rooms[r].x1) * .5f, (rooms[r].z0 + rooms[r].z1) * .5f); static const float OX[4] = { 0.f, 0.f, -1.f, 1.f }, OZ[4] = { -1.f, 1.f, 0.f, 0.f }; for (int k = 0; k < 4; k++) { const Vector2 a = to(c.x, c.y), b = to(c.x + OX[k], c.y + OZ[k]); if ((b - a).squaredDistance(Vector2(OX[sd], OZ[sd])) < .1f) hs = k; }
+            struct Cut { float a, b, y0, y1; }; std::vector<Cut> cut; auto add = [&](Hole const& h, float y0) { const float w = wall(h.room, h.sd); const Vector2 a = h.sd < 2 ? to(h.u0, w) : to(w, h.u0), b = h.sd < 2 ? to(h.u1, w) : to(w, h.u1); const float u = sd < 2 ? a.x : a.y, v = sd < 2 ? b.x : b.y; cut.push_back({ std::min(u, v), std::max(u, v), y0, h.y1 }); return cut.back(); };
+            for (Hole const& h : holes) if (h.room == r && h.sd == hs) add(h, 0.f);
+            const float pl = sd == 0 ? q.z0 : sd == 1 ? q.z1 : sd == 2 ? q.x0 : q.x1, a = sd < 2 ? q.x0 : q.z0, b = sd < 2 ? q.x1 : q.z1, o = sd == 0 || sd == 2 ? -1.f : 1.f; const int way = sd == 0 ? 4 : sd == 1 ? 5 : sd == 2 ? 0 : 1;
+            for (Hole const& h : win) if (h.room == r && h.sd == hs) { const Cut c_ = add(h, .75f); Opening w; w.kind = WINDOW; w.side = (uint8)sd; w.var = 0; w.c = cm((c_.a + c_.b) * .5f); w.w = cm(c_.b - c_.a); w.y0 = cm(c_.y0); w.y1 = cm(c_.y1); w.plane = cm(pl + o * .16f); w.inner = cm(pl); p.open.push_back(w); const float p0 = std::min(pl, pl + o * .16f), p1 = std::max(pl, pl + o * .16f); if (sd < 2) { rect(0, S_TRIM, c_.a, p0, p1, c_.y0, c_.y1); rect(1, S_TRIM, c_.b, p0, p1, c_.y0, c_.y1); rect(3, S_TRIM, c_.y1, c_.a, c_.b, p0, p1); rect(2, S_TRIM, c_.y0, c_.a, c_.b, p0, p1); } else { rect(4, S_TRIM, c_.a, p0, p1, c_.y0, c_.y1); rect(5, S_TRIM, c_.b, p0, p1, c_.y0, c_.y1); rect(3, S_TRIM, c_.y1, p0, p1, c_.a, c_.b); rect(2, S_TRIM, c_.y0, p0, p1, c_.a, c_.b); } }
+            std::sort(cut.begin(), cut.end(), [](Cut const& x, Cut const& y) { return x.a < y.a; });
+            auto solid = [&](float u0, float u1, float y0, float y1) { if (u1 - u0 < .004f || y1 - y0 < .004f) return; rect(way, low, pl, u0, u1, y0, std::min(y1, .95f)); rect(way, wl, pl, u0, u1, std::max(y0, .95f), y1); if (y0 < .05f) rect(way, S_TRIM, pl - o * .012f, u0, u1, 0.f, .10f); const float p0 = std::min(pl, pl + o * .11f), p1 = std::max(pl, pl + o * .11f); Box16 x; if (sd < 2) x = { cm(u0), cm(u1), cm(y0), cm(y1), cm(p0), cm(p1) }; else x = { cm(p0), cm(p1), cm(y0), cm(y1), cm(u0), cm(u1) }; p.box.push_back(x); };
+            float u = a; for (Cut const& c_ : cut) { solid(u, c_.a, 0.f, HALL_H); solid(c_.a, c_.b, 0.f, c_.y0); solid(c_.a, c_.b, c_.y1, HALL_H); u = c_.b; } solid(u, b, 0.f, HALL_H);
+        }
+    }
+    // one floor under everything and one ceiling above it
+    const Vector2 A = to(x0, z0), B = to(x1, z1); rest.push_back({ cm(std::min(A.x, B.x)), cm(std::max(A.x, B.x)), -40, 0, cm(std::min(A.y, B.y)), cm(std::max(A.y, B.y)) }); rest.push_back({ cm(std::min(A.x, B.x)), cm(std::max(A.x, B.x)), 290, 330, cm(std::min(A.y, B.y)), cm(std::max(A.y, B.y)) });
+}
+
+/// Doors with their numbers, elevators, and what little you see behind them
+void Interiors::ModelHall(Live& l, LiveUnit& lu, int slot, int number, uint32 seed)
+{
+    SceneManager* sm = App::GetGfxScene()->GetSceneManager(); Unit const& u = m_units[lu.unit]; std::vector<Vector3> lamps; for (auto const& q : m_plans[u.plan].lamps) lamps.push_back(Vector3(q[0] * .01f, q[1] * .01f - .35f, q[2] * .01f));
+    static const Vector3 WHITE(.90f, .90f, .86f), BRASS(.86f, .72f, .30f), STEEL(.66f, .69f, .71f), DARK(.13f, .14f, .16f), PAINT[5] = { { .34f, .20f, .13f }, { .20f, .31f, .27f }, { .47f, .18f, .15f }, { .22f, .27f, .38f }, { .42f, .28f, .16f } }, MAT[5] = { { .42f, .33f, .20f }, { .30f, .34f, .30f }, { .45f, .20f, .18f }, { .22f, .24f, .30f }, { .52f, .45f, .30f } };
+    ManualObject* f = sm->createManualObject("rigit_hall_" + TOSTRING(m_named++)); f->setCastShadows(false); f->setRenderQueueGroup(QUEUE_ROOM); f->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST); Painter g; g.m = f; g.lamps = &lamps; const Vector3 paint = PAINT[(seed >> 17) % 5];
+    // s: to the left as you stand before the door, d: into the wall
+    auto box = [&](HallDoor const& h, float s0, float s1, float y0, float y1, float d0, float d1, Vector3 const& c) { const float ax = h.x + h.dz * s0 + h.dx * d0, az = h.z - h.dx * s0 + h.dz * d0, bx = h.x + h.dz * s1 + h.dx * d1, bz = h.z - h.dx * s1 + h.dz * d1; g.Box(std::min(ax, bx), std::max(ax, bx), y0, y1, std::min(az, bz), std::max(az, bz), c); };
+    // figures of seven strokes. x: from the left
+    auto figure = [](char c) { switch (c) { case '0': return 0x3f; case '1': return 0x06; case '2': return 0x5b; case '3': return 0x4f; case '4': return 0x66; case '5': return 0x6d; case '6': return 0x7d; case '7': return 0x07; case '8': return 0x7f; case '9': return 0x6f; case 'P': return 0x73; case 'H': return 0x76; default: return 0; } };
+    auto text = [&](std::string const& t, float high, std::function<void(float, float, float, float)> const& put) { const float w = high * .52f, k = high * .15f, step = w + high * .24f; float x = -(step * t.size() - high * .24f) * .5f; for (char c : t) { const int m = figure(c); const float y = high * .5f; if (m & 1) put(x, x + w, high - k, high); if (m & 2) put(x + w - k, x + w, y, high); if (m & 4) put(x + w - k, x + w, 0.f, y); if (m & 8) put(x, x + w, 0.f, k); if (m & 16) put(x, x + k, 0.f, y); if (m & 32) put(x, x + k, y, high); if (m & 64) put(x, x + w, y - k * .5f, y + k * .5f); x += step; } };
+    for (HallDoor& h : m_hall)
+    {
+        const Quaternion turn(Radian(std::atan2(h.dx, h.dz)), Vector3::UNIT_Y); const float half = h.slides ? .53f : .475f, top = h.slides ? 2.12f : 2.1f; Vector3 const& trim = h.slides ? STEEL : WHITE;
+        box(h, -half - .09f, -half + .02f, 0.f, top + .09f, -.025f, .11f, trim); box(h, half - .02f, half + .09f, 0.f, top + .09f, -.025f, .11f, trim); box(h, -half + .02f, half - .02f, top - .02f, top + .09f, -.025f, .11f, trim);
+        auto leaf = [&](int k, Vector3 const& at) { h.leaf[k] = lu.node->createChildSceneNode(at, turn); h.mesh[k] = sm->createManualObject("rigit_leaf_" + TOSTRING(m_named++)); h.mesh[k]->setCastShadows(false); h.mesh[k]->setRenderQueueGroup(QUEUE_ROOM); h.mesh[k]->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST); Painter p; p.m = h.mesh[k]; return p; };
+        auto done = [&](int k) { h.mesh[k]->end(); h.leaf[k]->attachObject(h.mesh[k]); };
+        if (h.slides)
+        {
+            for (int k = 0; k < 2; k++) { Painter q = leaf(k, Vector3(h.x + h.dx * .07f, 0.f, h.z + h.dz * .07f)); const float a = k == 0 ? -half : .004f, b = k == 0 ? -.004f : half; q.Box(a, b, .01f, top, -.02f, .02f, STEEL * 1.05f); q.Box(a + .06f, b - .06f, .10f, top - .12f, -.026f, -.018f, STEEL * .93f); done(k); }
+            const float back = 1.45f; box(h, -.75f, .75f, -.02f, .004f, .11f, back, DARK * 1.6f); box(h, -.75f, .75f, 2.3f, 2.34f, .11f, back, WHITE); box(h, -.75f, .75f, 0.f, 2.3f, back, back + .04f, Vector3(.46f, .33f, .21f)); box(h, -.79f, -.75f, 0.f, 2.3f, .11f, back, Vector3(.46f, .33f, .21f)); box(h, .75f, .79f, 0.f, 2.3f, .11f, back, Vector3(.46f, .33f, .21f)); box(h, -.75f, -half, 0.f, 2.3f, .10f, .13f, STEEL); box(h, half, .75f, 0.f, 2.3f, .10f, .13f, STEEL); box(h, -.75f, .75f, .92f, .97f, back - .05f, back, STEEL); g.lit = false; box(h, -.45f, .45f, 2.27f, 2.295f, .4f, 1.1f, Vector3(1.f, .97f, .86f)); g.lit = true;
+            // the floor you are on, above the door, and a button beside it
+            box(h, -.24f, .24f, top + .14f, top + .36f, -.03f, 0.f, DARK); g.lit = false; text(number > 0 ? TOSTRING(number / 100) : "PH", .14f, [&](float a, float b, float y0, float y1) { box(h, -b, -a, top + .18f + y0, top + .18f + y1, -.034f, -.028f, Vector3(1.f, .62f, .18f)); }); box(h, -half - .24f, -half - .19f, 1.12f, 1.17f, -.028f, -.012f, Vector3(1.f, .72f, .26f)); g.lit = true; box(h, -half - .28f, -half - .15f, 1.02f, 1.27f, -.014f, 0.f, STEEL);
+            continue;
+        }
+        const float a = .035f, w = 2.f * half - .06f, high = top - .03f; Painter q = leaf(0, Vector3(h.x + h.dz * (-half + .03f) + h.dx * .05f, 0.f, h.z - h.dx * (-half + .03f) + h.dz * .05f)); const Vector3 c = paint * (.94f + .12f * Hash(h.id, (int)(seed & 0xfff), 3)); (void)a;
+        q.Box(0.f, w, .01f, high, -.022f, .022f, c); for (float y : { .16f, 1.02f }) q.Box(.13f, w - .13f, y, y < .5f ? .86f : 1.36f, -.027f, .027f, c * .84f); q.Box(.13f, w - .13f, 1.72f, 1.93f, -.027f, .027f, c * .84f); q.Box(w - .10f, w - .045f, .99f, 1.045f, -.075f, .075f, BRASS); q.Box(w - .115f, w - .03f, .90f, 1.12f, -.028f, .028f, BRASS * .9f);
+        if (h.id < 40) { q.lit = false; q.Box(w * .5f - .012f, w * .5f + .012f, 1.625f, 1.649f, -.030f, -.02f, DARK); text(number > 0 ? TOSTRING(number + h.id + 1) : "PH" + TOSTRING(h.id + 1), .115f, [&](float x0, float x1, float y0, float y1) { q.Box(w * .5f - x1, w * .5f - x0, 1.46f + y0, 1.46f + y1, -.032f, -.021f, BRASS * 1.08f); }); q.lit = true; }
+        done(0);
+        const float m = Hash(h.id, (int)(seed >> 7), 5); if (m < .62f) box(h, -.38f, .38f, .001f, .016f, -.58f, -.10f, MAT[(int)(m * 50.f) % 5]);
+        if (h.id == slot) continue; const Vector3 wall = Vector3(.80f, .72f, .58f) * (.75f + .3f * m), fl(.40f, .28f, .18f);          // a glimpse of somebody else's place
+        box(h, -.70f, .70f, -.02f, .004f, .11f, 1.8f, fl); box(h, -.70f, .70f, 2.4f, 2.44f, .11f, 1.8f, WHITE * .8f); box(h, -.70f, .70f, 0.f, 2.4f, 1.8f, 1.84f, wall); box(h, -.74f, -.70f, 0.f, 2.4f, .11f, 1.8f, wall * .92f); box(h, .70f, .74f, 0.f, 2.4f, .11f, 1.8f, wall * .92f); box(h, -.22f, .22f, 1.35f, 1.75f, 1.77f, 1.80f, Vector3(.30f + .5f * m, .45f, .62f - .3f * m));
+    }
+    f->end(); lu.node->attachObject(f);
+}
+
+/// The house around an open floor goes hollow until LeaveUpstairs()
+int Interiors::OpenUpstairs(int lobby, std::string const& kind, int variant, int slot, std::array<int, 4> const& lie, float y, int number, bool walk)
 {
     App::GetGameContext()->GetActorManager()->SyncWithSimThread(); this->LeaveUpstairs(); float x0, x1, z0, z1, top; if (!this->Block(lobby, x0, x1, z0, z1, top)) return -1; std::vector<int> plans; for (int i = 0; i < (int)m_plans.size(); i++) if (m_kinds[m_plans[i].kind] == kind) plans.push_back(i); if (plans.empty()) return -1;
+    int side = 0, nth = slot; while (side < 4 && nth >= lie[side]) nth -= lie[side++]; if (side > 3 || slot < 0) return -1; const float L = side % 2 == 0 ? x1 - x0 : z1 - z0 - 15.6f, along = (nth + .5f) * L / lie[side] - L * .5f;      // side: 0 front, 1 to 3 on round; along: metres from the middle of that side. The same as slotAt() in rigit_lease.as
     const int home = (int)m_unit_building[lobby]; Live* l = this->Find(home); if (!l) { this->Wake(home); l = m_live.back().get(); } if (!l->open) this->Open(*l, true);
     Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions(); for (int i : l->walls) c->setCollisionBoxEnabled(i, false); m_hollow = home;
     Building const h = m_buildings[home]; Building b; const float mx = (x0 + x1) * .5f, mz = (z0 + z1) * .5f; float px = mx, pz = z0, ix = 0.f, iz = 1.f;                 // a point of that side, and the way in from there
     if (side == 0) px = mx - along; else if (side == 1) { px = x1; pz = mz - along; ix = -1.f; iz = 0.f; } else if (side == 2) { px = mx + along; pz = z1; iz = -1.f; } else { px = x0; pz = mz + along; ix = 1.f; iz = 0.f; }
-    b.at = this->World(h, px, y, pz); const Vector2 in(ix * h.ex.x - iz * h.ex.y, ix * h.ex.y + iz * h.ex.x); b.ex = Vector2(in.y, -in.x); b.first = (uint32)m_units.size(); b.count = 1;
-    Unit u; u.plan = (uint16)plans[variant % plans.size()]; u.name = m_units[lobby].name; u.x = u.y = u.z = 0.f;
-    for (auto const& r : m_plans[u.plan].rooms) { Box16 q; q[0] = r[0] - 14; q[1] = r[1] + 14; q[2] = -40; q[3] = 0; q[4] = r[2] - 25; q[5] = r[3] + 14; b.rest.push_back(q); q[2] = r[4]; q[3] = r[4] + 40; b.rest.push_back(q); }
-    m_units.push_back(u); m_buildings.push_back(b); m_unit_building.push_back((uint32)m_buildings.size() - 1); m_up = (int)m_buildings.size() - 1; this->Wake(m_up); Live& up = *m_live.back(); this->Open(up, true); this->Model(up, up.units[0]); up.units[0].shown = true;
-    if (std::getenv("RIGIT_ROOMS_LOG")) LOG("[RigIt|Rooms] upstairs: building " + TOSTRING(m_up) + " at " + TOSTRING(b.at) + ", walls " + TOSTRING(up.walls.size()) + ", hollow " + TOSTRING(m_hollow) + " with " + TOSTRING(l->walls.size()));
+    b.at = this->World(h, px, y, pz); const Vector2 in(ix * h.ex.x - iz * h.ex.y, ix * h.ex.y + iz * h.ex.x); b.ex = Vector2(in.y, -in.x); b.first = (uint32)m_units.size(); b.count = 2;
+    Unit u; u.plan = (uint16)plans[variant % plans.size()]; u.name = m_units[lobby].name; u.x = u.y = u.z = 0.f; const uint32 seed = (uint32)(Hash(home, 17, 3) * 65535.f) * 40503u + (uint32)home;
+    Plan hall; hall.kind = (uint8)(m_kinds.size() - 1); this->Hallway(hall, b.rest, x0, x1, z0, z1, px, pz, ix, iz, side, slot, lie, m_plans[u.plan], seed, walk); m_plans.push_back(hall); Unit v = u; v.plan = (uint16)(m_plans.size() - 1);
+    m_units.push_back(u); m_units.push_back(v); m_buildings.push_back(b); m_unit_building.push_back((uint32)m_buildings.size() - 1); m_unit_building.push_back((uint32)m_buildings.size() - 1); m_up = (int)m_buildings.size() - 1;
+    m_up_key = TOSTRING(home) + " " + TOSTRING(slot) + " " + TOSTRING(y) + " " + TOSTRING(u.plan); auto had = m_up_walls.find(m_up_key); if (had != m_up_walls.end()) m_walls[m_up] = had->second;
+    this->Wake(m_up); Live& up = *m_live.back(); std::vector<int>& w = m_walls[m_up]; if (!w.empty()) { std::vector<int> doors(w.end() - m_hall.size(), w.end()); for (size_t i = 0; i < m_hall.size(); i++) m_hall[i].box = doors[i]; } this->Open(up, true);
+    if (had == m_up_walls.end()) { for (HallDoor& d : m_hall) { const float s = d.slides ? .53f : .475f, ax = d.x - std::abs(d.dz) * s, bx = d.x + std::abs(d.dz) * s, az = d.z - std::abs(d.dx) * s, bz = d.z + std::abs(d.dx) * s; d.box = this->AddBox(b, std::min(ax, ax + d.dx * .10f), std::max(bx, bx + d.dx * .10f), 0.f, 2.1f, std::min(az, az + d.dz * .10f), std::max(bz, bz + d.dz * .10f)); w.push_back(d.box); } up.walls = w; m_up_walls[m_up_key] = w; }
+    for (int i = 0; i < 2; i++) { this->Model(up, up.units[i]); up.units[i].shown = true; } this->ModelHall(up, up.units[1], slot, number, seed);
+    if (std::getenv("RIGIT_ROOMS_LOG")) LOG("[RigIt|Rooms] upstairs: building " + TOSTRING(m_up) + " at " + TOSTRING(b.at) + ", walls " + TOSTRING(up.walls.size()) + ", doors " + TOSTRING(m_hall.size()) + ", hallways " + TOSTRING(m_hall_rooms.size()) + ", hollow " + TOSTRING(m_hollow) + " with " + TOSTRING(l->walls.size()));
     return (int)b.first;
 }
 
 void Interiors::LeaveUpstairs()
 {
     if (m_up < 0) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions();
-    for (size_t i = 0; i < m_live.size(); i++) if (m_live[i]->building == m_up) { this->Sleep(*m_live[i]); m_live.erase(m_live.begin() + i); break; }
-    m_walls.erase(m_up); m_units.pop_back(); m_buildings.pop_back(); m_unit_building.pop_back(); m_up = -1;
+    for (HallDoor& d : m_hall) for (ManualObject*& m : d.mesh) if (m) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(m); m = nullptr; }
+    m_hall.clear(); m_hall_rooms.clear(); for (size_t i = 0; i < m_live.size(); i++) if (m_live[i]->building == m_up) { this->Sleep(*m_live[i]); m_live.erase(m_live.begin() + i); break; }
+    m_walls.erase(m_up); for (int i = 0; i < 2; i++) { m_units.pop_back(); m_unit_building.pop_back(); } m_plans.pop_back(); m_buildings.pop_back(); m_up = -1;
     if (Live* l = this->Find(m_hollow)) { for (int i : l->walls) c->setCollisionBoxEnabled(i, true); for (Door& d : l->doors) if (d.box >= 0) c->setCollisionBoxEnabled(d.box, d.pos < .5f); } m_hollow = -1;
+}
+
+int Interiors::SeenHallDoor(Vector3 const& person, Vector3 const& eye, Vector3 const& dir) const
+{
+    if (m_up < 0) return -1; Building const& b = m_buildings[m_up]; const Vector3 e = this->Local(b, eye), d = this->Local(b, eye + dir) - e, me = this->Local(b, person); const Ray ray(e, d); float best = 9.f; int got = -1;
+    for (HallDoor const& h : m_hall)
+    {
+        const float half = h.slides ? .75f : .52f; if (std::hypot(h.x - me.x, h.z - me.z) > 2.4f) continue; auto at = [&](float s, float y, float q) { return Vector3(h.x + h.dz * s + h.dx * q, y, h.z - h.dx * s + h.dz * q); };
+        auto hit = [&](float s0, float s1, float q0, float q1, float high) { AxisAlignedBox a; a.merge(at(s0, 0.f, q0)); a.merge(at(s1, high, q1)); const auto r = Math::intersects(ray, a); if (r.first && r.second < best) { best = r.second; got = h.id; } };
+        if (h.slides || h.pos < .5f) hit(-half, half, -.06f, .10f, 2.15f); else { hit(-half - .06f, -half + .12f, -.06f, 1.f, 2.1f); hit(half - .05f, half + .10f, -.06f, .12f, 2.1f); }
+    }
+    if (got >= 0) for (int k = 0; k < 2; k++) for (Box16 const& w : m_plans[m_units[b.first + k].plan].box) { const auto h = Math::intersects(ray, AxisAlignedBox(w[0] * .01f, w[2] * .01f, w[4] * .01f, w[1] * .01f, w[3] * .01f, w[5] * .01f)); if (h.first && h.second > .05f && h.second < best - .12f) return -1; }
+    return got;
+}
+bool Interiors::IsHallDoorOpen(int k) const { for (HallDoor const& d : m_hall) if (d.id == k) return d.open; return false; }
+void Interiors::SetHallDoor(int k, bool open) { for (HallDoor& d : m_hall) if (d.id == k) d.open = open; }
+Vector3 Interiors::HallDoorAt(int k, float in) const { if (m_up >= 0) for (HallDoor const& d : m_hall) if (d.id == k) return this->World(m_buildings[m_up], d.x + d.dx * in, 0.f, d.z + d.dz * in); return Vector3::ZERO; }
+
+/// Hallways meet where one opens into another: the middle of that place is a corner to walk round
+Vector3 Interiors::HallWay(Vector3 const& from, Vector3 const& to) const
+{
+    if (m_up < 0 || m_hall_rooms.empty()) return to; Building const& b = m_buildings[m_up]; const Vector3 a = this->Local(b, from), e = this->Local(b, to); auto in = [](HallRoom const& r, float x, float z) { return x > r.x0 - .1f && x < r.x1 + .1f && z > r.z0 - .1f && z < r.z1 + .1f; };
+    // who stands where two of them meet is in both
+    std::vector<Vector2> n; n.push_back(Vector2(a.x, a.z)); n.push_back(Vector2(e.x, e.z)); const bool along = m_hall_rooms[0].x1 - m_hall_rooms[0].x0 > m_hall_rooms[0].z1 - m_hall_rooms[0].z0; auto near_ = [&](Vector2 const& p, size_t i) { HallRoom r = m_hall_rooms[i]; if ((i < 2) == along) { r.x0 -= HALL; r.x1 += HALL; } else { r.z0 -= HALL; r.z1 += HALL; } return in(r, p.x, p.y); }; std::vector<std::vector<int>> of(2); int na = -1, ne = -1; float da = 1e9f, de = 1e9f;
+    for (size_t i = 0; i < m_hall_rooms.size(); i++) { HallRoom const& r = m_hall_rooms[i]; auto off = [&](Vector2 const& p) { return std::hypot(std::max(0.f, std::max(r.x0 - p.x, p.x - r.x1)), std::max(0.f, std::max(r.z0 - p.y, p.y - r.z1))); }; if (off(n[0]) < da) { da = off(n[0]); na = (int)i; } if (off(n[1]) < de) { de = off(n[1]); ne = (int)i; } }
+    if (na == ne || na < 0) return to; of[0].push_back(na); of[1].push_back(ne); for (size_t i = 0; i < m_hall_rooms.size(); i++) for (int k = 0; k < 2; k++) if (near_(n[k], i) && (int)i != of[k][0]) of[k].push_back((int)i);
+    for (size_t i = 2; i < m_hall_rooms.size(); i++) for (size_t k = 0; k < 2; k++) { HallRoom const& r = m_hall_rooms[i], & q = m_hall_rooms[k]; const float x = Math::Clamp((r.x0 + r.x1) * .5f, q.x0, q.x1), z = Math::Clamp((r.z0 + r.z1) * .5f, q.z0, q.z1); const bool lx = q.x1 - q.x0 > q.z1 - q.z0; n.push_back(lx ? Vector2(x, (q.z0 + q.z1) * .5f) : Vector2((q.x0 + q.x1) * .5f, z)); of.push_back({ (int)i, (int)k }); }
+    std::vector<float> d(n.size(), 1e9f); std::vector<int> next(n.size(), -1); std::vector<bool> seen(n.size(), false); d[1] = 0.f;                        // from the end backwards
+    for (size_t t = 0; t < n.size(); t++) { int k = -1; for (size_t i = 0; i < n.size(); i++) if (!seen[i] && (k < 0 || d[i] < d[k])) k = (int)i; if (k < 0 || d[k] > 1e8f) break; seen[k] = true; for (size_t i = 0; i < n.size(); i++) { bool joined = false; for (int x : of[i]) for (int y : of[k]) if (x == y) joined = true; const float v = d[k] + n[i].distance(n[k]); if (joined && v < d[i]) { d[i] = v; next[i] = k; } } }
+    int k = next[0]; if (k > 1 && n[0].distance(n[k]) < .7f) k = next[k]; if (k < 0 || k == 1) return to; return this->World(b, n[k].x, 0.f, n[k].y);
 }

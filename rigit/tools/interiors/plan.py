@@ -14,7 +14,7 @@ HOUSE, SHOPF, SLIDE, SWING, ROLL, BARN, WINDOW, STAIN, PORCH = 1, 2, 3, 4, 5, 6,
 R4 = (lambda x, z: (x, z), lambda x, z: (z, -x), lambda x, z: (-x, -z), lambda x, z: (-z, x)); SIDE_K = dict(f=0, l=1, b=2, r=3)
 IW = .12
 class Plan:
-    def __init__(s, seed): s.r = random.Random(seed); s.rooms = []; s.props = []; s.pts = []; s.lamps = []; s.opens = []; s.rects = []; s.keep = []; s.extra = []; s.links = []
+    def __init__(s, seed): s.r = random.Random(seed); s.rooms = []; s.props = []; s.pts = []; s.lamps = []; s.opens = []; s.rects = []; s.keep = []; s.extra = []; s.links = []; s.thru = []
     def room(s, x0, x1, z0, z1, h, floor='oakfloor', wall='cream', ceil='ceil', wains=None, lamps=None):
         s.rooms.append(dict(b=(x0, x1, z0, z1), h=h, floor=floor, wall=wall, ceil=ceil, wains=wains, holes=dict(f=[], b=[], l=[], r=[]))); k = len(s.rooms)-1
         nx, nz = lamps if lamps else (max(1, round((x1-x0)/5.5)), max(1, round((z1-z0)/5.5)))
@@ -95,6 +95,7 @@ class Plan:
                     u = h1
         for i, si, j, sj, (a, b, y0, y1) in s.links:             # the thickness of a wall seen in a doorway
             r0, r1 = s.rooms[i]['b'], s.rooms[j]['b']; p0, p1 = sorted((dict(f=r0[2], b=r0[3], l=r0[0], r=r0[1])[si], dict(f=r1[2], b=r1[3], l=r1[0], r=r1[1])[sj])); Q += s.reveal(si, p0, p1, a, b, y0, y1, 'trim')
+        for q in s.thru: Q += s.reveal(*q, 'trim')               # a hole into something that isn't in this plan
         for kind, sd, c, w, y0, y1, var, plane, k in s.opens:
             if kind == PORCH: continue
             b = s.rooms[k]['b']; inner = dict(f=b[2], b=b[3], l=b[0], r=b[1])[sd]; outer = plane if plane is not None else inner+(-.16 if sd in 'fl' else .16); Q += s.reveal(sd, *sorted((inner, outer)), c-w/2, c+w/2, y0, y1, 'jamb')

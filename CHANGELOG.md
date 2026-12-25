@@ -6,6 +6,21 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 ## Next (hotfix)
 
 ### Highlights
+- **Whole floors in every apartment building.** Take the elevator or the stairs and you are in a hallway, with a numbered door for every apartment, and neighbors who come and go
+
+### Added
+- Hallways upstairs, as long as the building is: elevators that open, windows at the ends, pictures, plants, doormats. A floor is only there while you are on it
+- Your front door opens and shuts by hand
+- Apartments that are for rent on the same floor: open their door and look around
+- Everybody else: knock
+- Neighbors take the elevator, walk to their door, and go in, or the other way round
+
+### Fixed
+- People in a building no longer walk around a truck that stands on the street below
+
+## 0.4.3 (hotfix)
+
+### Highlights
 - **Every street has a name.** 400 of them, on the big map when you zoom in, under the small map when you are on one, and on signs at the street corners of Ashburn
 
 ### Added

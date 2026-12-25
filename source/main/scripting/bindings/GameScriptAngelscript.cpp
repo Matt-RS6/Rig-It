@@ -217,7 +217,12 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 roomPointLook(int, const string &in)", asMETHOD(GameScript, roomPointLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int roomOfDoor(int)", asMETHOD(GameScript, roomOfDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "float roomBlock(int, int)", asMETHOD(GameScript, roomBlock), asCALL_THISCALL); ROR_ASSERT(result >= 0);
-    result = engine->RegisterObjectMethod("GameScriptClass", "int openUpstairs(int, const string &in, int, int, float, float)", asMETHOD(GameScript, openUpstairs), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int openUpstairs(int, const string &in, int, int, int, int, int, int, float, int, bool)", asMETHOD(GameScript, openUpstairs), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int seenHallDoor(vector3 &in, vector3 &in, vector3 &in)", asMETHOD(GameScript, seenHallDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool isHallDoorOpen(int)", asMETHOD(GameScript, isHallDoorOpen), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void setHallDoor(int, bool)", asMETHOD(GameScript, setHallDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "vector3 hallDoorAt(int, float)", asMETHOD(GameScript, hallDoorAt), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "vector3 hallWay(vector3 &in, vector3 &in)", asMETHOD(GameScript, hallWay), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void leaveUpstairs()", asMETHOD(GameScript, leaveUpstairs), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void pathUnit(int, array<vector3>@+, float mph, float pull)", asMETHOD(GameScript, pathUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void arenaUnit(int, const vector3 &in, float radius, float hp)", asMETHOD(GameScript, arenaUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);

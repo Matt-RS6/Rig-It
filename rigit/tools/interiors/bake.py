@@ -7,7 +7,7 @@ import layouts as L
 from plan import *
 from kit import KIT, COL, NAMES, GLOW
 T0 = time.time(); F = lambda v, q: math.floor(v/q+1e-6)*q; C = lambda v, q: math.ceil(v/q-1e-6)*q
-KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse', 'walk-up']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease']
+KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse', 'walk-up']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease', 'door']
 cache = {}; MISS = collections.Counter()
 def template(key, make):
     if key not in cache:
@@ -141,7 +141,7 @@ if __name__ == '__main__':
             for t in range(5):
                 try: p = L.upstairs(v*131+t*977+17, kind)
                 except ValueError: continue
-                lift = next(q for q in p.pts if q[0] == 'lift')
+                lift = next(q for q in p.pts if q[0] == 'door')
                 if p.reach((lift[1], lift[2])): TL.append((kind, p)); break
     print(' upstairs: %d plans' % (len(TL)-n0)); assert len(TL) < 65536
     # and a list of the towers people live in, for the map

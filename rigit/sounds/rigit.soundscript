@@ -799,7 +799,6 @@ rigit/key
 
 rigit/tyres
 {
-	outside
 	trigger_source always_on
 	pitch_source wheel_speed_kmph
 	pitch_factors 34 0.42
@@ -810,7 +809,6 @@ rigit/tyres
 
 rigit/wind
 {
-	outside
 	trigger_source always_on
 	pitch_source air_speed_knots
 	pitch_factors 36 0.45
@@ -1219,6 +1217,24 @@ rigit/clang
 {
 	trigger_source repair
 	start_sound unpitched rigit_clang.wav
+}
+
+rigit/lift_bell
+{
+	trigger_source repair
+	start_sound unpitched rigit_lift_bell.wav
+}
+
+rigit/lift_door
+{
+	trigger_source repair
+	start_sound unpitched rigit_lift_door.wav
+}
+
+rigit/knock
+{
+	trigger_source repair
+	start_sound unpitched rigit_knock.wav
 }
 
 rigit/ratchet

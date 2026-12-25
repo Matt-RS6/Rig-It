@@ -421,7 +421,12 @@ public:
     Ogre::Vector3 roomPointLook(int room, const std::string& what);
     float roomBlock(int room, int what);
     int  roomOfDoor(int door);
-    int  openUpstairs(int lobby, const std::string& kind, int variant, int side, float along, float y);
+    int  openUpstairs(int lobby, const std::string& kind, int variant, int slot, int front, int right, int back, int left, float y, int number, bool walk);
+    int  seenHallDoor(const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir);
+    bool isHallDoorOpen(int door);
+    void setHallDoor(int door, bool open);
+    Ogre::Vector3 hallDoorAt(int door, float in);
+    Ogre::Vector3 hallWay(const Ogre::Vector3& from, const Ogre::Vector3& to);
     void leaveUpstairs();
 
     /// Rig It: people a script directs (gameplay/People). Yaw in radians like a person's rotation. way: 0 stand (speed = yaw), 1 go to a place,

@@ -18,6 +18,7 @@
 #include <OgreVector2.h>
 #include <OgreVector3.h>
 #include <array>
+#include <map>
 #include <memory>
 #include <string>
 #include <unordered_map>
@@ -52,8 +53,15 @@ public:
     Ogre::Vector3 PointLook(int room, std::string const& what) const;   //!< Which way somebody there faces
     int           NearRoom(Ogre::Vector3 const& at, float within, std::string const& what) const;   //!< The nearest room that has such a place
     float         BlockSize(int room, int what) const;                  //!< The house above a lobby, see the .cpp
-    int           OpenUpstairs(int lobby, std::string const& kind, int variant, int side, float along, float y);   //!< An apartment on an upper floor; its room number, -1 = no
+    /// An upper floor: its hallway with every door, and one apartment behind one of them. slot: which one; lie: how many there are along the front, the right, the back and the left; number: of the first door on this floor less one, 0 = penthouses. The apartment's room number, -1 = no; the hallway is the next one
+    int           OpenUpstairs(int lobby, std::string const& kind, int variant, int slot, std::array<int, 4> const& lie, float y, int number, bool walk);
     void          LeaveUpstairs();
+    // The doors up there: 0.. are apartments, 1000.. elevators
+    int           SeenHallDoor(Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir) const;
+    bool          IsHallDoorOpen(int door) const;
+    void          SetHallDoor(int door, bool open);
+    Ogre::Vector3 HallDoorAt(int door, float in) const;                 //!< `in` metres behind it, less than 0: in front of it; zero if there is no such door
+    Ogre::Vector3 HallWay(Ogre::Vector3 const& from, Ogre::Vector3 const& to) const;    //!< Where to walk next on the way there
     int           CountLive() const { return (int)m_live.size(); }
 
 private:
@@ -110,6 +118,14 @@ private:
     std::vector<std::unique_ptr<Live>> m_live;
     std::unordered_map<int, std::vector<int>> m_walls;                  //!< building -> collision boxes it already has, switched off while it sleeps
     int                      m_up = -1, m_hollow = -1;                  //!< the building that holds the apartment upstairs, and the house it is in
+    struct HallDoor { int id = 0; float x = 0.f, z = 0.f, dx = 0.f, dz = 1.f, pos = 0.f; bool open = false, slides = false; int box = -1; Ogre::SceneNode* leaf[2] = { nullptr, nullptr }; Ogre::ManualObject* mesh[2] = { nullptr, nullptr }; };       // x, z: middle of the sill, dx, dz: the way in (frame of the building m_up)
+    struct HallRoom { float x0, x1, z0, z1; };
+    std::vector<HallDoor>    m_hall;
+    std::vector<HallRoom>    m_hall_rooms;
+    std::map<std::string, std::vector<int>> m_up_walls;                 //!< boxes of the floors somebody has been to
+    std::string              m_up_key;
+    void                     Hallway(Plan& p, std::vector<Box16>& rest, float x0, float x1, float z0, float z1, float px, float pz, float ix, float iz, int side, int slot, std::array<int, 4> const& lie, Plan const& flat_, uint32_t seed, bool walk);
+    void                     ModelHall(Live& l, LiveUnit& u, int slot, int number, Ogre::uint32 seed);
     bool                     Block(int room, float& x0, float& x1, float& z0, float& z1, float& top) const;
     float                    m_look_t = 0.f, m_near_t = 0.f, m_took = 0.f, m_model_ms = 0.f; int m_named = 0, m_modelled = 0;
 };
