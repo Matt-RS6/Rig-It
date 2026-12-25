@@ -59,7 +59,7 @@ void rubTires(Rig@ r, BeamClass@ t, float km, float speed)
     {
         int s = S_WHEEL[c], w = wheelNo(t, c); if (w < 0 || !r.has(s)) continue; string k = r.kind[s];
         if (wideWheel(k) && !coversWide(r, c)) r.dirtMore(km * 0.012f);
-        if (speed < 2.f || !rubs(r, k)) continue; float room = 0.062f + liftOf(r.kind[S_LIFT]) + TYRE_R - wheelR(k) + (wideWheel(k) ? 0.f : 0.03f), up = toTruck(t, t.getWheelCentre(w)).y - r.slotPos(s).y;
+        if (speed < 2.f || !rubs(r, k)) continue; float room = 0.095f + liftOf(r.kind[S_LIFT]) + TYRE_R - wheelR(k) + (wideWheel(k) ? 0.f : 0.03f), up = toTruck(t, t.getWheelCentre(w)).y - r.slotPos(s).y;
         if (up > room) { r.cond[s] = clamp(r.cond[s] - frameTime * 0.0012f * clamp((up - room) * 25.f, 0.2f, 1.f), 0.f, 1.f); now_ = true; }
     }
     rubTime = now_ ? rubTime + frameTime : 0.f; if (rubTime > 0.12f && now - rubSaid > 600.f && tutStep < 0) { rubSaid = now; say("The tires rub on the fenders. A lift kit gives them room", 5.f); }
