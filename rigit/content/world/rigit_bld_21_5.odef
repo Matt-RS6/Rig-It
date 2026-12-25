@@ -1,0 +1,24 @@
+rigit_bld_21_5.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords 364.63, 375.62, 5.49, 11.39, -472.66, -464.06
+rotate 0, -8.62, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 381.68, 394.68, 5.49, 14.49, -450.17, -431.17
+rotate 0, -8.62, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 376.86, 380.77, 5.49, 19.41, -447.59, -443.68
+rotate 0, -8.62, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords 336.51, 346.51, 5.49, 9.89, -434.08, -432.08
+rotate 0, -8.62, 0
+stdfriction concrete
+endbox
+end

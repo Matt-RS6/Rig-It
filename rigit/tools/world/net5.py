@@ -364,13 +364,13 @@ LEGS = [  # route, from, to, points on the way, 'climb' for a mountain road; ('t
     # Highway 1: along the ocean as far as Southport it is drawn above, from there on from town to town
     ('SR-1', ('to', *SHORE[-1], *unit(SHORE[-1]-SHORE[-6])), 'Southport', [(.838, .700), (.806, .737)]),
     ('SR-95', ('to', *T95, *H95), ('@SR-1', .7480, .1770), []), ('SR-95', ('@SR-95', .7780, .2070), 'Northshore', []),
-    ('CR-35', 'Northshore', ('@SR-1', .8180, .2660), []), ('CR-36', ('Harbor City', .905, .425), 'Whitecap', []), ('CR-36', 'Whitecap', ('@SR-1', .8460, .3080), []), ('CR-38', 'Haldane', ('@SR-1', .6000, .1420), []),
-    ('SR-9', ('Westfield', .215, .745), ('@SR-9', .2230, .7600), []),  ('SR-9', ('Millbrook', .525, .125), ('@SR-9', .5120, .1210), []),
+    ('CR-35', 'Northshore', ('@SR-1', .8370, .2960), []), ('CR-36', ('Harbor City', .905, .425), 'Whitecap', []), ('CR-36', ('Whitecap', .8530, .3310), ('@SR-1', .8270, .2740), []), ('CR-38', 'Haldane', ('@SR-1', .6000, .1420), []),
+    ('SR-9', ('Westfield', .215, .745), ('@SR-9', .2120, .7560), []),  ('SR-9', ('Millbrook', .525, .125), ('@SR-9', .5120, .1210), []),
     ('SR-1', 'Cedar Point', 'Pelican Point', []), ('SR-1', 'Pelican Point', 'Southport', [(.695, .795)]), ('SR-1', 'Sandhaven', 'Cedar Point', []), ('SR-1', 'Gull Bay', 'Sandhaven', []), ('SR-1', 'Seabright', 'Gull Bay', []), ('SR-1', 'Dunmore', 'Seabright', []),
     # into the mountains
     ('SR-12', ('Whitecap', .836, .343), 'Fern Hollow', [('I-95=', .8230, .3350)]), ('SR-12', 'Fern Hollow', 'Timber Gap', [], 'climb'), ('SR-12', 'Timber Gap', 'Bear Hollow', [], 'climb'),
     ('CR-30', 'Northshore', 'Fern Hollow', [('I-95=', .7945, .2600)]), ('CR-31', ('Harbor City', .8835, .405), ('Harbor City', .745, .418), [('I-95=', .8265, .3885), (.790, .3735)]), ('CR-32', 'Fern Hollow', ('@CR-31', .770, .380), []),
-    ('CR-34', 'Bear Hollow', 'Calder Falls', [], 'climb'),
+
     ('CR-39', 'Haldane', 'Bear Hollow', [], 'face'),
     ('SR-8', 'Cape Ironwood', 'Stony Pass', [], 'climb'), ('SR-8', 'Stony Pass', 'Elk Ridge', [], 'climb'),
     ('SR-48', 'Westfield', 'Copper Fork', []), ('SR-48', 'Copper Fork', 'Sweetwater', []), ('SR-48', 'Sweetwater', 'Alder Creek', []), ('SR-48', 'Alder Creek', 'Redfield', [('I-75', .574, .648)]),
@@ -392,6 +392,7 @@ LEGS = [  # route, from, to, points on the way, 'climb' for a mountain road; ('t
     ('CR-11', ('Pelican Point', .66, .823), ('Southport', .72, .76), []), ('CR-12', ('Redfield', .665, .68), ('Southport', .72, .70), []), ('CR-14', ('Redfield', .67, .625), ('Harbor City', .72, .615), []),
     ('CR-15', ('Southport', .765, .705), ('Harbor City', .79, .655), []), ('CR-16', ('Elk Ridge', .27, .625), ('Westfield', .245, .68), []), ('CR-17', ('Redfield', .605, .66), ('Fairhaven', .52, .80), []),
     ('CR-18', ('Copper Fork', .32, .68), ('Sunfield', .41, .755), [(.37, .728)]), ('CR-19', ('Sunfield', .43, .757), ('Alder Creek', .492, .677), []), ('CR-20', ('Maple Bend', .60, .73), ('Southport', .72, .745), []), ('CR-21', ('Alder Creek', .50, .677), ('Fairhaven', .497, .812), [(.492, .745)]),
+    ('CR-34', 'Bear Hollow', ('@SR-21', .7120, .4700), [], 'climb'),          # round the foot of the range
 ]
 from route import PRESET
 PRESET['route'] = dict(PRESET['connector'], blur=90, smax=.095, turn_w=.9, slope_w=1.2, side_w=.7, viaduct_max=450, kmax=30); PRESET['steep'] = dict(PRESET['route'], smax=.13)
@@ -422,7 +423,7 @@ def gate(town, toward):
 STATE = []; RAMPX = []                               # RAMPX: exits wanted, (interstate, index)
 RD = [r for r in RD if not r.get('median')]; STATE.append(dict(name='SR-1', cls='arterial', xz=SHORE, town='Harbor City', zone=2, keep=True, median=True))
 _q = ring((.5500*W, .1180*W), SH_N); STATE.append(dict(name='SR-1', cls='state', xz=resample(np.vstack([_q[:-1], [SH_N]]), 20.), town='', zone=5, keep=True))
-_q = ring((.2230*W, .7600*W), (.5130*W, .1100*W)); STATE.append(dict(name='SR-9', cls='state', xz=resample(_q, 20.), town='', zone=5, keep=True))       # round the back of Mount Rigby, between the cliffs and the sea
+_q = ring((.2120*W, .7560*W), (.5130*W, .1100*W)); STATE.append(dict(name='SR-9', cls='state', xz=resample(_q, 20.), town='', zone=5, keep=True))       # round the back of Mount Rigby, between the cliffs and the sea
 g32 = hsample(cellp).reshape(M32, M32); bump = np.abs(g32-cv2.GaussianBlur(g32.astype(np.float32), (0, 0), 5)); MX = _noise(5, M32)*.6+np.clip(bump-25, 0, 160)/60.                          # mountain roads: along the shoulders, not across the ravines
 PRESET['climb'] = dict(PRESET['mountain'], blur=80, smax=.13, turn=6, turn_w=.10, slope_w=.8, side_w=1.4, kmax=26); PRESET['climb2'] = dict(PRESET['climb'], blur=100, smax=.145); PRESET['face'] = dict(PRESET['climb'], blur=90, smax=.13, side_w=.25, slope_w=.3, turn=8, turn_w=.05)      # face: straight up the steep side in hairpins
 for name, a, b, via, *how in LEGS:

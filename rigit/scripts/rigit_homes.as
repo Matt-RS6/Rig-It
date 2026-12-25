@@ -246,7 +246,7 @@ void loadHomes(LocalStorageClass@ d)
     {
         string k = "home" + i, id = d.getString(k + "id"); Place@ a = null; for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id) @a = homes[j];
         if (@a == null) { money += d.getInt(k + "price"); game.log("[RigIt] " + id + " is no longer there, its price is paid back"); continue; }
-        int o = OLD_LOT.find(id); bool said = d.exists(k + "at") && !playedOld; a.went = said || o >= 0; if (said) { a.wasAt = d.getVector3(k + "at"); a.wasYaw = d.getFloat(k + "yaw"); } else if (o >= 0) { a.wasAt = OLD_LOT_AT[o]; a.wasYaw = OLD_LOT_YAW[o]; } if (a.went && flat(a.wasAt, a.at) < 0.5f && abs(a.wasYaw - a.yaw) < 0.5f && abs(a.wasAt.y - a.at.y) < 0.2f) a.went = false;
+        int o = OLD_LOT.find(id); bool said = d.exists(k + "at") && !playedOld; a.went = said || o >= 0; if (said) { a.wasAt = d.getVector3(k + "at"); a.wasYaw = d.getFloat(k + "yaw"); } else if (o >= 0) { a.wasAt = OLD_LOT_AT[o]; a.wasYaw = OLD_LOT_YAW[o]; } if (a.went && !otherWorld && flat(a.wasAt, a.at) < 0.5f && abs(a.wasYaw - a.yaw) < 0.5f && abs(a.wasAt.y - a.at.y) < 0.2f) a.went = false;
         a.mine = true; a.light = d.getBool(k + "light"); a.up[0] = a.upTo[0] = d.getBool(k + "up0") ? 1.f : 0.f; a.up[1] = a.upTo[1] = d.getBool(k + "up1") ? 1.f : 0.f; int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j));
         buildHome(a); furnish(a);                                                    // at once: things may be lying on its shelves
     }

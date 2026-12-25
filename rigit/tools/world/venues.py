@@ -9,7 +9,7 @@ WANT = [  # name, kind, where about, how far from there at most
     ('Calder County Dragway', 'dragway', .528, .668, .045), ('Calder County Fairgrounds', 'fair', .600, .705, .030),
     ('Cascades Camp', 'camp', .790, .374, .022), ('Calder Falls Camp', 'camp', .598, .515, .030), ('Pelican Beach Camp', 'camp', .668, .842, .020), ('Elk Ridge Camp', 'camp', .315, .640, .030),
     ('Sunfield Camp', 'camp', .405, .775, .030), ('Haldane Coast Camp', 'camp', .672, .158, .035), ('Alder Creek Camp', 'camp', .500, .700, .030), ('Dunmore Bay Camp', 'camp', .305, .850, .035),
-    ('Timber Gap Camp', 'camp', .700, .345, .035), ('Stony Pass Camp', 'camp', .228, .572, .030), ('Bear Hollow Camp', 'camp', .600, .236, .030), ('Black Sand Camp', 'camp', .118, .420, .040), ('North Cape Camp', 'camp', .300, .127, .040), ('Fern Hollow Camp', 'camp', .752, .345, .030)]          # the last six: up in the mountains and out on the wild side of the island
+    ('Timber Gap Camp', 'camp', .684, .298, .040), ('Stony Pass Camp', 'camp', .228, .572, .030), ('Bear Hollow Camp', 'camp', .600, .236, .030), ('Black Sand Camp', 'camp', .118, .420, .040), ('North Cape Camp', 'camp', .300, .127, .040), ('Fern Hollow Camp', 'camp', .752, .345, .030)]          # the last six: up in the mountains and out on the wild side of the island
 px = W/(N-1)
 def poly(O, ex, ez, x0, x1, z0, z1): return np.array([O+ex*x0+ez*z0, O+ex*x1+ez*z0, O+ex*x1+ez*z1, O+ex*x0+ez*z1])
 def find():
@@ -47,7 +47,7 @@ def find():
         if best is None: print('  no room for', name); continue
         cost, O, ex, ez, y0, k, q, p, yr, worst = best; P = poly(O, ex, ez, -w/2, w/2, 0, d); lo, hi = P.min(0)-90, P.max(0)+90; i0, j0 = np.maximum((lo/px).astype(int), 0); i1, j1 = np.minimum((hi/px).astype(int)+2, N); jj, ii = np.mgrid[j0:j1, i0:i1]; X = np.stack([ii*px, jj*px], -1)-O; a = X@ex; b = X@ez
         dd = np.hypot(np.maximum(np.abs(a)-w/2-7, 0), np.maximum(np.maximum(-b-7, b-d-7), 0)); blend = 55 if kind == 'dragway' else 34; e = np.clip(1-dd/blend, 0, 1); e = e*e*(3-2*e)
-        near = np.load('roadmask.npy')[j0:j1, i0:i1] > 0; e = np.where(near, 0, e); H[j0:j1, i0:i1] = H[j0:j1, i0:i1]*(1-e)+(y0-.12)*e
+        near = np.load('keepmask.npy' if os.path.exists('keepmask.npy') else 'roadmask.npy')[j0:j1, i0:i1] > 0; e = np.where(near, 0, e); H[j0:j1, i0:i1] = H[j0:j1, i0:i1]*(1-e)+(y0-.12)*e
         cv2.fillConvexPoly(occ, np.round(P/Q*16).astype(np.int32), 1, cv2.LINE_8, 4)
         out.append(dict(name=name, kind=kind, x=float(O[0]), z=float(O[1]), y=y0, ex=ex.tolist(), ez=ez.tolist(), w=w, d=d, road=int(k), at=q, px=float(p[0]), pz=float(p[1]), py=yr)); print('  %-26s at %.4f %.4f on %s, %.1f m at worst from the land' % (name, O[0]/W, O[1]/W, R[k]['name'], worst))
     json.dump(out, open('venues.json', 'w'), indent=1); np.save('height_roads.npy', H.astype(np.float32))

@@ -61,7 +61,8 @@ def lane(k, a, b, back, na, nb):
         if L < 8: return
     s = np.unique(np.r_[a+za, b-zb, r['s'][(r['s'] > a+za+3) & (r['s'] < b-zb-3)]]); s = s[np.r_[True, np.diff(s) > 2.]] if len(s) > 2 else s
     P = np.c_[np.interp(s, r['s'], r['xz'][:, 0]), np.interp(s, r['s'], r['xz'][:, 1])]; t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-9; nr = np.c_[-t[:, 1], t[:, 0]]; Y = np.interp(s, r['s'], r['y']); K = np.interp(s, r['s'], r['bank'])
-    for off in (tuple(o if not back else -o for o in SIDE[c]) if c in SIDE else (0.,) if c == 'ramp' else (-HW, HW)):
+    k_w = r['width']/13. if r.get('median') else 1.                    # the four lanes by the ocean are wider
+    for off in (tuple((o if not back else -o)*k_w for o in SIDE[c]) if c in SIDE else (0.,) if c == 'ramp' else (-HW, HW)):
         if c == 'interstate':
             # next to the end that goes on as a ramp there is one lane, in the middle
             e0, e1 = r['one'][0] and a < 20, r['one'][1] and b > r['s'][-1]-20
@@ -80,7 +81,7 @@ def lane(k, a, b, back, na, nb):
             if not ends: into[na].append(i)
             continue
         q = P+nr*off; y = Y+K*off+.05+LIFT[c]+OFF; o = np.c_[q[:, 0], y, q[:, 1]]; o = o[::-1] if back else o
-        i = len(lanes); z = r['zone'] or 0; sp = SPEED[c]; sp = 45 if c == 'arterial' and z >= 3 else 35 if c == 'street' and z == 4 else 30 if c == 'ramp' and 'loop' in r['name'] else 45 if c == 'ramp' and 'fly' in r['name'] or 'wye' in r['name'] else sp
+        i = len(lanes); z = r['zone'] or 0; sp = SPEED[c]; sp = 50 if r.get('median') else 45 if c == 'arterial' and z >= 3 else 35 if c == 'street' and z == 4 else 30 if c == 'ramp' and 'loop' in r['name'] else 45 if c == 'ramp' and 'fly' in r['name'] or 'wye' in r['name'] else sp
         lanes.append(dict(c=c, sp=sp, ctl=ctl, z=int(z), P=o, node=(na if back else nb), k=k, off=off, back=back, seg=(k, a, back), ends=False, node0=(nb if back else na))); outof[nb if back else na].append(i); into[na if back else nb].append(i)
 for k, r in enumerate(R):
     q = sorted(cuts[k].items())
@@ -105,7 +106,7 @@ for n, L in into.items():
                 c.append(j)
             if a['c'] not in ('interstate', 'ramp') and c:                       # left from the inner lane, right from the outer one, and into the like
                 def turn(j): e = dir_(lanes[j]['P'], 0); si = d[0]*e[1]-d[1]*e[0]; return 0 if d@e > .72 else 1 if si > 0 else -1
-                inner = lambda q: abs(q['off']) < 2; two = lambda q: q['c'] == 'arterial'; T_ = {j: turn(j) for j in c}; sides = set(T_.values())
+                inner = lambda q: abs(q['off']) < 3; two = lambda q: q['c'] == 'arterial'; T_ = {j: turn(j) for j in c}; sides = set(T_.values())
                 def fits(j):
                     b, t = lanes[j], T_[j]
                     if two(a) and t == -1 and not inner(a) and sides != {-1}: return False
