@@ -1553,6 +1553,14 @@ std::string GameScript::getPace() { return GUI::BugReport::LiveText(); }
 int GameScript::addUnit(const std::string& model, Vector3 const& at, float yaw) { return App::GetGameContext()->GetActorManager()->GetTraffic().AddUnit(model, at, yaw); }
 void GameScript::removeUnit(int id) { App::GetGameContext()->GetActorManager()->GetTraffic().RemoveUnit(id); }
 void GameScript::orderUnit(int id, int what, Vector3 const& goal, float mph) { App::GetGameContext()->GetActorManager()->GetTraffic().OrderUnit(id, what, goal, mph); }
+void GameScript::pressUnit(int id, int how) { App::GetGameContext()->GetActorManager()->GetTraffic().PressUnit(id, how); }
+AngelScript::CScriptArray* GameScript::roadRoute(Vector3 const& from, Vector3 const& heading, Vector3 const& to)
+{
+    const std::vector<Vector3> p = App::GetGameContext()->GetActorManager()->GetTraffic().Route(from, heading, to);
+    AngelScript::CScriptArray* arr = AngelScript::CScriptArray::Create(AngelScript::asGetActiveContext()->GetEngine()->GetTypeInfoByDecl("array<vector3>"), (AngelScript::asUINT)p.size());
+    for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++) arr->SetValue(i, const_cast<Vector3*>(&p[i])); return arr;
+}
+void GameScript::muffle(int how, float much) { if (App::GetSoundScriptManager() && App::GetSoundScriptManager()->getSoundManager()) App::GetSoundScriptManager()->getSoundManager()->SetMuffle(how, much); }
 void GameScript::lightUnit(int id, int mode) { App::GetGameContext()->GetActorManager()->GetTraffic().LightUnit(id, mode); }
 int GameScript::unitState(int id) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitState(id); }
 Vector3 GameScript::unitAt(int id) { return App::GetGameContext()->GetActorManager()->GetTraffic().UnitAt(id); }

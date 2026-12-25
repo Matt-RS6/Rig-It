@@ -215,6 +215,7 @@ CVar* rigit_traffic;
 CVar* rigit_light;
 CVar* rigit_people;
 CVar* io_look_smooth;
+CVar* io_head_sway;
 CVar* io_look_invert;
 CVar* audio_volume_engine;
 CVar* audio_volume_wind;

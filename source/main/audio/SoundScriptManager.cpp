@@ -986,6 +986,7 @@ bool SoundScriptTemplate::setParameter(Ogre::StringVector vec)
         return false;
     }
 
+    if (vec[0] == String("outside")) { outside = true; return true; } // Rig It
     if (vec[0] == String("near")) // Rig It: metres within which it is at its full level
     {
         if (vec.size() < 2)
@@ -1150,7 +1151,7 @@ SoundScriptInstance::SoundScriptInstance(int actor_id, SoundScriptTemplatePtr te
     for (int i = 0; i < templ->free_sound; i++)
     {
         sounds[i] = sound_manager->createSound(templ->sound_names[i]);
-        if (sounds[i]) sounds[i]->near_distance = templ->near_distance;
+        if (sounds[i]) { sounds[i]->near_distance = templ->near_distance; sounds[i]->outside = templ->outside; }
     }
     if (start_sound) start_sound->near_distance = templ->near_distance;
     if (stop_sound) stop_sound->near_distance = templ->near_distance;

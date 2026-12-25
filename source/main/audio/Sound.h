@@ -76,6 +76,7 @@ public:
         REASON_VLCT
     };
 
+    bool  outside = false;      //!< Rig It: the wind: it is all around you, and still not in the cab with you
     float near_distance = 0.f; //!< Rig It: how close you have to be to hear it at its full level. 0 = the usual 7.5 m
 
     friend class SoundScriptManager;

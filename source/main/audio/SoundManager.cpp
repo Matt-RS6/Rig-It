@@ -25,8 +25,12 @@
 #include "SoundManager.h"
 
 #include "AeroEngine.h"
+#include "ActorManager.h"
 #include "Application.h"
+#include "GameContext.h"
 #include "IGfxWater.h"
+#include "Interiors.h"
+#include "Terrain.h"
 #include "ScrewProp.h"
 #include "Sound.h"
 
@@ -454,6 +458,7 @@ void SoundManager::UpdateGlobalDopplerFactor() const
 void SoundManager::UpdateEfxSpecificProperties(const float dt)
 {
     if (!App::audio_enable_efx->getBool()) { return; }
+    this->UpdateMuffle(dt);
 
     for (int hardware_index = 0; hardware_index < hardware_sources_num; ++hardware_index)
     {
@@ -1139,9 +1144,27 @@ bool SoundManager::IsHardwareSourceObstructed(const int hardware_index) const
     return obstruction_detected;
 }
 
+/// Rig It: who is in here with you, and who is outside
+void SoundManager::UpdateMuffle(const float dt)
+{
+    if (!m_muffle_filter) { this->alGenFilters(1, &m_muffle_filter); if (alGetError() != AL_NO_ERROR || !m_muffle_filter) { m_muffle_filter = 0; return; } this->alFilteri(m_muffle_filter, AL_FILTER_TYPE, AL_FILTER_LOWPASS); }
+    if (m_muffle_how != 0) m_muffle_was = m_muffle_how; m_muffle += (m_muffle_want - m_muffle) * (1.f - std::exp(-dt / 0.12f)); if (m_muffle < 0.01f && m_muffle_want <= 0.f) { m_muffle = 0.f; return; }
+    const bool cab = m_muffle_was == 2; this->alFilterf(m_muffle_filter, AL_LOWPASS_GAIN, 1.f + ((cab ? 0.36f : 0.24f) - 1.f) * m_muffle); this->alFilterf(m_muffle_filter, AL_LOWPASS_GAINHF, 1.f + ((cab ? 0.16f : 0.07f) - 1.f) * m_muffle);
+    m_muffle_t -= dt; const bool look = m_muffle_t <= 0.f; if (look) m_muffle_t = 0.1f; const TerrainPtr& land = App::GetGameContext()->GetTerrain(); if (!land || !look) return; Interiors& rooms = App::GetGameContext()->GetActorManager()->GetInteriors(); const int here = cab ? -1 : rooms.RoomAt(m_listener_position);
+    for (int i = 0; i < hardware_sources_num; i++)
+    {
+        if (hardware_sources_map[i] < 0) continue; const SoundPtr& s = audio_sources[hardware_sources_map[i]]; const float d = (s->getPosition() - m_listener_position).length();
+        m_shut_out[i] = s->outside || (d > (cab ? 0.75f : 1.6f) && (cab || (here >= 0 ? rooms.RoomAt(s->getPosition()) != here : d > 9.f)));
+    }
+}
+
 void SoundManager::UpdateObstructionFilter(const int hardware_index, const bool enable_obstruction_filter) const
 {
-    if (!App::audio_enable_obstruction->getBool() || !enable_obstruction_filter)
+    if (m_muffle_filter && m_muffle > 0.01f && m_shut_out[hardware_index]) // Rig It
+    {
+        alSourcei(hardware_sources[hardware_index], AL_DIRECT_FILTER, m_muffle_filter);
+    }
+    else if (!App::audio_enable_obstruction->getBool() || !enable_obstruction_filter)
     {
         // detach the obstruction filter in case it was attached when the feature was previously enabled
         alSourcei(hardware_sources[hardware_index], AL_DIRECT_FILTER, AL_FILTER_NULL);
@@ -1441,6 +1464,7 @@ void SoundManager::assign(int source_index, int hardware_index)
 
     ALuint hw_source = hardware_sources[hardware_index];
     SoundPtr& audio_source = audio_sources[source_index];
+    m_shut_out[hardware_index] = m_muffle > 0.01f && (audio_source->outside || (audio_source->position - m_listener_position).length() > (m_muffle_was == 2 ? 0.75f : 9.f)); // Rig It: until UpdateMuffle() looks closer
 
     // the hardware source is supposed to be stopped!
     alSourcei(hw_source, AL_BUFFER, audio_source->buffer);

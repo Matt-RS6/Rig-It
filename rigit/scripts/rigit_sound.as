@@ -44,6 +44,12 @@ string dropSound(string kind)
     int k = kindOf(kind); return k >= 0 && KD_KG[k] > 60 ? "drop_heavy" : k >= 0 ? "drop_metal" : "drop_light";
 }
 
+// ---- walls, and the cab: what is outside sounds like it ----
+void muffleFrame()
+{
+    if (@me != null) { bool eyes = ownEyes(me); game.muffle(eyes ? 2 : 0, !eyes ? 0.f : cabDoorOpen(rigOf(me)) ? 0.4f : 1.f); return; }
+    bool shop_ = inGarage(pos); game.muffle(indoors() || @homeIn != null || shop_ ? 1 : 0, shop_ ? 0.8f : 1.f);
+}
 // ---- birds by day, crickets by night, all of it quiet ----
 const array<string> BIRDS = {"thrush_1", "thrush_2", "chirp_1", "chirp_2", "song_1", "song_2", "garden_1", "garden_3", "mixed_1", "crow_1", "crow_2", "crow_3"}; float birdWait = 4.f; uint birdSeed = 91; int birdLast = -1;
 float chance() { birdSeed = birdSeed * 1103515245 + 12345; return float((birdSeed >> 8) & 0xffff) / 65536.f; }

@@ -39,6 +39,8 @@ public:
     int   AddUnit(std::string const& model, Ogre::Vector3 const& at, float yaw);  //!< It stands there; -1 if there is no such car
     void  RemoveUnit(int id);
     void  OrderUnit(int id, int what, Ogre::Vector3 const& goal, float mph);      //!< 0 stay, 1 go there by road, 2 stay behind the player, 3 drive around like everybody else, 6 race there by road (mph = percent of the usual pace)
+    void  PressUnit(int id, int how);                                   //!< In a chase: 0 keeps his distance, 1 closer, 2 on the bumper, 3 pushes
+    std::vector<Ogre::Vector3> Route(Ogre::Vector3 const& from, Ogre::Vector3 const& heading, Ogre::Vector3 const& to) const; //!< The quickest way by the lanes, as a driver may go: x, z, and in y the speed limit in m/s. heading zero = either way
     void  LightUnit(int id, int mode);                                  //!< 0 dark, 1 lights, 2 and siren, 3 and siren, faster
     void  PathUnit(int id, std::vector<Ogre::Vector3> const& path, float mph, float pull); //!< Along this line, off the lanes: `pull` = acceleration from a stop, m/s2
     void  ArenaUnit(int id, Ogre::Vector3 const& middle, float radius, float hp);       //!< Demolition derby: runs into whoever else is in there, the player too, until it has taken `hp`
@@ -62,7 +64,7 @@ private:
         float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
         int                style = 1; float change_t = 3.f, think_t = 0.f, slide = 0.f; int want = 0; bool changing = false;                  //!< style: 0 slow, 1 like most, 2 in a hurry; want: which way it would like to get over
         int                passing = 0; float pass_t = 0.f, stuck_t = 0.f; int pass_who = -1;                                             //!< overtaking on the other side of the road
-        int                role = 0, order = 0, lights = 0, siren_mode = 0, goal_lane = -1; bool roam = false, there = false, gone = false, yield = false, wide = false, gave = false; float look_t = 0.f, yield_t = 0.f, yaw = 0.f, top = 20.f, goal_s = 0.f, hunt_t = 0.f; long crumb = -1; std::deque<unsigned> route; SoundScriptInstancePtr siren;   //!< role 1: sent by a script
+        int                role = 0, order = 0, lights = 0, siren_mode = 0, goal_lane = -1; bool roam = false, there = false, gone = false, yield = false, wide = false, gave = false; int press = 2; float push_t = 0.f; float look_t = 0.f, yield_t = 0.f, yaw = 0.f, top = 20.f, goal_s = 0.f, hunt_t = 0.f; long crumb = -1; std::deque<unsigned> route; SoundScriptInstancePtr siren;   //!< role 1: sent by a script
         std::vector<Ogre::Vector3> path; int path_at = 0; float pull = 3.f, hp = 0.f, reverse = 0.f, arena = 0.f, pick_t = 0.f; Ogre::Vector3 middle = Ogre::Vector3::ZERO; int foe = -1; bool racing = false; //!< see PathUnit(), ArenaUnit()
         float              asked = 0.f, asked_in = 0.f, test_brake = 0.f, horn = 0.f, horn_wait = 4.f, late = 0.f; int fed_up = 0;          //!< what others do to it: lights flashed, horns blown
         CarLooks::Pose     pose; float heave_v = 0.f, pitch_v = 0.f, roll_v = 0.f, climb = 0.f, slope = 0.f, tip = 0.f, went = 0.f, stop_t = 0.f; int shape = 0; //!< on its springs: see Ride()

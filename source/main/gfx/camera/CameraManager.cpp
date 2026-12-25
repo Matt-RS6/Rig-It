@@ -289,14 +289,29 @@ void CameraManager::UpdateCurrentBehavior()
         const Vector3 eye = truck.Inverse() * (nodes[m_cct_player_actor->ar_cinecam_node[m_cct_player_actor->ar_current_cinecam]].RelPosition - nodes[pos_node].RelPosition);
         const int seat = (m_cct_player_actor->ar_instance_id << 4) + m_cct_player_actor->ar_current_cinecam;
         const float follow = 1.f - std::exp(-m_cct_dt / std::max(1e-4f, SEAT_EASE * App::io_look_smooth->getFloat()));
-        if (m_seat_actor != seat || m_seat_eye.squaredDistance(eye) > 0.25f) { m_seat_actor = seat; m_seat_view = orientation; m_seat_eye = eye; }
+        const bool fresh = m_seat_actor != seat; if (m_seat_actor != seat || m_seat_eye.squaredDistance(eye) > 0.25f) { m_seat_actor = seat; m_seat_view = orientation; m_seat_eye = eye; }
         m_seat_view = Quaternion::Slerp(follow, m_seat_view, orientation, true); m_seat_view.normalise();
         m_seat_eye += (eye - m_seat_eye) * follow;
 
-        const Vector3 at = nodes[pos_node].RelPosition + truck * m_seat_eye, origin = m_cct_player_actor->ar_origin, in_world = origin + at;
+        // His head is heavy and his neck gives: back when the truck pulls away, forward when it brakes, out of a bend, and a crash throws him about
+        const Vector3 ahead = Vector3(dir.x, 0.f, dir.z).normalisedCopy(), right = ahead.crossProduct(Vector3::UNIT_Y); const float sway = App::io_head_sway->getFloat(), dt = std::min(m_cct_dt, 0.05f);
+        const Vector3 vel = m_cct_player_actor->getVelocity(); if (fresh) { m_head_vel = vel; m_head_push = m_head_at = m_head_speed = Vector3::ZERO; m_head_shake = 0.f; }
+        if (dt > 1e-4f && m_cct_dt < 0.4f)
+        {
+            Vector3 a = (vel - m_head_vel) / m_cct_dt; m_head_vel = vel; const float hard = a.length(); if (hard > 200.f) a *= 200.f / hard;      // put somewhere else, that isn't a crash
+            m_head_push += (Vector3(a.dotProduct(right), a.y, a.dotProduct(ahead)) - m_head_push) * (1.f - std::exp(-dt / 0.05f)); if (hard > 200.f) m_head_push = Vector3::ZERO;
+            const float knock = m_head_push.length(); if (knock > 14.f) m_head_shake = std::max(m_head_shake, std::min(1.f, (knock - 14.f) / 45.f));
+            const Vector3 pull = -Vector3(Math::Clamp(m_head_push.x, -60.f, 60.f), Math::Clamp(m_head_push.y * 0.35f, -20.f, 20.f), Math::Clamp(m_head_push.z, -60.f, 60.f));
+            for (int k = 0; k < 4; k++) { m_head_speed += (pull - m_head_at * 105.f - m_head_speed * 14.f) * (dt * 0.25f); m_head_at += m_head_speed * (dt * 0.25f); }
+            const Vector3 most(0.13f, 0.05f, 0.20f); for (int k = 0; k < 3; k++) if (std::abs(m_head_at[k]) > most[k]) { m_head_at[k] = Math::Clamp(m_head_at[k], -most[k], most[k]); m_head_speed[k] = 0.f; }
+            m_head_shake = std::max(0.f, m_head_shake - dt * 1.7f); m_head_clock = std::fmod(m_head_clock + dt, 100.f);
+        }
+        const float q = m_head_shake * m_head_shake * 0.055f, w = m_head_clock * 31.f; const Vector3 head = m_head_at * sway;
+        const Quaternion nod = Quaternion(Radian(sway * (-m_head_at.z * 0.42f + q * std::sin(w))), right) * Quaternion(Radian(sway * (m_head_at.x * 0.38f + q * std::sin(w * 1.31f + 1.f))), ahead);
+        const Vector3 at = nodes[pos_node].RelPosition + truck * m_seat_eye + right * head.x + Vector3::UNIT_Y * head.y + ahead * head.z, origin = m_cct_player_actor->ar_origin, in_world = origin + at;
         this->GetCameraNode()->setPosition(in_world);
         if (m_cct_player_actor->GetGfxActor()) m_cct_player_actor->GetGfxActor()->ga_eye_shift = (in_world - origin) - at;
-        this->GetCameraNode()->setOrientation(m_seat_view);
+        this->GetCameraNode()->setOrientation(nod * m_seat_view);
         return;
     }
     case CAMERA_BEHAVIOR_FREE:            this->UpdateCameraBehaviorFree(); return;
@@ -1105,7 +1120,7 @@ bool CameraManager::CameraBehaviorOrbitMouseMoved()
             m_cam_rot_x += Degree(ms.X.rel * 0.13f);
             m_cam_rot_y += Degree(-ms.Y.rel * 0.13f);
         }
-        m_cam_dist += -ms.Z.rel * scale;
+        if (m_current_behavior != CAMERA_BEHAVIOR_VEHICLE_CINECAM) m_cam_dist += -ms.Z.rel * scale; // Rig It: in the cab the wheel is for the radio
         return true;
     }
 

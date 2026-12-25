@@ -560,6 +560,9 @@ public:
     int addUnit(const std::string& model, Ogre::Vector3 const& at, float yaw); //!< Rig It: police, ambulance, firetruck or any car of the traffic, standing there; see gameplay/Traffic.h
     void removeUnit(int id);
     void orderUnit(int id, int what, Ogre::Vector3 const& goal, float mph);
+    void pressUnit(int id, int how);
+    AngelScript::CScriptArray* roadRoute(Ogre::Vector3 const& from, Ogre::Vector3 const& heading, Ogre::Vector3 const& to); //!< Rig It: see Traffic::Route()
+    void muffle(int how, float much);                        //!< Rig It: see SoundManager::SetMuffle()
     void lightUnit(int id, int mode);
     int unitState(int id);
     Ogre::Vector3 unitAt(int id);

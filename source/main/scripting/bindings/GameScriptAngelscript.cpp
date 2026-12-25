@@ -259,6 +259,9 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "int addUnit(const string &in, const vector3 &in, float)", asMETHOD(GameScript, addUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void removeUnit(int)", asMETHOD(GameScript, removeUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void orderUnit(int, int, const vector3 &in, float)", asMETHOD(GameScript, orderUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void pressUnit(int, int)", asMETHOD(GameScript, pressUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void muffle(int, float)", asMETHOD(GameScript, muffle), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "array<vector3> @roadRoute(const vector3 &in, const vector3 &in, const vector3 &in)", asMETHOD(GameScript, roadRoute), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void lightUnit(int, int)", asMETHOD(GameScript, lightUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int unitState(int)", asMETHOD(GameScript, unitState), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 unitAt(int)", asMETHOD(GameScript, unitAt), asCALL_THISCALL); ROR_ASSERT(result >= 0);

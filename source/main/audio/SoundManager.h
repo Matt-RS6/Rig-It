@@ -111,6 +111,8 @@ public:
       * @param up This direction vector specifies where the top of the head of the listener is pointing to.
       * @param velocity The movement speed of the listener in each dimension.
       */
+    /// Rig It: what is outside sounds dull and far away in here. how: 0 out in the open, 1 in a building, 2 in the cab; much: 0..1
+    void SetMuffle(int how, float much) { m_muffle_how = how; m_muffle_want = how == 0 ? 0.f : much; }
     void SetListener(Ogre::Vector3 position, Ogre::Vector3 direction, Ogre::Vector3 up, Ogre::Vector3 velocity);
 
     /**
@@ -254,6 +256,8 @@ private:
     bool loadWAVFile(Ogre::String filename, ALuint buffer, Ogre::String resource_group_name = "");
 
     // active audio sources (hardware sources)
+    int m_muffle_how = 0, m_muffle_was = 0; float m_muffle_want = 0.f, m_muffle = 0.f, m_muffle_t = 0.f; ALuint m_muffle_filter = 0; bool m_shut_out[MAX_HARDWARE_SOURCES] = {}; //!< see SetMuffle(); shut_out: it plays outside
+    void UpdateMuffle(float dt);
     double m_clock = 0.0;                              //!< Rig It: seconds, for loops that lose their place and get it back
     int    hardware_sources_num = 0;                   //!< total number of allocated hardware sources (<= MAX_HARDWARE_SOURCES)
     int    hardware_sources_in_use_count = 0;

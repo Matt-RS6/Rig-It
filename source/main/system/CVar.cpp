@@ -159,6 +159,7 @@ void Console::cVarSetupBuiltins()
     App::rigit_people = this->cVarCreate("rigit_people", "Rig It people", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_speed = this->cVarCreate("io_look_speed", "Rig It mouse speed", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_smooth = this->cVarCreate("io_look_smooth", "Rig It camera smoothing", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::io_head_sway = this->cVarCreate("io_head_sway", "Rig It head movement in the driver's seat", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_invert = this->cVarCreate("io_look_invert", "Rig It mouse upside down", CVAR_ARCHIVE | CVAR_TYPE_BOOL, "false");
     App::audio_volume_engine = this->cVarCreate("audio_volume_engine", "Rig It volume engine", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::audio_volume_wind = this->cVarCreate("audio_volume_wind", "Rig It volume wind", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");

@@ -48,7 +48,7 @@ void offerLease()
     if (upRoom >= 0) { if (flat(pos, lift) < 1.5f && facing(lift + game.roomPointLook(roomNow, "lift") * 1.2f, 0.2f)) offer("lease:down", upTower.walk ? "Take the stairs down" : "Take the elevator down", 0.3f); return; }
     string k = game.roomKind(roomNow); if (k != "leasing" && k != "apartments" && k != "flats") return;
     if (lift.length() > 1.f && flat(pos, lift) < 1.6f && facing(lift + game.roomPointLook(roomNow, "lift") * 1.2f, 0.2f)) offer("lease:lift", k == "flats" ? "Take the stairs up" : "Call the elevator", 0.3f);
-    vector3 d = game.roomPoint(roomNow, "lease"); if (d.length() > 1.f && flat(pos, d) < 1.7f && facing(d - game.roomPointLook(roomNow, "lease") * -1.2f, 0.f)) offer("lease:office", k == "leasing" ? "Ask about an apartment" : "Look at the floor plans", 0.15f);
+    vector3 d = game.roomPoint(roomNow, "lease"); bool agent = k == "leasing" && clerkRoom == roomNow; if (d.length() > 1.f && flat(pos, d) < (agent ? 2.3f : 1.7f) && (agent ? clerkEyed() : aimOff(d + game.roomPointLook(roomNow, "lease") * 1.2f + vector3(0, 1.45f, 0)) < 0.7f)) offer("lease:office", k == "leasing" ? "Ask about an apartment" : "Look at the floor plans", 0.15f);
 }
 bool leaseAction(string id)
 {
@@ -65,8 +65,6 @@ void leaseFrame(float dt)
 {
     if (upRoom >= 0 && darkT < 0.f && (flat(pos, upFloor) > 60.f || pos.y < upFloor.y - 2.5f || @me != null)) { bool fell = flat(pos, upFloor) < 40.f && @me == null; if (fell) standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; return; }
     leaseTick -= dt; if (leaseTick > 0.f || @me != null || tutStep >= 0) return; leaseTick = 0.5f;
-    if (roomNow >= 0) { string k = game.roomKind(roomNow); if (upRoom < 0 && (k == "leasing" || k == "apartments" || k == "flats")) { string id = "in" + roomNow; if (leaseTold != id) { leaseTold = id; Tower@ t = towerOf(roomNow); if (@t != null) say(t.name + ". " + t.all + " apartments. " + (k == "leasing" ? "The leasing office is right here" : "The floor plans are on the board"), 5.f); } } return; }
-    for (uint i = 0; i < LEASE_AT.length(); i++) { if (abs(LEASE_AT[i].x - pos.x) > 17.f || flat(LEASE_AT[i], pos) > 17.f) continue; string id = "at" + i; if (leaseTold == id || leaseTold.findFirst("in") == 0) return; leaseTold = id; say(upper1(lower(LEASE_NAME[i])) + ": apartments for rent, the leasing office is inside", 4.f); return; }
     if (leaseTold.findFirst("in") == 0) leaseTold = "";
 }
 

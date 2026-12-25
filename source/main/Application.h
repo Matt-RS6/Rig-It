@@ -763,6 +763,7 @@ extern CVar* rigit_traffic;
 extern CVar* rigit_light;
 extern CVar* rigit_people;
 extern CVar* io_look_smooth;
+extern CVar* io_head_sway;
 extern CVar* io_look_invert;
 extern CVar* audio_volume_engine;
 extern CVar* audio_volume_wind;

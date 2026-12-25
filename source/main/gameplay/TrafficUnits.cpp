@@ -45,6 +45,7 @@ void Traffic::RemoveUnit(int id)
 int Traffic::UnitState(int id) const { Car const* c = this->Unit(id); return !c ? -1 : c->crashed >= 0.f ? 3 : c->order == 0 ? 0 : c->there ? 2 : 1; }
 Vector3 Traffic::UnitAt(int id) const { Car const* c = this->Unit(id); return c ? c->pos : Vector3(0.f, -1000.f, 0.f); }
 Vector3 Traffic::UnitVel(int id) const { Car const* c = this->Unit(id); return c ? c->crashed >= 0.f ? c->body->getVelocity() : c->dir * c->v : Vector3::ZERO; }
+void Traffic::PressUnit(int id, int how) { if (Car* c = this->Unit(id)) c->press = Math::Clamp(how, 0, 3); }
 void Traffic::LightUnit(int id, int mode) { if (Car* c = this->Unit(id)) { if (mode < 2) this->Quiet(*c); c->lights = mode; } }
 
 bool Traffic::UnitSees(int id, Vector3 const& at) const
@@ -71,6 +72,51 @@ bool Traffic::Plan(unsigned from, unsigned to, std::deque<unsigned>& way) const
         }
     }
     if (best[to] > 1e8f) return false; way.clear(); for (int k = (int)to; k >= 0 && k != (int)from; k = back[k]) way.push_front((unsigned)k); return true;
+}
+
+std::vector<Vector3> Traffic::Route(Vector3 const& from, Vector3 const& heading, Vector3 const& to) const
+{
+    std::vector<Vector3> out; if (m_lanes.empty()) return out; struct At { unsigned lane; float s, off; }; const bool driving = heading.squaredLength() > 0.01f; const Vector3 dir = driving ? Vector3(heading.x, 0.f, heading.z).normalisedCopy() : Vector3::ZERO;
+    auto divided = [](Lane const& l) { return l.cls == 0 || (l.cls == 2 && l.speed >= 50); };
+    // the lanes at a place. Over a wall or a median there is no way, over a painted line there is
+    auto lanes_at = [&](Vector3 const& p, bool start)
+    {
+        std::vector<At> all, got; Vector3 q, d; unsigned first; float s; if (this->NearestLane(p, q, d, first, s) < 0.f) return got; const Vector3 c = p.distance(q) > 40.f ? q : Vector3(p.x, q.y, p.z); const int cx = (int)std::floor(q.x / 128.f), cz = (int)std::floor(q.z / 128.f); unsigned last = ~0u; float best = 1e9f; size_t k = 0;
+        for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) { auto cell = m_grid.find(x * 4096 + z); if (cell == m_grid.end()) continue; last = ~0u; for (auto const& e : cell->second) { if (e.first == last) continue; last = e.first; bool have = false; for (At const& a : all) have |= a.lane == e.first; if (have) continue; Lane const& l = m_lanes[e.first]; if (l.cls == 4 && !start) continue; Vector3 u; float off; const float at = this->OnLane(l, c, off, u); if (at < -6.f || at > l.length + 6.f) continue;
+            float y = l.p.front().y; { float run = 0.f; for (size_t i = 1; i < l.p.size(); i++) { run += (l.p[i] - l.p[i - 1]).length(); y = l.p[i].y; if (run >= at) break; } } if (std::abs(y - q.y) > 4.5f) continue; off = std::abs(off); if (start && driving) off += 7.f * (1.f - u.dotProduct(dir)); if (u.dotProduct(d) < 0.f && divided(m_lanes[first]) && !(start && driving)) continue; all.push_back({ e.first, Math::Clamp(at, 0.f, l.length), off }); } }
+        for (size_t i = 0; i < all.size(); i++) if (all[i].off < best) { best = all[i].off; k = i; } (void)k; for (At const& a : all) if (a.off < best + (start && driving ? 4.5f : 11.f)) got.push_back(a); return got;
+    };
+    const std::vector<At> A = lanes_at(from, true), B = lanes_at(to, false); if (A.empty() || B.empty()) return out;
+    float top = 10.f; for (Lane const& l : m_lanes) top = std::max(top, l.speed * MPH); const float per = 0.98f / top; auto guess = [&](unsigned l) { Vector3 const& p = m_lanes[l].p.back(); return std::max(0.f, std::hypot(p.x - to.x, p.z - to.z) - 40.f) * per; };
+    // best: when he comes to the end of this lane
+    const float FAR_ = 1e9f; std::vector<float> best(m_lanes.size(), FAR_); std::vector<int> back(m_lanes.size(), -1); std::priority_queue<std::pair<float, unsigned>, std::vector<std::pair<float, unsigned>>, std::greater<std::pair<float, unsigned>>> open; auto pace = [&](unsigned l) { return std::max(5.f, m_lanes[l].speed * MPH); };
+    float done = FAR_; int end = -1, end_from = -1; float end_s = 0.f, start_s = 0.f;
+    for (At const& a : A) { for (At const& b : B) if (a.lane == b.lane && b.s >= a.s) { const float t = (b.s - a.s) / pace(a.lane); if (t < done) { done = t; end = (int)a.lane; end_from = -2; end_s = b.s; start_s = a.s; } } const float t = (m_lanes[a.lane].length - a.s) / pace(a.lane) + a.off * 0.05f; if (t < best[a.lane]) { best[a.lane] = t; back[a.lane] = -2; open.push({ t + guess(a.lane), a.lane }); } }
+    while (!open.empty())
+    {
+        const std::pair<float, unsigned> e = open.top(); open.pop(); if (e.first >= done) break; const unsigned l = e.second; const float now = best[l]; if (e.first > now + guess(l) + 0.01f) continue;
+        for (int side = -1; side < 2; side++)
+        {
+            const int k = side < 0 ? (int)l : m_lanes[l].side[side]; if (k < 0) continue; const float t0 = now + (side < 0 ? 0.f : 1.5f);
+            for (unsigned n : m_lanes[k].next)
+            {
+                Lane const& to_ = m_lanes[n]; const float t1 = t0 + (to_.control ? 3.f : 0.f); for (At const& b : B) if (b.lane == n) { const float t = t1 + b.s / pace(n); if (t < done) { done = t; end = (int)n; end_from = (int)l; end_s = b.s; } }
+                const float t = t1 + to_.length / pace(n); if (t < best[n] - 0.001f) { best[n] = t; back[n] = (int)l; open.push({ t + guess(n), n }); }
+            }
+        }
+    }
+    if (end < 0) return out; std::vector<unsigned> way; way.push_back((unsigned)end); for (int k = end_from; k >= 0 && way.size() < 20000; k = back[k]) way.push_back((unsigned)k); std::reverse(way.begin(), way.end());
+    if (end_from != -2) for (At const& a : A) if (a.lane == way.front()) start_s = a.s;
+    for (size_t w = 0; w < way.size(); w++)
+    {
+        Lane const& l = m_lanes[way[w]]; const float a = w == 0 ? start_s : 0.f, b = w + 1 == way.size() ? end_s : l.length, v = pace(way[w]); float s = 0.f; bool any = false; auto put = [&](Vector3 const& p) { out.push_back(Vector3(p.x, v, p.z)); };
+        for (size_t i = 0; i + 1 < l.p.size(); i++)
+        {
+            const Vector3 u = l.p[i + 1] - l.p[i]; const float n = u.length(); if (n < 0.01f) continue; if (s + n < a) { s += n; continue; } if (s > b) break; if (!any) { put(l.p[i] + u * (std::max(0.f, a - s) / n)); any = true; } put(l.p[i] + u * (std::min(n, b - s) / n)); s += n;
+        }
+    }
+    // straight on needs no points
+    std::vector<Vector3> thin; for (size_t i = 0; i < out.size(); i++) { if (i > 0 && i + 1 < out.size() && !thin.empty()) { const Vector2 p(thin.back().x, thin.back().z), q(out[i].x, out[i].z), r(out[i + 1].x, out[i + 1].z), d = r - p; const float n = d.length(); if (n < 220.f && n > 0.01f && std::abs((q - p).crossProduct(d)) / n < 0.6f && (q - p).dotProduct(d) >= 0.f && thin.back().y == out[i].y) continue; if ((q - p).length() < 0.5f) continue; } thin.push_back(out[i]); } return thin;
 }
 
 float Traffic::RoadTrip(Vector3 const& from, Vector3 const& to, float& metres) const
@@ -123,14 +169,17 @@ void Traffic::Hunt(Car& c, int index, float dt)
     while (c.crumb < last && (P(c.crumb) - c.pos).dotProduct(c.dir) < 0.5f && P(c.crumb).distance(c.pos) < 30.f) c.crumb++;
     // how far behind, and where to steer
     float behind = c.pos.distance(P(c.crumb)), reach = 5.f + 0.42f * v; Vector3 to = P(last); bool set = false; { Vector3 at = c.pos; float d = 0.f; for (long k = c.crumb; k <= last; k++) { const float step = at.distance(P(k)); if (!set && d + step >= reach) { to = at + (P(k) - at) * ((reach - d) / std::max(0.1f, step)); set = true; } d += step; at = P(k); } behind = d; }
-    const float gap = behind - c.len - 5.6f; float want = std::max(0.f, m_trail_v + Math::Clamp(gap * 0.42f, -7.f, 15.f)); if (m_trail_v < 1.f && gap < 2.f) want = 0.f; want = std::min(want, c.top);
+    // how hard he tries: at first he hangs back and hopes you pull over, late in a chase he puts his bumper into yours, drops back, and does it again
+    static const float KEEP[] = { 17.f, 11.f, 5.6f, 5.6f }, CLOSE[] = { 6.f, 10.f, 15.f, 18.f }, PULL[] = { 3.2f, 4.2f, 5.2f, 5.6f };
+    if (c.push_t > 0.f) c.push_t -= dt; const bool push = c.press == 3 && c.push_t <= 0.f && m_trail_v > 9.f && behind < 40.f; const float keep = m_trail_v < 3.f ? 5.6f : push ? 1.0f : c.press == 3 ? 8.f : KEEP[c.press];
+    const float gap = behind - c.len - keep; float want = std::max(0.f, m_trail_v + Math::Clamp(gap * 0.42f, -7.f, CLOSE[c.press])); if (push && gap < 7.f) want = m_trail_v + 3.2f; if (m_trail_v < 1.f && gap < 2.f) want = 0.f; want = std::min(want, c.top);
     // round whoever is in the way
     const Vector3 flat_dir(std::cos(c.yaw), 0.f, -std::sin(c.yaw)), right(-flat_dir.z, 0.f, flat_dir.x);
     for (Obstacle const& o : m_obstacles) { if (o.car == index || o.car == -2) continue; const Vector3 d = o.at - c.pos; const float a = d.dotProduct(flat_dir), s = d.dotProduct(right); if (a < 0.f || a > 9.f + v * 1.3f || std::abs(s) > o.half_width + c.wid + 0.7f || std::abs(d.y) > 4.f) continue; to += right * (s > 0.3f ? -3.3f : 3.3f); if (a < c.len + o.half_length + 2.5f) want = std::min(want, std::max(1.5f, o.vel.dotProduct(flat_dir))); }
     Vector3 h = to - c.pos; h.y = 0.f; const float far_ = std::max(0.5f, h.length()); const float aim = std::remainder(std::atan2(-h.z, h.x) - c.yaw, Math::TWO_PI); const float bend = 2.f * std::sin(Math::Clamp(aim, -1.35f, 1.35f)) / std::max(4.f, far_);
     want = std::min(want, std::sqrt(8.5f / std::max(0.004f, std::abs(bend))));
     static const bool why = std::getenv("RIGIT_TRAFFIC_WHY") != nullptr; static float told = 0.f; told -= dt; if (why && told <= 0.f) { told = 0.25f; LOG("[RigIt|Traffic] hunt v " + TOSTRING(v) + " want " + TOSTRING(want) + " gap " + TOSTRING(gap) + " him " + TOSTRING(m_trail_v) + " straight " + TOSTRING(c.pos.distance(P(last))) + " crumb " + TOSTRING((int)(last - c.crumb)) + " bend " + TOSTRING(bend) + " dt " + TOSTRING(dt)); }
-    const float a = Math::Clamp((want - v) * 1.8f, -8.5f, 5.2f); c.v = std::max(0.f, v + a * dt); if (c.v < 0.12f && want < 0.1f) c.v = 0.f; c.brake = a; c.yaw = std::remainder(c.yaw + Math::Clamp(bend, -0.19f, 0.19f) * c.v * dt, Math::TWO_PI); c.pos += Vector3(std::cos(c.yaw), 0.f, -std::sin(c.yaw)) * (c.v * dt); c.there = m_trail_v < 0.6f && gap < 3.f; this->Stand(c, dt);
+    const float a = Math::Clamp((want - v) * 1.8f, -8.5f, PULL[c.press]); c.v = std::max(0.f, v + a * dt); if (c.v < 0.12f && want < 0.1f) c.v = 0.f; c.brake = a; c.yaw = std::remainder(c.yaw + Math::Clamp(bend, -0.19f, 0.19f) * c.v * dt, Math::TWO_PI); c.pos += Vector3(std::cos(c.yaw), 0.f, -std::sin(c.yaw)) * (c.v * dt); c.there = m_trail_v < 0.6f && gap < 3.f; this->Stand(c, dt);
 }
 
 // ---------------------------------------------------------------- off the lanes: races, and the demolition derby
@@ -195,7 +244,7 @@ bool Traffic::BackUp(Car& c)
     {
         const float hit = c.body->takeHardestHit(); if (hit > 3.f) c.hp -= hit; const Quaternion q = c.body->getRotation(); const Vector3 d = q * Vector3::UNIT_X, up = q * Vector3::UNIT_Y, u = c.body->getVelocity(); if (c.hp <= 0.f) return false; if (up.y < 0.75f) { if (c.crashed > 5.f) c.hp = 0.f; return false; }
         const float ahead = u.dotProduct(d), aside = (u - d * ahead).length(); if (c.crashed < 0.25f || (aside > 2.2f && c.crashed < 2.f) || (ahead < -3.f && c.crashed < 2.f)) return false;
-        c.yaw = std::atan2(-d.z, d.x); c.pos = c.body->getPosition(); c.pos.y = Ground(c.pos.x, c.pos.y, c.pos.z); c.v = Math::Clamp(ahead, 0.f, c.top); c.crashed = -1.f; c.crumb = -1; c.hunt_t = 0.f; c.firm_t = 1.5f; c.body->setFirm(8.f); this->Stand(c, 0.f); return true;
+        c.yaw = std::atan2(-d.z, d.x); c.pos = c.body->getPosition(); c.pos.y = Ground(c.pos.x, c.pos.y, c.pos.z); c.v = Math::Clamp(ahead, 0.f, c.top); c.crashed = -1.f; c.crumb = -1; c.hunt_t = 0.f; c.push_t = 5.f; c.firm_t = 1.5f; c.body->setFirm(8.f); this->Stand(c, 0.f); return true;
     }
     const float hit = c.body->takeHardestHit(); if (hit > 0.4f) c.hp -= hit; const Vector3 up = c.body->getRotation() * Vector3::UNIT_Y; if (c.hp <= 0.f || c.crashed < 0.55f) return false; if (up.y < 0.7f) { if (c.crashed > 6.f) c.hp = 0.f; return false; }
     if (c.body->getVelocity().length() > 3.5f && c.crashed < 2.5f) return false;
@@ -216,9 +265,10 @@ void Traffic::Units(ActorPtr const& mine, Vector3 const& me, float dt)
     std::sort(loud.begin(), loud.end());
     for (size_t k = 0; k < loud.size(); k++)
     {
-        Car& c = m_cars[loud[k].second]; if (k > 2 || loud[k].first > 900.f * 900.f) { if (c.siren) this->Quiet(c); continue; } const bool fire = c.len > 4.f; const int mode = fire ? 4 : c.wid > 1.1f ? 5 : c.lights;      // the wide one is the ambulance
+        Car& c = m_cars[loud[k].second]; if (k > 2 || loud[k].first > 420.f * 420.f) { if (c.siren) this->Quiet(c); continue; } const bool fire = c.len > 4.f; const int mode = fire ? 4 : c.wid > 1.1f ? 5 : c.lights;      // the wide one is the ambulance
         if (!c.siren || c.siren_mode != mode) { this->Quiet(c); c.siren = App::GetSoundScriptManager()->createInstance(mode == 4 ? "rigit/siren_fire" : mode == 5 ? "rigit/siren_hilo" : mode == 3 ? "rigit/siren_yelp" : "rigit/siren_wail", SoundScriptInstance::ACTOR_ID_TERRAIN_OBJECT); c.siren_mode = mode; if (c.siren) { c.siren->setGain(0.8f); c.siren->setPosition(c.pos); c.siren->start(); } }
-        if (c.siren) { c.siren->setPosition(c.pos + Vector3(0.f, 1.5f, 0.f)); }
+        // loud beside you, and a few blocks away hardly there
+        if (c.siren) { const float d = std::sqrt(loud[k].first), near_ = Math::Clamp(1.f - d / 420.f, 0.f, 1.f); c.siren->setPosition(c.pos + Vector3(0.f, 1.5f, 0.f)); c.siren->setGain(0.72f * near_ * near_); }
     }
     (void)dt;
 }

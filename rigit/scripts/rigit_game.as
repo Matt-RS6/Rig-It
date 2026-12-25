@@ -237,7 +237,7 @@ void save()
     db.setVector3("playerPos", @me == null ? streetPos(pos) : fromTruck(t, vector3(1.3f, 0, 1.6f)));
     for (int i = 0; i < 4; i++) db.setFloat("psi" + i, rig.psi[i]);
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
-    db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setString("jobHome", @jobHome() == null ? "none" : jobHome().id); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
+    db.setString("mapShow", lgPack()); db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setString("jobHome", @jobHome() == null ? "none" : jobHome().id); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
     int n = 0; lvPool.resize(0);
     for (uint i = 0; i < things.length() && n < 160; i++)
@@ -247,7 +247,7 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
-    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setFloat("radioVol", radioVol); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     // which map these places belong to. A game from before 0.4 that plays this file moves the player and leaves this line as it was: then they are places on its map
     db.setString("placed", spot(db.getVector3("playerPos")) + " " + WORLD_NO);
@@ -258,7 +258,7 @@ void load()
 {
     loadLook(db); loadPack(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     tipPath = db.exists("tipPath") ? db.getInt("tipPath") : -1; odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
-    radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); }
+    radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); } radioVol = db.exists("radioVol") ? clamp(db.getFloat("radioVol"), 0.f, 1.f) : 1.f;
     if (db.exists("hide")) { poHide = clamp(db.getFloat("hide"), 0.f, HIDE_FOR); poSeen = db.getVector3("playerPos"); } loadFun(db); loadFlats(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
     if (db.exists("duty")) duty = db.getBool("duty");
     if (db.exists("dome")) domeMode = clampI(db.getInt("dome"), 0, 2);
@@ -281,13 +281,13 @@ void load()
     if (db.exists("oil")) { rig.oil = db.getFloat("oil"); rig.oilLife = db.getFloat("oilLife"); rig.water = db.getFloat("water"); rig.clutch = db.getFloat("clutch"); rig.cap = db.getFloat("oilCap"); vector3 h = db.getVector3("heat"); rig.tWater = h.x; rig.tOil = h.y; rig.tTrans = h.z; }
     rig.fluid = db.exists("transFluid") ? db.getFloat("transFluid") : -1.f;
     for (uint i = 0; i < rep.length(); i++) rep[i] = db.exists("rep" + i) ? db.getInt("rep" + i) : 0;
-    job.type = db.getInt("jobType"); job.src = db.getInt("jobSrc"); job.dst = db.getInt("jobDst"); job.count = db.getInt("jobCount"); job.cargo = db.getString("jobCargo"); if (job.cargo == "none") job.cargo = "";
+    lgUnpack(db.exists("mapShow") ? db.getString("mapShow") : "v"); job.type = db.getInt("jobType"); job.src = db.getInt("jobSrc"); job.dst = db.getInt("jobDst"); job.count = db.getInt("jobCount"); job.cargo = db.getString("jobCargo"); if (job.cargo == "none") job.cargo = "";
     job.pay = db.getFloat("jobPay"); job.limit = db.getFloat("jobLimit"); timeLeft = db.getFloat("jobLeft"); job.first = db.getBool("jobFirst"); stage = db.getInt("jobStage");
     if (job.type == J_REPO || job.type == J_CLEAR || job.type == J_BOUNTY)          // begun again where it starts, everything is still there
     {
         stage = 1; string h = db.exists("jobHome") ? db.getString("jobHome") : ""; if (job.type != J_BOUNTY) { job.src = -1; for (uint i = 0; i < homes.length(); i++) if (homes[i].id == h) job.src = i; } if (job.src < 0 || (job.type == J_BOUNTY && job.src >= int(POLICE_AT.length()))) { Job none; job = none; stage = 0; } else { dropKeys(); startLawJob(); }
     }
-    else dropKeys();
+    else dropKeys(); if (job.type == J_TOWN && !dropGood(job.dst)) { Job none; job = none; stage = 0; }
     if (!db.exists("drainPan")) spawnItem("drain_pan", PAN_HOME(), GARAGE_YAW);
     if (!db.exists("soundTires")) { bool poor = false; for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) continue; if (holed(rig.psi[i]) || psiOf(rig.psi[i]) < 28.f || rig.cond[S_WHEEL[i]] < 0.7f) poor = true; rig.psi[i] = PSI_GOOD; rig.cond[S_WHEEL[i]] = max(rig.cond[S_WHEEL[i]], 0.9f); } if (poor) good("Four good tires, on the house. The old ones picked up far too many nails"); }
 }
@@ -330,7 +330,7 @@ void frameStep(float dt)
     objTitle = ""; objText = "";
     beginOffers();
     bool v = inputs.isKeyDown(KC_M); if (v && !vDown && screen == SCR_NONE && menuId == "") openMap(); vDown = v;
-    feet(dt); gearFrame(dt); peopleFrame(dt); natureFrame(dt); cityFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); domeFrame(dt); radioFrame(dt); selfFrame(dt); if (story) { flatsFrame(dt); leaseFrame(dt); } homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
+    feet(dt); gearFrame(dt); peopleFrame(dt); muffleFrame(); natureFrame(dt); cityFrame(dt); if (gLift.x != 0.f) lightsFrame(dt); domeFrame(dt); radioFrame(dt); selfFrame(dt); if (story) { flatsFrame(dt); leaseFrame(dt); } homesFrame(dt); shopsFrame(dt); policeFrame(dt); eventsFrame(dt); roomsFrame(dt); lvLights(); if (@me == null) updateBar();
     if ((screen != SCR_NONE) != screenWas) { screenWas = screen != SCR_NONE; console.cVarSet("rigit_screen", screenWas ? "true" : "false"); }
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();

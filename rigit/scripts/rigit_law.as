@@ -45,9 +45,9 @@ int pickStation(vector3 near_, float far)
 bool makeLawJob(Job@ j, int type, int depot, float far)
 {
     j.dst = depot; vector3 here = DEPOT_PARK[depot];
-    if (type == J_BOUNTY) { j.src = pickStation(here, far); if (j.src < 0) return false; j.dst = j.src; j.count = 1 + int(game.rangeRandom(0.f, 997.f)); j.km = flat(POLICE_AT[j.src], here) * 1.35f / 1000.f; j.pay = 260 + 34 * j.km + 45 * level(4); return true; }
+    if (type == J_BOUNTY) { j.src = pickStation(here, far); if (j.src < 0) return false; j.dst = j.src; j.count = 1 + int(game.rangeRandom(0.f, 997.f)); j.km = flat(POLICE_AT[j.src], here) * 1.35f / 1000.f; j.pay = 270 + 62 * j.km + 45 * level(4); return true; }
     j.src = pickHome(type, here, far); if (j.src < 0) return false; j.km = flat(homes[j.src].at, here) * 2.7f / 1000.f;
-    if (type == J_REPO) { j.count = 1; j.pay = 210 + 30 * j.km; } else { j.count = 3 + int(game.rangeRandom(0.f, 2.9f)); j.cargo = "crate_fragile"; j.pay = 110 + 13 * j.km + 16 * j.count; } return true;
+    if (type == J_REPO) { j.count = 1; j.pay = 220 + 58 * j.km; } else { j.count = 3 + int(game.rangeRandom(0.f, 2.9f)); j.cargo = "crate_fragile"; j.pay = 120 + 28 * j.km + 16 * j.count; } return true;
 }
 void startLawJob()
 {

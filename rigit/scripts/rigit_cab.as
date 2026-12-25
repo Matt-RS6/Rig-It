@@ -39,7 +39,7 @@ bool seatAction(string id, BeamClass@ t)
 }
 
 // ---- the radio: your own list of internet stations, see the settings
-int radioAt = 0; string radioName = ""; float radioK = 0.f, radioMuf = 0.f;
+int radioAt = 0; string radioName = ""; float radioK = 0.f, radioMuf = 0.f, radioVol = 1.f, radioTold = -9.f;
 void tuneRadio(int step)
 {
     array<string>@ L = game.radioStations(); if (L.length() == 0) { radioName = ""; game.radioTune(""); return; }
@@ -47,7 +47,8 @@ void tuneRadio(int step)
 }
 string radioText()
 {
-    if (!radioOn) return "Turn the radio on"; if (radioName == "") return "No stations. Add some under Settings, Radio"; string s = game.radioSong(); if (s.length() > 60) s = s.substr(0, 58) + "..."; return radioName + ":  " + s + "      tap: next, hold: off";
+    if (radioOn && now - radioTold < 1.6f && now >= radioTold) return "Volume " + int(radioVol * 100.f + 0.5f) + "%";
+    if (!radioOn) return "Turn the radio on"; if (radioName == "") return "No stations. Add some under Settings, Radio"; string s = game.radioSong(); if (s.length() > 60) s = s.substr(0, 58) + "..."; return radioName + ":  " + s + "      tap: next, hold: off, wheel: volume";
 }
 /// Every frame: it plays with the key on, and from outside you hear it through the doors
 void radioFrame(float dt)
@@ -56,6 +57,8 @@ void radioFrame(float dt)
     if (on) { EngineClass@ e = t.getEngine(); on = @e == null || e.hasContact() || e.isRunning(); }
     if (on && radioName == "") { tuneRadio(0); on = radioName != ""; } if (!on) { if (radioK > 0.f) { radioK = 0.f; game.radioSound(0.f, 0.f); game.radioTune(""); radioName = ""; } return; }
     bool in_ = @me != null && ownEyes(t); float d = @me != null ? 0.f : flat(pos, t.getVehiclePosition()), want = in_ ? 1.f : @me != null ? 0.55f : 0.65f * clamp(1.f - (d - 1.5f) / 22.f, 0.f, 1.f) * (cabDoorOpen(rigOf(t)) ? 1.f : 0.6f), muf = in_ ? 0.f : @me != null ? 0.25f : cabDoorOpen(rigOf(t)) ? 0.35f : 0.92f;
+    // outside the cab only what comes through glass and sheet metal: the bass, mostly
+    if (@me != null && !in_) { want = 0.42f; muf = cabDoorOpen(rigOf(t)) ? 0.45f : 0.93f; } else if (@me == null && (indoors() || @homeIn != null)) { want *= 0.45f; muf = 0.97f; } want *= radioVol;
     float k = clamp(dt * 5.f, 0.f, 1.f); radioK += (want - radioK) * k; radioMuf += (muf - radioMuf) * k; game.radioSound(max(radioK, 0.001f), radioMuf);
 }
 /// Through your own eyes, not from outside
@@ -86,6 +89,7 @@ void cabFrame(BeamClass@ t, float dt)
     if (cabAim == "dome" && edge) { domeMode = (domeMode + 1) % 3; if (domeMode == 2) domeStay = 12.f; play("click", fromTruck(t, domePlace(rigOf(t))), 0.6f); saveSoon(); }
     if (cabAim == "radio")
     {
+        float wh = ImGui::GetMouseWheel(); if (wh != 0.f && radioOn) { radioVol = clamp(radioVol + (wh > 0.f ? 0.1f : -0.1f), 0.f, 1.f); radioTold = now; play("click", fromTruck(t, CAB_RADIO), 0.25f); saveSoon(); }
         if (edge) { cabHeld = 0.f; cabFresh = true; play("click", fromTruck(t, CAB_RADIO), 0.6f); if (!radioOn) { radioOn = true; cabFresh = false; tuneRadio(0); } }
         if (down) { cabHeld += dt; if (cabFresh && cabHeld > 0.55f) { cabFresh = false; radioOn = false; play("click", fromTruck(t, CAB_RADIO), 0.6f); } }       // hold it: off
         else if (cabFresh) { cabFresh = false; tuneRadio(1); }                                                                                          // a tap: the next station

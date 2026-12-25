@@ -138,7 +138,7 @@ void runGps(float dt)
         if (@wayNode != null) { wayNode.setPosition(wayPoint()); wayNode.setVisible(true); }
     }
     if (!gpsTarget(to)) { if (routeP.length() > 0) routeP.resize(0); routeFor = vector2(-1, -1); return; }
-    if (to.distance(routeFor) > 25.f && routeWait <= 0.f) { routeWait = 1.5f; findRoute(p, to); }
+    if (to.distance(routeFor) > 25.f && routeWait <= 0.f) { routeWait = 1.5f; findWay(p, to); }
     int n = int(routeP.length()); if (n < 2) return;
     // slide along the line as you drive; off it for a moment means a new one
     float bd = 1e9f; int bi = routeAt; float run = 0.f; if (routeAt > n - 2) routeAt = n - 2;
@@ -148,7 +148,18 @@ void runGps(float dt)
         if (i >= routeAt) run += sqrt(l2); if (d < bd - 0.01f) { bd = d; bi = i; }
     }
     routeAt = bi; routeKm = (routeL[bi+1] + routeP[bi+1].distance(p)) / 1000.f;
-    routeOff = bd > 45.f ? routeOff + dt : 0.f; if (routeOff > 1.2f && routeWait <= 0.f) { routeOff = 0.f; routeWait = 3.f; findRoute(p, to); }
+    routeOff = bd > 45.f ? routeOff + dt : 0.f; if (routeOff > 1.2f && routeWait <= 0.f) { routeOff = 0.f; routeWait = 3.f; findWay(p, to); }
+    // the right road, the wrong way: turn round where you may, or go another way
+    if (@me != null && me.getSpeed() > 5.f) { vector3 v = me.getNodeVelocity(0); vector2 u = routeP[bi+1] - routeP[bi]; float l = u.length() * sqrt(v.x * v.x + v.z * v.z); routeBack = l > 0.1f && (u.x * v.x + u.y * v.z) / l < -0.6f ? routeBack + dt : 0.f; if (routeBack > 2.5f && routeWait <= 0.f) { routeBack = 0.f; routeWait = 4.f; findWay(p, to); } } else routeBack = 0.f;
+}
+/// The way a driver may take: on his own side, along one-way streets, over no median, and rather on a fast road than on a short one
+float routeBack = 0.f;
+void findWay(vector2 a, vector2 b)
+{
+    vector3 h(0, 0, 0); if (@me != null) { h = me.getNodeVelocity(0); h.y = 0.f; if (h.length() < 2.f) { h = hasFrame(me) ? fromTruck(me, vector3(0, 0, 0)) - fromTruck(me, vector3(1, 0, 0)) : vector3(0, 0, 0); h.y = 0.f; } }
+    vector3 to(b.x, 0.f, b.y); to.y = game.getGroundHeight(vector3(b.x, 3000.f, b.y)); array<vector3>@ r = game.roadRoute(pos, h, to); if (r.length() < 2) { findRoute(a, b); return; }
+    routeFor = b; routeAt = 0; int m = r.length() + 2; routeP.resize(m); routeS.resize(m); routeP[0] = a; routeS[0] = 6.f; for (int i = 0; i < m - 2; i++) { routeP[i+1] = vector2(r[i].x, r[i].z); routeS[i+1] = i == 0 ? 6.f : r[i].y; } routeP[m-1] = b; routeS[m-1] = 6.f;
+    routeL.resize(m); routeL[m-1] = 0.f; for (int i = m - 2; i >= 0; i--) routeL[i] = routeL[i+1] + routeP[i].distance(routeP[i+1]);
 }
 float routeMinutes() { float s = 0.f; for (int i = routeAt; i < int(routeP.length()) - 1; i++) s += routeP[i].distance(routeP[i+1]) / (routeS[i+1] < 5.f ? 5.f : routeS[i+1]); return s / 60.f; }
 
@@ -228,6 +239,40 @@ float heading() { return @me == null ? rot : me.getRotation() - 1.5707963f; }
 
 array<vector2> plP; array<int> plI; array<string> plT;  // places with a badge
 void place(vector3 p, int ic, string t) { plP.insertLast(v2(p)); plI.insertLast(ic); plT.insertLast(t); }
+// ---- what you want to see: whole kinds of places, or this one and that one
+const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18};
+int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : 8; }
+array<bool> lgOff(9, false); array<string> lgHid; int lgOpen = -1; float lgRoll = 0.f; bool lgShown = true; vector2 lgA, lgS;
+string placeKey(uint i) { return int(plP[i].x) + "_" + int(plP[i].y); }
+bool placeShown(uint i) { return !lgOff[kindOnMap(plI[i])] && (lgHid.length() == 0 || lgHid.find(placeKey(i)) < 0); }
+int kindsShown() { int n = 0; for (uint i = 0; i < 9; i++) if (!lgOff[i]) n++; return n; }
+string lgPack() { string s = "v"; for (uint i = 0; i < 9; i++) if (lgOff[i]) s += " " + i; for (uint i = 0; i < lgHid.length(); i++) s += " " + lgHid[i]; return s; }
+void lgUnpack(string s) { lgHid.resize(0); for (uint i = 0; i < 9; i++) lgOff[i] = false; array<string>@ f = s.split(" "); for (uint i = 1; i < f.length(); i++) if (f[i].findFirst("_") > 0) lgHid.insertLast(f[i]); else { int k = int(parseInt(f[i])); if (k >= 0 && k < 9) lgOff[k] = true; } }
+bool lgBox(vector2 a, bool on, bool half) { vector2 z = vector2(24, 24) * U; fillBox(a, z, on ? rgb(0xf5bd3a) : rgb(0x47525c), 5); color ink = rgb(0x1b2025); if (on && half) dl.AddLine(a + vector2(6, 12) * U, a + vector2(18, 12) * U, ink, 3.5f * U); else if (on) { dl.AddLine(a + vector2(5, 12) * U, a + vector2(10, 18) * U, ink, 3.5f * U); dl.AddLine(a + vector2(10, 18) * U, a + vector2(19, 6) * U, ink, 3.5f * U); } return hit(a - vector2(4, 4) * U, z + vector2(8, 8) * U); }
+void legend()
+{
+    float w = 340.f * U, row = 36.f * U; color white(1, 1, 1, 1), dim = rgb(0xa9b2ba); array<int> n(9, 0), hid(9, 0), L; array<float> D;
+    for (uint i = 0; i < plP.length(); i++) { int k = kindOnMap(plI[i]); n[k]++; if (lgHid.length() > 0 && lgHid.find(placeKey(i)) >= 0) hid[k]++; if (k == lgOpen) { float d = plP[i].distance(v2(pos)); uint at = 0; while (at < D.length() && D[at] < d) at++; D.insertAt(at, d); L.insertAt(at, int(i)); } }
+    int most = 9, rows = lgOpen < 0 ? 0 : min(most, int(L.length())); if (lgOpen >= 0 && over(lgA, lgS)) { float wh = ImGui::GetMouseWheel(); if (wh != 0.f) lgRoll -= wh * 3.f; } lgRoll = clamp(lgRoll, 0.f, float(max(0, int(L.length()) - most)));
+    lgS = vector2(w, lgShown ? 112 * U + 9 * row + rows * 30.f * U + (rows > 0 ? 8 * U : 0.f) : 52 * U); lgA = vector2(DS.x - w - 28 * U, 28 * U); fillBox(lgA, lgS, rgb(0x1b2025, 0.94f), 10); if (over(lgA, lgS)) overUi = true;
+    vector2 p = lgA + vector2(20, 12) * U; txt(F_BOLD, 24, p, white, "Show on the map"); txtRight(F_BOLD, 20, p + vector2(w - 40 * U, 3 * U), rgb(0xf5bd3a), lgShown ? "Hide" : "Open"); if (hit(lgA, vector2(w, 50 * U))) { lgShown = !lgShown; return; } if (!lgShown) return; p.y += 44 * U;
+    for (int k = 0; k < 9; k++)
+    {
+        bool on = !lgOff[k]; if (lgBox(p + vector2(0, 5 * U), on, hid[k] > 0)) { if (on && hid[k] == 0) lgOff[k] = true; else { lgOff[k] = false; for (uint i = 0; i < plP.length(); i++) if (kindOnMap(plI[i]) == k) { int h = lgHid.find(placeKey(i)); if (h >= 0) lgHid.removeAt(h); } } saveSoon(); }
+        int ic = LG_ICON[k]; vector2 c = p + vector2(48, 17) * U; if (ic >= 16) icon(ic - 16, 2, c, 28.f); else if (ic >= 10) icon(ic - 8, 1, c, 28.f); else icon(ic, 0, c, 28.f);
+        txt(F_TEXT, 21, p + vector2(72, 5) * U, on ? white : dim, LG_NAME[k]); txtRight(F_TEXT, 19, p + vector2(w - 62 * U, 6 * U), dim, "" + n[k]); bool op = lgOpen == k; vector2 m = p + vector2(w - 48 * U, 17 * U); float z = 6 * U;
+        if (n[k] > 0) { if (op) dl.AddTriangleFilled(m + vector2(-z, -z * 0.6f), m + vector2(z, -z * 0.6f), m + vector2(0, z * 0.8f), white); else dl.AddTriangleFilled(m + vector2(-z * 0.6f, -z), m + vector2(z * 0.8f, 0), m + vector2(-z * 0.6f, z), dim); }
+        if (n[k] > 0 && hit(p + vector2(34 * U, 0), vector2(w - 74 * U, row))) { lgOpen = op ? -1 : k; lgRoll = 0.f; } p.y += row;
+        if (op)
+        {
+            for (int j = 0; j < rows; j++) { int i = L[int(lgRoll) + j]; bool vis = lgHid.find(placeKey(i)) < 0; vector2 q = p + vector2(34 * U, 0); if (lgBox(q + vector2(0, 2 * U), vis && on, false)) { if (vis) lgHid.insertLast(placeKey(i)); else lgHid.removeAt(lgHid.find(placeKey(i))); lgOff[k] = false; saveSoon(); }
+                string s = plT[i]; int cut = s.findFirst(","); if (k != 0 && cut > 0) s = s.substr(0, cut); if (s.findFirst("For sale: ") == 0) s = s.substr(10); float room = w - 170 * U; while (s.length() > 4 && wide(F_TEXT, 18, s) > room) s = s.substr(0, s.length() - 4) + ".."; txt(F_TEXT, 18, q + vector2(34, 4) * U, vis && on ? white : dim, s); txtRight(F_TEXT, 17, p + vector2(w - 40 * U, 5 * U), dim, kmText(D[int(lgRoll) + j]));
+                if (hit(q + vector2(32 * U, 0), vector2(w - 110 * U, 29 * U))) { mC = plP[i]; if (zoomTo < 0.22f * U) zoomTo = 0.22f * U; zoomAt = DS * 0.5f; } p.y += 30.f * U; }
+            p.y += 8 * U;
+        }
+    }
+    vector2 b(144 * U, 38 * U); p.y += 6 * U; if (button(p, b, "All", rgb(0x39424b), white, true, 6, 20)) { lgHid.resize(0); for (uint i = 0; i < 9; i++) lgOff[i] = false; saveSoon(); } if (button(p + vector2(b.x + 12 * U, 0), b, "None", rgb(0x39424b), white, true, 6, 20)) { for (uint i = 0; i < 9; i++) lgOff[i] = true; saveSoon(); }
+}
 void listPlaces()
 {
     plP.resize(0); plI.resize(0); plT.resize(0);
@@ -235,11 +280,11 @@ void listPlaces()
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
     place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); place(gLift, 6, "Your garage");
-    for (uint i = 0; i < flats.length(); i++) place(flats[i].at, 12, (flats[i].town2 ? "Your townhome in " : flats[i].up ? "Your apartment " + flats[i].id + " in " : "Your apartment in ") + flats[i].town);
+    for (uint i = 0; i < flats.length(); i++) place(flats[i].at, 12, (flats[i].what != "" ? "Your " + flats[i].what + " in " : flats[i].town2 ? "Your townhome in " : flats[i].up ? "Your apartment " + flats[i].id + " in " : "Your apartment in ") + flats[i].town);
     // a bed for tonight: only what is near your truck
     BeamClass@ t = actorById(truckId); vector3 near_ = @t != null ? t.getVehiclePosition() : pos; for (uint i = 0; i < MOTEL_AT.length(); i++) if (flat(MOTEL_AT[i], near_) < 3300.f || flat(MOTEL_AT[i], pos) < 3300.f) place(MOTEL_AT[i], 19, "Motel in " + whereIs(MOTEL_AT[i]) + ", $35 a night");
     for (uint i = 0; i < LEASE_AT.length(); i++) if (flat(LEASE_AT[i], pos) < 6000.f) place(LEASE_AT[i], 20, upper1(lower(LEASE_NAME[i])) + ", apartments for rent");
-    for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name()); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
+    for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name() + (h.town != "" ? " in " + h.town : "")); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
 }
 
 // ---------------------------------------------------------------- the big map
@@ -255,12 +300,12 @@ void runMap(float dt)
     if (!beginScreen(dt)) { endScreen(); return; }
     float full = DS.y / 30500.f;
     // move and zoom first, then draw
-    vector2 panelA(28 * U, 28 * U), panelS(400 * U, 292 * U); bool onPanel = over(panelA, panelS) || MP.y > DS.y - 54 * U;
+    vector2 panelA(28 * U, 28 * U), panelS(400 * U, 292 * U); bool onPanel = over(panelA, panelS) || over(lgA, lgS) || MP.y > DS.y - 54 * U;
     float wh = ImGui::GetMouseWheel(); if (wh != 0.f && !onPanel) { zoomTo = clamp(zoomTo * pow(2.f, wh * 1.35f), full, 1.6f * U); zoomAt = MP; }
     vM = DS * 0.5f; vA = vector2(0, 0); vB = DS;
     if (abs(zoomTo / mS - 1.f) > 0.002f) { vC = mC; vS = mS; vector2 w = fromMap(zoomAt); mS *= pow(zoomTo / mS, clamp(dt * 14.f, 0.f, 1.f)); vS = mS; mC = w - (zoomAt - vM) / vS; }
     if (clicked) grabC = mC;
-    if (pressing && dragging && !(pressAt.x < panelA.x + panelS.x && pressAt.y < panelA.y + panelS.y)) mC = grabC - (MP - pressAt) / mS;
+    if (pressing && dragging && !(pressAt.x < panelA.x + panelS.x && pressAt.y < panelA.y + panelS.y) && !(pressAt.x > lgA.x && pressAt.y > lgA.y && pressAt.y < lgA.y + lgS.y)) mC = grabC - (MP - pressAt) / mS;
     float kx = (ImGui::IsKeyDown(KC_D) || ImGui::IsKeyDown(KC_RIGHT) ? 1.f : 0.f) - (ImGui::IsKeyDown(KC_A) || ImGui::IsKeyDown(KC_LEFT) ? 1.f : 0.f), kz = (ImGui::IsKeyDown(KC_S) || ImGui::IsKeyDown(KC_DOWN) ? 1.f : 0.f) - (ImGui::IsKeyDown(KC_W) || ImGui::IsKeyDown(KC_UP) ? 1.f : 0.f);
     mC += vector2(kx, kz) * (900.f * U * frameTime / mS); mC = vector2(clamp(mC.x, 1500, WORLD - 1500), clamp(mC.y, 1500, WORLD - 1500));
     vC = mC; vS = mS;
@@ -269,10 +314,11 @@ void runMap(float dt)
 
     takenA.resize(0); takenB.resize(0); float z = vS / U; color ink = rgb(0x23282d), pale = rgb(0xfbf8ee, 0.92f); vector2 meAt = toMap(v2(pos)); take(meAt, vector2(20, 20) * U);
     // badges claim their room first, names go where it is free
-    string tip = ""; vector2 tipAt; int snap = -1; array<vector2> bP; array<int> bI; array<float> bS;
+    string tip = ""; vector2 tipAt; int snap = -1; array<vector2> bP; array<int> bI; array<float> bS; bool few = kindsShown() <= 3;     // just these: then from far away, too
     for (uint i = 0; i < plP.length(); i++)
     {
-        if ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 19 && z < 0.04f)) continue;
+        if (!placeShown(i)) continue;
+        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 19 && z < 0.04f))) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }
@@ -304,7 +350,7 @@ void runMap(float dt)
         vector2 s = ImGui::TextSize(F_BOLD, 21 * U, tip) + vector2(24, 14) * U, a = tipAt + vector2(24 * U, -s.y * 0.5f); if (a.x + s.x > DS.x) a.x = tipAt.x - s.x - 24 * U;
         fillBox(a, s, rgb(0x1b2025, 0.95f), 6); txt(F_BOLD, 21, a + vector2(12, 6) * U, color(1, 1, 1, 1), tip);
     }
-    mapPanel(panelA, panelS);
+    mapPanel(panelA, panelS); legend();
     // scale bar and keys along the bottom
     fillBox(vector2(0, DS.y - 50 * U), vector2(DS.x, 50 * U), rgb(0x1b2025, 0.94f)); float x = 28 * U, y = DS.y - 38 * U; color dim = rgb(0xa9b2ba);
     array<string> K = {"Click", "Right click", "Wheel", "Drag", "M or Esc"}, D = {"set a waypoint", "clear it", "zoom", "move", "close"};
@@ -348,7 +394,7 @@ void drawMini()
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 260.f); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
     if (plP.length() == 0) listPlaces();
-    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);

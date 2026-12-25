@@ -103,13 +103,13 @@ string takeAction(float dt)
 string menuId = ""; string menuTitle = ""; string menuNote = "";
 array<string> menuItems, menuRight;
 int menuSel = 0;
-vector3 menuPin; bool menuPinned = false;
+vector3 menuPin; bool menuPinned = false; int pinFrame = -9;
 /// Stand still while a menu is open. The spot is taken once both feet are on the ground: while you sit in the truck the game still knows the place
 /// where you got in, and a menu that stayed open while getting out put you back there, miles away
 void standStill()
 {
     if (@me != null || game.getPersonBoarding() != 0) { menuPinned = false; return; }
-    if (!menuPinned) { menuPin = game.getPersonPosition(); menuPinned = true; }
+    if (!menuPinned || sndFrame > pinFrame + 2 || sndFrame < pinFrame) { menuPin = game.getPersonPosition(); menuPinned = true; } pinFrame = sndFrame;      // it only holds you for as long as it is asked to: the next menu may be miles from the last one
     game.setPersonPosition(menuPin);
 }
 bool menuPressed = false;    // E was pressed on a line this frame

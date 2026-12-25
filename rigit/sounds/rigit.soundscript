@@ -799,6 +799,7 @@ rigit/key
 
 rigit/tyres
 {
+	outside
 	trigger_source always_on
 	pitch_source wheel_speed_kmph
 	pitch_factors 34 0.42
@@ -809,6 +810,7 @@ rigit/tyres
 
 rigit/wind
 {
+	outside
 	trigger_source always_on
 	pitch_source air_speed_knots
 	pitch_factors 36 0.45

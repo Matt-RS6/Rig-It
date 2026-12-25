@@ -231,7 +231,7 @@ void lvOpen(int i, BeamClass@ t)
     lvTurnTo = 0.55f; lvTurn = 1.0f; lvTilt = lvTiltTo = 0.20f; lvDist = 7.f; lvDistTo = 5.7f; lvAim = 0.f; lvFocus = lvMiddle();
     for (int p = 0; p < PN_N; p++) if (p != PN_BED) movePanel(lvRig, t, p, false);                 // they shut the hood and the doors for you
     t.setParkingBrake(true); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
-    openScreen(SCR_LIVERY); lvDirty = true; play("click"); game.log("[RigIt] livery shop " + i + ", " + lv.length() + " decals on");
+    lvHold = false; openScreen(SCR_LIVERY); lvDirty = true; play("click"); game.log("[RigIt] livery shop " + i + ", " + lv.length() + " decals on");
 }
 void lvClose(bool keep)
 {
@@ -249,6 +249,17 @@ float lvPrice()
 }
 
 // ---- where things are ----
+// The truck on its springs is never quite still, and out here a place in the world comes in steps of 2 mm. Seen from close by both of them shake,
+// so all of the editor hangs on the frame as it stood, and follows only if the truck really moves
+vector3 lvO, lvX, lvY, lvZ; bool lvHold = false; float lvOffT = 0.f;
+void lvSteady(BeamClass@ t)
+{
+    vector3 o, x, y, z; frameOf(t, o, x, y, z); if (!lvHold || o.distance(lvO) > 0.25f) { lvO = o; lvX = x; lvY = y; lvZ = z; lvHold = true; return; }
+    float off = max(o.distance(lvO), max(x.distance(lvX), y.distance(lvY)) * 2.5f); if (off > 0.012f) lvOffT = 0.8f; if (lvOffT <= 0.f) return; lvOffT -= frameTime;
+    float k = clamp(frameTime * 4.f, 0.f, 1.f); lvO += (o - lvO) * k; lvX = (lvX + (x - lvX) * k).normalisedCopy(); lvY = lvY + (y - lvY) * k; lvZ = cross(lvX, lvY).normalisedCopy(); lvY = cross(lvZ, lvX).normalisedCopy();
+}
+vector3 lvFrom(vector3 l) { return lvO + lvX * l.x + lvY * l.y + lvZ * l.z; }
+vector3 lvTo(vector3 p) { vector3 d = p - lvO; return vector3(d.dotProduct(lvX), d.dotProduct(lvY), d.dotProduct(lvZ)); }
 vector3 lvMiddle() { return vector3(lvRig.tail() * 0.5f - 0.35f, 0.92f, 0); }
 vector3 lvOn(int f, float a, float b, float d) { return LF_A[f] * a + LF_B[f] * b + LF_N[f] * d; }
 vector3 lvCentre(Decal@ d) { return lvOn(d.face, d.a, d.b, d.d); }
@@ -267,17 +278,18 @@ vector2 lvInside(Decal@ d, float a, float b, bool twin)                         
 bool lvCovers(Decal@ d, int f, float a, float b, bool twin) { if ((twin && d.face < 2 ? 1 - d.face : d.face) != f) return false; vector2 p = lvInside(d, a, b, twin); float mx = 0.5f + 0.02f / d.width(), my = 0.5f + 0.02f / d.h; return abs(p.x) < mx && abs(p.y) < my; }
 bool lvMouse(BeamClass@ t, int f, float d, float &out a, float &out b)                           // the mouse on the plane of a face
 {
-    vector3 o = toTruck(t, lvEye), e = toTruck(t, lvEye + game.getScreenRay(MP)) - o; float k = e.dotProduct(LF_N[f]); if (k > -0.03f) return false;
+    vector3 o = lvTo(lvEye), r = game.getScreenRay(MP), e(r.dotProduct(lvX), r.dotProduct(lvY), r.dotProduct(lvZ)); float k = e.dotProduct(LF_N[f]); if (k > -0.03f) return false;
     vector3 p = o + e * ((d - o.dotProduct(LF_N[f])) / k); a = p.dotProduct(LF_A[f]); b = p.dotProduct(LF_B[f]); return true;
 }
-bool lvScreen(BeamClass@ t, vector3 l, vector2 &out s) { return game.getScreenPosFromWorldPos(fromTruck(t, l), s); }
+bool lvScreen(BeamClass@ t, vector3 l, vector2 &out s) { return game.getScreenPosFromWorldPos(lvFrom(l), s); }
 
 // ---- the camera ----
 void lvCamera(BeamClass@ t)
 {
+    lvSteady(t);
     float k = clamp(frameTime * 9.f, 0.f, 1.f); lvTurn += (lvTurnTo - lvTurn) * k; lvTilt += (lvTiltTo - lvTilt) * k; lvDist += (lvDistTo - lvDist) * k;
     float want = clamp((5.2f - lvDist) / 2.4f, 0.f, 1.f); lvAim += (want - lvAim) * k; vector3 aim = lvMiddle() * (1.f - lvAim) + lvFocus * lvAim; lvMid = lvMid.length() < 0.01f ? aim : lvMid + (aim - lvMid) * k;
-    vector3 off(-sin(lvTurn) * cos(lvTilt), sin(lvTilt), cos(lvTurn) * cos(lvTilt)), w = fromTruck(t, lvMid), dir = (fromTruck(t, lvMid + off) - w).normalisedCopy(); float d = lvDist;
+    vector3 off(-sin(lvTurn) * cos(lvTilt), sin(lvTilt), cos(lvTurn) * cos(lvTilt)), w = lvFrom(lvMid), dir = (lvX * off.x + lvY * off.y + lvZ * off.z).normalisedCopy(); float d = lvDist;
     vector3 a = lvLocal(lvAt, w), b = lvLocal(lvAt, w + dir) - a;                                // stay inside the bay
     if (b.x > 0.01f) d = lvLess(d, (LV_ROOM.x - a.x) / b.x); if (b.x < -0.01f) d = lvLess(d, (-LV_ROOM.x - a.x) / b.x); if (b.z > 0.01f) d = lvLess(d, (LV_ROOM.z - a.z) / b.z); if (b.z < -0.01f) d = lvLess(d, (-LV_ROOM.z - a.z) / b.z);
     if (b.y > 0.01f) d = lvLess(d, (LV_ROOM.y - a.y) / b.y); if (b.y < -0.01f) d = lvLess(d, (0.25f - a.y) / b.y); if (d < 0.6f) d = 0.6f;
@@ -459,7 +471,7 @@ int lvHandle(BeamClass@ t, Decal@ d)
 }
 void lvFrameOf(BeamClass@ t, Decal@ d)
 {
-    if ((lvEye - fromTruck(t, lvCentre(d))).dotProduct(fromTruck(t, LF_N[d.face]) - fromTruck(t, vector3(0, 0, 0))) < 0.f) return;       // it's on the side you can't see
+    if ((lvEye - lvFrom(lvCentre(d))).dotProduct(lvFrom(LF_N[d.face]) - lvO) < 0.f) return;       // it's on the side you can't see
     array<vector2> c(4); bool all = true; const array<float> X = {-0.5f, 0.5f, 0.5f, -0.5f}, Y = {-0.5f, -0.5f, 0.5f, 0.5f}; vector2 s, k; for (int i = 0; i < 4; i++) { if (lvScreen(t, lvCorner(d, X[i], Y[i]), s)) c[i] = s; else all = false; } if (!all) return;
     color dark(0, 0, 0, 0.55f), w(1,1,1,1); dl.AddPolyline(c, dark, true, 4.f * U); dl.AddPolyline(c, LV_GOLD, true, 2.f * U); int on = lvGrip != LG_NONE ? lvGrip : lvHandle(t, d);
     if (lvScreen(t, lvCorner(d, 0.f, 0.5f), s) && lvScreen(t, lvKnob(d), k)) { dl.AddLine(s, k, LV_GOLD, 2 * U); dl.AddCircleFilled(k, 11 * U, dark, 20); dl.AddCircleFilled(k, 9 * U, on == LG_TURN ? w : LV_GOLD, 20); }

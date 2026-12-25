@@ -146,6 +146,7 @@ protected:
     Ogre::Quaternion     m_seat_view = Ogre::Quaternion::IDENTITY;
     Ogre::Vector3        m_seat_eye = Ogre::Vector3::ZERO;         //!< Eye in the frame of the truck
     int                  m_seat_actor = -1;
+    Ogre::Vector3        m_head_vel = Ogre::Vector3::ZERO, m_head_push = Ogre::Vector3::ZERO, m_head_at = Ogre::Vector3::ZERO, m_head_speed = Ogre::Vector3::ZERO; float m_head_shake = 0.f, m_head_clock = 0.f; //!< Rig It: the driver's head on his neck: right, up, forward
     float                m_cam_clear = 1.f, m_squeeze = 0.f; bool m_squeezed = false; //!< Rig It: how much of the way back to the camera is free, and how far the view has gone into the player's eyes
     double                   m_truck_view[3] = {0., 0., 0.}, m_truck_view_speed[3] = {0., 0., 0.}; // Rig It: the point the outside view of a truck hangs on, steadied
     int                      m_truck_view_of = -1;

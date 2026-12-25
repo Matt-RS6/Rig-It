@@ -3,6 +3,27 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
+## Next (hotfix)
+
+### Added
+- A legend on the big map: check or uncheck whole kinds of places, or single ones, and see how far away they are
+- Every house and cabin you can walk into is for rent or for sale, at its front door
+- Deliveries in town: stores, gas stations, hospitals, motels and the police all wait for something. Every job board has them
+- In the driver's seat your head moves with the truck: back when it pulls away, forward when it brakes, out of a bend, and a crash throws you about. Settings, Controls, Head movement
+- Radio volume: look at the radio and turn the mouse wheel
+
+### Changed
+- Police start out easy: one car that keeps its distance. The longer you run, the more they want you: backup, then on your bumper, and in the end they ram. They also stop fewer people for a few miles over the limit
+- The GPS drives like you have to: on your side of the road, along one-way streets, over no median. It takes the faster road rather than the shorter one, and its time is that of the speed limits
+- Jobs pay about twice as much per mile, and the first ones are nearer
+- Sirens are much quieter a few blocks away
+- Inside a building or the cab, what is outside sounds muffled. So does the radio from outside the truck
+- The leasing agent only talks to you when you look at him, and nobody tells you about apartments when you walk by
+
+### Fixed
+- Sleeping in a motel, or opening a store's counter, could put you back where you last used a menu, blocks or miles away
+- The view and the decals in the decal shop no longer shake
+
 ## 0.4 - Activities, Festivities, and Plenty of Mischief
 
 ### Highlights
