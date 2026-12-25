@@ -5,6 +5,14 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## Next (hotfix)
 
+### Fixed
+- Things you put down on an upper floor are no longer lost when you ride down. What lies in your own apartment goes into the cabinet there, the rest waits by the elevator in the lobby
+
+### Behind the scenes
+- A release check: eight saves from 0.1 to 0.4.4 are loaded, saved and loaded again before every release, and downtown is timed
+
+## 0.4.4 (hotfix)
+
 ### Highlights
 - **Whole floors in every apartment building.** Take the elevator or the stairs and you are in a hallway, with a numbered door for every apartment, and neighbors who come and go
 

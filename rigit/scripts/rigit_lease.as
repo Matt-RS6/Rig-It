@@ -42,9 +42,19 @@ bool openFloor(int lev, int slot)
     upRoom = game.openUpstairs(lobby, UP_KIND[k], int(mixed(upTower.seed, uint(lev * 64 + slot + 7)) % 1000), slot, lieAlong(upTower, lev, 0), lieAlong(upTower, lev, 1), lieAlong(upTower, lev, 2), lieAlong(upTower, lev, 3), upTower.first + lev * STOREY, k == 3 ? 0 : floorNo(lev) * 100, upTower.walk); if (upRoom < 0) return false;
     upLev = lev; upSlot = slot; upBed = bedOf(upRoom); upFloor = game.roomPoint(upHall(), "lift"); roomTick = 0.f; flatIn = -1; return true;
 }
+/// Is it lying about up there?
+bool leftUp(vector3 p) { return upRoom >= 0 && p.y > upFloor.y - 0.5f && p.y < upFloor.y + 2.8f && flat(p, upFloor) < 45.f && game.roomAt(p) >= upRoom; }
+/// Down again. The floor goes away, so what you put down in your apartment waits in the cabinet there, and anything else beside the elevator in the lobby
+void leaveFloor()
+{
+    if (upRoom < 0) return; leaveTenant(); Flat@ f = upFlat(upTower.at, upLev, upSlot); array<ItemClass@>@ all = game.getAllItems(); array<ItemClass@> down; int kept = 0;
+    for (uint i = 0; i < all.length(); i++) { ItemClass@ a = all[i]; vector3 p = a.getPosition(); if (a.getId() == carryId || !leftUp(p)) continue; Item@ it = info(a); if (@f != null && @it != null && game.roomAt(p) == upRoom && storable(it) && cargoIds.find(a.getId()) < 0 && f.store.length() < STORE_N) { f.store.insertLast(storeLine(it)); dropItem(a.getId()); kept++; } else down.insertLast(a); }
+    game.leaveUpstairs(); upRoom = -1; flatIn = -1; roomTick = 0.f; for (uint i = 0; i < down.length(); i++) down[i].carryTo(upTower.at + vector3((i % 3) * 0.5f - 0.5f, 0.3f + (i / 9) * 0.5f, ((i / 3) % 3) * 0.5f - 0.5f), down[i].getRotation());
+    if (down.length() > 0) say("What you left up there is in the lobby, by the " + (upTower.walk ? "stairs" : "elevator"), 5.f); else if (kept > 0) say("What you put down up there is in your cabinet", 4.f);
+}
 void liftRide(bool up)
 {
-    if (!up) { if (upRoom < 0) return; leaveTenant(); standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; roomTick = 0.f; saveSoon(); return; }
+    if (!up) { if (upRoom < 0) return; standThere(upTower.at + vector3(0, 0.05f, 0)); leaveFloor(); saveSoon(); return; }
     if (!openFloor(wantLev, wantSlot)) { bad(upTower.walk ? "The door upstairs is stuck. Try again" : "The elevator is stuck. Try again"); return; }
     standThere(upFloor + vector3(0, 0.05f, 0)); turnTo3(game.roomPointLook(upHall(), "lift")); tnWait = game.rangeRandom(3.f, 12.f); if (!upTower.walk) { game.setHallDoor(1000, true); liftOpen = 2.6f; play("lift_bell", upFloor + vector3(0, 2.f, 0), 0.6f); }
     string no = doorNo(upTower, upLev, upSlot); if (@upFlat(upTower.at, upLev, upSlot) == null) say("Apartment " + no + " is on this floor, the number is on the door. The papers are by the bed", 6.f); else say("Home sweet home. Number " + no, 3.f);
@@ -114,7 +124,7 @@ bool leaseAction(string id)
 void liftChoice(int n) { if (n < 0) return; closeMenu(); if (n >= int(liftTo.length()) || @leaseOf == null) return; array<string>@ f = liftTo[n].split(" "); rideUp(leaseOf, int(parseInt(f[0])), int(parseInt(f[1]))); }
 void leaseFrame(float dt)
 {
-    if (upRoom >= 0 && darkT < 0.f && (flat(pos, upFloor) > 60.f || pos.y < upFloor.y - 2.5f || @me != null)) { bool fell = flat(pos, upFloor) < 40.f && @me == null; leaveTenant(); if (fell) standThere(upTower.at + vector3(0, 0.05f, 0)); game.leaveUpstairs(); upRoom = -1; flatIn = -1; return; }
+    if (upRoom >= 0 && darkT < 0.f && (flat(pos, upFloor) > 60.f || pos.y < upFloor.y - 2.5f || @me != null)) { bool fell = flat(pos, upFloor) < 40.f && @me == null; if (fell) standThere(upTower.at + vector3(0, 0.05f, 0)); leaveFloor(); return; }
     if (upRoom >= 0) tenantFrame(dt);
     leaseTick -= dt; if (leaseTick > 0.f || @me != null || tutStep >= 0) return; leaseTick = 0.5f;
     if (leaseTold.findFirst("in") == 0) leaseTold = "";
