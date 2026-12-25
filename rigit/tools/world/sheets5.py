@@ -156,10 +156,11 @@ MAT = {**{'side'+k: ('lap', rgb(v)) for k, v in dict(A='f2efe4', B='d8cfae', C='
        'wbrick': ('wbrick', (1., 1., 1.)), 'wbrick2': ('wtan', (1., 1., 1.)), 'wbrick3': ('wbrick', (.80, .80, .82)), 'wstone': ('wstone', (1., 1., 1.)), 'wconc': ('wconc', (1., 1., 1.)), 'wglass': ('wglass', (1., 1., 1.)), 'wglass2': ('wglass', rgb('c8b49a')), 'barnr': ('rib', rgb('8f3428')), 'barnw': ('rib', rgb('e4e0d2')), 'hay': ('flat', rgb('c8a84e')), 'bark': ('flat', rgb('5c4432')), 'leafA': ('flat', rgb('4e6c2e')), 'leafB': ('flat', rgb('6a8038')), 'leafC': ('flat', rgb('45602f')), 'leafP': ('flat', rgb('2c4a34')), 'flag': ('flat', rgb('b8322c')), 'dirt': ('flat', rgb('8c7552')), 'lampw': ('parts', (1., 1., 1.)), 'parts': ('parts', (1., 1., 1.)), 'signs': ('signs', (1., 1., 1.)), 'roads': ('roads', (1., 1., 1.)), 'siga': ('siga', (1., 1., 1.)), 'sigb': ('sigb', (1., 1., 1.)),
        # the old quarter of Westfield (arch_old.py)
        'brickd': ('brick', rgb('84493c')), 'copper': ('flat', rgb('6f9c88')), 'slate': ('shing', rgb('525c66')), 'gold': ('flat', rgb('d2a63c')), 'pool': ('flat', rgb('4a8496')), 'water': ('flat', rgb('cfe4ea')), 'flowR': ('flat', rgb('b8404a')), 'flowY': ('flat', rgb('dcb040')), 'flowW': ('flat', rgb('e6dcea'))}
-NIGHT = ('wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs', 'roads')
+MAT['guide'] = ('guide', (1., 1., 1.)); MAT['names'] = ('names', (1., 1., 1.))      # last: what is baked already counts by place
+NIGHT = ('wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs', 'roads', 'guide', 'names')
 def materials():
     M = []
-    for n in ('lap', 'rib', 'shing', 'flat', 'brick', 'asph', 'wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs', 'roads'):
+    for n in ('lap', 'rib', 'shing', 'flat', 'brick', 'asph', 'wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs', 'roads', 'guide', 'names'):
         glow = f"    pass glow\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive 0 0 0\n      scene_blend add\n      depth_write off\n      depth_func equal\n      fog_override true none\n      texture_unit\n      {{\n        texture rigit_b_{n}_n.png\n        tex_address_mode wrap\n        filtering trilinear\n      }}\n    }}\n" if n in NIGHT else ''
         M.append(f"material rigit_b_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient vertexcolour\n      diffuse vertexcolour\n      texture_unit\n      {{\n        texture rigit_b_{n}.png\n        tex_address_mode wrap\n        filtering trilinear\n      }}\n    }}\n{glow}  }}\n}}\n")
     # traffic lights: three lamps that change by themselves. a: along the bigger road, b: across it. 15 s green, 5 s yellow, 20 s red

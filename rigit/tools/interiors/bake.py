@@ -105,7 +105,7 @@ if __name__ == '__main__':
     WD, OUT = sys.argv[1], sys.argv[2]; sys.path.insert(0, WD); os.chdir(WD); from common import W, N
     SRCB, cells, SRC = pickle.load(open('rooms_src.pkl', 'rb')); H = np.load('height_roads.npy'); px = W/(N-1); SIGN = {tuple(v): k for k, v in cells.items()}; PART = {tuple(SRC[k]): (k, 0) for k in ('DOOR', 'DOORG', 'GLASSD', 'DOCK', 'GAR', 'BARN')}; PART.update({tuple(c): ('SHOP', i) for i, c in enumerate(SRC['SHOP'])})
     def hs(x, z): a = np.asarray(x)/px; b = np.asarray(z)/px; i = a.astype(int); j = b.astype(int); a = a-i; b = b-j; return H[j, i]*(1-a)*(1-b)+H[j, i+1]*a*(1-b)+H[j+1, i]*(1-a)*b+H[j+1, i+1]*a*b
-    TI = {}; TL = []; INST = []; BLD = []; done = collections.Counter(); left = collections.Counter(); names = ['']; units_n = collections.Counter()
+    import housenames; TALL_, LOW_ = housenames.of(SRCB, cells); TI = {}; TL = []; INST = []; BLD = []; done = collections.Counter(); left = collections.Counter(); names = ['']; units_n = collections.Counter()
     for n, (tag, O, ex, ez, y0, pics, solids) in enumerate(SRCB):
         if not solids or tag in ('tanks', 'water tower', 'park', 'capitol'): continue
         big = max(solids, key=lambda s: (s[1]-s[0])*(s[5]-s[4])); X, Z = np.meshgrid(np.linspace(big[0]+.1, big[1]-.1, 6), np.linspace(big[4]+.1, big[5]-.1, 6)); lm = float(hs(O[0]+X*ex[0]+Z*ez[0], O[1]+X*ex[1]+Z*ez[1]).max()-y0)
@@ -116,6 +116,7 @@ if __name__ == '__main__':
             o = [q for q in p.opens if q[4] < .1 and q[0] not in (WINDOW, PORCH)][0]; ox = sum(shop_door(o[2], o[3], o[6]))/2 if o[0] == SHOPF else o[2]; pz = z+(o[7] or 0); g = float(hs([O[0]+(x+ox)*ex[0]+(pz-.9)*ez[0]], [O[1]+(x+ox)*ex[1]+(pz-.9)*ez[1]])[0])-y0
             if not -.35 < f-g < 2.5: MISS[f'{tag}: ground at the door {"too low" if f > g else "too high"}'] += 1; continue
             if key not in TI: TI[key] = len(TL); TL.append((kind, p))
+            if kind == 'leasing': name = TALL_.get(n) or next(LOW_)
             if name not in names: names.append(name)
             got.append((TI[key], x, z, f, names.index(name), S, p)); units_n[kind] += 1
         if not got: left[tag] += 1; continue
@@ -144,7 +145,7 @@ if __name__ == '__main__':
                 if p.reach((lift[1], lift[2])): TL.append((kind, p)); break
     print(' upstairs: %d plans' % (len(TL)-n0)); assert len(TL) < 65536
     # and a list of the towers people live in, for the map
-    lease = [(names[nm], O, y0, ex, z, x) for O, ex, y0, S, rest, first, cnt in BLD for t, x, z, f, nm in INST[first:first+cnt] if TL[t][0] == 'leasing']; big = [q for q in lease if q[0] in LIVE_IN]
+    lease = [(names[nm], O, y0, ex, z, x) for O, ex, y0, S, rest, first, cnt in BLD for t, x, z, f, nm in INST[first:first+cnt] if TL[t][0] == 'leasing']; T__ = set(TALL_.values()); big = [q for q in lease if q[0] in T__]
     V = lambda q: 'vector3(%.1f, %.1f, %.1f)' % (q[1][0]+q[5]*q[3][0]-(q[4]-1.5)*q[3][1], q[2]+50, q[1][1]+q[5]*q[3][1]+(q[4]-1.5)*q[3][0])
     open(os.path.join(OUT, 'rigit_lease_at.as'), 'w').write('// Written by tools/interiors/bake.py: the front doors of the apartment towers, and the motels, for the map\nconst array<vector3> LEASE_AT = {'+', '.join(V(q) for q in big)+'};\nconst array<string> LEASE_NAME = {'+', '.join('"%s"' % q[0] for q in big)+'};\n// and the motels\nconst array<vector3> MOTEL_AT = {'+', '.join('vector3(%.1f, %.1f, %.1f)' % (B[1][0], B[4]+50, B[1][1]) for B in SRCB if B[0] == 'motel')+'};\n'); print(' leasing offices: %d, %d of them in towers' % (len(lease), len(big)))
     # ---------------------------------------------------------------- the file

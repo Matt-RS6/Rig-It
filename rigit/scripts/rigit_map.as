@@ -27,6 +27,7 @@ void initMap()
     geP.resize(ng); for (int i = 0; i < ng; i++) { geP[i] = vector2(n[o], n[o+1]); o += 2; }
     shP.resize(ns); shN.resize(ns); shI.resize(ns); shBig.resize(ns); shMid.resize(ns);
     for (int i = 0; i < ns; i++) { shP[i] = vector2(n[o], n[o+1]); shN[i] = int(n[o+2]); shBig[i] = n[o+3] > 0.5f; shI[i] = int(n[o+4]); shMid[i] = n[o+5] > 0.5f; o += 6; }
+    loadNames();
     // which pieces meet at a junction, and which run through a square
     adjAt.resize(0); adjAt.resize(nn + 1); for (int i = 0; i < ne; i++) { adjAt[geA[i] + 1]++; if (geOne[i] == 0) adjAt[geB[i] + 1]++; }
     for (int i = 0; i < nn; i++) adjAt[i+1] += adjAt[i];
@@ -184,6 +185,40 @@ void pickVisible(array<int>@ outp, float margin)
 }
 array<color> CASE = {rgb(0x8c3420), rgb(0x9c7a2c), rgb(0xb3a68f), rgb(0xc9bda9), rgb(0x8c3420), rgb(0x8a7350)}, FILL = {rgb(0xe8694a), rgb(0xf4c95c), rgb(0xfffaf0), rgb(0xffffff), rgb(0xf0a088), rgb(0xd9c49a)};
 array<float> ROADM = {11.f, 9.f, 11.f, 8.f, 6.f, 6.f}, ROADPX = {4.2f, 2.8f, 1.8f, 1.2f, 1.4f, 1.6f};
+// ---- names: every street has one (tools/world/names.py). On the map along the street, the closer you look the more of them; neighborhoods in between
+array<int> nmLine, nmName, nmClass; array<vector2> nmP; array<float> nmTurn, nmRoom; string streetNow = ""; float streetT = 0.f;
+void loadNames()
+{
+    nmLine.resize(0); nmP.resize(0); array<float>@ n = game.loadNumbers("rigit_names.txt", UI_RG); if (@n == null || n.length() < 3) return; int a = int(n[0]), b = int(n[1]), o = 2; if (int(n.length()) < 2 + a + b * 6 || a != int(mlC.length())) { game.log("[RigIt] the street names don't belong to this map"); return; }
+    nmLine.resize(a); for (int i = 0; i < a; i++) nmLine[i] = int(n[o + i]); o += a; nmP.resize(b); nmTurn.resize(b); nmName.resize(b); nmClass.resize(b); nmRoom.resize(b);
+    for (int i = 0; i < b; i++) { nmP[i] = vector2(n[o], n[o+1]); nmTurn[i] = n[o+2] * 0.001f; nmName[i] = int(n[o+3]); nmClass[i] = int(n[o+4]); nmRoom[i] = n[o+5]; o += 6; }
+}
+void drawNames(float z)
+{
+    color ink = rgb(0x2b3036), pale = rgb(0xfdfbf4, 0.95f); const array<float> FROM = {0.022f, 0.20f, 0.34f, 0.12f}, SIZE = {25.f, 21.f, 18.f, 18.f};
+    if (z > 0.055f && z < 0.30f) for (uint i = 0; i < HOOD.length(); i++)                              // the neighborhoods of Ashburn: too small from far out, in the way of the street names up close
+    {
+        vector2 c = toMap(vector2(HOOD_U[i], HOOD_V[i]) * WORLD); if (!inView(c, 60)) continue; string t = upper(HOOD[i]); float s = z < 0.1f ? 19.f : 24.f, a = clamp((z - 0.055f) * 60.f, 0.f, 1.f) * clamp((0.30f - z) * 20.f, 0.f, 1.f); vector2 h = ImGui::TextSize(F_HEAD, s * U, t) * 0.5f; if (!freeSpot(c, h)) continue; take(c, h); halo(F_HEAD, s, c, fade(rgb(0x5d5147), a), fade(pale, 0.8f * a), t, 1.8f);
+    }
+    if (z > 0.07f) for (uint i = 0; i < nmP.length(); i++) if (nmClass[i] == 4) { vector2 c = toMap(nmP[i]) + vector2(0, -26 * U); string t = ST_NAME[nmName[i]]; vector2 h = ImGui::TextSize(F_BOLD, 16 * U, t) * 0.5f + vector2(6, 3) * U; if (!inView(c, 0) || !freeSpot(c, h)) continue; take(c, h); dl.AddRectFilled(c - h, c + h, rgb(0x10683e), 4 * U); dl.AddRect(c - h, c + h, rgb(0xf4f6f0), 4 * U, 15, 1.2f * U); txtMid(F_BOLD, 16, c, rgb(0xffffff), t); }
+    for (int pass = 0; pass < 4; pass++) { int k = pass == 3 ? 2 : pass == 2 ? 3 : pass; if (z < FROM[k]) continue; for (uint i = 0; i < nmP.length(); i++)
+    {
+        if (nmClass[i] != k) continue; vector2 c = toMap(nmP[i]); if (!inView(c, 0)) continue; string t = ST_NAME[nmName[i]]; float s = SIZE[k] * (z > 0.8f ? 1.15f : 1.f); vector2 b = ImGui::TextSize(k < 2 ? F_BOLD : F_TEXT, s * U, t);
+        if (k > 0 && b.x > nmRoom[i] * vS * 1.15f) continue; float cs = abs(cos(nmTurn[i])), sn = abs(sin(nmTurn[i])); vector2 h = vector2(b.x * cs + b.y * sn, b.x * sn + b.y * cs) * 0.5f; if (!freeSpot(c, h * 0.92f)) continue; take(c, h);
+        int v0 = dl.VtxCount(); halo(k < 2 ? F_BOLD : F_TEXT, s, c, k == 0 ? rgb(0xa3261c) : ink, pale, t, 1.5f); dl.Turn(v0, c, nmTurn[i]);
+    } }
+}
+/// The street you are on, from the lines round you
+void streetFrame2(array<int>@ vis)
+{
+    if (nmLine.length() == 0) { streetNow = ""; return; } vector2 p = v2(pos); float best = 14.f; int b = -1;
+    for (uint i = 0; i < vis.length(); i++)
+    {
+        int l = vis[i]; if (nmLine[l] < 0 || p.x < mlB[l*4] - 14.f || p.y < mlB[l*4+1] - 14.f || p.x > mlB[l*4+2] + 14.f || p.y > mlB[l*4+3] + 14.f) continue;
+        for (int k = mlA[l]; k < mlA[l] + mlK[l] - 1; k++) { vector2 u = mlP[k+1] - mlP[k], w = p - mlP[k]; float q = clamp(u.dotProduct(w) / max(u.squaredLength(), 0.01f), 0.f, 1.f), d = (w - u * q).length(); if (nmLine[l] >= 0 && ST_NAME[nmLine[l]] == streetNow) d -= 3.f; if (d < best) { best = d; b = nmLine[l]; } }
+    }
+    streetNow = b < 0 ? "" : ST_NAME[b];
+}
 array<int> ORDER = {C_STREET, C_DIRT, C_ART, C_RAMP, C_STATE, C_INTER};
 void drawView(array<int>@ vis, bool mini)
 {
@@ -326,12 +361,10 @@ void runMap(float dt)
     {
         vector2 c = toMap(vector2(TOWN_U[i], TOWN_V[i]) * WORLD); if (!inView(c, 200)) continue; float s = i == 0 ? 44.f : i == 1 ? 38.f : 29.f; if (z > 0.12f) s *= 1.25f;
         float a = z > 0.6f ? 0.55f : 1.f; vector2 t = ImGui::TextSize(F_HEAD, s * U, TOWN[i]), at = c;
-        if (z < 0.12f)
-        {
-            array<vector2> spot = {vector2(0, -t.y * 0.62f), vector2(0, t.y * 0.62f), vector2(t.x * 0.5f + 12 * U, 0), vector2(-t.x * 0.5f - 12 * U, 0)}; int k = 0;
-            while (k < 4 && !freeSpot(c + spot[k], t * 0.42f)) k++;
-            at = c + spot[k < 4 ? k : 0]; dl.AddCircleFilled(c, 6.5f * U, ink, 20); dl.AddCircleFilled(c, 4.f * U, i == 1 ? rgb(0xf5bd3a) : pale, 20);
-        }
+        bool dot = z < 0.12f; int k = 0;                  // the name stands where nothing covers it: close by if it can, further out if the shops of the town are in the way
+        for (; k < 40; k++) { if (k == 0 && dot) continue; float g = 0.6f + 0.55f * ((k - 1) / 4); int d = (k - 1) % 4; vector2 o = k == 0 ? vector2(0, 0) : d < 2 ? vector2(0, (d == 0 ? -1.f : 1.f) * t.y * g) : vector2((d == 2 ? 1.f : -1.f) * (t.x * 0.5f + 12 * U + t.y * (g - 0.6f)), 0); at = c + o; if (freeSpot(at, t * 0.46f)) break; }
+        if (k == 40) at = c - vector2(0, dot ? t.y * 0.62f : 0.f);
+        if (dot) { dl.AddCircleFilled(c, 6.5f * U, ink, 20); dl.AddCircleFilled(c, 4.f * U, i == 1 ? rgb(0xf5bd3a) : pale, 20); }
         halo(F_HEAD, s, at, fade(ink, a), fade(pale, a * 0.8f), TOWN[i], 2.2f); take(at, t * 0.5f);
     }
     for (uint i = 0; i < SIGHT.length(); i++)
@@ -340,7 +373,7 @@ void runMap(float dt)
         if (!freeSpot(c, t * 0.5f)) continue; take(c, t * 0.5f); halo(F_TEXT, s, c, SIGHT_WET[i] ? rgb(0x1f4a66) : rgb(0x5a4a3a), fade(SIGHT_WET[i] ? rgb(0xbcd8e6) : pale, 0.7f), SIGHT[i], 1.4f);
     }
     for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 16) icon(bI[i] - 16, 2, bP[i], bS[i]); else if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
-    numberSigns(230.f, 40.f);
+    numberSigns(230.f, 40.f); drawNames(z);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null && flat(t.getVehiclePosition(), pos) > 12.f) { vector2 c = toMap(v2(t.getVehiclePosition())); icon(7, 0, c, 38); if (MP.distance(c) < 20 * U) { tip = "Your truck"; tipAt = c; } }
     if (markLabel != "") { vector2 c = toMap(v2(markAt)); pin(0, c, 50); if (MP.distance(c - vector2(0, 24 * U)) < 26 * U) { tip = markLabel; tipAt = c - vector2(0, 30 * U); } }
     if (hasWay) pin(1, toMap(way), 50);
@@ -391,7 +424,7 @@ void drawMini()
     float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
     ImGui::Begin("rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
-    visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 260.f); }
+    visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 260.f); streetFrame2(visMini); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
     if (plP.length() == 0) listPlaces();
     for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
@@ -402,6 +435,7 @@ void drawMini()
     vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
     vector2 to; if (gpsTarget(to) && routeP.length() > 1) { string s = kmText(routeKm * 1000.f); vector2 b = ImGui::TextSize(F_BOLD, 20 * U, s) + vector2(18, 8) * U; vector2 a(vA.x + 3 * U, vB.y - b.y - 2 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 20 * U, a + vector2(9, 4) * U, rgb(0x7db4ff), s); }
+    if (streetNow != "") { string s = streetNow; vector2 b = ImGui::TextSize(F_BOLD, 19 * U, s) + vector2(16, 7) * U; vector2 a(vB.x - b.x - 3 * U, vB.y - b.y - 3 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.88f), 4 * U); dl.AddTextSized(F_BOLD, 19 * U, a + vector2(8, 3) * U, rgb(0xf4f2ea), s); }
     dl.PopClipRect(); ImGui::End();
     vTurn = 0.f;
 }

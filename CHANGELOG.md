@@ -6,6 +6,22 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 ## Next (hotfix)
 
 ### Highlights
+- **Every street has a name.** 400 of them, on the big map when you zoom in, under the small map when you are on one, and on signs at the street corners of Ashburn
+
+### Added
+- Exits are numbered by the mile. Signs announce them half a mile or a quarter mile ahead, with the road and the town or street they lead to
+- Shields along interstates, highways and county roads, mile markers, and signs at every ramp that say which way it goes
+- Highway 1 and the avenues of Ashburn point the way to 25
+- Interstate 15 through the gorge is The Gorge Express
+- Every apartment building has a name of its own, over its door, at the leasing office and on the map
+
+### Changed
+- The names of the neighborhoods show at medium zoom, between the whole island and the street names
+- Names of towns on the map keep clear of the shops and gas stations around them
+
+## 0.4.2 (hotfix)
+
+### Highlights
 - **The map is new again, and stays this way for a long while.** Your homes, trucks and things come along, apartments are paid back once. Harbor City is now **Ashburn**, Mount Rigby is **Mount Utica**
 - **Everything you can use only answers when the dot is on it.** Boxes, beds, cabinets, switches, boards, people, doors
 

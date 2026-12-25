@@ -8,6 +8,7 @@
 #include "rigit_parts_data.as"    // removable parts (generated)
 #include "rigit_core.as"
 #include "rigit_ui.as"            // full-screen screens
+#include "rigit_street_names.as"  // written by the world tools
 #include "rigit_map.as"
 #include "rigit_item_defs.as"      // shapes and weights (generated)
 #include "rigit_items.as"
