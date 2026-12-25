@@ -37,20 +37,32 @@ bool coversWide(Rig@ r, int c)
     if (c < 2) return !r.has(slotOf(c == 0 ? "fender_R" : "fender_L"));
     string b = r.kind[S_BED]; return !closedBody(r.kind[S_CAB]) && (b == "" || stepBed(b) || b == "bed_flat" || b == "bed_fifth");
 }
-string wheelProblem(Rig@ r, int c, string k)
+/// Any wheel goes on any truck. This is what comes with it: "" if nothing
+float liftFor(string k) { return k == "wheel_33" ? 0.05f : k == "wheel_35" ? 0.10f : 0.f; }
+bool rubs(Rig@ r, string k) { return liftOf(r.kind[S_LIFT]) < liftFor(k); }
+string wheelCatch(Rig@ r, int c, string k)
 {
-    float up = liftOf(r.kind[S_LIFT]);
-    if (k == "wheel_33" && up < 0.05f) return "it rubs, fit a 2-inch lift first";
-    if (k == "wheel_35" && up < 0.10f) return "it rubs, fit a 4-inch lift first";
-    if (wideWheel(k) && !coversWide(r, c)) return "it sticks out, fit a wide flare first";
-    return "";
+    bool bare = wideWheel(k) && !coversWide(r, c); if (rubs(r, k)) return "It rubs on hard bumps without a " + (k == "wheel_33" ? "2" : "4") + "-inch lift" + (bare ? ", and it sticks out" : "");
+    return bare ? "It sticks out of the fender and throws dirt. A wide flare would cover it" : "";
 }
-/// Same thing for the shop: what this wheel needs that your truck hasn't got
-string wheelNeed(Rig@ r, string k)
+/// Same thing for the shop: it fits, but
+string wheelNote(Rig@ r, string k)
 {
-    if (k == "wheel_33" && liftOf(r.kind[S_LIFT]) < 0.05f) return "Needs a 2-inch lift"; bool low = k == "wheel_35" && liftOf(r.kind[S_LIFT]) < 0.10f, bare = false;
-    if (wideWheel(k)) for (int c = 0; c < 4; c++) if (!coversWide(r, c)) bare = true;
-    return low ? (bare ? "Needs a 4-inch lift and wide flares" : "Needs a 4-inch lift") : bare ? "Needs wide flares" : "";
+    bool bare = false; if (wideWheel(k)) for (int c = 0; c < 4; c++) if (!coversWide(r, c)) bare = true;
+    string s = rubs(r, k) ? "rubs without a " + (k == "wheel_33" ? "2" : "4") + "-inch lift" : ""; return s != "" ? "Fits, " + s + (bare ? ", sticks out" : "") : bare ? "Fits, sticks out without wide flares" : "";
+}
+float rubTime = 0.f, rubSaid = -1000.f;
+/// Driving on tires that are too big for the space: over a hard bump they hit the fender and lose rubber. Bare wide ones throw dirt at the truck
+void rubTires(Rig@ r, BeamClass@ t, float km, float speed)
+{
+    bool now_ = false; for (int c = 0; c < 4; c++)
+    {
+        int s = S_WHEEL[c], w = wheelNo(t, c); if (w < 0 || !r.has(s)) continue; string k = r.kind[s];
+        if (wideWheel(k) && !coversWide(r, c)) r.dirtMore(km * 0.012f);
+        if (speed < 2.f || !rubs(r, k)) continue; float room = 0.062f + liftOf(r.kind[S_LIFT]) + TYRE_R - wheelR(k) + (wideWheel(k) ? 0.f : 0.03f), up = toTruck(t, t.getWheelCentre(w)).y - r.slotPos(s).y;
+        if (up > room) { r.cond[s] = clamp(r.cond[s] - frameTime * 0.0012f * clamp((up - room) * 25.f, 0.2f, 1.f), 0.f, 1.f); now_ = true; }
+    }
+    rubTime = now_ ? rubTime + frameTime : 0.f; if (rubTime > 0.12f && now - rubSaid > 600.f && tutStep < 0) { rubSaid = now; say("The tires rub on the fenders. A lift kit gives them room", 5.f); }
 }
 /// More reasons why a part can't come off, "" if none
 string bodyOff(Rig@ r, BeamClass@ t, int s)
@@ -67,11 +79,6 @@ string bodyOn(Rig@ r, int s, string k)
 {
     if (s == S_BED && closedBody(r.kind[S_CAB])) return "the " + bodyWord(r.kind[S_CAB]) + " takes the whole frame, take it off to fit a bed";
     if (!suits(r, k)) return needText(r, k);
-    int c = S_WHEEL.find(s); if (c >= 0) return wheelProblem(r, c, k);
-    bool big = false;                                    // sheet metal over a wheel that is too wide for it
-    if (s == slotOf("fender_R")) big = wideWheel(r.kind[S_WHEEL[0]]); else if (s == slotOf("fender_L")) big = wideWheel(r.kind[S_WHEEL[1]]);
-    else if ((s == S_CAB && closedBody(k)) || (s == S_BED && !stepBed(k) && k != "bed_flat" && k != "bed_fifth")) big = wideWheel(r.kind[S_WHEEL[2]]) || wideWheel(r.kind[S_WHEEL[3]]);
-    if (big) return (s == S_CAB || s == S_BED ? "take the wide rear wheels off first" : "take that wide wheel off first");
     if (s == S_CAB || s == S_BED)
     {
         string cab = s == S_CAB ? k : r.kind[S_CAB], b = s == S_BED ? k : r.kind[S_BED]; int u = units(cab) + units(b);

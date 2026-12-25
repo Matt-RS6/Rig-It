@@ -2012,6 +2012,8 @@ int main(int argc, char *argv[])
             }
 #endif // USE_SOCKETW
 
+            App::GetGuiManager()->GameMainMenu.SwitchTest(dt);
+
             // Process input events
             if (dt != 0.f)
             {

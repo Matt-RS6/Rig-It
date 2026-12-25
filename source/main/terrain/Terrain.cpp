@@ -110,6 +110,8 @@ void RoR::Terrain::dispose()
         m_main_light = nullptr;
     }
 
+    m_gfx_water.reset(); // Rig It: before the objects, which take every model in the scene with them, the waves too
+
     if (m_hydrax_water != nullptr)
     {
         m_gfx_water.reset(); // TODO: Currently needed - research and get rid of this ~ only_a_ptr, 08/2018

@@ -5,6 +5,7 @@ And how fast is it downtown? Runs on the Linux test build (harness/ holds the sc
     check.py                every save, then the frame rate
     check.py 0.3 0.4.1      only the saves whose names begin like that
     check.py --fps          only the frame rate
+    check.py --switch       only going from save to save and to the menu in one running game
 Ends with OK, or with a list of what went wrong and exit code 1. Results: last.txt, one line for each release in history.csv (--log)."""
 import os, re, shutil, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROR = os.environ.get('ROR', '/home/claude/ror'); HOME = os.environ.get('RIGIT_HOME', '/home/claude/rigit-home')+'/.rigit'
@@ -63,13 +64,30 @@ def check(name, path):
         if set(homes(old))-set(homes(now)): fail(who, f'homes missing: {sorted(set(homes(old))-set(homes(now)))}')
         if turn == 2 and int(old.get('flats', 0)) != int(now.get('flats', 0)): fail(who, f"apartments: {old.get('flats')} are {now.get('flats')}")
     say('  truck', b[1], ' you', b[5], ' $'+b[6], ' things', len(items(now))+len(stores(now)), ' homes', len(homes(now)), ' apartments', now.get('flats', 0))
+def switch():
+    """One running game: from save to save, back to the menu and in again, with Escape first, the way a player does it. Everything the island puts into the scene has to come down in the right order"""
+    say('switching saves in a running game'); D = os.path.dirname(STORY)+'/'; F = ['0.4.1_harbor_city', '0.3_westfield_garage', '0.4.4_apartment_upstairs']; slots = ['rigit_story', 'rigit_story_2', 'rigit_story_3']; old = {q: (open(D+q+'.asdata', 'rb').read() if os.path.exists(D+q+'.asdata') else None) for q in slots}
+    for q, f in zip(slots, F): shutil.copy(f'{HERE}/saves/{f}.asdata', D+q+'.asdata')
+    subprocess.run('./pak.sh', shell=True, cwd=ROR, stdout=subprocess.DEVNULL); a, b, c = slots; way = [a, 'menu', b, c, a, 'menu', c, b, 'menu', 'end']
+    for p in (LOG, ALOG, HOME+'/config/RoR.cfg'):                # no settings: full vegetation, water, sky and shadows, like a new player has
+        if os.path.exists(p): os.remove(p)
+    env = dict(os.environ, HOME=os.path.dirname(HOME), LD_LIBRARY_PATH=f'{ROR}/prefix/lib:{ROR}/prefix/lib/OGRE', LIBGL_ALWAYS_SOFTWARE='1', ALSOFT_DRIVERS='null', DISPLAY=':7', LD_PRELOAD='/tmp/nogl.so', RIGIT_SWITCHTEST='12 '+' '.join(way)); x = subprocess.Popen(['Xvfb', ':7', '-screen', '0', '640x360x24', '+extension', 'GLX'], env={k: v for k, v in env.items() if k != 'LD_PRELOAD'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(2)
+    try: code = subprocess.run(['./RigIt'], cwd=os.path.join(os.path.dirname(ROR), 'rigit-test'), env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=900).returncode
+    except subprocess.TimeoutExpired: code = 'it hangs'
+    x.terminate(); x.wait(); n = read(LOG).count('switch test '); up = read(LOG).count('TERRAIN LOADING DONE'); want = sum(q in slots for q in way)
+    if code != 0 or n != len(way) or up != want: fail('switching saves', f'exit {code} after step {n} of {len(way)} ({(way+["?"])[max(n-1, 0)]}), the island came up {up} times of {want}')
+    errors('switching saves'); say(f'  {n} steps, the island {up} times, exit {code}')
+    for q, v in old.items():
+        if v is None: os.path.exists(D+q+'.asdata') and os.remove(D+q+'.asdata')
+        else: open(D+q+'.asdata', 'wb').write(v)
 if __name__ == '__main__':
     quick(); a = sys.argv[1:]; only = [q for q in a if not q.startswith('--')]; keep = STORY+'.keep'; os.path.exists(STORY) and shutil.copy(STORY, keep)
     try:
-        if '--fps' not in a:
+        if '--switch' in a or not a or a == ['--log']: switch()
+        if '--fps' not in a and '--switch' not in a:
             for f in sorted(os.listdir(HERE+'/saves')):
                 if f.endswith('.asdata') and (not only or any(f.startswith(q) for q in only)): check(f[:-7], f'{HERE}/saves/{f}')
-        if not only:
+        if not only and '--switch' not in a:
             import fps; fps.measure(run, stop, read, LOG, STORY, say, fail, HERE, '--log' in a)
     finally:
         stop(); os.path.exists(keep) and shutil.move(keep, STORY); subprocess.run('./pak.sh', shell=True, cwd=ROR, stdout=subprocess.DEVNULL)

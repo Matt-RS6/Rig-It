@@ -43,6 +43,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <sstream>
 
 using namespace RoR;
 using namespace GUI;
@@ -121,6 +122,23 @@ void GameMainMenu::PlaySave(std::string const& slot_, bool fresh)
     App::rigit_new_game->setVal(fresh);
     App::diag_preset_vehicle->setStr("");
     App::GetGameContext()->PushMessage(Message(MSG_SIM_LOAD_TERRN_REQUESTED, GAME_START_MAP));
+}
+
+void GameMainMenu::SwitchTest(float dt)
+{
+    static std::vector<std::string> todo; static float wait = 0.f, every = 0.f; static size_t at = 0; static bool known = false;
+    if (!known) { known = true; const char* e = std::getenv("RIGIT_SWITCHTEST"); if (e) { std::stringstream s(e); s >> every; std::string w; while (s >> w) todo.push_back(w); wait = every; } }
+    if (at >= todo.size()) return;
+    const bool in_game = App::app_state->getEnum<AppState>() == AppState::SIMULATION, in_menu = App::app_state->getEnum<AppState>() == AppState::MAIN_MENU;
+    if ((!in_game && !in_menu) || !m_pending_slot.empty()) return;
+    const float before = wait; wait -= std::min(dt, 0.1f);
+    if (in_game && before > 1.f && wait <= 1.f) { App::GetGameContext()->PushMessage(Message(MSG_SIM_PAUSE_REQUESTED)); App::GetGameContext()->PushMessage(Message(MSG_GUI_OPEN_MENU_REQUESTED)); }      // Escape
+    if (wait > 0.f) return;
+    const std::string what = todo[at++]; wait = (what == "menu") ? 2.f : every;
+    LogFormat("[RigIt] switch test %d of %d: %s from %s", (int)at, (int)todo.size(), what.c_str(), in_game ? "the game" : "the menu");
+    if (what == "end") App::GetGameContext()->PushMessage(Message(MSG_APP_SHUTDOWN_REQUESTED));
+    else if (what != "menu") this->PlaySave(what, false);
+    else if (in_game) { App::GetGameContext()->PushMessage(Message(MSG_SIM_UNLOAD_TERRN_REQUESTED)); App::GetGameContext()->PushMessage(Message(MSG_GUI_OPEN_MENU_REQUESTED)); }
 }
 
 void GameMainMenu::DrawSaves()

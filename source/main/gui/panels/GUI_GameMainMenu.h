@@ -36,6 +36,7 @@ namespace GUI {
 class GameMainMenu
 {
 public:
+    void             SwitchTest(float dt);         //!< Release check: RIGIT_SWITCHTEST="seconds save save menu ..." goes through saves and the menu by itself, the way the buttons do
     // This class implements hand-made keyboard focus - button count must be known for wrapping
     const float   WINDOW_WIDTH          = 200.f;
     const ImVec4  WINDOW_BG_COLOR       = ImVec4(0.1f, 0.1f, 0.1f, 0.8f);

@@ -53,10 +53,11 @@ void fitState(string k, string &out t, color &out c)
     int miss = 0, on = 0, used = 0, first = -1; float worst = 1.f;
     for (uint n = 0; n < KD_FIT[i].length(); n++) { int s = KD_FIT[i][n]; if (first < 0) first = s; if (!slotUsed(s)) continue; used++; if (!rig.has(s)) miss++; else if (rig.kind[s] == k) { on++; if (rig.cond[s] < worst) worst = rig.cond[s]; } }
     int have = lying(k); string spare = have > 0 ? ", " + have + " on hand" : "";
-    string no = closedBody(rig.kind[S_CAB]) && first == S_BED ? "your " + bodyWord(rig.kind[S_CAB]) + " takes the whole frame" : !suits(rig, k) && !(first == S_TAILGATE && !rig.has(S_BED)) ? needText(rig, k) : isWheel(k) ? wheelNeed(rig, k) : "";
-    if ((used == 0 || no != "") && on == 0) { t = no == "" ? "Your truck has no place for it" : upper(no.substr(0, 1)) + no.substr(1); c = isWheel(k) ? S_WARN : S_DIM; return; }
+    string no = closedBody(rig.kind[S_CAB]) && first == S_BED ? "your " + bodyWord(rig.kind[S_CAB]) + " takes the whole frame" : !suits(rig, k) && !(first == S_TAILGATE && !rig.has(S_BED)) ? needText(rig, k) : "";
+    if ((used == 0 || no != "") && on == 0) { t = no == "" ? "Your truck has no place for it" : upper(no.substr(0, 1)) + no.substr(1); c = S_DIM; return; }
     if (first == S_CAB || first == S_BED) { string f = fitNote(i); if (f != "" && on == 0) { t = f.substr(3, f.length() - 4); t = upper(t.substr(0, 1)) + t.substr(1); c = S_WARN; return; } }
     if (!suitsMotor(rig.kind[S_ENGINE], k)) { t = "Not for your " + lower(kindTitle(rig.kind[S_ENGINE])); c = S_DIM; return; }
+    if (isWheel(k) && on == 0) { string f = wheelNote(rig, k); if (f != "") { t = f + spare; c = S_WARN; return; } }
     if (miss > 0 && SL_OPT[first]) { t = (on > 0 ? "On " + on + " corner" + (on > 1 ? "s" : "") + ", fits " + miss + " more" : "Fits your truck") + spare; c = S_OK; return; }
     if (miss > 0) { t = (KD_FIT[i].length() > 1 ? "Missing on " + miss + " corner" + (miss > 1 ? "s" : "") : "Missing on your truck") + spare; c = have >= miss ? S_OK : S_BAD; return; }
     if (on > 0) { t = "On your truck, " + (on > 1 ? "worst at " : "") + pct(worst) + spare; c = worst < 0.25f ? S_BAD : worst < 0.5f ? S_WARN : S_OK; return; }

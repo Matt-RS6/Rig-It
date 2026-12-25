@@ -87,6 +87,7 @@ class Rig
         dyeRig(this, trim);
     }
     void paintAll(color a, color b) { for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) { c1[i] = a; c2[i] = b; } }
+    void dirtMore(float d) { for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) dirt[i] = clamp(dirt[i] + d, 0.f, 1.f); }
     void dirtAll(float d) { for (uint i = 0; i < NS; i++) dirt[i] = d; }
     float tail() const { return 3.94f + 0.48f * frame; }
     vector3 slotPos(int s) const { vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); p.y -= lift() * SL_DROP[s]; return p; }
@@ -236,6 +237,7 @@ void wearTruck(BeamClass@ t, float dt)
         if (r.has(b) && braking && speed > 1.f) r.cond[b] = clamp(r.cond[b] - km * (i < 2 ? 0.08f : 0.05f), 0.f, 1.f);
     }
     wearTires(r, t, km, speed, braking);
+    rubTires(r, t, km, speed);
     for (uint i = 0; i < NS; i++)
     {
         r.dirt[i] = clamp(r.dirt[i] + km * 0.03f, 0.f, 1.f);

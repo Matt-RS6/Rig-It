@@ -7,6 +7,7 @@ Before every release, on the Linux test build:
 It loads every save in `saves/` in the real game, waits, saves again, and loads that once more. It fails if
 
 - the story does not come up, or a script reports an error
+- the game crashes on the way from one save to another, or back to the menu, without being closed in between
 - the truck sinks, falls, rolls off or stands somewhere else than it did, or you do
 - money, homes, apartments, parts of the truck or things you own are gone
 - downtown Ashburn got slower than the limits in `fps.py`, or 25 % slower than in the release before (`history.csv`)

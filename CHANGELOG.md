@@ -5,6 +5,17 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## Next (hotfix)
 
+### Fixed
+- The game crashed when you went back to the menu, or loaded another save while playing
+
+### Changed
+- **Any wheel goes on any truck.** Wide wheels no longer need flares, 33s and 35s no longer need a lift. It has a price: tires that are too big for the space rub on hard bumps and wear faster, and wide ones that stick out throw dirt at the truck. The shop tells you before you buy
+
+### Behind the scenes
+- The release check now goes from save to save and back to the menu in one running game
+
+## 0.4.6 (hotfix)
+
 ### Highlights
 - **New exits and a green north.** Calder Falls, Sunfield, Elk Ridge and Fairhaven get their own ramps, 125 ends in a proper road, and the mountain and the hills behind the gorge are covered in woods
 

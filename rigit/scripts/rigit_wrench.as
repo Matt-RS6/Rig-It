@@ -389,7 +389,7 @@ void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
     if (@t != null) { BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel); } else dressItem(stand);
     play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pickPos, 0.6f); game.log("[RigIt] fit: " + k + " in " + SL_ID[s] + (@stand != null ? " on the stand" : ""));
     if (mount) good("Bolted to the stand. Push it where you like"); else if (@t != null && s == S_ENGINE) good("Engine in. It needs " + qt(fluidCap(r, F_OIL)) + " of oil and " + qt(fluidCap(r, F_WATER)) + " of coolant");
-    else if (@t != null && s == S_TRANS) good("Transmission in. It needs " + qt(fluidCap(r, F_TRANS)) + " of fluid"); else good(upper1(partName(r, s)) + " fitted");
+    else if (@t != null && s == S_TRANS) good("Transmission in. It needs " + qt(fluidCap(r, F_TRANS)) + " of fluid"); else { int c = S_WHEEL.find(s); string q = c >= 0 && @t != null ? wheelCatch(r, c, k) : ""; good(upper1(partName(r, s)) + " fitted" + (q == "" ? "" : ". " + q)); }
 }
 
 // ---------------------------------------------------------------- drawing
