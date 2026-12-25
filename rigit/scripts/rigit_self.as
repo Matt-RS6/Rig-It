@@ -5,7 +5,7 @@ const array<string> WEEK = {"MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"}; in
 string weekday() { return WEEK[dayCount % 7]; }
 bool weekend() { return dayCount % 7 >= 5; }
 
-float health = 1.f, healRest = 0.f, hurtShow = 0.f, awake = 0.f, yawnIn = 30.f, blinkT = -1.f, fallFast = 0.f, bumpWait = 0.f, carLook = 0.f; vector3 velWas, velSlow, bodyWas; bool rodeWas = false;
+float health = 1.f, healRest = 0.f, hurtShow = 0.f, awake = 0.f, yawnIn = 30.f, blinkT = -1.f, tiredSeen = 0.f, fallFast = 0.f, bumpWait = 0.f, carLook = 0.f; vector3 velWas, velSlow, bodyWas; bool rodeWas = false;
 void resetSelf() { health = 1.f; healRest = hurtShow = 0.f; awake = 0.f; dayCount = 4; hourWas = -1.f; blinkT = -1.f; rodeWas = false; bumpWait = 0.f; }
 /// Hours without sleep, 16 is a long day. Coffee takes the edge off
 float tired() { return clamp((awake - 14.f) / 6.f, 0.f, 1.f) * (wired > 0.f ? 0.45f : 1.f); }
@@ -50,13 +50,14 @@ void selfFrame(float dt)
 void drawSelf(float dt)
 {
     if (!story || napAt != 0 || darkT >= 0.f) return; DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_self", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
-    float t = tired(); if (t > 0.f || hurtShow > 0.f)
+    // heavy eyes: now and then the dark closes in from the edges and lifts again, slowly. It follows how tired you are instead of jumping there
+    float t = tired(); tiredSeen += (t - tiredSeen) * clamp(dt * 0.8f, 0.f, 1.f); if (abs(t - tiredSeen) < 0.002f) tiredSeen = t; float heavy = 0.f; if (blinkT >= 0.f) { blinkT += dt; float q = blinkT / 3.2f; if (q >= 1.f) blinkT = -1.f; else { heavy = sin(q * 3.1416f); heavy *= heavy; } }
+    if (tiredSeen > 0.f || hurtShow > 0.f)
     {
-        float a = 0.50f * t * t * (3.f - 2.f * t) + 0.02f * t, x = DS.x * 0.30f, y = DS.y * 0.32f; color k(0, 0, 0, a), z(0, 0, 0, 0); if (hurtShow > 0.f) { k = color(0.45f, 0.f, 0.f, max(a, hurtShow * 0.45f)); z = color(0.45f, 0.f, 0.f, 0); }
+        float e = tiredSeen, a = 0.50f * e * e * (3.f - 2.f * e) + 0.02f * e; a += heavy * e * (0.72f - a) * 0.7f; float x = DS.x * (0.30f + 0.10f * heavy * e), y = DS.y * (0.32f + 0.12f * heavy * e); color k(0, 0, 0, a), z(0, 0, 0, 0); if (hurtShow > 0.f) { k = color(0.45f, 0.f, 0.f, max(a, hurtShow * 0.45f)); z = color(0.45f, 0.f, 0.f, 0); }
         dl.AddRectGradient(vector2(0, 0), vector2(x, DS.y), k, z, z, k); dl.AddRectGradient(vector2(DS.x - x, 0), DS, z, k, k, z); dl.AddRectGradient(vector2(0, 0), vector2(DS.x, y), k, k, z, z); dl.AddRectGradient(vector2(0, DS.y - y), DS, z, z, k, k);
     }
     if (t > 0.25f) { yawnIn -= dt; if (yawnIn <= 0.f) { yawnIn = game.rangeRandom(70.f, 130.f) - 45.f * t; blinkT = 0.f; if (flashTime <= 0.f) say(t > 0.8f ? "You can barely keep your eyes open. A bed would help, or a coffee" : "It's been a long day", 3.f); } }
-    if (blinkT >= 0.f) { blinkT += dt; float len = 0.35f + 0.55f * t, k = blinkT / len; if (k >= 1.f) blinkT = -1.f; else { float shut = DS.y * 0.5f * (0.25f + 0.55f * t) * sin(k * 3.1416f); dl.AddRectFilled(vector2(0, 0), vector2(DS.x, shut), color(0, 0, 0, 1)); dl.AddRectFilled(vector2(0, DS.y - shut), DS, color(0, 0, 0, 1)); } }
     // health
     vector2 a = vector2(26 * U, DS.y - 19 * U), b = a + vector2(295 * U, 11 * U); color c = health > 0.5f ? rgb(0x6fbf5f) : health > 0.25f ? rgb(0xe8b13a) : rgb(0xd8402c); if (hurtShow > 0.f) c = color(1, 0.35f, 0.25f, 1);
     dl.AddRectFilled(a - vector2(2, 2) * U, b + vector2(2, 2) * U, rgb(0x14191d, 0.75f), 4 * U); dl.AddRectFilled(a, a + vector2(295.f * U * clamp(health, 0.f, 1.f), 11 * U), fade(c, 0.92f), 3 * U);

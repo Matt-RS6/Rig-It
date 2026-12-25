@@ -1,25 +1,27 @@
+switching saves in a running game
+  10 steps, the island 6 times, exit 0
 0.1_build31_garage
-  truck 21113.834 301.600 20428.670  you 21120.199 301.050 20427.301  $2000  things 2  homes 0  apartments 0
+  truck 21113.836 301.600 20428.670  you 21120.199 301.050 20427.301  $2000  things 2  homes 0  apartments 0
 0.2_after_tutorial
   truck 21098.473 301.582 20425.809  you 21099.000 301.050 20424.199  $168  things 4  homes 0  apartments 0
 0.2_garage
   truck 21114.072 301.583 20428.715  you 21114.600 301.050 20427.199  $2000  things 2  homes 0  apartments 0
 0.3_westfield_garage
-  truck 8823.249 121.307 24165.012  you 8820.860 122.040 24163.900  $2000  things 3  homes 1  apartments 0
+  truck 8823.250 121.308 24165.012  you 8820.860 122.040 24163.900  $2000  things 3  homes 1  apartments 0
 0.4.1_harbor_city
   truck 26119.697 87.671 18093.150  you 26120.600 88.400 18095.500  $2120  things 6  homes 1  apartments 0
 0.4.4_apartment_upstairs
   truck 21114.072 301.583 20428.715  you 26336.699 86.566 17845.900  $5000  things 4  homes 0  apartments 1
 0.4.4_halfway_through_a_job
-  truck 25538.246 86.540 16473.604  you 21120.199 301.050 20427.199  $777  things 2  homes 0  apartments 0
+  truck 25538.248 86.541 16473.604  you 21120.199 301.050 20427.199  $777  things 2  homes 0  apartments 0
 0.4.4_on_the_lift
-  truck 21114.041 301.546 20428.705  you 21120.199 301.050 20427.301  $1234  things 7  homes 0  apartments 0
+  truck 21114.043 301.546 20428.703  you 21120.199 301.050 20427.301  $1234  things 7  homes 0  apartments 0
 downtown
-  corner 0|60 fps|slowest picture 21 ms|560 batches|0.80 M triangles|0.2 ms  waiting for physics|2.
-  corner 1|60 fps|slowest picture 29 ms|457 batches|0.84 M triangles|0.7 ms  waiting for physics|3.
-  corner 2|61 fps|slowest picture 23 ms|509 batches|0.75 M triangles|0.3 ms  waiting for physics|2.
-  corner 3|61 fps|slowest picture 24 ms|423 batches|0.93 M triangles|0.5 ms  waiting for physics|2.
-  corner 4|59 fps|slowest picture 25 ms|358 batches|0.82 M triangles|1.0 ms  waiting for physics|3.
-  corner 5|68 fps|slowest picture 19 ms|437 batches|0.86 M triangles|0.1 ms  waiting for physics|2.
-  average 61 fps (16.3 ms), slowest frame 29 ms, 457 batches, 0.83 M triangles
+  corner 0|75 fps|slowest picture 20 ms|582 batches|0.81 M triangles|0.4 ms  waiting for physics|2.
+  corner 1|85 fps|slowest picture 17 ms|449 batches|0.84 M triangles|0.3 ms  waiting for physics|2.
+  corner 2|83 fps|slowest picture 16 ms|556 batches|0.76 M triangles|0.4 ms  waiting for physics|2.
+  corner 3|83 fps|slowest picture 17 ms|421 batches|0.93 M triangles|0.4 ms  waiting for physics|2.
+  corner 4|82 fps|slowest picture 17 ms|355 batches|0.82 M triangles|0.4 ms  waiting for physics|2.
+  corner 5|86 fps|slowest picture 17 ms|405 batches|0.85 M triangles|0.4 ms  waiting for physics|2.
+  average 82 fps (12.2 ms), slowest frame 20 ms, 461 batches, 0.83 M triangles
 OK

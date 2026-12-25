@@ -7,6 +7,7 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ### Fixed
 - The game crashed when you went back to the menu, or loaded another save while playing
+- The picture flickered when you were tired: that was a blink, two black bars. Now the dark edges slowly close in and open again
 
 ### Changed
 - **Any wheel goes on any truck.** Wide wheels no longer need flares, 33s and 35s no longer need a lift. It has a price: tires that are too big for the space rub on hard bumps and wear faster, and wide ones that stick out throw dirt at the truck. The shop tells you before you buy
