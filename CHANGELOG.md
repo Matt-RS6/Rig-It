@@ -77,6 +77,7 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - A front wheel can't be thrown over to a wrong angle by a bump any more, and the steering has real stops
 - The police don't give up when they touch your truck. Ramming them costs extra
 - The camera stays out of walls, ceilings and furniture indoors
+- Getting out of the truck with the roadside camera on no longer leaves the view standing at the curb
 - Loading a game could put you a few blocks from your garage if an older version of the game had used the same save. The game notices that now, and writes its saves so that they can't end up half done
 
 ## 0.3.5 (hotfix)

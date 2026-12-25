@@ -739,8 +739,8 @@ void CameraManager::NotifyVehicleChanged(ActorPtr new_vehicle)
     if (new_vehicle == nullptr)
     {
         m_cct_player_actor = nullptr;
-        if (this->m_current_behavior != CAMERA_BEHAVIOR_FIXED && this->m_current_behavior != CAMERA_BEHAVIOR_STATIC &&
-                this->m_current_behavior != CAMERA_BEHAVIOR_FREE)
+        // Rig It: also from the camera at the roadside. It would stay there and watch while you walk off
+        if (this->m_current_behavior != CAMERA_BEHAVIOR_FIXED && this->m_current_behavior != CAMERA_BEHAVIOR_FREE)
         {
             this->switchBehavior(CAMERA_BEHAVIOR_CHARACTER);
         }
