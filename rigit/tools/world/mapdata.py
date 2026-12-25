@@ -1,6 +1,6 @@
 """The in-game map: background picture, road lines, labels and the road graph for route finding.
 Run in the world work folder (needs roads.json, height_roads.npy, masks.npy, buildings.npy, out/rigit_forest_*):  python3 mapdata.py <rigit/ui folder>"""
-import sys, json, math, heapq, numpy as np, cv2
+import os, sys, json, math, heapq, numpy as np, cv2
 from shapely.geometry import LineString, Point
 from shapely.strtree import STRtree
 from common import *
@@ -13,7 +13,7 @@ label = lambda r: '' if r['name'][:3] == 'FR-' else r['name'] if r['cls'] in ('i
 
 # ------------------------------------------------------------------ the picture
 def picture(R=4096):
-    h = np.load('height.npy')          # the land before the roads were cut into it, the lines go on top
+    h = np.load('height_map.npy' if os.path.exists('height_map.npy') else 'height.npy')          # the land before the roads were cut into it, the lines go on top
     hs = cv2.GaussianBlur(cv2.resize(h, (R, R), interpolation=cv2.INTER_LINEAR), (0, 0), 1.0); px = W/R
     def ramp(v, stops):
         x = np.array([s[0] for s in stops], np.float32); out = np.zeros(v.shape+(3,), np.float32)
@@ -170,8 +170,9 @@ if __name__ == '__main__':
         p = rdp(np.array(r['xz'], float), 2.5 if r['cls'] != 'street' else 3.5); lines += [1 if r['name'] in ('SR-1', 'CR-15') and r['cls'] != 'interstate' else DIRT if r['name'][:3] == 'FR-' else CLS[r['cls']], num(r), tot, len(p), *p.min(0), *p.max(0)]; pts += p.ravel().tolist(); tot += len(p)
     sh = []; done = set()                             # shields: a place for a number every 400 m, the script picks how many of them to show
     for r in ROADS:
-        if not label(r) or (r['cls'] == 'interstate' and r['name'] in done): continue
-        done.add(r['name']); g = LineString(r['xz']); n = max(1, int(g.length//400)) if g.length > 700 else 0
+        half = (r['name'], r['name'] == 'I-75' and np.mean([p[1] for p in r['xz']]) < .55*W)       # 15 has two halves, and a number on both
+        if not label(r) or (r['cls'] == 'interstate' and half in done): continue
+        done.add(half); g = LineString(r['xz']); n = max(1, int(g.length//400)) if g.length > 700 else 0
         for i in range(n): q = g.interpolate((i+.5)*g.length/n); sh += [q.x, q.y, num(r), int(r['cls'] == 'interstate'), i, int(i == n//2)]
     # 15 runs with 125 for a mile between its two halves: it keeps its number there
     I = {n: [np.array(r['xz'], float) for r in ROADS if r['name'] == n and r['cls'] == 'interstate'] for n in ('I-75', 'I-195')}; ends = np.vstack([q[[0, -1]] for q in I['I-75']]); g = LineString(I['I-195'][0]); d = [g.project(Point(p)) for p in ends if g.distance(Point(p)) < 500]

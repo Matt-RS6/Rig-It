@@ -221,6 +221,7 @@ def roadsign(cell, r, q, side, w, h, y=1.9, out=2.2, facing=1, posts=2, clear=7)
     s = arclen(r['xz']); k = int(np.clip(np.searchsorted(s, q), 1, len(s)-1)); a, b = r['xz'][k-1], r['xz'][k]; t = (b-a)/max(np.linalg.norm(b-a), 1e-6)*facing; rt = np.array([-t[1], t[0]])*side; O = (a+b)/2+rt*(r['width']/2+r['bwidth']+out+w/2)
     if r['bridge'][k]: return False
     if (RT.query(O, 4)[0] < w/2+2.5).any() or TAKEN.query(O)[0] < clear: return False
+    if callable(cell): cell = cell()
     B_ = arch.B(); [B_.box('metal', x-.07, x+.07, -1.2, y+h*.9, 0, .12) for x in ((-w*.36, w*.36) if posts == 2 else (0,))]; B_.pic(cell, 'f', 0, 0, y, w, h, 'signs', .03); B_.quad('metal', ((-w/2, y, .13), (w/2, y, .13), (w/2, y+h, .13), (-w/2, y+h, .13)), ((0, 0), (1, 0), (1, 1), (0, 1)))
     kit(B_, O, np.array([t[1], -t[0]]), t, float(hs(O)[0])); SPOTS.append((w, h, float(O[0]), float(O[1]), float(t[0]), float(t[1]))); return True
 cen = {t: np.array(CITIES[t][:2])*W for t in CITIES}; nsg = 0
@@ -243,7 +244,9 @@ for r in ROADS:
         if not r['bridge'][min(np.searchsorted(s, q), len(s)-1)]: nsg += roadsign(SG['bb%d' % rng.integers(6)], r, q, 1, 14, 3.5, 4.5, 14, -1)
 # ---- the way onto and off the interstates: exits by the mile they are at, arrows to the ramps, route numbers, mile markers (guide.py)
 NM = pickle.load(open('names.pkl', 'rb')); LINE_ = pickle.load(open('stage3.pkl', 'rb'))[1]; MI = guide.miles(LINE_); WAYS = guide.find(ROADS, guide.flips(ROADS), LINE_); GO = {'I-95': dict(NORTH='Northshore', SOUTH='Southport'), 'I-75': dict(NORTH='Millbrook', SOUTH='Fairhaven'), 'I-195': dict(EAST='Ashburn', WEST='Cape Ironwood'), 'I-80': dict(EAST='Ashburn', WEST='Westfield')}
-town_at = lambda p: min(cen, key=lambda t: np.linalg.norm(cen[t]-p)/W-CITIES[t][3]); n0_ = nsg; OFF_ = [x for x in WAYS if x.fromi and not (x.toi and ROADS[x.b]['name'] == ROADS[x.a]['name'])]; EXNO = {}
+SAY = [((10440., 20190.), 'Elk Ridge / Stony Pass'), ((15940., 24040.), 'Sunfield  to 21'), ((20890., 17990.), 'Calder Falls'), ((20467., 17704.), 'Calder Falls'), ((14960., 26450.), 'Fairhaven')]      # the exits of late5.py serve these
+town_at0 = lambda p: next((t for q, t in SAY if np.linalg.norm(np.array(q)-p) < 900.), None) or town_near(p)
+town_near = lambda p: min(cen, key=lambda t: np.linalg.norm(cen[t]-p)/W-CITIES[t][3]); n0_ = nsg; OFF_ = [x for x in WAYS if x.fromi and not (x.toi and ROADS[x.b]['name'] == ROADS[x.a]['name'])]; EXNO = {}
 for name in ('I-95', 'I-75', 'I-195', 'I-80'):
     L_ = sorted([x for x in OFF_ if ROADS[x.a]['name'] == name], key=lambda x: guide.mile_at(MI, name, x.start)); groups = []
     for x in L_:                                         # everything that leaves for the same road within a mile and a half is one exit
@@ -259,8 +262,8 @@ for name in ('I-95', 'I-75', 'I-195', 'I-80'):
 for x in OFF_:
     r = ROADS[x.a]; L = arclen(r['xz'])[-1]; b = ROADS[x.b]
     if x.toi: text, sh = x.word+'  '+GO[b['name']][x.word], b['name']
-    elif b['cls'] == 'state' or b['name'] == 'CR-15': text, sh = ('Downtown' if b['name'] == 'CR-15' else town_at(x.start)), b['name']
-    else: text, sh = (NM['name'][x.b] if b['town'] == 'Ashburn' else town_at(x.start)), None
+    elif b['cls'] == 'state' or b['name'] == 'CR-15': text, sh = ('Downtown' if b['name'] == 'CR-15' else town_at0(x.start)), b['name']
+    else: text, sh = (NM['name'][x.b] if b['town'] == 'Ashburn' else town_at0(x.start)), None
     for q in (800, 760, 840, 720, 600, 420, 380):
         if x.sa+q < L-25 and roadsign(guide.c_exit(x.no, text, '1/2 MILE' if q > 700 else '1/4 MILE', sh), r, x.sa+q, 1, 7.2, 1.8, 3.2, 2.2, -1): nsg += 1; break
     nsg += any(roadsign(guide.c_gore(x.no), r, x.sa+q, 1, 2.8, .84, 2.4, 1.8, -1) for q in (30, 45, 60, 80))
@@ -298,7 +301,28 @@ for r in ROADS:                                          # the number of the roa
     for n in range(1, int(m.max())+1):
         for i in np.flatnonzero((m[:-1]-n)*(m[1:]-n) <= 0)[:1]: nsg += roadsign(guide.c_mile(n), r, float(s[i]), 1, .55, .82, 1.1, 1.4, -1, 1)
     if r['name'] == 'I-75' and r['xz'][:, 1].mean() < .5*W and L > 3000:
-        c_ = guide.c_text('gorge', 'THE GORGE EXPRESS', 'CALDER GORGE  -  SCENIC NEXT 9 MILES'); nsg += any(roadsign(c_, r, L-q, 1, 7.2, 1.8, 3.0, 2.4, -1) for q in (700, 800, 900, 1000, 1200))
+        c_ = guide.c_text('gorge', 'THE GORGE EXPRESS', 'CALDER GORGE  -  SCENIC NEXT 9 MILES'); nsg += any(roadsign(c_, r, L-q, 1, 7.2, 1.8, 3.0, 2.4, -1) for q in (1500, 1600, 1700, 1800, 1900))
+        north = r['xz'][-1][1] > r['xz'][0][1]; c_ = guide.c_text('no exit '+str(north), 'NEXT EXIT  %d MILES' % round((L-(900 if north else 700))/1609.344), 'MILLBROOK' if north else 'CALDER FALLS'); nsg += any(roadsign(c_, r, L-q, 1, 7.2, 1.8, 3.0, 2.4, -1) for q in ((950, 1000, 1050, 1100, 1200) if north else (300, 350, 400, 250, 500)))
+        GORGE_MI = round(L/1609.344)
+# the last way off before the gorge, where 15 runs with 125
+for r in ROADS:
+    if r['cls'] == 'interstate' and r['name'] == 'I-195' and r['xz'][0][0] > r['xz'][-1][0]:
+        s = arclen(r['xz']); q0 = float(np.interp(-19480., -r['xz'][:, 0], s)); c_ = guide.c_text('last exit', 'LAST EXIT FOR %d MILES' % GORGE_MI, 'CALDER FALLS:  STAY ON 125 EAST'); nsg += any(roadsign(c_, r, q0+q, 1, 7.2, 1.8, 3.0, 2.4, -1) for q in (60, 90, 120, 30, 160, 200))
+# ---- where you are going: the next town, both ways, behind every ramp that joins and every two miles
+STOPSAT = {n: sorted([(float(np.mean([x.mile for x in OFF_ if ROADS[x.a]['name'] == n and x.no.rstrip('AB') == str(no)])), town_at0(v).split('  ')[0].split(' / ')[0]) for (n2, no), v in EXNO.items() if n2 == n and not any(x.toi for x in OFF_ if ROADS[x.a]['name'] == n and x.no.rstrip('AB') == str(no))]) for n in GO}; nnext = 0
+for r in ROADS:
+    if r['cls'] != 'interstate' or arclen(r['xz'])[-1] < 1200: continue
+    s = arclen(r['xz']); L = s[-1]; n = r['name']; on_ = [x for x in WAYS if x.toi and ROADS[x.b] is r]; P_ = [float(s[int(np.argmin(np.linalg.norm(r['xz']-e, axis=1)))]) for e in {tuple(np.round(q['xz'][e_])) for q in ROADS if q['cls'] == 'ramp' for e_ in (0, -1) if np.linalg.norm(r['xz']-q['xz'][e_], axis=1).min() < 12.}]; want = [p-260 for p in P_]+list(np.arange(L-600, 500, -3200.)); had = []
+    for q in sorted(want, reverse=True):
+        if not 250 < q < L-150 or any(abs(q-h) < 1300 for h in had): continue
+        for dq in (0, -40, -80, 40, -130, -180, -240):
+            i = int(np.clip(np.searchsorted(s, q+dq), 2, len(s)-2)); d = -unit(r['xz'][i+1]-r['xz'][i-1]); word = guide.heading(n, d); up = word in ('NORTH', 'EAST'); m = guide.mile_at(MI, n, r['xz'][i]); T_ = [(a, t) for a, t in STOPSAT[n] if (a-m if up else m-a) > .3]; end = (float(MI[n][1].max()) if up else 0., GO[n].get(word))
+            if end[1] is None: break
+            a, t = (min(T_) if up else max(T_)) if T_ else end
+            if roadsign(lambda: guide.c_next(n, word, t, max(1, round(abs(a-m)))), r, q+dq, 1, 6.4, 1.6, 2.6, 2.2, -1): nsg += 1; nnext += 1; had.append(q+dq); break
+print(nnext, 'signs to the next town;', STOPSAT)
+for r in ROADS:                                          # from Cape Ironwood onto 125
+    if r['name'] == 'Cape Ironwood avenue' and np.linalg.norm(r['xz'][0]-np.array([5377., 19619.])) < 6: nsg += sum(any(roadsign(guide.c_way('I-195', 'EAST', 'u'), r, q, 1, 3.4, .85, 2.2, .35, -1, 2, 0.) for q in Q) for Q in ((30, 40, 50, 60), (130, 145, 115, 160)))
 # ---- at every corner in Ashburn the names of both streets, on two corners across from each other
 ncs = 0
 for c_, da, db, ka, kb in guide.crossings(ROADS, NM['one']):
@@ -327,7 +351,7 @@ for (i_, j_), t_ in tiles.items():
             for k, c in hit:
                 q = P_[k].mean(0); n = TK_[int(TT_.query([q[0]+(i_+.5)*TILE, q[2]+(j_+.5)*TILE])[1])]; w = guide.c_house(TW_[n]); nht.add(n); e_ = SRCB_[n][3]; SPOTS.append((0, n, float(q[0]+(i_+.5)*TILE), float(q[2]+(j_+.5)*TILE), float(e_[0]), float(e_[1]))); U_[k, :, 0] = w[0]+(U_[k, :, 0]-c[0])/(c[2]-c[0])*(w[2]-w[0]); U_[k, :, 1] = w[1]+(U_[k, :, 1]-c[1])/(c[3]-c[1])*(w[3]-w[1]); m_[k] = MIDX['names']
 pickle.dump(SPOTS, open('signs_at.pkl', 'wb')); print(len(nht), 'of', len(TW_), 'apartment towers with their name outside')
-print(nsg-n0_, 'signs on the way to and along the interstates,', ncs, 'corner signs; exits:', {k[0]+' '+str(k[1]): town_at(v) for k, v in EXNO.items()}); guide.G.save(OUT); guide.N.save(OUT); json.dump([[guide.number(k[0]), k[1], float(v[0]), float(v[1])] for k, v in EXNO.items()], open('exit_numbers.json', 'w'))
+print(nsg-n0_, 'signs on the way to and along the interstates,', ncs, 'corner signs; exits:', {k[0]+' '+str(k[1]): town_at0(v) for k, v in EXNO.items()}); guide.G.save(OUT); guide.N.save(OUT); json.dump([[guide.number(k[0]), k[1], float(v[0]), float(v[1])] for k, v in EXNO.items()], open('exit_numbers.json', 'w'))
 for r in ROADS:                                      # the left lane ends where the carriageway goes on as a ramp
     if r['cls'] == 'interstate' and r['one'][0]:
         for q in (190, 420): nsg += roadsign(SG['lane left'], r, q, 1, 5.2, 1.3, 2.6, 2.0, -1)
@@ -347,9 +371,7 @@ def hung(cell, r, q, w, h, y):
     s = arclen(r['xz']); k = int(np.clip(np.searchsorted(s, q), 1, len(s)-1)); a, b = r['xz'][k-1], r['xz'][k]; t = -unit(b-a) if 'unit' in globals() else -(b-a)/np.linalg.norm(b-a); f = (q-s[k-1])/(s[k]-s[k-1]); O = a+(b-a)*f
     B_ = arch.B(); [B_.box('metal', x-.05, x+.05, y+h, y+h+1.1, .02, .10) for x in (-w*.36, w*.36)]; B_.pic(cell, 'f', 0, 0, y, w, h, 'signs', .03); B_.quad('metal', ((-w/2, y, .13), (w/2, y, .13), (w/2, y+h, .13), (-w/2, y+h, .13)), ((0, 0), (1, 0), (1, 1), (0, 1))); kit(B_, O, np.array([t[1], -t[0]]), t, float(r['y'][k-1]+(r['y'][k]-r['y'][k-1])*f)); return 1
 for r in ROADS:                                      # I-195 comes out of the mountain, high over the coast, and is over: say so in time, inside the tunnel
-    if r['cls'] == 'interstate' and r['name'] == 'I-195' and r['xz'][0][0] < .2*W: nsg += hung(SG['hwy ends'], r, 920, 6.4, 1.6, 5.1)+hung(SG['hwy curve'], r, 360, 5.6, 1.4, 5.2)
-    if r['name'] == 'I-195 end' and r['xz'][0][0] < .2*W:
-        for q in np.arange(12, arclen(r['xz'])[-1]-20, 17.): nsg += roadsign(SG['chev left'], r, q, 1, 2.4, .6, 1.2, 1.2, 1, 1)
+    if r['cls'] == 'interstate' and r['name'] == 'I-195' and r['xz'][0][0] < .2*W: nsg += hung(SG['hwy ends'], r, 920, 6.4, 1.6, 5.1)+hung(SG['hwy curve'], r, 640, 5.6, 1.4, 5.2)
 print(nsg, 'signs, %.0f s' % (time.time()-T0))
 # ------------------------------------------------------------------ gas stations: one mesh, placed by the scripts' coordinates
 tobj = ['', '// buildings (generated by city5.py and street5.py)']

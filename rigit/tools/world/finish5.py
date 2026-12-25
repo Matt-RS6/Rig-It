@@ -7,7 +7,9 @@ import scipy.sparse as sp, scipy.sparse.linalg as spl
 from shapely.geometry import LineString
 from scipy.spatial.transform import Rotation
 T0 = time.time(); arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
-RD, LINE, SYSR, _, _, RAMPS, TERM, ENDS, EXITS = pickle.load(open('stage3.pkl', 'rb'))
+import sys; LATE = 'late' in sys.argv                    # late: with the roads that came after the towns, see late5.py
+if LATE: import late5
+RD, LINE, SYSR, _, _, RAMPS, TERM, ENDS, EXITS = pickle.load(open('stage3_base.pkl' if LATE else 'stage3.pkl', 'rb'))
 CLASS['state'].update(width=7.6); CLASS['arterial'].update(width=13.0); CLASS['street'].update(width=7.8)
 GM = {'state': .095, 'arterial': .075, 'street': .11}; LAM = {'state': 70., 'arterial': 50., 'street': 36.}
 
@@ -111,6 +113,7 @@ print('heights fitted, %.0f s' % (time.time()-T0))
 for c in ('state', 'arterial', 'street'): m = cls[seg[:, 0]] == c; print('  %-8s steepest %.1f%%, 99%% %.1f%%, 95%% %.1f%%; cut 99%% %.1f m, fill 99%% %.1f m' % (c, 100*g[m].max(), 100*np.percentile(g[m], 99), 100*np.percentile(g[m], 95), np.percentile((ground-y)[(cls == c) & ~wet], 99), np.percentile((y-ground)[(cls == c) & ~wet & ~over], 99)))
 kink = np.abs((y[tri[:, 2]]-y[tri[:, 1]])/d2-(y[tri[:, 1]]-y[tri[:, 0]])/d1); print('  change of grade from piece to piece: 99%% %.2f%%, worst %.2f%%' % (100*np.percentile(kink, 99), 100*kink.max()))
 
+if LATE: late5.lines(LINE, ENDS, TERM)
 # ------------------------------------------------------------------ all roads together
 ROADS = []
 def put(name, cls_, xz, y, bridge, tunnel, zone=5, town='', jn=None, divided=False, median=False):
@@ -130,12 +133,13 @@ def beside(n, p, s, least=13.8):
     c = LINE[n][0]; g = LineString(c); sc = arclen(c); u = np.array([g.project(Point(q)) for q in p]); a = np.c_[np.interp(u-2, sc, c[:, 0]), np.interp(u-2, sc, c[:, 1])]; b = np.c_[np.interp(u+2, sc, c[:, 0]), np.interp(u+2, sc, c[:, 1])]; t = b-a; t /= np.linalg.norm(t, axis=1)[:, None]; nr = np.c_[-t[:, 1], t[:, 0]]; m = (a+b)/2; r = ((p-m)*nr).sum(1); sg = np.sign(np.median(r[len(r)//3:])); r = r*sg
     want = np.maximum(r, np.where((s > 45) & (s < s[-1]-60), least, r)); k = np.ones(9)/9; pad = np.r_[np.full(4, want[0]-r[0]), want-r, np.full(4, want[-1]-r[-1])]; push = np.maximum(np.convolve(pad, k, 'valid'), want-r); push[0] = push[-1] = 0; q = p+nr*(push*sg)[:, None]; near = np.flatnonzero((r+push < 19.5) & (s < s[-1]*.7)); return q, int(near[-1]) if len(near) else 0
 from shapely.geometry import Point
+if LATE: late5.roads(ROADS, LINE, RAMPS, EXITS, put); pickle.dump((RD, LINE, SYSR, None, None, RAMPS, TERM, ENDS, EXITS), open('stage3.pkl', 'wb'))
 for r in RAMPS:
-    s = arclen(r['xz']); r['xz'], i0 = beside(r['hw'], r['xz'], s); s = arclen(r['xz']); i0 = max(i0, int(np.argmin(np.abs(s-100)))); yT = y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
+    s = arclen(r['xz']); r['xz'], i0 = beside(r['hw'], r['xz'], s); s = arclen(r['xz']); i0 = max(i0, int(np.argmin(np.abs(s-100)))); yT = r['yT'] if 'yT' in r else y[TA.query(r['pT'])[1]]; yy = yline(r['hw'], r['xz']); y0 = yy[i0]; L_ = s[-1]-s[i0]; q = np.clip(s-s[i0], 0, None)
     m0 = (yy[i0]-yy[max(i0-6, 0)])/max(s[i0]-s[max(i0-6, 0)], 1); t_ = np.linspace(0, L_, 400); a_ = np.clip(t_/110, 0, 1); b_ = .12+.88*np.clip((L_-t_)/58, 0, 1); h_ = L_/399; m1 = (yT-y0-m0*((1-a_)*b_).sum()*h_)/((a_*b_).sum()*h_); e = y0+np.interp(q, t_, np.r_[0, np.cumsum((m0*(1-a_)+m1*a_)*b_)[:-1]*h_]);      # level where it meets the road
     r['y'] = np.where(s < s[i0], yy, e); gg = hsample(r['xz']); put(r['name'], 'ramp', r['xz'], r['y'], grow((gg < .5) | (r['y']-gg > 10)), np.zeros(len(s), bool))
 for r in ENDS:
-    n = r['name'].split()[0]; s = arclen(r['xz']); yT = y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
+    n = r['name'].split()[0]; s = arclen(r['xz']); yT = r['yT'] if 'yT' in r else y[TA.query(TERM[r['term']][1])[1]]; e = r['y0']+(yT-r['y0'])*s/s[-1]; put(n.rstrip('N')+' end', 'ramp', r['xz'], e, grow(hsample(r['xz']) < .5), np.zeros(len(s), bool))
 print(len(ROADS), 'roads, %.0f km, %d points; steepest exit ramp %.1f%%' % (sum(arclen(r['xz'])[-1] for r in ROADS)/1000, sum(len(r['xz']) for r in ROADS), 100*max(np.abs(np.gradient(r['y'])/8).max() for r in RAMPS)))
 
 import planes; JUNC = planes.tilt(ROADS); pickle.dump(JUNC, open('plates.pkl', 'wb'))

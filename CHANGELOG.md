@@ -5,6 +5,29 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## Next (hotfix)
 
+### Highlights
+- **New exits and a green north.** Calder Falls, Sunfield, Elk Ridge and Fairhaven get their own ramps, 125 ends in a proper road, and the mountain and the hills behind the gorge are covered in woods
+
+### Added
+- **21 and the Gorge Express:** ramps from 21 onto 15 north and off 15 for Calder Falls, ramps to 125 both ways, and an express road from 21 and 125 straight onto 15 south
+- **Sunfield exit on 15.** The dirt road is now County Road 18, goes over 15 and meets 21
+- **Elk Ridge / Stony Pass exit on 125**
+- **Western Fairhaven exit on 80**
+- Signs on every interstate, in both directions: "To", the next town and the miles
+- "Last exit for 9 miles" before the gorge, and "Next exit 8 miles" inside it
+- Evergreen forest on Mount Utica up to a ragged tree line, brush above it, thicker woods in the northern hills, more bushes and lone trees everywhere
+
+### Changed
+- The west end of 125: the tunnel bends inside the mountain, comes out facing Cape Ironwood and becomes one regular two-way road
+- The map shows 15 along the whole gorge, "The Gorge Express" once you zoom in
+- The ground beside roads and in small towns is gravel now, it was nearly white
+
+### Fixed
+- Trucks got thrown around in tunnels: in a bend, slivers of the mountain stuck into the road
+- Nine straight walls in the land, one of them three quarters of a mile long near Sunfield
+
+## 0.4.5 (hotfix)
+
 ### Fixed
 - Things you put down on an upper floor are no longer lost when you ride down. What lies in your own apartment goes into the cabinet there, the rest waits by the elevator in the lobby
 

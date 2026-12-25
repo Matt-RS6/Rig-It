@@ -10,11 +10,12 @@ class GuideCell(sheets5.Cell): sheet = 'guide'
 class NameCell(sheets5.Cell): sheet = 'names'
 class Sheet:
     """Signs of any size on one picture; the second picture, a quarter as big, is what shines back at night"""
-    def __init__(s, kind, night): s.kind = kind; s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.x = s.y = s.h = 0; s.cells = {}; s.night = night
+    def __init__(s, kind, night): s.kind = kind; s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.x = s.y = 0; s.rows = {}; s.cells = {}; s.night = night
     def add(s, key, w, h, draw):
         if key in s.cells: return s.cells[key]
-        if s.x+w > 2048 or h > s.h and s.x > 0: s.y += s.h; s.x = 0; s.h = 0
-        s.h = max(s.h, h); assert s.y+h <= 4096, s.kind.sheet+' sheet full'; t = Image.new('RGB', (w*2, h*2)); draw(ImageDraw.Draw(t), w*2, h*2, t); s.im.paste(t.resize((w, h), Image.LANCZOS), (s.x, s.y)); s.cells[key] = s.kind(((s.x+2)/2048, (s.y+2)/4096, (s.x+w-2)/2048, (s.y+h-2)/4096)); s.x += w; return s.cells[key]
+        s.x, y = s.rows.get(h, (2048, 0))                  # a row for every height of sign
+        if s.x+w > 2048: s.x, y = 0, s.y; s.y += h; assert s.y <= 4096, s.kind.sheet+' sheet full'
+        top, s.y = s.y, y; s.rows[h] = (s.x+w, y); t = Image.new('RGB', (w*2, h*2)); draw(ImageDraw.Draw(t), w*2, h*2, t); s.im.paste(t.resize((w, h), Image.LANCZOS), (s.x, s.y)); s.cells[key] = s.kind(((s.x+2)/2048, (s.y+2)/4096, (s.x+w-2)/2048, (s.y+h-2)/4096)); s.y = top; return s.cells[key]
     def save(s, out): s.im.save(out+f'rigit_b_{s.kind.sheet}.png'); s.im.resize((1024, 2048), Image.BOX).point(lambda v: int(v*s.night)).save(out+f'rigit_b_{s.kind.sheet}_n.png')
 def fit(d, text, most, size, font=DJ):
     while d.textlength(text, font=F(font, size)) > most: size -= 2
@@ -38,10 +39,10 @@ def arrow(d, x, y, z, how):                              # in a box z x z: l r u
     a = {'r': 0, 'e': -50, 'u': -90, 'l': 180}[how]*math.pi/180; c, s = math.cos(a), math.sin(a); R = lambda p, q: (x+z*(.5+p*c-q*s), y+z*(.5+p*s+q*c)); d.polygon([R(-.42, -.09), (R(.08, -.09)), R(.08, -.28), R(.45, 0), R(.08, .28), R(.08, .09), R(-.42, .09)], fill=WHITE)
 def board(d, w, h, bg=GREEN): d.rounded_rectangle([0, 0, w-1, h-1], int(h*.10), fill=bg); d.rounded_rectangle([h*.04, h*.04, w-1-h*.04, h-1-h*.04], int(h*.08), outline=WHITE, width=max(2, int(h*.03)))
 G = Sheet(GuideCell, .42); N = Sheet(NameCell, .38)
-def c_route(name): return G.add('route '+name, 128, 128, lambda d, w, h, t: (t.paste((118, 122, 126), (0, 0, w, h)) if kind_of(name) in 'ICF' else None, shield(d, 0, 0, w, kind_of(name), number(name))))
+def c_route(name): z = 128 if name[:2] == 'I-' else 96; return G.add('route '+name, z, z, lambda d, w, h, t: (t.paste((118, 122, 126), (0, 0, w, h)) if kind_of(name) in 'ICF' else None, shield(d, 0, 0, w, kind_of(name), number(name))))
 def c_way(name, word, how):                              # 25 NORTH and an arrow
     def f(d, w, h, t): board(d, w, h); z = h*.80; shield(d, h*.12, h*.10, z, kind_of(name), number(name)); d.text((h*1.05+(w-h*2.0)/2, h*.5), word, font=fit(d, word, w-h*2.15, int(h*.46)), fill=WHITE, anchor='mm'); arrow(d, w-h*.92, h*.10, z, how)
-    return G.add(f'way {name} {word} {how}', 512, 128, f)
+    return G.add(f'way {name} {word} {how}', 384, 96, f)
 def c_exit(no, text, far, sh=None):                      # a third of a mile before it
     def f(d, w, h, t):
         board(d, w, h); d.text((h*.16, h*.23), 'EXIT '+no, font=F(DJ, int(h*.24)), fill=(250, 220, 70), anchor='lm'); d.text((w-h*.16, h*.23), far, font=F(DJ, int(h*.22)), fill=WHITE, anchor='rm'); x = h*.16
@@ -50,7 +51,7 @@ def c_exit(no, text, far, sh=None):                      # a third of a mile bef
     return G.add(f'exit {no} {text} {far} {sh}', 512, 128, f)
 def c_gore(no):
     def f(d, w, h, t): board(d, w, h); s = 'EXIT '+no; d.text(((w-h)*.5+h*.1, h*.5), s, font=fit(d, s, w-h*1.25, int(h*.56)), fill=WHITE, anchor='mm'); arrow(d, w-h*.98, h*.08, h*.84, 'e')
-    return G.add('gore '+no, 320, 96, f)
+    return G.add('gore '+no, 256, 80, f)
 def c_mile(n):
     def f(d, w, h, t): board(d, w, h); d.text((w/2, h*.22), 'MILE', font=F(DJ, int(w*.30)), fill=WHITE, anchor='mm'); d.text((w/2, h*.62), str(n), font=fit(d, str(n), w*.8, int(w*.62)), fill=WHITE, anchor='mm')
     return G.add('mile %d' % n, 64, 96, f)
@@ -58,6 +59,10 @@ def c_name(n):
     def f(d, w, h, t): d.rectangle([0, 0, w, h], fill=(14, 92, 56)); d.rectangle([2, 2, w-3, h-3], outline=WHITE, width=3); d.text((w/2, h*.52), n, font=fit(d, n, w*.92, int(h*.70)), fill=WHITE, anchor='mm')
     return N.add(n, 256, 56, f)
 def c_house(n): return N.add('house '+n, 256, 64, lambda d, w, h, t: (d.rectangle([0, 0, w, h], fill=(32, 34, 38)), d.text((w/2, h/2), n, font=fit(d, n, w*.90, int(h*.62), sheets5.ANT), fill=(222, 206, 160), anchor='mm')))
+def c_next(name, word, town, far):                        # 15 NORTH, to the next town, and how far
+    def f(d, w, h, t):
+        board(d, w, h); z = h*.78; shield(d, h*.11, h*.11, z, kind_of(name), number(name)); x = h*1.0; d.text((x, h*.27), word, font=F(DJ, int(h*.25)), fill=(250, 220, 70), anchor='lm'); d.text((w-h*.16, h*.27), '%d MI' % far, font=F(DJ, int(h*.22)), fill=WHITE, anchor='rm'); s = 'To '+town; d.text((x, h*.68), s, font=fit(d, s, w-h*.16-x, int(h*.42)), fill=WHITE, anchor='lm')
+    return G.add(f'next {name} {word} {town} {far}', 384, 96, f)
 def c_text(key, a, b, bg=GREEN):
     def f(d, w, h, t): board(d, w, h, bg); d.text((w/2, h*(.5 if not b else .38)), a, font=fit(d, a, w*.92, int(h*.44)), fill=WHITE, anchor='mm'); b and d.text((w/2, h*.76), b, font=fit(d, b, w*.92, int(h*.24)), fill=WHITE, anchor='mm')
     return G.add(key, 512, 128, f)

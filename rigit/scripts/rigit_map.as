@@ -195,7 +195,7 @@ void loadNames()
 }
 void drawNames(float z)
 {
-    color ink = rgb(0x2b3036), pale = rgb(0xfdfbf4, 0.95f); const array<float> FROM = {0.022f, 0.20f, 0.34f, 0.12f}, SIZE = {25.f, 21.f, 18.f, 18.f};
+    color ink = rgb(0x2b3036), pale = rgb(0xfdfbf4, 0.95f); const array<float> FROM = {0.075f, 0.20f, 0.34f, 0.12f}, SIZE = {25.f, 21.f, 18.f, 18.f};
     if (z > 0.055f && z < 0.30f) for (uint i = 0; i < HOOD.length(); i++)                              // the neighborhoods of Ashburn: too small from far out, in the way of the street names up close
     {
         vector2 c = toMap(vector2(HOOD_U[i], HOOD_V[i]) * WORLD); if (!inView(c, 60)) continue; string t = upper(HOOD[i]); float s = z < 0.1f ? 19.f : 24.f, a = clamp((z - 0.055f) * 60.f, 0.f, 1.f) * clamp((0.30f - z) * 20.f, 0.f, 1.f); vector2 h = ImGui::TextSize(F_HEAD, s * U, t) * 0.5f; if (!freeSpot(c, h)) continue; take(c, h); halo(F_HEAD, s, c, fade(rgb(0x5d5147), a), fade(pale, 0.8f * a), t, 1.8f);

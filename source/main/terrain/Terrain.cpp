@@ -647,7 +647,7 @@ bool RoR::Terrain::IsInTunnel(Ogre::Vector3 const& p) const
         const TunnelSeg& s = m_tunnels[idx];
         float dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, L2 = dx*dx + dz*dz + 1e-6f;
         float t = ((p.x - s.a.x)*dx + (p.z - s.a.z)*dz) / L2;
-        if (t < 0.f || t > 1.f) continue;
+        const float over = 1.5f / sqrtf(L2); if (t < -over || t > 1.f + over) continue;      // the pieces overlap: in a bend there would be a wedge of mountain between them
         float ex = p.x - (s.a.x + t*dx), ez = p.z - (s.a.z + t*dz);
         if (ex*ex + ez*ez > s.hw*s.hw) continue;
         float y = s.a.y + t*(s.b.y - s.a.y);

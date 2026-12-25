@@ -14,6 +14,7 @@ for name, id_ in SETS.items():
     nrm = L(id_, 'NormalGL'); disp = L(id_, 'Displacement', 'L')
     ds = np.dstack([col*(0.55+0.45*ao[..., None]), (1-rough)**2*0.6])
     nh = np.dstack([nrm, disp])
+    if name == 'urban': ds[..., :3] *= (.66, .625, .57)      # as it comes it is nearly white in the sun: dusty gravel instead
     Image.fromarray((ds*255+.5).astype(np.uint8), 'RGBA').save(OUT+f'rigit_world_{name}_ds.png')
     Image.fromarray((nh*255+.5).astype(np.uint8), 'RGBA').save(OUT+f'rigit_world_{name}_nh.png')
     print(name, '<-', id_)
