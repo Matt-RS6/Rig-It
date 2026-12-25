@@ -511,7 +511,7 @@ bool Interiors::Block(int room, float& x0, float& x1, float& z0, float& z1, floa
 /// what: 0 width of the front, 1 depth, 2 how high the first floor above the street level is, 3 how many floors there are from there up, 4 the angle its front looks (radians, 0 = +x, turning towards +z)
 float Interiors::BlockSize(int room, int what) const
 {
-    float x0, x1, z0, z1, top; if (!this->Block(room, x0, x1, z0, z1, top)) return 0.f; const float STOREY = 3.2f; float ground = 6.4f, n = std::round((top - ground) / STOREY); const std::string name = this->NameOf(room); const bool tower = name == "MERIDIAN HOUSE" || name == "LAKE STREET TOWER";      // the names over the doors of towers, see bake.py
+    float x0, x1, z0, z1, top; if (!this->Block(room, x0, x1, z0, z1, top)) return 0.f; const float STOREY = 3.2f; float ground = 6.4f, n = std::round((top - ground) / STOREY); const std::string name = this->NameOf(room); const std::string last = name.substr(name.rfind(' ') + 1); bool tower = false; for (const char* t : { "TOWER", "HOUSE", "HEIGHTS", "PLACE", "POINT", "PLAZA" }) tower = tower || last == t;      // only towers have these in their names, see world/housenames.py
     if (this->KindOf(room) == "apartments") { ground = 3.5f; n = (top - .7f - ground) / STOREY; } else if (this->KindOf(room) == "flats") { ground = 3.5f; n = (top - 1.f - ground) / STOREY; } else if (!tower) { ground = 4.4f; n = (top - 1.f - ground) / STOREY; }
     Building const& b = m_buildings[m_unit_building[room]]; switch (what) { case 0: return x1 - x0; case 1: return z1 - z0; case 2: return ground; case 3: return std::floor(n + .1f); case 4: return std::atan2(-b.ex.x, b.ex.y); default: return 0.f; }
 }
