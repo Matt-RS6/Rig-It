@@ -37,16 +37,19 @@ void tieFrame(float dt)
         if (it.how == "bed" && !it.tied.has(S_BED) && !closedBody(it.tied.kind[S_CAB])) untie(things[i]);
     }
 }
+/// What straps go round: anything but a car, and other straps
+bool strapped(ItemClass@ a) { return a.getKind() != "straps" && a.getKind().findFirst("car_") != 0; }
+bool dotOnLoad(BeamClass@ t) { for (uint i = 0; i < things.length(); i++) if (things[i].getId() != carryId && strapped(things[i]) && !isTied(things[i]) && inBed(t, things[i].getPosition()) && hitItem(things[i]) >= 0.f) return true; return false; }
 /// How many things lie loose on it, and how many are tied down
 int countLoad(BeamClass@ t, bool tied_)
 {
-    int n = 0; for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId || things[i].getKind().findFirst("car_") == 0) continue; Item@ it = info(things[i]); if (it.how == "spare" || (@it.tied != null) != tied_ || !inBed(t, things[i].getPosition())) continue; n++; }
+    int n = 0; for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId || !strapped(things[i])) continue; Item@ it = info(things[i]); if (it.how == "spare" || (@it.tied != null) != tied_ || !inBed(t, things[i].getPosition())) continue; n++; }
     return n;
 }
 void strapLoad(BeamClass@ t)
 {
     Rig@ r = rigOf(t); int n = 0;
-    for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId || things[i].getKind().findFirst("car_") == 0 || isTied(things[i]) || !inBed(t, things[i].getPosition())) continue; tie(things[i], r, t, "bed"); n++; }
+    for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId || !strapped(things[i]) || isTied(things[i]) || !inBed(t, things[i].getPosition())) continue; tie(things[i], r, t, "bed"); n++; }
     if (n == 0) return; if (carriedKind() == "straps") destroyCarried(); playFor("ratchet", 1.1f, pos + fwd * 0.6f, 0.8f); good("Strapped down. It isn't going anywhere"); saveSoon();
 }
 void unstrapLoad(BeamClass@ t)
@@ -75,8 +78,8 @@ void offerTies(BeamClass@ t)
 {
     if (@t == null || !hasFrame(t) || abs(t.getSpeed()) > 0.4f) return; Rig@ r = rigOf(t); vector3 l = toTruck(t, pos); string k = carriedKind();
     bool near = l.x > r.tail() - 3.4f && l.x < r.tail() + 1.5f && abs(l.z) < 2.0f;
-    if (near && k == "straps") { int n = countLoad(t, false); if (n > 0) offer("strap", "Strap the load down (" + n + ")", 0.9f, 0.7f); else sideHint = "Put something in the bed first"; }
-    if (!atTail(r, l) || upOnLift(t)) return; vector3 at = fromTruck(t, sparePlace(r, "wheel")); if (aimOff(at) > 0.55f) return; ItemClass@ s = spareOf(r);
+    if (near && k == "straps") { int n = countLoad(t, false); if (n > 0) { if (dotOnLoad(t)) offer("strap", "Strap the load down (" + n + ")", 0.3f, 0.7f); else if (l.x > r.tail() - 1.6f) sideHint = "Look at the load to strap it down"; } }
+    if (!atTail(r, l) || upOnLift(t)) return; vector3 at = fromTruck(t, sparePlace(r, "wheel")); if (aimOff(at) > 0.32f) return; ItemClass@ s = spareOf(r);
     if (@s == null && isWheel(k)) { Item@ it = info(carried()); offer("hang", "Hang it under the back as a spare", 0.5f, 1.2f); return; }
     if (@s == null || @carried() != null) return;
     if (tool == T_WRENCH) offer("spare", "Undo the spare (" + pct(info(s).cond) + " tread)", 0.25f, 1.6f); else sideHint = "The spare. Undo it with the wrench";
@@ -160,7 +163,7 @@ bool proppedUp(Rig@ r) { for (uint i = 0; i < props_.length(); i++) if (props_[i
 void offerProp(BeamClass@ t)
 {
     string k = carriedKind(); bool jack = k == "floor_jack"; if ((!jack && k != "jack_stand") || @t == null || !hasFrame(t) || abs(t.getSpeed()) > 0.2f || upOnLift(t) || raised(t)) return;
-    Rig@ r = rigOf(t); int best = -1; float bs = 1.15f; int n = jack ? int(JP_A.length()) : int(SP_A.length());
+    Rig@ r = rigOf(t); int best = -1; float bs = 0.42f; int n = jack ? int(JP_A.length()) : int(SP_A.length());
     for (int i = 0; i < n; i++)
     {
         if (!padThere(t, jack, i) || @propAt(r, jack, i) != null) continue; vector3 p = padAt(t, jack, i), from = pos - p; from.y = 0; if (from.length() > 2.7f) continue;
@@ -197,8 +200,8 @@ void jackFrame(float dt)
         if (t.isPropGone(p.slot) || t.getNodeByName(p.a()) < 0) { bool stood = !p.jack; dropProp(i, true); i--; play("drop_metal", pos, 0.9f); bad(stood ? "The truck slid off the jack stand" : "The truck slid off the jack"); saveSoon(); continue; }
         t.setProp(p.slot, p.a(), p.b(), p.floor_ + p.top, p.below(), p.jack ? 0.06f : 0.65f); showProp(p, t);
         if (@me != null || creep || carryId >= 0 || (tool != T_NONE && tool != T_WRENCH)) continue;
-        if (p.jack) { float d = flat(pos, poleEnd(p, t)); if (d < bd && fwd.dotProduct((pivotOf(p, t) - pos).normalisedCopy()) > 0.35f) { bd = d; @mine = p; mineAt = i; } }
-        else if (offHold <= 0.f || offDist > 0.5f) { vector3 at = t.getPropAt(p.slot); at.y = p.floor_ + p.top * 0.6f; if (flat(pos, at) < 1.9f && aimOff(at) < 0.28f) { if (loadOn(p) > 150.f) { if (sideHint == "") sideHint = "It carries the truck. Take the weight off with the jack first"; } else offer("prop:" + i, "Take the jack stand", 0.2f); } }
+        if (p.jack) { float d = flat(pos, poleEnd(p, t)); if (d < bd && (on(poleEnd(p, t), 0.30f) || on(pivotOf(p, t), 0.35f))) { bd = d; @mine = p; mineAt = i; } }
+        else if (offHold <= 0.f || offDist > 0.5f) { vector3 at = t.getPropAt(p.slot); at.y = p.floor_ + p.top * 0.6f; if (flat(pos, at) < 1.9f && aimOff(at) < 0.22f) { if (loadOn(p) > 150.f) { if (sideHint == "") sideHint = "It carries the truck. Take the weight off with the jack first"; } else offer("prop:" + i, "Take the jack stand", 0.2f); } }
     }
     if (@mine == null) return; BeamClass@ t = actorById(mine.r.id); float load = loadOn(mine); bool up = inputs.isKeyDown(KC_E) && offId.findFirst("off:") != 0 && offId.findFirst("fit:") != 0, down = inputs.isKeyDown(KC_G) && !up; bool low = mine.top <= J_LOW + 0.002f;
     offId = ""; offText = "";
@@ -231,7 +234,7 @@ float roomOver(BeamClass@ t, vector3 p)
 void offerCreep(BeamClass@ t)
 {
     if (carriedKind() != "creeper" || @t == null || !hasFrame(t) || upOnLift(t) || abs(t.getSpeed()) > 0.2f) return; vector3 l = toTruck(t, pos); if (l.x < -2.8f || l.x > rigOf(t).tail() + 2.f || abs(l.z) > 2.8f || underTruck(rigOf(t), l, 0.f)) return;
-    if (aimOff(fromTruck(t, vector3(clamp(l.x, 0.f, rigOf(t).tail()), 0.3f, 0.f))) > 1.1f) return; offer("creep", "Lie down on the creeper", 0.6f);
+    if (hitTruck(t, vector3(-0.9f, 0.f, -1.0f), vector3(rigOf(t).tail(), 1.2f, 1.0f)) < 0.f) return; offer("creep", "Lie down on the creeper", 0.6f);
 }
 void lieDown(BeamClass@ t)
 {

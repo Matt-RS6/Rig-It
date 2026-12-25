@@ -30,7 +30,7 @@ void fairFrame(BeamClass@ t, float dt)
         crowdLook = 0.6f; if ((!open || d > 260.f) && crowd.length() > 0) { for (uint i = 0; i < crowd.length(); i++) letGo(crowd[i]); crowd.resize(0); }
         if (open && d < 220.f && crowd.length() < 14)
         {
-            uint i = crowd.length(); float x = i % 3 == 0 ? FOOD_X[(i / 3) % FOOD_X.length()] : i % 3 == 1 ? GAME_X[(i / 3) % GAME_X.length()] : -20.f + 4.7f * i, z = i % 3 == 2 ? 72.f + (i * 7) % 15 : 70.5f; vector3 p = fairAt(x + game.rangeRandom(-1.6f, 1.6f), z + game.rangeRandom(0.f, 2.f)), q = fairAt(x, i % 3 == 2 ? z + 3.f : 65.f);
+            uint i = crowd.length(); float x = i % 3 == 0 ? FOOD_X[(i / 3) % FOOD_X.length()] : i % 3 == 1 ? GAME_X[(i / 3) % GAME_X.length()] : -20.f + 4.7f * i, z = i % 3 == 2 ? 71.f + (i * 7) % 15 : 62.6f; vector3 p = fairAt(x + game.rangeRandom(-1.6f, 1.6f), z + game.rangeRandom(0.f, 1.6f)), q = fairAt(x, i % 3 == 2 ? z + 3.f : 68.f);
             int m = game.addPerson("", p, atan2(q.z - p.z, q.x - p.x)); if (m >= 0) { game.directPerson(m, 0, p, atan2(q.z - p.z, q.x - p.x)); crowd.insertLast(m); } else crowdLook = 3.f;
         }
     }
@@ -39,11 +39,11 @@ void fairFrame(BeamClass@ t, float dt)
 void fairOffers(BeamClass@ t)
 {
     if (menuId != "" || raceOn()) return; bool foot = @me == null, still = @t != null && abs(t.getSpeed()) < 0.6f;
-    if (flat(pos, DRAG_DESK) < (foot ? 3.2f : 11.f) && (foot || still)) offer("drag", "Sign up for a run", 0.6f);
+    if (flat(pos, DRAG_DESK) < (foot ? 3.2f : 11.f) && (foot ? on(DRAG_DESK + levelled(DRAG_END - DRAG_START) * 1.9f + vector3(0, 1.3f, 0), 1.5f) : still)) offer("drag", "Sign up for a run", 0.6f);
     if (flat(pos, FAIR_GATE) > 260.f) return; bool open = fairOpen();
-    if (flat(pos, DERBY_DESK) < (foot ? 4.f : 12.f) && (foot || still)) { if (open) offer("derby", "Enter the demolition derby, $60", 0.6f); else if (sideHint == "") sideHint = "Demolition derby: weekends from 10"; }
+    if (flat(pos, DERBY_DESK) < (foot ? 4.f : 12.f) && (foot ? on(DERBY_DESK + fairDeep() * 2.4f + vector3(0, 2.2f, 0), 2.6f) : still)) { if (open) offer("derby", "Enter the demolition derby, $60", 0.6f); else if (sideHint == "") sideHint = "Demolition derby: weekends from 10"; }
     if (!foot && still && flat(pos, SHOW_AT) < 38.f) { float h = game.getHour(); if (dayCount % 7 == 6 && h >= 10.f && h < 17.f && shownDay != dayCount) offer("show", "Enter your truck in the car show, $15", 0.6f); else if (sideHint == "") sideHint = shownDay == dayCount ? "You've been judged. Next show is on Sunday" : "Car show: Sundays from 10 to 5"; }
-    if (!foot || !open || swingT >= 0.f) return; for (uint i = 0; i < FOOD_X.length(); i++) if (flat(pos, fairAt(FOOD_X[i], 69.5f)) < 2.4f) offer("fairfood", "Something fried", 0.6f); for (uint i = 0; i < GAME_X.length(); i++) if (flat(pos, fairAt(GAME_X[i], 69.5f)) < 2.4f) offer("striker", "Try the high striker, $2", 0.6f);
+    if (!foot || !open || swingT >= 0.f) return; for (uint i = 0; i < FOOD_X.length(); i++) if (flat(pos, fairAt(FOOD_X[i], 64.8f)) < 2.4f && on(fairAt(FOOD_X[i], 66.5f) + vector3(0, 1.4f, 0), 1.6f)) offer("fairfood", "Something fried", 0.6f); for (uint i = 0; i < GAME_X.length(); i++) if (flat(pos, fairAt(GAME_X[i], 64.8f)) < 2.4f && on(fairAt(GAME_X[i], 66.5f) + vector3(0, 1.4f, 0), 1.6f)) offer("striker", "Try the high striker, $2", 0.6f);
 }
 bool funAction(string id, BeamClass@ t)
 {
@@ -142,8 +142,8 @@ void campFrame(float dt)
 void campOffers()
 {
     if (@me != null || menuId != "") return; int r = nearSpot(CAMP_RING, 2.8f), p = nearSpot(CAMP_PAD, 3.4f);
-    if (r >= 0 && (fireAt != r || fireLeft <= 0.f)) offer("campfire", "Light a fire, $3 for the wood", 0.5f, 0.6f);
-    if (p >= 0 && tentAt != p) offer("camptent", "Pitch the tent, $12 a night", 0.55f, 0.9f); else if (p >= 0) offer("campsleep", "Sleep in the tent until morning", 0.45f, 0.8f);
+    if (r >= 0 && (fireAt != r || fireLeft <= 0.f) && on(CAMP_RING[r] + vector3(0, 0.15f, 0), 0.65f)) offer("campfire", "Light a fire, $3 for the wood", 0.5f, 0.6f);
+    if (p >= 0 && !on(CAMP_PAD[p] + vector3(0, 0.45f, 0), 1.25f)) p = -1; if (p >= 0 && tentAt != p) offer("camptent", "Pitch the tent, $12 a night", 0.55f, 0.9f); else if (p >= 0) offer("campsleep", "Sleep in the tent until morning", 0.45f, 0.8f);
 }
 bool campAction(string id, BeamClass@ t)
 {

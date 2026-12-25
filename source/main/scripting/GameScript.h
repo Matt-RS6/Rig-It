@@ -407,6 +407,8 @@ public:
     void setPersonProne(bool on);   //!< Rig It: lying on a creeper
     // Rig It: rooms behind ordinary doors, see gameplay/Interiors.h
     int  nearRoomDoor(const Ogre::Vector3& pos, const Ogre::Vector3& look);
+    int  seenRoomDoor(const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir);
+    std::string seenRoomThing(int room, const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
     bool isRoomDoorOpen(int door);
     void setRoomDoor(int door, bool open);
     int  roomDoorKind(int door);

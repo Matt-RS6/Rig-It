@@ -35,7 +35,7 @@ static int counter = 0;
 SurveyMapTextureCreator::SurveyMapTextureCreator(Ogre::Real terrain_height) :
     mCamera(nullptr),
     mRttTex(nullptr),
-    mTerrainHeight(Math::Clamp(terrain_height + 100.0f, 150.0f, 9000.0f)) // Rig It: Mount Rigby is taller than 2.5 km
+    mTerrainHeight(Math::Clamp(terrain_height + 100.0f, 150.0f, 9000.0f)) // Rig It: Mount Utica is taller than 2.5 km
 {
     counter++;
     mTextureName = "MapRttTex-" + TOSTRING(counter);

@@ -42,13 +42,14 @@ void liftRide(bool up)
     upLev = wantLev; upSlot = wantSlot; upBed = bedOf(upRoom); upFloor = game.roomPoint(upRoom, "lift"); standThere(upFloor + vector3(0, 0.05f, 0)); turnTo3(upBed - upFloor); roomTick = 0.f; flatIn = -1;
     string no = doorNo(upTower, upLev, upSlot); if (@upFlat(upTower.at, upLev, upSlot) == null) say("Apartment " + no + ", across the corridor. Have a look around. The papers are by the bed", 5.f); else say("Home sweet home. " + no, 3.f);
 }
+bool liftEyed() { string w = game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.4f); return w == "elevator" || w == "stairs"; }
 void offerLease()
 {
     if (roomNow < 0 || tutStep >= 0) return; vector3 lift = game.roomPoint(roomNow, "lift");
-    if (upRoom >= 0) { if (flat(pos, lift) < 1.5f && facing(lift + game.roomPointLook(roomNow, "lift") * 1.2f, 0.2f)) offer("lease:down", upTower.walk ? "Take the stairs down" : "Take the elevator down", 0.3f); return; }
+    if (upRoom >= 0) { if (flat(pos, lift) < 2.2f && liftEyed()) offer("lease:down", upTower.walk ? "Take the stairs down" : "Take the elevator down", 0.3f); return; }
     string k = game.roomKind(roomNow); if (k != "leasing" && k != "apartments" && k != "flats") return;
-    if (lift.length() > 1.f && flat(pos, lift) < 1.6f && facing(lift + game.roomPointLook(roomNow, "lift") * 1.2f, 0.2f)) offer("lease:lift", k == "flats" ? "Take the stairs up" : "Call the elevator", 0.3f);
-    vector3 d = game.roomPoint(roomNow, "lease"); bool agent = k == "leasing" && clerkRoom == roomNow; if (d.length() > 1.f && flat(pos, d) < (agent ? 2.3f : 1.7f) && (agent ? clerkEyed() : aimOff(d + game.roomPointLook(roomNow, "lease") * 1.2f + vector3(0, 1.45f, 0)) < 0.7f)) offer("lease:office", k == "leasing" ? "Ask about an apartment" : "Look at the floor plans", 0.15f);
+    if (lift.length() > 1.f && flat(pos, lift) < 2.2f && liftEyed()) offer("lease:lift", k == "flats" ? "Take the stairs up" : "Call the elevator", 0.3f);
+    vector3 d = game.roomPoint(roomNow, "lease"); bool agent = k == "leasing" && clerkRoom == roomNow; if (d.length() > 1.f && flat(pos, d) < (agent ? 2.3f : 1.7f) && (agent ? clerkEyed() : aimOff(d + game.roomPointLook(roomNow, "lease") * 0.95f + vector3(0, 1.45f, 0)) < 0.6f)) offer("lease:office", k == "leasing" ? "Ask about an apartment" : "Look at the floor plans", 0.15f);
 }
 bool leaseAction(string id)
 {

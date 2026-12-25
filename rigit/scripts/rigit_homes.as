@@ -159,6 +159,13 @@ void opener(Place@ a)
     }
 }
 
+/// The dot on the garage door: on its panels while it's down, on its frame or the edge that hangs from the opening while it's up
+bool rollEyed(Place@ a, int d)
+{
+    vector3 r = a.roll(d); bool side = HK_SIDE[a.kind] == 1; float w = HK_ROLLW[a.kind] * 0.5f, h = HK_ROLLH[a.kind]; vector3 e = game.getCameraPosition(), l = a.local(e), dir = a.local(e + game.getCameraDirection()) - l; vector3 x = side ? vector3(w, 0, 0.12f) : vector3(0.12f, 0, w), c(r.x, 0, r.z); l.y = e.y - a.at.y; dir.y = game.getCameraDirection().y;
+    if (a.upTo[d] < 0.5f) return slab(l, dir, c - x, c + x + vector3(0, h, 0)) >= 0.f; vector3 k = side ? vector3(w, 0, 0) : vector3(0, 0, w), j(0.22f, 0, 0.22f);
+    return slab(l, dir, c - k - j, c - k + j + vector3(0, h, 0)) >= 0.f || slab(l, dir, c + k - j, c + k + j + vector3(0, h, 0)) >= 0.f || slab(l, dir, c - x + vector3(0, h - 0.45f, 0), c + x + vector3(0, h + 0.3f, 0)) >= 0.f;
+}
 void offerHomes()
 {
     for (uint i = 0; i < homes.length(); i++)
@@ -166,28 +173,28 @@ void offerHomes()
         Place@ a = homes[i]; if (!a.built || !a.near_ || flat(a.at, pos) > 45.f) continue; bool empty = carryId < 0;
         if (!a.open_())
         {
-            vector3 s = a.p(HK_SIGN[a.kind]); if (empty && flat(pos, s) < (HK_TURN[a.kind] == 90 ? 1.4f : 2.2f) && facing(s, 0.3f)) { offer("home:" + i + ":buy", "Buy the " + a.name() + ", " + cash(a.price), 0.4f, 1.2f); sideHint = money < a.price ? "You have " + cash(money) : aboutHome(a.kind); }
+            vector3 s = a.p(HK_SIGN[a.kind]); if (empty && flat(pos, s) < (HK_TURN[a.kind] == 90 ? 1.4f : 2.2f) && (HK_TURN[a.kind] == 90 ? on(a.p(HK_SIGN[a.kind].x, HK_SIGN[a.kind].z + 0.48f, 1.6f), 0.45f) : on(s + vector3(0, 1.1f, 0), 0.75f))) { offer("home:" + i + ":buy", "Buy the " + a.name() + ", " + cash(a.price), 0.4f, 1.2f); sideHint = money < a.price ? "You have " + cash(money) : aboutHome(a.kind); }
             else if (some(HK_DOOR[a.kind]) && flat(pos, a.dp(0.5f, 0.f)) < 1.5f) sideHint = HK_TURN[a.kind] == 90 ? "Locked. For sale, says the note beside the door" : "Locked. The sign at the driveway knows the price";
             continue;
         }
         vector3 l = a.local(pos);
-        if (some(HK_DOOR[a.kind])) { vector3 m = a.open ? a.dp(0.1f, -0.45f) : a.dp(0.5f, 0.f); if (flat(pos, m) < 1.5f && facing(m, 0.45f)) offer("home:" + i + ":door", a.open ? "Close the door" : "Open the door", 0.35f); }
+        if (some(HK_DOOR[a.kind])) { vector3 m = a.open ? a.dp(0.1f, -0.45f) : a.dp(0.5f, 0.f); if (flat(pos, m) < 1.7f && (on(m + vector3(0, 0.6f, 0), 0.48f) || on(m + vector3(0, 1.25f, 0), 0.48f) || on(m + vector3(0, 1.75f, 0), 0.40f))) offer("home:" + i + ":door", a.open ? "Close the door" : "Open the door", 0.35f); }
         for (int d = 0; d < HK_ROLLS[a.kind]; d++)
         {
             vector3 r = a.roll(d); bool side = HK_SIDE[a.kind] == 1; float off = side ? l.x - r.x : l.z - r.z, w = HK_ROLLW[a.kind] * 0.5f; vector3 c = side ? a.p(r.x + clamp(off, -w, w), r.z) : a.p(r.x, r.z + clamp(off, -w, w)); float t = flat(pos, c);
-            if (t < 1.7f && t > 0.05f && facing(c, 0.5f)) offer("home:" + i + ":roll" + d, a.upTo[d] > 0.5f ? "Close the garage door" : "Open the garage door", 0.55f);
+            if (t < 1.9f && t > 0.05f && rollEyed(a, d)) offer("home:" + i + ":roll" + d, a.upTo[d] > 0.5f ? "Close the garage door" : "Open the garage door", 0.55f);
         }
         if (!a.has(pos) || (a.guest && !a.mine)) continue;
-        vector3 q = a.p(HK_LIGHT[a.kind]); if (some(HK_LIGHT[a.kind]) && empty && flat(pos, q) < 1.1f) offer("home:" + i + ":light", a.light ? "Lights off" : "Lights on", 0.30f);
-        if (some(HK_WARD[a.kind]) && empty && flat(pos, a.p(HK_WARD[a.kind])) < 1.25f && facing(a.p(HK_WARDLOOK[a.kind]), 0.3f)) offer("home:" + i + ":ward", a.pub ? "Try something on" : "Open the wardrobe", 0.2f);
-        if (some(HK_BED[a.kind]) && empty && flat(pos, a.p(HK_BED[a.kind])) < 1.5f && facing(a.p(HK_BEDHEAD[a.kind].x + 0.8f, HK_BEDHEAD[a.kind].z), 0.2f)) offer("home:" + i + ":sleep", "Sleep until morning", 0.3f);
-        q = a.p(HK_STORE[a.kind]); if (some(HK_STORE[a.kind]) && flat(pos, q) < 1.2f && facing(a.p(HK_STORELOOK[a.kind]), 0.4f)) { if (empty) offer("home:" + i + ":store", "Open the storage cabinet", 0.2f); else if (storable(info(carried()))) offer("home:" + i + ":storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
+        vector3 q = a.p(HK_LIGHT[a.kind]); if (some(HK_LIGHT[a.kind]) && empty && flat(pos, q) < 1.4f && on(HK_TURN[a.kind] == 90 ? a.p(HK_LIGHT[a.kind].x, HK_LIGHT[a.kind].z - 0.47f, 1.235f) : a.p(HK_LIGHT[a.kind].x + 0.32f, HK_LIGHT[a.kind].z, 1.235f), 0.22f)) offer("home:" + i + ":light", a.light ? "Lights off" : "Lights on", 0.30f);
+        if (some(HK_WARD[a.kind]) && empty && flat(pos, a.p(HK_WARD[a.kind])) < 1.5f && (on(a.p(HK_WARDLOOK[a.kind], 0.7f), 0.65f) || on(a.p(HK_WARDLOOK[a.kind], 1.4f), 0.65f))) offer("home:" + i + ":ward", a.pub ? "Try something on" : "Open the wardrobe", 0.2f);
+        if (some(HK_BED[a.kind]) && empty && flat(pos, a.p(HK_BED[a.kind])) < 1.7f && on(a.p(HK_BEDHEAD[a.kind].x + 0.8f, HK_BEDHEAD[a.kind].z, 0.45f), 0.85f)) offer("home:" + i + ":sleep", "Sleep until morning", 0.3f);
+        q = a.p(HK_STORE[a.kind]); if (some(HK_STORE[a.kind]) && flat(pos, q) < 1.5f && (on(a.p(HK_STORELOOK[a.kind], 0.6f), 0.60f) || on(a.p(HK_STORELOOK[a.kind], 1.4f), 0.60f))) { if (empty) offer("home:" + i + ":store", "Open the storage cabinet", 0.2f); else if (storable(info(carried()))) offer("home:" + i + ":storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
         // stores
         if (a.pub) offerShops(a, i);
         if (a.kind == HK_SUPPLY)
         {
             if (flat(pos, a.p(HK_COUNTER[a.kind])) < 1.9f && clerkEyed()) { ItemClass@ c = carried(); if (@c == null) offer("home:" + i + ":buyat", "See what they have", 0.2f); else { float v = sellValue(info(c)); if (v >= 0.5f) offer("home:" + i + ":sellat", "Sell the " + itemTitle(info(c).kind) + " for " + cash(v), 0.05f, 1.0f); } }
-            if (empty && flat(pos, a.p(HK_PAINT[a.kind])) < 1.7f && facing(a.p(HK_PAINT[a.kind].x, HK_PAINT[a.kind].z + 1.f), 0.4f)) offer("home:" + i + ":paint", "Pick a spray paint", 0.25f);
+            if (empty && flat(pos, a.p(HK_PAINT[a.kind])) < 1.7f && on(a.p(HK_PAINT[a.kind].x, HK_PAINT[a.kind].z + 1.f, 1.1f), 0.95f)) offer("home:" + i + ":paint", "Pick a spray paint", 0.25f);
         }
     }
 }
@@ -244,9 +251,10 @@ void loadHomes(LocalStorageClass@ d)
     int n = d.exists("homes") ? d.getInt("homes") : 0;
     for (int i = 0; i < n; i++)
     {
-        string k = "home" + i, id = d.getString(k + "id"); Place@ a = null; for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id) @a = homes[j];
+        string k = "home" + i, id = d.getString(k + "id"), was = id; if (id.findFirst("Harbor City/") == 0) id = "Ashburn/" + id.substr(12); Place@ a = null;      // the city's name until 0.4.1
+        for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id) @a = homes[j];
         if (@a == null) { money += d.getInt(k + "price"); game.log("[RigIt] " + id + " is no longer there, its price is paid back"); continue; }
-        int o = OLD_LOT.find(id); bool said = d.exists(k + "at") && !playedOld; a.went = said || o >= 0; if (said) { a.wasAt = d.getVector3(k + "at"); a.wasYaw = d.getFloat(k + "yaw"); } else if (o >= 0) { a.wasAt = OLD_LOT_AT[o]; a.wasYaw = OLD_LOT_YAW[o]; } if (a.went && !otherWorld && flat(a.wasAt, a.at) < 0.5f && abs(a.wasYaw - a.yaw) < 0.5f && abs(a.wasAt.y - a.at.y) < 0.2f) a.went = false;
+        int o = OLD_LOT.find(was); if (o < 0 && id.findFirst("Ashburn/") == 0) o = OLD_LOT.find("Harbor City/" + id.substr(8)); bool said = d.exists(k + "at") && !playedOld; a.went = said || o >= 0; if (said) { a.wasAt = d.getVector3(k + "at"); a.wasYaw = d.getFloat(k + "yaw"); } else if (o >= 0) { a.wasAt = OLD_LOT_AT[o]; a.wasYaw = OLD_LOT_YAW[o]; } if (a.went && !otherWorld && flat(a.wasAt, a.at) < 0.5f && abs(a.wasYaw - a.yaw) < 0.5f && abs(a.wasAt.y - a.at.y) < 0.2f) a.went = false;
         a.mine = true; a.light = d.getBool(k + "light"); a.up[0] = a.upTo[0] = d.getBool(k + "up0") ? 1.f : 0.f; a.up[1] = a.upTo[1] = d.getBool(k + "up1") ? 1.f : 0.f; int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j));
         buildHome(a); furnish(a);                                                    // at once: things may be lying on its shelves
     }

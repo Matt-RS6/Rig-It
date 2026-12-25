@@ -236,6 +236,13 @@ for x in (.08, .98):
 lo, hi = bounds(sub); write_mesh(os.path.join(IT, 'rigit_creeper.mesh'), shift(sub, lo)); item('creeper', 'rigit_creeper.mesh', tuple(b-a for a, b in zip(lo, hi)), 6)
 sub = {}; O_ = M('orange'); zcyl(sub, O_, .052, -.024, .024, (.06, .052, .05), 14); zcyl(sub, O_, .044, -.024, .024, (.175, .044, .055), 14); box(sub, JS, (.09, .20, 0, .030, .02, .085)); box(sub, JS, (.10, .24, .030, .040, .035, .070)); rod(sub, JD, (.235, .02, .05), (.275, .035, .05), .014)
 lo, hi = bounds(sub); write_mesh(os.path.join(IT, 'rigit_straps.mesh'), shift(sub, lo)); item('straps', 'rigit_straps.mesh', tuple(b-a for a, b in zip(lo, hi)), 3)
+# a portable radio: front at -z, two speakers, a dial, buttons, a handle and an antenna
+sub = {}; JW = M('white'); box(sub, M('red'), (0, .36, 0, .21, .01, .11)); box(sub, JD, (.012, .348, .012, .198, 0, .012)); box(sub, JS, (.135, .225, .135, .180, -.004, .002)); box(sub, JW, (.142, .218, .145, .172, -.006, -.003)); box(sub, M('orange'), (.176, .180, .145, .172, -.008, -.005))
+for x in (.068, .292): zcyl(sub, JS, .056, -.006, .003, (x, .095, 0), 18); zcyl(sub, JD, .049, -.009, .0, (x, .095, 0), 18); zcyl(sub, JS, .014, -.012, .0, (x, .095, 0), 12)
+[box(sub, JS, (.142+i*.021, .157+i*.021, .095, .107, -.008, .002)) for i in range(4)]; [zcyl(sub, JW, .013, -.012, .002, (x, .050, 0), 12) for x in (.158, .202)]
+rod(sub, JD, (.04, .20, .06), (.04, .262, .06), .012); rod(sub, JD, (.32, .20, .06), (.32, .262, .06), .012); rod(sub, JD, (.034, .262, .06), (.326, .262, .06), .016); rod(sub, JS, (.335, .20, .095), (.255, .42, .095), .005)
+sub = {m: ([((-p[0], p[1], -p[2]), (-n[0], n[1], -n[2]), t) for p, n, t in vs], fs) for m, (vs, fs) in sub.items()}      # turned round: the front at +z
+lo, hi = bounds(sub); hi = (hi[0], .275, hi[2]); write_mesh(os.path.join(IT, 'rigit_radio.mesh'), shift(sub, lo)); item('radio', 'rigit_radio.mesh', tuple(b-a for a, b in zip(lo, hi)), 3)
 open(os.path.join(IT, 'rigit_items.material'), 'a').write('material rigit_it_glow\n{\n  technique\n  {\n    pass\n    {\n      lighting on\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive 1 .93 .76\n    }\n  }\n}\n')
 sub = {}; box(sub, M('glow'), (-.064, .064, -.007, .007, -.049, .049)); write_mesh(os.path.join(IT, 'rigit_dome_lens.mesh'), sub)
 sub = {}; box(sub, O_, (-.5, .5, -.5, .5, -.5, .5)); write_mesh(os.path.join(IT, 'rigit_strap_band.mesh'), sub)      # a cube, stretched by the script

@@ -1,0 +1,19 @@
+rigit_bld_4_10.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -153.13, -143.62, 3.01, 11.61, -141.59, -132.13
+rotate 0, -101.40, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords -181.95, -168.95, 3.01, 12.01, -129.38, -110.38
+rotate 0, -101.40, 0
+stdfriction concrete
+endbox
+beginbox
+boxcoords -171.99, -168.08, 3.01, 16.12, -130.94, -127.03
+rotate 0, -101.40, 0
+stdfriction concrete
+endbox
+end

@@ -53,7 +53,7 @@ for k, r in enumerate(ROADS):
 JP = np.array([ROADS[k]['xz'][i] for k, i in J]); 
 for r in ROADS:
     if r['cls'] not in ('street', 'arterial') or r['zone'] > 3 or (r['cls'] == 'street' and r['zone'] == 3): continue
-    metro = r['town'] == 'Harbor City'; gap = 44. if r['cls'] == 'arterial' else 52. if r['zone'] == 1 else 74.; s = arclen(r['xz']); e = r['width']/2+r['bwidth']+.55; side = 1
+    metro = r['town'] == 'Ashburn'; gap = 44. if r['cls'] == 'arterial' else 52. if r['zone'] == 1 else 74.; s = arclen(r['xz']); e = r['width']/2+r['bwidth']+.55; side = 1
     for q in np.arange(gap*.4, s[-1]-6, gap):
         k = int(np.clip(np.searchsorted(s, q), 1, len(s)-1)); a, b = r['xz'][k-1], r['xz'][k]; f = (q-s[k-1])/max(s[k]-s[k-1], 1e-6); t = (b-a)/max(np.linalg.norm(b-a), 1e-6); nn = np.array([-t[1], t[0]])*side; p = a+(b-a)*f; y = r['y'][k-1]+(r['y'][k]-r['y'][k-1])*f; side = -side if r['cls'] == 'arterial' or r['zone'] == 1 else side
         O = p+nn*e; y += (r['bank'][k-1]+(r['bank'][k]-r['bank'][k-1])*f)*e*(nn@np.array([-t[1], t[0]]))
@@ -135,7 +135,11 @@ nd = 0
 for k_, sd, at, O, ex, ez, y0, dv in pickle.load(open('drives.pkl', 'rb')):        # from the road over the shoulder up to the lots and garages of the town (city5.py)
     r = ROADS[k_]; p = r['xz']; s = arclen(p); i = int(np.clip(np.searchsorted(s, at), 1, len(s)-1)); g = 1 if ex@(p[i]-p[i-1]) > 0 else -1; front = -(r['bwidth']+(2.6 if r['zone'] <= 2 else 1.8))-.35
     for x0, x1, z, y, mat in dv:
-        a = (O+ex*x0+ez*front, O+ex*x1+ez*front); h = lots.along(r, at, np.array(a))+.05+LIFT[r['cls']]-.012; b = arch.B(); b.quad(mat, ((x1, h[1]-y0, front), (x0, h[0]-y0, front), (x0, y, z), (x1, y, z)), ((x1/8, front/8), (x0/8, front/8), (x0/8, z/8), (x1/8, z/8)), True); kit(b, O, ex, ez, y0); nd += 1; DRIVES.setdefault((k_, sd), []).append(sorted((at+g*x0, at+g*x1)))
+        a = (O+ex*x0+ez*front, O+ex*x1+ez*front); h = lots.along(r, at, np.array(a))+.05+LIFT[r['cls']]-.012; b = arch.B(); b.quad(mat, ((x1, h[1]-y0, front), (x0, h[0]-y0, front), (x0, y, z), (x1, y, z)), ((x1/8, front/8), (x0/8, front/8), (x0/8, z/8), (x1/8, z/8)), True)
+        # solid: down into the ground on both sides, and at the end by the road
+        lo = lambda v: v-1.1
+        b.quad('found', ((x0, lo(h[0]-y0), front), (x0, lo(y), z), (x0, y, z), (x0, h[0]-y0, front)), ((0, 0), (1, 0), (1, .4), (0, .4))); b.quad('found', ((x1, lo(y), z), (x1, lo(h[1]-y0), front), (x1, h[1]-y0, front), (x1, y, z)), ((0, 0), (1, 0), (1, .4), (0, .4)))
+        kit(b, O, ex, ez, y0); nd += 1; DRIVES.setdefault((k_, sd), []).append(sorted((at+g*x0, at+g*x1)))
 print(nd, 'driveways')
 def gaps(f0, f1, s0, L, cuts):
     o = [(f0, f1)]
@@ -170,6 +174,8 @@ for r in ROADS:
                 if (f1-f0)*L < 1.: continue
                 a0, a1 = p[i]+nn[i]*sd*e0, p[i+1]+nn[i+1]*sd*e0; b0, b1 = p[i]+nn[i]*sd*e1, p[i+1]+nn[i+1]*sd*e1; y0, y1 = r['y'][i]+r['bank'][i]*sd*(e0+1)+.20, r['y'][i+1]+r['bank'][i+1]*sd*(e0+1)+.20; lp = lambda A, B, f: A+(B-A)*f
                 A0, A1, B0, B1 = lp(a0, a1, f0), lp(a0, a1, f1), lp(b0, b1, f0), lp(b0, b1, f1); Y0, Y1 = lp(y0, y1, f0), lp(y0, y1, f1); P = [(A0[0], Y0, A0[1]), (A1[0], Y1, A1[1]), (B1[0], Y1, B1[1]), (B0[0], Y0, B0[1])]; K = [(A0[0], Y0-.35, A0[1]), (A1[0], Y1-.35, A1[1]), (A1[0], Y1, A1[1]), (A0[0], Y0, A0[1])]; uv = [(0, 0), (1, 0), (1, 1), (0, 1)]
+                # the gutter: level with the asphalt right up to the curb, where the shoulder used to fall away
+                w_ = r['width']/2-.06; g0, g1 = p[i]+nn[i]*sd*w_, p[i+1]+nn[i+1]*sd*w_; G0, G1 = lp(g0, g1, f0), lp(g0, g1, f1); q0, q1 = (r['y'][j]+r['bank'][j]*sd*w_+.05+LIFT[r['cls']]+.012 for j in (i, i+1)); Q0, Q1 = lp(q0, q1, f0), lp(q0, q1, f1); GP = [(G0[0], Q0, G0[1]), (G1[0], Q1, G1[1]), (A1[0], Q1, A1[1]), (A0[0], Q0, A0[1])]; add('walk', GP[::-1] if sd > 0 else GP, uv, True)
                 add('walk', P[::-1] if sd > 0 else P, uv, True); add('found', K if sd < 0 else [K[1], K[0], K[3], K[2]], uv); nw += 1
 print(ncut, 'cut at other roads,', nw, 'pieces of sidewalk, %.0f s' % (time.time()-T0))
 # where people walk: along the middle of each sidewalk, over the crossings, round the corners -> out/rigit_walks.bin (read by source/main/gameplay/People.cpp)

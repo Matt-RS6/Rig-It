@@ -344,6 +344,40 @@ material rigit_b_signs
   }
 }
 
+material rigit_b_roads
+{
+  technique
+  {
+    pass
+    {
+      ambient vertexcolour
+      diffuse vertexcolour
+      texture_unit
+      {
+        texture rigit_b_roads.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+    pass glow
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_func equal
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_b_roads_n.png
+        tex_address_mode wrap
+        filtering trilinear
+      }
+    }
+  }
+}
+
 material rigit_b_siga
 {
   technique

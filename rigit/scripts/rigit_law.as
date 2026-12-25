@@ -79,7 +79,7 @@ void repo(BeamClass@ own, float dt)
     if (!repoOpen)
     {
         objText = "There it is. Unlock it at the driver's door with the key, quietly."; if (flat(at, pos) < 45.f) tag(at, "Repo"); else mark(at, "Repo"); vector3 l = toTruck(w, pos);
-        if (@me == null && l.x > 0.5f && l.x < 2.5f && l.z > 0.6f && l.z < 2.1f) offer("law_unlock", "Unlock it with the key", 0.2f, 0.7f);
+        if (@me == null && l.x > 0.5f && l.x < 2.5f && l.z > 0.6f && l.z < 2.1f && on(fromTruck(w, vector3(1.70f, 1.04f, 0.97f)), 0.20f)) offer("law_unlock", "Unlock it with the key", 0.2f, 0.7f);
     }
     else if (home_ < 25.f && !inIt) { objText = "It's open. Get in and go."; tag(at, "Repo"); }
     else { objText = "Bring it to the " + DEPOT_TOWN[job.dst] + " depot, park it and get out."; mark(DEPOT_PARK[job.dst], DEPOT_TOWN[job.dst] + " depot"); }
@@ -110,7 +110,7 @@ const array<vector3> BOX_AT = {vector3(-1.6f, 0, 0.8f), vector3(-2.5f, 0, 0.9f),
 bool clearOut(BeamClass@ t)
 {
     Place@ a = jobHome(); if (@a == null) { failJob("The papers got lost, the job is off"); return true; } if (stage != 1) return false; vector3 d = a.dp(0.5f, 0.3f);
-    if (!a.guest) { objText = "The house in " + a.town + " is sold, what's left of it goes to the depot. The key is in your pocket."; mark(d, "House"); if (@me == null && a.built && flat(pos, d) < 1.7f) { offer("law_house", "Unlock the door with the key", 0.2f, 0.7f); sideHint = ""; } return true; }
+    if (!a.guest) { objText = "The house in " + a.town + " is sold, what's left of it goes to the depot. The key is in your pocket."; mark(d, "House"); if (@me == null && a.built && flat(pos, d) < 1.9f && (on(a.dp(0.5f, 0.f) + vector3(0, 0.6f, 0), 0.48f) || on(a.dp(0.5f, 0.f) + vector3(0, 1.4f, 0), 0.48f))) { offer("law_house", "Unlock the door with the key", 0.2f, 0.7f); sideHint = ""; } return true; }
     if (cargoIds.length() == 0 && a.inPut) for (int i = 0; i < job.count; i++) { ItemClass@ b = spawnItem(job.cargo, a.p(BOX_AT[i % BOX_AT.length()], 0.06f), a.yaw + 17.f * i); if (@b != null) { cargoIds.insertLast(b.getId()); cargoHealth.insertLast(1.f); } }
     int n = cargoInBed(t); if (loadRoom(t) < job.count) { objText = "This truck can't take " + job.count + " of those. It needs a pickup bed, a flatbed, or a van or SUV with seats out."; unmark(); return true; }
     objText = "Carry the boxes out and load them: " + n + " of " + job.count + ". It says \"grandma's china\" on them."; if (a.has(pos)) unmark(); else tag(d, "House"); if (n >= int(cargoIds.length()) && n > 0) { stage = 2; timeLeft = job.limit; good("That's everything. Easy on the bumps"); saveSoon(); } return true;
@@ -138,18 +138,18 @@ void bounty(BeamClass@ t, vector3 tp, float dt)
         if (game.personState(manId) == 3 && d < 4.5f) { lawState = 2; say("\"Dead end. Of course it is.\"", 3.f); }
         if (@me != null && d < 2.6f && abs(me.getSpeed()) > 3.f && offBody(rigOf(me), me, m) < 0.35f) lawHit(manId, false);
         lostFor = d > 150.f ? lostFor + dt : 0.f; if (lostFor > 9.f) { failJob(who + " got away"); return; }
-        if (foot && d < 1.75f && facing_) offer("law_cuff", "Grab " + who, 0.1f, 0.30f);
+        if (foot && d < 1.75f && facing_ && manEyed(m)) offer("law_cuff", "Grab " + who, 0.1f, 0.30f);
     }
     else if (lawState == 2 || lawState == 3)
     {
         if (lawState == 3) { downFor -= dt; if (downFor <= 0.f) { lawState = 1; ran = 20.f; } } game.posePerson(manId, lawState == 2 ? 9 : 12); game.directPerson(manId, 0, m, atan2(pos.z - m.z, pos.x - m.x));
-        objText = who + (lawState == 2 ? " gives up. Put the cuffs on." : " is down. Quick, put the cuffs on."); tag(m, who); if (foot && d < 1.9f) offer("law_cuff", "Put the handcuffs on " + who, 0.1f, 0.8f);
+        objText = who + (lawState == 2 ? " gives up. Put the cuffs on." : " is down. Quick, put the cuffs on."); tag(m, who); if (foot && d < 1.9f && manEyed(m)) offer("law_cuff", "Put the handcuffs on " + who, 0.1f, 0.8f);
         if (lawState == 2 && d > 25.f) { lawState = 1; ran = 0.f; }
     }
     else if (lawState == 4)
     {
         game.posePerson(manId, 10); game.directPerson(manId, 2, m, 5.6f); vector3 door = fromTruck(t, vector3(1.45f, 0, -1.4f)); objText = "Walk " + who + " to your truck. The passenger seat is free."; tag(door, "Your truck");
-        if (!rig.has(S_SEAT)) objText = who + " needs a seat to sit on, and your truck has none."; else if (foot && flat(pos, door) < 1.6f && flat(m, door) < 3.4f && abs(t.getSpeed()) < 0.5f) offer("law_seat", "Put " + who + " in the truck", 0.1f, 0.6f);
+        if (!rig.has(S_SEAT)) objText = who + " needs a seat to sit on, and your truck has none."; else if (foot && flat(pos, door) < 1.6f && flat(m, door) < 3.4f && abs(t.getSpeed()) < 0.5f && hitTruck(t, vector3(0.8f, 0.45f, -1.02f), vector3(1.95f, 1.7f, -0.75f)) >= 0.f) offer("law_seat", "Put " + who + " in the truck", 0.1f, 0.6f);
         if (d > 60.f) { lawState = 1; ran = 14.f; bad(who + " made a run for it, cuffs and all"); }
     }
     else
@@ -182,3 +182,5 @@ bool lawAction(string id)
     if (id == "law_seat") { lawState = 5; BeamClass@ t = actorById(truckId); play("door_open", pos, 0.8f); play("door_shut", pos, 0.8f); game.directPerson(manId, 4, vector3(float(truckId), 0, 0), 0.f); manTalk = 6.f; manSays = 0; saveSoon(); return true; }
     return false;
 }
+/// The dot on somebody: standing, or lying on the ground
+bool manEyed(vector3 m) { return on(m + vector3(0, 0.25f, 0), 0.45f) || on(m + vector3(0, 0.8f, 0), 0.40f) || on(m + vector3(0, 1.4f, 0), 0.40f); }

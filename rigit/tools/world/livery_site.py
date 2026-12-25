@@ -1,4 +1,4 @@
-"""Puts the livery shops on the finished map: one in Redfield near the garage, one in Harbor City.
+"""Puts the livery shops on the finished map: one in Redfield near the garage, one in Ashburn.
 Run after pack.py (it changes the packed files, so it can also be run by itself on a map that is already there):
 
     python3 livery_site.py [work folder]          work folder: roads.json, roadmask.npy, buildings.npy, sites.json, stations.json
@@ -48,7 +48,7 @@ def pick(c, near, far, taken):
                 if best is None or cost < best[0]: best = (cost, p, -n, yr, r['name'], float(np.ptp(win)), int(m), float(d[i]))
     return best
 out = []
-for town, c, near, far in (('Redfield', None, 60, 900), ('Harbor City', None, 60, 1500)):
+for town, c, near, far in (('Redfield', None, 60, 900), ('Ashburn', None, 60, 1500)):
     s = next(s for s in SITES if s['town'] == town); b = pick(np.array([s['x'], s['z']]), near, far, out)
     if not b: sys.exit('no place in '+town)
     _, p, dr, yr, name, rough, m, d = b; yaw = math.degrees(math.atan2(-dr[1], dr[0])); out.append(dict(town=town, x=float(p[0]), z=float(p[1]), y=float(yr)+.03, yaw=yaw)); print(f'{town}: {p[0]:.0f},{p[1]:.0f} y {yr:.1f} yaw {yaw:.0f} on {name}, {d:.0f} m from its site, {rough:.1f} m of relief, woods {m}, cost {b[0]:.1f}')

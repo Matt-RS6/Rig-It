@@ -9,7 +9,11 @@ WANT = [  # name, kind, where about, how far from there at most
     ('Calder County Dragway', 'dragway', .528, .668, .045), ('Calder County Fairgrounds', 'fair', .600, .705, .030),
     ('Cascades Camp', 'camp', .790, .374, .022), ('Calder Falls Camp', 'camp', .598, .515, .030), ('Pelican Beach Camp', 'camp', .668, .842, .020), ('Elk Ridge Camp', 'camp', .315, .640, .030),
     ('Sunfield Camp', 'camp', .405, .775, .030), ('Haldane Coast Camp', 'camp', .672, .158, .035), ('Alder Creek Camp', 'camp', .500, .700, .030), ('Dunmore Bay Camp', 'camp', .305, .850, .035),
-    ('Timber Gap Camp', 'camp', .684, .298, .040), ('Stony Pass Camp', 'camp', .228, .572, .030), ('Bear Hollow Camp', 'camp', .600, .236, .030), ('Black Sand Camp', 'camp', .118, .420, .040), ('North Cape Camp', 'camp', .300, .127, .040), ('Fern Hollow Camp', 'camp', .752, .345, .030)]          # the last six: up in the mountains and out on the wild side of the island
+    ('Timber Gap Camp', 'camp', .684, .298, .040), ('Stony Pass Camp', 'camp', .228, .572, .030), ('Bear Hollow Camp', 'camp', .600, .236, .030), ('Black Sand Camp', 'camp', .118, .420, .040), ('North Cape Camp', 'camp', .300, .127, .040), ('Fern Hollow Camp', 'camp', .752, .345, .030),          # these six: up in the mountains and out on the wild side of the island
+    # and these in the middle of nowhere, on the longest stretches of road without a town
+    ('Far Shore Camp', 'camp', .152, .239, .030), ('High Meadow Camp', 'camp', .433, .457, .025), ('Lantern Cove Camp', 'camp', .426, .121, .025), ('Long Beach Camp', 'camp', .837, .689, .022), ('Westwind Camp', 'camp', .128, .528, .025),
+    ('Old Mill Trail Camp', 'camp', .378, .557, .022), ('Deer Creek Camp', 'camp', .671, .408, .025), ('Two Rocks Camp', 'camp', .207, .158, .030), ('Lost Mile Camp', 'camp', .136, .330, .025), ('Quarry Road Camp', 'camp', .699, .585, .020), ('Tall Pines Camp', 'camp', .510, .502, .022),
+    ('Foggy Bottom Camp', 'camp', .687, .493, .022), ('Turtle Pond Camp', 'camp', .652, .762, .020), ('Pilot Hill Camp', 'camp', .583, .832, .020)]
 px = W/(N-1)
 def poly(O, ex, ez, x0, x1, z0, z1): return np.array([O+ex*x0+ez*z0, O+ex*x1+ez*z0, O+ex*x1+ez*z1, O+ex*x0+ez*z1])
 def find():

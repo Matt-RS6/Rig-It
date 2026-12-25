@@ -78,6 +78,8 @@ void Interiors::Load(std::string const& group)
         m_units.resize(u32()); for (Unit& u : m_units) { u.plan = u16(); u.name = u16(); u.x = f32(); u.y = f32(); u.z = f32(); if (u.plan >= m_plans.size()) throw std::runtime_error("bad plan"); }
         m_unit_building.assign(m_units.size(), 0);
         for (uint32 i = 0; i < m_buildings.size(); i++) { Building const& b = m_buildings[i]; if (b.first + b.count > m_units.size()) throw std::runtime_error("bad building"); for (int k = 0; k < b.count; k++) m_unit_building[b.first + k] = i; const Unit& u = m_units[b.first + b.count / 2]; const Vector3 w = this->World(b, u.x, 0.f, u.z); m_grid[CellOf(w.x, w.z)].push_back(i); }
+        if (at < d.size()) for (Piece& p : m_pieces) p.name = text();
+        for (Piece& p : m_pieces) for (PieceQuad const& q : p.q) for (int i = 0; i < 4; i++) p.size.merge(Vector3(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]) * .001f);
         Materials(); LOG("[RigIt|Rooms] " + TOSTRING(m_buildings.size()) + " buildings to walk into, " + TOSTRING(m_units.size()) + " rooms, " + TOSTRING(m_plans.size()) + " plans");
     }
     catch (std::exception& e) { LOG(std::string("[RigIt|Rooms] ") + e.what()); m_buildings.clear(); m_units.clear(); m_grid.clear(); }
@@ -440,6 +442,36 @@ int Interiors::NearDoor(Vector3 const& at, Vector3 const& look) const
         Door const& d = l->doors[i]; if (!d.by_hand) continue; const float half = d.o.w * .005f, reach = d.o.kind == HOUSE ? 1.7f : 2.4f; Vector3 to = d.at - at; if (std::abs(to.y) > 1.8f) continue; to.y = 0.f; const Vector3 side(-d.out.z, 0.f, d.out.x); const float along = to.dotProduct(side), off = std::max(0.f, std::abs(along) - half), dist = std::hypot(off, to.dotProduct(d.out));
         if (dist > reach) continue; const Vector3 aim = to - side * Math::Clamp(along, -half, half); if (dist > .5f && aim.dotProduct(look) < .35f * aim.length()) continue; if (dist / reach < best) { best = dist / reach; got = l->building * 64 + (int)i; }
     }
+    return got;
+}
+int Interiors::SeenDoor(Vector3 const& person, Vector3 const& eye, Vector3 const& dir) const
+{
+    float best = 9.f; int got = -1;
+    for (auto& l : m_live) for (size_t i = 0; i < l->doors.size() && i < 64; i++)
+    {
+        Door const& d = l->doors[i]; if (!d.by_hand) continue; const float half = d.o.w * .005f, high = (d.o.y1 - d.o.y0) * .01f, reach = d.o.kind == HOUSE ? 1.9f : 2.6f; const Vector3 side(-d.out.z, 0.f, d.out.x); auto flat = [&](Vector3 const& v) { return Vector3(v.dotProduct(side), v.y, v.dotProduct(d.out)); };
+        const Vector3 p = flat(person - d.at), dl = flat(dir); if (std::abs(p.y) > 1.8f || std::hypot(std::max(0.f, std::abs(p.x) - half), p.z) > reach) continue; const Ray ray(flat(eye - d.at), dl); float t = 99.f;
+        auto hit = [&](Ray const& r, AxisAlignedBox const& b) { const auto h = Math::intersects(r, b); if (h.first) t = std::min(t, h.second); };
+        if (!d.open) hit(ray, AxisAlignedBox(-half, 0.f, -.20f, half, high, .20f));
+        else
+        {
+            for (float s : { -1.f, 1.f }) hit(ray, AxisAlignedBox(s * half - .14f, 0.f, -.20f, s * half + .14f, high, .20f));      // the frame
+            for (int k = 0; k < 2; k++) if (d.leaf[k] && d.mesh[k]) { const Quaternion q = d.leaf[k]->_getDerivedOrientation().Inverse(); AxisAlignedBox b = d.mesh[k]->getBoundingBox(); if (b.isFinite()) hit(Ray(q * (eye - d.leaf[k]->_getDerivedPosition()), q * dir), AxisAlignedBox(b.getMinimum() - .05f, b.getMaximum() + .05f)); }
+        }
+        if (t < best) { best = t; got = l->building * 64 + (int)i; }
+    }
+    return got;
+}
+std::string Interiors::SeenThing(int room, Vector3 const& person, Vector3 const& eye, Vector3 const& dir, float reach) const
+{
+    if (room < 0 || room >= (int)m_units.size()) return ""; Unit const& u = m_units[room]; Building const& b = m_buildings[m_unit_building[room]]; Plan const& pl = m_plans[u.plan]; const Vector3 o(u.x, u.y, u.z), e = this->Local(b, eye) - o, d = this->Local(b, eye + dir) - o - e; const Ray ray(e, d); float best = 9.f; std::string got;
+    for (Prop const& r : pl.props)
+    {
+        Piece const& p = m_pieces[r.piece]; if (!p.size.isFinite() || p.name.compare(0, 3, "rug") == 0) continue; const Vector3 lo = p.size.getMinimum(), hi = p.size.getMaximum(); const Vector2 a = Turned(r.turn, lo.x, lo.z), c = Turned(r.turn, hi.x, hi.z);
+        const AxisAlignedBox box(r.x * .01f + std::min(a.x, c.x) - .03f, lo.y - .03f, r.z * .01f + std::min(a.y, c.y) - .03f, r.x * .01f + std::max(a.x, c.x) + .03f, hi.y + .03f, r.z * .01f + std::max(a.y, c.y) + .03f);
+        const auto h = Math::intersects(ray, box); if (!h.first || h.second >= best) continue; Vector3 to = ray.getPoint(h.second) - (this->Local(b, person) - o); to.y = 0.f; if (to.length() > reach) { if (h.second > 0.f) { best = h.second; got = ""; } continue; } best = h.second; got = p.name;
+    }
+    for (Box16 const& w : pl.box) { const auto h = Math::intersects(ray, AxisAlignedBox(w[0] * .01f, w[2] * .01f, w[4] * .01f, w[1] * .01f, w[3] * .01f, w[5] * .01f)); if (h.first && h.second > .05f && h.second < best - .10f) return ""; }      // a wall in between
     return got;
 }
 bool Interiors::IsDoorOpen(int k) const { Door const* d = this->FindDoor(k); return d && d->open; }

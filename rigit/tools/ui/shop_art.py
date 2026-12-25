@@ -74,7 +74,7 @@ def clear(objs):
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 290, 193, 7
 PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand', 'floor_jack', 'jack_stand', 'creeper', 'straps')                       # items that aren't truck parts
-ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan']; SHEET = 2048 if len(ids) <= 2048//CH*COLS else 4096; assert len(ids) <= SHEET//CH*COLS, 'picture sheet is full'
+ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan', 'radio']; SHEET = 2048 if len(ids) <= 2048//CH*COLS else 4096; assert len(ids) <= SHEET//CH*COLS, 'picture sheet is full'
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
     only = [q[5:] for q in sys.argv if q.startswith('only=')]; A = cv2.imread(os.path.join(UI, 'rigit_ui_parts.png'), cv2.IMREAD_UNCHANGED) if only else np.zeros((SHEET, 2048, 4), np.uint8)      # only=bed_ redoes the pictures of the beds
@@ -86,7 +86,7 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
     GROUP = {'cab_suv': 'cab_suvx', 'cab_van': 'cab_van_passx', 'whee': 'wheel_35', 'lift': 'lift_6', 'cab_': 'cab_crew', 'bed_': 'bed_xlong', 'fram': 'frame_3'}; least = {}      # cabs, beds and frames are shown to the same scale
     for i, k in sorted(enumerate(ids), key=lambda t: t[1] not in GROUP.values()):
         if only and not k.startswith(tuple(only)): continue
-        o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN or k in ('compressor', 'drain_pan') else 'rigit_item_%s.mesh') % k))
+        o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN or k in ('compressor', 'drain_pan', 'radio') else 'rigit_item_%s.mesh') % k))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
         if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)

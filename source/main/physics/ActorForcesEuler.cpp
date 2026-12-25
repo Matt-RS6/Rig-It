@@ -648,7 +648,7 @@ void Actor::CalcHydros()
                 const float front = Math::ATan2(vf.dotProduct(right), vf.dotProduct(ahead)).valueDegrees(), rear = Math::ATan2(vr.dotProduct(right), vr.dotProduct(ahead)).valueDegrees();
                 m_steer_front += (front - m_steer_front) * 0.01f; m_steer_rear += (rear - m_steer_rear) * 0.01f; // 50 ms: a bump must not turn the wheel
                 const float side = want < 0.f ? -1.f : 1.f, out = -side * m_steer_rear, bite = PULL + 1.7f * Math::Clamp((22.f - v) / 8.f, 0.f, 1.f) + 34.f * Math::Clamp((8.5f - v) / 5.f, 0.f, 1.f);
-                if (want != 0.f) { most = Math::Clamp(side * m_steer_front + bite * Math::Clamp(1.f - (out - TAIL) / 4.f, 0.f, 1.f), -20.f, LOCK); want = std::min(std::abs(want), most / LOCK) * side; }
+                if (want != 0.f) { most = Math::Clamp(side * m_steer_front + bite * Math::Clamp(1.f - (out - TAIL) / 4.f, 0.f, 1.f), -20.f, LOCK); most += (LOCK - most) * Math::Clamp((14.5f - v) / 3.3f, 0.f, 1.f); /* up to 25 mph the wheel goes all the way, whatever the tires say; the help comes in from there to 32 */ want = std::min(std::abs(want), most / LOCK) * side; }
                 else if (std::abs(m_steer_rear) > TAIL) want = m_steer_front / LOCK * Math::Clamp((std::abs(m_steer_rear) - TAIL) / 5.f, 0.f, 0.7f); // nobody holds it: the front wheels trail along
             }
         }

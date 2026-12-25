@@ -78,7 +78,7 @@ const array<string> PACK_ID = {"pack_day", "pack_trail", "pack_big"}, PACK_NAME 
 int packKind = -1; array<string> pack_; const int SCR_TILL = 8, SCR_PACK = 9, STACK = 5; int packSel = -1;
 int packFree() { return packKind < 0 ? 0 : PACK_ROOM[packKind] - int(pack_.length()); }
 /// Not too heavy and not too long for a back
-bool packable(string k) { int i = kindOf(k); if (isWheel(k) || isTire(k) || isRim(k) || k == "gascan") return false; return i >= 0 ? KD_KG[i] <= 9.f : k == "oil" || k == "coolant" || k == "atf" || k == "straps" || k == "clutch_kit"; }
+bool packable(string k) { int i = kindOf(k); if (isWheel(k) || isTire(k) || isRim(k) || k == "gascan") return false; return i >= 0 ? KD_KG[i] <= 9.f : k == "oil" || k == "coolant" || k == "atf" || k == "straps" || k == "radio" || k == "clutch_kit"; }
 bool wearPack(int i) { if (packKind >= i) { tell(packKind == i ? "You have one of those on" : "The one on your back is bigger", true); return false; } packKind = i; lk[LK_CARRY] |= 2; sendLook(); return true; }
 /// Into the backpack, or a pocket when there is none or it's full
 bool stash(string s)

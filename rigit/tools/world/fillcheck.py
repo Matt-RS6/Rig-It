@@ -40,4 +40,4 @@ for b,r in zip(blocks,R):
         if r['name'].startswith('Harbor'): KC+=list(drop[m])
 K=np.array(K); KC=np.array(KC)
 print('kerb wall height (all roads): median %.2f, 95%% %.2f, 99%% %.2f m; walls >0.3 m: %.1f%%' % (np.median(K),np.percentile(K,95),np.percentile(K,99),100*(K>0.3).mean()))
-print('kerb wall height (Harbor City): median %.2f, 95%% %.2f, 99%% %.2f m; walls >0.3 m: %.1f%%' % (np.median(KC),np.percentile(KC,95),np.percentile(KC,99),100*(KC>0.3).mean()))
+print('kerb wall height (Ashburn): median %.2f, 95%% %.2f, 99%% %.2f m; walls >0.3 m: %.1f%%' % (np.median(KC),np.percentile(KC,95),np.percentile(KC,99),100*(KC>0.3).mean()))

@@ -9,7 +9,7 @@ ROADS = json.load(open('roads.json'))
 CLS = {'interstate': 0, 'state': 1, 'arterial': 2, 'street': 3, 'ramp': 4}
 # the link roads to the towns were generated without a number
 NUMBER = {}
-label = lambda r: NUMBER.get(r['name'], r['name']) if r['cls'] in ('interstate', 'state') or r['name'] == 'SR-1' else ''          # Highway 1 keeps its number through the towns and as four lanes by the ocean
+label = lambda r: '' if r['name'][:3] == 'FR-' else r['name'] if r['cls'] in ('interstate', 'state') or r['name'] in ('SR-1', 'CR-15') else ''          # Highway 1 keeps its number through the towns and as four lanes by the ocean
 
 # ------------------------------------------------------------------ the picture
 def picture(R=4096):
@@ -162,17 +162,21 @@ if __name__ == '__main__':
     if 'data' not in sys.argv[2:]: picture()
     NN, E = graph()
     c = {k: (v[0]*W, v[1]*W) for k, v in CITIES.items()}; k = list(c)
-    check(NN, E, [(a, c[a], b, c[b]) for a, b in [('Redfield', 'Harbor City'), ('Harbor City', 'Westfield'), ('Redfield', 'Millbrook'), ('Northshore', 'Southport'), ('Elk Ridge', 'Pinecrest'), ('Westfield', 'Northshore'), ('Cedar Point', 'Dunmore'), ('Millbrook', 'Gull Bay'), ('Fairhaven', 'Redfield')]]+[('Redfield', c['Redfield'], x, c[x]) for x in k if x != 'Redfield'])
+    check(NN, E, [(a, c[a], b, c[b]) for a, b in [('Redfield', 'Ashburn'), ('Ashburn', 'Westfield'), ('Redfield', 'Millbrook'), ('Northshore', 'Southport'), ('Elk Ridge', 'Pinecrest'), ('Westfield', 'Northshore'), ('Cedar Point', 'Dunmore'), ('Millbrook', 'Gull Bay'), ('Fairhaven', 'Redfield')]]+[('Redfield', c['Redfield'], x, c[x]) for x in k if x != 'Redfield'])
     F = lambda v: '%d' % round(v)
-    num = lambda r: int(label(r).split('-')[1]) if label(r) else 0
+    num = lambda r: (number(label(r)) or 0) if label(r) else 0; DIRT = 5
     lines = []; pts = []; tot = 0
     for r in ROADS:
-        p = rdp(np.array(r['xz'], float), 2.5 if r['cls'] != 'street' else 3.5); lines += [1 if r['name'] == 'SR-1' and r['cls'] != 'interstate' else CLS[r['cls']], num(r), tot, len(p), *p.min(0), *p.max(0)]; pts += p.ravel().tolist(); tot += len(p)
+        p = rdp(np.array(r['xz'], float), 2.5 if r['cls'] != 'street' else 3.5); lines += [1 if r['name'] in ('SR-1', 'CR-15') and r['cls'] != 'interstate' else DIRT if r['name'][:3] == 'FR-' else CLS[r['cls']], num(r), tot, len(p), *p.min(0), *p.max(0)]; pts += p.ravel().tolist(); tot += len(p)
     sh = []; done = set()                             # shields: a place for a number every 400 m, the script picks how many of them to show
     for r in ROADS:
         if not label(r) or (r['cls'] == 'interstate' and r['name'] in done): continue
         done.add(r['name']); g = LineString(r['xz']); n = max(1, int(g.length//400)) if g.length > 700 else 0
         for i in range(n): q = g.interpolate((i+.5)*g.length/n); sh += [q.x, q.y, num(r), int(r['cls'] == 'interstate'), i, int(i == n//2)]
+    # 15 runs with 125 for a mile between its two halves: it keeps its number there
+    I = {n: [np.array(r['xz'], float) for r in ROADS if r['name'] == n and r['cls'] == 'interstate'] for n in ('I-75', 'I-195')}; ends = np.vstack([q[[0, -1]] for q in I['I-75']]); g = LineString(I['I-195'][0]); d = [g.project(Point(p)) for p in ends if g.distance(Point(p)) < 500]
+    if len(d) > 1: 
+        for i, u in enumerate(np.linspace(min(d), max(d), 4)[1:3]): q = g.interpolate(u); sh += [q.x, q.y, number('I-75'), 1, i, 1]
     gp = []; ge = []
     for a, b, one, cl, d, t, p in E: ge += [a, b, one, cl, d, t*10, len(gp)//2, len(p)]; gp += p.ravel().tolist()
     parts = [lines, pts, [v for n in NN for v in n], ge, gp, sh]

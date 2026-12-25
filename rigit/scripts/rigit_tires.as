@@ -80,9 +80,9 @@ void offerTires()
     if (tool == T_AIR || tool == T_SPRAY || tool == T_BRUSH) return; ItemClass@ c = carried(); vector3 at;
     if (@c == null)
     {
-        if (compressorAt(at)) offer("air:shop", "Take the air hose", 0.15f);
+        if (compressorAt(at) && on(at + vector3(0, -0.25f, 0), 0.95f)) offer("air:shop", "Take the air hose", 0.15f);
         ItemClass@ b = null; float bd = 1.25f; vector3 hand = pos + fwd * 0.65f + vector3(0, 0.35f, 0);
-        for (uint i = 0; i < things.length(); i++) { string k = info(things[i]).kind; if (k != "compressor" && !isTire(k) && !isWheel(k)) continue; vector3 p = things[i].getPosition(); float d = (p - hand).length() * 0.35f + aimOff(p) * 0.8f; if ((p - hand).length() < 1.35f && d < bd && !(@workTruck() != null && inBed(workTruck(), p))) { bd = d; @b = things[i]; } }
+        for (uint i = 0; i < things.length(); i++) { string k = info(things[i]).kind; if (k != "compressor" && !isTire(k) && !isWheel(k)) continue; vector3 p = things[i].getPosition(); float d = hitItem(things[i]); if (d < 0.f) continue; d = ord(d); if ((p - hand).length() < 1.35f && d < bd && !(@workTruck() != null && inBed(workTruck(), p))) { bd = d; @b = things[i]; } }
         if (@b == null) return; Item@ it = info(b); string id = "" + b.getId();
         if (it.kind == "compressor") { offer("air:" + id, "Take its air hose", bd * 0.9f, 0.45f); offerTap("pick:" + id, "Pick it up"); }
         else if (isTire(it.kind) && holed(it.fuel) && barFind("patch") >= 0) { offer("tirefix:" + id, "Patch the hole", bd * 0.9f, 2.5f); offerTap("pick:" + id, "Pick it up"); }
@@ -94,7 +94,7 @@ void offerTires()
     }
     // a tire in your hands and its rim on the floor, or the other way round
     string k = info(c).kind; if (!isRim(k) && !isTire(k)) return; vector3 hand = pos + fwd * 0.7f; ItemClass@ mate = null; float bd = 1.5f; bool wrong = false;
-    for (uint i = 0; i < things.length(); i++) { string m = info(things[i]).kind; if (things[i].getId() == carryId || !(isRim(k) ? isTire(m) : isRim(m))) continue; float d = flat(things[i].getPosition(), hand); if (d > bd || abs(things[i].getPosition().y - pos.y) > 1.3f) continue; if (sizeOf(m) != sizeOf(k)) { wrong = true; continue; } bd = d; @mate = things[i]; }
+    for (uint i = 0; i < things.length(); i++) { string m = info(things[i]).kind; if (things[i].getId() == carryId || !(isRim(k) ? isTire(m) : isRim(m))) continue; if (hitItem(things[i]) < 0.f) continue; float d = flat(things[i].getPosition(), hand); if (d > bd || abs(things[i].getPosition().y - pos.y) > 1.3f) continue; if (sizeOf(m) != sizeOf(k)) { wrong = true; continue; } bd = d; @mate = things[i]; }
     if (@mate != null) offer("tireon:" + mate.getId(), isRim(k) ? "Put the rim in the tire" : "Put the tire on the rim", 0.3f, 2.8f); else if (wrong) sideHint = "That one is not a " + sizeName(k);
 }
 bool tireAction(string id)

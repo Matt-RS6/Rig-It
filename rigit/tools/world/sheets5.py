@@ -121,9 +121,13 @@ def numbers():
         while d.textlength(str(n), font=F(ANT, sz)) > 108: sz -= 2
         d.text((64, 48), str(n), font=F(ANT, sz), fill=(232, 228, 214), anchor='mm'); a = np.asarray(t).astype(float); w = r.random((24, 32)) < .06; w = np.kron(w, np.ones((4, 4)))[..., None]; t = Image.fromarray((a*(1-w*.45)+np.array(bg)*w*.45).astype('uint8')); x, y = k % 16*128, 1280+k//16*96; im.paste(t, (x, y)); ni.paste((0, 0, 0), (x, y, x+128, y+96))
     im.save(OUT+'rigit_b_parts.png'); ni.save(OUT+'rigit_b_parts_n.png')
+class Cell(tuple):
+    """Where a sign lies on its sheet, and on which"""
+    sheet = 'signs'
+class RoadCell(Cell): sheet = 'roads'
 class Signs:
-    """A sheet of 4 x 32 signs, 512 x 128 each; small ones share a place, four to each."""
-    def __init__(s): s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.ni = Image.new('RGB', (2048, 4096)); s.n = 0; s.cells = {}; s.sub = []
+    """A sheet of 4 x 32 signs, 512 x 128 each; small ones share a place, four to each. One for shops and houses, one for the roads."""
+    def __init__(s, kind=Cell): s.kind = kind; s.im = Image.new('RGB', (2048, 4096), (60, 60, 60)); s.ni = Image.new('RGB', (2048, 4096)); s.n = 0; s.cells = {}; s.sub = []
     def add(s, key, text, bg, fg, font=ANT, lit=.9, sub=None, border=None, arrow=None, small=False):
         if key in s.cells: return s.cells[key]
         if small and s.sub: x, y = s.sub.pop()
@@ -142,20 +146,20 @@ class Signs:
         if arrow: d.line([(440, 100), (484, 32)], fill=fg, width=13); d.polygon([(494, 14), (456, 34), (488, 56)], fill=fg)
         w, h = (256, 64) if small else (512, 128); t = t.resize((w, h), Image.LANCZOS) if small else t; s.im.paste(t, (x, y))
         if lit: s.ni.paste(t.point(lambda v: int(v*lit)), (x, y))
-        s.cells[key] = ((x+3)/2048, (y+3)/4096, (x+w-3)/2048, (y+h-3)/4096); return s.cells[key]
-    def save(s): s.im.save(OUT+'rigit_b_signs.png'); s.ni.save(OUT+'rigit_b_signs_n.png')
+        s.cells[key] = s.kind(((x+3)/2048, (y+3)/4096, (x+w-3)/2048, (y+h-3)/4096)); return s.cells[key]
+    def save(s): s.im.save(OUT+f'rigit_b_{s.kind.sheet}.png'); s.ni.save(OUT+f'rigit_b_{s.kind.sheet}_n.png')
 
 # what a building part is made of: sheet and colour
 def rgb(h): return tuple(int(h[i:i+2], 16)/255 for i in (0, 2, 4))
 MAT = {**{'side'+k: ('lap', rgb(v)) for k, v in dict(A='f2efe4', B='d8cfae', C='a9b9c0', D='9fae94', E='c9a588', F='b9b3a8').items()}, **{'shing'+k: ('shing', rgb(v)) for k, v in dict(A='5b564f', B='4a3f3a', C='6d4438').items()}, **{'corr'+k: ('rib', rgb(v)) for k, v in dict(A='b4bcc0', B='8fa3ac', C='c6bfa8', D='9a5b4a').items()},
        'found': ('flat', rgb('7f7d79')), 'deck': ('flat', rgb('8a6f52')), 'trimw': ('flat', rgb('f0eee6')), 'trims': ('flat', rgb('cfc8b8')), 'trimr': ('flat', rgb('b02c26')), 'trimg': ('flat', rgb('2f6a4c')), 'walk': ('flat', rgb('8f8d87')), 'asphalt': ('asph', (1., 1., 1.)), 'paint': ('flat', rgb('dedcd4')), 'metal': ('flat', rgb('8b9094')), 'metalr': ('rib', rgb('7f868a')), 'roof': ('flat', rgb('5e5d5b')), 'roofd': ('flat', rgb('46504e')), 'brick': ('brick', rgb('b0664e')), 'stoneb': ('flat', rgb('d8d1c0')), 'stucco': ('flat', rgb('dccfb2')), 'chrome': ('rib', rgb('d8dee2')), 'logs': ('lap', rgb('8a6242')), 'tankw': ('flat', rgb('dfe2e0')), 'rail': ('rib', rgb('54606a')),
-       'wbrick': ('wbrick', (1., 1., 1.)), 'wbrick2': ('wtan', (1., 1., 1.)), 'wbrick3': ('wbrick', (.80, .80, .82)), 'wstone': ('wstone', (1., 1., 1.)), 'wconc': ('wconc', (1., 1., 1.)), 'wglass': ('wglass', (1., 1., 1.)), 'wglass2': ('wglass', rgb('c8b49a')), 'barnr': ('rib', rgb('8f3428')), 'barnw': ('rib', rgb('e4e0d2')), 'hay': ('flat', rgb('c8a84e')), 'bark': ('flat', rgb('5c4432')), 'leafA': ('flat', rgb('4e6c2e')), 'leafB': ('flat', rgb('6a8038')), 'leafC': ('flat', rgb('45602f')), 'leafP': ('flat', rgb('2c4a34')), 'flag': ('flat', rgb('b8322c')), 'dirt': ('flat', rgb('8c7552')), 'lampw': ('parts', (1., 1., 1.)), 'parts': ('parts', (1., 1., 1.)), 'signs': ('signs', (1., 1., 1.)), 'siga': ('siga', (1., 1., 1.)), 'sigb': ('sigb', (1., 1., 1.)),
+       'wbrick': ('wbrick', (1., 1., 1.)), 'wbrick2': ('wtan', (1., 1., 1.)), 'wbrick3': ('wbrick', (.80, .80, .82)), 'wstone': ('wstone', (1., 1., 1.)), 'wconc': ('wconc', (1., 1., 1.)), 'wglass': ('wglass', (1., 1., 1.)), 'wglass2': ('wglass', rgb('c8b49a')), 'barnr': ('rib', rgb('8f3428')), 'barnw': ('rib', rgb('e4e0d2')), 'hay': ('flat', rgb('c8a84e')), 'bark': ('flat', rgb('5c4432')), 'leafA': ('flat', rgb('4e6c2e')), 'leafB': ('flat', rgb('6a8038')), 'leafC': ('flat', rgb('45602f')), 'leafP': ('flat', rgb('2c4a34')), 'flag': ('flat', rgb('b8322c')), 'dirt': ('flat', rgb('8c7552')), 'lampw': ('parts', (1., 1., 1.)), 'parts': ('parts', (1., 1., 1.)), 'signs': ('signs', (1., 1., 1.)), 'roads': ('roads', (1., 1., 1.)), 'siga': ('siga', (1., 1., 1.)), 'sigb': ('sigb', (1., 1., 1.)),
        # the old quarter of Westfield (arch_old.py)
        'brickd': ('brick', rgb('84493c')), 'copper': ('flat', rgb('6f9c88')), 'slate': ('shing', rgb('525c66')), 'gold': ('flat', rgb('d2a63c')), 'pool': ('flat', rgb('4a8496')), 'water': ('flat', rgb('cfe4ea')), 'flowR': ('flat', rgb('b8404a')), 'flowY': ('flat', rgb('dcb040')), 'flowW': ('flat', rgb('e6dcea'))}
-NIGHT = ('wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs')
+NIGHT = ('wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs', 'roads')
 def materials():
     M = []
-    for n in ('lap', 'rib', 'shing', 'flat', 'brick', 'asph', 'wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs'):
+    for n in ('lap', 'rib', 'shing', 'flat', 'brick', 'asph', 'wbrick', 'wtan', 'wstone', 'wconc', 'wglass', 'parts', 'signs', 'roads'):
         glow = f"    pass glow\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive 0 0 0\n      scene_blend add\n      depth_write off\n      depth_func equal\n      fog_override true none\n      texture_unit\n      {{\n        texture rigit_b_{n}_n.png\n        tex_address_mode wrap\n        filtering trilinear\n      }}\n    }}\n" if n in NIGHT else ''
         M.append(f"material rigit_b_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient vertexcolour\n      diffuse vertexcolour\n      texture_unit\n      {{\n        texture rigit_b_{n}.png\n        tex_address_mode wrap\n        filtering trilinear\n      }}\n    }}\n{glow}  }}\n}}\n")
     # traffic lights: three lamps that change by themselves. a: along the bigger road, b: across it. 15 s green, 5 s yellow, 20 s red

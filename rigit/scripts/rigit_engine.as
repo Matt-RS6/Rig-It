@@ -92,10 +92,11 @@ void serviceEngine(BeamClass@ t, float dt)
         if (!e.isManual()) { sideHint = "Clutch kits are for the manual transmission"; return; }
         if (e.isRunning()) { sideHint = "Turn the engine off first"; return; }
         if (!raised(t)) { sideHint = "Clutch kit: raise the truck first"; return; }
+        if (hitTruck(t, vector3(0.35f, 0.30f, -0.32f), vector3(1.45f, 0.85f, 0.32f)) < 0.f) { sideHint = "Clutch kit: look at the transmission"; return; }
         offer("clutchkit", "Fit the clutch kit (clutch at " + pct(r.clutch) + ")", 0.05f, 4.f); return;
     }
     if (k != "") return;
-    if (tool == T_NONE && !raised(t) && panelClear(t, "hood") && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f)
+    if (tool == T_NONE && !raised(t) && panelClear(t, "hood") && l.x > -1.75f && l.x < 0.45f && abs(l.z) < 1.55f && hitTruck(t, vector3(-0.72f, 0.55f, -0.60f), vector3(0.50f, 1.10f, 0.60f)) >= 0.f)
     {
         bool own = r.has(S_TRANS) && !e.isManual();
         if (!e.isRunning()) { offer("dip", e.isManual() ? "Check the oil and fluids" : "Check the oil and coolant", 0.75f); if (own) sideHint = "Transmission fluid: check it with the engine running"; }

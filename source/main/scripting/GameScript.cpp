@@ -677,6 +677,8 @@ bool GameScript::placeObject(const String& objectName, const String& instanceNam
 
 static Interiors& Rooms() { return App::GetGameContext()->GetActorManager()->GetInteriors(); }
 int  GameScript::nearRoomDoor(const Vector3& pos, const Vector3& look) { return Rooms().NearDoor(pos, look); }
+int  GameScript::seenRoomDoor(const Vector3& person, const Vector3& eye, const Vector3& dir) { return Rooms().SeenDoor(person, eye, dir); }
+std::string GameScript::seenRoomThing(int room, const Vector3& person, const Vector3& eye, const Vector3& dir, float reach) { return Rooms().SeenThing(room, person, eye, dir, reach); }
 bool GameScript::isRoomDoorOpen(int door) { return Rooms().IsDoorOpen(door); }
 void GameScript::setRoomDoor(int door, bool open) { Rooms().SetDoor(door, open); }
 int  GameScript::roomDoorKind(int door) { return Rooms().DoorKindOf(door); }
@@ -830,8 +832,8 @@ bool GameScript::getScreenPosFromWorldPos(Ogre::Vector3 const& world_pos, Ogre::
 {
     ImVec2 screen_size = ImGui::GetIO().DisplaySize;
     World2ScreenConverter world2screen(
-        App::GetCameraManager()->GetCamera()->getViewMatrix(true), App::GetCameraManager()->GetCamera()->getProjectionMatrix(), Ogre::Vector2(screen_size.x, screen_size.y));
-    Ogre::Vector3 pos_xyz = world2screen.Convert(world_pos);
+        Ogre::Math::makeViewMatrix(Ogre::Vector3::ZERO, App::GetCameraManager()->GetCamera()->getDerivedOrientation()), App::GetCameraManager()->GetCamera()->getProjectionMatrix(), Ogre::Vector2(screen_size.x, screen_size.y));
+    Ogre::Vector3 pos_xyz = world2screen.Convert(world_pos - App::GetCameraManager()->GetCamera()->getDerivedPosition()); // Rig It: relative to the camera, see getScreenRay
     if (pos_xyz.z < 0.f)
     {
         out_screen.x = pos_xyz.x;
@@ -845,7 +847,10 @@ Ogre::Vector3 GameScript::getScreenRay(Ogre::Vector2 const& at)
 {
     const ImVec2 size = ImGui::GetIO().DisplaySize;
     if (!App::GetCameraManager()->GetCamera() || size.x < 1.f || size.y < 1.f) return Ogre::Vector3::NEGATIVE_UNIT_Z;
-    return App::GetCameraManager()->GetCamera()->getCameraToViewportRay(at.x / size.x, at.y / size.y).getDirection();
+    // Rig It: from the camera itself. OGRE's own ray goes through a point in the world, and ten miles from the corner of the map those come in steps of 2 mm: right in front of the lens that is an inch on the truck
+    const Ogre::Matrix4& m = App::GetCameraManager()->GetCamera()->getProjectionMatrix();
+    const Ogre::Vector3 v((at.x / size.x * 2.f - 1.f + m[0][2]) / m[0][0], (1.f - at.y / size.y * 2.f + m[1][2]) / m[1][1], -1.f);
+    return (App::GetCameraManager()->GetCamera()->getDerivedOrientation() * v).normalisedCopy();
 }
 
 Ogre::Vector2 GameScript::getDisplaySize()

@@ -7,9 +7,9 @@ vector3 bedFoot, bedDir, bedSide, wardSpot, wardFront; Place@ wardHome = null; a
 void offerHouse()
 {
     offerRooms(); offerFlats(); offerLease(); offerHomes(); if (gLift.x == 0.f || flat(pos, gLift) > 12.f) return; bool empty = carryId < 0;
-    if (empty && flat(pos, garagePoint(-7.3f, 5.2f)) < 1.25f && facing(garagePoint(-7.3f, 6.4f), 0.55f)) offer("ward", "Open the wardrobe", 0.1f);
-    if (flat(pos, garagePoint(7.6f, 5.6f)) < 1.2f && facing(garagePoint(8.6f, 5.6f), 0.6f)) { if (empty) offer("store", "Open the storage cabinet", 0.1f); else if (storable(info(carried()))) offer("storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
-    if (empty && flat(pos, garagePoint(-7.5f, 5.0f)) < 1.3f && facing(garagePoint(-8.5f, 5.5f), 0.6f)) offer("sleep", "Sleep until morning", 0.2f);
+    if (empty && flat(pos, garagePoint(-7.3f, 5.2f)) < 1.25f && (on(garagePoint(-7.3f, 6.35f, 0.6f), 0.6f) || on(garagePoint(-7.3f, 6.35f, 1.4f), 0.6f))) offer("ward", "Open the wardrobe", 0.1f);
+    if (flat(pos, garagePoint(7.6f, 5.6f)) < 1.2f && (on(garagePoint(8.6f, 5.6f, 0.6f), 0.6f) || on(garagePoint(8.6f, 5.6f, 1.4f), 0.6f))) { if (empty) offer("store", "Open the storage cabinet", 0.1f); else if (storable(info(carried()))) offer("storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
+    if (empty && flat(pos, garagePoint(-7.5f, 5.0f)) < 1.3f && (on(garagePoint(-8.5f, 5.1f, 0.45f), 0.55f) || on(garagePoint(-8.5f, 6.0f, 0.45f), 0.55f))) offer("sleep", "Sleep until morning", 0.2f);
 }
 bool houseAction(string id)
 {
@@ -81,9 +81,9 @@ void randomLook()
 // ---------------------------------------------------------------- storage: whatever isn't too big, "kind|condition|look" or a spray can as it is in a pocket
 
 const int STORE_N = 32; const float STORE_KG = 59.f;
-bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "straps" || it.kind == "jack_stand" || it.kind == "floor_jack" || it.kind == "creeper" || it.kind == "drain_pan" || it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" || isTire(it.kind) || isRim(it.kind) || it.kind == "compressor" : KD_KG[k] <= STORE_KG; }
+bool storable(Item@ it) { int k = kindOf(it.kind); if (heavyKind(it.kind) || (carryId >= 0 && cargoIds.find(carryId) >= 0)) return false; return k < 0 ? it.kind == "straps" || it.kind == "radio" || it.kind == "jack_stand" || it.kind == "floor_jack" || it.kind == "creeper" || it.kind == "drain_pan" || it.kind == "gascan" || it.kind == "oil" || it.kind == "coolant" || it.kind == "atf" || it.kind == "clutch_kit" || isTire(it.kind) || isRim(it.kind) || it.kind == "compressor" : KD_KG[k] <= STORE_KG; }
 string storeTitle(string s) { string h = barHead(s); if (h == "food") return barPart(s, 1) + (parseInt(barPart(s, 4)) > 1 ? ", " + barPart(s, 4) : ""); return h == "wrench" ? "Wrench" : h == "light" ? "Flashlight" : h == "spray" ? canName(parseInt(barPart(s, 1))) + (parseInt(barPart(s, 1)) >= DYE ? " interior dye" : " spray paint") : h == "brush" ? "Scrub brush" : h == "gauge" ? "Tire pressure gauge" : h == "patch" ? "Tire patches" : gearKind(h) ? (h == "key" ? barPart(s, 1) : kindName(h)) : upper1(itemTitle(h)); }
-string storeNote(string s) { string h = barHead(s); if (h == "food") return tillAbout("eat " + barPart(s, 2) + " " + barPart(s, 3)); return h == "straps" || h == "jack_stand" || h == "floor_jack" || h == "creeper" || h == "drain_pan" || h == "wrench" || h == "light" ? "" : h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" || h == "gauge" ? "" : gearKind(h) ? (isGun(h) ? barPart(s, 1) + " loaded, " + barPart(s, 2) + " spare" : "") : h == "patch" ? barPart(s, 1) + " left" : h == "gascan" ? gal(parseFloat(barPart(s, 1)) * 20.f) + " in it" : pct(parseFloat(barPart(s, 1))); }
+string storeNote(string s) { string h = barHead(s); if (h == "food") return tillAbout("eat " + barPart(s, 2) + " " + barPart(s, 3)); return h == "straps" || h == "radio" || h == "jack_stand" || h == "floor_jack" || h == "creeper" || h == "drain_pan" || h == "wrench" || h == "light" ? "" : h == "spray" ? pct(1.f - parseFloat(barPart(s, 2))) + " left" : h == "brush" || h == "gauge" ? "" : gearKind(h) ? (isGun(h) ? barPart(s, 1) + " loaded, " + barPart(s, 2) + " spare" : "") : h == "patch" ? barPart(s, 1) + " left" : h == "gascan" ? gal(parseFloat(barPart(s, 1)) * 20.f) + " in it" : pct(parseFloat(barPart(s, 1))); }
 bool putAway()
 {
     ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); if (!storable(it)) { bad("That doesn't fit in the cabinet"); return false; }

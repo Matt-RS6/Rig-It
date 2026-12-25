@@ -165,4 +165,4 @@ if __name__ == '__main__':
         o += struct.pack('<B', len(p.rooms))+b''.join(cm(*r['b'], r['h']) for r in p.rooms)
     o += struct.pack('<I', len(BLD))
     for O, ex, y0, S, rest, first, cnt in BLD: o += struct.pack('<5fIB', O[0], y0+50., O[1], ex[0], ex[1], first, cnt)+struct.pack('<B', len(S))+b''.join(struct.pack('<2f', *q) for q in S)+struct.pack('<H', len(rest))+b''.join(cm(*q) for q in rest)
-    o += struct.pack('<I', len(INST))+b''.join(struct.pack('<HHfff', t, nm, x, f, z) for t, x, z, f, nm in INST); open(os.path.join(OUT, 'rigit_rooms.bin'), 'wb').write(o); import zlib; print('%.1f MB, packed %.1f' % (len(o)/1e6, len(zlib.compress(bytes(o), 6))/1e6))
+    o += struct.pack('<I', len(INST))+b''.join(struct.pack('<HHfff', t, nm, x, f, z) for t, x, z, f, nm in INST); o += b''.join(st(n_) for n_ in PN); open(os.path.join(OUT, 'rigit_rooms.bin'), 'wb').write(o); import zlib; print('%.1f MB, packed %.1f' % (len(o)/1e6, len(zlib.compress(bytes(o), 6))/1e6))

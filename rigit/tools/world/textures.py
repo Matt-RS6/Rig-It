@@ -66,7 +66,7 @@ woods = np.load('woods.npy'); field = np.maximum(field, .42)*(1-S(.10, .40, wood
 import pickle as _pk
 _t = np.zeros((B, B), np.uint8)                       # paved ground where the town is dense, gardens where it isn't
 for _r in _pk.load(open('roads5.pkl', 'rb')):
-    if _r['zone'] == 1 or (_r['zone'] == 2 and _r['town'] == 'Harbor City' and _r['cls'] == 'arterial'): cv2.polylines(_t, [np.round(_r['xz']/px*8).astype(np.int32).reshape(-1, 1, 2)], False, 255, (7 if _r['town'] in ('Harbor City', 'Westfield') else 4) if _r['zone'] == 1 else 3, cv2.LINE_AA, 3)
+    if _r['zone'] == 1 or (_r['zone'] == 2 and _r['town'] == 'Ashburn' and _r['cls'] == 'arterial'): cv2.polylines(_t, [np.round(_r['xz']/px*8).astype(np.int32).reshape(-1, 1, 2)], False, 255, (7 if _r['town'] in ('Ashburn', 'Westfield') else 4) if _r['zone'] == 1 else 3, cv2.LINE_AA, 3)
 urban = S(.25, .7, cv2.GaussianBlur(_t.astype(np.float32)/255, (0, 0), 1.2)+nb*.05)
 if os.path.exists('greens.json'):                      # the parks in the middle of town are lawns
     import json as _jg; _gr = np.zeros((B, B), np.uint8)

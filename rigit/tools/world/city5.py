@@ -39,21 +39,21 @@ def take(P):
     lo, hi, m = roi(P); occ[lo[1]:hi[1], lo[0]:hi[0]] |= m
     c = P.mean(0); k = np.maximum(np.linalg.norm(P-c, axis=1), 1.)[:, None]; g = np.round((c+(P-c)*(k+px*.8)/k)/px).astype(np.int32); a, b = g.min(0)-1, g.max(0)+2; t = np.zeros((b[1]-a[1], b[0]-a[0]), np.uint8); cv2.fillPoly(t, [g-a], 1); TK[a[1]:b[1], a[0]:b[0]] |= t > 0
 # ------------------------------------------------------------------ signs
-DJ = sheets5.DJ; S = sheets5.Signs(); W_ = (246, 244, 236)
+DJ = sheets5.DJ; S = sheets5.Signs(); RS = sheets5.Signs(sheets5.RoadCell); W_ = (246, 244, 236)
 SHOPN = [('DINER', (150, 34, 30)), ('HARDWARE', (36, 70, 52)), ('PAWN', (196, 146, 36)), ('BAKERY', (120, 74, 44)), ('BOOKS', (44, 60, 100)), ('PHARMACY', (30, 96, 72)), ('LAUNDROMAT', (40, 96, 150)), ('BARBER', (150, 40, 44)), ('CAFE', (86, 56, 38)), ('RECORDS', (40, 38, 44)), ('TV REPAIR', (62, 66, 74)), ('SHOES', (110, 44, 60)), ('FLOWERS', (120, 60, 110)), ('PIZZA', (178, 46, 34)), ('DONUTS', (212, 108, 120)), ('GROCERY', (44, 104, 48)), ('LIQUOR', (90, 32, 80)), ('TAILOR', (52, 52, 66)), ('CAMERAS', (34, 34, 38)), ('TOYS', (222, 120, 34)), ('OPTICIAN', (34, 84, 110)), ('BUTCHER', (140, 36, 36)), ('FURNITURE', (104, 78, 46)), ('MUSIC', (60, 40, 92)), ('SPORTS', (30, 78, 130)), ('TAVERN', (66, 44, 28))]
 shopc = [S.add('shop '+n, n, c, W_ if sum(c) < 420 else (30, 26, 22), border=tuple(int(v*.6) for v in c)) for n, c in SHOPN]
 rough_c = [S.add('shop '+n, n, c, W_ if sum(c) < 420 else (30, 26, 22), border=tuple(int(v*.6) for v in c)) for n, c in (('LIQUOR', (120, 24, 30)), ('BAIL BONDS', (226, 188, 40)), ('CHECKS CASHED', (30, 84, 50)), ('USED TIRES', (44, 46, 50)))]+[shopc[2], shopc[6]]; HOOD = [0.]
 INDC = [S.add('ind '+n, n, c, W_) for n, c in (('CALDER FREIGHT', (36, 62, 96)), ('HARBOR COLD STORAGE', (60, 110, 140)), ('MERRIN LUMBER', (92, 66, 38)), ('RIGBY STEEL', (74, 78, 84)), ('TOOL AND DIE', (130, 50, 36)), ('SELF STORAGE', (206, 108, 30)))]
 OFFC = [S.add('off '+n, n, (32, 34, 38), (222, 206, 160)) for n in ('CALDER BUILDING', 'HARBOR TRUST', 'MERIDIAN HOUSE', 'COMMERCE CENTER', 'LAKE STREET TOWER', 'NORTHSHORE LIFE')]
 CIV = {k: S.add('civ '+k, t, bg, fg, border=fg) for k, t, bg, fg in (('police', 'POLICE', (24, 42, 84), W_), ('post', 'POST OFFICE', (30, 56, 104), W_), ('fire', 'FIRE DEPT', (160, 30, 26), W_), ('hall', 'TOWN HALL', (206, 198, 180), (52, 46, 38)), ('library', 'LIBRARY', (206, 198, 180), (52, 46, 38)), ('bank', 'SAVINGS BANK', (206, 198, 180), (52, 46, 38)), ('clinic', 'CLINIC', W_, (30, 90, 120)), ('hospital', 'HOSPITAL', W_, (196, 30, 34)), ('school', 'PUBLIC SCHOOL', (206, 198, 180), (52, 46, 38)), ('market', 'FOOD BARN', (190, 38, 32), (250, 226, 120)), ('diner', 'BLUE PLATE DINER', (30, 60, 120), W_), ('motel', 'MOTEL  VACANCY', (24, 84, 80), (250, 214, 110)), ('gas', 'GAS  1.35', (178, 34, 30), W_))}
-GREEN = (18, 92, 62); POP = {'Harbor City': '1,480,000', 'Westfield': '212,000'}
-TOWNS = {t: S.add('town '+t, t.upper(), GREEN, W_, DJ, .35, 'POP. '+POP.get(t, '{:,}'.format(2100+(sum(map(ord, t))*37) % 9000)), W_) for t in CITIES}
-WT = {t: S.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT, .5, small=True) for t in CITIES if CITIES[t][2] == 'town'}
-SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state' and r['name'][:3] in ('SR-', 'CR-')}, key=lambda n: int(n[3:])); SHLD = {n: S.add('sr '+n, 'HIGHWAY 1' if n == 'SR-1' else ('COUNTY ROAD ' if n[0] == 'C' else 'STATE ROUTE ')+n[3:], (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22), small=True) for n in SR}
-EXS = {t: S.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arrow=True) for t in sorted({e['town'] for e in EXITS})}
-BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT RIGBY', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
-WARN = (246, 190, 30); [S.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('lane left', 'LEFT LANE ENDS', 'MERGE RIGHT'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
-S.add('cascades', 'CASCADES', (92, 58, 34), (240, 222, 176), DJ, .3, sub='STATE FOREST', border=(240, 222, 176))
+GREEN = (18, 92, 62); POP = {'Ashburn': '1,480,000', 'Westfield': '212,000'}
+TOWNS = {t: RS.add('town '+t, t.upper(), GREEN, W_, DJ, .35, 'POP. '+POP.get(t, '{:,}'.format(2100+(sum(map(ord, t))*37) % 9000)), W_) for t in CITIES}
+WT = {t: RS.add('water '+t, t.upper(), (223, 226, 224), (40, 62, 90), sheets5.ANT, .5, small=True) for t in CITIES if CITIES[t][2] == 'town'}
+SR = sorted({r['name'] for r in ROADS if r['cls'] == 'state' and r['name'][:3] in ('SR-', 'CR-', 'FR-')}, key=lambda n: int(n[3:])); SHLD = {n: RS.add('sr '+n, 'HIGHWAY 1' if n == 'SR-1' else ('FOREST ROAD ' if n[0] == 'F' else 'COUNTY ROAD ' if n[0] == 'C' and n != 'CR-15' else 'STATE ROUTE ')+str(number(n)), (238, 236, 228), (20, 20, 22), DJ, .3, border=(20, 20, 22), small=True) for n in SR}
+EXS = {t: RS.add('exit '+t, 'EXIT  '+t.upper(), GREEN, W_, DJ, .5, border=W_, arrow=True) for t in sorted({e['town'] for e in EXITS})}
+BB = [S.add('bb%d' % i, t, bg, fg, sub=sub, lit=.8) for i, (t, sub, bg, fg) in enumerate((('REDFIELD GARAGE', 'IF IT ROLLS, WE CAN FIX IT', (236, 176, 44), (30, 30, 34)), ('SOLIDE U1500', 'BUILT LIKE IT SAYS', (168, 38, 30), W_), ('BLUE PLATE DINER', 'PIE. COFFEE. MORE PIE.', (32, 64, 122), W_), ('CALDER COUNTY FAIR', 'HOGS, RIDES, FUNNEL CAKE', (60, 112, 60), W_), ('MOUNT UTICA', 'IT IS PROBABLY EXTINCT', (70, 90, 120), W_), ('FOOD BARN', 'WE SELL FOOD. IN A BARN.', (190, 38, 32), (250, 226, 120))))]
+WARN = (246, 190, 30); [RS.add(k, t, WARN, (24, 24, 26), sub=sub, border=(24, 24, 26)) for k, t, sub in (('hwy ends', 'FREEWAY ENDS', '1/2 MILE'), ('lane left', 'LEFT LANE ENDS', 'MERGE RIGHT'), ('hwy curve', 'SHARP CURVE', '35 MPH'), ('chev left', '<  <  <', None))]
+RS.add('cascades', 'CASCADES', (92, 58, 34), (240, 222, 176), DJ, .3, sub='STATE FOREST', border=(240, 222, 176))
 sg = lambda: rough_c[rng.integers(len(rough_c))] if HOOD[0] > .5 and rng.random() < .5 else shopc[rng.integers(len(shopc))]; si = lambda: INDC[rng.integers(len(INDC))]; so = lambda: OFFC[rng.integers(len(OFFC))]
 # ------------------------------------------------------------------ putting one down
 TILE = 1024.; tiles = {}; ALLB = []; count = {}; PADS = []; WARM = []; GARD = []; PAVED = []; ROOMS = []; PARK = []; DRV = []; AT = [None]
@@ -117,7 +117,13 @@ def place(b, ext, O, ex, ez, yr, tag, level=False, tol=2.0, most=7.):
         if b.c: q = np.array([(c[0], c[1], c[4], c[5]) for c in b.c]); g = hs(np.vstack([poly(O, ex, ez, a[0], a[1], a[2], a[3]) for a in q]))
         if np.ptp(g) > tol+.9: return False
         y0 = max(g.max()-.25, yr-1.2 if tol < 1.5 else -99); 
-        if y0-g.min() > 2.3: return False
+        if b.drives and AT[0]:                            # the road's height at the driveway itself: on a slope that is not the height in front of the middle of the house
+            import lots; r_ = ROADS[AT[0][0]]; x_ = [(q[0]+q[1])/2 for q in b.drives]; yr = float(np.mean(lots.along(r_, AT[0][2], np.array([O+ex*v-ez*(r_['bwidth']+2.4) for v in x_]))))+.05
+        if b.drives and abs(y0-yr) > .30:                # whoever has a driveway stands about as high as the road, or the car would have to climb a wall
+            y1 = float(np.clip(y0, yr-.30, yr+.30))
+            if np.abs(g-y1).max() > 4.2: return False
+            was, GUARD[0] = GUARD[0], True; pad(P, y1, 13.); GUARD[0] = was; y0 = y1
+        elif y0-g.min() > 2.3: return False
     take(P); emit(b, O, ex, ez, y0, tag)
     if tag == 'park': GREEN.append(P.tolist())
     for x, z in b.lamps: WARM.append((O+ex*x+ez*z, y0+.1, ex, 'lot'))
@@ -150,7 +156,7 @@ def spots(town, r0, r1, classes=('arterial', 'street'), step=14., zones=(1, 2)):
     for f in FR:
         if f.r['town'] != town or f.r['cls'] not in classes or f.r['zone'] not in zones: continue
         for q in np.arange(10., f.s[-1]-10, step):
-            m = np.linalg.norm(np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])-(cen[town] if town != 'Harbor City' else cen[town]))/rad[town]
+            m = np.linalg.norm(np.array([np.interp(q, f.s, f.p[:, 0]), np.interp(q, f.s, f.p[:, 1])])-(cen[town] if town != 'Ashburn' else cen[town]))/rad[town]
             if r0 <= m <= r1: o.append((f, q, m))
     return [o[i] for i in rng.permutation(len(o))]
 MISS = []
@@ -225,7 +231,7 @@ def lot(town, kind, r0, r1, classes, zones, near=None, step=17.):
                 if (best is None or cost < best[0]) and clear_of_crossings(f, q, side, h.get('drives', [])): best = (cost, P, O, ex, ez, yr, f.r['k'], q, side)
     if best is None: MISS.append(f'{town} {kind}'); return
     _, P, O, ex, ez, yr, road, at_, side = best; y0 = yr-.02; pad(P, y0); take(P); o = O+ez*(D+build_homes.OUT-(FR_edge(road)+.05)); e = -ez; yaw = math.degrees(math.atan2(-e[1], e[0])); ew = np.array([-e[1], e[0]]); b = h['box']; q = np.array([o+e*u+ew*v for u in b[:2] for v in b[2:]]); ALLB.append((q[:, 0].min(), q[:, 0].max(), q[:, 1].min(), q[:, 1].max(), y0, y0+5))
-    LOTS.append(dict(kind=kind, town=town, x=float(o[0]), z=float(o[1]), y=float(y0), yaw=yaw, half=half, D=D, depth=depth, road=road, side=side, drives=[sorted((float(at_+side*a), float(at_+side*b_))) for a, b_ in h.get('drives', [])], paved=[[list(map(float, o+e*u+ew*v)) for u, v in ((0, a), (D+2, a), (D+2, b_), (0, b_))] for a, b_ in h.get('drives', [])], f=round({'Harbor City': 1.7, 'Westfield': 1.35, 'Redfield': .9}.get(town, 1.)*(.94+.12*hr.random()), 3)))
+    LOTS.append(dict(kind=kind, town=town, x=float(o[0]), z=float(o[1]), y=float(y0), yaw=yaw, half=half, D=D, depth=depth, road=road, side=side, drives=[sorted((float(at_+side*a), float(at_+side*b_))) for a, b_ in h.get('drives', [])], paved=[[list(map(float, o+e*u+ew*v)) for u, v in ((0, a), (D+2, a), (D+2, b_), (0, b_))] for a, b_ in h.get('drives', [])], f=round({'Ashburn': 1.7, 'Westfield': 1.35, 'Redfield': .9}.get(town, 1.)*(.94+.12*hr.random()), 3)))
 S_, A2 = ('street',), ('street', 'arterial')
 lot('Redfield', 'cottage', 0, 2.5, S_, (1, 2, 3), GCEN); lot('Redfield', 'garage', 0, 2.5, A2, (1, 2, 3), GCEN); lot('Redfield', 'house', 0, 2.5, S_, (2, 3), GCEN); lot('Redfield', 'warehouse', 0, 3, A2, (2, 3), GCEN)
 for t in CITIES:
@@ -254,13 +260,13 @@ def industrial(p): return any(np.linalg.norm(p-c) < r for c, r in IND if r)
 PKS = [S.add('park deck', 'PARKING', (28, 78, 150), W_, sub='RESIDENTS.  CLEARANCE 9 FT'), S.add('park up', 'LEVELS 2 AND UP', (240, 190, 40), (28, 28, 32)), S.add('park lot', 'RESIDENT PARKING', (28, 78, 150), W_, sub='NUMBERED SPACES. WE DO COUNT.')]
 def row(u, z, t):
     """Now and then a row of townhomes where flats or houses would be."""
-    return rng.random() < ({1: .10, 2: .13, 3: .05} if t in ('Harbor City', 'Westfield') else {1: 0., 2: .05, 3: .02}).get(z, 0)
+    return rng.random() < ({1: .10, 2: .13, 3: .05} if t in ('Ashburn', 'Westfield') else {1: 0., 2: .05, 3: .02}).get(z, 0)
 def tries(k, w, d, z, t):
     """What to put down, best first: apartments want their parking, a garage in the big city, else a lot, else none."""
     L = [(k, w, d)]
     if k in ('flats', 'house') and z <= 3 and row(k, z, t): n = int(rng.integers(3, 6)); L = [('town', n*arch.TOWN_W+.4, 22.8), ('town', 3*arch.TOWN_W+.4, 22.8)]+L
     if k == 'apart':
-        big = rng.random() < {'Harbor City': .30, 'Westfield': .2}.get(t, 0.); L = [('apartL', rng.uniform(22, 27)+arch.LOT_W, 24), ('apartL', 20+arch.LOT_W, 24)]+L
+        big = rng.random() < {'Ashburn': .30, 'Westfield': .2}.get(t, 0.); L = [('apartL', rng.uniform(22, 27)+arch.LOT_W, 24), ('apartL', 20+arch.LOT_W, 24)]+L
         if big: L = [('apartG', rng.uniform(26, 33)+arch.DECK_W+1, arch.DECK_D+2.4), ('apartG', 24+arch.DECK_W+1, arch.DECK_D+2.4)]+L
     if k not in ('house', 'flats', 'farm', 'cabin'): L.append(('shops', 13., 18.) if z <= 2 else ('house', 13., 25))
     elif k == 'house' and w > 15: L.append(('house', 13.2, 22.))
@@ -270,7 +276,7 @@ def choose(f, p):
     r = f.r; t, z, a = r['town'], r['zone'], r['cls'] == 'arterial'; u = rng.random()
     if z == 5: return None
     if z == 4: return ('farm', 62, 66) if u < .55 else ('cabin', 22, 26)
-    if t == 'Harbor City':
+    if t == 'Ashburn':
         dd = np.linalg.norm(p-DU)/(.03*W)
         if hood(*(p/W))[1] > .6 and rng.random() < .10: return ('empty', rng.uniform(14, 26), 20)             # an empty lot
         if z <= 2 and industrial(p): return ('warehouse', rng.uniform(38, 58), rng.uniform(38, 46)) if u < .62 else ('factory', 66, 56) if u < .84 else ('tanks', 60, 48)
@@ -362,11 +368,11 @@ for f in FR:
         side = 1 if rng.random() < .5 else -1; O, ex, ez, yr, br, sl = f.at(q, side)
         if not br and sl < .07: high = yr > 430; k = ('cabin', 24, 28) if high or rng.random() < .3 else ('farm', 62, 66); b, ext = build(*k, O); place(b, (k[1], k[2]), O+ez*(6 if k[0] == 'cabin' else 3), ex, ez, yr, k[0], tol=2.2)
         q += rng.uniform(260, 760)
-pickle.dump(DRV, open('drives.pkl', 'wb')); pickle.dump(PARK, open('parking.pkl', 'wb')); print(sum(len(q[1]) for q in PARK), 'numbered spaces at', len(PARK), 'buildings'); np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w')); pickle.dump((ROOMS, S.cells, {k: getattr(arch, k) for k in ('WIN', 'WINW', 'WINB', 'WINSH', 'DOOR', 'DOORG', 'GAR', 'DOCK', 'GLASSD', 'BARN', 'SHOP', 'VENT')}), open('rooms_src.pkl', 'wb'))      # -> tools/interiors
+pickle.dump(DRV, open('drives.pkl', 'wb')); pickle.dump(PARK, open('parking.pkl', 'wb')); print(sum(len(q[1]) for q in PARK), 'numbered spaces at', len(PARK), 'buildings'); np.save('height_roads.npy', H.astype(np.float32)); json.dump(CIVLOG, open('civic.json', 'w')); pickle.dump((ROOMS, {k: tuple(v) for k, v in S.cells.items()}, {k: getattr(arch, k) for k in ('WIN', 'WINW', 'WINB', 'WINSH', 'DOOR', 'DOORG', 'GAR', 'DOCK', 'GLASSD', 'BARN', 'SHOP', 'VENT')}), open('rooms_src.pkl', 'wb'))      # -> tools/interiors
 PAVED += [[c_ for a in q for c_ in a] for l in LOTS for q in l['paved']]; 
 for b_ in json.load(open('tunnels.json')) if os.path.exists('tunnels.json') else []:                 # the hill is cut away in the mouths of the tunnels: nothing grows there
     p_ = np.array(b_['xz'], float); w_ = b_['width']/2+4.4
     for e_, g_ in ((p_[0], p_[2]), (p_[-1], p_[-3])): d_ = (g_-e_)/np.linalg.norm(g_-e_); n_ = np.array([-d_[1], d_[0]]); PAVED.append([float(v) for q in (e_-d_*2+n_*w_, e_+d_*42+n_*w_, e_+d_*42-n_*w_, e_-d_*2-n_*w_) for v in q])
 pv = np.array(PAVED, np.float32); [open(f_, 'wb').write(b'RITP'+np.uint32(len(pv)).tobytes()+pv.tobytes()) for f_ in (OUT+'rigit_paved.bin', 'paved_city.bin')]; print(len(pv), 'paved patches')
-pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, S.cells), open('city5.pkl', 'wb')); S.save(); print(S.n, 'of 128 places on the sign sheet used'); sheets5.materials()
+pickle.dump(GARD, open('gardens.pkl', 'wb')); print(len(GARD), 'garden trees'); pickle.dump((tiles, WARM, BEAC, ALLB, count, {**S.cells, **RS.cells}), open('city5.pkl', 'wb')); S.save(); RS.save(); print(RS.n, 'road signs;', S.n, 'of 128 places on the sign sheet used'); sheets5.materials()
 print('done, %.0f s' % (time.time()-T0), sum(count.values()), 'buildings,', sum(len(q[0]) for t in tiles.values() for q in t['q']), 'quads,', sum(len(q[0]) for t in tiles.values() for q in t['d']), 'detail quads,', sum(len(t['c']) for t in tiles.values()), 'boxes,', S.n, 'signs')

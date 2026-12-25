@@ -21,7 +21,7 @@ d_sea = cv2.distanceTransform(ocean.astype(np.uint8), cv2.DIST_L2, 5)*px
 rel = up(cv2.GaussianBlur(np.load('relief.npy'), (0, 0), 1.3))*2.4
 area = up(np.log10(np.maximum(np.load('relief_area.npy'), 1)))
 
-# Mount Rigby: concave cone with a long foot that grades down to the sea
+# Mount Utica: concave cone with a long foot that grades down to the sea
 dist = np.hypot(U-PEAK[0], V-PEAK[1]); th = np.arctan2(V-PEAK[1], U-PEAK[0])
 cone = PEAK_H*np.exp(-(dist/0.145)**1.12)
 warp = fbm(31, 6, 4, 0.5)*0.9

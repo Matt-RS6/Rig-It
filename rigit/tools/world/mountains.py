@@ -1,4 +1,4 @@
-"""Mountains that water made: Mount Rigby, the ranges on the north-west coast, Haldane Ridge and Calder Gorge with its side canyons.
+"""Mountains that water made: Mount Utica, the ranges on the north-west coast, Haldane Ridge and Calder Gorge with its side canyons.
 python3 mountains.py  ->  height.npy, from height_v6.npy (the land the roads were laid out on: it stays as it is around roads and towns)"""
 import os, subprocess, pickle, shutil
 from common import *

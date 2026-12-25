@@ -12,6 +12,7 @@ from common import *
 OFF = 50.; LIFT = {'street': .0, 'arterial': .030, 'state': .045, 'interstate': .0, 'ramp': -.012}
 R = pickle.load(open('roads5.pkl', 'rb')); PL = pickle.load(open('plates.pkl', 'rb')); LIGHTS, STOPS = pickle.load(open('signals.pkl', 'rb')); PT = KD(np.array([p for p, *_ in PL]))
 arclen = lambda p: np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+DIRT = lambda r: r['name'][:3] == 'FR-'
 SPEED = {'interstate': 65, 'state': 50, 'arterial': 35, 'street': 25, 'ramp': 35}; SIDE = {'state': (1.8,), 'arterial': (1.65, 4.75), 'street': (1.9,)}; HW = 1.85; TAPER = 115.      # inner lane first
 for r in R: r['s'] = arclen(r['xz'])
 sig = {(k, v, d): (o, 2+ph) for k, v, d, o, ph in LIGHTS}; stp = {(k, v, d): (o, 1) for k, v, d, o in STOPS}
@@ -62,6 +63,7 @@ def lane(k, a, b, back, na, nb):
     s = np.unique(np.r_[a+za, b-zb, r['s'][(r['s'] > a+za+3) & (r['s'] < b-zb-3)]]); s = s[np.r_[True, np.diff(s) > 2.]] if len(s) > 2 else s
     P = np.c_[np.interp(s, r['s'], r['xz'][:, 0]), np.interp(s, r['s'], r['xz'][:, 1])]; t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]+1e-9; nr = np.c_[-t[:, 1], t[:, 0]]; Y = np.interp(s, r['s'], r['y']); K = np.interp(s, r['s'], r['bank'])
     k_w = r['width']/13. if r.get('median') else 1.                    # the four lanes by the ocean are wider
+    if DIRT(r): k_w = 1.5/1.8                          # a forest road is narrower
     for off in (tuple((o if not back else -o)*k_w for o in SIDE[c]) if c in SIDE else (0.,) if c == 'ramp' else (-HW, HW)):
         if c == 'interstate':
             # next to the end that goes on as a ramp there is one lane, in the middle
@@ -81,7 +83,7 @@ def lane(k, a, b, back, na, nb):
             if not ends: into[na].append(i)
             continue
         q = P+nr*off; y = Y+K*off+.05+LIFT[c]+OFF; o = np.c_[q[:, 0], y, q[:, 1]]; o = o[::-1] if back else o
-        i = len(lanes); z = r['zone'] or 0; sp = SPEED[c]; sp = 50 if r.get('median') else 45 if c == 'arterial' and z >= 3 else 35 if c == 'street' and z == 4 else 30 if c == 'ramp' and 'loop' in r['name'] else 45 if c == 'ramp' and 'fly' in r['name'] or 'wye' in r['name'] else sp
+        i = len(lanes); z = r['zone'] or 0; sp = SPEED[c]; sp = 30 if DIRT(r) else 50 if r.get('median') else 45 if c == 'arterial' and z >= 3 else 35 if c == 'street' and z == 4 else 30 if c == 'ramp' and 'loop' in r['name'] else 45 if c == 'ramp' and 'fly' in r['name'] or 'wye' in r['name'] else sp
         lanes.append(dict(c=c, sp=sp, ctl=ctl, z=int(z), P=o, node=(na if back else nb), k=k, off=off, back=back, seg=(k, a, back), ends=False, node0=(nb if back else na))); outof[nb if back else na].append(i); into[na if back else nb].append(i)
 for k, r in enumerate(R):
     q = sorted(cuts[k].items())

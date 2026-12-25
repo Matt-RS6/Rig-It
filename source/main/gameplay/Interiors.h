@@ -43,6 +43,8 @@ public:
     Ogre::Vector3 DoorAt(int door) const;
     int           DoorKindOf(int door) const;
     int           RoomAt(Ogre::Vector3 const& at) const;
+    int           SeenDoor(Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir) const; //!< One that is worked by hand, in reach, and the crosshair is on it
+    std::string   SeenThing(int room, Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach) const; //!< the piece of furniture under the crosshair, "" = none
     int           RoomOf(int door) const;                               //!< the room behind it
     std::string   KindOf(int room) const;
     std::string   NameOf(int room) const;                               //!< What the sign says
@@ -59,7 +61,7 @@ private:
     struct Colour   { float r, g, b; bool glow; };
     struct Surface  { Ogre::Vector3 a, b; int pattern; };
     struct PieceQuad{ Ogre::uint8 colour; std::array<Ogre::int16, 12> p; };
-    struct Piece    { std::vector<PieceQuad> q; std::vector<Box16> hit; };
+    struct Piece    { std::vector<PieceQuad> q; std::vector<Box16> hit; std::string name; Ogre::AxisAlignedBox size; };
     struct Rect     { Ogre::uint8 way, surface; std::array<Ogre::int16, 5> v; };
     struct Prop     { Ogre::uint8 piece, turn; Ogre::int16 x, z; };
     struct Opening  { Ogre::uint8 kind, side, var; Ogre::int16 c, w, y0, y1, plane, inner; };

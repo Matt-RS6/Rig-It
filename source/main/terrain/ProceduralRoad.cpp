@@ -650,6 +650,7 @@ void ProceduralRoad::textureFit(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4, 
                 if (texfit == TextureFit::TEXFIT_ROADS2) { v1 = ROAD_S2[0]; v2 = ROAD_S2[1]; }
                 if (texfit == TextureFit::TEXFIT_ROADS3) { v1 = ROAD_S3[0]; v2 = ROAD_S3[1]; }
                 if (texfit == TextureFit::TEXFIT_ROADS4) { v1 = ROAD_S4[0]; v2 = ROAD_S4[1]; }
+                if ((paint & 15) == 8 && (texfit == TextureFit::TEXFIT_ROADS1 || texfit == TextureFit::TEXFIT_ROADS2 || texfit == TextureFit::TEXFIT_ROADS3 || texfit == TextureFit::TEXFIT_ROADS4)) { v1 = strip[0]; v2 = strip[0] + (strip[1] - strip[0]) * .10f; } // a gravel road has no paved edge
                 if (texfit == TextureFit::TEXFIT_CONCRETEUNDER) { v1 = ROAD_CONCRETE[0]; v2 = ROAD_CONCRETE[1]; }
                 // along the middle of the road, not the slanted end of a piece in a curve: corners 1 and 2 lie at the last point
                 const float u = (float)((i == 1 || i == 2 ? lastrun : run) / ROAD_LONG);

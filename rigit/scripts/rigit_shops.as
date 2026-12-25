@@ -1,7 +1,7 @@
 // Rig It: walk-in places with something to do in them: Torque Barn, the Blue Heron Diner, the shops of the gas stations, the sheriff's office.
 // Included by rigit_game.as. The buildings: tools/build_shops.py. Corner Supply and the clothes store are in rigit_homes.as.
 
-const array<string> MART = {"gascan", "oil", "coolant", "atf", "drain_pan", "patch", "air_gauge", "pads", "straps", "floor_jack", "jack_stand"};
+const array<string> MART = {"gascan", "oil", "coolant", "atf", "drain_pan", "patch", "air_gauge", "pads", "straps", "radio", "floor_jack", "jack_stand"};
 const float MART_BACK = 6.f;                                            // where the front wall of the shop is, in the frame of the station (world/arch.py)
 const array<string> FOOD = {"Coffee", "Cheeseburger and fries", "Apple pie", "Beef jerky"}; const array<int> FOOD_COST = {2, 8, 4, 3}; const array<string> FOOD_KIND = {"eat 600 0", "eat 0 900", "eat 0 420", "eat 0 240"};
 float wired = 0.f, fed = 0.f, tipWait = 0.f; int tipPath = -1;          // seconds left of the coffee and of the meal; whose work pays a quarter extra

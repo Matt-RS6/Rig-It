@@ -154,11 +154,14 @@ void boardChoice(int n)
     if (tutStep == 12) nextStep();
     saveSoon();
 }
+bool truckEyed(BeamClass@ t) { return hasFrame(t) && hitTruck(t, vector3(-0.9f, 0.2f, -1.0f), vector3(rigOf(t).tail() + 0.1f, 1.9f, 1.0f)) >= 0.f; }
+/// The board hangs on the wall behind the place in front of it, a step away: whichever way that is, the dot is on it when it's on a board's worth of wall there
+bool boardEyed(vector3 b) { return on(b + vector3(0, 1.55f, 0), 1.3f); }
 void offerBoards()
 {
-    if (flat(pos, garagePoint(4.0f, 5.4f)) < 1.6f) { if (tutStep < 0) offer("board", "Look at the job board", 0.2f); return; }
+    if (flat(pos, garagePoint(4.0f, 5.4f)) < 1.6f) { if (tutStep < 0 && on(garagePoint(4.0f, 6.6f, 1.6f), 1.2f)) offer("board", "Look at the job board", 0.2f); return; }
     for (uint i = 0; i < DEPOT_BOARD.length(); i++)
-        if (flat(pos, DEPOT_BOARD[i]) < 2.2f) { if (tutStep < 0 || tutStep == 12) offer("board", "Look at the job board", 0.2f); }
+        if (flat(pos, DEPOT_BOARD[i]) < 2.2f) { if ((tutStep < 0 || tutStep == 12) && boardEyed(DEPOT_BOARD[i])) offer("board", "Look at the job board", 0.2f); }
 }
 
 // ---------------------------------------------------------------- running a job
@@ -219,7 +222,7 @@ void updateJob(float dt)
         objText = (closedBody(rigOf(t).kind[S_CAB]) ? "Load the cargo in the back: " : "Load the cargo into the bed: ") + n + " of " + job.count + ". Pick one up with E, walk to the back of the truck, open it if it is shut, and press E to load.";
         mark(DEPOT_STOCK[job.src], "Cargo");
         if (n >= int(cargoIds.length()) && n > 0) { stage = 2; timeLeft = job.limit; good("All loaded. Drive like it's paid for by the piece"); saveSoon(); }
-        else if (@me == null && carryId < 0 && !job.first && flat(pos, tp) < 6.f && offId == "") offer("crewload", "Have the dock crew load it, $10", 3.f, 1.5f);
+        else if (@me == null && carryId < 0 && !job.first && flat(pos, tp) < 6.f && offId == "" && truckEyed(t)) offer("crewload", "Have the dock crew load it, $10", 3.f, 1.5f);
         return;
     }
     watchCargo(t, dt);
@@ -230,7 +233,7 @@ void updateJob(float dt)
     mark(dstPoint(), dstName());
     if (d > 30.f) { objText = "Deliver to " + dstName() + ", " + kmText(d) + " as the crow flies." + (needsCare() ? "\nCargo condition " + pct(cargoShape()) + ". Easy on the bumps." : ""); }
     else objText = (job.type == J_TOWN ? "Unload at the marker: " : "Unload inside the yellow box: ") + down + " of " + left + " down.";
-    if (d < 14.f && @me == null && carryId < 0 && !job.first && down < left && flat(pos, tp) < 6.f && offId == "") offer("crewunload", "Have the dock crew unload it, $10", 3.f, 1.5f);
+    if (d < 14.f && @me == null && carryId < 0 && !job.first && down < left && flat(pos, tp) < 6.f && offId == "" && truckEyed(t)) offer("crewunload", "Have the dock crew unload it, $10", 3.f, 1.5f);
     if (down >= left)
     {
         float shape = needsCare() ? cargoShape() : 1.f;

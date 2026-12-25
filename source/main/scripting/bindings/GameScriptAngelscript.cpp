@@ -203,6 +203,8 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "int getPersonJumps()", asMETHOD(GameScript, getPersonJumps), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 getPersonPosition()", asMETHOD(GameScript, getPersonPosition), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int nearRoomDoor(vector3 &in, vector3 &in)", asMETHOD(GameScript, nearRoomDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int seenRoomDoor(vector3 &in, vector3 &in, vector3 &in)", asMETHOD(GameScript, seenRoomDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "string seenRoomThing(int, vector3 &in, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, seenRoomThing), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool isRoomDoorOpen(int)", asMETHOD(GameScript, isRoomDoorOpen), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setRoomDoor(int, bool)", asMETHOD(GameScript, setRoomDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int roomDoorKind(int)", asMETHOD(GameScript, roomDoorKind), asCALL_THISCALL); ROR_ASSERT(result >= 0);

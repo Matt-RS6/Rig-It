@@ -4,7 +4,7 @@ The kinds are given out in paint.py and stand behind the shape in the .tobj: "fl
 import numpy as np, cv2, os, subprocess, sys
 from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '../../..'))
-U = 1024; LONG = 12.; ACR = .02; g = np.random.default_rng(4)           # px along, metres along, metres per px across
+U = 1024; LONG = 12.; ACR = .0219; g = np.random.default_rng(4)           # px along, metres along, metres per px across
 WHITE, YELLOW = (206, 206, 200), (206, 158, 46)
 def noise(h, w, cells, seed):
     r = np.random.default_rng(seed); cy, cx = max(2, h//cells[0]), max(2, w//cells[1]); a = r.random((cy+1, cx)).astype(np.float32); a = np.hstack([a[:, -2:], a, a[:, :3]]); s = w/cx; b = cv2.resize(a, (int(round((cx+5)*s)), int(h*(cy+1)/cy)), interpolation=cv2.INTER_CUBIC); return b[:h, int(2*s):int(2*s)+w]-.5
@@ -33,6 +33,12 @@ def strip(w, tracks, lines, seed, cracks=5, tone=(56, 59, 61)):
     for l in lines: line(im, w, *l)
     return im
 DASH = (3., 12., 4.5); DOT = (1., 4., 1.5); E = .12; ed = lambda w: w/2-.32
+def dirt(w, seed):
+    """packed gravel, two wheel tracks, a crown of loose stones and weeds between them"""
+    h = int(round(w/ACR)); im = asphalt(h, seed, (124, 104, 80)); r = np.random.default_rng(seed); st = cv2.GaussianBlur(r.normal(0, 1, (h, U)).astype(np.float32), (0, 0), 1.6)*46; im += st[..., None]; im += (noise(h, U, (30, 90), seed+5)*16)[..., None]
+    y = (np.arange(h)+.5)*ACR-w/2; k = np.zeros(h)
+    for c in (-1.5, 1.5): k += 15*(np.exp(-((y-c-.78)/.34)**2)+np.exp(-((y-c+.78)/.34)**2))
+    im += k[:, None, None]; g_ = np.clip(np.exp(-(y/.42)**2)+np.clip((np.abs(y)-w/2+.55)/.5, 0, 1), 0, 1)[:, None]*np.clip(noise(h, U, (10, 24), seed+9)*.9+.45, 0, 1); im[:] = im*(1-.62*g_[..., None])+np.array((86, 92, 52), np.float32)*.62*g_[..., None]; return im
 KINDS = [  # name, width, picture. Across: the left of the way the points go is at the top; 16 more turns a picture over, for lanes driven against their points
     ('street',         7.8,  strip(7.8, (-1.9, 1.9), [(0, .10, YELLOW, DASH)], 11, 9, (64, 66, 67))),
     ('state',          7.6,  strip(7.6, (-1.8, 1.8), [(0, .11, YELLOW, DASH), (-ed(7.6), E, WHITE), (ed(7.6), E, WHITE)], 21)),
@@ -42,6 +48,7 @@ KINDS = [  # name, width, picture. Across: the left of the way the points go is 
     ('interstate exit', 8.0, strip(8.0, (-1.85, 1.85), [(0, .12, WHITE, DASH), (ed(8.), .14, YELLOW), (-3.9, .20, WHITE, DOT)], 61, 3)),
     ('ramp',           5.6,  strip(5.6, (0,), [(-2.45, .14, YELLOW), (2.45, .14, WHITE)], 71, 4)),
     ('lane',           5.6,  strip(5.6, (0,), [(2.45, .14, WHITE)], 91, 4)),
+    ('dirt',           6.0,  dirt(6.0, 111)),
 ]
 if __name__ == '__main__':
     old = np.asarray(Image.open(os.path.join(ROOT, 'resources/textures/road2.dds')).convert('RGB')).astype(np.float32); PAD = 12; V = []; rows = []; y = 0

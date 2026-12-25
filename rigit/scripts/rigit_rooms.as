@@ -60,14 +60,14 @@ void openGoods(int r)
 // ---- every frame ----
 void offerRooms()
 {
-    if (@me != null) return; int d = game.nearRoomDoor(pos, fwd);
+    if (@me != null) return; int d = game.seenRoomDoor(pos, game.getCameraPosition(), game.getCameraDirection());
     if (d >= 0) { int k = game.roomDoorKind(d); bool o = game.isRoomDoorOpen(d); offer("room:door:" + d, (o ? "Close the " : "Open the ") + (k == 5 ? "roll-up door" : k == 6 ? "barn" : "door"), 0.35f); }
     if (roomNow < 0) return; string kind = game.roomKind(roomNow); vector3 t = game.roomPoint(roomNow, "till");
     if (kind != "leasing" && t.length() > 1.f && clerkRoom == roomNow && flat(pos, t) < 2.1f && clerkEyed())
     {
         ItemClass@ c = carried(); if (@c != null && game.roomName(roomNow) == "PAWN" && sellValue(info(c)) >= 0.5f) offer("room:sell", "Sell the " + itemTitle(info(c).kind) + " for " + cash(sellValue(info(c)) * 0.8f), 0.05f, 1.0f); else offer("room:talk", @goodsOf(roomNow) != null || kind == "police" ? "See what they have" : "Talk", 0.2f);
     }
-    if (kind == "motel") { vector3 b = game.roomPoint(roomNow, "sleep"); if (b.length() > 1.f && flat(pos, b) < 1.6f) offer("room:talk", "Rent this room", 0.3f); }
+    if (kind == "motel") { vector3 b = game.roomPoint(roomNow, "sleep"); if (b.length() > 1.f && flat(pos, b) < 2.4f && game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.2f).findFirst("bed") == 0) offer("room:talk", "Rent this room", 0.3f); }
 }
 bool roomAction(string id)
 {

@@ -114,7 +114,7 @@ vector3 tidy(vector3 p)
 }
 int tidied = 0;
 /// 0.4 has another land: other roads, other lots. What lay about out there comes along with the truck, with the house it was in, or lies on whatever is there now
-const int WORLD_NO = 5; bool otherWorld = false, playedOld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
+const int WORLD_NO = 6; bool otherWorld = false, playedOld = false; vector3 truckWas, truckIs; float wentTurn = 0.f; bool truckWent = false;
 vector3 alongTruck(vector3 p) { float a = wentTurn * 0.0174533f, dx = p.x - truckWas.x, dz = p.z - truckWas.z; return vector3(truckIs.x + dx * cos(a) + dz * sin(a), truckIs.y + p.y - truckWas.y, truckIs.z - dx * sin(a) + dz * cos(a)); }
 vector3 newPlace(vector3 p)
 {
@@ -247,7 +247,7 @@ void save()
         string key = "item" + n; db.setString(key, k); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
-    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setFloat("radioVol", radioVol); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setFloat("radioVol", radioVol); db.setBool("portOn", portOn); db.setFloat("portVol", portVol); db.setVector3("portAt", portAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     // which map these places belong to. A game from before 0.4 that plays this file moves the player and leaves this line as it was: then they are places on its map
     db.setString("placed", spot(db.getVector3("playerPos")) + " " + WORLD_NO);
@@ -258,7 +258,7 @@ void load()
 {
     loadLook(db); loadPack(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     tipPath = db.exists("tipPath") ? db.getInt("tipPath") : -1; odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
-    radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); } radioVol = db.exists("radioVol") ? clamp(db.getFloat("radioVol"), 0.f, 1.f) : 1.f;
+    radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); } portId = -1; portLost = 0.f; portOn = db.exists("portOn") && db.getBool("portOn"); if (db.exists("portVol")) { portVol = clamp(db.getFloat("portVol"), 0.f, 1.f); portAt = db.getVector3("portAt"); } radioVol = db.exists("radioVol") ? clamp(db.getFloat("radioVol"), 0.f, 1.f) : 1.f;
     if (db.exists("hide")) { poHide = clamp(db.getFloat("hide"), 0.f, HIDE_FOR); poSeen = db.getVector3("playerPos"); } loadFun(db); loadFlats(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
     if (db.exists("duty")) duty = db.getBool("duty");
     if (db.exists("dome")) domeMode = clampI(db.getInt("dome"), 0, 2);

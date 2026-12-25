@@ -30,7 +30,7 @@ string itemTitle(string kind)
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
     if (kind == "atf") return "jug of transmission fluid";
-    if (kind == "engine_stand") return "engine stand"; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps";
+    if (kind == "engine_stand") return "engine stand"; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps"; if (kind == "radio") return "portable radio";
     if (kind == "crate") return "supply crate";
     if (kind == "crate_fragile") return "fragile crate";
     if (kind == "crate_heavy") return "machine parts";
@@ -189,11 +189,12 @@ void offerItems()
         {
             Rig@ r = rigOf(t); int in_ = holdDoor(r, t); vector3 l = toTruck(t, pos), b = r.bedSize();
             if (in_ == 3) { if (!askPanel(t, isVan(r.kind[S_CAB]) ? "door_BR" : "hatch")) in_ = 1; else sideHint = "Then the " + itemTitle(k) + " can go in"; }
-            if (in_ == 1 || in_ == 2) offer("inside", "Put the " + itemTitle(k) + (closedBody(r.kind[S_CAB]) ? " in the back" : " behind the seat"), in_ == 1 ? 0.8f : 1.1f);
+            bool load = k == "straps" && dotOnLoad(t);                                               // the dot on the load: strap it down. On the bare floor: put the straps there
+            if ((in_ == 1 || in_ == 2) && !load && hitTruck(t, vector3(min(l.x - 0.6f, r.tail() - 1.0f), 0.35f, -0.95f), vector3(r.tail() + 0.1f, 1.95f, 0.95f)) >= 0.f) offer("inside", "Put the " + itemTitle(k) + (closedBody(r.kind[S_CAB]) ? " in the back" : " behind the seat"), in_ == 1 ? 0.8f : 1.1f);
             else if (in_ == 0 && b.x > 0.f && bedSlots(t).length() > 0)
             {
                 float tail = r.tail() + (panelOpen(t, "tailgate") ? 0.42f : 0.f), front = r.tail() - b.x, dx = l.x < front ? front - l.x : (l.x > tail ? l.x - tail : 0.f), dz = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f;
-                if (sqrt(dx*dx + dz*dz) < 1.0f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
+                if (sqrt(dx*dx + dz*dz) < 1.0f && !load && hitTruck(t, vector3(front, b.y - 0.1f, -1.0f), vector3(tail + 0.05f, b.y + 0.95f, 1.0f)) >= 0.f) offer("bed", "Put the " + itemTitle(k) + " in the bed", 1.2f);
             }
         }
         offerTies(t); offerProp(t); offerCreep(t);
@@ -211,10 +212,10 @@ void offerItems()
             dist -= 0.3f;     // reach over the side
             Rig@ r = rigOf(t); vector3 l = toTruck(t, p); if (inHold(r, l)) { int at = holdDoor(r, t); if (!canReach(r, t, l)) continue; if (at == 1) dist = 0.3f + 0.25f * (r.tail() - l.x); }      // inside: lean in and pull it out
         }
-        if (dist > REACH) continue; dist = dist * 0.35f + aimOff(p) * 0.8f;                                                    // what the crosshair is on wins
+        if (dist > REACH) continue; float hit = hitItem(things[i]); if (hit < 0.f) continue; dist = ord(hit);                 // only what the dot is on, and of those the nearest
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
-    if (@best != null && isTied(best)) { offer("unstrap", "Take the straps off the load", bd + 0.3f, 0.7f); @best = null; }
+    if (@best != null && isTied(best)) { offer("unstrap", "Take the straps off the load", bd, 0.7f); @best = null; }
     offerTies(t);
     if (@best != null)
     {
@@ -224,7 +225,7 @@ void offerItems()
         if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + qt(it.cond * JUG) + ")";
         if (it.kind == "gascan") extra = " (" + gal(it.cond * 20.f) + ")";
         if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";
-        offer("pick:" + best.getId(), (isRolled(it.kind) ? "Take the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd + 0.3f);
+        offer("pick:" + best.getId(), (isRolled(it.kind) ? "Take the " : heavyKind(it.kind) ? "Hoist up the " : "Pick up the ") + itemTitle(it.kind) + extra, bd);
     }
 }
 

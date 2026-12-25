@@ -1,14 +1,14 @@
 // Rig It: the map (M), the small one in the corner, the waypoint and the way there. Data and picture made by tools/world/mapdata.py.
 
 const float WORLD = 32768.f;
-const int C_INTER = 0, C_STATE = 1, C_ART = 2, C_STREET = 3, C_RAMP = 4;
+const int C_INTER = 0, C_STATE = 1, C_ART = 2, C_STREET = 3, C_RAMP = 4, C_DIRT = 5;
 bool mapReady = false; Ogre::TexturePtr texMap, texIcon;
 array<int> mlC, mlN, mlA, mlK; array<float> mlB; array<vector2> mlP;                 // roads: class, number, first point, points, bounds (4 each)
 array<vector2> gnP; array<int> geA, geB, geOne, geC, geF, geK; array<float> geL, geT; array<vector2> geP;     // road net: junctions and the pieces between them
 array<int> adjAt, adj; array<array<int>@> cells;                                      // pieces at each junction (piece*2, +1 = driven backwards); pieces per 512 m square
 array<vector2> shP; array<int> shN, shI; array<bool> shBig, shMid;                    // places for road numbers
 
-const array<string> SIGHT = {"Mount Rigby", "Haldane Ridge", "Calder Gorge", "Lake Merrin", "Lake Calumet", "Calder River", "Harbor Bay", "Open Ocean", "Cascades State Forest"};
+const array<string> SIGHT = {"Mount Utica", "Haldane Ridge", "Calder Gorge", "Lake Merrin", "Lake Calumet", "Calder River", "Harbor Bay", "Open Ocean", "Cascades State Forest"};
 const array<float> SIGHT_U = {.35f, .665f, .528f, .715f, .808f, .70f, .925f, .93f, .768f}, SIGHT_V = {.31f, .19f, .25f, .470f, .662f, .4555f, .56f, .14f, .338f};
 const array<bool> SIGHT_WET = {false, false, false, true, true, true, true, true, false};
 
@@ -182,14 +182,14 @@ void pickVisible(array<int>@ outp, float margin)
         outp.insertLast(i);
     }
 }
-array<color> CASE = {rgb(0x8c3420), rgb(0x9c7a2c), rgb(0xb3a68f), rgb(0xc9bda9), rgb(0x8c3420)}, FILL = {rgb(0xe8694a), rgb(0xf4c95c), rgb(0xfffaf0), rgb(0xffffff), rgb(0xf0a088)};
-array<float> ROADM = {11.f, 9.f, 11.f, 8.f, 6.f}, ROADPX = {4.2f, 2.8f, 1.8f, 1.2f, 1.4f};
-array<int> ORDER = {C_STREET, C_ART, C_RAMP, C_STATE, C_INTER};
+array<color> CASE = {rgb(0x8c3420), rgb(0x9c7a2c), rgb(0xb3a68f), rgb(0xc9bda9), rgb(0x8c3420), rgb(0x8a7350)}, FILL = {rgb(0xe8694a), rgb(0xf4c95c), rgb(0xfffaf0), rgb(0xffffff), rgb(0xf0a088), rgb(0xd9c49a)};
+array<float> ROADM = {11.f, 9.f, 11.f, 8.f, 6.f, 6.f}, ROADPX = {4.2f, 2.8f, 1.8f, 1.2f, 1.4f, 1.6f};
+array<int> ORDER = {C_STREET, C_DIRT, C_ART, C_RAMP, C_STATE, C_INTER};
 void drawView(array<int>@ vis, bool mini)
 {
     fillBox(vA, vB - vA, rgb(0x6896b4)); dl.AddImage(texMap, toMap(vector2(0, 0)), toMap(vector2(WORLD, WORLD)), vector2(0, 0), vector2(1, 1), color(1, 1, 1, 1));
     float k = mini ? 1.15f : 1.f;
-    for (uint o = 0; o < 5; o++)
+    for (uint o = 0; o < 6; o++)
     {
         int c = ORDER[o]; float w = ROADM[c] * vS; if (w < ROADPX[c] * U * k) w = ROADPX[c] * U * k; float rim = 1.4f * U; if (c == C_STREET && w < 2.2f * U) rim = 0.f;
         if (rim > 0.f) for (uint i = 0; i < vis.length(); i++) if (mlC[vis[i]] == c) dl.AddPath(mlP, mlA[vis[i]], mlK[vis[i]], vC, vS, vM, CASE[c], w + rim * 2.f);

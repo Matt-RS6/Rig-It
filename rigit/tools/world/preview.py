@@ -34,7 +34,7 @@ for name,(cu,cv,kind,r) in CITIES.items():
     else: dr.ellipse((x-7,y-7,x+7,y+7), fill='white', outline='black', width=2)
     dr.text((x, y-14), name, fill='white', font=f(s), anchor='md', stroke_width=3, stroke_fill='black')
 for name,(lu,lv,ru,rv) in LAKES.items(): dr.text((lu*R, lv*R+rv*R+14), name, fill=(220,240,255), font=f(14), anchor='mm', stroke_width=2, stroke_fill=(20,50,90))
-dr.text((PEAK[0]*R, PEAK[1]*R), '▲ Mount Rigby', fill='white', font=f(18), anchor='mm', stroke_width=3, stroke_fill='black')
+dr.text((PEAK[0]*R, PEAK[1]*R), '▲ Mount Utica', fill='white', font=f(18), anchor='mm', stroke_width=3, stroke_fill='black')
 x, y = 0.74*R, 0.47*R; dr.text((x, y-6), 'Calder River', fill=(220,240,255), font=f(14), anchor='md', stroke_width=2, stroke_fill=(20,50,90))
 dr.text((0.95*R, 0.30*R), 'Open\nOcean', fill=(220,240,255), font=f(26), anchor='mm', stroke_width=2, stroke_fill=(20,50,90))
 km = R/W*1000*5; dr.line((40, R-40, 40+km, R-40), fill='white', width=5); dr.text((40+km/2, R-50), '5 km', fill='white', font=f(16), anchor='md', stroke_width=2, stroke_fill='black')

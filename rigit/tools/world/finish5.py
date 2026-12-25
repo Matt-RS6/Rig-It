@@ -120,7 +120,8 @@ for n, (c, yy, br, tu) in LINE.items():
     w = CLASS['interstate']['width']; o = 3+w/2
     for off, rev in ((-o, 1), (o, -1)): put(n.rstrip('N'), 'interstate', offset(c, off)[::rev], yy[::rev].copy(), br[::rev].copy(), tu[::rev].copy(), divided=True)
 for k, r in enumerate(RD):
-    a, b = n0[k], n0[k+1]; yy = y[a:b]; gg = ground[a:b]; br = wet[a:b] | (over[a:b] & (yy-gg > 2.5)) | (yy-gg > 9.5); put(r['name'], r['cls'], r['xz'], yy.copy(), grow(br), np.zeros(b-a, bool), r['zone'], r['town'], r['jn'], median=bool(r.get('median')))
+    a, b = n0[k], n0[k+1]; yy = y[a:b]; gg = ground[a:b]; dirt = r['name'][:3] == 'FR-'; br = wet[a:b] | (over[a:b] & (yy-gg > 2.5)) | (yy-gg > 9.5); put(r['name'], r['cls'], r['xz'], yy.copy(), grow(br), np.zeros(b-a, bool), r['zone'], r['town'], r['jn'], median=bool(r.get('median')))
+    if dirt: ROADS[-1].update(width=6.0, carve_hw=6.0/2+ROADS[-1]['bwidth']+1.2)
 def yline(n, p): c, yy, *_ = LINE[n]; G = LineString(c); s = arclen(c); from shapely.geometry import Point as Pt; return np.interp([G.project(Pt(q)) for q in p], s, yy)
 HA = np.vstack([v[0] for v in LINE.values()]); HY = np.concatenate([v[1] for v in LINE.values()]); HK = KD(HA); HI = np.concatenate([np.full(len(v[0]), i) for i, v in enumerate(LINE.values())])
 for r in SYSR: put(r['name'], 'ramp', r['xz'], r['y'], grow(r['bridge']), r['tunnel'])          # their heights come with them, see interchange.py
@@ -144,6 +145,8 @@ TAPER = 115.
 RE = np.array([r['xz'][e] for r in ROADS if r['cls'] == 'ramp' for e in (0, -1)]); RY = np.array([r['y'][e] for r in ROADS if r['cls'] == 'ramp' for e in (0, -1)]); RT = np.array([unit(r['xz'][a]-r['xz'][b]) for r in ROADS if r['cls'] == 'ramp' for a, b in ((0, 1), (-1, -2))]); n_t = 0
 for r in ROADS:
     r['w'] = np.full(len(r['xz']), float(r['width'])); r['one'] = [False, False]
+    if r['name'].endswith(' end'):                    # the two halves of an interstate come together: no wider than there is room beside the other one, and in the end each is one lane of the road that goes on
+        o_ = min((q for q in ROADS if q is not r and q['name'] == r['name']), key=lambda q: KD(q['xz']).query(r['xz'])[0].mean()); d_ = np.linspace(0, 1, 400); s_ = arclen(o_['xz']); O2 = np.stack([np.interp(d_*s_[-1], s_, o_['xz'][:, k]) for k in (0, 1)], 1); r['w'] = np.clip(KD(O2).query(r['xz'])[0], 3.8, r['w'])
     if r['cls'] != 'interstate': continue
     s = arclen(r['xz'])
     for e, a, b in ((0, 0, 1), (1, -1, -2)):

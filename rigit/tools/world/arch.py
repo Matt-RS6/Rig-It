@@ -22,6 +22,7 @@ class B:
     def base(s, x0, x1, z0, z1, mat='found', deep=2.2): s.walls(mat, x0-.06, x1+.06, -deep, .32, z0-.06, z1+.06, 4., 4.)
     # a picture from the parts sheet on a wall. face f: front (z), b back, l/r sides. cx along the wall, y bottom
     def pic(s, cell, face, at, c, y, w, h, mat='parts', e=.05):
+        if mat == 'signs': mat = getattr(cell, 'sheet', mat)
         u0, v0, u1, v1 = cell; s.p.append((mat, tuple(cell), face, at, c, y, w, h))
         if face == 'f': P = ((c+w/2, y, at-e), (c-w/2, y, at-e), (c-w/2, y+h, at-e), (c+w/2, y+h, at-e))
         elif face == 'b': P = ((c-w/2, y, at+e), (c+w/2, y, at+e), (c+w/2, y+h, at+e), (c-w/2, y+h, at+e))

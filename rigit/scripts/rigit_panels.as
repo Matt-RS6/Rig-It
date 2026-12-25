@@ -55,6 +55,24 @@ vector3 handleOf(Rig@ r, int p)
     if (backDoor(p)) { float s = p == PN_BL ? 1.f : -1.f; return vector3(e - 0.72f * sin(turn) * s, 1.1f, s * (0.80f - 0.72f * cos(turn))); }
     vector3 h = p == PN_HOOD ? vector3(-0.74f, 1.08f, 0) : p == PN_GATE ? vector3(e, 1.10f, 0) : vector3(e, 0.80f, 0); h = turnZ(h, a, turn); return vector3(h.x, h.y, 0);
 }
+/// The lever on the inside of a door, truck coordinates
+vector3 leverOf(Rig@ r, int p)
+{
+    if (slides(r, p)) return vector3(2.00f, 1.14f, -0.83f) + slideBy(r.gap[p]); float s = PN_ID[p].substr(6) == "L" ? 1.f : -1.f, x = p < PN_DOOR + 2 ? DOOR_X : DOOR_X + 1.155f, w = 1.12f * ease(r.gap[p]), l = 0.48f, n = -0.085f;      // l along the door from its hinge, n into the cab
+    return vector3(x + l * cos(w) - n * sin(w), 0.947f, s * (0.95f + l * sin(w) + n * cos(w)));
+}
+const float DOOR_X = 0.71f;
+/// The dot on what you take hold of to open or shut it: -1 = no, or how near it is
+float panelEyed(BeamClass@ t, Rig@ r, int p)
+{
+    float e = r.tail(); bool up = r.gapTo[p] > 0.5f; vector3 h = fromTruck(t, handleOf(r, p)); float d = h.distance(game.getCameraPosition());
+    if (isDoor(p)) return on(h, 0.11f) ? d : up && on(fromTruck(t, leverOf(r, p)), 0.11f) ? d : -1.f;
+    if (backDoor(p)) return on(h, 0.13f) ? d : -1.f;
+    if (p == PN_BED) return on(h, 0.40f) ? d : -1.f;
+    if (up) return p == PN_GATE ? hitTruck(t, vector3(e - 0.05f, 0.60f, -0.82f), vector3(e + 0.50f, 0.76f, 0.82f)) : on(h, 0.40f) ? d : -1.f;
+    if (p == PN_HOOD) return hitTruck(t, vector3(-0.84f, 0.94f, -0.85f), vector3(0.60f, 1.20f, 0.85f));
+    return hitTruck(t, vector3(e - (p == PN_HATCH ? 0.22f : 0.07f), 0.66f, -0.82f), vector3(e + 0.05f, p == PN_HATCH ? 1.72f : 1.17f, 0.82f));
+}
 /// Draw it where it is and tell loose items about it
 void placePanel(Rig@ r, BeamClass@ t, int p)
 {
@@ -154,10 +172,9 @@ void offerPanels(BeamClass@ t)
     for (int p = 0; p < PN_N; p++)
     {
         if (!r.has(PN_SLOT[p]) || !panelReach(r, p, l) || (p == PN_BED && !backClear(t))) continue;
-        float o = aimOff(fromTruck(t, handleOf(r, p))); bool door = isDoor(p) || backDoor(p);
-        if (o > (door ? (backDoor(p) ? 0.55f : 0.42f) : r.gapTo[p] > 0.5f && p != PN_BED ? 0.6f : 1.6f)) { if (!door && r.gapTo[p] > 0.5f && near < 0) near = p; continue; }
-        if (!door && p != PN_BED && r.gapTo[p] > 0.5f) near = p;
-        float d = (door ? 0.30f : p == PN_BED ? 0.34f : 0.30f) + o * 0.55f; if (d < bd) { bd = d; best = p; }
+        bool door = isDoor(p) || backDoor(p); if (!door && p != PN_BED && r.gapTo[p] > 0.5f) near = p;
+        if (@c != null && !door && r.gapTo[p] > 0.5f) continue;                       // something in your hands: a tailgate that is down is a place to put it
+        float d = panelEyed(t, r, p); if (d < 0.f) continue; d = ord(d); if (d < bd) { bd = d; best = p; }
     }
     if (tool == T_WRENCH)                                                              // the wrench takes parts off when you hold E; a tap works the hinge
     {

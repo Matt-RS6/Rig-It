@@ -64,12 +64,12 @@ void updateTutorial(float dt)
     if (tutStep == 0)
     {
         objText = "Walk to the workbench (WASD, mouse to look) and read the note."; mark(garagePoint(-7.6f, -1.5f), "Workbench");
-        if (flat(pos, garagePoint(-7.9f, -1.5f)) < 1.6f) offer("note", "Read the note", 0.1f);
+        if (flat(pos, garagePoint(-7.9f, -1.5f)) < 1.6f && on(garagePoint(-8.6f, -1.5f, 0.95f), 0.40f)) offer("note", "Read the note", 0.1f);
     }
     else if (tutStep == 1)
     {
         objText = "Take the truck keys off the hook on the back wall."; mark(garagePoint(-8.0f, 4.0f), "Keys");
-        if (flat(pos, garagePoint(-8.1f, 4.0f)) < 1.5f) offer("keys", "Take the keys", 0.1f);
+        if (flat(pos, garagePoint(-8.1f, 4.0f)) < 1.5f && on(garagePoint(-8.90f, 4.0f, 1.45f), 0.30f)) offer("keys", "Take the keys", 0.1f);
     }
     else if (tutStep == 2)
     {

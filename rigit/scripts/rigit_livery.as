@@ -186,7 +186,7 @@ void lvOffer()
         if (me.getSpeed() > 0.6f) sideHint = "Stop here"; else offer("livery", "Decals and paint", 0.1f); return;
     }
     vector3 l = lvLocal(i, pos); if (abs(l.x) > 8.f || abs(l.z) > 7.f || carryId >= 0 || tool != T_NONE) return;
-    if (@t != null) offer("livery", "Decals and paint for the truck", 0.6f); else if (offId == "") sideHint = "Bring your truck in for decals and paint";
+    if (@t != null) { if (hasFrame(t) && truckEyed(t)) offer("livery", "Decals and paint for the truck", 0.6f); } else if (offId == "") sideHint = "Bring your truck in for decals and paint";
 }
 bool lvAction(string id) { if (id != "livery") return false; int i = lvNear(pos, 45.f); if (i >= 0) { BeamClass@ t = lvInBay(i); if (@t != null) lvOpen(i, t); } return true; }
 
@@ -196,7 +196,7 @@ int lvAt = -1, lvTruck = -1, lvSel = -1; Rig@ lvRig = null; array<Decal@> lv; bo
 array<string> lvWasDeco; array<color> lvWas1, lvWas2; bool lvPaint = false; color lvC1, lvC2;       // to put back if you change your mind
 float lvTurn = 0.f, lvTilt = 0.2f, lvDist = 6.f, lvTurnTo = 0.f, lvTiltTo = 0.2f, lvDistTo = 6.f; vector3 lvFocus; float lvAim = 0.f; vector3 lvEye, lvMid;
 int lvGroup = 0, lvAsk = 0, lvGrip = 0, lvSlot = 0, lvTyping = 0; bool lvHeld = false, lvFine = false; float lvScroll = 0.f, lvScrollTo = 0.f, lvRows = 0.f; string lvText = "YOUR NAME", lvName = "", lvBar = ""; int lvFont = 0;
-vector2 lvGrabAt; float lvGrabH = 0.f, lvGrabW = 0.f, lvGrabT = 0.f; Ogre::TexturePtr lvTex; array<array<float>@> lvHit;
+vector2 lvGrabAt, lvRaw, lvLastAt; float lvPlane = 0.f, lvAcross = 0.f; float lvGrabH = 0.f, lvGrabW = 0.f, lvGrabT = 0.f; Ogre::TexturePtr lvTex; array<array<float>@> lvHit;
 const int LA_NONE = 0, LA_KEEP = 1, LA_LEAVE = 2, LA_DESIGNS = 3, LA_CLEAR = 4;
 const int LG_NONE = 0, LG_MOVE = 1, LG_LOOK = 2, LG_SIZE = 3, LG_TURN = 4, LG_WIDE = 5, LG_PAN = 6;
 const array<color> LV_SWATCH = {rgb(0xf2efe6), rgb(0xc9ccce), rgb(0x8b9094), rgb(0x4a4e52), rgb(0x16181b), rgb(0x3d2a1c), rgb(0x8a6a42), rgb(0xd8c39a), rgb(0x7d1a1c), rgb(0xc22a22), rgb(0xe8641c), rgb(0xf4a01f), rgb(0xf4c81f), rgb(0xf3e58a), rgb(0xb7c93a), rgb(0x5f9a3a),
@@ -420,7 +420,7 @@ void lvHands(BeamClass@ t, bool onPanel)
     }
     if (lvHeld)                                                                                   // a new one hangs on the mouse until you click
     {
-        if (f >= 0) lvMoveTo(d, f, p); else if (!onPanel && lvMouse(t, d.face, d.d, a, b)) { d.a = a; d.b = b; lvDirty = true; }
+        if (f >= 0) lvMoveTo(d, lvSideOf(d, f, at), p); else if (!onPanel && lvMouse(t, d.face, d.d, a, b)) { d.a = a; d.b = b; lvDirty = true; }
         if (!onPanel && ((clicked && free) || (released && dragging && pressAt.x < LVL * U))) { if (f >= 0) { lvHeld = false; play("pick", vector3(), 0.5f); if (lv.length() == 1) tell("Stuck on. Drag it, wheel for size, Q and E turn it"); } else tell("Point at the bodywork"); lvGrip = LG_NONE; } return;
     }
     if (!free) return;
@@ -429,14 +429,24 @@ void lvHands(BeamClass@ t, bool onPanel)
         if (@d != null) { int g = lvHandle(t, d); if (g != LG_NONE) { lvGrip = g; lvMouse(t, d.face, d.d, a, b); vector2 q(a - d.a, b - d.b); lvGrabAt = q; lvGrabH = d.h; lvGrabW = d.wide; lvGrabT = d.turn; return; } }
         int hitAt = -1; bool twin = false;
         if (f >= 0) { a = p.dotProduct(LF_A[f]); b = p.dotProduct(LF_B[f]); for (int i = int(lv.length()) - 1; i >= 0 && hitAt < 0; i--) { if (lvCovers(lv[i], f, a, b, false)) hitAt = i; else if (lvHasTwin(lv[i]) && lvCovers(lv[i], f, a, b, true)) { hitAt = i; twin = true; } } }
-        if (hitAt >= 0) { lvSel = hitAt; @d = lv[hitAt]; if (twin) lvSwapTwin(d); lvGrip = LG_MOVE; lvGrabAt = vector2(a - d.a, b - d.b); if (d.kind == LV_TEXT) { lvText = d.text; lvFont = d.font; } }
+        if (hitAt >= 0) { lvSel = hitAt; @d = lv[hitAt]; if (twin) lvSwapTwin(d); lvGrip = LG_MOVE; lvGrabAt = vector2(a - d.a, b - d.b); lvRaw = vector2(d.a, d.b); lvPlane = p.dotProduct(LF_N[d.face]); lvLastAt = vector2(a, b); lvAcross = 0.f; if (d.kind == LV_TEXT) { lvText = d.text; lvFont = d.font; } }
         else { lvSel = -1; lvGrip = LG_LOOK; lvGrabAt = MP; } return;
     }
     if (@d == null || !dragging) return;
     if (lvGrip == LG_MOVE)
     {
-        if (f >= 0 && f != d.face && vector3(at[4], at[5], at[6]).dotProduct(LF_N[f]) > 0.72f) { lvGrabAt = vector2(0, 0); lvMoveTo(d, f, p); return; }
-        if (lvMouse(t, d.face, d.d, a, b)) { d.a = a - lvGrabAt.x; d.b = b - lvGrabAt.y; if (f == d.face) d.d = p.dotProduct(LF_N[f]); lvSnap(d); lvDirty = true; }
+        // it slides on one flat plane, as deep as where you took hold of it: gaps, handles and bulges under the mouse don't move it
+        lvAcross = f >= 0 && lvSideOf(d, f, at) != d.face ? lvAcross + frameTime : 0.f;
+        if (lvAcross > 0.15f)                                                                     // really round the corner: over to that side, held at the same spot of the picture
+        {
+            vector2 held = lvSpin(lvGrabAt, -d.turn); lvToFace(d, f); lvGrabAt = lvSpin(held, d.turn); lvAcross = 0.f; lvPlane = p.dotProduct(LF_N[f]); lvLastAt = vector2(p.dotProduct(LF_A[f]), p.dotProduct(LF_B[f]));
+            lvRaw = lvLastAt - lvGrabAt; d.a = lvRaw.x; d.b = lvRaw.y; d.d = lvPlane; lvSnap(d); lvDirty = true; return;
+        }
+        if (lvMouse(t, d.face, lvPlane, a, b))
+        {
+            vector2 now2(a, b), by = now2 - lvLastAt; lvLastAt = now2; if (f == d.face) d.d += (p.dotProduct(LF_N[f]) - d.d) * clamp(frameTime * 8.f, 0.f, 1.f);
+            if (by.length() > 0.00001f) { lvRaw = lvRaw + by * (lvShift() ? 0.2f : 1.f); d.a = lvRaw.x; d.b = lvRaw.y; lvSnap(d); lvDirty = true; }
+        }
         return;
     }
     if (lvGrip == LG_LOOK || lvGrip == LG_NONE || lvGrip == LG_PAN || !lvMouse(t, d.face, d.d, a, b)) return; vector2 q(a - d.a, b - d.b); float was = lvGrabAt.length(), grown = q.length(); if (was < 0.004f || grown < 0.004f) return; lvDirty = true;
@@ -446,7 +456,11 @@ void lvHands(BeamClass@ t, bool onPanel)
 }
 void lvSetTurn(Decal@ d, float g) { while (g > 180.f) g -= 360.f; while (g < -180.f) g += 360.f; d.turn = g; }
 void lvMoveTo(Decal@ d, int f, vector3 p) { lvToFace(d, f); d.a = p.dotProduct(LF_A[f]) - lvGrabAt.x; d.b = p.dotProduct(LF_B[f]) - lvGrabAt.y; d.d = p.dotProduct(LF_N[f]); lvSnap(d); lvDirty = true; }
-void lvSnap(Decal@ d) { if (d.face >= 2 && abs(d.a) < 0.035f && !lvShift()) d.a = 0.f; }                  // the middle of the truck pulls a little
+/// The middle of the truck holds on a little, and lets go without a jump
+void lvSnap(Decal@ d) { float m = abs(d.a); if (d.face >= 2 && m < 0.036f && !lvShift()) d.a = m < 0.012f ? 0.f : (d.a < 0.f ? -1.5f : 1.5f) * (m - 0.012f); }
+vector2 lvSpin(vector2 v, float deg) { float r = deg * 0.0174533f; return vector2(v.x * cos(r) - v.y * sin(r), v.x * sin(r) + v.y * cos(r)); }
+/// On a rounded edge the panel under the mouse belongs to one side now and to the other a hair further: it stays on its side until the panel clearly faces another way
+int lvSideOf(Decal@ d, int f, array<float>@ at) { return f == d.face || vector3(at[4], at[5], at[6]).dotProduct(LF_N[d.face]) > 0.5f ? d.face : f; }
 void lvKeys()
 {
     lvFine = false; if (ImGui::IsKeyPressed(KC_ESCAPE, false) && screenTime > 0.3f) { if (lvHeld) lvDrop(); else if (lvSel >= 0) lvSel = -1; else lvLeave(); return; }
@@ -480,7 +494,7 @@ void lvFrameOf(BeamClass@ t, Decal@ d)
 }
 void lvTips()
 {
-    string s = lvHeld ? "Click on the truck to stick it on    Wheel: size    Q E: turn    Esc: put it back" : lvSel >= 0 ? "Drag: move    Wheel: size    Q E: turn    Arrows: nudge    Del: take it off    Right drag: look around    Ctrl+wheel: zoom" : "Pick a decal on the left, or click one on the truck    Drag: look around    Wheel: zoom    1-5: views";
+    string s = lvHeld ? "Click on the truck to stick it on    Wheel: size    Q E: turn    Esc: put it back" : lvSel >= 0 ? "Drag: move, Shift for fine steps    Wheel: size    Q E: turn    Arrows: nudge    Del: take it off    Right drag: look around    Ctrl+wheel: zoom" : "Pick a decal on the left, or click one on the truck    Drag: look around    Wheel: zoom    1-5: views";
     vector2 z(wide(F_TEXT, 19, s) + 36 * U, 38 * U), a(DS.x * 0.5f - z.x * 0.5f + (LVL - LVR) * 0.5f * U, 16 * U); fillBox(a, z, rgb(0x1b2025, 0.80f), 19); txt(F_TEXT, 19, a + vector2(18, 7) * U, rgb(0xe6e9ea), s);
 }
 

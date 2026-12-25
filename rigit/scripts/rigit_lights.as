@@ -103,13 +103,13 @@ void nightTown(bool on)
     for (uint i = 0; i < NIGHT_MATS.length(); i++) game.glowMaterial(NIGHT_MATS[i], on ? NIGHT_GLOW[i] : 0.f);
 }
 // the towns' windows, shop signs, street lamps and the light they throw on the ground
-const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_lamp_pool", "rigit_car_rest", "rigit_b_v"};
+const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_b_roads", "rigit_lamp_pool", "rigit_car_rest", "rigit_b_v"};
 const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f, 1.f, 0.95f};
 /// The two switches beside the garage door
 void offerSwitches()
 {
     vector3 s = switchPos(); bool q = inputs.isKeyDown(KC_Q), edge = q && !qSwitch; qSwitch = q;
-    if (flat(pos, s) > 1.35f || carryId >= 0 || !facing(garagePoint(8.98f, 3.68f), 0.35f)) return;
+    if (flat(pos, s) > 1.35f || carryId >= 0 || !on(garagePoint(8.96f, 3.68f, 1.275f), 0.24f)) return;
     offer("light", shopLight ? "Shop lights off" : "Shop lights on", 0.15f); sideHint = yardLight ? "Q: yard light off" : "Q: yard light on";
     if (edge) { yardLight = !yardLight; play("switch", s, 0.9f); saveSoon(); }
 }

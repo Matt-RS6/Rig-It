@@ -67,11 +67,11 @@ void drainOffers()
     if (@c != null)
     {
         if (c.getKind() != "drain_pan") return; Item@ it = info(c); if (it.fuel < 0.08f) { if (sideHint == "") sideHint = "Set it under the drain plug"; return; }
-        sideHint = qt(it.fuel) + " of old " + lower(F_TITLE[wetIn(it)]) + " in it"; if (story && flat(pos, wastePlace()) < 1.5f) offer("pan:drum", "Empty it into the drum", 0.05f, 1.f);
-        else if (!inGarage(pos)) offer("pan:dump", "Pour it out right here", 0.95f, 1.4f); else if (inGarage(pos)) sideHint += ". The drum for it is in the corner by the door";
+        sideHint = qt(it.fuel) + " of old " + lower(F_TITLE[wetIn(it)]) + " in it"; if (story && flat(pos, wastePlace()) < 1.5f && on(wastePlace() + vector3(0, 0.45f, 0), 0.5f)) offer("pan:drum", "Empty it into the drum", 0.05f, 1.f);
+        else if (!inGarage(pos)) { if (game.getCameraDirection().y < -0.45f) offer("pan:dump", "Pour it out right here", 0.95f, 1.4f); } else if (inGarage(pos)) sideHint += ". The drum for it is in the corner by the door";
         return;
     }
-    if (tool != T_NONE) return; for (uint i = 0; i < pools.length(); i++) { float d = (pools[i].at - pos).length() - 0.3f * sqrt(pools[i].l); if (d < 0.9f && flows.length() == 0) offer("pool:" + i, "Kitty litter and a broom", 0.6f + d * 0.3f, 2.2f); }
+    if (tool != T_NONE) return; for (uint i = 0; i < pools.length(); i++) { float d = (pools[i].at - pos).length() - 0.3f * sqrt(pools[i].l); if (d < 0.9f && flows.length() == 0 && on(pools[i].at, 0.18f + 0.3f * sqrt(pools[i].l))) offer("pool:" + i, "Kitty litter and a broom", 0.6f + d * 0.3f, 2.2f); }
 }
 const array<string> DUMPED = {"The grass here won't need mowing for a while", "Nobody saw that. Probably", "Somewhere, a frog just moved out"};
 bool drainAction(string id)

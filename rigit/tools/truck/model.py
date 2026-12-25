@@ -255,6 +255,7 @@ def hang(d, g, part, sd, x0, x1, mirror):
     d.to(part, solid=.03, face_dir=(0,sd,0)); g.to(part, face_dir=(0,sd,0)); s = Soup()
     s.box((x1-.25,sd*.968-.014,1.02), (x1-.08,sd*.968+.014,1.055), CH)
     s.box((x0+.04,sd*.885-.02,.52), (x1-.04,sd*.885+.02,1.12), IN); s.box((x0+.25,sd*.845-.025,.80), (x1-.25,sd*.845+.025,.85), IN)
+    s.box((x0+.38,sd*.866-.004,.91), (x0+.58,sd*.866+.004,.985), BK); s.box((x0+.42,sd*.856-.010,.932), (x0+.55,sd*.856+.010,.962), CH)      # the lever you open it with from inside (leverOf in rigit_panels.as)
     if mirror:
         s.box((.86,sd*1.0,1.17), (.93,sd*1.2,1.34), CH); s.add([(.9305,sd*1.015,1.185),(.9305,sd*1.185,1.185),(.9305,sd*1.185,1.325),(.9305,sd*1.015,1.325)], [(0,1,2,3)], LM); s.beam((.895,sd*.91,1.19), (.895,sd*1.02,1.21), .03, .025, m=CH)
     s.to(part)

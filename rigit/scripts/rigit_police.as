@@ -1,9 +1,9 @@
 // Rig It: the police, and what else goes on in the streets. Included by rigit_game.as.
 //   A patrol car watches the road now and then. Too fast past it, and it comes after you until you stop, or until it has lost sight of you.
-//   Ambulances and fire trucks pass, others get pulled over, sometimes two cars have met the hard way. More of it on the rough side of Harbor City, and at night.
+//   Ambulances and fire trucks pass, others get pulled over, sometimes two cars have met the hard way. More of it on the rough side of Ashburn, and at night.
 //   The cars are driven by the engine: source/main/gameplay/TrafficUnits.cpp.
 
-/// Which neighborhood of Harbor City this is, -1 = somewhere else
+/// Which neighborhood of Ashburn this is, -1 = somewhere else
 int hoodAt(vector3 p)
 {
     float u = p.x / WORLD, v = p.z / WORLD; if (u < 0.695f || u > 0.925f || v < 0.375f || v > 0.672f) return -1;

@@ -291,4 +291,20 @@ string odoText(double km) { return imperial() ? f0(float(km / 1.609344)) + " mi"
 string clockText() { float h = game.getHour(); int hh = int(h) % 24, mm = int((h - int(h)) * 60.f); return (hh % 12 == 0 ? 12 : hh % 12) + ":" + (mm < 10 ? "0" : "") + mm + (hh < 12 ? " AM" : " PM"); }
 bool isDark() { float h = game.getHour(); return h < 5.2f || h > 19.2f; }
 /// How far a point is from the line through the crosshair
+// ---- the rule for everything you can use: the dot has to be on it ----
+/// How far along the look a box is, -1 = not on it
+float slab(vector3 e, vector3 d, vector3 lo, vector3 hi)
+{
+    float t0 = 0.f, t1 = 7.f; for (int i = 0; i < 3; i++) { if (abs(d[i]) < 1e-6f) { if (e[i] < lo[i] || e[i] > hi[i]) return -1.f; continue; } float a = (lo[i] - e[i]) / d[i], b = (hi[i] - e[i]) / d[i]; if (a > b) { float c = a; a = b; b = c; } if (a > t0) t0 = a; if (b < t1) t1 = b; if (t0 > t1) return -1.f; }
+    return t0;
+}
+float hitBox(vector3 c, vector3 h, quaternion q) { quaternion i = q.UnitInverse(); return slab(i * (game.getCameraPosition() - c), i * game.getCameraDirection(), h * -1.f, h); }
+/// The dot on something lying about; small things are a little easier to hit than they are big
+float hitItem(ItemClass@ a) { vector3 h = a.getHalfSize(); return hitBox(a.getPosition(), vector3(max(h.x + 0.03f, 0.09f), max(h.y + 0.03f, 0.09f), max(h.z + 0.03f, 0.09f)), a.getRotation()); }
+/// The dot on a box of a truck, in truck coordinates
+float hitTruck(BeamClass@ t, vector3 lo, vector3 hi) { vector3 e = game.getCameraPosition(), a = toTruck(t, e); return slab(a, toTruck(t, e + game.getCameraDirection()) - a, lo, hi); }
+/// The dot on a ball
+bool on(vector3 p, float r) { return aimOff(p) < r; }
+/// For offers: the nearer of two things under the dot wins
+float ord(float t) { return 0.15f + max(t, 0.f) * 0.05f; }
 float aimOff(vector3 p) { vector3 v = p - game.getCameraPosition(), d = game.getCameraDirection(); return v.dotProduct(d) <= 0.f ? 9.f : cross(v, d).length(); }

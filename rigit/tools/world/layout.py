@@ -7,9 +7,9 @@ ISLAND_C = (0.5, 0.5)
 def island_r(ang):
     """Island radius (normalised) in direction ang; a few bays and capes."""
     return (0.415 + 0.030*math.sin(3*ang+0.7) + 0.020*math.sin(5*ang+2.1) + 0.012*math.sin(9*ang+0.3)
-            - 0.035*math.exp(-((ang-0.05)/0.25)**2))      # east-facing bay for Harbor City
+            - 0.035*math.exp(-((ang-0.05)/0.25)**2))      # east-facing bay for Ashburn
 
-PEAK = (0.35, 0.31)        # Mount Rigby, filling the north-west of the island
+PEAK = (0.35, 0.31)        # Mount Utica, filling the north-west of the island
 MOUNTAIN_R = 0.30          # radius of the volcano's base
 RIDGE = (0.665, 0.19, 0.17, 1500.0)   # Haldane Ridge: older, worn volcano across the gorge (u, v, radius, height)
 GORGE = [(0.505,0.06),(0.512,0.14),(0.522,0.22),(0.535,0.30),(0.55,0.37),(0.585,0.42)]   # Calder Gorge, north coast to the interior
@@ -18,7 +18,7 @@ PEAK_H = 3300.0            # metres above sea level
 
 CITIES = {
     # name: (u, v, kind, radius_u)
-    "Harbor City": (0.835, 0.515, "metro",  0.085),
+    "Ashburn": (0.835, 0.515, "metro",  0.085),
     "Westfield":   (0.235, 0.705, "capital",0.06),
     "Pinecrest":   (0.4700, 0.5790,  "town",   0.016),
     "Millbrook":   (0.5370, 0.1330, "town",   0.016),
@@ -51,16 +51,21 @@ CITIES = {
     "Stony Pass":    (0.2390, 0.5480, "town", 0.0085),
 }
 # towns nobody drew with a ruler: their streets follow the slope and the shore, and the highway is their main street. name: direction of the main street where the land is level
-ORGANIC = ["Northshore", "Whitecap", "Haldane", "Calder Falls", "Cape Ironwood", "Pelican Point", "Timber Gap", "Bear Hollow", "Fern Hollow", "Stony Pass"]
+# what stands on the signs and the map, where the tools still know a road by its first number
+NUMBER = {'I-95': 25, 'I-75': 15, 'I-195': 125, 'SR-95': 25, 'SR-75': 15, 'CR-15': 16, 'SR-16': 46, 'CR-16': 47}
+def number(name):
+    """Highway 'SR-21' -> 21, None for a road without a number"""
+    n = name.split(' ')[0].rstrip('N'); return NUMBER.get(n) or (int(n.split('-')[1]) if n[:2] in ('I-', 'SR', 'CR', 'FR') and n.split('-')[-1].isdigit() else None)
+ORGANIC = ["Seabright", "Gull Bay", "Sandhaven", "Cedar Point", "Southport", "Northshore", "Whitecap", "Haldane", "Calder Falls", "Cape Ironwood", "Pelican Point", "Timber Gap", "Bear Hollow", "Fern Hollow", "Stony Pass"]
 NEW_TOWNS = list(CITIES)[14:24]
-HOODS = [  # Harbor City: name, middle, how rough it is (0 .. 1). A place belongs to the nearest one
+HOODS = [  # Ashburn: name, middle, how rough it is (0 .. 1). A place belongs to the nearest one
     ("Cascade Heights", .800, .415, .05), ("Northgate", .738, .425, .15), ("Old Mill", .772, .476, .40), ("Riverside", .812, .470, .25), ("Uptown", .853, .462, .10), ("Harbor Point", .890, .470, .05),
-    ("Westgate", .772, .535, .35), ("Ashland", .728, .560, .30), ("Canal Street", .816, .543, .35), ("Downtown", .866, .540, .20), ("Bayfront", .897, .548, .10),
+    ("Westgate", .772, .535, .35), ("Kensington", .728, .560, .30), ("Canal Street", .816, .543, .35), ("Downtown", .866, .540, .20), ("Bayfront", .897, .548, .10),
     ("Ironside", .814, .592, .85), ("The Flats", .862, .588, .80), ("Lakemoor", .752, .625, .55), ("Stockyards", .812, .640, .95), ("South Calumet", .858, .635, .75)]
 def hood(u, v):
-    """(name, how rough) for a place in Harbor City"""
+    """(name, how rough) for a place in Ashburn"""
     n, _, _, r = min(HOODS, key=lambda h: (h[1]-u)**2+(h[2]-v)**2); return n, r
-CASCADES = (.768, .338, .070, .072)      # Cascades State Forest, north of Harbor City: middle and half width, half height
+CASCADES = (.768, .338, .070, .072)      # Cascades State Forest, north of Ashburn: middle and half width, half height
 CAPITOL = (0.235, 0.705)
 DOWNTOWN = (0.835, 0.885, 0.49, 0.545)   # u0,u1,v0,v1 of the dense grid by the shore
 
@@ -77,7 +82,7 @@ LAKES = {  # name: (u, v, ru, rv)
 INTERSTATES = {
     # I-75: up Calder Gorge from I-80 near Fairhaven to Millbrook on the north coast
     "I-75":  [(0.52,0.805),(0.535,0.74),(0.56,0.64),(0.575,0.54),(0.585,0.47),(0.578,0.43),(0.553,0.392),(0.542,0.33),(0.53,0.26),(0.522,0.20),(0.517,0.145)],
-    # I-95: down the east side, cuts into Harbor City from the north-west, then due south past downtown
+    # I-95: down the east side, cuts into Ashburn from the north-west, then due south past downtown
     "I-95":  [(0.785,0.215),(0.772,0.28),(0.755,0.345),(0.768,0.385),(0.80,0.425),(0.834,0.47),(0.834,0.50),(0.834,0.56),(0.834,0.62),(0.822,0.68),(0.79,0.74),(0.735,0.78)],
     # I-80: Westfield to I-95, past Fairhaven
     "I-80":  [(0.235,0.765),(0.32,0.795),(0.42,0.815),(0.52,0.805),(0.60,0.79),(0.68,0.76),(0.74,0.725),(0.79,0.705),(0.81,0.70)],
@@ -89,7 +94,7 @@ BELTWAY = None   # scrapped
 # State routes (two lanes)
 STATE_ROUTES = {
     "SR-1":  None,    # coast highway, generated from the coastline (stops where the volcano meets the sea)
-    "SR-7":  None,    # switchbacks up Mount Rigby from Pinecrest, generated in roads.py
+    "SR-7":  None,    # switchbacks up Mount Utica from Pinecrest, generated in roads.py
     "SR-9":  [(0.517,0.145),(0.58,0.12),(0.68,0.11),(0.775,0.20)],                        # Millbrook to Northshore along the north coast
     "SR-14": [(0.155,0.585),(0.17,0.64),(0.205,0.675)],                                     # Elk Ridge to Westfield
     "SR-21": [(0.715,0.462),(0.74,0.47),(0.79,0.49)],                                     # river road

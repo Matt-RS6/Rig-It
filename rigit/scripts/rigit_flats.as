@@ -19,7 +19,7 @@ vector3 bedOf(int room) { return game.roomPoint(room, "sleep"); }
 /// Townhomes, houses and cabins: at the front door
 void offerTownhome()
 {
-    if (roomNow >= 0 || carryId >= 0 || tutStep >= 0) return; int d = game.nearRoomDoor(pos, fwd); if (d < 0 || game.roomDoorKind(d) != 1) return; int r = game.roomOfDoor(d); if (r < 0) return; string rk = game.roomKind(r), hw = rk == "townhome" ? "" : rk; if (rk != "townhome" && rk != "house" && rk != "cabin") return; vector3 b = bedOf(r); if (b.length() < 1.f || @flatAt(b) != null) return;
+    if (roomNow >= 0 || carryId >= 0 || tutStep >= 0) return; int d = game.seenRoomDoor(pos, game.getCameraPosition(), game.getCameraDirection()); if (d < 0 || game.roomDoorKind(d) != 1) return; int r = game.roomOfDoor(d); if (r < 0) return; string rk = game.roomKind(r), hw = rk == "townhome" ? "" : rk; if (rk != "townhome" && rk != "house" && rk != "cabin") return; vector3 b = bedOf(r); if (b.length() < 1.f || @flatAt(b) != null) return;
     float rent = rentOf(b, hw == "", hw); offer("flat:front", "Rent or buy this " + rk, 0.3f, 0.5f); offerTap("room:door:" + d, game.isRoomDoorOpen(d) ? "Close the door" : "Open the door"); sideHint = cash(rent) + " a week, or yours for " + cash(priceOf(b, hw == "", hw)); townDoor = b; townWhat = hw;
 }
 vector3 townDoor; string townWhat = "";
@@ -28,10 +28,12 @@ void offerFlats()
     offerTownhome();
     if (roomNow < 0 || !ownKind(game.roomKind(roomNow)) || tutStep >= 0) { flatIn = -1; return; } vector3 b = bedOf(roomNow); if (b.length() < 1.f) return; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"), side(l.z, 0, -l.x);
     if (flatIn != roomNow) { flatIn = roomNow; string rk = game.roomKind(roomNow); flatTown = rk == "townhome"; flatWhat = rk == "house" || rk == "cabin" ? rk : ""; }
-    if (flat(pos, b) > 2.3f || carryId >= 0) { if (@f != null && carryId >= 0 && flat(pos, b) < 2.3f && storable(info(carried()))) offer("flat:in", "Put the " + itemTitle(carriedKind()) + " in your cabinet", 0.1f); return; }
-    if (@f == null) { offer("flat:deal", "Rent or buy this " + placeWord() + ", from " + cash(rentOf(b, flatTown, flatWhat)) + " a week", 0.3f); return; }
-    // the bed at your side, the cabinet by the wall at its head, the wardrobe in the other half of the room
-    vector3 d = game.getCameraDirection(); d.y = 0.f; d = d.normalisedCopy(); float bed = -d.dotProduct(side), wall = -d.dotProduct(l); if (flatTown) { float t = bed; bed = wall; wall = t; } if (bed > 0.6f) offer("flat:sleep", "Sleep until morning", 0.2f); else if (wall > 0.5f) offer("flat:store", "Open your cabinet", 0.2f); else if ((flatTown ? d.dotProduct(side) : d.dotProduct(l)) > 0.7f) offer("flat:deal", f.owned ? "The deed" : "The lease: paid until " + WEEK[f.until % 7], 0.2f); else offer("flat:ward", "Open your wardrobe", 0.2f);
+    // what the dot is on: the bed or the sofa, the kitchen cupboards or the bookshelf, the dresser or the coat rack, and the papers on the nightstand
+    string w = game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.1f); bool bed = w.findFirst("bed") == 0 || w.findFirst("sofa") == 0, shelf = w.findFirst("kitchen") == 0 || w.findFirst("bookshelf") == 0, robe = w.findFirst("dresser") == 0 || w.findFirst("coats") == 0 || w.findFirst("wardrobe") == 0, papers = w == "nightstand" || w.findFirst("picture") == 0 || w.findFirst("tv") == 0 || w == "fireplace";
+    if (!bed && !shelf && !robe && !papers) return;
+    if (carryId >= 0) { if (@f != null && shelf && storable(info(carried()))) offer("flat:in", "Put the " + itemTitle(carriedKind()) + " in your cabinet", 0.1f); return; }
+    if (@f == null) { if (bed || papers) offer("flat:deal", "Rent or buy this " + placeWord() + ", from " + cash(rentOf(b, flatTown, flatWhat)) + " a week", 0.3f); return; }
+    if (bed) offer("flat:sleep", "Sleep until morning", 0.2f); else if (shelf) offer("flat:store", "Open your cabinet", 0.2f); else if (robe) offer("flat:ward", "Open your wardrobe", 0.2f); else offer("flat:deal", f.owned ? "The deed" : "The lease: paid until " + WEEK[f.until % 7], 0.2f);
 }
 string placeWord() { return flatWhat != "" ? flatWhat : flatTown ? "townhome" : "apartment"; }
 void openFlat(Flat@ f)
