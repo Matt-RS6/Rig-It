@@ -30,7 +30,7 @@ string itemTitle(string kind)
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
     if (kind == "atf") return "jug of transmission fluid";
-    if (kind == "engine_stand") return "engine stand"; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps"; if (kind == "radio") return "portable radio";
+    if (kind == "engine_stand") return "engine stand"; if (kind == CRANE) return "yard hoist"; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps"; if (kind == "radio") return "portable radio";
     if (kind == "crate") return "supply crate";
     if (kind == "crate_fragile") return "fragile crate";
     if (kind == "crate_heavy") return "machine parts";
@@ -115,7 +115,8 @@ float reachAhead(ItemClass@ a) { vector3 h = a.getHalfSize(); return 0.7f + (h.x
 /// The hoist follows you: up first, then across
 void hoistItem(ItemClass@ a)
 {
-    if (!hoistAbove(pos)) { say("The hoist stays in the garage"); putDown(); return; }
+    if (theCrane.holds(a)) { theCrane.carry(a); return; }
+    if (!hoistAbove(pos, true)) { say("The hoist stays in the garage"); putDown(); return; }
     if (flat(hoistWas, hoistAt) + abs(hoistWas.y - hoistAt.y) > 0.25f * frameTime) playLoop("ratchet", vector3(hoistAt.x, hoistFloor + hoistRoof, hoistAt.z), 0.25f); hoistWas = hoistAt;
     BeamClass@ t = workTruck(); vector3 h = a.getHalfSize(), want = pos + fwd * reachAhead(a); float floor_ = hoistFloor;
     bool over = @t != null && flat(t.getVehiclePosition(), want) < 3.6f; float clear = 0.35f;
@@ -150,14 +151,14 @@ bool heavySpot(BeamClass@ t, ItemClass@ a, vector3 &out where, quaternion &out t
 /// Free floor in the garage you own that is nearest to here, the next one when that is full
 bool nearestFloor(vector3 from, vector3 half, vector3 &out at, float &out yaw, string &out where_)
 {
-    float best = 1e9f; bool found = false; int f = freeSpot(); if (f >= 0) { best = flat(from, gLift); at = garagePoint(FLOOR_SPOT[f].x, FLOOR_SPOT[f].z, 0.03f); yaw = gYaw; where_ = "garage in " + (gLift.x == G_LIFT.x ? "Redfield" : "the test yard"); found = true; }
+    float best = 1e9f; bool found = false; int f = freeSpot(); if (f >= 0) { best = flat(from, gLift); at = garagePoint(FLOOR_SPOT[f].x, FLOOR_SPOT[f].z, 0.03f); yaw = gYaw; where_ = story ? shopName(shopAt) : "garage in the test yard"; found = true; }
     float need = (half.x > half.z ? half.x : half.z) + 0.1f; array<BeamClass@>@ v = game.getAllTrucks();
     for (uint i = 0; i < homes.length(); i++)
     {
         Place@ a = homes[i]; if (!a.mine || a.annex || HK_ROLLS[a.kind] == 0 || flat(from, a.at) >= best) continue; vector3 r = a.roll(0); bool spot_ = false; float wide = HK_ROLLW[a.kind] * 0.5f + 0.3f;
-        for (float x = r.x - 1.2f - need; x > HK_X0[a.kind] + 0.9f + need && !spot_; x -= 0.6f) for (int k = 0; k < 5 && !spot_; k++)
+        for (float x = r.x - 1.2f - need; x > HK_X0[a.kind] + 0.9f + need && !spot_; x -= 0.6f) for (int k = 0; k < 7 && !spot_; k++)
         {
-            float z = r.z + (k == 0 ? 0.f : (k % 2 == 1 ? 1.f : -1.f) * (k > 2 ? 1.2f : 0.6f)); if (abs(z - r.z) + need > wide + 0.6f) continue; vector3 w = a.p(x, z, 0.03f); bool free = true;
+            float z = r.z + (k == 0 ? 0.f : (k % 2 == 1 ? 1.f : -1.f) * (k > 4 ? 1.8f : k > 2 ? 1.2f : 0.6f)); if (abs(z - r.z) + need > wide + 0.6f) continue; vector3 w = a.p(x, z, 0.03f); bool free = true;
             for (uint j = 0; j < things.length() && free; j++) { vector3 h = things[j].getHalfSize(); if (flat(things[j].getPosition(), w) < need + (h.x > h.z ? h.x : h.z)) free = false; }
             for (uint j = 0; j < v.length() && free; j++) if (hasFrame(v[j]) && flat(v[j].getVehiclePosition(), w) < 9.f) { vector3 l = toTruck(v[j], w); if (l.x > -1.2f - need && l.x < 5.2f + need && abs(l.z) < 1.1f + need) free = false; }
             if (free) { at = w; spot_ = true; }
@@ -168,7 +169,7 @@ bool nearestFloor(vector3 from, vector3 half, vector3 &out at, float &out yaw, s
 }
 string heavyOffer(ItemClass@ a)
 {
-    BeamClass@ t = workTruck(); vector3 w; quaternion q; if (@t != null && inBed(t, a.getPosition())) return "Hoist up the "; return heavySpot(t, a, w, q) ? "Lift into the bed: " : "Have it brought to your nearest garage: ";
+    if (theCrane.near_(a)) return "Hook up the "; BeamClass@ t = workTruck(); vector3 w; quaternion q; if (@t != null && inBed(t, a.getPosition())) return "Hoist up the "; return heavySpot(t, a, w, q) ? "Lift into the bed: " : "Have it brought to your nearest garage: ";
 }
 void moveHeavy(ItemClass@ a)
 {
@@ -180,6 +181,7 @@ void pickUp(ItemClass@ a)
 {
     if (heavyKind(info(a).kind))
     {
+        if (!hoistAbove(a.getPosition(), true) && theCrane.near_(a)) { carryId = a.getId(); hoistAt = a.getPosition(); theCrane.hook(a); play("pick", pos); play("ratchet", hoistAt, 0.5f); return; }
         if (!hoistAbove(a.getPosition(), true)) { if (story) moveHeavy(a); else bad("Too heavy to carry. It takes the garage hoist"); return; }
         hoistAt = a.getPosition(); vector3 x = a.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; say("On the hoist");
     }
@@ -190,6 +192,7 @@ void putDown()
 {
     ItemClass@ c = carried(); if (@c == null) { carryId = -1; return; }
     vector3 h = c.getHalfSize(); if (isRolled(c.getKind())) { carryId = -1; if (!isStand(c)) c.detachAll(); play("drop_metal", c.getPosition(), 0.3f); return; }
+    if (theCrane.holds(c)) { theCrane.lower(c); return; }
     if (heavyKind(info(c).kind))
     {
         BeamClass@ t = workTruck();
@@ -270,7 +273,7 @@ void offerItems()
             }
         }
         offerTies(t); offerProp(t); offerCreep(t);
-        bool on = !isRolled(k) && !heavyKind(k) && shelfAimed(c); offer("drop", isRolled(k) ? "Leave the " + itemTitle(k) + " here" : on ? "Put the " + itemTitle(k) + " on there" : "Put down the " + itemTitle(k), on ? 0.9f : 5.f);
+        bool on = !isRolled(k) && !heavyKind(k) && shelfAimed(c); offer("drop", theCrane.holds(c) ? theCrane.word(c) : isRolled(k) ? "Leave the " + itemTitle(k) + " here" : on ? "Put the " + itemTitle(k) + " on there" : "Put down the " + itemTitle(k), on ? 0.9f : 5.f);
         if (sideHint == "" && canTurn(c) && now - pickAt < 7.f) sideHint = "Wheel: closer or farther    Z X: turn    T: tip over";
         return;
     }
@@ -278,7 +281,7 @@ void offerItems()
     ItemClass@ best = null; float bd = REACH;
     for (uint i = 0; i < things.length(); i++)
     {
-        if (info(things[i]).how == "spare") continue; vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
+        if (info(things[i]).how == "spare" || theCrane.busyWith(things[i])) continue; vector3 p = things[i].getPosition(); vector3 d = p - hand; d.y *= 0.5f; vector3 hs = things[i].getHalfSize(); float big = (hs.x < hs.z ? hs.x : hs.z) - 0.35f;
         float dist = d.length() - (big > 0.f ? big : 0.f);
         if (@t != null && inBed(t, p))
         {

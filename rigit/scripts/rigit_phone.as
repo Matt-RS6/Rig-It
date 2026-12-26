@@ -24,8 +24,8 @@ void ordersFrame(float dt)
     {
         PhoneOrder@ o = orders[i]; o.left -= dt; if (o.left > 0.f) continue; string name = kindName(o.kind);
         if (pocketThing(o.kind)) { if (!toPocket(o.kind)) { o.left = 60.f; phoneText("Delivery", "The driver has your " + lower(name) + ", but your pockets are full. He'll try again in a while."); continue; } orders.removeAt(i); phoneText("Delivery", name + ": handed over. It's in your pocket."); continue; }
-        vector3 at; float yaw; string where_; vector3 half(0.4f, 0.3f, 0.4f); if (heavyKind(o.kind)) half = vector3(0.8f, 0.6f, 1.0f); bool room = nearestFloor(o.at, half, at, yaw, where_), here = room && flat(at, gLift) < 12.f;
-        if (here || !room) { phoneDrop = true; bool ok = deliver(o.kind); phoneDrop = false; if (!ok) { o.left = 60.f; phoneText("Delivery", "No room for your " + lower(name) + " in any of your garages. The driver will try again."); continue; } where_ = "garage"; }
+        vector3 at; float yaw; string where_; vector3 half(0.4f, 0.3f, 0.4f); if (heavyKind(o.kind)) half = vector3(0.8f, 0.6f, 1.0f); bool room = nearestFloor(o.at, half, at, yaw, where_), here = room && shopMine() && flat(at, gLift) < 12.f;
+        if (here || !room) { phoneDrop = true; bool ok = deliver(o.kind); phoneDrop = false; if (!ok || (!room && !shopMine())) { o.left = 60.f; phoneText("Delivery", "No room for your " + lower(name) + " in any of your garages. The driver will try again."); continue; } where_ = shopName(shopAt); }
         else { ItemClass@ a = spawnItem(o.kind, at, yaw); if (@a != null) { if (insideKind(o.kind)) paintItem(a, coverOf(o.kind, rig.trim), secondOf(o.kind, rig.trim), 0.f); else if (kindOf(o.kind) >= 0) paintItem(a, isWheel(o.kind) ? STOCK1 : PRIMER, isWheel(o.kind) ? STOCK2 : PRIMER, 0.f); } }
         orders.removeAt(i); phoneText("Delivery", name + ": dropped off at your " + where_ + "."); saveSoon();
     }

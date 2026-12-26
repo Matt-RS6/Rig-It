@@ -57,6 +57,8 @@ void askFurnished(string what, float price)
 // ---- the piece in your hands
 string held = ""; float heldYaw = 0.f, heldOut = 1.6f, heldTap = 0.f; vector3 heldAt; bool heldOk = false, heldFrom = false, handsSaid = false; int heldKey = 0; vector3 heldRim;
 bool hangs(string k) { return game.furnitureLow(k).y > 1.f; }
+/// The parts computer at home. With a garage at the house it puts things right into it, from an apartment they come the way they do from the phone
+void homeComputer() { play("click"); openComputer(); vector3 at; float yaw; string w; phoneShop = !nearestFloor(pos, vector3(0.2f, 0.2f, 0.2f), at, yaw, w) || flat(at, pos) > 45.f; }
 bool onCeiling(string k) { return isA(k, "ceil_"); }
 void holdPiece(string k, float yaw)
 {
@@ -181,7 +183,7 @@ class Furniture : Feature
             {
                 Stick@ s = nest.s[i]; string n = furnSmall(s.k); heldRim = pos + fwd * 0.6f + vector3(0, 0.45f, 0);
                 if (tool == T_HEX) { offer("furn:bolt:" + i, s.tight ? "Unlock the " + n : "Lock the " + n + " in place", 0.05f, 1.3f); sideHint = "R: put the furniture tool away"; return; }
-                string use = isA(s.k, "bed") ? "Sleep until morning" : isA(s.k, "wardrobe") || isA(s.k, "dresser") || isA(s.k, "coats") ? "Change clothes" : ""; if (use == "" && !isA(s.k, "tv")) { vector3 q = game.seenSeat(pos, eye, look, 2.3f); if (q.length() > 1.f) use = "Sit down"; }
+                string use = isA(s.k, "bed") ? "Sleep until morning" : isA(s.k, "wardrobe") || isA(s.k, "dresser") || isA(s.k, "coats") ? "Change clothes" : isA(s.k, "computer") ? "Use the computer" : ""; if (use == "" && !isA(s.k, "tv")) { vector3 q = game.seenSeat(pos, eye, look, 2.3f); if (q.length() > 1.f) use = "Sit down"; }
                 if (s.tight) { if (use != "") offer("furn:use:" + i, use, 0.06f); else if (offId == "") sideHint = "Locked in place. The furniture tool in the closet undoes it"; return; }
                 offer("furn:take:" + i, "Move the " + n, 0.06f, 0.6f); if (use != "" && offId == "furn:take:" + i) offerTap("furn:use:" + i, use); return;
             }
@@ -192,7 +194,7 @@ class Furniture : Feature
     void useAt(int i)
     {
         Stick@ s = nest.s[i];
-        if (isA(s.k, "bed")) sleepOn(nestRoom, s.k, s.at, s.yaw); else if (isA(s.k, "wardrobe") || isA(s.k, "dresser") || isA(s.k, "coats")) { wardSpot = pos; wardFront = vector3(0, 0, 0) - fwd; @wardHome = nestPlace; openWardrobe(); } else sitThere();
+        if (isA(s.k, "bed")) sleepOn(nestRoom, s.k, s.at, s.yaw); else if (isA(s.k, "wardrobe") || isA(s.k, "dresser") || isA(s.k, "coats")) { wardSpot = pos; wardFront = vector3(0, 0, 0) - fwd; @wardHome = nestPlace; openWardrobe(); } else if (isA(s.k, "computer")) homeComputer(); else sitThere();
     }
     void sitThere() { vector3 q = game.seenSeat(pos, game.getCameraPosition(), game.getCameraDirection(), 2.4f); if (q.length() > 1.f) sitDown(q, game.seenSeatLook()); }
     void action(string what, BeamClass@ t) override

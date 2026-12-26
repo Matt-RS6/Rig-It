@@ -7,7 +7,8 @@ array<Pool@> pools; array<Flow@> flows; Ogre::SceneNode@ wasteDrum = null; dicti
 
 int wetIn(Item@ it) { int k = int(it.c2.r * 10.f + 0.5f); return k > 2 ? 0 : k; }
 float baseOf(ItemClass@ a) { return a.getPosition().y - a.getHalfSize().y; }
-vector3 wastePlace() { return garagePoint(8.42f, -6.15f); }
+/// The drum for old oil: in the shop, or in a small garage of yours when you are nearer to that
+vector3 wastePlace() { if (@homeNear != null && homeNear.mine && some(HK_DRUM[homeNear.kind]) && !inGarage(pos)) return homeNear.p(HK_DRUM[homeNear.kind]); return garagePoint(8.42f, -6.15f); }
 vector3 PAN_HOME() { return garagePoint(-6.1f, -4.9f, 0.04f); }
 /// Where a plug sits, in the truck's own measures
 vector3 plugOf(Rig@ r, int f)
@@ -58,7 +59,7 @@ void drainFrame(float dt)
             string what = qt(w.was) + " of " + lower(F_TITLE[wet]); if (w.pan > w.was * 0.5f) good(what + " in the pan. The plug is back in"); else say(what + " on the floor. Corner Supply sells drain pans", 4.f);
         }
     }
-    if (now - panLook > 0.4f) { panLook = now; for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "drain_pan") dressPan(things[i]); if (story && @wasteDrum == null) @wasteDrum = spawnProp("rigit_waste_drum.mesh", wastePlace() + vector3(0, 0.02f, 0), GARAGE_YAW); }
+    if (now - panLook > 0.4f) { panLook = now; for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == "drain_pan") dressPan(things[i]); if (story) { vector3 w = wastePlace() + vector3(0, 0.02f, 0); if (@wasteDrum == null) @wasteDrum = spawnProp("rigit_waste_drum.mesh", w, gYaw); else if (flat(wasteDrum.getPosition(), w) > 0.1f) wasteDrum.setPosition(w); } }
 }
 /// On foot: get rid of what's in the pan, or of what's on the floor
 void drainOffers()
@@ -68,7 +69,7 @@ void drainOffers()
     {
         if (c.getKind() != "drain_pan") return; Item@ it = info(c); if (it.fuel < 0.08f) { if (sideHint == "") sideHint = "Set it under the drain plug"; return; }
         sideHint = qt(it.fuel) + " of old " + lower(F_TITLE[wetIn(it)]) + " in it"; if (story && flat(pos, wastePlace()) < 1.5f && on(wastePlace() + vector3(0, 0.45f, 0), 0.5f)) offer("pan:drum", "Empty it into the drum", 0.05f, 1.f);
-        else if (!inGarage(pos)) { if (game.getCameraDirection().y < -0.45f) offer("pan:dump", "Pour it out right here", 0.95f, 1.4f); } else if (inGarage(pos)) sideHint += ". The drum for it is in the corner by the door";
+        else if (!inGarage(pos) && @garageOver(pos) == null) { if (game.getCameraDirection().y < -0.45f) offer("pan:dump", "Pour it out right here", 0.95f, 1.4f); } else if (inGarage(pos) || some(HK_DRUM[garageOver(pos).kind])) sideHint += ". The drum for it is " + (inGarage(pos) ? "in the corner by the door" : "next to the compressor");
         return;
     }
     if (tool != T_NONE) return; for (uint i = 0; i < pools.length(); i++) { float d = (pools[i].at - pos).length() - 0.3f * sqrt(pools[i].l); if (d < 0.9f && flows.length() == 0 && on(pools[i].at, 0.18f + 0.3f * sqrt(pools[i].l))) offer("pool:" + i, "Kitty litter and a broom", 0.6f + d * 0.3f, 2.2f); }

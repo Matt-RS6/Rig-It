@@ -1,3 +1,20 @@
+## 0.5.2 (hotfix)
+
+### Fixed
+- **You can sell the truck you drive.** Dealers take it in trade, also when it's the only one you own. With a second one, sell it to a dealer or put it on the Market from the Garage page of your phone, and drive the other one from then on
+- **Heavy parts can be fitted in every garage of yours.** The chain hoist in houses, garages and warehouses now takes engines, cabs and beds off and puts them on, as the one in the first garage does
+- **Heavy parts come off the wrecks in the junk yards.** So far there was nothing there to lift them with
+
+### Changed
+- **A new game starts where you like:** Redfield, Ashburn, Westfield, Millbrook, Elk Ridge or Seabright. You get a small garage there with a cot, a bench and a parts computer, and your truck stands in it on a jack, nose to the door. The tour and the first job are in that town
+- **The big garage with the lift is something to work for.** Each of the six towns has a shop for sale, with a two-post lift, hoist, paint shelf, parts rack and job board. Hold E at the sign in front of it. Whoever already has a game keeps the one in Redfield
+- Tow trucks, taxis and deliveries go to whichever of your places is nearest
+
+### Added
+- **A hoist on wheels in every junk yard.** Push it up to a wreck, take the engine off with the wrench and it hangs from the hook. Push it to your truck and let it down into the bed, or onto a trailer. It gets heavy things off your truck as well
+- **A computer desk in the furniture stores.** Put it in any home and order parts from there. With a garage at the house they're put right into it, to an apartment they come by van to your nearest garage. Warehouses have a computer now, too
+- **Shops for sale** have their own row under "Show on the map"
+
 ## 0.5.1 (hotfix)
 
 ### Fixed

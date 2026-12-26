@@ -197,7 +197,7 @@ void GameMainMenu::DrawSaves()
             ImGui::Dummy(ImVec2(0.f, 2.f));
         }
         ImGui::EndChild();
-        if (!free_slot.empty() && ImGui::Button(_LC("MainMenu", "New game"), ImVec2(line * 9.f, 0.f))) this->PlaySave(free_slot, true);
+        if (!free_slot.empty() && ImGui::Button(_LC("MainMenu", "New game"), ImVec2(line * 9.f, 0.f))) this->AskStart(free_slot);
         ImGui::SameLine();
         if (ImGui::Button(_LC("MainMenu", "Back"), ImVec2(line * 7.f, 0.f)) || ImGui::IsKeyPressed(ImGui::GetKeyIndex(ImGuiKey_Escape))) { m_show_saves = false; m_confirm_delete = -1; }
 
@@ -213,6 +213,40 @@ void GameMainMenu::DrawSaves()
     ImGui::End();
     ImGui::PopStyleColor(3);
     ImGui::PopStyleVar(2);
+}
+
+/// Rig It: six towns, each with a small garage that is yours. The names are the ones rigit_start.as knows
+void GameMainMenu::DrawStart()
+{
+    struct Place { const char *town, *kind, *text; };
+    static const Place PLACES[] = {
+        { "Redfield",  "Small town, open country", "Fields, gentle hills and quiet roads between the city and the coast. The easy one." },
+        { "Ashburn",   "The big city",             "Skyscrapers, heavy traffic, most of the stores and most of the police." },
+        { "Westfield", "The capital",              "Parks, the capitol and the interstate, with the sea not far away." },
+        { "Millbrook", "The far north",            "A small town on the north shore, on the other side of the mountain." },
+        { "Elk Ridge", "High in the mountains",    "Steep, narrow, winding roads. Good brakes are worth their money here." },
+        { "Seabright", "The south coast",          "Beaches, fishing and one little town after the other along the water." } };
+    const int COUNT = (int)(sizeof(PLACES) / sizeof(PLACES[0]));
+    const ImVec2 display = ImGui::GetIO().DisplaySize; const float line = ImGui::GetTextLineHeight(), row = line * 2.f + 26.f; const ImVec2 size(std::min(display.x - 40.f, line * 44.f), std::min(display.y - 40.f, (row + 6.f) * COUNT + line * 5.f + 62.f));
+    ImGui::SetNextWindowPos(ImVec2((display.x - size.x) * .5f, (display.y - size.y) * .5f)); ImGui::SetNextWindowSize(size); ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 7.f)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.f, 14.f));
+    ImGui::PushStyleColor(ImGuiCol_TitleBg, ImGui::GetStyle().Colors[ImGuiCol_TitleBgActive]); ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.07f, 0.08f, 0.09f, 0.94f)); bool go = false, back = false;
+    if (ImGui::Begin(_LC("MainMenu", "Where do you want to start?"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove))
+    {
+        ImGui::TextDisabled("%s", _LC("MainMenu", "You get a small garage of your own there. The whole island is open to you either way.")); ImGui::Spacing();
+        ImGui::BeginChild("places", ImVec2(0.f, -(line + 30.f)), false);
+        for (int i = 0; i < COUNT; i++)
+        {
+            ImGui::PushID(i); const ImVec2 at = ImGui::GetCursorScreenPos(); const float w = ImGui::GetContentRegionAvail().x; const bool on = m_start_at == i;
+            if (ImGui::InvisibleButton("place", ImVec2(w, row))) { m_start_at = i; } const bool over = ImGui::IsItemHovered(); if (over && ImGui::IsMouseDoubleClicked(0)) go = true;
+            ImDrawList* d = ImGui::GetWindowDrawList(); d->AddRectFilled(at, ImVec2(at.x + w, at.y + row), on ? IM_COL32(48, 66, 60, 255) : over ? IM_COL32(48, 52, 57, 255) : IM_COL32(36, 39, 43, 255), 6.f); if (on) d->AddRect(at, ImVec2(at.x + w, at.y + row), IM_COL32(240, 185, 60, 255), 6.f, ImDrawCornerFlags_All, 2.f);
+            d->AddText(ImVec2(at.x + 14.f, at.y + 9.f), IM_COL32(255, 210, 82, 255), PLACES[i].town); d->AddText(ImVec2(at.x + 14.f + line * 8.f, at.y + 9.f), IM_COL32(255, 255, 255, 255), PLACES[i].kind); d->AddText(ImVec2(at.x + 14.f, at.y + 15.f + line), IM_COL32(170, 176, 182, 255), PLACES[i].text);
+            ImGui::PopID();
+        }
+        ImGui::EndChild();
+        go |= ImGui::Button(_LC("MainMenu", "Start here"), ImVec2(line * 9.f, 0.f)); ImGui::SameLine(); back = ImGui::Button(_LC("MainMenu", "Back"), ImVec2(line * 7.f, 0.f)) || ImGui::IsKeyPressed(ImGui::GetKeyIndex(ImGuiKey_Escape));
+    }
+    App::GetGuiManager()->RequestGuiCaptureKeyboard(true); ImGui::End(); ImGui::PopStyleColor(2); ImGui::PopStyleVar(2);
+    if (go) { m_show_start = false; App::rigit_start->setStr(PLACES[m_start_at].town); this->PlaySave(m_start_slot, true); } else if (back) m_show_start = false;
 }
 
 void GameMainMenu::PlayFriend() { const std::string slot = App::GetCoop()->TakeSave(); if (!slot.empty()) { m_show_friend = false; this->PlaySave(slot, false); } }
@@ -255,6 +289,7 @@ void GameMainMenu::Draw()
         }
         return;
     }
+    if (m_show_start) { this->DrawStart(); return; }
     if (m_show_friend) { this->DrawFriend(); return; }
     if (m_show_saves)
     {
@@ -342,7 +377,7 @@ void GameMainMenu::DrawMenuPanel()
             {
                 const std::string slot = this->FreeSlot();
                 if (slot.empty()) m_show_saves = true; // full: something has to go first
-                else this->PlaySave(slot, true);
+                else this->AskStart(slot);
             }
             if (!m_saves.empty() && HighlightButton(_LC("MainMenu", "Load game"), btn_size, button_index++))
             {

@@ -59,7 +59,7 @@ void devJump(vector3 to, bool onRoad = true)
 void devGo()
 {
     if (!hasWay) txt(F_TEXT, 18, vector2(devX, devY), rgb(0xb8bdc7), "Set a waypoint on the map (M) to go there"); if (!hasWay) devY += 30.f * U;
-    if (devKey("Waypoint", 3, hasWay)) { devJump(wayPoint()); return; } if (devKey("Garage", 3, story)) { devJump(garagePoint(@me != null ? 16.f : 11.f, 1), false); return; }
+    if (devKey("Waypoint", 3, hasWay)) { devJump(wayPoint()); return; } if (devKey("Garage", 3, story)) { devJump(@me != null ? basePark(pos) : baseStand(pos), false); return; }
     BeamClass@ t = actorById(truckId); if (devKey("My truck", 3, @t != null && @me == null)) { devJump(fromTruck(t, vector3(1.2f, 0, 2.4f)), false); return; }
     if (devKey("Bring my truck here", 2, @t != null && @me == null)) { unhitch(t); moveTruck(t, pos + fwd * 4.5f, -rot * 57.29578f); closeScreen(); return; } if (devKey("Nearest road", 2)) { devJump(@me != null ? me.getVehiclePosition() : pos); return; }
     devHead("Towns"); for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (devKey(DEPOT_TOWN[i], 3)) { devJump(DEPOT_PARK[i]); return; }

@@ -97,14 +97,16 @@ float overStand(ItemClass@ a)
     return 0.f;
 }
 bool isStand(ItemClass@ a) { return a.getKind() == "engine_stand"; }
-bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack"; }      // too heavy to carry, but it has wheels
+bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack" || k == CRANE; }      // too heavy to carry, but it has wheels
 float standYaw = 0.f;
 /// Pushed along in front of you, mast towards you
 void rollStand(ItemClass@ a)
 {
+    if (a.getKind() == CRANE) { theCrane.push(a); return; }
     vector3 h = a.getHalfSize(), p = a.getPosition(), want = pos + fwd * 1.15f, g = toGarage(want), me_ = toGarage(pos);
     bool in_ = abs(me_.x) < 8.7f && abs(me_.z) < 6.0f, door = g.x > 7.4f && abs(g.z) < 2.3f;                                // not through the walls of the garage, but out of its door, and anywhere else
     if (inGarage(pos) && !door) { if (in_) want = garagePoint(clamp(g.x, -8.3f, 8.6f), clamp(g.z, -5.6f, 5.6f)); else if (abs(g.x) < 9.6f && abs(g.z) < 6.9f) want = p; }
+    Place@ h_ = garageOver(pos); if (@h_ != null && h_.kind == HK_GARAGE) { vector3 l = h_.local(want); if (l.x < -0.6f || abs(l.z) > 1.3f) want = h_.p(clamp(l.x, -8.0f, -0.6f), clamp(l.z, -2.5f, 2.3f)); }
     vector3 d(want.x - p.x, 0, want.z - p.z); float len = d.length(), go = frameTime * 7.f; vector3 to = p + (len > go ? d * (go / len) : d); to.y = game.getSurfaceHeight(vector3(to.x, pos.y + 0.6f, to.z)) + h.y + 0.003f; if (abs(to.y - h.y - pos.y) > 0.7f) to = vector3(p.x, p.y, p.z);
     BeamClass@ t = workTruck();
     if (@t != null && !raised(t)) { vector3 l = toTruck(t, to), was = toTruck(t, p); if (underTruck(rigOf(t), l, 0.35f) && !underTruck(rigOf(t), was, 0.30f)) to = vector3(p.x, to.y, p.z); }      // not through the truck
@@ -122,7 +124,7 @@ class Need { string what; bool done; int s = -1; Need() {} Need(string w, bool d
 Rig@ stRig = null; string stUnder = ""; bool stUp = false, stRuns = false, stGarage = false, stHooked = false, stFull = false; array<bool> stAir(4); array<vector3> stCorner(4); float stLow = 0.f;
 void lookAtTruck(Rig@ r, BeamClass@ t)
 {
-    @stRig = r; EngineClass@ e = t.getEngine(); stRuns = @e != null && e.isRunning() && r.has(S_ENGINE); stLow = above(nodeAt(t, "fr_A4Rd")); stUp = stLow > 0.85f; stUnder = stUp ? "" : underProblem(r, t); stGarage = inGarage(t.getVehiclePosition()); stHooked = @coupled(t) != null || @pulledBy(t) != null; stFull = loadCount(t) > 0;
+    @stRig = r; EngineClass@ e = t.getEngine(); stRuns = @e != null && e.isRunning() && r.has(S_ENGINE); stLow = above(nodeAt(t, "fr_A4Rd")); stUp = stLow > 0.85f; stUnder = stUp ? "" : underProblem(r, t); stGarage = hoistAbove(t.getVehiclePosition()) || craneBy(t); stHooked = @coupled(t) != null || @pulledBy(t) != null; stFull = loadCount(t) > 0;
     for (int i = 0; i < 4; i++) { stAir[i] = cornerInAir(r, t, i); stCorner[i] = toTruck(t, cornerPos(r, t, i)); }
 }
 /// True if the part in slot s can come off (k == ""), or part k can go on there, right now. With a list it also writes down
@@ -134,7 +136,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
     {
         if (stHooked) { ok = false; if (@list == null) return false; list.insertLast(Need("Unhook it", false)); }
         if (stRuns) { ok = false; if (@list == null) return false; list.insertLast(Need("Turn the engine off", false)); }
-        if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need("Bring it to the garage, for the hoist", false)); }
+        if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need(yardRig(r) ? "Roll the yard's hoist up to it" : "Bring it to a garage of yours, for the hoist", false)); }
         if (SL_REACH[s] != 0) { bool up = SL_REACH[s] == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || SL_REACH[s] != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 40) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
     }
     if (!off) for (uint i = 0; i < SL_ONI[s].length(); i++) { int n = SL_ONI[s][i]; bool there = r.has(n); if (!there) { ok = false; if (@list == null) return false; list.insertLast(Need(SL_TITLE[n] + " on", false, n)); } }
@@ -376,7 +378,7 @@ void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
     if (s == S_TRANS && @t != null) { r.fluid = 0.f; it.fuel = r.clutch; }                      // the clutch goes along with it
     if (@t != null) refit(r); else { if (s == S_ENGINE) @info(stand).eng = null; dressItem(stand); }
     yardOff(r, a); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f); carryId = a.getId();
-    if (heavy) { hoistAt = at; if (@stand != null) { vector3 x = stand.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; } else hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else if (!yardRig(r)) say(upper1(name) + " off");
+    if (heavy) { hoistAt = at; if (!hoistAbove(pos, true) && !hoistAbove(at, true)) theCrane.hook(a); if (@stand != null) { vector3 x = stand.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; } else hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else if (!yardRig(r)) say(upper1(name) + " off");
 }
 void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
 {

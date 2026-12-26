@@ -4,6 +4,7 @@
 #include "rigit_coop.as"
 #include "rigit_phone.as"
 #include "rigit_trade.as"
+#include "rigit_crane.as"
 
 void listHome()
 {
@@ -12,4 +13,6 @@ void listHome()
     plug(CoOp());
     plug(Phone());
     plug(Trade());
+    plug(Shops());
+    plug(YardHoist());
 }

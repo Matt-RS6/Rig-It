@@ -10,12 +10,12 @@ bool isLift(BeamClass@ t) { return isKind(t, "rigit_lift"); }
 BeamClass@ theLift()
 {
     BeamClass@ l = actorById(liftId); if (@l != null) return l;
-    for (uint i = 0; i < actors.length(); i++) if (isLift(actors[i])) { liftId = actors[i].getInstanceId(); return actors[i]; }
+    for (uint i = 0; i < actors.length(); i++) if (isLift(actors[i]) && flat(actors[i].getPosition(), gLift) < 8.f) { liftId = actors[i].getInstanceId(); return actors[i]; }
     return null;
 }
 float liftHeight(BeamClass@ l) { float h = l.getNodePosition(CARRIAGE_HI).y - l.getNodePosition(RAIL_BOTTOM).y - REST_GAP; return h < 0.f ? 0.f : h; }
 /// Wheels off the ground on the pads: nobody climbs in, and nobody drives off two metres of nothing
-bool upOnLift(BeamClass@ t) { BeamClass@ l = theLift(); return @l != null && @t != null && flat(t.getVehiclePosition(), gLift) < 3.5f && liftHeight(l) > 0.15f; }
+bool upOnLift(BeamClass@ t) { if (!shopMine()) return false; BeamClass@ l = theLift(); return @l != null && @t != null && flat(t.getVehiclePosition(), gLift) < 3.5f && liftHeight(l) > 0.15f; }
 float liftSince = 0; // when it was switched
 void runLift(BeamClass@ l, int dir)
 {
@@ -30,7 +30,7 @@ bool facing(vector3 p, float least) { vector3 d(p.x - pos.x, 0, p.z - pos.z); re
 bool updateLift(float dt)
 {
     atControls = false;
-    BeamClass@ l = theLift(); if (@l == null) return false;
+    BeamClass@ l = theLift(); if (@l == null || !shopMine()) return false;
     float h = liftHeight(l);
     if (liftGoing != 0)
     {

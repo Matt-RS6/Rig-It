@@ -27,7 +27,7 @@ class Trouble : Feature
         // the cargo: decided once for each load, a while after it left
         int p = job.type == J_NONE ? -1 : pathOf(job.type); if (job.type != J_NONE && stage == 2 && !job.first && (p == 0 || p == 3) && cargoIds.length() > 0 && job.pay > 220.f && v > 12.f && jobsDone() >= 6) { int mark_ = int(job.pay) * 31 + jobsDone(); if (rolled != mark_) { t += dt; if (t > 50.f) { t = 0.f; rolled = mark_; float c = (night() ? 0.26f : 0.10f) + (job.type == J_BLAST || job.type == J_HEAVY || job.type == J_TRAILER ? 0.10f : 0.f); if (roll(0.f, 1.f) < c) hijack(); return; } } }
         if (v > 11.f && hoodAt(pos) < 0) { nextRoad -= dt * (night() ? 1.f : 0.25f); if (nextRoad <= 0.f) nextRoad = byTheRoad(roll(0.f, 1.f) < 0.55f) ? roll(420.f, 900.f) : 15.f; }
-        if (!alarm_ && night() && dayCount - thiefDay > 4 && jobsDone() >= 8 && flat(pos, gLift) > 900.f && flat(pos, gLift) < 9000.f) { tick -= dt; if (tick <= 0.f) { tick = 60.f; if (roll(0.f, 1.f) < 0.05f) thief(); } }
+        if (!alarm_ && night() && dayCount - thiefDay > 4 && jobsDone() >= 8 && shopMine() && flat(pos, gLift) > 900.f && flat(pos, gLift) < 9000.f) { tick -= dt; if (tick <= 0.f) { tick = 60.f; if (roll(0.f, 1.f) < 0.05f) thief(); } }
     }
     float tick = 60.f;
     bool hijack() { vector3 a, u; if (!roadside(150.f, 0.f, a, u, 180.f)) return false; vector3 to = pos - a; to.y = 0; if (u.dotProduct(to) < 0.f) u = u * -1.f; car = game.addUnit(night() ? "van" : "suv", a, yawOf(u)); if (car < 0) return false; game.orderUnit(car, 2, pos, 74.f); game.pressUnit(car, 1); kind = 1; step = 1; t = still = far_ = 0.f; asked = false; game.log("[RigIt] trouble: after the cargo"); return true; }

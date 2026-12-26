@@ -273,7 +273,7 @@ void updateTool(BeamClass@ t)
 
 // ---------------------------------------------------------------- taking parts off and putting them on
 
-bool inGarage(vector3 p) { return flat(p, gLift) < 11.f; }
+bool inGarage(vector3 p) { return flat(p, gLift) < 11.f && shopMine(); }      // a shop of yours, see rigit_start.as
 float above(vector3 p) { return p.y - game.getGroundHeight(p); }
 bool raised(BeamClass@ t) { return above(nodeAt(t, "fr_A4Rd")) > 0.85f; }
 vector3 cornerPos(Rig@ r, BeamClass@ t, int i) { int w = wheelNo(t, i); return w >= 0 ? t.getWheelCentre(w) : t.getNodeByName(HUB_NODE[i]) >= 0 ? nodeAt(t, HUB_NODE[i]) : fromTruck(t, r.slotPos(S_WHEEL[i])); }

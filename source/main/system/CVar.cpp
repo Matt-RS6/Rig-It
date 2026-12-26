@@ -47,6 +47,7 @@ void Console::cVarSetupBuiltins()
     App::rigit_hands             = this->cVarCreate("rigit_hands",             "",                           CVAR_TYPE_BOOL,                    "false");
     App::rigit_slot              = this->cVarCreate("rigit_slot",              "Last save played",           CVAR_ARCHIVE,                      "rigit_story");
     App::rigit_new_game          = this->cVarCreate("rigit_new_game",          "",                           CVAR_TYPE_BOOL,                    "false");
+    App::rigit_start             = this->cVarCreate("rigit_start",             "",                           0,                                 "Redfield");
     App::app_recent_scripts      = this->cVarCreate("app_recent_scripts",      "",                           CVAR_ARCHIVE,                     "");
 
     App::sim_state               = this->cVarCreate("sim_state",               "",                                          CVAR_TYPE_INT,     "0"/*(int)SimState::OFF*/);

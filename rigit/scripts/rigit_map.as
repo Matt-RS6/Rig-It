@@ -291,8 +291,8 @@ array<vector2> plP; array<int> plI; array<string> plT;  // places with a badge
 array<uint> plNear;                                    // the ones the small map can show from here, looked up a few times a second
 void place(vector3 p, int ic, string t) { plP.insertLast(v2(p)); plI.insertLast(ic); plT.insertLast(t); }
 // ---- what you want to see: whole kinds of places, or this one and that one
-const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22}; const int LG_N = 11;
-int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : ic == 21 ? 9 : ic == 22 ? 10 : 8; }
+const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards", "Shops for sale"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22, 23}; const int LG_N = 12;
+int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : ic == 21 ? 9 : ic == 22 ? 10 : ic == 23 ? 11 : 8; }
 array<bool> lgOff(LG_N, false); array<string> lgHid; int lgOpen = -1; float lgRoll = 0.f; bool lgShown = true; vector2 lgA, lgS;
 string placeKey(uint i) { return int(plP[i].x) + "_" + int(plP[i].y); }
 bool placeShown(uint i) { return !lgOff[kindOnMap(plI[i])] && (lgHid.length() == 0 || lgHid.find(placeKey(i)) < 0); }
@@ -330,7 +330,7 @@ void listPlaces()
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
-    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); place(gLift, 6, "Your garage");
+    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); for (uint i = 0; i < shops.length(); i++) place(shops[i].at, shops[i].mine ? 6 : 23, shops[i].mine ? "Your " + shopName(i) : "Shop in " + shops[i].town + ", " + cash(shops[i].price)); if (!story) place(gLift, 6, "Your garage");
     for (uint i = 0; i < flats.length(); i++) place(flats[i].at, 12, (flats[i].what != "" ? "Your " + flats[i].what + " in " : flats[i].town2 ? "Your townhome in " : flats[i].up ? "Your apartment " + flats[i].id + " in " : "Your apartment in ") + flats[i].town);
     // a bed for tonight: only what is near your truck
     BeamClass@ t = actorById(truckId); vector3 near_ = @t != null ? t.getVehiclePosition() : pos; for (uint i = 0; i < MOTEL_AT.length(); i++) if (flat(MOTEL_AT[i], near_) < 3300.f || flat(MOTEL_AT[i], pos) < 3300.f) place(MOTEL_AT[i], 19, "Motel in " + whereIs(MOTEL_AT[i]) + ", $35 a night");
@@ -427,7 +427,7 @@ void mapPanel(vector2 a, vector2 s)
     if (button(p, b, "Where am I", grey, w)) { mC = v2(pos); zoomTo = 0.22f * U; zoomAt = DS * 0.5f; }
     if (button(p + vector2(b.x + 12 * U, 0), b, "Whole map", grey, w)) { mC = vector2(WORLD, WORLD) * 0.5f; zoomTo = DS.y / 30500.f; zoomAt = DS * 0.5f; }
     p.y += b.y + 12 * U;
-    if (button(p, b, "Garage", grey, w)) { mC = v2(gLift); setWay(v2(garagePoint(12, 0))); }
+    if (button(p, b, "Garage", grey, w)) { vector3 g = baseStand(pos); mC = v2(g); setWay(v2(g)); }
     if (button(p + vector2(b.x + 12 * U, 0), b, "Clear waypoint", rgb(0x2a5fc0), w, hasWay)) clearWay();
 }
 
@@ -437,7 +437,7 @@ float miniS = 0.f;
 /// About two blocks each way, a little more at highway speed
 void drawMini()
 {
-    if (!mapReady || (@me == null && (flat(pos, gLift) < 7.f || @homeIn != null))) return;
+    if (!mapReady || (@me == null && ((shopMine() && flat(pos, gLift) < 7.f) || @homeIn != null))) return;
     DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vA = vector2(26 * U, DS.y - 26 * U - side); vB = vA + vector2(side * 1.18f, side); vM = (vA + vB) * 0.5f; vC = v2(pos);
     float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
@@ -462,7 +462,7 @@ void drawMini()
 /// The time, on the corner of the small map, or alone where there is none
 void drawClock()
 {
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 7.f || @homeIn != null)); string s = weekday() + " " + clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && ((shopMine() && flat(pos, gLift) < 7.f) || @homeIn != null)); string s = weekday() + " " + clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
     vector2 b = ImGui::TextSize(F_BOLD, 24 * U, s) + vector2(20, 10) * U, a(26.f * U, map ? DS.y - 276.f * U - b.y - 6.f * U : DS.y - 26.f * U - b.y), q = ImGui::TextSize(F_HEAD, 26 * U, p); float w = b.x + 60.f * U;
     ImGui::SetNextWindowPos(a - vector2(4, 44 * U)); ImGui::SetNextWindowSize(vector2(max(w, q.x) + 30 * U, b.y + 52 * U)); bool open = true; ImGui::Begin("rigit_clock", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
     dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 24 * U, a + vector2(10, 5) * U, rgb(0xffffff), s);

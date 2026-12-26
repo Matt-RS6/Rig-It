@@ -191,6 +191,8 @@ void offerHomes()
         if (some(HK_WARD[a.kind]) && empty && flat(pos, a.p(HK_WARD[a.kind])) < 1.5f && (on(a.p(HK_WARDLOOK[a.kind], 0.7f), 0.65f) || on(a.p(HK_WARDLOOK[a.kind], 1.4f), 0.65f))) offer("home:" + i + ":ward", a.pub ? "Try something on" : "Open the wardrobe", 0.2f);
         if (some(HK_BED[a.kind]) && empty && flat(pos, a.p(HK_BED[a.kind])) < 1.7f && on(a.p(HK_BEDHEAD[a.kind].x + 0.8f, HK_BEDHEAD[a.kind].z, 0.45f), 0.85f)) offer("home:" + i + ":sleep", "Sleep until morning", 0.3f);
         q = a.p(HK_STORE[a.kind]); if (some(HK_STORE[a.kind]) && flat(pos, q) < 1.5f && (on(a.p(HK_STORELOOK[a.kind], 0.6f), 0.60f) || on(a.p(HK_STORELOOK[a.kind], 1.4f), 0.60f))) { if (empty) offer("home:" + i + ":store", "Open the storage cabinet", 0.2f); else if (storable(info(carried()))) offer("home:" + i + ":storein", "Put the " + itemTitle(carriedKind()) + " in the cabinet", 0.02f); }
+        if (some(HK_PC[a.kind]) && flat(pos, a.p(HK_PC[a.kind].x, HK_PC[a.kind].z + 1.1f)) < 1.3f && on(a.p(HK_PC[a.kind], 1.05f), 0.62f)) { ItemClass@ c = carried(); if (@c == null) offer("shop", "Use the parts computer", 0.1f); else { float v = sellValue(info(c)); if (v >= 0.5f) offer("sell", "Sell the " + itemTitle(info(c).kind) + " for " + cash(v), 0.05f, 1.2f); } }
+        if (some(HK_BRUSH[a.kind]) && empty && flat(pos, a.p(HK_BRUSH[a.kind])) < 1.5f && barFind("brush") < 0 && barFree() >= 0 && on(a.p(HK_BRUSH[a.kind], 0.2f), 0.40f)) offer("brush", "Take the scrub brush", 0.2f);
         // stores
         if (a.pub) offerShops(a, i);
         if (a.kind == HK_SUPPLY)
@@ -200,7 +202,7 @@ void offerHomes()
         }
     }
 }
-string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, bench, shelf, cabinet" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors, racks for a hundred parts" : "A hall right behind the garage, with its own driveway"; }
+string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, a cot, bench, shelf, cabinet, parts computer" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors, racks for a hundred parts, parts computer" : "A hall right behind the garage, with its own driveway"; }
 bool homeAction(string id)
 {
     if (id.findFirst("home:") != 0) return false; array<string>@ f = id.split(":"); Place@ a = homes[parseInt(f[1])]; string w = f[2];

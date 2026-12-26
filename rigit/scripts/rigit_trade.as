@@ -138,6 +138,17 @@ void salesFrame(float dt)
 }
 void soldRide(int i, float price) { Ride@ q = fleet[i]; if (q.id >= 0) doze(q); fleet.removeAt(i); for (int k = int(sales.length()) - 1; k >= 0; k--) { if (sales[k].ride == i) sales.removeAt(k); else if (sales[k].ride > i) sales[k].ride--; } money += price; play("cash"); saveSoon(); }
 
+// ---------------------------------------------------------------- the one you drive can go too
+/// Why not, or ""
+string keepsTruck()
+{
+    if (job.type != J_NONE) return "Finish your job first"; if (fareStage != 0) return "You have a passenger"; if (wantedNow()) return "Not with the police behind you"; if (@me != null && me.getInstanceId() == truckId) return "Get out of it first"; BeamClass@ t = actorById(truckId); if (@t == null) return "Your truck isn't here"; if (@coupled(t) != null || @pulledBy(t) != null) return "Unhook it first"; return "";
+}
+float dealerPays(Rig@ r, float k = 0.78f) { return floor(worth(r) * k / 10.f) * 10.f; }
+Ride@ nearestRide() { Ride@ b = null; float bd = 1e9f; for (uint i = 0; i < fleet.length(); i++) { float d = flat(fleet[i].at, pos); if (saleOf(i) >= 0) d += 1e6f; if (d < bd) { bd = d; @b = fleet[i]; } } return b; }
+/// From now on you drive another one of yours, and the one before is parked. Its place in the fleet, -1 if there is no other
+int parkMine(Ride@ other = null) { Ride@ q = @other != null ? other : nearestRide(); if (@q == null) return -1; Rig@ was = rig; wake(q); if (q.id < 0) return -1; int n = -1; for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is q) n = i; for (int k = int(sales.length()) - 1; k >= 0; k--) { if (sales[k].ride == n) sales.removeAt(k); else if (sales[k].ride > n) sales[k].ride--; } switchTo(q); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].r is was) return i; return -1; }
+
 class Trade : Feature
 {
     float tick = 0.f; Ride@ talk = null;
@@ -161,23 +172,32 @@ class Trade : Feature
     void action(string what, BeamClass@ t) override
     {
         if (what == "bid") { if (money < auBid + bidStep()) { bad("You don't have " + cash(auBid + bidStep())); return; } auBid += bidStep(); auLead = 9; auT = 9.f; auStep = max(auStep, 1.8f); auSays = "You: " + cash(auBid); play("click"); }
-        else if (what == "dealer") { openMenu("trade", "SOLIDE SALES, " + upper(DEPOT_TOWN[DEAL_AT[dealer]])); @talk = null; Ride@ mine_ = spare(); menuNote = "\"Two fresh from the factory, the rest had one careful owner each. Have a look around.\"" + (@mine_ == null ? "" : "\n\n\"I'd take your " + lower(rigName(mine_.r)) + " off your hands, too.\""); if (@mine_ != null) menuLine("Sell the " + lower(rigName(mine_.r)), cash(floor(worth(mine_.r) * 0.78f / 10.f) * 10.f)); menuLine("Just looking"); }
+        else if (what == "dealer") { openMenu("trade", "SOLIDE SALES, " + upper(DEPOT_TOWN[DEAL_AT[dealer]])); @talk = null; Ride@ mine_ = spare(); menuNote = "\"Two fresh from the factory, the rest had one careful owner each. Have a look around.\"" + (@mine_ == null ? "" : "\n\n\"I'd take your " + lower(rigName(mine_.r)) + " off your hands, too.\""); if (@mine_ != null) menuLine("Sell the " + lower(rigName(mine_.r)), cash(dealerPays(mine_.r))); if (drove()) { if (fleet.length() > 0) menuLine("Sell the one you came in, the " + lower(rigName(rig)), cash(dealerPays(rig))); else menuNote += "\n\n\"That " + lower(rigName(rig)) + " you came in? I'd buy it, but then you'd be walking. Pick one of mine and trade it in.\""; } menuLine("Just looking"); }
         else if (what == "look" && @talk != null) openLook();
     }
     /// One of yours that stands on the lot, not the one you drive
     Ride@ spare() { for (uint i = 0; i < fleet.length(); i++) if (flat(fleet[i].at, pos) < 60.f) return fleet[i]; return null; }
+    /// The one you drive stands here too
+    bool drove() { BeamClass@ t = actorById(truckId); return @t != null && flat(t.getVehiclePosition(), pos) < 60.f; }
     void openLook()
     {
         Ride@ q = talk; q.met = true; openMenu("trade", upper(rigName(q.r))); bool deal = q.whose == 1; menuNote = milesText(q.r) + ". " + upper1(stateWord(state(q.r))) + " overall.\nOn a closer look: " + faults(q.r) + ".\n\n" + (deal ? "The sticker says " + cash(q.ask) + "." : q.seller + ": \"" + q.says + " " + cash(q.ask) + ".\"");
-        menuLine("Buy it", cash(q.ask)); if (deal) { menuLine("Take it for a test drive", "5 minutes"); Ride@ m = spare(); if (@m != null) menuLine("Trade in your " + lower(rigName(m.r)), cash(max(0.f, q.ask - floor(worth(m.r) * 0.80f / 10.f) * 10.f))); } else if (!q.haggled) { menuLine("Offer a bit less", cash(floor(q.ask * 0.9f / 10.f) * 10.f)); menuLine("Offer a lot less", cash(floor(q.ask * 0.75f / 10.f) * 10.f)); } menuLine("Walk away");
+        menuLine("Buy it", cash(q.ask)); if (deal) { menuLine("Take it for a test drive", "5 minutes"); Ride@ m = spare(); if (@m != null) menuLine("Trade in your " + lower(rigName(m.r)), diff(q, m.r)); if (drove()) menuLine("Trade in the one you came in, the " + lower(rigName(rig)), diff(q, rig)); } else if (!q.haggled) { menuLine("Offer a bit less", cash(floor(q.ask * 0.9f / 10.f) * 10.f)); menuLine("Offer a lot less", cash(floor(q.ask * 0.75f / 10.f) * 10.f)); } menuLine("Walk away");
     }
+    string diff(Ride@ q, Rig@ r) { float d = q.ask - dealerPays(r, 0.80f); return d >= 0.f ? cash(d) : "you get " + cash(-d); }
     void menu(int n) override
     {
         if (n < 0) { closeMenu(); return; } Ride@ q = talk; string l = menuItems[n]; closeMenu();
-        if (@q == null) { Ride@ m = spare(); if (@m != null && l.findFirst("Sell the") == 0) { for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is m) { float p = floor(worth(m.r) * 0.78f / 10.f) * 10.f; soldRide(i, p); good("Sold for " + cash(p)); break; } } return; }
+        if (l.findFirst("Sell the one you came in") == 0) { string w = keepsTruck(); if (w != "") { bad(w); return; } float p = dealerPays(rig); int i = parkMine(); if (i < 0) { bad("You'd be walking"); return; } soldRide(i, p); good("Sold for " + cash(p) + ". You drive the " + lower(rigName(rig)) + " now, it's marked on the map"); BeamClass@ b = actorById(truckId); if (@b != null) { way = vector2(b.getVehiclePosition().x, b.getVehiclePosition().z); hasWay = true; } return; }
+        if (@q != null && l.findFirst("Trade in the one you came in") == 0)
+        {
+            string w = keepsTruck(); if (w != "") { bad(w); return; } float p = q.ask - dealerPays(rig, 0.80f); if (p > 0.f && !spend(p, "the difference")) return; if (p < 0.f) money -= p; play("cash");
+            for (int i = int(stock.length()) - 1; i >= 0; i--) if (stock[i] is q) stock.removeAt(i); own(q); int i = parkMine(q); if (i >= 0) soldRide(i, 0.f); good("It's yours. The keys are in it"); return;
+        }
+        if (@q == null) { Ride@ m = spare(); if (@m != null && l.findFirst("Sell the") == 0) { for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is m) { float p = dealerPays(m.r); soldRide(i, p); good("Sold for " + cash(p)); break; } } return; }
         if (l == "Buy it") buy(q, q.ask);
         else if (l.findFirst("Take it for") == 0) { @trial = q; trialT = 300.f; BeamClass@ t = actorById(q.id); if (@t != null) { setFuel(t, max(10.f, fuelIn(t))); lockDoors(q.r, t); } good("Keys are in it. Five minutes, and stay close"); }
-        else if (l.findFirst("Trade in") == 0) { Ride@ m = spare(); if (@m == null) return; float p = max(0.f, q.ask - floor(worth(m.r) * 0.80f / 10.f) * 10.f); if (!spend(p, "the difference")) return; for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is m) { soldRide(i, 0.f); break; } take(q); }
+        else if (l.findFirst("Trade in") == 0) { Ride@ m = spare(); if (@m == null) return; float p = q.ask - dealerPays(m.r, 0.80f); if (p > 0.f && !spend(p, "the difference")) return; if (p < 0.f) money -= p; for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is m) { soldRide(i, 0.f); break; } take(q); }
         else if (l.findFirst("Offer") == 0) { float o = floor(q.ask * (l.findFirst("bit") >= 0 ? 0.9f : 0.75f) / 10.f) * 10.f; q.haggled = true; if (o >= q.least) { q.ask = o; good(q.seller + ": \"All right, " + cash(o) + ". Cash.\""); } else if (q.least < q.ask) { q.ask = max(q.least, floor((q.ask + o) * 0.5f / 10.f) * 10.f); say(q.seller + ": \"" + cash(q.ask) + ", and that's my last word.\"", 5.f); } else say(q.seller + ": \"It's " + cash(q.ask) + ". Take it or leave it.\"", 5.f); @talk = q; }
     }
     void buy(Ride@ q, float p) { if (!spend(p, "it")) return; play("cash"); take(q); }
@@ -205,7 +225,8 @@ bool tradePage(Phone@ p, string page, float dt)
 {
     if (page == "cars")
     {
-        p.title("Garage"); p.head("The one you drive"); BeamClass@ t = actorById(truckId); p.row(rigName(rig), milesText(rig) + ", " + stateWord(state(rig)), "", false); if (fleet.length() == 0) p.words("That's the only one you own. Dealers are in Ashburn, Westfield, Northshore, Fairhaven, Southport and Redfield. More on the Market.");
+        p.title("Garage"); p.head("The one you drive"); BeamClass@ t = actorById(truckId); p.row(rigName(rig), milesText(rig) + ", " + stateWord(state(rig)), "", false); if (fleet.length() > 0 && !coopGuest && p.row("Sell it", "Put it on the Market. You drive the " + lower(rigName(nearestRide().r)) + " from then on", cash(worth(rig)))) { string w = keepsTruck(); int i = w == "" ? parkMine() : -1; if (i < 0) { bad(w == "" ? "You need another one to drive" : w); return true; } Sale s; s.ride = i; s.ask = worth(fleet[i].r); s.left = roll(60.f, 200.f); sales.insertLast(@s); saveSoon(); return true; }
+        if (fleet.length() == 0) p.words("That's the only one you own. A dealer takes it in trade for another one, or buy a second one first and then sell it. Dealers are in Ashburn, Westfield, Northshore, Fairhaven, Southport and Redfield. More on the Market.");
         else p.head("Parked"); for (uint i = 0; i < fleet.length(); i++) { Ride@ q = fleet[i]; if (p.row(rigName(q.r), "Near " + DEPOT_TOWN[p.depotNear(q.at)] + ", " + formatFloat(flat(q.at, pos) / 1609.f, "", 0, 1) + " miles away", worthMark(i))) { way = vector2(q.at.x, q.at.z); hasWay = true; closeScreen(); good("Waypoint set to it"); return true; } if (saleOf(i) < 0 && p.row("Sell it", "Put it on the Market", cash(worth(q.r)))) { Sale s; s.ride = i; s.ask = worth(q.r); s.left = roll(60.f, 200.f); sales.insertLast(@s); saveSoon(); } else if (saleOf(i) >= 0 && p.row("Take it off the Market")) { sales.removeAt(saleOf(i)); saveSoon(); } } return true;
     }
     if (page != "market") return false; p.title("Market"); if (coopGuest) { p.words("Only the host can buy and sell vehicles for now."); return true; }

@@ -38,13 +38,13 @@ void helpLine(string what, string text, float cost) { helpDo.insertLast(what); h
 /// Who could come out here, and for how much: for the phone, see rigit_phone.as
 void listHelp()
 {
-    helpDo.resize(0); helpCost.resize(0); helpText.resize(0); BeamClass@ t = actorById(truckId); vector3 home = garagePoint(17, 0);
+    helpDo.resize(0); helpCost.resize(0); helpText.resize(0); BeamClass@ t = actorById(truckId); vector3 home = basePark(pos), at_ = home, stand_; float yaw_; string near_; if (@t != null) at_ = basePark(t.getVehiclePosition()); nearBase(@t != null ? t.getVehiclePosition() : pos, at_, yaw_, stand_, near_);
     if (@t != null)
     {
         vector3 at = t.getVehiclePosition(); int s = stationNear(at); bool there = flat(GAS_STATIONS[s], at) < 45.f;
         vector3 road, along; float off = game.nearestLane(at, road, along); vector3 o, x, y, z; frameOf(t, o, x, y, z); if (off > 7.f || (off >= 0.f && y.y < 0.55f)) helpLine("tow road", "Tow truck, back onto the road", roadCost(off));
         if (!there) helpLine("tow " + s, "Tow truck, to the repair shop in " + stationName(s), towCost(at, GAS_STATIONS[s]));
-        if (flat(at, home) > 60.f) helpLine("tow home", "Tow truck, to your garage", towCost(at, home));
+        if (flat(at, at_) > 60.f) helpLine("tow home", "Tow truck, to your " + near_, towCost(at, at_));
     }
     if (flat(pos, home) > 150.f) helpLine("taxi home", "Taxi to your garage", taxiCost(pos, home));
     if (hasWay && flat(pos, wayPoint()) > 150.f) helpLine("taxi way", "Taxi to your waypoint", taxiCost(pos, wayPoint()));
@@ -58,7 +58,7 @@ void helpChoice(int n)
 }
 void rideTaxi(string w, float c)
 {
-    BeamClass@ t = actorById(truckId); vector3 to = garagePoint(13, 4); if (w == "taxi way") to = wayPoint(); else if (w == "taxi truck") to = fromTruck(t, vector3(1.2f, 0, 2.2f)); float far_ = tripMiles(pos, to); money -= c;
+    BeamClass@ t = actorById(truckId); vector3 to = baseStand(pos); if (w == "taxi way") to = wayPoint(); else if (w == "taxi truck") to = fromTruck(t, vector3(1.2f, 0, 2.2f)); float far_ = tripMiles(pos, to); money -= c;
     if (@me != null) { me.setParkingBrake(true); game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}}); } vector3 g = to; g.y = max(0.f, game.getGroundHeight(g)) + 0.1f; if (w == "taxi way") clearWay();
     standThere(g); later(0.1f + far_ / 35.f); play("cash"); saveSoon(); good("Here we are. " + cash(c) + ", and he told you all about his knee");
 }
@@ -82,12 +82,12 @@ void towToRoad(float cost)
 void callTow(int station, float cost)
 {
     BeamClass@ t = actorById(truckId); if (@t == null) return; float paid = min(money, cost); money -= paid; vector3 from = t.getVehiclePosition();
-    if (job.type != J_NONE) { bool f = job.first; failJob(f ? "Towed. Halvorsen will wait" : "Towed, and the job is lost"); }
+    if (job.type != J_NONE) { bool f = job.first; failJob(f ? "Towed. The customer will wait" : "Towed, and the job is lost"); }
     unhitch(t); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
-    float yaw = station < 0 ? GARAGE_YAW : GAS_YAW[station] + 90.f; vector3 at = station < 0 ? garagePoint(18.4f, 0) : GAS_STATIONS[station] + yawV(GAS_YAW[station], BAY.x, BAY.z);
+    vector3 park_, stand_; float yaw_; string name_; if (station < 0 && !nearBase(from, park_, yaw_, stand_, name_)) return; float yaw = station < 0 ? yaw_ : GAS_YAW[station] + 90.f; vector3 at = station < 0 ? park_ : GAS_STATIONS[station] + yawV(GAS_YAW[station], BAY.x, BAY.z);
     moveTruck(t, at, yaw);
     if (station < 0 && fuelIn(t) < 3.f) setFuel(t, 3.f);
-    vector3 stand = station < 0 ? garagePoint(13, 4) : GAS_STATIONS[station] + yawV(GAS_YAW[station], 11.8f, 2.6f); stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; standThere(stand); vector3 look = at - stand; game.setPersonRotation(radian(atan2(look.z, look.x)));
+    vector3 stand = station < 0 ? stand_ : GAS_STATIONS[station] + yawV(GAS_YAW[station], 11.8f, 2.6f); stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; standThere(stand); vector3 look = at - stand; game.setPersonRotation(radian(atan2(look.z, look.x)));
     later(0.6f + tripMiles(from, at) / 30.f); play("cash"); saveSoon();
     if (paid < cost) say("He took the " + cash(paid) + " you had and called it even", 5.f); else good(station < 0 ? "Home again. The tow driver said nothing, but you could tell" : "Towed to " + stationName(station) + ". Ask for repairs at the counter in the shop");
 }

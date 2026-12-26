@@ -7,10 +7,10 @@ COL = dict(white=(.90,.90,.87), cream=(.86,.80,.68), beige=(.78,.70,.58), grey=(
 NAMES = list(COL); GLOW = {'lamp', 'screen'}
 TEX = dict(steel='metal', chrome='metal', copper='metal', gold='metal', oak='wood', pine='wood', walnut='wood', brick='concrete', red='cloth', orange='cloth', green='cloth', dgreen='cloth', olive='cloth', teal='cloth', blue='cloth', navy='cloth', purple='cloth', pink='cloth', rose='cloth', beige='cloth', tan='cloth', sheet='cloth', pillow='cloth', leaf='leaf', soil='carpet', hay='carpet', concrete='concrete', rubber='rubber', paper='paper', bread='concrete')
 # what can be bought, carried and put anywhere
-MOVABLE = {'sofa', 'armchair', 'coffee_table', 'tv', 'rug', 'bookshelf', 'floor_lamp', 'plant', 'dining', 'fridge', 'stove', 'washer', 'bed2', 'bed1', 'nightstand', 'wardrobe', 'dresser', 'desk', 'picture', 'coats', 'boxes', 'piano', 'pool', 'jukebox', 'stool', 'cafe_table', 'bench', 'guitars', 'chair', 'ceil_lamp', 'ceil_fan', 'sinkunit', 'vanity', 'homebench'}
+MOVABLE = {'sofa', 'armchair', 'coffee_table', 'tv', 'rug', 'bookshelf', 'floor_lamp', 'plant', 'dining', 'fridge', 'stove', 'washer', 'bed2', 'bed1', 'nightstand', 'wardrobe', 'dresser', 'desk', 'picture', 'coats', 'boxes', 'piano', 'pool', 'jukebox', 'stool', 'cafe_table', 'bench', 'guitars', 'chair', 'ceil_lamp', 'ceil_fan', 'sinkunit', 'vanity', 'homebench', 'computer'}
 # where somebody sits: x, height of the seat, z, and which way (0 to the front, then quarter turns)
 _D = [(x, .46, z, a) for x, z, a in ((-.36, -.62, 0), (.36, -.62, 0), (-.36, .62, 2), (.36, .62, 2))]
-SEATS = dict(sofa=[(-.55, .54, .42, 0), (0, .54, .42, 0), (.55, .54, .42, 0)], armchair=[(0, .54, .42, 0)], dining=_D, desk=[(.15, .46, .85, 2)], bed2=[(-.62, .56, 1.3, 3), (.62, .56, 1.3, 1)], bed1=[(-.32, .56, 1.1, 3), (.32, .56, 1.1, 1)], chair=[(0, .46, 0, 0)], stool=[(0, .76, 0, 0)], bench=[(-.4, .45, 0, 0), (.4, .45, 0, 0)], seats=[(-1.02+i*.51+.24, .48, .28, 0) for i in range(4)], pew=[(x, .45, .02, 0) for x in (-1.4, -.7, .7, 1.4)], cafe_table=[(-.62, .46, 0, 1), (.62, .46, 0, 3)], barber=[])
+SEATS = dict(sofa=[(-.55, .54, .42, 0), (0, .54, .42, 0), (.55, .54, .42, 0)], armchair=[(0, .54, .42, 0)], dining=_D, desk=[(.15, .46, .85, 2)], computer=[(.02, .46, .85, 2)], bed2=[(-.62, .56, 1.3, 3), (.62, .56, 1.3, 1)], bed1=[(-.32, .56, 1.1, 3), (.32, .56, 1.1, 1)], chair=[(0, .46, 0, 0)], stool=[(0, .76, 0, 0)], bench=[(-.4, .45, 0, 0), (.4, .45, 0, 0)], seats=[(-1.02+i*.51+.24, .48, .28, 0) for i in range(4)], pew=[(x, .45, .02, 0) for x in (-1.4, -.7, .7, 1.4)], cafe_table=[(-.62, .46, 0, 1), (.62, .46, 0, 3)], barber=[])
 KIT = {}                                                # name -> dict(q=quads, hit=boxes, size=(w, d, h), mid=bool)
 class G:
     def __init__(s, full=False): s.q = []; s.hit = []; s.full = full; s.seats = []
@@ -456,3 +456,11 @@ def sinkunit(g, r): c, t = (('white', 'dgrey'), ('oak', 'white'))[g.v]; g.box(c,
 def vanity(g, r): c = ('white', 'walnut')[g.v]; g.box(c, -.45, .45, .06, .80, 0, .48, True); g.box('dark', -.43, .43, 0, .06, .04, .42); g.box('white', -.47, .47, .80, .85, 0, .52); g.box('sky', -.26, .26, .851, .854, .12, .42); g.box('chrome', -.018, .018, .85, .99, .05, .085); g.box('chrome', -.014, .014, .97, .99, .06, .20); g.box('dark', -.004, .004, .10, .76, .48, .483); g.box(c, -.42, .42, 1.12, 1.88, 0, .02); g.box('mirror', -.38, .38, 1.16, 1.84, .02, .025)
 @piece()
 def homebench(g): workbench.__wrapped__(g) if hasattr(workbench, '__wrapped__') else workbench(g)
+@piece(var=2)
+def computer(g, r):
+    """a desk with a computer on it: the parts shop at home, see rigit_furn.as"""
+    c, t = (('oak', 'dark'), ('white', 'white'))[g.v]; g.box(c, -.65, .65, .70, .74, 0, .62, True); [g.box(c, x, x+.05, 0, .70, .05, .57, skip='u') for x in (-.63, .58)]; g.box(c, -.58, .58, .40, .68, .05, .07, skip='u')
+    g.box(t, .36, .56, .06, .50, .10, .54); g.box('steel', .40, .52, .40, .42, .54, .545, skip='b'); g.box('lamp', .45, .47, .34, .36, .54, .545, skip='b')      # the box under the desk
+    g.box('dark', -.30, .34, .86, 1.24, .13, .17); g.box('screen', -.28, .32, .885, 1.22, .17, .173, skip='bdulr'); g.box('dark', -.02, .06, .76, .90, .11, .14); g.box('dark', -.12, .16, .74, .76, .06, .24, skip='d')
+    g.box(t, -.22, .22, .74, .765, .34, .49, skip='d'); g.box('paper', -.20, .20, .765, .768, .355, .475, skip='d'); g.box(t, .29, .35, .74, .77, .38, .48, skip='d'); g.box('red', -.52, -.44, .74, .84, .30, .38, skip='d'); g.box('paper', -.56, -.36, .74, .745, .42, .58, skip='d')
+    _chair(g, 'dark', .02, .85, 2); g.solid(-.23, .27, 0, .9, .64, 1.05)

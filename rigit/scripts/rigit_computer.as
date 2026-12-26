@@ -84,12 +84,12 @@ void buyPart(string k)
     float c = floor(kindCost(k) * storeCut() + 0.5f); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; saveSoon(); if (inStore >= 0 ? !handOver(k) : !deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
     play("cash");
-    tell(kindName(k) + (phoneShop ? " is on its way" : pocketThing(k) ? " is in your pocket" : inStore >= 0 ? " is waiting out front" : onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
+    tell(kindName(k) + (phoneShop ? " is on its way" : pocketThing(k) ? " is in your pocket" : inStore >= 0 ? " is waiting out front" : onFloor(k) ? " is on the floor" : " is on the shelf")); flashTime = 0.f;
 }
 void buyFrame(int n)
 {
     BeamClass@ t = actorById(truckId); float c = frameCost(n);
-    if (@t == null || flat(t.getVehiclePosition(), gLift) > 8.f) { tell("Bring the truck into the garage first", true); return; }
+    if (@t == null || !((flat(t.getVehiclePosition(), gLift) < 8.f && shopMine()) || @garageOver(t.getVehiclePosition()) != null)) { tell("Bring the truck into the garage first", true); return; }
     if (units(rig.kind[S_CAB]) + units(rig.kind[S_BED]) > n) { tell("Your " + lower(kindTitle(rig.kind[S_CAB])) + " and " + lower(kindTitle(rig.kind[S_BED])) + " don't fit on it", true); return; }
     if (closedBody(rig.kind[S_CAB])) { tell("Your " + bodyWord(rig.kind[S_CAB]) + " only fits the frame it was made for. It has to come off first", true); return; }
     if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
@@ -136,7 +136,7 @@ void runShop(float dt)
     if (site < 0 && inStore >= 0) { closeScreen(); endScreen(); return; } if (site < 0) home(win, wins); else { window(win, wins); }
     // task bar
     vector2 tb(0, DS.y - bar); fillBox(tb, vector2(DS.x, bar), rgb(0x12191d)); if (button(tb + vector2(14, 9) * U, vector2(170, 44) * U, "Log off", rgb(0x33424b), w)) closeScreen();
-    txt(F_TEXT, 20, tb + vector2(204, 20) * U, rgb(0x8d9aa3), inStore >= 0 ? stores[inStore].name + ", " + storeOf.town + ". Eight percent off if you haul it yourself" : "Redfield Garage, parts computer"); string clock = clockText();
+    txt(F_TEXT, 20, tb + vector2(204, 20) * U, rgb(0x8d9aa3), inStore >= 0 ? stores[inStore].name + ", " + storeOf.town + ". Eight percent off if you haul it yourself" : "Parts computer"); string clock = clockText();
     txtRight(F_BOLD, 22, tb + vector2(DS.x - 22 * U, 18 * U), w, clock); float cx = DS.x - 22 * U - wide(F_BOLD, 22, clock) - 30 * U; txtRight(F_HEAD, 34, tb + vector2(cx, 10 * U), rgb(0x8be39b), cash(money));
     if (screenTime > 0.3f && ImGui::IsKeyPressed(KC_Q, false)) closeScreen();
     endScreen();

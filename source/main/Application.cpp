@@ -96,6 +96,7 @@ CVar* rigit_fuel_rate;
 CVar* rigit_story;
 CVar* rigit_hands;
 CVar* rigit_new_game;
+CVar* rigit_start;
 CVar* rigit_slot;
 CVar* app_recent_scripts;
 

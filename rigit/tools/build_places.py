@@ -89,7 +89,7 @@ def materials(out):
     for n, c in HOME.items(): M.append(f'material rigit_hi_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {c[0]*.60:.3f} {c[1]*.60:.3f} {c[2]*.60:.3f}\n      diffuse {c[0]*.25:.3f} {c[1]*.25:.3f} {c[2]*.25:.3f}\n      emissive {c[0]*.1:.3f} {c[1]*.1:.3f} {c[2]*.1:.3f}\n    }}\n  }}\n}}\n')
     M.append('material rigit_pl_pane\n{\n  technique\n  {\n    pass\n    {\n      ambient .55 .65 .72 .22\n      diffuse .55 .65 .72 .22\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n    }\n  }\n}\n')
     for n in ('gi_lamp', 'yard_lamp', 'hi_lamp'): M.append(f'material rigit_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient .6 .6 .58\n      diffuse 1 1 .96\n      emissive .1 .1 .1\n    }}\n  }}\n}}\n')
-    S = dict(garage=(['REDFIELD GARAGE'], (28,46,70), (240,236,220)), depot=(['FREIGHT DEPOT'], (122,34,28), (245,240,225)),
+    S = dict(garage=(['REDFIELD GARAGE'], (28,46,70), (240,236,220)), shop=(['AUTO REPAIR'], (28,46,70), (240,236,220)), depot=(['FREIGHT DEPOT'], (122,34,28), (245,240,225)),
              jobs=(['JOB BOARD'], (120,84,48), (250,244,226)), parts=(['PARTS & SUPPLIES'], (30,80,48), (245,240,225)), paint=(['PAINT'], (50,50,56), (250,200,60)))
     for n, (t, bg, fg) in S.items():
         sign(os.path.join(out, f'rigit_sign_{n}.png'), t, bg, fg)
@@ -130,11 +130,9 @@ def corner(m, C, IN):
     sol('wood', -7.92, -6.72, .02, 1.95, 6.10, 6.67); box('dark', -7.33, -7.31, .10, 1.88, 6.085, 6.10); [box('siding', x, x+.54, .10, 1.88, 6.08, 6.10) for x in (-7.88, -7.30)]; [box('steel', x, x+.02, .95, 1.10, 6.06, 6.08) for x in (-7.40, -7.26)]; box('wood', -7.95, -6.69, 1.95, 1.99, 6.05, 6.67); box('red', -7.80, -7.30, 1.99, 2.22, 6.20, 6.55)
     sol('steel', 8.36, 8.985, .02, 1.95, 4.95, 6.25); [box('trim', 8.345, 8.36, .10, 1.88, z, z+.60) for z in (4.98, 5.62)]; [box('steel', 8.32, 8.345, .95, 1.12, z, z+.02) for z in (5.53, 5.65)]                  # storage
 
-def build(out):
-    materials(out)
-    P = lambda n: 'rigit_pl_'+n
-    # ------------------------------------------------------------ garage
-    m = Mesh(); C = []; P = lambda n: 'rigit_pl_'+n; IN = lambda n: 'rigit_gi_'+n
+def garage(out, name, sgn, neat=False):
+    """the big garage with the lift at the origin. The first one has seen better days, the ones in other towns are neat"""
+    m = Mesh(); C = []; P = lambda n: 'rigit_pl_'+n; IN = (lambda n: 'rigit_gi_'+{'oldwall': 'wall', 'oldfloor': 'floor', 'oldroof': 'white'}.get(n, n)) if neat else lambda n: 'rigit_gi_'+n
     def solid(mat, *b): m.box(P(mat), *b); C.append(b)
     X0, X1, Z, H, T, DZ, DH = -9.0, 9.0, 6.7, 4.75, 0.3, 3.0, 4.15
     def solid_in(mat, *b): m.box(IN(mat), *b); C.append(b)
@@ -143,18 +141,23 @@ def build(out):
     for b in ((X0, X0+e, 0, H, -Z, HD0), (X0, X0+e, 0, H, HD1, Z), (X0, X0+e, HDH, H, HD0, HD1), (X0, X1, 0, H, -Z, -Z+e), (X0, X1, 0, H, Z-e, Z), (X1-e, X1, 0, H, -Z, -DZ), (X1-e, X1, 0, H, DZ, Z), (X1-e, X1, DH, H, -DZ, DZ)): m.box(IN('oldwall'), *b, tile=4.)
     m.box(IN('oldroof'), X0, X1, H-e, H, -Z, Z, tile=5.)
     for x in (-7.2, -3.6, 0., 3.6, 7.2): m.box(IN('wood'), x-.06, x+.06, H-.24, H-e, -Z, Z)
-    solid('asphalt', X1, 37.0, -0.4, FLOOR, -5.0, 5.0)              # apron and driveway to the road
-    solid('asphalt', X1, 24.0, -0.4, FLOOR, -9.0, -5.0); solid('asphalt', X1, 24.0, -0.4, FLOOR, 5.0, 9.0)
-    OW = 'rigit_hx_oldwall'
+    if neat: solid('asphalt', X1, 17.0, -1.3, FLOOR, -9.0, 9.0); solid('wall', X0-T, X1, -1.3, -.4, -Z-T, Z+T)      # on other ground: a foundation, and world/shops.py lays the way to the road
+    else:
+        solid('asphalt', X1, 37.0, -0.4, FLOOR, -5.0, 5.0)          # apron and driveway to the road
+        solid('asphalt', X1, 24.0, -0.4, FLOOR, -9.0, -5.0); solid('asphalt', X1, 24.0, -0.4, FLOOR, 5.0, 9.0)
+    OW, OR = ('rigit_hx_corr', 'rigit_hx_corr_d') if neat else ('rigit_hx_oldwall', 'rigit_hx_oldroof')
     for b in ((X0-T, X0, 0, H, -Z-T, HD0), (X0-T, X0, 0, H, HD1, Z+T), (X0-T, X0, HDH, H, HD0, HD1), (X0, X1, 0, H, -Z-T, -Z), (X0, X1, 0, H, Z, Z+T), (X1, X1+T, 0, H, -Z-T, -DZ), (X1, X1+T, 0, H, DZ, Z+T)): m.box(OW, *b, tile=4.); C.append(b)
     m.box(OW, X1, X1+T, DH, H, -DZ, DZ, tile=4.); corner(m, C, IN)
-    m.box('rigit_hx_oldroof', X0-0.5, X1+0.8, H, H+0.16, -Z-0.5, Z+0.5, tile=5.); m.box(P('wood'), X1+0.62, X1+0.80, H-.12, H, -Z-0.5, Z+0.5)
-    m.box(P('blue'), -5.2, -1.4, H+.16, H+.20, -6.9, -2.6); [m.box(P('dark'), x, x+.22, H+.20, H+.36, z, z+.22) for x, z in ((-5.1, -6.8), (-1.7, -6.6), (-5.0, -2.95), (-1.8, -3.0), (-3.3, -4.6))]              # a tarp where it leaks, bricks on top
-    m.box(P('white'), 5.9, 7.5, 1.35, 2.45, Z+T, Z+T+.04); m.box(P('dark'), 6.0, 7.4, 1.45, 2.35, Z+T+.03, Z+T+.05); [m.quad(P('wood'), (5.8, y, Z+T+.07), (7.6, y+d, Z+T+.07), (7.6, y+d+.22, Z+T+.07), (5.8, y+.22, Z+T+.07)) for y, d in ((1.42, .14), (1.92, -.10), (2.20, .05))]      # the side window went long ago
+    m.box(OR, X0-0.5, X1+0.8, H, H+0.16, -Z-0.5, Z+0.5, tile=5.); m.box(P('wood'), X1+0.62, X1+0.80, H-.12, H, -Z-0.5, Z+0.5)
+    if not neat:
+        m.box(P('blue'), -5.2, -1.4, H+.16, H+.20, -6.9, -2.6); [m.box(P('dark'), x, x+.22, H+.20, H+.36, z, z+.22) for x, z in ((-5.1, -6.8), (-1.7, -6.6), (-5.0, -2.95), (-1.8, -3.0), (-3.3, -4.6))]              # a tarp where it leaks, bricks on top
+    if not neat:
+        m.box(P('white'), 5.9, 7.5, 1.35, 2.45, Z+T, Z+T+.04); m.box(P('dark'), 6.0, 7.4, 1.45, 2.35, Z+T+.03, Z+T+.05); [m.quad(P('wood'), (5.8, y, Z+T+.07), (7.6, y+d, Z+T+.07), (7.6, y+d+.22, Z+T+.07), (5.8, y+.22, Z+T+.07)) for y, d in ((1.42, .14), (1.92, -.10), (2.20, .05))]      # the side window went long ago
     m.box(P('dark'), 9.45, 10.05, 0.02, .88, -6.2, -5.6); m.box(P('red'), 9.42, 10.08, .28, .32, -6.23, -5.57); C.append((9.45, 10.05, 0.02, .88, -6.2, -5.6))                    # a barrel, some planks
-    for i, (dx, w) in enumerate(((0, .28), (.05, .24), (.16, .20))): m.quad(P('wood'), (9.55+dx, .02, 4.2+i*.5), (9.55+dx, .02, 4.2+i*.5+w), (9.32, 2.3-.2*i, 4.2+i*.5+w), (9.32, 2.3-.2*i, 4.2+i*.5))
+    if not neat:
+        for i, (dx, w) in enumerate(((0, .28), (.05, .24), (.16, .20))): m.quad(P('wood'), (9.55+dx, .02, 4.2+i*.5), (9.55+dx, .02, 4.2+i*.5+w), (9.32, 2.3-.2*i, 4.2+i*.5+w), (9.32, 2.3-.2*i, 4.2+i*.5))
     m.box(P('trim'), X1+T, X1+T+0.05, 0, 0.5, -Z-T, -DZ); m.box(P('trim'), X1+T, X1+T+0.05, 0, 0.5, DZ, Z+T)
-    m.box('rigit_sign_garage', X1+T, X1+T+0.08, DH+0.05, DH+0.75, -2.8, 2.8)
+    m.box('rigit_sign_'+sgn, X1+T, X1+T+0.08, DH+0.05, DH+0.75, -2.8, 2.8)
     # workbench, vice, drawers
     solid_in('wood', X0, X0+0.85, 0.86, 0.94, -5.5, 2.0); solid_in('dark', X0, X0+0.75, 0, 0.86, -5.4, 1.9)
     for b in ((.42, .70, .94, .99, .88, 1.16), (.48, .64, .99, 1.10, .94, 1.10), (.36, .56, 1.08, 1.20, .93, 1.11), (.62, .74, 1.08, 1.20, .93, 1.11), (.56, .62, 1.11, 1.15, 1.00, 1.04), (.74, .90, 1.12, 1.15, 1.005, 1.035), (.89, .92, 1.03, 1.24, 1.00, 1.04)): m.box(IN('steel'), X0+b[0], X0+b[1], *b[2:])      # the vise
@@ -194,10 +197,24 @@ def build(out):
     m.box(P('dark'), X1+T, X1+T+0.55, H+0.02, H+0.10, -0.35, 0.35); m.box('rigit_yard_lamp', X1+T+0.15, X1+T+0.52, H-0.06, H+0.02, -0.30, 0.30)
     m.box(IN('steel'), X1-0.035, X1-e, 1.15, 1.40, 3.50, 3.86)
     for z in (3.59, 3.77): m.box(IN('white'), X1-0.055, X1-0.03, 1.24, 1.31, z-0.025, z+0.025)
-    m.write(os.path.join(out, 'rigit_garage.mesh')); odef(os.path.join(out, 'rigit_garage.odef'), 'rigit_garage.mesh', C)
+    m.write(os.path.join(out, name+'.mesh')); odef(os.path.join(out, name+'.odef'), name+'.mesh', C)
+
+def garage_shut(out):
+    """what closes one that isn't yours: the door down, and a sign with the price out front"""
+    m = Mesh(); C = [(9.0, 9.3, 0, 4.15, -3.0, 3.0)]; P = lambda n: 'rigit_pl_'+n; n = 9
+    for i in range(n): y0, y1 = 4.15*i/n, 4.15*(i+1)/n; m.box(P('white'), 9.06, 9.20, y0+.015, y1-.015, -3.0, 3.0); m.box(P('dark'), 9.08, 9.18, y1-.015, y1+.015, -3.0, 3.0)
+    m.box(P('dark'), 9.20, 9.24, .55, .62, -.25, .25)
+    x, z = 12.4, -4.3; m.box(P('white'), x-.05, x+.05, 0, 1.75, z-.05, z+.05); m.box(P('white'), x-.02, x+.05, .90, 1.65, z-1.0, z+1.0); m.box('rigit_sign_sale', x+.05, x+.08, .95, 1.60, z-.95, z+.95); m.box('rigit_sign_sale', x-.06, x-.02, .95, 1.60, z-.95, z+.95); C.append((x-.06, x+.06, 0, 1.75, z-1.0, z+1.0))
+    m.write(os.path.join(out, 'rigit_garage_shut.mesh')); odef(os.path.join(out, 'rigit_garage_shut.odef'), 'rigit_garage_shut.mesh', C)
+
+def build(out):
+    materials(out)
+    P = lambda n: 'rigit_pl_'+n
+    garage(out, 'rigit_garage', 'garage'); garage(out, 'rigit_garage2', 'shop', True); garage_shut(out)
 
     # ------------------------------------------------------------ depot
     m = Mesh(); C = []; P = lambda n: 'rigit_pl_'+n
+    def solid(mat, *b): m.box(P(mat), *b); C.append(b)
     solid('asphalt', -4.0, 31.0, -0.4, FLOOR, -11.0, 11.0)
     solid('wall', -18.0, -4.0, -0.4, 6.5, -11.0, 11.0); m.box(P('roof'), -18.5, -3.4, 6.5, 6.9, -11.5, 11.5)
     m.box(P('trim'), -4.0, -3.95, 0, 0.8, -11, 11)

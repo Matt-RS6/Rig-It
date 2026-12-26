@@ -758,6 +758,23 @@ material rigit_sign_garage
   }
 }
 
+material rigit_sign_shop
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive 0.15 0.15 0.15
+      texture_unit
+      {
+        texture rigit_sign_shop.png
+      }
+    }
+  }
+}
+
 material rigit_sign_depot
 {
   technique

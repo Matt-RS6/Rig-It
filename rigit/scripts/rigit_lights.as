@@ -3,7 +3,7 @@
 bool shopLight = true, yardLight = false, torchOn = false, fWas = false, qSwitch = false;
 int lampA = -1, lampB = -1, lampYard = -1, torch = -1; float flicker = 0.f, shopK = -1.f, yardK = -1.f; int nightWas = -1;
 const array<string> GI = {"wall", "trim", "roof", "floor", "wood", "dark", "yellow", "red", "steel", "asphalt", "green", "blue", "white", "skin", "siding", "oldwall", "oldfloor", "oldroof"};
-const array<string> SIGNS = {"garage", "depot", "jobs", "parts", "paint", "supply", "outfit", "flats"};
+const array<string> SIGNS = {"garage", "shop", "depot", "jobs", "parts", "paint", "supply", "outfit", "flats"};
 vector3 switchPos() { return garagePoint(8.4f, 3.68f); }
 void resetLights() { domeLamp = -1; @domeLens = null; domeK = 0.f; lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
 
@@ -36,13 +36,13 @@ void lightsFrame(float dt)
     // now and then say it all again, in case the game has read a material anew
     glowAge += dt; if (glowAge > 2.5f) { glowAge = 0.f; shopK = yardK = lampTint = -1.f; nightWas = -1; }
     // fluorescent tubes take a moment to make up their minds
-    float k = shopLight ? 1.f : 0.f; if (flicker > 0.f) { flicker -= dt; if (shopLight && int(flicker * 17.f) % 3 != 0) k = 0.12f; }
+    float k = shopLight && shopMine() ? 1.f : 0.f; if (flicker > 0.f) { flicker -= dt; if (shopLight && int(flicker * 17.f) % 3 != 0) k = 0.12f; }
     if (k != shopK)
     {
         shopK = k; for (uint i = 0; i < GI.length(); i++) game.glowMaterial("rigit_gi_" + GI[i], 0.10f + 0.92f * k);
         game.glowMaterial("rigit_gi_lamp", 0.10f + 0.90f * k); game.setLamp(lampA, k > 0.5f); game.setLamp(lampB, k > 0.5f);
     }
-    float y = yardLight ? 1.f : 0.f; if (y != yardK) { yardK = y; game.glowMaterial("rigit_yard_lamp", 0.10f + 0.90f * y); game.setLamp(lampYard, yardLight); }
+    bool yard_ = yardLight && shopMine(); float y = yard_ ? 1.f : 0.f; if (y != yardK) { yardK = y; game.glowMaterial("rigit_yard_lamp", 0.10f + 0.90f * y); game.setLamp(lampYard, yard_); }
     // signs, windows and street lamps have a sensor
     int night = isDark() ? 1 : 0;
     if (night != nightWas)
@@ -55,7 +55,7 @@ void lightsFrame(float dt)
     {
         lampTint = dark; float w = 0.60f + 0.32f * dark; color c(w, w * 0.95f, w * 0.84f, 1); game.tintLamp(lampA, c); game.tintLamp(lampB, c); game.tintLamp(lampYard, c);
     }
-    game.lightPool("yard", "rigit_spot", garagePoint(11.5f, 0, 0.5f) - gx() * 11.f, gx(), 0.f, 22.f, 22.f, 22.f, yardLight ? dark * 0.6f : 0.f);
+    game.lightPool("yard", "rigit_spot", garagePoint(11.5f, 0, 0.5f) - gx() * 11.f, gx(), 0.f, 22.f, 22.f, 22.f, yard_ ? dark * 0.6f : 0.f);
     // F on foot: flashlight
     bool f = inputs.isKeyDown(KC_F); if (f && !fWas && @me == null && screen == SCR_NONE && menuId == "") toggleTorch(); fWas = f;
     if (torchOn && @me != null) toggleTorch();
@@ -108,6 +108,7 @@ const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f
 /// The two switches beside the garage door
 void offerSwitches()
 {
+    if (!shopMine()) return;
     vector3 s = switchPos(); bool q = inputs.isKeyDown(KC_Q), edge = q && !qSwitch; qSwitch = q;
     if (flat(pos, s) > 1.35f || carryId >= 0 || !on(garagePoint(8.96f, 3.68f, 1.275f), 0.24f)) return;
     offer("light", shopLight ? "Shop lights off" : "Shop lights on", 0.15f); sideHint = yardLight ? "Q: yard light off" : "Q: yard light on";

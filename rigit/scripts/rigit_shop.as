@@ -54,6 +54,7 @@ float sellValue(Item@ it) { if (it.kind == "engine_stand" && @it.eng != null) re
 bool onFloor(string k) { return heavyKind(k) || k == "engine_stand"; }                     // too big for the rack
 void offerShop()
 {
+    if (!shopMine() || flat(pos, gLift) > 24.f) return;
     vector3 at = garagePoint(4.0f, -5.3f), paintAt = garagePoint(-3.6f, -5.3f), wash = garagePoint(13.3f, 6.2f);
     if (flat(pos, at) < (carryId >= 0 && heavyKind(carriedKind()) ? 2.3f : 1.5f) && on(garagePoint(4.0f, -6.42f, 1.05f), 0.62f))
     {
@@ -98,11 +99,12 @@ bool shopAction(string id)
 }
 array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 4.2f), vector3(-5.6f, 0.02f, -4.1f), vector3(3.4f, 0.02f, 4.0f), vector3(6.9f, 0.02f, -4.6f)};
 /// A place on the shop floor with nothing on it, -1 if there is none
-int freeSpot() { for (uint i = 0; i < FLOOR_SPOT.length(); i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); bool free = true; for (uint j = 0; j < things.length() && free; j++) free = flat(things[j].getPosition(), w) >= 1.9f; if (free) return i; } return -1; }
+int freeSpot() { if (!shopMine()) return -1; for (uint i = 0; i < FLOOR_SPOT.length(); i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); bool free = true; for (uint j = 0; j < things.length() && free; j++) free = flat(things[j].getPosition(), w) >= 1.9f; if (free) return i; } return -1; }
 bool deliver(string k, bool primer = true)
 {
     if (phoneShop && !phoneDrop) { phoneOrder(k); return true; }
     if (pocketThing(k)) return toPocket(k);
+    if (!phoneDrop && (!shopMine() || flat(pos, gLift) > 14.f)) return deliverHome(k); if (!shopMine()) return false;
     vector3 at;
     if (onFloor(k))
     {
@@ -113,8 +115,7 @@ bool deliver(string k, bool primer = true)
     else at = garagePoint(-3.4f, 4.4f, 0.02f);
     ItemClass@ a = spawnItem(k, at, gYaw); if (@a == null) { bad("Out of stock"); return false; }
     if (!onFloor(k)) toShelf(a);
-    if (insideKind(k)) paintItem(a, coverOf(k, rig.trim), secondOf(k, rig.trim), 0.f);                   // new seats come in your truck's color
-    else if (kindOf(k) >= 0) paintItem(a, isWheel(k) ? STOCK1 : PRIMER, isWheel(k) ? STOCK2 : PRIMER, 0.f);
+    dressNew(a, k);
     return true;
 }
 void takeSpray(int n) { pocketSpray(n); }

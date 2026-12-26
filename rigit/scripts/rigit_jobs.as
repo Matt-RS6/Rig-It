@@ -59,9 +59,9 @@ int pickDrop(vector3 from, float far)
     return L.length() == 0 ? -1 : L[int(game.rangeRandom(0.f, float(L.length()) - 0.01f))];
 }
 float dstYaw() { return inTown(job.type) ? 0.f : DEPOT_YAW[job.dst]; }
-vector3 dstPoint() { return job.first ? FARM_ZONE : inTown(job.type) ? dropAt(job.dst) : job.type == J_BOUNTY ? POLICE_AT[job.dst] : job.type == J_REPO ? DEPOT_PARK[job.dst] : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
+vector3 dstPoint() { return job.first && job.type == J_HAUL ? FARM_ZONE : inTown(job.type) ? dropAt(job.dst) : job.type == J_BOUNTY ? POLICE_AT[job.dst] : job.type == J_REPO ? DEPOT_PARK[job.dst] : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
 string srcName() { return job.type == J_BOUNTY ? "police in " + POLICE_TOWN[job.src] : @jobHome() != null ? "house in " + jobHome().town : job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT ? stationName(job.src) + " gas station" : DEPOT_TOWN[job.src] + " depot"; }
-string dstName() { return job.first ? "Halvorsen Farm" : inTown(job.type) ? dropName(job.dst) : job.type == J_BOUNTY ? "police in " + POLICE_TOWN[job.dst] : job.type == J_TAXI ? stationName(job.dst) + " gas station" : DEPOT_TOWN[job.dst] + " depot"; }
+string dstName() { return job.first && job.type == J_HAUL ? "Halvorsen Farm" : inTown(job.type) ? dropName(job.dst) : job.type == J_BOUNTY ? "police in " + POLICE_TOWN[job.dst] : job.type == J_TAXI ? stationName(job.dst) + " gas station" : DEPOT_TOWN[job.dst] + " depot"; }
 string stationName(int i) { int best = 0; float bd = 1e9f; for (uint k = 0; k < DEPOT_TOWN.length(); k++) { float d = flat(DEPOT_PARK[k], GAS_STATIONS[i]); if (d < bd) { bd = d; best = k; } } return DEPOT_TOWN[best]; }
 
 // ---------------------------------------------------------------- the board
@@ -107,13 +107,19 @@ Job@ makeJob(int type, int depot)
     j.pay = floor(j.pay * bonus / 5.f + 0.5f) * 5.f;
     return j;
 }
+/// The first job in the other towns: to the nearest one waiting for something that is worth the drive
+void firstDrop(Job@ j)
+{
+    float bd = 1e9f; vector3 from = DEPOT_PARK[REDFIELD]; for (int l = 0; l < 3; l++) for (int i = 0; i < dropCount(l); i++) { int d = l * 10000 + i; if (!dropGood(d)) continue; float m = flat(dropAt(d), from); if (m > 650.f && m < bd) { bd = m; j.dst = d; } }
+    j.type = J_TOWN; j.count = 3; float m = 0.f; j.km = game.roadTrip(from, dropAt(j.dst), m) > 0.f ? m / 1000.f : bd * 1.35f / 1000.f;
+}
 void openBoard(int depot)
 {
     Paths@ way_ = cast<Paths>(featureOf("paths")); if (@way_ != null && way_.open() && job.type == J_NONE) { way_.ask(); return; }
     if (tutStep == 12)
     {
         board.resize(0); Job j; j.type = J_HAUL; j.src = REDFIELD; j.count = 4; j.cargo = "crate"; j.pay = 200; j.first = true;
-        j.km = flat(DEPOT_PARK[REDFIELD], FARM_ZONE) * 1.35f / 1000.f; board.insertLast(@j); boardSeed = -2;
+        j.km = flat(DEPOT_PARK[REDFIELD], FARM_ZONE) * 1.35f / 1000.f; if (DEPOT_TOWN[REDFIELD] != "Redfield") firstDrop(j); board.insertLast(@j); boardSeed = -2;
     }
     else if (boardAt != depot || boardSeed != jobsDone())
     {
@@ -171,7 +177,7 @@ bool truckEyed(BeamClass@ t) { return hasFrame(t) && hitTruck(t, vector3(-0.9f, 
 bool boardEyed(vector3 b) { return on(b + vector3(0, 1.55f, 0), 1.3f); }
 void offerBoards()
 {
-    if (flat(pos, garagePoint(4.0f, 5.4f)) < 1.6f) { if (tutStep < 0 && on(garagePoint(4.0f, 6.6f, 1.6f), 1.2f)) offer("board", "Look at the job board", 0.2f); return; }
+    if (shopMine() && flat(pos, garagePoint(4.0f, 5.4f)) < 1.6f) { if (tutStep < 0 && on(garagePoint(4.0f, 6.6f, 1.6f), 1.2f)) offer("board", "Look at the job board", 0.2f); return; }
     for (uint i = 0; i < DEPOT_BOARD.length(); i++)
         if (flat(pos, DEPOT_BOARD[i]) < 2.2f) { if ((tutStep < 0 || tutStep == 12) && boardEyed(DEPOT_BOARD[i])) offer("board", "Look at the job board", 0.2f); }
 }
@@ -390,7 +396,7 @@ void finishJob(float pay, string how)
 bool jobAction(string id)
 {
     BeamClass@ t = actorById(truckId); if (lawAction(id)) return true;
-    if (id == "board") { openBoard(flat(pos, gLift) < 40.f ? REDFIELD : nearDepot(pos)); return true; }
+    if (id == "board") { openBoard(nearDepot(pos)); return true; }
     if (id == "crewload" && @t != null)
     {
         if (!spend(10, "the dock crew")) return true;

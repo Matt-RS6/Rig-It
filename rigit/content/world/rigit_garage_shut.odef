@@ -1,0 +1,12 @@
+rigit_garage_shut.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords 9.00, 9.30, 0.00, 4.15, -3.00, 3.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 12.34, 12.46, 0.00, 1.75, -5.30, -3.30
+stdfriction concrete
+endbox
+end

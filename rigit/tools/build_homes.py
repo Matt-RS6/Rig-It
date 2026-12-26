@@ -143,6 +143,21 @@ def dwelling(out, kind, hz0, gz1, door_w, siding, roof, trim, storey2, price):
     HOMES[kind]['panels'] = rollup(door_w, 2.55, P('white'), kind, out)
 def sale(k, x, z): k.sol(P('white'), x-.05, x+.05, -.3, 1.75, z-.05, z+.05); k.box('rigit_sign_sale', x+.05, x+.08, .95, 1.60, z-.95, z+.95); k.box(P('white'), x-.02, x+.05, .90, 1.65, z-1.0, z+1.0); k.box('rigit_sign_sale', x-.06, x-.02, .95, 1.60, z-.95, z+.95)
 
+def starter(i, x0, z0):
+    """the small garage is where a new game begins: a cot and a wardrobe in the back corner, a parts computer, a bucket by the door. The truck stands in the middle (|z| < 1)"""
+    a, b = z0+.06, z0+.89; x = x0+.06                                 # the cot along the wall, its head in the corner
+    i.sol(HI('oak'), x, x+2.06, .20, .30, a, b); [i.box(HI('dark'), q, q+.05, .02, .20, z, z+.05) for q in (x+.02, x+1.98) for z in (a+.02, b-.07)]
+    i.sol(HI('sheet'), x+.02, x+2.04, .30, .46, a+.02, b-.02); i.box(HI('quilt'), x+.55, x+2.06, .44, .49, a, b); i.box(HI('quilt'), x+.55, x+2.06, .27, .48, b-.01, b+.005); i.box(HI('white'), x+.06, x+.44, .46, .56, a+.12, b-.12); i.box(HI('sofa'), x+1.55, x+2.0, .49, .54, a+.05, b-.05)
+    cupboard(i, x0+.03, x0+.60, -2.73, -1.69, 1.95, 'x+', 2)          # the wardrobe beside it
+    parts_pc(i, -5.45, z0)
+    i.box(HI('oak'), -6.85, -6.25, 1.42, 1.62, z0+.012, z0+.04); [i.box(HI('steel'), q-.01, q+.01, 1.53, 1.56, z0+.04, z0+.09) for q in (-6.72, -6.55, -6.38)]      # hooks for keys
+    zb = 3.7-.42; i.sol(HI('sofa'), -.92, -.58, .02, .32, zb-.17, zb+.17); i.box(HI('counter'), -.89, -.61, .30, .31, zb-.14, zb+.14)      # wash bucket
+
+def parts_pc(i, c, z0):
+    """a desk with the parts computer against the wall at z0, HK_PC in front of it"""
+    i.sol(HI('oak'), c-.60, c+.60, .72, .78, z0+.03, z0+.68); [i.sol(HI('dark'), q, q+.08, .02, .72, z0+.05, z0+.62) for q in (c-.56, c+.48)]      # the parts computer
+    i.box(HI('dark'), c-.30, c+.30, .90, 1.32, z0+.20, z0+.26); i.box(HI('dark'), c-.06, c+.06, .78, .92, z0+.16, z0+.24); i.m.box('rigit_pl_screen', c-.27, c+.27, .93, 1.29, z0+.26, z0+.265); i.box(HI('dark'), c-.24, c+.24, .78, .80, z0+.36, z0+.54); i.m.box('rigit_sign_parts', c-.75, c+.75, 1.62, 2.0, z0+.015, z0+.04)
+
 def shed(out, kind, x0, x1, z0, z1, H, rolls, siding, roof, price, racks, frame_door=None, D=13., rise=1.2, side_roll=False):
     """a hall with doors that go up. rolls = [(middle, width, height)] in the front wall (side_roll: in the wall at z1)"""
     s, k, i = Part(), Part(), Part(); S = HX(siding); gd = [(c-w/2, c+w/2, 0, h) for c, w, h in rolls]; gi = 'corr_d'
@@ -167,6 +182,8 @@ def shed(out, kind, x0, x1, z0, z1, H, rolls, siding, roof, price, racks, frame_
     bz = (z0+z1)/2; i.sol(HI('oak'), x0+.02, x0+.82, .86, .94, bz-1.6, bz+1.6); i.sol(HI('dark'), x0+.02, x0+.74, .02, .86, bz-1.5, bz+1.5); [i.box(HI(c), x0+.02, x0+.06, 1.45, 1.6+.1*(n % 3), bz-1.3+n*.5, bz-1.2+n*.5) for n, c in enumerate(('quilt', 'steel', 'sofa', 'steel', 'book3', 'steel'))]
     cz = bz+2.1 if z1-z0 > 8 else bz+1.75; cupboard(i, x0+.05, x0+.65, cz, cz+1.3, 2.0, 'x+', 2, 'steel', 'counter')
     ax = -2.35 if z1-z0 < 8 else -12.6 if frame_door else x0+1.4; compressor(i.m, i.c, lambda n: HI({'red': 'quilt', 'blue': 'book2', 'yellow': 'book3'}.get(n, n)), ax, z0+.02)
+    if kind == 'garage': starter(i, x0, z0)
+    else: parts_pc(i, pcx := (x1-1.3 if frame_door else -3.6), z0)
     lz = (gd[0][0]-.75) if not side_roll else z0+.6; lx = x1 if not frame_door else x1-.01
     i.box(HI('steel'), lx-.035, lx-.012, 1.15, 1.32, lz, lz+.12); i.box(HI('white'), lx-.055, lx-.03, 1.20, 1.27, lz+.04, lz+.08)
     if frame_door:                                                  # a boarded door in the garage, with a note
@@ -174,6 +191,8 @@ def shed(out, kind, x0, x1, z0, z1, H, rolls, siding, roof, price, racks, frame_
     else: sale(k, 3.2, (gd[-1][1]+1.6))
     [q.write(out, f'rigit_home_{kind}'+t) for q, t in ((s, ''), (k, '_shut'), (i, '_in'))]
     c, w, h = rolls[0]; HOMES[kind] = dict(price=price, back=D+5.5, door=None, roll=[(c, z1+.08) if side_roll else (x1+.08, c) for c, _, _ in rolls], rollw=w, rollh=h, air=(ax+.75, z0+1.2), sign=(x1+.6, (frame_door[0]+frame_door[1])/2) if frame_door else (3.2, gd[-1][1]+1.6), bed=None, ward=None, store=(x0+1.35, cz+.65), storelook=(x0+.3, cz+.65), light=(lx-.35, lz+.06), box=(x0-T, x1+T, z0-T, z1+T), size=(D, max(-z0, z1)+2), sideroll=side_roll, drives=[(a-.5, b+.5) for a, b, _, _ in gd])
+    if kind == 'garage': HOMES[kind].update(bed=(-7.7, z0+1.45), bedhead=(x0+.08, z0+.47), ward=(-7.95, -2.2), wardlook=(-9.05, -2.2), pc=(-5.45, z0+.45), drum=(-3.45, z0+.36), brush=(-.75, z1-.42), keys=(-6.55, z0+.03))
+    else: HOMES[kind]['pc'] = (pcx, z0+.45)
     HOMES[kind]['panels'] = rollup(w, h, P('steel') if len(rolls) > 1 or side_roll else P('white'), kind, out, len(rolls) == 1 and not side_roll)
 
 TITLE = dict(cottage='Cottage', house='House', garage='Garage', warehouse='Warehouse', annex='Warehouse behind the garage', supply='Corner Supply', outfit='Calder Outfitters', flats='Apartment', barn='Torque Barn', diner='Blue Heron Diner', mart='Gas station shop', sheriff="Sheriff's office")
@@ -182,7 +201,7 @@ def write_as(path):
     K = list(HOMES); v = lambda q: 'vector3(%.2ff, 0, %.2ff)' % tuple(q) if q else 'vector3(0, 0, 0)'; L = ['// Written by rigit/tools/build_homes.py: the kinds of places you can buy, in their own frame: +x to the road, the front wall at x = 0. All zero: it has none.', '']
     L += ['const int '+', '.join(f'HK_{k.upper()} = {i}' for i, k in enumerate(K))+';', 'const array<string> HK_ID = {'+', '.join(f'"{k}"' for k in K)+'}, HK_NAME = {'+', '.join(f'"{TITLE[k]}"' for k in K)+'};', 'const array<int> HK_PRICE = {'+', '.join(str(HOMES[k]['price']) for k in K)+'}, HK_ROLLS = {'+', '.join(str(len(HOMES[k]['roll'])) for k in K)+'}, HK_PANELS = {'+', '.join(str(HOMES[k]['panels']) for k in K)+'}, HK_SIDE = {'+', '.join(str(int(HOMES[k].get('sideroll', False))) for k in K)+'}, HK_PUBLIC = {'+', '.join(str(HOMES[k].get('public', 0)) for k in K)+'}, HK_TURN = {'+', '.join(str(HOMES[k].get('turn', 0)) for k in K)+'};']
     L += ['const array<float> HK_ROLLW = {'+', '.join('%.2ff' % HOMES[k]['rollw'] for k in K)+'}, HK_ROLLH = {'+', '.join('%.2ff' % HOMES[k]['rollh'] for k in K)+'};']
-    for f in ('door', 'sign', 'bed', 'bedhead', 'ward', 'wardlook', 'store', 'storelook', 'light', 'counter', 'till', 'paint', 'air', 'out'): L.append(f'const array<vector3> HK_{f.upper()} = {{'+', '.join(v(HOMES[k].get(f)) for k in K)+'};')
+    for f in ('door', 'sign', 'bed', 'bedhead', 'ward', 'wardlook', 'store', 'storelook', 'light', 'counter', 'till', 'paint', 'air', 'out', 'pc', 'drum', 'brush', 'keys'): L.append(f'const array<vector3> HK_{f.upper()} = {{'+', '.join(v(HOMES[k].get(f)) for k in K)+'};')
     L.append('const array<string> HK_ROOMS = {'+', '.join('"%s"' % HOMES[k].get('rooms', '') for k in K)+'};      // its rooms and what stands in them: tools/interiors/layouts.py')
     L.append('// lamps, three for each'); L.append('const array<vector3> HK_LAMP = {'+', '.join('vector3(%.2ff, %.2ff, %.2ff)' % tuple(q) for k in K for q in (HOMES[k]['lamps']+[(0, 0, 0)]*3)[:3])+'};')
     L.append('const array<vector3> HK_ROLL1 = {'+', '.join(v(HOMES[k]['roll'][0] if HOMES[k]['roll'] else None) for k in K)+'}, HK_ROLL2 = {'+', '.join(v(HOMES[k]['roll'][-1] if HOMES[k]['roll'] else None) for k in K)+'};'); L.append('const array<float> '+', '.join('HK_%s = {' % n+', '.join('%.2ff' % HOMES[k]['box'][i] for k in K)+'}' for i, n in enumerate(('X0', 'X1', 'Z0', 'Z1')))+';')
