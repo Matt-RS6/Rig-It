@@ -273,6 +273,7 @@ void arrow(vector2 c, float heading, float size, color col)
 float heading() { return @me == null ? rot : me.getRotation() - 1.5707963f; }
 
 array<vector2> plP; array<int> plI; array<string> plT;  // places with a badge
+array<uint> plNear;                                    // the ones the small map can show from here, looked up a few times a second
 void place(vector3 p, int ic, string t) { plP.insertLast(v2(p)); plI.insertLast(ic); plT.insertLast(t); }
 // ---- what you want to see: whole kinds of places, or this one and that one
 const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22}; const int LG_N = 11;
@@ -310,7 +311,7 @@ void legend()
 }
 void listPlaces()
 {
-    plP.resize(0); plI.resize(0); plT.resize(0);
+    plP.resize(0); plI.resize(0); plT.resize(0); plNear.resize(0); visT = 0.f;
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
@@ -426,10 +427,10 @@ void drawMini()
     float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
     ImGui::Begin("rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
-    visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; pickVisible(visMini, 260.f); streetFrame2(visMini); }
-    float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
     if (plP.length() == 0) listPlaces();
-    for (uint i = 0; i < plP.length(); i++) { vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; plNear.resize(0); for (uint i = 0; i < plP.length(); i++) if (abs(plP[i].x - vC.x) < 900.f && abs(plP[i].y - vC.y) < 900.f) plNear.insertLast(i); pickVisible(visMini, 260.f); streetFrame2(visMini); }
+    float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
+    for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
