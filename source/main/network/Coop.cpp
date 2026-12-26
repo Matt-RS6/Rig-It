@@ -43,10 +43,11 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const unsigned VERSION = 1;                                       // goes up whenever two games of different age would not understand each other
+static const unsigned VERSION = 2;                                       // goes up whenever two games of different age would not understand each other
 static const int PORT = 27516;
 static const size_t MOST = 64u << 20, CROWDED = 200u << 10;
-enum { M_HELLO = 1, M_NO, M_SAVE, M_POSE, M_TRUCK, M_TEXT, M_PING, M_CLAIM };
+static const int GUESTS = 2;                                             // three of you with the host
+enum { M_HELLO = 1, M_NO, M_SAVE, M_POSE, M_TRUCK, M_TEXT, M_PING, M_OWNER, M_WHO, M_GONE };
 
 // ---------------------------------------------------------------- sockets
 
@@ -143,104 +144,150 @@ void Coop::CloseRouter()
 
 // ---------------------------------------------------------------- coming together
 
-Coop::~Coop() { Shut(m_line); Shut(m_listen); }
+Coop::Coop() {}
+Coop::~Coop() { for (auto& p : m_peers) Shut(p->line); Shut(m_listen); }
+
+/// Who you are to a host who has seen you before: a number of your own, made once, and the name you go by
+void Coop::LoadSelf()
+{
+    if (!m_self.empty()) return; const std::string at = PathCombine(App::sys_savegames_dir->getStr(), "coop_me.txt"); std::ifstream f(at); std::getline(f, m_self); std::getline(f, m_name); f.close(); if (m_self.size() == 8 && m_self.find_first_not_of("0123456789abcdef") == std::string::npos) return;
+    std::random_device r; char t[12]; std::snprintf(t, sizeof t, "%08x", (unsigned)r()); m_self = t; m_name = ""; this->SetName("");
+}
+static std::string CleanName(std::string const& n) { std::string o; for (char c : n) if ((unsigned char)c >= 32 && c != 127 && c != '|' && o.size() < 16) o += c; while (!o.empty() && o.back() == ' ') o.pop_back(); return o; }
+void Coop::SetName(std::string const& n) { m_name = CleanName(n); std::ofstream(PathCombine(App::sys_savegames_dir->getStr(), "coop_me.txt")) << m_self << "\n" << m_name << "\n"; }
 
 bool Coop::StartHost()
 {
-    this->Stop("", false); Ready(); m_listen = (long long)socket(AF_INET, SOCK_STREAM, 0); if (m_listen < 0) { m_note = "No network"; return false; } bool ok = false;
-    for (m_port = PORT; m_port < PORT + 8 && !ok; m_port++) { sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons((unsigned short)m_port); a.sin_addr.s_addr = htonl(INADDR_ANY); ok = bind((Sock)m_listen, (sockaddr*)&a, sizeof a) == 0 && listen((Sock)m_listen, 1) == 0; } m_port--;
-    if (!ok) { Shut(m_listen); m_note = "Another program is using the port"; return false; } Free(m_listen); std::random_device r; m_pin = r() & 0xffff; m_state = WAITING; m_code = CodeOf(HomeAddress(), (unsigned)m_port, m_pin); m_note = "Asking your router to let your friend in..."; this->OpenRouter(); LOG("[RigIt|Coop] hosting on port " + TOSTRING(m_port)); return true;
+    this->Stop("", false); this->LoadSelf(); Ready(); m_listen = (long long)socket(AF_INET, SOCK_STREAM, 0); if (m_listen < 0) { m_note = "No network"; return false; } bool ok = false;
+    for (m_port = PORT; m_port < PORT + 8 && !ok; m_port++) { sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons((unsigned short)m_port); a.sin_addr.s_addr = htonl(INADDR_ANY); ok = bind((Sock)m_listen, (sockaddr*)&a, sizeof a) == 0 && listen((Sock)m_listen, 2) == 0; } m_port--;
+    if (!ok) { Shut(m_listen); m_note = "Another program is using the port"; return false; } Free(m_listen); std::random_device r; m_pin = r() & 0xffff; m_hosting = true; m_owner = m_me = 0; m_joined = 0; m_code = CodeOf(HomeAddress(), (unsigned)m_port, m_pin); m_note = "Asking your router to let your friends in..."; this->OpenRouter(); LOG("[RigIt|Coop] hosting on port " + TOSTRING(m_port)); return true;
 }
 
 bool Coop::Join(std::string const& code)
 {
-    this->Stop("", false); uint32_t ip = 0; unsigned port = 0; if (!ReadCode(code, ip, port, m_pin)) { m_note = "That code isn't complete. It has 13 letters and numbers"; return false; } Ready();
-    m_line = (long long)socket(AF_INET, SOCK_STREAM, 0); if (m_line < 0) { m_note = "No network"; return false; } Free(m_line); Quick(m_line); sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons((unsigned short)port); a.sin_addr.s_addr = htonl(ip);
-    if (connect((Sock)m_line, (sockaddr*)&a, sizeof a) != 0 && !Later()) { Shut(m_line); m_note = "Can't reach that game"; return false; }
-    m_state = JOINING; m_quiet = 0.f; m_welcome = false; m_note = "Knocking on your friend's door..."; std::string h(12, '\0'); std::memcpy(&h[0], "RGCO", 4); std::memcpy(&h[4], &VERSION, 4); std::memcpy(&h[8], &m_pin, 4); this->Send(M_HELLO, h); return true;
+    this->Stop("", false); this->LoadSelf(); uint32_t ip = 0; unsigned port = 0; if (!ReadCode(code, ip, port, m_pin)) { m_note = "That code isn't complete. It has 13 letters and numbers"; return false; } Ready();
+    long long l = (long long)socket(AF_INET, SOCK_STREAM, 0); if (l < 0) { m_note = "No network"; return false; } Free(l); Quick(l); sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons((unsigned short)port); a.sin_addr.s_addr = htonl(ip);
+    if (connect((Sock)l, (sockaddr*)&a, sizeof a) != 0 && !Later()) { Shut(l); m_note = "Can't reach that game"; return false; }
+    std::unique_ptr<Peer> p(new Peer()); p->line = l; m_peers.push_back(std::move(p)); m_joining = true; m_owner = 0; m_me = -1; m_note = "Knocking on your friend's door...";
+    std::string h(12, '\0'); std::memcpy(&h[0], "RGCO", 4); std::memcpy(&h[4], &VERSION, 4); std::memcpy(&h[8], &m_pin, 4); this->Send(*m_peers[0], M_HELLO, h + m_self + m_name); return true;
 }
+
+int Coop::GetState() const { if (m_joining) return JOINING; if (m_hosting) { for (auto const& p : m_peers) if (p->ready) return HOST; return WAITING; } return m_peers.empty() ? OFF : GUEST; }
+bool Coop::IsFull() const { int n = 0; for (auto const& p : m_peers) n += p->welcome; return n >= GUESTS; }
 
 void Coop::Stop(std::string const& why, bool tell)
 {
-    if (m_state != OFF) LOG("[RigIt|Coop] over: " + why); Shut(m_line); Shut(m_listen); this->CloseRouter(); if (tell && (m_state == GUEST || m_state == HOST)) m_texts.push_back("bye|" + why); m_state = OFF; m_in.clear(); m_out.clear(); m_code.clear(); if (!tell) m_texts.clear(); if (tell) m_note = why;
-    m_wants_save = m_welcome = m_known = false; m_time = 0.; m_look_set.clear(); m_mine = true;
+    const int was = this->GetState(); if (was != OFF) LOG("[RigIt|Coop] over: " + why); for (auto& p : m_peers) Shut(p->line); m_peers.clear(); Shut(m_listen); this->CloseRouter(); if (!tell) m_texts.clear(); else if (was == GUEST || was == HOST) m_texts.push_back("0\tbye|" + why); m_hosting = m_joining = false; m_code.clear(); if (tell) m_note = why;
+    m_me = m_owner = 0; m_time = 0.; for (auto& b : m_bodies) b.second.known = false;
 }
 
-void Coop::Send(int type, std::string const& body, bool may_skip)
+static std::string Framed(int type, std::string const& body) { const uint32_t n = (uint32_t)body.size(); char h[5]; std::memcpy(h, &n, 4); h[4] = (char)type; return std::string(h, 5) + body; }
+void Coop::Send(Peer& p, int type, std::string const& body, bool may_skip) { if (p.line >= 0 && !(may_skip && p.out.size() > CROWDED)) p.out += Framed(type, body); }
+/// To everyone who is in the game, but not back to the one it came from
+void Coop::Tell(int type, std::string const& body, bool may_skip, int but) { for (auto& p : m_peers) if (p->ready && (but < 0 || p->id != but)) this->Send(*p, type, body, may_skip); }
+
+bool Coop::Pump(Peer& p)
 {
-    if (m_line < 0 || (may_skip && m_out.size() > CROWDED)) return; const uint32_t n = (uint32_t)body.size(); char h[5]; std::memcpy(h, &n, 4); h[4] = (char)type; m_out.append(h, 5); m_out += body;
+    char b[16384]; for (int k = 0; k < 256; k++) { const int n = (int)recv((Sock)p.line, b, sizeof b, 0); if (n > 0) { p.in.append(b, n); p.quiet = 0.f; } else if (n == 0) { p.dead = true; break; } else { if (!Later()) return false; break; } }
+    size_t at = 0; while (p.in.size() - at >= 5) { uint32_t n; std::memcpy(&n, &p.in[at], 4); if (n > MOST || (!p.welcome && m_hosting && n > 100)) return false; if (p.in.size() - at - 5 < n) break; const int type = (unsigned char)p.in[at + 4]; const std::string body = p.in.substr(at + 5, n); at += 5 + n; if (!this->Handle(p, type, body)) return false; } p.in.erase(0, at); if (p.dead) return false;
+    size_t gone = 0; while (gone < p.out.size()) { const int n = (int)send((Sock)p.line, p.out.data() + gone, (int)std::min<size_t>(p.out.size() - gone, 60000), MSG_NOSIGNAL); if (n > 0) gone += n; else { if (!Later()) return false; break; } } p.out.erase(0, gone); return true;
 }
 
-bool Coop::Pump()
-{
-    char b[16384]; for (int k = 0; k < 256; k++) { const int n = (int)recv((Sock)m_line, b, sizeof b, 0); if (n > 0) { m_in.append(b, n); m_quiet = 0.f; } else if (n == 0) return false; else { if (!Later()) return false; break; } }
-    size_t at = 0; while (m_in.size() - at >= 5) { uint32_t n; std::memcpy(&n, &m_in[at], 4); if (n > MOST) return false; if (m_in.size() - at - 5 < n) break; const int type = (unsigned char)m_in[at + 4]; const std::string body = m_in.substr(at + 5, n); at += 5 + n; this->Handle(type, body); if (m_line < 0) return true; } m_in.erase(0, at);
-    size_t gone = 0; while (gone < m_out.size()) { const int n = (int)send((Sock)m_line, m_out.data() + gone, (int)std::min<size_t>(m_out.size() - gone, 60000), MSG_NOSIGNAL); if (n > 0) gone += n; else { if (!Later()) return false; break; } } m_out.erase(0, gone); return true;
-}
+/// Sent at once: the line closes right after it
+static void Refuse(long long line, std::string const& why) { const std::string o = Framed(M_NO, why); send((Sock)line, o.data(), (int)o.size(), MSG_NOSIGNAL); }
 
-void Coop::Handle(int type, std::string const& b)
+/// false: this line is done for
+bool Coop::Handle(Peer& p, int type, std::string const& b)
 {
-    if (m_state == HOST && !m_welcome)                                   // before anything else he says who he is
+    if (m_hosting && !p.welcome)                                         // before anything else he says who he is
     {
-        unsigned v = 0, pin = 0; if (type != M_HELLO || b.size() != 12 || std::memcmp(b.data(), "RGCO", 4) != 0) { Shut(m_line); m_state = WAITING; return; } std::memcpy(&v, &b[4], 4); std::memcpy(&pin, &b[8], 4);
-        if (v != VERSION || pin != m_pin) { const std::string no = v != VERSION ? "One of you has an older version of the game. Update both" : "That code is out of date, ask for the new one"; const uint32_t n = (uint32_t)no.size(); std::string o((const char*)&n, 4); o += (char)M_NO; o += no; send((Sock)m_line, o.data(), (int)o.size(), MSG_NOSIGNAL); Shut(m_line); m_in.clear(); m_out.clear(); m_state = WAITING; m_knock = 1.5f; return; }
-        m_welcome = true; m_wants_save = true; m_note = "Your friend is here"; LOG("[RigIt|Coop] a friend joined"); return;
+        unsigned v = 0, pin = 0; if (type != M_HELLO || b.size() < 12 || std::memcmp(b.data(), "RGCO", 4) != 0) return false; std::memcpy(&v, &b[4], 4); std::memcpy(&pin, &b[8], 4);
+        const char* no = v != VERSION ? "You two have different versions of the game. Update both" : pin != m_pin ? "That code is out of date, ask for the new one" : b.size() < 20 || b.substr(12, 8).find_first_not_of("0123456789abcdef") != std::string::npos ? "Something is wrong with that request" : this->IsFull() ? "That game is full: three can play together" : nullptr; if (no) { Refuse(p.line, no); m_knock = 1.5f; return false; }
+        p.self = b.substr(12, 8); for (auto const& o : m_peers) if (o.get() != &p && o->welcome && o->self == p.self) { Refuse(p.line, "You are already in that game"); return false; }
+        p.id = ++m_joined; p.welcome = p.wants = true; p.name = CleanName(b.substr(20)); if (p.name.empty()) p.name = "Friend"; m_note = p.name + " is on the way in"; LOG("[RigIt|Coop] a friend joined, number " + TOSTRING(p.id)); return true;
     }
+    const int from = m_hosting ? p.id : 0;
     switch (type)
     {
-    case M_NO: if (m_state == JOINING) this->Stop(b.substr(0, 200)); break;
+    case M_NO: if (m_joining) { m_note = b.substr(0, 200); p.refused = true; } return false;
     case M_SAVE:
-        if (m_state != JOINING) break; { const std::string slot = "coop_guest"; std::ofstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); f << b; if (!f) { this->Stop("Can't write the save"); break; } m_got_save = slot; } m_state = GUEST; m_welcome = true; m_mine = false; m_note = "You are in your friend's game"; LOG("[RigIt|Coop] got the save, " + TOSTRING(b.size()) + " bytes"); break;
-    case M_POSE: if (b.size() == sizeof(Pose)) { Pose p; std::memcpy(&p, b.data(), sizeof p); for (float f : { p.x, p.y, p.z, p.facing, p.crouch, p.look, p.air }) if (!std::isfinite(f)) return; m_before = m_known ? m_now : p; m_now = p; m_speed = m_known && m_since > .01f && m_before.mode == p.mode ? Vector3(p.x - m_before.x, p.y - m_before.y, p.z - m_before.z) / std::max(.04f, m_since) : Vector3::ZERO; if (m_speed.length() > 15.f) m_speed = Vector3::ZERO; if (!m_known) { m_there = Vector3(p.x, p.y, p.z); m_face = p.facing; } m_known = true; m_since = 0.f; } break;
-    case M_TRUCK: this->ReadTruck(b); break;
-    case M_CLAIM: if (m_state == HOST && m_time - m_claimed < .6) this->Send(M_CLAIM, ""); else { m_mine = false; for (auto& e : m_shared) this->Apply(e.second); } break;       // both at once: the host has it
-    case M_TEXT: if (m_texts.size() < 20000) m_texts.push_back(b); break;
+    {
+        if (!m_joining || b.size() < 4) return false; std::memcpy(&m_me, b.data(), 4); const std::string slot = "coop_guest"; std::ofstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); f.write(b.data() + 4, b.size() - 4); if (!f) { m_note = "Can't write the save"; p.refused = true; return false; }
+        m_got_save = slot; m_joining = false; p.welcome = p.ready = true; m_note = "You are in your friend's game"; LOG("[RigIt|Coop] got the save, " + TOSTRING(b.size()) + " bytes, I am number " + TOSTRING(m_me)); break;
+    }
+    case M_WHO: if (!m_hosting && b.size() >= 4) { int id; std::memcpy(&id, b.data(), 4); m_bodies[id].name = CleanName(b.substr(4)); } break;
+    case M_GONE: if (!m_hosting && b.size() == 4) { int id; std::memcpy(&id, b.data(), 4); m_bodies.erase(id); } break;
+    case M_POSE:
+    {
+        if (b.size() != sizeof(Pose) + 4 || !p.ready) break; int id; std::memcpy(&id, b.data(), 4); if (m_hosting) id = from; else if (id == m_me) break; Pose q; std::memcpy(&q, b.data() + 4, sizeof q); for (float f : { q.x, q.y, q.z, q.facing, q.crouch, q.look, q.air }) if (!std::isfinite(f)) return true;
+        Body& w = m_bodies[id]; w.before = w.known ? w.now : q; w.now = q; w.speed = w.known && w.since > .01f && w.before.mode == q.mode ? Vector3(q.x - w.before.x, q.y - w.before.y, q.z - w.before.z) / std::max(.04f, w.since) : Vector3::ZERO; if (w.speed.length() > 15.f) w.speed = Vector3::ZERO; if (!w.known) { w.there = Vector3(q.x, q.y, q.z); w.face = q.facing; } w.known = true; w.since = 0.f;
+        if (m_hosting) this->Tell(M_POSE, std::string((const char*)&id, 4) + b.substr(4), true, from); break;
+    }
+    case M_TRUCK: if (m_hosting && from != m_owner) break; this->ReadTruck(b); if (m_hosting) this->Tell(M_TRUCK, b, true, from); break;
+    case M_OWNER:
+        if (m_hosting) { if (m_owner == 0 && m_time - m_claimed < .6) this->SetOwner(0); else this->SetOwner(from); }           // both at once: the host has it
+        else if (b.size() == 4) { int id; std::memcpy(&id, b.data(), 4); this->SetOwner(id); } break;
+    case M_TEXT: { if (m_texts.size() > 20000) break; const size_t t = b.find('\t'); if (t == std::string::npos) break; m_texts.push_back(m_hosting ? TOSTRING(from) + b.substr(t) : b); break; }
     default: break;
     }
+    return true;
 }
 
 void Coop::Update(float dt)
 {
     static const char* test = std::getenv("RIGIT_COOP"); static float wait = 0.f;                       // the test of two games on one machine: "host", or the file the code comes in
-    if (test && m_state == OFF && (wait += dt) > 4.f) { wait = 0.f; if (std::string(test) == "host") { if (App::sim_state->getEnum<SimState>() == SimState::RUNNING) { this->StartHost(); std::ofstream("/tmp/coop.code") << CodeOf(0x7f000001, (unsigned)m_port, m_pin); } } else { std::ifstream f(test); std::string c; f >> c; if (!c.empty()) { test = nullptr; this->Join(c); } } }
-    if (m_state == OFF) return; m_time += dt; m_since += dt; if (m_knock > 0.f) m_knock -= dt;
+    if (test && this->GetState() == OFF && (wait += dt) > 4.f) { wait = 0.f; if (std::string(test) == "host") { if (App::sim_state->getEnum<SimState>() == SimState::RUNNING) { this->StartHost(); std::ofstream("/tmp/coop.code") << CodeOf(0x7f000001, (unsigned)m_port, m_pin); } } else { std::ifstream f(test); std::string c; f >> c; if (!c.empty()) { test = nullptr; this->Join(c); } } }
+    if (!m_hosting && m_peers.empty()) return; m_time += dt; for (auto& b : m_bodies) b.second.since += dt; if (m_knock > 0.f) m_knock -= dt;
     if (m_job && m_job->step != 0)
     {
-        if (m_job->step == 1) { std::lock_guard<std::mutex> g(m_job->lock); m_router_url = m_job->url; m_router_kind = m_job->kind; m_router_open = true; if (m_state == WAITING) { m_code = CodeOf(m_job->outside, (unsigned)m_port, m_pin); m_note = "Send your friend this code"; } }
-        else if (m_state == WAITING) m_note = "Your router didn't open the door by itself. This code works in the same house or over a shared VPN; for the internet, forward TCP port " + TOSTRING(m_port) + " to this PC";
+        if (m_job->step == 1) { std::lock_guard<std::mutex> g(m_job->lock); m_router_url = m_job->url; m_router_kind = m_job->kind; m_router_open = true; m_code = CodeOf(m_job->outside, (unsigned)m_port, m_pin); m_note = "Send your friends this code"; }
+        else m_note = "Your router didn't open the door by itself. This code works in the same house or over a shared VPN; for the internet, forward TCP port " + TOSTRING(m_port) + " to this PC";
         m_job.reset();
     }
-    if (m_state == WAITING)
+    if (m_hosting && m_knock <= 0.f && m_peers.size() < (size_t)GUESTS + 1) { const long long s = (long long)accept((Sock)m_listen, nullptr, nullptr); if (s >= 0) { std::unique_ptr<Peer> p(new Peer()); p->line = s; Free(s); Quick(s); m_peers.push_back(std::move(p)); } }
+    m_ping -= dt; const bool ping = m_ping <= 0.f; if (ping) m_ping = 1.f;
+    for (size_t i = 0; i < m_peers.size(); i++)
     {
-        if (m_knock > 0.f) return; const long long s = (long long)accept((Sock)m_listen, nullptr, nullptr); if (s < 0) return; m_line = s; Free(m_line); Quick(m_line); m_in.clear(); m_out.clear(); m_state = HOST; m_welcome = m_known = false; m_quiet = 0.f; return;
+        Peer& p = *m_peers[i]; p.quiet += std::min(dt, .25f); if (ping && p.welcome) this->Send(p, M_PING, ""); const bool alive = this->Pump(p); const float patience = m_joining ? 25.f : !p.welcome ? 5.f : 240.f;           // an island takes a while to load, and he may be sitting in a menu
+        if (alive && p.quiet < patience) continue;
+        if (!m_hosting) { const bool refused = p.refused; const std::string said = m_note; this->Stop(refused ? said : m_joining ? "Can't reach your friend's game. Is he hosting, and is the code the new one?" : "The connection to your friend is gone"); return; }
+        const bool was = p.welcome, played = p.ready; const int id = p.id; const std::string name = p.name; Shut(p.line); m_peers.erase(m_peers.begin() + i--); if (!was) continue;
+        m_bodies.erase(id); m_note = name + " left. The code still works"; LOG("[RigIt|Coop] number " + TOSTRING(id) + " left"); this->Tell(M_GONE, std::string((const char*)&id, 4)); if (m_owner == id) this->SetOwner(0); if (played) m_texts.push_back(TOSTRING(id) + "\tleft|" + name);
     }
-    m_quiet += std::min(dt, .25f); m_ping -= dt; if (m_ping <= 0.f && m_welcome) { m_ping = 1.f; this->Send(M_PING, ""); }
-    const bool alive = this->Pump(); if (m_line < 0 && m_state != OFF && m_state != WAITING) return;
-    const float patience = m_state == HOST && !m_welcome ? 5.f : m_state == JOINING ? 25.f : 240.f;           // the friend's island takes a while to load, and he may be sitting in a menu
-    if (alive && m_quiet < patience) return;
-    if (m_state == HOST) { const bool was = m_welcome; Shut(m_line); m_in.clear(); m_out.clear(); m_welcome = m_known = m_wants_save = false; m_state = WAITING; m_mine = true; if (was) { m_texts.push_back("bye|Your friend left"); m_note = "Your friend left. The code still works"; } return; }
-    this->Stop(m_state == JOINING ? "Can't reach your friend's game. Is he hosting, and is the code the new one?" : "The connection to your friend is gone");
 }
 
 // ---------------------------------------------------------------- for the scripts
 
-void Coop::SendText(std::string const& t) { if (m_state == GUEST || (m_state == HOST && m_welcome)) this->Send(M_TEXT, t); }
+void Coop::SendText(std::string const& t, int to, int from) { const std::string b = TOSTRING(from < 0 ? std::max(m_me, 0) : from) + "\t" + t; if (to >= 0) { for (auto& p : m_peers) if (p->ready && p->id == to) this->Send(*p, M_TEXT, b); } else this->Tell(M_TEXT, b, false, from); }
 bool Coop::TakeText(std::string& t) { if (m_texts.empty()) return false; t = m_texts.front(); m_texts.pop_front(); return true; }
+std::string Coop::WantsSave() const { for (auto const& p : m_peers) if (p->wants) return p->self; return ""; }
 void Coop::SendSave(std::string const& slot)
 {
-    if (!m_wants_save) return; m_wants_save = false; std::ifstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); std::string b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); if (b.empty()) { LOG("[RigIt|Coop] no save to send: " + slot); m_wants_save = true; return; } this->Send(M_SAVE, b);
+    for (auto& q : m_peers)
+    {
+        Peer& p = *q; if (!p.wants) continue; p.wants = false; std::ifstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); std::string b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); if (b.empty()) { LOG("[RigIt|Coop] no save to send: " + slot); p.wants = true; return; }
+        this->Send(p, M_SAVE, std::string((const char*)&p.id, 4) + b); auto who = [&](Peer& to, int id, std::string const& n) { this->Send(to, M_WHO, std::string((const char*)&id, 4) + n); }; who(p, 0, m_name.empty() ? "Host" : m_name); this->Send(p, M_OWNER, std::string((const char*)&m_owner, 4)); m_bodies[p.id].name = p.name;
+        for (auto& o : m_peers) if (o->ready && o.get() != &p) { who(p, o->id, o->name); who(*o, p.id, p.name); } p.ready = true; return;
+    }
 }
+std::vector<int> Coop::Others() const { std::vector<int> o; for (auto const& b : m_bodies) if (b.second.known) o.push_back(b.first); return o; }
+Coop::Body const* Coop::BodyAt(int i) const { for (auto const& b : m_bodies) if (b.second.known && i-- == 0) return &b.second; return nullptr; }
+std::string Coop::NameOf(int id) const { auto i = m_bodies.find(id); return i == m_bodies.end() || i->second.name.empty() ? "Friend" : i->second.name; }
 
 // ---------------------------------------------------------------- the shared vehicle
 
 void Coop::Share(int key, int actor) { Shared& s = m_shared[key]; if (s.actor != actor) { s.actor = actor; s.shots.clear(); } this->Apply(s); }
-void Coop::Claim() { if (m_mine || (m_state != GUEST && m_state != HOST)) return; m_mine = true; m_claimed = m_time; this->Send(M_CLAIM, ""); for (auto& e : m_shared) this->Apply(e.second); }
-bool Coop::PartnerDrives(int actor) const { auto it = m_shared.find(1); return m_known && m_now.mode == 1 && it != m_shared.end() && it->second.actor == actor && actor >= 0; }
+void Coop::Claim() { if (this->IsMine()) return; m_claimed = m_time; if (m_hosting) { this->SetOwner(0); return; } m_owner = m_me; for (auto& e : m_shared) this->Apply(e.second); if (!m_peers.empty()) this->Send(*m_peers[0], M_OWNER, ""); }
+/// The host says who has it, and everyone hears it, whoever asked too: so three can't disagree for long
+void Coop::SetOwner(int id) { if (id != m_owner) for (auto& e : m_shared) { e.second.shots.clear(); e.second.offset = 1e18; } m_owner = id; if (m_hosting) this->Tell(M_OWNER, std::string((const char*)&id, 4)); for (auto& e : m_shared) this->Apply(e.second); }
+bool Coop::IsMine() const { return (!m_hosting && m_peers.empty()) || m_owner == m_me; }
+int  Coop::Driver() const { for (auto const& b : m_bodies) if (b.second.known && b.second.now.mode == 1) return b.first; return -1; }
+bool Coop::PartnerDrives(int actor) const { auto it = m_shared.find(1); return actor >= 0 && it != m_shared.end() && it->second.actor == actor && this->Driver() >= 0; }
 
 void Coop::Apply(Shared& s)
 {
-    ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a) return; const bool shown = a->ar_state == ActorState::NETWORKED_OK; if (m_mine != shown) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); s.shots.clear(); s.offset = 1e18;
-    if (!m_mine) { if (a->ar_state != ActorState::DISPOSED) a->ar_state = ActorState::NETWORKED_OK; return; }
+    ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a) return; const bool shown = a->ar_state == ActorState::NETWORKED_OK; if (this->IsMine() != shown) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); s.shots.clear(); s.offset = 1e18;
+    if (!this->IsMine()) { if (a->ar_state != ActorState::DISPOSED) a->ar_state = ActorState::NETWORKED_OK; return; }
     a->ar_state = ActorState::LOCAL_SIMULATED; a->ar_sleep_counter = 0.f; for (int i = 0; i < a->ar_num_nodes; i++) a->ar_nodes[i].Forces = Vector3::ZERO;         // it goes on as fast as it was seen to go
     for (int i = 0; i < a->ar_num_beams; i++) { beam_t& b = a->ar_beams[i]; if ((b.bm_type != BEAM_NORMAL && b.bm_type != BEAM_HYDRO) || b.bounded != NOSHOCK || b.bm_disabled || b.bm_broken) continue; const float l = b.p1->RelPosition.distance(b.p2->RelPosition); if (l > .01f && std::abs(l - b.L) > b.L * (b.bm_type == BEAM_HYDRO ? .002f : .05f)) b.L = l; }        // the dents he drove into it stay
 }
@@ -256,7 +303,7 @@ std::string Coop::PackTruck(ActorPtr const& a) const
 
 void Coop::ReadTruck(std::string const& b)
 {
-    if (b.size() < 60 || App::sim_state->getEnum<SimState>() == SimState::OFF) return; const int key = (unsigned char)b[0]; auto it = m_shared.find(key); if (it == m_shared.end() || m_mine) return; Shared& s = it->second; ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a || a->ar_state != ActorState::NETWORKED_OK) return;
+    if (b.size() < 60 || App::sim_state->getEnum<SimState>() == SimState::OFF) return; const int key = (unsigned char)b[0]; auto it = m_shared.find(key); if (it == m_shared.end() || this->IsMine()) return; Shared& s = it->second; ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a || a->ar_state != ActorState::NETWORKED_OK) return;
     size_t at = 1; auto take = [&](void* p, size_t n) { std::memcpy(p, &b[at], n); at += n; }; double t; take(&t, 8); uint16_t n; take(&n, 2); float f[8]; take(f, sizeof f); uint32_t lights; take(&lights, 4); unsigned char flags; take(&flags, 1); float c[3]; take(c, 12);
     if (n != a->ar_num_nodes || b.size() != at + (size_t)(n - 1) * 6) return;       // he has a part on it that hasn't arrived here yet
     for (float v : f) if (!std::isfinite(v)) return; for (float v : c) if (!std::isfinite(v)) return; if (!std::isfinite(t)) return;
@@ -281,58 +328,54 @@ void Coop::ShowTruck(Shared& s, ActorPtr const& a, float dt)
     a->m_avg_node_velocity = (q.nodes[0] - p.nodes[0]) * v; a->UpdateBoundingBoxes(); a->calculateAveragePosition(); while (k > 0) { s.shots.pop_front(); k--; }
 }
 
-static const Vector3 BESIDE(0.f, 0.f, .72f);         // from the driver's hips to the other seat's
+/// From the driver's hips to the other places on the bench: by the door, and in the middle
+static Vector3 Beside(int mode) { return Vector3(0.f, 0.f, mode == 4 ? .37f : .72f); }
+GfxActor* Coop::Bench() const { auto f = m_shared.find(1); if (f == m_shared.end()) return nullptr; ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor); return a && a->GetGfxActor() && a->GetGfxActor()->HasDriverSeatProp() ? a->GetGfxActor() : nullptr; }
 bool Coop::Ride(bool on)
 {
-    Character* me = App::GetGameContext()->GetPlayerCharacter(); auto it = m_shared.find(1); ActorPtr a = it == m_shared.end() ? nullptr : App::GetGameContext()->GetActorManager()->GetActorById(it->second.actor); if (!me || on == m_ride) return false; if (on && (!a || !a->GetGfxActor() || !a->GetGfxActor()->HasDriverSeatProp())) return false;
-    if (!on) { if (a && a->ar_nodes[0].Velocity.length() > 2.5f) return false; me->setSitting(false, me->getPosition(), 0.f); if (a && a->GetGfxActor()) { Vector3 p; Quaternion q; a->GetGfxActor()->CalculateDriverPos(p, q); me->setPosition(p + q * Vector3(0.f, -.75f, BESIDE.z + 1.15f)); } } m_ride = on; return true;
+    Character* me = App::GetGameContext()->GetPlayerCharacter(); if (!me || on == this->IsRiding()) return false; auto it = m_shared.find(1); ActorPtr a = it == m_shared.end() ? nullptr : App::GetGameContext()->GetActorManager()->GetActorById(it->second.actor); GfxActor* g = this->Bench();
+    if (on) { if (!g) return false; bool door = true, middle = true; for (auto const& b : m_bodies) if (b.second.known) { if (b.second.now.mode == 2) door = false; if (b.second.now.mode == 4) middle = false; } if (!door && !middle) return false; m_ride = door ? 2 : 4; return true; }
+    if (a && g && a->ar_nodes[0].Velocity.length() > 2.5f) return false; me->setSitting(false, me->getPosition(), 0.f); if (g) { Vector3 p; Quaternion q; g->CalculateDriverPos(p, q); me->setPosition(p + q * Vector3(m_ride == 4 ? -.9f : 0.f, -.75f, 1.87f)); } m_ride = 0; return true;
 }
 
 void Coop::UpdateScene(float dt)
 {
-    const bool two = m_state == GUEST || (m_state == HOST && m_welcome); ActorManager* am = App::GetGameContext()->GetActorManager(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); Character* me = App::GetGameContext()->GetPlayerCharacter();
+    const int state = this->GetState(); const bool together = state == GUEST || state == HOST; ActorManager* am = App::GetGameContext()->GetActorManager(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); Character* me = App::GetGameContext()->GetPlayerCharacter();
     for (auto& e : m_shared)
     {
-        Shared& s = e.second; ActorPtr a = am->GetActorById(s.actor); if (!a) continue; if (!two) { this->Apply(s); continue; }
-        if (!m_mine) { this->ShowTruck(s, a, dt); continue; } s.wait -= dt; const bool moves = a->ar_state == ActorState::LOCAL_SIMULATED; if (s.wait <= 0.f && m_known) { s.wait = moves ? .05f : .5f; this->Send(M_TRUCK, std::string(1, (char)e.first) + this->PackTruck(a), true); }
+        Shared& s = e.second; ActorPtr a = am->GetActorById(s.actor); if (!a) continue; if (!together) { this->Apply(s); continue; }
+        if (!this->IsMine()) { this->ShowTruck(s, a, dt); continue; } s.wait -= dt; if (s.wait > 0.f || this->Others().empty()) continue; s.wait = a->ar_state == ActorState::LOCAL_SIMULATED ? .05f : .5f; this->Tell(M_TRUCK, std::string(1, (char)e.first) + this->PackTruck(a), true);
     }
-    if (!two) { m_person.reset(); m_known = false; return; }
-    ActorPtr shared; auto f = m_shared.find(1); if (f != m_shared.end()) shared = am->GetActorById(f->second.actor);
-    if (shared && mine == shared) this->Claim();
-    Vector3 seat; Quaternion turn; const bool seats = shared && shared->GetGfxActor() && shared->GetGfxActor()->HasDriverSeatProp(); if (seats) shared->GetGfxActor()->CalculateDriverPos(seat, turn);
-    if (m_ride && me) { if (!seats || mine) this->Ride(false); else { const Vector3 hips = seat + turn * BESIDE - Vector3(0.f, .09f, 0.f), ahead = turn * Vector3::UNIT_X; me->setSitting(true, hips, std::atan2(ahead.z, ahead.x)); } }
-    m_pose_wait -= dt;
-    if (m_pose_wait <= 0.f && me)
-    {
-        m_pose_wait = .05f; Pose p = {}; Vector3 at = me->getPosition(); p.facing = me->getRotation().valueRadians(); p.crouch = me->getCrouch(); p.air = me->getAirTime(); const Vector3 eye = App::GetCameraManager()->GetCameraNode()->getOrientation() * Vector3::NEGATIVE_UNIT_Z; p.look = std::asin(Math::Clamp(eye.y, -1.f, 1.f));
-        if (mine && mine == shared) p.mode = 1; else if (mine) { p.mode = 0; at = mine->getPosition(); } else if (m_ride) p.mode = 2; else if (m_seat) { p.mode = (unsigned char)m_seat; at = m_seat_at; p.facing = m_seat_facing; } p.x = at.x; p.y = at.y; p.z = at.z; this->Send(M_POSE, std::string((const char*)&p, sizeof p), true);
-    }
+    if (!together) { for (auto& b : m_bodies) b.second.person.reset(); if (state != JOINING) m_bodies.clear(); if (m_ride) this->Ride(false); return; }
+    auto f = m_shared.find(1); ActorPtr shared = f == m_shared.end() ? nullptr : am->GetActorById(f->second.actor); if (shared && mine == shared) this->Claim();
+    if (m_ride && me) { GfxActor* g = this->Bench(); if (!g || mine) { me->setSitting(false, me->getPosition(), 0.f); m_ride = 0; } else { Vector3 seat; Quaternion turn; g->CalculateDriverPos(seat, turn); const Vector3 ahead = turn * Vector3::UNIT_X; me->setSitting(true, seat + turn * Beside(m_ride) - Vector3(0.f, .09f, 0.f), std::atan2(ahead.z, ahead.x)); } }
+    m_pose_wait -= dt; if (m_pose_wait > 0.f || !me) return; m_pose_wait = .05f; Pose p = {}; Vector3 at = me->getPosition(); p.facing = me->getRotation().valueRadians(); p.crouch = me->getCrouch(); p.air = me->getAirTime(); const Vector3 eye = App::GetCameraManager()->GetCameraNode()->getOrientation() * Vector3::NEGATIVE_UNIT_Z; p.look = std::asin(Math::Clamp(eye.y, -1.f, 1.f));
+    if (mine && mine == shared) p.mode = 1; else if (mine) at = mine->getPosition(); else if (m_ride) p.mode = (unsigned char)m_ride; else if (m_seat) { p.mode = (unsigned char)m_seat; at = m_seat_at; p.facing = m_seat_facing; } p.x = at.x; p.y = at.y; p.z = at.z; this->Tell(M_POSE, std::string((const char*)&m_me, 4) + std::string((const char*)&p, sizeof p), true);
 }
 
-bool Coop::RideSeat(Vector3& pos, Quaternion& rot) const
-{
-    auto f = m_shared.find(1); if (!m_ride || f == m_shared.end()) return false; ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor); if (!a || !a->GetGfxActor() || !a->GetGfxActor()->HasDriverSeatProp()) return false; a->GetGfxActor()->CalculateDriverPos(pos, rot); pos += rot * BESIDE; return true;
-}
+bool Coop::RideSeat(Vector3& pos, Quaternion& rot) const { GfxActor* g = m_ride ? this->Bench() : nullptr; if (!g) return false; g->CalculateDriverPos(pos, rot); pos += rot * Beside(m_ride); return true; }
 
 /// After the vehicles have been drawn: whoever sits in one moves with what is on the screen, not with the frame before
 void Coop::DrawFriend(float dt)
 {
-    if (m_state != GUEST && !(m_state == HOST && m_welcome)) return; Character* me = App::GetGameContext()->GetPlayerCharacter(); ActorPtr shared; auto f = m_shared.find(1); if (f != m_shared.end()) shared = App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor);
-    Vector3 seat; Quaternion turn; const bool seats = shared && shared->GetGfxActor() && shared->GetGfxActor()->HasDriverSeatProp(); if (seats) shared->GetGfxActor()->CalculateDriverPos(seat, turn);
-    if (!m_known || !me) return; if (!m_person) { m_person.reset(new Person("rigit_partner")); m_look_set.clear(); } if (m_look_set != m_look && !m_look.empty()) { m_look_set = m_look; m_person->SetLook(m_look); } if (m_look_set.empty()) { m_person->SetLook(me->getLook()); m_look_set = "?"; }
-    Person::Moment w; bool show = true;
-    if ((m_now.mode == 1 || m_now.mode == 2) && seats)
+    const int state = this->GetState(); if (state != GUEST && state != HOST) return; Character* me = App::GetGameContext()->GetPlayerCharacter(); if (!me) return; GfxActor* g = this->Bench(); Vector3 seat; Quaternion turn; if (g) g->CalculateDriverPos(seat, turn); auto f = m_shared.find(1); ActorPtr shared = f == m_shared.end() ? nullptr : App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor);
+    for (auto& e : m_bodies)
     {
-        GfxActor* g = shared->GetGfxActor(); Vector3 pos, face, up; float turned = 0.f; w.seated = true; w.pos = seat; w.rot = turn; if (m_now.mode == 2) w.pos = seat + turn * BESIDE;
-        else { w.wheel = g->GetSteeringWheel(pos, face, up, turned); if (w.wheel) { const Quaternion inv = w.rot.Inverse(); w.wheel_pos = inv * (pos - (w.pos - w.rot * Vector3(0.f, 0.965f, 0.f))); w.wheel_face = inv * face; w.wheel_up = inv * up; w.wheel_turn = turned; w.wheel_radius = .19f; } if (shared->ar_engine) w.gas = shared->ar_engine->getAcc(); w.brake = shared->ar_brake; }
-        m_there = w.pos;
+        Body& b = e.second; if (!b.known) { b.person.reset(); continue; } if (!b.person) { b.person.reset(new Person("rigit_partner" + TOSTRING(e.first))); b.look_set.clear(); } if (b.look_set != b.look && !b.look.empty()) { b.look_set = b.look; b.person->SetLook(b.look); } if (b.look_set.empty()) { b.person->SetLook(me->getLook()); b.look_set = "?"; }
+        Person::Moment w; bool show = true; const int mode = b.now.mode;
+        if ((mode == 1 || mode == 2 || mode == 4) && g)
+        {
+            w.seated = true; w.pos = seat; w.rot = turn; if (mode != 1) w.pos = seat + turn * Beside(mode);
+            else { Vector3 pos, face, up; float turned = 0.f; w.wheel = g->GetSteeringWheel(pos, face, up, turned); if (w.wheel) { const Quaternion inv = w.rot.Inverse(); w.wheel_pos = inv * (pos - (w.pos - w.rot * Vector3(0.f, 0.965f, 0.f))); w.wheel_face = inv * face; w.wheel_up = inv * up; w.wheel_turn = turned; w.wheel_radius = .19f; } if (shared->ar_engine) w.gas = shared->ar_engine->getAcc(); w.brake = shared->ar_brake; }
+            b.there = w.pos;
+        }
+        else
+        {
+            const Vector3 want = Vector3(b.now.x, b.now.y, b.now.z) + b.speed * std::min(b.since, .15f); const float k = 1.f - std::exp(-dt * 14.f); if (want.squaredDistance(b.there) > 36.f) b.there = want; else b.there += (want - b.there) * k; float d = b.now.facing - b.face; while (d > Math::PI) d -= Math::TWO_PI; while (d < -Math::PI) d += Math::TWO_PI; b.face += d * k;
+            w.pos = b.there; w.rot = Quaternion(-Radian(b.face), Vector3::UNIT_Y); w.crouch = b.now.crouch; w.air = b.now.air; w.look = b.now.look + .17f; if (mode == 3) { w.seated = true; w.pos.y += .09f; w.crouch = w.air = 0.f; } show = mode != 1;
+        }
+        b.person->SetVisible(show); b.person->Update(w, dt);
     }
-    else
-    {
-        const Vector3 want = Vector3(m_now.x, m_now.y, m_now.z) + m_speed * std::min(m_since, .15f); const float k = 1.f - std::exp(-dt * 14.f); if (want.squaredDistance(m_there) > 36.f) m_there = want; else m_there += (want - m_there) * k; float d = m_now.facing - m_face; while (d > Math::PI) d -= Math::TWO_PI; while (d < -Math::PI) d += Math::TWO_PI; m_face += d * k;
-        w.pos = m_there; w.rot = Quaternion(-Radian(m_face), Vector3::UNIT_Y); w.crouch = m_now.crouch; w.air = m_now.air; w.look = m_now.look + .17f; if (m_now.mode == 3) { w.seated = true; w.pos.y += .09f; w.crouch = w.air = 0.f; } show = m_now.mode != 1;
-    }
-    m_person->SetVisible(show); m_person->Update(w, dt);
 }
 
-void Coop::ClearScene() { m_person.reset(); m_shared.clear(); m_known = m_ride = false; m_seat = 0; if (m_state != OFF && m_state != JOINING && m_got_save.empty()) this->Stop("The co-op game is over", false); }
+void Coop::ClearScene() { m_bodies.clear(); m_shared.clear(); m_ride = 0; m_seat = 0; if (m_got_save.empty() && !m_joining && (m_hosting || !m_peers.empty())) this->Stop("The co-op game is over", false); }

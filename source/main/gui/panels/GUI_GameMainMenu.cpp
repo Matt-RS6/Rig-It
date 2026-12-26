@@ -225,7 +225,8 @@ void GameMainMenu::DrawFriend()
     ImGui::Begin(_LC("MainMenu", "Play with a friend (beta)"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove); const ImVec2 wide(line * 14.f, 0.f); bool back = false;
     if (state == Coop::OFF)
     {
-        ImGui::TextWrapped("%s", _LC("MainMenu", "Two people, one game: the same save, the same money, the same truck. The game belongs to whoever hosts it, and only he keeps the save.")); ImGui::Spacing();
+        ImGui::TextWrapped("%s", _LC("MainMenu", "Up to three people, one game: the same save, the same money, the same truck. The game belongs to whoever hosts it, and only he keeps the save.")); ImGui::Spacing();
+        static char name[17] = {}; static bool got = false; if (!got) { got = true; std::snprintf(name, sizeof name, "%s", c.GetName().c_str()); } ImGui::TextUnformatted(_LC("MainMenu", "Your name")); ImGui::SameLine(); ImGui::PushItemWidth(line * 10.f); if (ImGui::InputText("##name", name, sizeof name)) c.SetName(name); ImGui::PopItemWidth(); ImGui::Spacing();
         if (in_game) { if (ImGui::Button(_LC("MainMenu", "Host this game"), wide)) c.StartHost(); }
         else
         {
@@ -235,7 +236,7 @@ void GameMainMenu::DrawFriend()
             if (ImGui::Button(_LC("MainMenu", "Paste"))) { const char* t = ImGui::GetClipboardText(); std::snprintf(m_friend_code, sizeof m_friend_code, "%s", t ? t : ""); } ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Join")) || enter) c.Join(m_friend_code);
         }
     }
-    else if (state == Coop::WAITING) { ImGui::TextUnformatted(_LC("MainMenu", "Your code")); ImGui::SameLine(); ImGui::TextColored(ImVec4(1.f, .78f, .25f, 1.f), "%s", c.GetCode().c_str()); ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Copy"))) ImGui::SetClipboardText(c.GetCode().c_str()); }
+    else if ((state == Coop::WAITING || state == Coop::HOST) && !c.IsFull()) { ImGui::TextUnformatted(_LC("MainMenu", "Your code")); ImGui::SameLine(); ImGui::TextColored(ImVec4(1.f, .78f, .25f, 1.f), "%s", c.GetCode().c_str()); ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Copy"))) ImGui::SetClipboardText(c.GetCode().c_str()); }
     if (!c.GetNote().empty()) { ImGui::Spacing(); ImGui::TextWrapped("%s", c.GetNote().c_str()); } ImGui::Spacing();
     if (state != Coop::OFF && ImGui::Button(state == Coop::JOINING ? _LC("MainMenu", "Cancel") : _LC("MainMenu", "Stop co-op"), wide)) c.Stop("Co-op ended", false);
     if (state != Coop::OFF && state != Coop::JOINING) ImGui::SameLine();

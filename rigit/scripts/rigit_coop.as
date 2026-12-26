@@ -1,4 +1,4 @@
-// Rig It: co-op for two. The host's game is the world: the friend gets the save, loads it, and from then on both sides tell each other what changed. Included by rigit_list_home.as.
+// Rig It: co-op for up to three. The host's game is the world: a friend gets the save, loads it, and from then on everyone tells the others what changed. The host passes on what one friend says to the other. Included by rigit_list_home.as.
 //
 // The engine (source/main/network/Coop.h) carries the lines, draws the friend and moves the shared truck. Here is what the lines say, fields apart by tabs:
 //   hi                      the friend is in the world
@@ -10,14 +10,23 @@
 //   c  hour day   C ...     the host's clock; C: somebody slept
 //   j / J                   the job as the host sees it; the friend picks one or drops it
 //   l  look                 what he wears
-//   g  text                 the friend's place, pockets and backpack, kept in the host's save under coop_
+//   g  text                 a friend's place, pockets and backpack, kept in the host's save under cp<his number>_
+//   t  id                   somebody else has that in his hands already
+//   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()
 bool coopGuest = false, coopOn = false; // coopGuest: this is a friend's game
 string coopTitle = "", coopText = "", coopMark = ""; vector3 coopMarkAt;
 const string TB = "\t";
 
-class CoItem { string uid, txt; int id = -1; vector3 p; quaternion q; bool ours = true, inTruck = false, held = false, seen = false; }
+/// From 0.4.8, when there was only one friend: his things go to the first who comes
+void coopOldFriend(LocalStorageClass@ d, string self)
+{
+    if (!d.exists("coop_packs")) return; string old = d.pack("coop_"); if (!d.exists("cp" + self + "_packs")) d.unpack(old, "cp" + self + "_"); array<string>@ l = old.split("\n"); for (uint i = 0; i < l.length(); i++) { int q = l[i].findFirst("="); if (q > 0) d.delete("coop_" + l[i].substr(0, q)); }
+}
+float coopNearest(vector3 p) { float b = 1e6f; int n = game.coopFriends(); for (int i = 0; i < n; i++) b = min(b, game.coopFriendAt(i).distance(p)); return b; }
+
+class CoItem { string uid, txt; int id = -1, by = -1; vector3 p; quaternion q; bool ours = true, inTruck = false, held = false, seen = false; }
 
 string cut3(float v) { return formatFloat(v, "", 0, 3); }
 string turnText(quaternion q) { return cut3(q.w) + " " + cut3(q.x) + " " + cut3(q.y) + " " + cut3(q.z); }
@@ -27,8 +36,8 @@ float turnGap(quaternion a, quaternion b) { return 1.f - abs(a.w * b.w + a.x * b
 /// The guest's own place and pockets lie in the host's save under another name. Called before anything is read
 void coopAdopt(LocalStorageClass@ d)
 {
-    coopGuest = game.coopState() == 2; if (!coopGuest) return; string mine = d.pack("coop_"); vector3 at = d.getVector3("playerPos") + vector3(1.0f, 0.1f, 0.6f);
-    if (mine != "") d.unpack(mine, ""); else { d.setVector3("playerPos", at); d.setInt("packs", 0); d.setInt("packKind", -1); for (int i = 0; i < BAR_N; i++) d.setString("bar" + i, "-"); d.setInt("look_topc", (d.getInt("look_topc") + 3) % 8); d.setFloat("health", 1.f); }
+    coopGuest = game.coopState() == 2; if (!coopGuest) return; string mine = d.pack("cp" + game.coopSelf() + "_"); vector3 at = d.getVector3("playerPos") + vector3(1.0f, 0.1f, game.coopMe() % 2 == 0 ? -0.6f : 0.6f);
+    if (mine != "") d.unpack(mine, ""); else { d.setVector3("playerPos", at); d.setInt("packs", 0); d.setInt("packKind", -1); for (int i = 0; i < BAR_N; i++) d.setString("bar" + i, "-"); d.setInt("look_topc", (d.getInt("look_topc") + 2 + game.coopMe() % 5) % 8); d.setFloat("health", 1.f); }
     d.setString("placed", spot(d.getVector3("playerPos")) + " " + WORLD_NO); d.setInt("jobType", J_NONE); d.setString("jobCargo", "none"); d.setInt("jobStage", 0); d.setInt("step", -1); d.setBool("duty", false); d.setBool("keys", true); d.setFloat("hide", 0.f);
 }
 
@@ -39,7 +48,7 @@ class CoOp : Feature
     CoOp() { id = "coop"; }
     void begin() override
     {
-        forget(); if (!coopGuest) return; started = friendIn = true; purse = money; numberThings(); partsLast = partsText(); worldLast = worldText(); game.coopSend("hi"); good("You are in your friend's game. What you earn, buy and fix belongs to both of you");
+        forget(); if (!coopGuest) return; started = friendIn = true; purse = money; numberThings(); partsLast = partsText(); worldLast = worldText(); game.coopSend("hi"); good("You are in " + game.coopName(0) + "'s game. What you earn, buy and fix belongs to all of you");
     }
     void leave() override { forget(); coopGuest = coopOn = false; }
     void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; partsLast = worldLast = stateLast = selfLast = lookLast = jobLast = worldWaits = ""; partsNo = worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
@@ -47,34 +56,36 @@ class CoOp : Feature
     void frame(float dt) override
     {
         if (out_ >= 0.f) { out_ -= dt; if (out_ < 0.f) { out_ = 1e6f; game.pushMessage(MSG_SIM_UNLOAD_TERRN_REQUESTED, {}); game.pushMessage(MSG_GUI_OPEN_MENU_REQUESTED, {}); } return; }
-        int st = game.coopState(); coopOn = st >= 2 && started; if (st == 3 && game.coopWantsSave()) hand();
-        for (int i = 0; i < 400; i++) { string s = game.coopNext(); if (s == "") break; hear(s); if (out_ >= 0.f) return; }
+        int st = game.coopState(); coopOn = st >= 2 && started; if (st == 3 && game.coopWantsSave() != "") hand();
+        for (int i = 0; i < 400; i++) { string s = game.coopNext(); if (s == "") break; int q = s.findFirst(TB); hear(s.substr(q + 1), parseInt(s.substr(0, q))); if (out_ >= 0.f) return; }
         if (!coopOn) return;
         game.coopShare(1, truckId); if (liftId >= 0) game.coopShare(2, liftId);
         claims(dt); holdThings();
         if (!friendIn) { tItems -= dt; if (tItems <= 0.f) { tItems = 0.25f; scan(false); } return; }
-        if (abs(money - purse) > 0.004f) { game.coopSend("m" + TB + formatFloat(money - purse, "", 0, 2)); purse = money; }
-        tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); }
+        purseFrame(); tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); }
         tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; string p = partsText(); if (p != partsLast) { partsLast = p; if (!coopGuest) partsNo++; game.coopSend("r" + TB + partsNo + TB + p); } if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } }
         tSlow -= dt; if (tSlow <= 0.f) { tSlow = 1.f; slow(); }
         clockFrame(dt);
     }
-    /// Host: the friend knocks. The save goes over as it is this moment, and from here on he hears of every change
+    /// Host: a friend knocks. The save goes over as it is this moment, and from here on he hears of every change
     void hand()
     {
-        forget(); ::save(); numberThings(); purse = money; partsLast = partsText(); worldLast = worldText(); CVarClass@ slot = console.cVarFind("rigit_slot"); game.coopSendSave(slot.getStr()); started = coopOn = true; say("A friend is on the way in", 5.f);
+        string self = game.coopWantsSave(); coopOldFriend(db, self); if (!started) { forget(); purse = money; partsLast = partsText(); worldLast = worldText(); started = coopOn = true; }
+        else { purseFrame(); scan(true); } ::save(); if (its.length() == 0) scan(true);
+        for (uint i = 0; i < its.length(); i++) { int no = -1; if (saveNo.get("" + its[i].id, no)) db.setString("item" + no + "uid", its[i].uid); } db.save(); CVarClass@ slot = console.cVarFind("rigit_slot"); game.coopSendSave(slot.getStr()); say("A friend is on the way in", 5.f);
     }
-    /// Both sides give the things in the save the same names
+    /// All of you have the same names for the things in the save
     void numberThings()
     {
-        for (uint i = 0; i < things.length(); i++) { int no = -1; if (!saveNo.get("" + things[i].getId(), no)) continue; CoItem c; c.uid = "s" + no; c.id = things[i].getId(); c.txt = itemText(things[i]); note(c, things[i]); c.ours = !coopGuest; keep(c); }
+        for (uint i = 0; i < things.length(); i++) { int no = -1; if (!saveNo.get("" + things[i].getId(), no) || !db.exists("item" + no + "uid")) continue; CoItem c; c.uid = db.getString("item" + no + "uid"); c.id = things[i].getId(); c.txt = itemText(things[i]); note(c, things[i]); c.ours = false; c.by = 0; keep(c); }
     }
+    void purseFrame() { if (abs(money - purse) > 0.004f) { game.coopSend("m" + TB + formatFloat(money - purse, "", 0, 2)); purse = money; } }
     void keep(CoItem@ c) { its.insertLast(c); byUid.set(c.uid, @c); byId.set("" + c.id, @c); }
 
     // ---------------------------------------------------------------- who moves the truck
     void claims(float dt)
     {
-        BeamClass@ t = actorById(truckId); tClaim -= dt; if (tClaim > 0.f || game.coopIsMine() || @t == null || game.coopFriend() == 1 || game.coopRiding()) return; float near = pos.distance(t.getVehiclePosition()), his = game.coopFriendAt().distance(t.getVehiclePosition());
+        BeamClass@ t = actorById(truckId); tClaim -= dt; if (tClaim > 0.f || game.coopIsMine() || @t == null || game.coopDriver() >= 0 || game.coopRiding()) return; float near = pos.distance(t.getVehiclePosition()), his = coopNearest(t.getVehiclePosition());
         bool work = @me == null && near < 5.f && (his > 9.f || inputs.isKeyDown(KC_E) || liftGoing != 0); if (work || liftGoing != 0) { tClaim = 0.8f; game.coopClaim(); }
     }
 
@@ -91,13 +102,13 @@ class CoOp : Feature
     string where(CoItem@ c) { return (c.held ? "H" : c.inTruck ? "T" : "W") + TB + spot(c.p) + TB + turnText(c.q); }
     void scan(bool deep)
     {
-        for (uint i = 0; i < its.length(); i++) its[i].seen = false; bool truckMine = game.coopIsMine(); vector3 his = game.coopFriendAt();
+        for (uint i = 0; i < its.length(); i++) its[i].seen = false; bool truckMine = game.coopIsMine();
         for (uint i = 0; i < things.length(); i++)
         {
-            ItemClass@ a = things[i]; CoItem@ c; if (!byId.get("" + a.getId(), @c)) { if (isStationCan(a)) continue; @c = CoItem(); c.uid = (coopGuest ? "g" : "h") + made++; c.id = a.getId(); c.txt = itemText(a); note(c, a); c.seen = true; keep(c); game.coopSend("n" + TB + c.uid + TB + where(c) + TB + c.txt); continue; }
+            ItemClass@ a = things[i]; CoItem@ c; if (!byId.get("" + a.getId(), @c)) { if (isStationCan(a)) continue; @c = CoItem(); c.uid = game.coopMe() + "." + made++; c.id = a.getId(); c.txt = itemText(a); note(c, a); c.seen = true; keep(c); game.coopSend("n" + TB + c.uid + TB + where(c) + TB + c.txt); continue; }
             c.seen = true; vector3 p = c.p; quaternion q = c.q; bool held = c.held, inT = c.inTruck; CoItem now_; now_.id = c.id; note(now_, a); bool went = now_.held != held || now_.inTruck != inT || now_.p.distance(p) > 0.03f || turnGap(now_.q, q) > 0.002f;
-            if (now_.held) c.ours = true; else if (went && !c.ours && !held && (now_.inTruck ? truckMine : !inT && pos.distance(a.getPosition()) + 0.5f < his.distance(a.getPosition()))) c.ours = true;
-            if (went && c.ours) { c.p = now_.p; c.q = now_.q; c.held = now_.held; c.inTruck = now_.inTruck; game.coopSend("p" + TB + c.uid + TB + where(c)); }
+            if (now_.held) c.ours = true; else if (went && !c.ours && !held && (now_.inTruck ? truckMine : !inT && pos.distance(a.getPosition()) + 0.5f < coopNearest(a.getPosition()))) c.ours = true;
+            if (c.ours) c.by = -1; if (went && c.ours) { c.p = now_.p; c.q = now_.q; c.held = now_.held; c.inTruck = now_.inTruck; game.coopSend("p" + TB + c.uid + TB + where(c)); }
             else if (went && !held && !inT && now_.p.distance(p) > 0.3f) a.carryTo(p, q);
             if (deep) { string s = itemText(a); if (s != c.txt) { c.txt = s; game.coopSend("x" + TB + c.uid + TB + where(c) + TB + s); } }
         }
@@ -117,7 +128,7 @@ class CoOp : Feature
     void put(CoItem@ c, array<string>@ f, uint at)
     {
         c.held = f[at] == "H"; c.inTruck = f[at] == "T"; c.p = unSpot(f[at + 1]); c.q = unTurn(f[at + 2]); c.ours = false; ItemClass@ a = itemById(c.id); if (@a == null) return; BeamClass@ t = actorById(truckId);
-        if (carryId == c.id && c.held) { if (!coopGuest) { c.ours = true; return; } carryId = -1; hideChain(); } else if (carryId == c.id) carryId = -1;
+        if (carryId == c.id && c.held) { carryId = -1; hideChain(); } else if (carryId == c.id) carryId = -1;
         if (c.held) return; if (c.inTruck && @t != null) a.carryTo(fromTruck(t, c.p), truckTurn(t) * c.q); else if (!c.inTruck) a.carryTo(c.p, c.q);
     }
     /// f: kind, cond, look (3 bars inside), engine, livery, place on the seat, straps, beginning at `at`
@@ -174,7 +185,7 @@ class CoOp : Feature
         if (coopGuest)
         {
             LocalStorageClass@ d = emptyBox(); savePack(d); saveLook(d); for (int i = 0; i < BAR_N; i++) d.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]); d.setFloat("health", floor(health * 50.f) / 50.f); d.setFloat("awake", floor(awake * 50.f) / 50.f);
-            BeamClass@ t = actorById(truckId); vector3 p = @me != null || game.coopRiding() ? (@t != null ? fromTruck(t, vector3(1.3f, 0, 1.6f)) : pos) : pos; d.setVector3("playerPos", vector3(floor(p.x + 0.5f), p.y, floor(p.z + 0.5f))); string s = d.pack(""); if (s != selfLast) { selfLast = s; game.coopSend("g" + TB + s); }
+            BeamClass@ t = actorById(truckId); vector3 p = @me != null || game.coopRiding() ? (@t != null ? fromTruck(t, vector3(1.3f, 0, 1.6f)) : pos) : pos; d.setVector3("playerPos", vector3(floor(p.x + 0.5f), p.y, floor(p.z + 0.5f))); string s = d.pack(""); if (s != selfLast) { selfLast = s; game.coopSend("g" + TB + game.coopSelf() + "|" + s); }
         }
     }
 
@@ -186,14 +197,25 @@ class CoOp : Feature
     float tClock = 0.f;
     void tellJob() { string s = job.type == J_NONE ? "" : jobTitle + TB + jobSays + TB + markLabel + TB + spot(markAt); if (s != jobLast) { jobLast = s; game.coopSend("j" + TB + s); } }
 
-    void hear(string s)
+    void hear(string s, int from)
     {
-        array<string>@ f = s.split(TB); string k = f[0];
-        if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". Your friend keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
+        array<string>@ f = s.split(TB); string k = f[0]; string who = game.coopName(from);
+        if (k.findFirst("left|") == 0)
+        {
+            bad(k.substr(5) + " left"); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
+        }
+        if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". The host keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
         if (!started) return;
-        if (k == "hi") { friendIn = true; lookLast = stateLast = jobLast = ""; tClock = 0.f; good("Your friend is here"); return; } if (f.length() < 2) return;
+        if (k == "hi") { friendIn = true; lookLast = stateLast = jobLast = ""; tClock = 0.f; good(who + " is here"); if (!coopGuest) { game.coopSendTo(from, "N" + TB + partsNo + TB + worldNo_); game.coopPassOn(from, s); } return; } if (f.length() < 2) return;
+        if (k == "N" && f.length() >= 3) { partsNo = parseInt(f[1]); worldNo_ = parseInt(f[2]); return; }
+        if (k == "t") { CoItem@ c; if (byUid.get(f[1], @c) && carryId == c.id) { carryId = -1; hideChain(); c.ours = false; say("Somebody else has that already", 2.f); } return; }
         CoItem@ c = null; if (k == "p" || k == "d" || k == "x" || k == "n") byUid.get(f[1], @c);
-        if (k == "m") { float d = parseFloat(f[1]); money += d; purse += d; say((d > 0.f ? "Your friend made " : "Your friend spent ") + cash(abs(d)), 3.f); if (!coopGuest) saveSoon(); }
+        if (!coopGuest)
+        {
+            if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
+            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b") game.coopPassOn(from, s);
+        }
+        if (k == "m") { float d = parseFloat(f[1]); money += d; purse += d; say(who + (d > 0.f ? " made " : " spent ") + cash(abs(d)), 3.f); if (!coopGuest) saveSoon(); }
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
         else if (k == "d") { if (@c == null) return; for (uint i = 0; i < its.length(); i++) if (its[i] is c) { if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); lose(i); break; } }
         else if ((k == "n" || k == "x") && f.length() >= 12)
@@ -201,22 +223,22 @@ class CoOp : Feature
             BeamClass@ t = actorById(truckId); vector3 p = unSpot(f[3]); if (f[2] == "T" && @t != null) p = fromTruck(t, p); if (@c != null) { byId.delete("" + c.id); if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); c.id = build(f, 5, p); byId.set("" + c.id, @c); } else { @c = CoItem(); c.uid = f[1]; c.id = build(f, 5, p); if (c.id < 0) return; keep(c); }
             put(c, f, 2); ItemClass@ a = itemById(c.id); if (@a != null) c.txt = itemText(a);
         }
-        else if (k == "r" && f.length() >= 3) { int n = parseInt(f[1]); if (coopGuest) { partsNo = n; readParts(f[2]); } else if (n == partsNo && partsText() == partsLast) readParts(f[2]); else { partsNo++; partsLast = partsText(); game.coopSend("r" + TB + partsNo + TB + partsLast); } }
-        else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else readWorld(w); } else if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); else { worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
+        else if (k == "r" && f.length() >= 3) { int n = parseInt(f[1]); if (coopGuest) { partsNo = n; if (f[2] != partsText()) readParts(f[2]); } else { if (n == partsNo && partsText() == partsLast) readParts(f[2]); partsNo++; partsLast = partsText(); game.coopSend("r" + TB + partsNo + TB + partsLast); } }
+        else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else if (w != worldText()) readWorld(w); } else { if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
         else if (k == "b") { if (!game.coopIsMine()) readState(f); }
-        else if (k == "l") game.coopFriendLook(f[1]);
-        else if (k == "g" && !coopGuest) db.unpack(s.substr(2), "coop_");
+        else if (k == "l") game.coopFriendLook(from, f[1]);
+        else if (k == "g" && !coopGuest) { if (f[1].findFirst("|") == 8) db.unpack(s.substr(11), "cp" + f[1].substr(0, 8) + "_"); }
         else if ((k == "c" || k == "C") && f.length() >= 3) { float h = parseFloat(f[1]), d = abs(h - game.getHour()); if (d > 12.f) d = 24.f - d; if (d > 0.06f) { game.setHour(h); hourWas = game.getHour(); } dayCount = parseInt(f[2]); }
         else if (k == "j") { if (f.length() >= 5) { coopTitle = f[1]; coopText = f[2]; coopMark = f[3]; coopMarkAt = unSpot(f[4]); } else coopTitle = coopText = coopMark = ""; }
         else if (k == "J" && !coopGuest)
         {
-            if (f[1] == "drop") { if (job.type != J_NONE) failJob("Your friend dropped the job"); return; } if (f.length() < 10 || job.type != J_NONE) return;
-            Job j; j.type = parseInt(f[1]); j.src = parseInt(f[2]); j.dst = parseInt(f[3]); j.count = parseInt(f[4]); j.cargo = f[5]; j.pay = parseFloat(f[6]); j.limit = parseFloat(f[7]); j.km = parseFloat(f[8]); board.resize(1); @board[0] = j; dutyLine = trialsLine = -1; string m = menuId; boardChoice(0); say("Your friend took a job", 4.f);
+            if (f[1] == "drop") { if (job.type != J_NONE) failJob(who + " dropped the job"); return; } if (f.length() < 10 || job.type != J_NONE) return;
+            Job j; j.type = parseInt(f[1]); j.src = parseInt(f[2]); j.dst = parseInt(f[3]); j.count = parseInt(f[4]); j.cargo = f[5]; j.pay = parseFloat(f[6]); j.limit = parseFloat(f[7]); j.km = parseFloat(f[8]); board.resize(1); @board[0] = j; dutyLine = trialsLine = -1; string m = menuId; boardChoice(0); say(who + " took a job", 4.f);
         }
     }
     void draw(float dt) override
     {
-        if (!coopOn || !friendIn || game.coopFriend() < 0) return; vector3 p = game.coopFriendAt(); float d = pos.distance(p); if (d > 5.f && game.coopFriend() != 2 && !game.coopRiding()) drawTag("rigit_friend", p + vector3(0, 2.0f, 0), "Friend", color(0.45f, 0.78f, 1.f, 1));
+        if (!coopOn || !friendIn) return; int n = game.coopFriends(); for (int i = 0; i < n; i++) { int m = game.coopFriendMode(i); vector3 p = game.coopFriendAt(i); if (pos.distance(p) > 5.f && m != 2 && m != 4 && !(game.coopRiding() && m == 1)) drawTag("rigit_friend" + i, p + vector3(0, 2.0f, 0), game.coopName(game.coopFriendId(i)), color(0.45f, 0.78f, 1.f, 1)); }
     }
 }
 /// The friend's board: his pick goes to the host, whose game runs the job
