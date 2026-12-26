@@ -112,48 +112,34 @@ def dwelling(out, kind, hz0, gz1, door_w, siding, roof, trim, storey2, price):
     [s.box(P('wall'), *b) for b in ((X0-T-.02, X0-T, -.5, .22, Z0-T, Z1+T), (X0-T, 0, -.5, .22, Z0-T-.02, Z0-T), (X0-T, 0, -.5, .22, Z1+T, Z1+T+.02))]
     s.wall('z', 0, T, Z0-T, Z1+T, front+[gd], S, H, tile=3.); s.wall('z', X0-T, X0, Z0-T, Z1+T, back, S, H, tile=3.); s.wall('x', Z0-T, Z0, X0, 0, side, S, H, tile=3.); s.wall('x', Z1, Z1+T, X0, 0, gside, S, H, tile=3.)
     [s.window('z', 0, T, o) for o in front if o[2] > .1]; [s.window('z', X0-T, X0, o) for o in back]; [s.window('x', Z0-T, Z0, o) for o in side]; [s.window('x', Z1, Z1+T, o) for o in gside]
-    for a, b in ((-.97, -.90), (.10, .17)): s.box(P('white'), -.03, T+.03, 0, 2.19, a, b)
-    s.box(P('white'), -.03, T+.03, 2.12, 2.19, -.90, .10)
+    for a, b in ((-.97, -.885), (.085, .17)): s.box(P('white'), -.03, T+.03, 0, 2.19, a, b)
+    s.box(P('white'), -.03, T+.03, 2.105, 2.19, -.89, .09)
     for a, b in ((gd[0]-.12, gd[0]), (gd[1], gd[1]+.12)): s.box(P('white'), T, T+.05, 0, 2.67, a, b)
     s.box(P('white'), T, T+.05, 2.55, 2.67, gd[0], gd[1])
     # steps and porch, driveway, path
     s.sol(P('floor'), T, 1.75, -.5, .015, -1.7, .9); [s.sol(P('white'), 1.55, 1.67, 0, 2.45, z, z+.12) for z in (-1.65, .75)]; s.box(P('white'), T, 1.85, 2.45, 2.55, -1.75, .95); s.m.quad(HX(roof), (1.95, 2.56, 1.05), (1.95, 2.56, -1.85), (T, 2.95, -1.85), (T, 2.95, 1.05)); s.m.quad(P('white'), (T, 2.94, 1.05), (T, 2.56, 1.05), (1.95, 2.55, 1.05)); s.m.quad(P('white'), (1.95, 2.55, -1.85), (T, 2.56, -1.85), (T, 2.94, -1.85))
     s.sol(P('asphalt'), 0, D+OUT, -.5, .015, gd[0]-.3, gd[1]+.3); s.sol(P('floor'), 1.75, D+OUT-.9, -.5, .012, -.95, .15)
     if storey2:
-        zt = ZM+.35; up_ = [(Z0+1.3, Z0+2.7, H+.95, H+2.15), (Z0+4.6, Z0+6.0, H+.95, H+2.15), (Z0+8.2, Z0+9.6, H+.95, H+2.15)]; H2 = H+2.65
-        for w_ in (('z', 0, T, Z0-T, zt, up_), ('z', X0-T, X0, Z0-T, zt, up_), ('x', Z0-T, Z0, X0, 0, [(-6.0, -4.6, H+.95, H+2.15)]), ('x', zt-T, zt, X0, 0, [])): s.wall(*w_[:5], w_[5], S, H2, H, 3.); [s.window(w_[0], w_[1], w_[2], o) for o in w_[5]]
-        s.box(P('white'), X0-.05, .05, H-.02, H+.02, Z0-T-.02, zt); up2 = Part(); s.gable(X0-T, T, Z0-T, zt, H2, 2.3, HX(roof), S); s.gable(X0-T, T, zt-.6, Z1+T, H, 1.75, HX(roof), S); [s.box(HI('sheet'), x, x+.02, H+.9, H+2.2, Z0, zt-T) for x in (-.40, X0+.40)]; s.box(HI('sheet'), X0, 0, H+.9, H+2.2, Z0+.38, Z0+.40)
+        zt = ZM+.35; y0, y1 = 2.92+.75, 2.92+1.95; up_ = [(a, b, y0, y1) for a, b in ((-8.6, -7.2), (-6.3, -4.9), (-3.2, -1.8), (-.9, .5))]; ub = [(a, b, y0, y1) for a, b in ((-7.8, -6.4), (-.5, .9))]; us = [(a, b, y0, y1) for a, b in ((-6.9, -5.5), (-2.4, -1.0))]; H2 = H+2.65       # UPWIN in interiors/layouts.py
+        for w_ in (('z', 0, T, Z0-T, zt, up_), ('z', X0-T, X0, Z0-T, zt, ub), ('x', Z0-T, Z0, X0, 0, us), ('x', zt-T, zt, X0, 0, [])): s.wall(*w_[:5], w_[5], S, H2, H, 3.); [s.window(w_[0], w_[1], w_[2], o) for o in w_[5]]
+        s.box(P('white'), X0-.05, .05, H-.02, H+.02, Z0-T-.02, zt); up2 = Part(); s.gable(X0-T, T, Z0-T, zt, H2, 2.3, HX(roof), S); s.gable(X0-T, T, zt-.6, Z1+T, H, 1.75, HX(roof), S)
     else: s.gable(X0-T, T, Z0-T, Z1+T, H, 2.05, HX(roof), S)
-    s.box(P('red'), -6.6, -5.9, H+.4, (H+2.65 if storey2 else H)+2.75, Z0+1.2, Z0+1.8)
-    # ---- inside
-    c = HI('cream'); e = .012; i.sol(HI('oak'), X0, 0, 0, FLOOR, Z0, ZM); i.box(HI('tile'), X0, -5.9, FLOOR, FLOOR+.004, -2.0, .2); i.box(HI('carpet'), X0, -4.36, FLOOR, FLOOR+.004, Z0, -2.0); i.sol('rigit_hi_ceil', X0, 0, H-.02, H+.05, Z0, ZM); i.sol(HI('white'), X0, 0, H-.02, H+.05, ZM+.12, Z1); i.sol(P('wall'), X0, 0, 0, FLOOR, ZM, Z1)
-    for w_ in (('z', -e, 0, Z0, ZM, front), ('z', X0, X0+e, Z0, ZM, back), ('x', Z0, Z0+e, X0, 0, side)): i.wall(*w_, c, H, hit=False)
-    gz = ZM+.12; i.wall('x', ZM, gz, X0, 0, [(-3.2, -2.2, 0, 2.1)], c, H); w_ = HI('white'); [i.wall(*q, w_, H, hit=False) for q in (('z', -e, 0, gz, Z1, [gd]), ('z', X0, X0+e, gz, Z1, []), ('x', Z1-e, Z1, X0, 0, gside))]
-    i.wall('z', -4.36, -4.24, Z0, -2.0, [(-3.15, -2.20, 0, 2.1)], c, H); i.wall('x', -2.06, -1.94, X0, -4.24, [], c, H); i.wall('x', .14, .26, X0, -5.84, [], c, H); i.wall('z', -5.96, -5.84, -2.0, .2, [(-1.35, -.50, 0, 2.1)], c, H)
-    for x, a, b in ((-4.30, -3.15, -2.20), (-5.90, -1.35, -.50)): [i.box(w_, x-.09, x+.09, 0, 2.17, q, q+.06) for q in (a-.05, b-.01)]; i.box(w_, x-.09, x+.09, 2.09, 2.17, a, b)
-    [i.box(w_, q, q+.06, 0, 2.17, ZM-.03, gz+.03) for q in (-3.25, -2.21)]; i.box(w_, -3.2, -2.2, 2.09, 2.17, ZM-.03, gz+.03); i.box(HI('door'), -4.24, -3.32, .03, 2.08, -3.20, -3.16)
-    bed(i, X0+.10, Z0+.35); i.sol(HI('oak'), X0+.05, X0+.50, .02, .50, Z0+2.15, Z0+2.60); i.box(HI('sheet'), X0+.16, X0+.40, .62, .86, Z0+2.26, Z0+2.50); i.box(HI('steel'), X0+.27, X0+.29, .50, .62, Z0+2.37, Z0+2.39)
-    cupboard(i, -6.9, -4.95, -2.68, -2.08, 2.12, 'z-', 3); i.box(HI('white'), -5.0, -4.375, .02, .80, Z0+.05, Z0+1.3) if False else None
-    # living room: sofa under the side window, television on the inner wall, table by the front
-    lz = Z0; i.box(HI('rug'), -3.6, -1.0, FLOOR, FLOOR+.012, lz+.9, lz+3.2); so = [(-3.4, -1.2, .02, .44, lz+.10, lz+.96), (-3.4, -1.2, .44, .88, lz+.08, lz+.36), (-3.4, -3.18, .44, .62, lz+.10, lz+.96), (-1.42, -1.2, .44, .62, lz+.10, lz+.96)]; [i.sol(HI('sofa'), *b) for b in so]; i.sol(HI('oak'), -2.9, -1.7, .36, .41, lz+1.7, lz+2.3); [i.sol(HI('oak'), a, a+.05, .02, .36, b, b+.05) for a in (-2.87, -1.78) for b in (lz+1.73, lz+2.22)]; i.box(HI('book2'), -2.6, -2.3, .41, .44, lz+1.85, lz+2.1)
-    i.sol(HI('oak'), -4.23, -3.80, .02, .50, lz+1.0, lz+2.6); i.box(HI('dark'), -4.10, -4.04, .56, 1.20, lz+1.15, lz+2.45); i.box(HI('mirror'), -4.04, -4.034, .59, 1.17, lz+1.18, lz+2.42)
-    tz = -3.9 if hz0 < -8 else -2.0
-    if hz0 < -8: i.sol(HI('oak'), -2.6, -1.2, .70, .75, -3.3, -2.3); [i.sol(HI('oak'), a, a+.06, .02, .70, b, b+.06) for a in (-2.56, -1.30) for b in (-3.26, -2.40)]; [i.sol(HI('door'), a, a+.42, .42, .46, b, b+.42) or [i.box(HI('door'), a+u, a+u+.04, .02, .42, b+v, b+v+.04) for u in (0, .38) for v in (0, .38)] or i.box(HI('door'), a, a+.42, .46, .95, q, q+.04) for a, b, q in ((-2.45, -3.85, -3.85), (-1.75, -3.85, -3.85), (-2.1, -2.15, -1.77))]
-    # kitchen along the back and the garage wall
-    i.sol(HI('white'), X0+e, X0+.60, .02, .88, .27, ZM); i.box(HI('counter'), X0+e, X0+.63, .88, .92, .27, ZM); [i.box(HI('cream'), X0+.60, X0+.612, .14, .84, b, b+.62) for b in (.32, 1.0, 1.68)]; i.box(HI('steel'), X0+.14, X0+.52, .905, .925, .95, 1.5); i.sol(HI('white'), X0+.63, -6.0, .02, .88, ZM-.60, ZM-e); i.box(HI('counter'), X0+.63, -6.0, .88, .92, ZM-.63, ZM-e); i.box(HI('dark'), -7.35, -6.75, .14, .84, ZM-.615, ZM-.60); [i.box(HI('steel'), a-.08, a+.08, .92, .927, b-.08, b+.08) for a in (-7.2, -6.9) for b in (ZM-.45, ZM-.18)]
-    i.sol(HI('white'), -5.95, -5.25, .02, 1.78, ZM-.70, ZM-.02); i.box(HI('steel'), -5.88, -5.86, .75, 1.10, ZM-.74, ZM-.70); i.box(HI('dark'), -5.95, -5.25, 1.18, 1.195, ZM-.705, ZM-.695); i.box(w_, X0+.63, -6.0, 1.45, 2.15, ZM-.34, ZM-e)
-    # bathroom
-    i.sol(w_, X0+.05, X0+1.75, .02, .55, -1.92, -1.18); i.box(HI('mirror'), X0+.12, X0+1.68, .52, .56, -1.85, -1.25); i.sol(w_, X0+.03, X0+.70, .02, .40, -.60, -.22); i.sol(w_, X0+.03, X0+.22, .40, .80, -.62, -.20); i.sol(w_, -6.70, -6.20, .72, .84, -.12, .13); i.box(HI('mirror'), -6.75, -6.15, 1.15, 1.85, .125, .13)
+    s.box(P('red'), -6.6, -5.9, H+2.7 if storey2 else H+.4, (H+2.65 if storey2 else H)+2.75, Z0+1.2, Z0+1.8)
+    # ---- inside. The rooms come from interiors/layouts.py (lot_cottage, lot_house); here is the garage, and what belongs to the walls
+    c = HI('cream'); e = .012; i.sol(HI('white'), X0, 0, H-.02, H+.05, ZM+.12, Z1); i.sol(P('wall'), X0, 0, 0, FLOOR, ZM, Z1); g0 = -6.6 if storey2 else -3.2; g1 = g0+1.
+    gz = ZM+.12; i.wall('x', ZM, gz, X0, 0, [(g0, g1, 0, 2.1)], c, H); w_ = HI('white'); [i.wall(*q, w_, H, hit=False) for q in (('z', -e, 0, gz, Z1, [gd]), ('z', X0, X0+e, gz, Z1, []), ('x', Z1-e, Z1, X0, 0, gside))]
+    [i.box(w_, q, q+.06, 0, 2.17, ZM-.03, gz+.03) for q in (g0-.05, g1-.01)]; i.box(w_, g0, g1, 2.09, 2.17, ZM-.03, gz+.03); lz = Z0
     # garage: shelf, cabinet, bench
     cupboard(i, X0+.05, X0+.60, gz+.15, gz+1.45, 1.95, 'x+', 2, 'steel', 'counter'); [i.sol(HI('steel'), X0+.02, X0+.62, y, y+.04, gz+1.7, Z1-.10) for y in (.30, .95, 1.60)]; [i.sol(HI('dark'), X0+.02+a, X0+.07+a, 0, 1.9, b, b+.05) for a in (0, .55) for b in (gz+1.7, Z1-.15)]
     # light, switch, blinds while it is nobody's
-    for x, z in ((-2.2, lz+2.2), (-6.4, Z0+1.6), (-6.6, 1.3), (-7.1, -.9), (-2.2, .4)): lamp(i, x, z, H-.02)
+    LAMPS.extend([(-2.2, H-.47, lz+2.2), (-2.6, H+2.4, -3.) if storey2 else (-6.4, H-.47, Z0+1.6)])
     for x in (-6.4, -3.6): i.m.box('rigit_hi_lamp', x-.6, x+.6, H-.10, H-.03, mid-.08, mid+.08)
     LAMPS.insert(2, (-5., H-.5, mid))
     i.box(HI('steel'), -.03, -e, 1.15, 1.32, .30, .42); i.box(w_, -.05, -.03, 1.20, 1.27, .34, .38)
     bl = HI('sheet'); [k.box(bl, -.05, -.035, o[2]-.1, o[3]+.1, o[0]-.1, o[1]+.1) for o in front if o[2] > .1]; [k.box(bl, X0+.035, X0+.05, o[2]-.1, o[3]+.1, o[0]-.1, o[1]+.1) for o in back]; [k.box(bl, o[0]-.1, o[1]+.1, o[2]-.1, o[3]+.1, Z0+.035, Z0+.05) for o in side]; [k.box(bl, o[0]-.1, o[1]+.1, o[2]-.1, o[3]+.1, Z1-.05, Z1-.035) for o in gside]
+    if storey2: [k.box(bl, -.05, -.035, o[2]-.1, o[3]+.1, o[0]-.1, o[1]+.1) for o in up_]; [k.box(bl, X0+.035, X0+.05, o[2]-.1, o[3]+.1, o[0]-.1, o[1]+.1) for o in ub]; [k.box(bl, o[0]-.1, o[1]+.1, o[2]-.1, o[3]+.1, Z0+.035, Z0+.05) for o in us]
     sale(k, 4.6, -2.6); [q.write(out, f'rigit_home_{kind}'+t) for q, t in ((s, ''), (k, '_shut'), (i, '_in'))]
-    HOMES[kind] = dict(price=price, back=17.5, door=(.10, -.90), roll=[(.08, mid)], rollw=door_w, rollh=2.55, sign=(4.6, -2.6), bed=(X0+1.15, Z0+2.35), bedhead=(X0+.35, Z0+1.15), ward=(-5.95, -3.55), wardlook=(-5.95, -2.4), store=(X0+1.35, gz+.8), storelook=(X0+.3, gz+.8), light=(-.35, .36), box=(X0-T, T, Z0-T, Z1+T), size=(max(D, 8), max(-Z0, Z1)+2), drives=[(gd[0]-.3, gd[1]+.3)])
+    HOMES[kind] = dict(price=price, back=17.5, door=(.10, -.90), roll=[(.08, mid)], rollw=door_w, rollh=2.55, sign=(4.6, -2.6), rooms='lot '+kind, store=(X0+1.35, gz+.8), storelook=(X0+.3, gz+.8), light=(-.35, .36), box=(X0-T, T, Z0-T, Z1+T), size=(max(D, 8), max(-Z0, Z1)+2), drives=[(gd[0]-.3, gd[1]+.3)])
     HOMES[kind]['panels'] = rollup(door_w, 2.55, P('white'), kind, out)
 def sale(k, x, z): k.sol(P('white'), x-.05, x+.05, -.3, 1.75, z-.05, z+.05); k.box('rigit_sign_sale', x+.05, x+.08, .95, 1.60, z-.95, z+.95); k.box(P('white'), x-.02, x+.05, .90, 1.65, z-1.0, z+1.0); k.box('rigit_sign_sale', x-.06, x-.02, .95, 1.60, z-.95, z+.95)
 
@@ -197,6 +183,7 @@ def write_as(path):
     L += ['const int '+', '.join(f'HK_{k.upper()} = {i}' for i, k in enumerate(K))+';', 'const array<string> HK_ID = {'+', '.join(f'"{k}"' for k in K)+'}, HK_NAME = {'+', '.join(f'"{TITLE[k]}"' for k in K)+'};', 'const array<int> HK_PRICE = {'+', '.join(str(HOMES[k]['price']) for k in K)+'}, HK_ROLLS = {'+', '.join(str(len(HOMES[k]['roll'])) for k in K)+'}, HK_PANELS = {'+', '.join(str(HOMES[k]['panels']) for k in K)+'}, HK_SIDE = {'+', '.join(str(int(HOMES[k].get('sideroll', False))) for k in K)+'}, HK_PUBLIC = {'+', '.join(str(HOMES[k].get('public', 0)) for k in K)+'}, HK_TURN = {'+', '.join(str(HOMES[k].get('turn', 0)) for k in K)+'};']
     L += ['const array<float> HK_ROLLW = {'+', '.join('%.2ff' % HOMES[k]['rollw'] for k in K)+'}, HK_ROLLH = {'+', '.join('%.2ff' % HOMES[k]['rollh'] for k in K)+'};']
     for f in ('door', 'sign', 'bed', 'bedhead', 'ward', 'wardlook', 'store', 'storelook', 'light', 'counter', 'till', 'paint', 'air', 'out'): L.append(f'const array<vector3> HK_{f.upper()} = {{'+', '.join(v(HOMES[k].get(f)) for k in K)+'};')
+    L.append('const array<string> HK_ROOMS = {'+', '.join('"%s"' % HOMES[k].get('rooms', '') for k in K)+'};      // its rooms and what stands in them: tools/interiors/layouts.py')
     L.append('// lamps, three for each'); L.append('const array<vector3> HK_LAMP = {'+', '.join('vector3(%.2ff, %.2ff, %.2ff)' % tuple(q) for k in K for q in (HOMES[k]['lamps']+[(0, 0, 0)]*3)[:3])+'};')
     L.append('const array<vector3> HK_ROLL1 = {'+', '.join(v(HOMES[k]['roll'][0] if HOMES[k]['roll'] else None) for k in K)+'}, HK_ROLL2 = {'+', '.join(v(HOMES[k]['roll'][-1] if HOMES[k]['roll'] else None) for k in K)+'};'); L.append('const array<float> '+', '.join('HK_%s = {' % n+', '.join('%.2ff' % HOMES[k]['box'][i] for k in K)+'}' for i, n in enumerate(('X0', 'X1', 'Z0', 'Z1')))+';')
     open(path, 'w').write('\n'.join(L)+'\n')
@@ -276,19 +263,14 @@ def flats(out):
     for x, z, o in ((-3.3, -hz, 1), (-7.6, -hz, 1), (-7.6, hz, -1)): s.box(HI('door'), x, x+1., .02, 2.10, *sorted((z, z+o*.04))); s.box(HI('steel'), x+.86, x+.92, 1.0, 1.06, *sorted((z+o*.04, z+o*.09))); [s.box(W_, a, a+.07, 0, 2.19, *sorted((z, z+o*.03))) for a in (x-.07, x+1.)]
     [s.box(W_, a, b, y0, y1, hz-.03, hz+.15) for a, b, y0, y1 in ((-3.37, -3.3, 0, 2.19), (-2.3, -2.23, 0, 2.19), (-3.3, -2.3, 2.12, 2.19))]; [s.box(HI('steel'), -1.75+n*.24, -1.54+n*.24, 1.05+m*.24, 1.26+m*.24, -hz, -hz+.10) for n in range(4) for m in range(3)]; s.sol(HI('plant'), X0+.2, X0+.55, .4, 1.3, -.95, -.6); s.sol(HI('white'), X0+.2, X0+.55, .02, .4, -.95, -.6)
     for x in (-2.4, -8.2): s.box(W_, x-.24, x+.24, H-.06, H-.02, -.24, .24); s.m.box('rigit_gi_lamp' if False else 'rigit_hi_lamp', x-.2, x+.2, H-.10, H-.06, -.2, .2)
-    # the flat: one long room, bed at the back, bath in the corner
-    f0 = hz+.12; i.sol(HI('oak'), X0, 0, FLOOR, FLOOR+.004, f0, Z1); [i.wall(*q, c, H, hit=False) for q in (('z', -e, 0, f0, Z1, [o for o in front if o[2] < 2 and o[0] > 0]), ('z', X0, X0+e, f0, Z1, [(4.7, 6.2, .85, 2.15)]), ('x', Z1-e, Z1, X0, 0, [o for o in sd if o[2] < 2]), ('x', f0, f0+e, X0, 0, [d1]))]
-    i.wall('x', 3.70, 3.82, X0, -8.7, [], c, H); i.wall('z', -8.82, -8.70, f0, 3.82, [(2.3, 3.2, 0, 2.1)], c, H); i.box(HI('tile'), X0, -8.82, FLOOR+.004, FLOOR+.008, f0, 3.70); [i.box(W_, -8.85, -8.67, 0, 2.17, q, q+.06) for q in (2.25, 3.19)]; i.box(W_, -8.85, -8.67, 2.09, 2.17, 2.3, 3.2)
-    i.sol(W_, X0+.03, X0+.73, .02, .40, 1.75, 2.13); i.sol(W_, X0+.03, X0+.22, .40, .80, 1.73, 2.15); i.sol(W_, X0+.03, X0+1.0, .02, .10, 2.7, 3.68); i.box(HI('mirror'), X0+1.0, X0+1.02, .10, 1.95, 2.7, 3.68); i.sol(W_, -9.6, -9.1, .72, .84, f0+.02, f0+.42); i.box(HI('mirror'), -9.65, -9.05, 1.15, 1.85, f0+e, f0+.02)
-    bed(i, X0+.12, 6.75, 'x', 'sofa'); i.box(HI('carpet'), X0+.4, X0+3.4, FLOOR+.004, FLOOR+.014, 5.0, 8.6); i.sol(HI('oak'), X0+.05, X0+.50, .02, .50, 6.15, 6.60); cupboard(i, -8.3, -6.4, 1.42, 2.0, 2.1, 'z+', 3)
-    so = [(-5.2, -3.1, .02, .44, 7.95, 8.80), (-5.2, -3.1, .44, .88, 8.55, 8.82), (-5.2, -4.98, .44, .62, 7.95, 8.80), (-3.32, -3.1, .44, .62, 7.95, 8.80)]; [i.sol(HI('quilt'), *b) for b in so]; i.sol(HI('oak'), -4.7, -3.6, .36, .41, 6.7, 7.2); [i.sol(HI('oak'), a, a+.05, .02, .36, b, b+.05) for a in (-4.67, -3.68) for b in (6.73, 7.12)]; i.sol(HI('oak'), -5.0, -3.4, .02, .5, 4.9, 5.25); i.box(HI('dark'), -4.9, -3.5, .56, 1.3, 5.04, 5.09); i.box(HI('mirror'), -4.87, -3.53, .59, 1.27, 5.09, 5.095)
-    i.sol(W_, -.62, -e, .02, .88, 5.0, 8.4); i.box(HI('counter'), -.65, -e, .88, .92, 5.0, 8.4); [i.box(c, -.632, -.62, .14, .84, b, b+.62) for b in (5.05, 5.73, 7.1, 7.75)]; i.box(HI('steel'), -.52, -.14, .905, .925, 6.45, 6.95); i.sol(W_, -.72, -e, .02, 1.78, 4.25, 4.95); i.box(HI('oak'), -2.4, -1.5, .70, .75, 6.0, 6.9); [i.sol(HI('oak'), a, a+.06, .02, .70, b, b+.06) for a in (-2.36, -1.60) for b in (6.04, 6.80)]
+    # the flat: its rooms come from interiors/layouts.py (lot_flat)
+    f0 = hz+.12
     cupboard(i, -1.55, -.35, f0+.02, f0+.55, 1.9, 'z+', 2)
-    for x, z in ((-2.6, 5.2), (-7.4, 5.2), (-10.1, 2.6)): lamp(i, x, z, H-.02)
+    LAMPS.extend([(-2.6, H-.47, 5.2), (-7.4, H-.47, 5.2), (-10.1, H-.47, 2.6)])
     i.box(HI('steel'), -2.12, -2.0, 1.15, 1.32, f0+e, f0+.035); i.box(W_, -2.08, -2.04, 1.20, 1.27, f0+.035, f0+.055)
     [k.box(HI('sheet'), -.05, -.035, o[2]-.1, o[3]+.1, o[0]-.1, o[1]+.1) for o in front if o[2] < 2 and o[0] > 0]; [k.box(HI('sheet'), o[0]-.1, o[1]+.1, o[2]-.1, o[3]+.1, Z1-.05, Z1-.035) for o in sd if o[2] < 2]; k.box(HI('sheet'), X0+.035, X0+.05, .75, 2.25, 4.6, 6.3); k.box('rigit_sign_flat', -2.05, -1.35, 1.35, 1.85, hz-.02, hz-.005)
     [q.write(out, 'rigit_home_flats'+t) for q, t in ((s, ''), (k, '_shut'), (i, '_in'))]
-    HOMES['flats'] = dict(price=4600, back=D+5.5, door=(-3.3, hz+.04), turn=90, roll=[], rollw=0., rollh=3*F, sign=(-1.7, .75), bed=(X0+1.2, 6.3), bedhead=(X0+.37, 7.55), ward=(-7.35, 2.95), wardlook=(-7.35, 1.7), store=(-.95, 2.75), storelook=(-.95, 1.6), light=(-2.06, 1.75), box=(X0-T, T, hz, Z1+T), size=(D, 11.4), panels=0)
+    HOMES['flats'] = dict(price=4600, back=D+5.5, door=(-3.3, hz+.04), turn=90, roll=[], rollw=0., rollh=3*F, sign=(-1.7, .75), rooms='lot flat', store=(-.95, 2.75), storelook=(-.95, 1.6), light=(-2.06, 1.75), box=(X0-T, T, hz, Z1+T), size=(D, 11.4), panels=0)
 
 def build(out):
     pictures(out); materials(out); leaf(out)

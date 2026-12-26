@@ -8,7 +8,7 @@ from plan import *
 from kit import KIT, COL, NAMES, GLOW, TEX
 from atlas import TILES
 T0 = time.time(); F = lambda v, q: math.floor(v/q+1e-6)*q; C = lambda v, q: math.ceil(v/q-1e-6)*q
-KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse', 'walk-up']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease', 'door']
+KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse', 'walk-up', 'lot cottage', 'lot house', 'lot flat']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease', 'door']
 cache = {}; MISS = collections.Counter(); TWO = []
 def template(key, make):
     if key not in cache:
@@ -145,6 +145,13 @@ if __name__ == '__main__':
                 except ValueError: continue
                 lift = next(q for q in p.pts if q[0] == 'door')
                 if p.reach((lift[1], lift[2])): TL.append((kind, p)); break
+    for kind, f in L.LOTS.items():                         # behind the walls of build_homes.py; the first is what the place looks like, the others are more ways to furnish it
+        n = 0; first = None; fixed = lambda p: [q for _, l in p.levels for q in l.props if not KIT[q[0]]['move']]
+        for t in range(200):
+            try: p = f(400+t)
+            except ValueError: continue
+            if p.reach(p.start) and all(q.reach(q.start) for _, q in p.levels[1:]) and n < 4 and (first is None or fixed(p) == first): TL.append((kind, p)); n += 1; first = first or fixed(p)
+        assert n == 4, (kind, n)
     print(' upstairs: %d plans' % (len(TL)-n0)); assert len(TL) < 65536
     # and a list of the towers people live in, for the map
     lease = [(names[nm], O, y0, ex, z, x) for O, ex, y0, S, rest, first, cnt in BLD for t, x, z, f, nm in INST[first:first+cnt] if TL[t][0] == 'leasing']; T__ = set(TALL_.values()); big = [q for q in lease if q[0] in T__]

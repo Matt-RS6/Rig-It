@@ -215,8 +215,12 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 toRoom(int, vector3 &in)", asMETHOD(GameScript, toRoom), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 fromRoom(int, vector3 &in)", asMETHOD(GameScript, fromRoom), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "float roomYaw(int)", asMETHOD(GameScript, roomYaw), asCALL_THISCALL); ROR_ASSERT(result >= 0);
-    result = engine->RegisterObjectMethod("GameScriptClass", "int addHomeRoom(vector3 &in, float, const string &in, const string &in)", asMETHOD(GameScript, addHomeRoom), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int addHomeRoom(const string &in, vector3 &in, float)", asMETHOD(GameScript, addHomeRoom), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "string furnitureLike(const string &in, int)", asMETHOD(GameScript, furnitureLike), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setRoomLight(int, bool)", asMETHOD(GameScript, setRoomLight), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "string seenRoomPiece(int, vector3 &in, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, seenRoomPiece), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "vector3 wallAhead(int, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, wallAhead), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "vector3 wallAheadOut()", asMETHOD(GameScript, wallAheadOut), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 seenSeat(vector3 &in, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, seenSeat), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 seenSeatLook()", asMETHOD(GameScript, seenSeatLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setPersonSitting(bool, vector3 &in, float)", asMETHOD(GameScript, setPersonSitting), asCALL_THISCALL); ROR_ASSERT(result >= 0);

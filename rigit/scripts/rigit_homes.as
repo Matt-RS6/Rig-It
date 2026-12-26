@@ -4,6 +4,7 @@
 
 class Place
 {
+    int room = -1;                  // its rooms: engine, gameplay/Interiors; what stands in them: rigit_furn.as
     int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false, guest = false, went = false; vector3 wasAt; float wasYaw = 0.f;
     float swing = 0.f; array<float> up = {0.f, 0.f}, upTo = {0.f, 0.f}; array<Ogre::SceneNode@> pan, leaf; array<string> store;
     vector3 p(float x, float z, float h = 0.f) { float a = yaw * 0.0174533f; return vector3(at.x + x * cos(a) + z * sin(a), at.y + h, at.z - x * sin(a) + z * cos(a)); }
@@ -32,6 +33,7 @@ void addHome(int kind, vector3 at, float yaw, string town, int price, string she
 {
     Place a; a.kind = kind; a.at = at; a.yaw = yaw; a.town = town; a.price = price; a.pub = HK_PUBLIC[kind] == 1; string k = town + "/" + HK_ID[kind]; int n = 0; for (uint i = 0; i < homes.length(); i++) if (homes[i].id.findFirst(k + "/") == 0) n++; a.id = k + "/" + n;
     if (shell == "") game.placeObject("rigit_home_" + HK_ID[kind], a.id, at, yaw);
+    if (HK_ROOMS[kind] != "") a.room = game.addHomeRoom(HK_ROOMS[kind], at + vector3(0, 0.02f, 0), yaw - 90.f);
     homes.insertLast(a);
 }
 /// The first time you come near: doors, blinds and, if it's yours, everything inside
@@ -198,14 +200,14 @@ void offerHomes()
         }
     }
 }
-string aboutHome(int kind) { return kind == HK_COTTAGE ? "Bed, wardrobe, kitchen, one-car garage" : kind == HK_HOUSE ? "Bed, wardrobe, big living room, two-car garage" : kind == HK_GARAGE ? "Room for one truck, bench, shelf, cabinet" : kind == HK_FLATS ? "One room, bed, wardrobe, cabinet and a kitchen. No garage" : kind == HK_WAREHOUSE ? "Two big doors, racks for a hundred parts" : "A hall right behind the garage, with its own driveway"; }
+string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, bench, shelf, cabinet" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors, racks for a hundred parts" : "A hall right behind the garage, with its own driveway"; }
 bool homeAction(string id)
 {
     if (id.findFirst("home:") != 0) return false; array<string>@ f = id.split(":"); Place@ a = homes[parseInt(f[1])]; string w = f[2];
     if (w == "buy") buyHome(a);
     else if (w == "door") { a.open = !a.open; vector3 h = a.dp(0.9f, 0.f, 1.03f); game.personTouch(h, 0.6f); if (a.open) play("door_open", h, 0.6f); }
     else if (w.findFirst("roll") == 0) { int d = parseInt(w.substr(4)); a.upTo[d] = a.upTo[d] > 0.5f ? 0.f : 1.f; play("switch", pos, 0.5f); }
-    else if (w == "light") { a.light = !a.light; play("switch", a.p(HK_LIGHT[a.kind], 1.24f), 0.9f); game.personTouch(a.p(HK_LIGHT[a.kind].x + 0.3f, HK_LIGHT[a.kind].z, 1.24f), 0.6f); saveSoon(); }
+    else if (w == "light") { a.light = !a.light; if (a.room >= 0) game.setRoomLight(a.room, a.light); play("switch", a.p(HK_LIGHT[a.kind], 1.24f), 0.9f); game.personTouch(a.p(HK_LIGHT[a.kind].x + 0.3f, HK_LIGHT[a.kind].z, 1.24f), 0.6f); saveSoon(); }
     else if (w == "ward") { wardSpot = a.p(HK_WARD[a.kind], 0.03f); wardFront = a.p(HK_WARD[a.kind]) - a.p(HK_WARDLOOK[a.kind]); @wardHome = a; openWardrobe(); }
     else if (w == "sleep") { vector3 b = HK_BEDHEAD[a.kind]; float sd = HK_BED[a.kind].z > b.z ? 1.f : -1.f; bedFoot = a.p(b.x + 1.62f, b.z + 0.38f * sd, 0.67f); bedDir = a.p(-1, 0) - a.p(0, 0); bedSide = a.p(0, sd) - a.p(0, 0); startNap(1, null); }
     else if (w == "store") { @stored = a.store; play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
@@ -226,8 +228,9 @@ void openCounter(Place@ a)
 }
 void buyHome(Place@ a)
 {
-    if (money < a.price) { bad("That's " + cash(a.price) + ". You have " + cash(money)); return; }
-    money -= a.price; a.mine = true; play("cash"); saveSoon(); buildHome(a); furnish(a); showHome(a); plP.resize(0); good(a.annex ? "Those boards come right off. The hall behind them is yours" : "It's yours. The " + a.name() + ", keys and all");
+    if (a.room >= 0 && furnWant < 0) { @buyPlace = a; askFurnished(a.name(), a.price); return; } float cost = floor(a.price * (furnWant == 1 ? 1.f + FURNISHED : 1.f) + 0.5f);
+    if (money < cost) { bad("That's " + cash(cost) + ". You have " + cash(money)); return; }
+    money -= cost; a.mine = true; play("cash"); saveSoon(); if (a.room >= 0) lotNest(a, furnWant == 1); buildHome(a); furnish(a); showHome(a); plP.resize(0); good(a.annex ? "Those boards come right off. The hall behind them is yours" : "It's yours. The " + a.name() + ", keys and all");
 }
 
 // ---------------------------------------------------------------- saved by town and kind: the lots may move when the map changes

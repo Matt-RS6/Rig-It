@@ -42,7 +42,7 @@ class G:
 def piece(mid=False, var=1):
     def deco(f):
         for v in range(var):
-            g = G(f.__name__ in MOVABLE); r = random.Random(f.__name__+str(v)); f(g, r) if f.__code__.co_argcount == 2 else f(g); P = [p for _, q in g.q for p in q]; lo = [min(p[k] for p in P) for k in range(3)]; hi = [max(p[k] for p in P) for k in range(3)]
+            g = G(f.__name__ in MOVABLE); g.v = v; r = random.Random(f.__name__+str(v)); f(g, r) if f.__code__.co_argcount == 2 else f(g); P = [p for _, q in g.q for p in q]; lo = [min(p[k] for p in P) for k in range(3)]; hi = [max(p[k] for p in P) for k in range(3)]
             KIT[f.__name__+(str(v) if v else '')] = dict(q=g.q, hit=g.hit, lo=lo, hi=hi, mid=mid, var=var, move=g.full, seats=SEATS.get(f.__name__, ()))
         return f
     return deco
@@ -59,16 +59,16 @@ def goods(g, r, x0, x1, y, h, z0, z1, cols=STUFF, w=(.10, .26), fill=.93, skip='
 # ---------------------------------------------------------------- at home
 def _sofa(g, w, c, c2):
     g.box(c, -w/2, w/2, .08, .42, .05, .88, True); g.box(c, -w/2, w/2, .42, .86, 0, .24, True); [g.box(c, *b, .42, .62, 0, .88) for b in ((-w/2, -w/2+.18), (w/2-.18, w/2))]; n = 3 if w > 1.8 else 2 if w > 1.2 else 1; k = (w-.40)/n; [g.box(c2, -w/2+.2+i*k+.01, -w/2+.2+(i+1)*k-.01, .42, .54, .24, .86, skip='d') for i in range(n)]
-@piece(var=4)
-def sofa(g, r): c = r.choice((('teal', 'sky'), ('brick', 'rose'), ('olive', 'beige'), ('navy', 'blue'), ('beige', 'cream'))); _sofa(g, 2.05, *c)
-@piece(var=3)
-def armchair(g, r): c = r.choice((('teal', 'sky'), ('brick', 'rose'), ('walnut', 'tan'), ('olive', 'beige'))); _sofa(g, .95, *c)
+@piece(var=5)
+def sofa(g, r): c = (('teal', 'sky'), ('brick', 'rose'), ('olive', 'beige'), ('navy', 'blue'), ('beige', 'cream'))[g.v]; _sofa(g, 2.05, *c)
+@piece(var=5)
+def armchair(g, r): c = (('teal', 'sky'), ('brick', 'rose'), ('olive', 'beige'), ('navy', 'blue'), ('beige', 'cream'))[g.v]; _sofa(g, .95, *c)
 @piece(mid=True)
 def coffee_table(g): g.box('oak', -.55, .55, .36, .41, -.30, .30, True); g.legs('oak', -.52, .52, -.27, .27, .36); g.box('paper', -.2, .08, .41, .425, -.1, .1, skip='d'); g.box('red', .22, .30, .41, .50, .05, .13, skip='d')
 @piece(var=2)
 def tv(g, r): g.box('walnut', -.70, .70, .05, .48, .02, .46, True); g.box('dark', -.45, .45, .48, 1.08, .06, .40); g.box('screen' if r.random() < .5 else 'dgrey', -.38, .28, .55, 1.02, .40, .405, skip='bdulr'); [g.box('steel', .33, .38, y, y+.04, .40, .42) for y in (.65, .75)]
 @piece(mid=True, var=4)
-def rug(g, r): a, b = r.choice((('brick', 'beige'), ('navy', 'cream'), ('olive', 'tan'), ('rose', 'cream'))); g.box(a, -1.2, 1.2, 0, .012, -.8, .8, skip='dlrfb'); g.box(b, -1.05, 1.05, .012, .016, -.65, .65, skip='dlrfb'); g.box(a, -.85, .85, .016, .02, -.45, .45, skip='dlrfb')
+def rug(g, r): a, b = (('brick', 'beige'), ('navy', 'cream'), ('olive', 'tan'), ('rose', 'cream'))[g.v]; g.box(a, -1.2, 1.2, 0, .012, -.8, .8, skip='dlrfb'); g.box(b, -1.05, 1.05, .012, .016, -.65, .65, skip='dlrfb'); g.box(a, -.85, .85, .016, .02, -.45, .45, skip='dlrfb')
 @piece(var=3)
 def bookshelf(g, r):
     [g.box('oak', *b) for b in ((-.5, -.46, 0, 1.95, 0, .30), (.46, .5, 0, 1.95, 0, .30), (-.46, .46, 1.91, 1.95, 0, .30))]; g.box('walnut', -.46, .46, 0, 1.91, 0, .02, skip='bdulr'); g.solid(-.5, .5, 0, 1.95, 0, .30)
@@ -77,7 +77,7 @@ def bookshelf(g, r):
 def floor_lamp(g): g.bar('dark', 0, 0, 0, .03, .14, 8); g.bar('dark', 0, 0, .03, 1.45, .015, 5); g.bar('lamp', 0, 0, 1.45, 1.72, .17, 8)
 @piece(mid=True, var=3)
 def plant(g, r):
-    g.bar(r.choice(('brick', 'white', 'dgrey')), 0, 0, 0, .34, .17, 8); g.bar('soil', 0, 0, .34, .345, .15, 8); g.solid(-.16, .16, 0, 1., -.16, .16)
+    g.bar(('brick', 'white', 'dgrey')[g.v], 0, 0, 0, .34, .17, 8); g.bar('soil', 0, 0, .34, .345, .15, 8); g.solid(-.16, .16, 0, 1., -.16, .16)
     for k in range(9): a = k*2.4; h = r.uniform(.7, 1.35); d = r.uniform(.14, .34); x, z = d*math.cos(a), d*math.sin(a); nx, nz = -math.sin(a)*.07, math.cos(a)*.07; g.quad('leaf', (nx*.3, .34, nz*.3), (-nx*.3, .34, -nz*.3), (x-nx, h, z-nz), (x+nx, h, z+nz)); g.quad('green', (-nx*.3, .34, -nz*.3), (nx*.3, .34, nz*.3), (x+nx, h, z+nz), (x-nx, h, z-nz))
 def _chair(g, c, x, z, a):
     """a: 0 looks at +z, 1 +x, 2 -z, 3 -x"""
@@ -85,7 +85,7 @@ def _chair(g, c, x, z, a):
     f = [lambda p: p, lambda p: (p[2], p[1], -p[0]), lambda p: (-p[0], p[1], -p[2]), lambda p: (-p[2], p[1], p[0])][a]; g.q += [(k, tuple((f(p)[0]+x, p[1], f(p)[2]+z) for p in q)) for k, q in s.q]
 @piece(mid=True, var=3)
 def dining(g, r):
-    c = r.choice(('oak', 'pine', 'walnut')); g.box(c, -.75, .75, .72, .76, -.42, .42, True); g.legs(c, -.70, .70, -.37, .37, .72, .06); [_chair(g, c, x, z, a) for x, z, a in ((-.36, -.62, 0), (.36, -.62, 0), (-.36, .62, 2), (.36, .62, 2))]; g.solid(-.6, .6, 0, .9, -.78, .78); g.bar('white', 0, 0, .76, .84, .13, 8); g.box('red', -.04, .04, .84, .90, -.04, .04, skip='d')
+    c = ('oak', 'pine', 'walnut')[g.v]; g.box(c, -.75, .75, .72, .76, -.42, .42, True); g.legs(c, -.70, .70, -.37, .37, .72, .06); [_chair(g, c, x, z, a) for x, z, a in ((-.36, -.62, 0), (.36, -.62, 0), (-.36, .62, 2), (.36, .62, 2))]; g.solid(-.6, .6, 0, .9, -.78, .78); g.bar('white', 0, 0, .76, .84, .13, 8); g.box('red', -.04, .04, .84, .90, -.04, .04, skip='d')
     [g.box('paper', x-.13, x+.13, .76, .765, z-.10, z+.10, skip='dlrfb') for x in (-.36, .36) for z in (-.25, .25)]
 def _low(g, c, x0, x1, n):                               # kitchen cupboards with a worktop
     g.box('dark', x0, x1, 0, .08, 0, .54, skip='bdu'); g.box(c, x0, x1, .08, .88, 0, .58, skip='bd'); g.box('dgrey', x0-.01, x1+.01, .88, .92, 0, .62, skip='b'); k = (x1-x0)/n
@@ -99,22 +99,30 @@ def kitchenette(g):
     _low(g, 'white', -.7, .7, 2); g.solid(-.7, .7, 0, .92, 0, .62); g.box('steel', -.25, .25, .921, .925, .12, .50, skip='dlrfb'); g.bar('chrome', 0, .08, .92, 1.14, .015, 5); g.box('white', -.7, .7, 1.42, 2.05, 0, .32, skip='b'); [g.box('cream', a, a+.66, 1.45, 2.02, .32, .33, skip='b') for a in (-.68, .02)]
 @piece()
 def stove(g): g.box('white', -.38, .38, 0, .92, 0, .62, True, 'bd'); g.box('white', -.38, .38, .92, 1.12, 0, .08, skip='b'); g.box('dark', -.28, .28, .25, .62, .62, .625, skip='b'); [g.bar('dark', x, z, .92, .935, .09, 8) for x in (-.18, .18) for z in (.20, .46)]; [g.box('dark', x, x+.04, .98, 1.02, .08, .10) for x in (-.3, -.2, .16, .26)]; g.box('chrome', -.28, .28, .67, .69, .62, .65)
-@piece(var=2)
-def fridge(g, r): c = r.choice(('white', 'cream', 'sky')); g.box(c, -.38, .38, 0, 1.75, 0, .68, True, 'bd'); g.box('dgrey', -.38, .38, 1.22, 1.235, .68, .682, skip='b'); g.box('chrome', .27, .30, .75, 1.15, .68, .72); g.box('chrome', .27, .30, 1.30, 1.55, .68, .72); [g.box(k, x, x+.08, y, y+.10, .68, .684, skip='b') for k, x, y in (('paper', -.2, .95), ('yellow', -.05, 1.0), ('red', -.25, 1.4))]
+@piece(var=3)
+def fridge(g, r): c = ('white', 'cream', 'sky')[g.v]; g.box(c, -.38, .38, 0, 1.75, 0, .68, True, 'bd'); g.box('dgrey', -.38, .38, 1.22, 1.235, .68, .682, skip='b'); g.box('chrome', .27, .30, .75, 1.15, .68, .72); g.box('chrome', .27, .30, 1.30, 1.55, .68, .72); [g.box(k, x, x+.08, y, y+.10, .68, .684, skip='b') for k, x, y in (('paper', -.2, .95), ('yellow', -.05, 1.0), ('red', -.25, 1.4))]
 def _bed(g, r, w, c):
     g.box('walnut', -w/2-.03, w/2+.03, 0, 1.0, 0, .06, True); g.box('walnut', -w/2, w/2, .10, .28, .06, 2.05); g.box('sheet', -w/2+.02, w/2-.02, .28, .52, .06, 2.03); g.solid(-w/2, w/2, 0, .56, 0, 2.05); g.box(c, -w/2-.02, w/2+.02, .30, .56, .72, 2.07); n = 2 if w > 1.3 else 1; k = w/n; [g.box('pillow', -w/2+i*k+.08, -w/2+(i+1)*k-.08, .52, .64, .12, .52, skip='d') for i in range(n)]; g.box('sheet', -w/2-.02, w/2+.02, .56, .575, .72, .98, skip='d')
 @piece(var=4)
-def bed2(g, r): _bed(g, r, 1.55, r.choice(('navy', 'brick', 'olive', 'teal', 'rose', 'tan')))
+def bed2(g, r): _bed(g, r, 1.55, ('navy', 'brick', 'olive', 'teal')[g.v])
 @piece(var=3)
-def bed1(g, r): _bed(g, r, .95, r.choice(('navy', 'red', 'green', 'sky', 'pink', 'orange')))
+def bed1(g, r): _bed(g, r, .95, ('red', 'green', 'sky')[g.v])
 @piece()
 def nightstand(g): g.box('walnut', -.22, .22, 0, .50, 0, .38, True, 'bd'); g.box('oak', -.18, .18, .28, .45, .38, .39, skip='b'); g.bar('dark', 0, .19, .50, .66, .03, 5); g.bar('lamp', 0, .19, .66, .82, .10, 8)
-@piece(var=2)
-def wardrobe(g, r): c = r.choice(('oak', 'walnut', 'white')); g.box(c, -.75, .75, 0, 2.05, 0, .58, True, 'bd'); [g.box('oak' if c != 'oak' else 'pine', x, x+.70, .10, 1.98, .58, .595, skip='b') for x in (-.72, .02)]; [g.box('steel', x, x+.02, .95, 1.15, .595, .62) for x in (-.08, .06)]
+@piece(var=3)
+def wardrobe(g, r): c = ('oak', 'walnut', 'white')[g.v]; g.box(c, -.75, .75, 0, 2.05, 0, .58, True, 'bd'); [g.box('oak' if c != 'oak' else 'pine', x, x+.70, .10, 1.98, .58, .595, skip='b') for x in (-.72, .02)]; [g.box('steel', x, x+.02, .95, 1.15, .595, .62) for x in (-.08, .06)]
 @piece()
 def dresser(g): g.box('oak', -.60, .60, .06, .85, 0, .48, True, 'bd'); [g.box('pine', x, x+.54, y, y+.21, .48, .49, skip='b') for x in (-.57, .03) for y in (.10, .35, .60)]; [g.box('dark', x, x+.08, y, y+.02, .49, .51) for x in (-.34, .26) for y in (.20, .45, .70)]; g.box('mirror', -.35, .35, .95, 1.65, .01, .03, skip='b'); g.box('gold', -.38, .38, .92, 1.68, 0, .01, skip='b')
 @piece(var=2)
-def desk(g, r): c = r.choice(('oak', 'pine')); g.box(c, -.65, .65, .70, .74, 0, .60, True); g.box(c, -.63, -.25, .05, .70, .05, .55, skip='u'); g.box(c, .58, .63, 0, .70, .05, .55, skip='u'); g.box('dark', -.5, -.2, .74, .90, .15, .40); _chair(g, 'dark', .15, .85, 2); g.solid(-.1, .4, 0, .9, .62, 1.05); g.box('paper', .1, .32, .74, .75, .2, .48, skip='d'); g.bar('green', .48, .15, .74, 1.02, .03, 5); g.bar('lamp', .48, .15, 1.02, 1.12, .09, 7)
+def desk(g, r): c = ('oak', 'pine')[g.v]; g.box(c, -.65, .65, .70, .74, 0, .60, True); g.box(c, -.63, -.25, .05, .70, .05, .55, skip='u'); g.box(c, .58, .63, 0, .70, .05, .55, skip='u'); g.box('dark', -.5, -.2, .74, .90, .15, .40); _chair(g, 'dark', .15, .85, 2); g.solid(-.1, .4, 0, .9, .62, 1.05); g.box('paper', .1, .32, .74, .75, .2, .48, skip='d'); g.bar('green', .48, .15, .74, 1.02, .03, 5); g.bar('lamp', .48, .15, 1.02, 1.12, .09, 7)
+@piece()
+def closet(g):
+    """the storage closet every home has"""
+    g.box('white', -.62, .62, 0, 2.18, 0, .56, True, 'b'); g.box('cream', -.66, .66, 2.18, 2.24, 0, .60, skip='b')
+    for x in (-.58, .01):
+        g.box('cream', x, x+.57, .06, 2.12, .56, .58, skip='b')
+        for i in range(17): g.box('white', x+.07, x+.50, .16+i*.112, .16+i*.112+.07, .58, .592, skip='bd')
+    [g.box('chrome', x, x+.02, .95, 1.13, .58, .62) for x in (-.05, .04)]
 @piece(mid=True)
 def chair(g): _chair(g, 'oak', 0, 0, 0); g.solid(-.2, .2, 0, .5, -.2, .2)
 @piece()
@@ -128,7 +136,7 @@ def washer(g): g.box('white', -.34, .34, 0, .92, 0, .62, True, 'bd'); g.box('whi
 RISE, RUN, STEPS = 2.9/14, .24, 13                       # a flight: 13 steps, the floor above is the 14th. y is stretched to the storey by nobody: storeys are 2.9
 def _flight(g, w, closed):
     """its top at z = 0, the first step at z = STEPS*RUN"""
-    L = STEPS*RUN; h = w/2
+    L = STEPS*RUN; h = w/2-.01                             # a hair off the wall
     for i in range(1, STEPS+1):
         y, z1 = i*RISE, L-(i-1)*RUN; z0 = z1-RUN; g.box('oak', -h+.03, h-.03, y-.035, y, z0, z1+.02, skip='b' if closed else ''); g.box('cream', -h+.03, h-.03, y-RISE, y-.035, z1-.02, z1, skip='udlr' if closed else 'udlr'); g.solid(-h, h, 0 if closed else max(0, y-.20), y, z0, z1)
         for x, s_ in ((-h, 1), (h, -1)):                  # the cheeks, down to the floor or a board along the steps
@@ -140,7 +148,7 @@ def _flight(g, w, closed):
 @piece(mid=True)
 def flight(g):
     _flight(g, .95, True); L = STEPS*RUN
-    for s_ in (-1, 1): x = s_*.475; q = sorted((x, x+s_*.012)); g.box('oak', *q, .02, 1.52, .16, .90, skip='b'); k = sorted((x, x+s_*.045)); g.box('chrome', *k, .82, .92, .78, .81)       # the closet under it
+    for s_ in (-1, 1): x = s_*.465; q = sorted((x, x+s_*.008)); g.box('oak', *q, .02, 1.52, .16, .90, skip='b'); k = sorted((x, x+s_*.045)); g.box('chrome', *k, .82, .92, .78, .81)       # the closet under it
 @piece(mid=True)
 def flight_up(g): _flight(g, .95, False)
 @piece(mid=True)
@@ -151,7 +159,19 @@ def railing(g):
 def fireplace(g): g.box('brick', -.85, -.45, 0, 1.15, 0, .42, True, 'bd'); g.box('brick', .45, .85, 0, 1.15, 0, .42, True, 'bd'); g.box('brick', -.45, .45, .75, 1.15, 0, .42, True, 'b'); g.box('black', -.45, .45, 0, .75, 0, .05, skip='bdulr'); g.box('walnut', -.95, .95, 1.15, 1.23, 0, .50, True); g.box('brick', -.55, .55, 1.23, 2.6, 0, .28, skip='bdu'); g.log('walnut', -.30, .28, .10, .22, .07, 6); g.log('oak', -.24, .30, .21, .24, .06, 6); g.box('orange', -.12, .10, .24, .40, .16, .18); g.box('gold', -.7, -.6, 1.23, 1.45, .18, .28); g.box('blue', .55, .67, 1.23, 1.38, .16, .28)
 @piece(var=5)
 def picture(g, r):
-    w, h = r.choice(((.7, .5), (.5, .65), (.9, .55))); g.box(r.choice(('gold', 'walnut', 'dark')), -w/2-.04, w/2+.04, 1.35, 1.43+h, 0, .025, skip='b'); a, b, c = r.choice((('sky', 'green', 'tan'), ('orange', 'navy', 'dark'), ('sky', 'blue', 'cream'), ('pink', 'purple', 'dgreen'))); g.box(a, -w/2, w/2, 1.39+h*.45, 1.39+h, .025, .027, skip='b'); g.box(b, -w/2, w/2, 1.39+h*.18, 1.39+h*.45, .025, .028, skip='b'); g.box(c, -w/2, w/2, 1.39, 1.39+h*.18, .025, .029, skip='b')
+    """mountains, the sea at night, blocks of color, flowers, a red truck"""
+    w, h = ((.9, .55), (.9, .55), (.5, .65), (.5, .65), (.7, .5))[g.v]; y = 1.39; g.box(('walnut', 'dark', 'dark', 'gold', 'walnut')[g.v], -w/2-.04, w/2+.04, y-.04, y+.04+h, 0, .025, skip='b'); k = [.026]
+    def poly(c, *p): k[0] += .0008; P = [(-w/2+u*w, y+v*h, k[0]) for u, v in p]; g.quad(c, *P)
+    full = ((0, 0), (1, 0), (1, 1), (0, 1))
+    if g.v == 0: poly('sky', *full); poly('yellow', (.72, .74), (.80, .68), (.88, .74), (.80, .88)); poly('blue', (0, .25), (.55, .25), (.30, .85), (.22, .70)); poly('navy', (.35, .22), (1, .22), (.78, .62), (.66, .78)); poly('white', (.24, .70), (.35, .70), (.30, .85), (.29, .85)); poly('dgreen', (0, 0), (1, 0), (1, .30), (0, .26))
+    elif g.v == 1: poly('navy', *full); poly('paper', (.60, .66), (.68, .58), (.76, .66), (.68, .82)); poly('blue', (0, 0), (1, 0), (1, .42), (0, .42)); [poly('sky', (.68-q, y_), (.68+q, y_), (.68+q*.8, y_+.03), (.68-q*.8, y_+.03)) for q, y_ in ((.05, .34), (.08, .24), (.12, .13))]; poly('dark', (.12, .38), (.38, .38), (.42, .46), (.08, .46)); poly('white', (.25, .48), (.40, .48), (.25, .84), (.25, .84))
+    elif g.v == 2: poly('cream', *full); poly('orange', (.08, .55), (.60, .55), (.60, .93), (.08, .93)); poly('teal', (.40, .10), (.92, .10), (.92, .62), (.40, .62)); poly('dark', (.08, .08), (.30, .08), (.30, .44), (.08, .44)); poly('yellow', (.66, .70), (.92, .70), (.92, .93), (.66, .93))
+    elif g.v == 3:
+        poly('beige', *full); poly('walnut', (0, 0), (1, 0), (1, .22), (0, .22)); poly('teal', (.40, .14), (.60, .14), (.66, .42), (.34, .42))
+        for u, v, c in ((.30, .70, 'red'), (.52, .82, 'pink'), (.72, .68, 'yellow')): poly('dgreen', (.49, .40), (.52, .40), (u+.015, v), (u-.015, v)); poly(c, (u-.10, v), (u, v-.075), (u+.10, v), (u, v+.075)); poly('cream', (u-.035, v), (u, v-.027), (u+.035, v), (u, v+.027))
+    else:
+        poly('sky', *full); poly('tan', (0, 0), (1, 0), (1, .34), (0, .34)); poly('red', (.12, .30), (.88, .30), (.88, .52), (.12, .52)); poly('red', (.42, .52), (.66, .52), (.62, .76), (.44, .76)); poly('sheet', (.46, .54), (.62, .54), (.60, .71), (.47, .71))
+        for u in (.27, .74): poly('dark', *[(u+.085*math.cos(a), .28+.12*math.sin(a)) for a in (-2.6, -.54, .54, 2.6)]); poly('dark', *[(u+.07*math.cos(a), .28+.10*math.sin(a)) for a in (-1.9, -1.2, 1.2, 1.9)]); poly('steel', *[(u+.035*math.cos(a), .28+.05*math.sin(a)) for a in (-2.4, -.7, .7, 2.4)])
 @piece()
 def stairs(g):                                           # up to a door that is shut
     n = 11

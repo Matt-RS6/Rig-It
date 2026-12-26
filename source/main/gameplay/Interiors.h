@@ -15,6 +15,7 @@
 #include "Application.h"
 #include "ForwardDeclarations.h"
 
+#include <OgreRay.h>
 #include <OgreVector2.h>
 #include <OgreVector3.h>
 #include <array>
@@ -73,10 +74,13 @@ public:
     Ogre::Vector3 FurnitureSize(std::string const& piece, bool low) const;      //!< lowest or highest corner; the back of a piece is at z = 0
     bool          FurnitureFits(std::string const& piece, Ogre::Vector3 const& at, float yaw) const;                //!< world
     void          ShowFurniture(std::string const& piece, Ogre::Vector3 const& at, float yaw, int state);           //!< the piece in your hands: 0 none, 1 fits, 2 does not
+    std::string   SeenPiece(int room, Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach) const;   //!< like SeenThing(), but his own things too, and where it stands: "bed2 x y z yaw" in the frame of the room
+    Ogre::Vector3 WallAhead(int room, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach, Ogre::Vector3& out) const;             //!< where on a wall one looks, and which way that wall faces; zero = none
     Ogre::Vector3 ToRoom(int room, Ogre::Vector3 const& world) const;
     Ogre::Vector3 FromRoom(int room, Ogre::Vector3 const& local) const;
     float         RoomYaw(int room) const;
-    int           AddHome(Ogre::Vector3 const& at, float yaw, std::string const& rooms, std::string const& lamps);   //!< the inside of a place that is not in the file, "x0 x1 z0 z1 height floor;" and "x y z;"
+    int           AddHome(std::string const& kind, Ogre::Vector3 const& at, float yaw);      //!< rooms behind walls that build_homes.py made: the first plan of this kind
+    std::string   FurnitureLike(std::string const& kind, int nth) const;        //!< what stands in the nth plan of this kind
     void          SetRoomLight(int room, bool on);
     Ogre::Vector3 SeatAt(Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach, Ogre::Vector3& look) const;       //!< a place to sit under the crosshair and which way one looks from there; zero = none
 
@@ -119,6 +123,8 @@ private:
     std::vector<std::vector<Ogre::Vector3>> LampsOf(int unit) const;
     static int    RoomIn(Plan const& p, float x, float y, float z);
     int           PieceOf(std::string const& name) const;
+    float         HitPiece(Piece const& p, Ogre::Ray const& ray) const;
+    std::string   ListOf(Plan const& p) const;
     void          ModelDoors(Live& l, LiveUnit& u);
     void          Steps(Live& l, Door const& d);
     float         Ground(Ogre::Vector3 const& at, float below) const;

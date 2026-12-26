@@ -14,9 +14,14 @@ HOUSE, SHOPF, SLIDE, SWING, ROLL, BARN, WINDOW, STAIN, PORCH = 1, 2, 3, 4, 5, 6,
 R4 = (lambda x, z: (x, z), lambda x, z: (z, -x), lambda x, z: (-x, -z), lambda x, z: (-z, x)); SIDE_K = dict(f=0, l=1, b=2, r=3)
 IW = .12
 class Plan:
-    def __init__(s, seed): s.r = random.Random(seed); s.rooms = []; s.props = []; s.pts = []; s.lamps = []; s.opens = []; s.rects = []; s.keep = []; s.extra = []; s.links = []; s.thru = []; s.levels = [(0., s)]; s.cutf = []; s.cutc = []; s.block = []       # cutf, cutc: holes in the floor and in the ceiling for stairs
+    def __init__(s, seed, given=None):
+        """given: windows and doors that somebody else has made, [(side, where the wall is, from, to, sill, top)]. cutf, cutc: holes in the floor and in the ceiling, for stairs"""
+        s.given = given; s.r = random.Random(seed); s.rooms = []; s.props = []; s.pts = []; s.lamps = []; s.opens = []; s.rects = []; s.keep = []; s.extra = []; s.links = []; s.thru = []; s.levels = [(0., s)]; s.cutf = []; s.cutc = []; s.block = []
     def room(s, x0, x1, z0, z1, h, floor='oakfloor', wall='cream', ceil='ceil', wains=None, lamps=None):
         s.rooms.append(dict(b=(x0, x1, z0, z1), h=h, floor=floor, wall=wall, ceil=ceil, wains=wains, holes=dict(f=[], b=[], l=[], r=[]))); k = len(s.rooms)-1
+        for sd, at, a, b, y0, y1 in s.given or ():
+            if abs(dict(f=z0, b=z1, l=x0, r=x1)[sd]-at) < .05 and (a > (x0 if sd in 'fb' else z0)-.01) and b < (x1 if sd in 'fb' else z1)+.01:
+                s.rooms[k]['holes'][sd].append((a, b, y0, y1)); y0 < .1 and s._zone(k, sd, (a+b)/2, b-a, 1.1)
         nx, nz = lamps if lamps else (max(1, round((x1-x0)/5.5)), max(1, round((z1-z0)/5.5)))
         for i in range(nx):
             for j in range(nz): s.lamps.append((x0+(x1-x0)*(i+.5)/nx, h-.12, z0+(z1-z0)*(j+.5)/nz))
@@ -39,6 +44,7 @@ class Plan:
         if kind == SHOPF: a, b = shop_door(c, w, var); s._zone(k, side, (a+b)/2, b-a+.3, 1.3)
     def porch(s, k, w, h): s.opens.append((PORCH, 'f', 0, w, 0, h, 0, 0., k))
     def windows(s, k, side, n=1, w=1.1, y0=.75, y1=2.2, margin=.9, kind=WINDOW):
+        if s.given is not None: return
         x0, x1, z0, z1 = s.rooms[k]['b']; a, b = (x0, x1) if side in 'fb' else (z0, z1); L = b-a
         for i in range(n):
             c = a+L*(i+.5)/n
@@ -61,7 +67,7 @@ class Plan:
         for c in L:
             if any(c-hw < h[1]+.04 and c+hw > h[0]-.04 and top > h[2] and low < h[3] for h in s.rooms[room]['holes'][side]): continue
             sh = {0: -m, 1: m, 2: m, 3: -m}[k]; x, z = {'f': (c+sh, z0), 'b': (c+sh, z1), 'l': (x0, c+sh), 'r': (x1, c+sh)}[side]; q = s._rect(name, x, z, k)
-            if low > 1.: q2 = q; ok = not any(q[0] < r[1]+.12 and q[1] > r[0]-.12 and q[2] < r[3]+.12 and q[3] > r[2]-.12 for r in s.extra+[s._rect(n_, a_, b_, k_) for n_, a_, b_, k_ in s.props if n_[:6] == 'flight'])
+            if low > 1.: q2 = q; ok = not any(q[0] < r[1]+.12 and q[1] > r[0]-.12 and q[2] < r[3]+.12 and q[3] > r[2]-.12 for r in s.extra+[s._rect(n_, a_, b_, k_) for n_, a_, b_, k_ in s.props if KIT[n_]['hi'][1] > low+.1 and KIT[n_]['lo'][1] < 1.])
             else: ok = s._ok(q, room, top, gap=gap)
             if ok: s._add(name, x, z, k, q, low > 1.); return (x, z, k)
         return False
@@ -81,6 +87,7 @@ class Plan:
         for y, q in s.levels:
             a, b = q.walls(); Q += [(o, pl+(y if o in (2, 3) else 0), u0, u1, *((v0, v1) if o in (2, 3) else (v0+y, v1+y)), m) for o, pl, u0, u1, v0, v1, m in a]; X += [(*c[:2], c[2]+y, c[3]+y, *c[4:]) for c in b]; P += [(n, x, y, z, k) for n, x, z, k in q.props]; L += [(x, h+y, z) for x, h, z in q.lamps]
             O += [(kd, sd, c, w, y0+y, y1+y, var, dict(f=q.rooms[k]['b'][2], b=q.rooms[k]['b'][3], l=q.rooms[k]['b'][0], r=q.rooms[k]['b'][1])[sd], plane) for kd, sd, c, w, y0, y1, var, plane, k in q.opens]; T += [(k, x, y, z, a_) for k, x, z, a_ in q.pts]; R += [(*r['b'], r['h'], y) for r in q.rooms]
+        X += getattr(s, 'boxes', [])
         for y0, y1, (a, b, c, d) in getattr(s, 'seams', []): Q += [(0, a, c, d, y0, y1, 'trim'), (1, b, c, d, y0, y1, 'trim'), (4, c, a, b, y0, y1, 'trim'), (5, d, a, b, y0, y1, 'trim')]
         return Q, X, P, L, O, T, R
     # ---------------------------------------------------------------- results

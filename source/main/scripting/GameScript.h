@@ -420,8 +420,12 @@ public:
     Ogre::Vector3 toRoom(int room, const Ogre::Vector3& world);
     Ogre::Vector3 fromRoom(int room, const Ogre::Vector3& local);
     float         roomYaw(int room);
-    int           addHomeRoom(const Ogre::Vector3& at, float yaw, std::string const& rooms, std::string const& lamps);
+    int           addHomeRoom(std::string const& kind, const Ogre::Vector3& at, float yaw);
+    std::string   furnitureLike(std::string const& kind, int nth);
     void          setRoomLight(int room, bool on);
+    std::string   seenRoomPiece(int room, const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
+    Ogre::Vector3 wallAhead(int room, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
+    Ogre::Vector3 wallAheadOut();
     Ogre::Vector3 seenSeat(const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
     Ogre::Vector3 seenSeatLook(); //!< which way one looks from the seat that seenSeat() found last
     void          setPersonSitting(bool on, const Ogre::Vector3& hips, float facing);

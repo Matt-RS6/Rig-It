@@ -255,7 +255,7 @@ double odo = 0.0;                                // km, the player's truck: a fl
 
 // ---------------------------------------------------------------- tools
 
-enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE, T_BAT, T_GUN, T_CUFFS, T_KEY }
+enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE, T_BAT, T_GUN, T_CUFFS, T_KEY, T_HEX }
 int tool = T_NONE; bool rDown = false;
 color sprayColor; array<color> sprayFrom; string sprayName = ""; float sprayed = 0.f, sprayStep = 0.f;
 void updateTool(BeamClass@ t)
@@ -263,7 +263,7 @@ void updateTool(BeamClass@ t)
     bool r = inputs.isKeyDown(KC_R);
     if (r && !rDown && menuId == "" && tool != T_GUN)          // with a gun in hand R reloads it
     {
-        if (tool != T_NONE) { if (tool == T_SPRAY) say("Put the spray can away"); tool = T_NONE; }
+        if (tool != T_NONE) { if (tool == T_SPRAY) say("Put the spray can away"); else if (tool == T_HEX) say("The furniture tool is back in the closet"); tool = T_NONE; }
         else if (carryId >= 0) say("Put that down first");
         else { tool = T_WRENCH; play("step_metal_2", pos, 0.25f); if (story && tutStep >= 0) say("Wrench out. Every part in reach has a marker, look at one. R puts it away", 4.5f); }
     }

@@ -7,6 +7,13 @@ def door(p, room, kind, w, top, var=0, plane=0.): p.out(room, 'f', kind, 0, w, 0
 def art(p, k, n=2, sides='lrb'):
     for _ in range(n): p.wall(k, p.r.choice(sides), 'picture')
 # ---------------------------------------------------------------- homes
+def closet(p, *K):
+    """in the first room that has a wall for it, out of the way"""
+    for k in K:
+        for q in ('b', 'l', 'r', 'f'):
+            for at in (.03, .97, .5):
+                if p.wall(k, q, 'closet', at): return True
+    return False
 def living(p, k, tight=False, nap=False):
     r = p.r; x0, x1, z0, z1 = p.rooms[k]['b']; W, D = x1-x0, z1-z0; s = r.choice('lr') if W > 3.6 else 'b'
     if r.random() < .22 and W > 3.4: p.wall(k, s, 'fireplace', .5)
@@ -54,9 +61,9 @@ def flight(p, k, strip, ze, name='flight'):
     if q[0] < b[0]-.01 or q[1] > b[1]+.01 or q[2] < b[2] or q[3] > b[3]+.01 or any(q[0] < c[1]-.01 and q[1] > c[0]+.01 and q[2] < c[3]-.01 and q[3] > c[2]+.01 for c in (p.keep if name == 'flight' else [])+p.rects): raise ValueError('no room for the stairs')
     p._add(name, (strip[0]+strip[1])/2, ze, 2, q, False)
     return (*strip, ze-2.6, ze)
-def upper(seed, x0, x1, z0, d, strip, ze, h=2.4, more=False, second=False):
-    """the floor above. It has the outline of the one below; the stairs come up in strip and arrive at ze. more: they go on to another floor; second: the third floor"""
-    p = Plan(seed); r = p.r; left = strip[0] < (x0+x1)/2; f = r.choice(FLOORS_H); w1, w2, w3 = r.sample(WALLS_H, 3); z1 = ze+1.05; wide = 2.05 if more else strip[1]-strip[0]; m = lambda a, b: (x0+a, x0+b) if left else (x1-b, x1-a); hole = (*strip, ze-2.6, ze)
+def upper(seed, x0, x1, z0, d, strip, ze, h=2.4, more=False, second=False, given=None, taste=None):
+    """the floor above. It has the outline of the one below; the stairs come up in strip and arrive at ze. more: they go on to another floor; second: the third floor; taste: what the furniture is drawn from, when that is not to change the rooms"""
+    p = Plan(seed, given); r = p.r; left = strip[0] < (x0+x1)/2; f = r.choice(FLOORS_H); w1, w2, w3 = r.sample(WALLS_H, 3); z1 = ze+1.05; wide = 2.05 if more else strip[1]-strip[0]; m = lambda a, b: (x0+a, x0+b) if left else (x1-b, x1-a); hole = (*strip, ze-2.6, ze)
     if more: well = p.room(*m(0, wide), z0, ze, h, f, w1); hall = p.room(x0, x1, ze, z1, h, f, w1); p.link(well, hall, None, wide-.17, h)
     else: well = p.room(*m(0, wide), ze-2.6, z1, h, f, w1); hall = p.room(*m(wide+IW, x1-x0), ze, z1, h, f, w1); p.link(well, hall, ze+.53, .85, h)
     p.keep.append((*m(0, wide+.9), ze+.01, z1)); a0 = wide+IW; fw = x1-x0-a0; n = 2 if fw >= 5.5 else 1; F = []
@@ -73,7 +80,7 @@ def upper(seed, x0, x1, z0, d, strip, ze, h=2.4, more=False, second=False):
         if t == 'b': p.windows(k, 'b', 1, 1.2, .65, 2.05); q[0] < x0+.1 and p.windows(k, 'l', 1, 1.1, .65, 2.05); q[1] > x1-.1 and p.windows(k, 'r', 1, 1.1, .65, 2.05)
     p.block.append(hole)
     if more: p.mid(well, 'railing', strip[1]+.03 if left else strip[0]-.03, ze-1.3, 0, True)
-    beds = [k for t, k in B if t == 'b']; main = max(beds, key=lambda k: p.rooms[k]['b'][1]-p.rooms[k]['b'][0]); bedroom(p, main); [bath(p, k) for t, k in B if t == 'q']; [bedroom(p, k, False) for k in beds if k != main]
+    beds = [k for t, k in B if t == 'b']; main = max(beds, key=lambda k: p.rooms[k]['b'][1]-p.rooms[k]['b'][0]); [bath(p, k) for t, k in B if t == 'q']; p.r = r = random.Random(taste) if taste is not None else r; bedroom(p, main); [bedroom(p, k, False) for k in beds if k != main]
     for i, k in enumerate(F):
         if (i > 0 or second) and r.random() < .5: p.wall(k, 'f', 'desk', .5) or p.wall(k, 'l', 'desk'); p.wall(k, 'l', 'bookshelf'); p.wall(k, 'r', 'bookshelf'); p.wall(k, 'b', 'armchair'); q = p.rooms[k]['b']; p.mid(k, 'rug', (q[0]+q[1])/2, (q[2]+q[3])/2, 0 if q[1]-q[0] > 2.7 else 1, True); art(p, k, 1)
         else: bedroom(p, k, second or n == 1)
@@ -102,7 +109,28 @@ def house(seed, a, b, d, two=False, h=2.6, kind=HOUSE, dw=1.1, dt=2.2, wall=None
     q = p.rooms[lv]['b']; p.windows(lv, 'f', max(2, round((q[1]-q[0])/2.3)), 1.15); p.windows(kt, 'f', 1 if p.rooms[kt]['b'][1]-p.rooms[kt]['b'][0] < 3.4 else 2, 1.15); sk = lv if min(a, b) >= 1.95 else kt; (two and sk == lv) or p.windows(lv, 'l' if left else 'r'); (two and sk == kt) or p.windows(kt, 'r' if left else 'l', 1, 1.0, 1.0, 2.1)
     if two:                                                 # up along the outer wall of the living room, or of the kitchen when the front door is too near
         strip = (x0, x0+.95) if p.rooms[sk]['b'][0] < x0+.1 else (x1-.95, x1); ze = zi+.27+FL; hole = flight(p, sk, strip, ze); p.stack(upper(seed+5, x0, x1, zi, d, strip, ze)[0], STOREY, hole)
-    kitchen(p, kt); living(p, lv); return p
+    two or closet(p, lv, kt); kitchen(p, kt); living(p, lv); return p
+# ---------------------------------------------------------------- the places with a driveway (build_homes.py makes their shells). x is their z, z is their -x
+E_ = .012                                                # inside of the walls of the shell
+UPWIN = [('f', E_, a, b, .75, 1.95) for a, b in ((-8.6, -7.2), (-6.3, -4.9), (-3.2, -1.8), (-.9, .5))]+[('b', 8.4-E_, a, b, .75, 1.95) for a, b in ((-7.8, -6.4), (-.5, .9))]+[('l', -9.6+E_, 5.5, 6.9, .75, 1.95), ('l', -9.6+E_, 1.0, 2.4, .75, 1.95)]
+def lot_cottage(seed):
+    G = [('f', E_, -5.5, -3.9, .85, 2.05), ('f', E_, -.9, .1, 0, 2.12), ('b', 8.4-E_, -5.1, -3.7, .95, 2.05), ('b', 8.4-E_, .75, 1.75, 1.15, 2.05), ('l', -6.6+E_, 5.5, 6.9, .95, 2.05), ('l', -6.6+E_, 1.6, 3., .85, 2.05), ('r', 2.4-E_, 2.2, 3.2, 0, 2.1)]
+    p = Plan(7, G); x0, x1, z0, z1 = -6.6+E_, 2.4-E_, E_, 8.4-E_; m = 4.3
+    lv = p.room(x0, x1, z0, m, 2.6, 'oakfloor', 'cream'); br = p.room(x0, -2.75, m+IW, z1, 2.6, 'beigecarpet', 'sage'); ba = p.room(-2.75+IW, -.75, m+IW, z1, 2.6, 'tiles', 'white', wains='mint'); kt = p.room(-.75+IW, x1, m+IW, z1, 2.6, 'lino', 'white')
+    p.link(br, lv, -3.5, .9); p.link(ba, lv, None, .85); p.link(kt, lv, .8, 1.3, 2.2); kitchen(p, kt, False); bath(p, ba); closet(p, lv); p.r = random.Random(seed); bedroom(p, br); living(p, lv); p.mid(lv, 'dining', .9, 3.0, 1) or p.mid(lv, 'cafe_table', .9, 3.); p.boxes = [(x0, x1, 2.6, 2.72, z0, z1)]; p.start = (-.4, .8); return p
+def lot_house(seed):
+    G = [('f', E_, -8.5, -6.9, .85, 2.05), ('f', E_, -6., -4.4, .85, 2.05), ('f', E_, -.9, .1, 0, 2.12), ('b', 8.4-E_, -8.1, -6.7, .95, 2.05), ('b', 8.4-E_, .75, 1.75, 1.15, 2.05), ('l', -9.6+E_, 5.5, 6.9, .95, 2.05), ('l', -9.6+E_, 1.6, 3., .85, 2.05), ('r', 2.4-E_, 5.6, 6.6, 0, 2.1)]
+    p = Plan(7, G); x0, x1, z0, z1 = -9.6+E_, 2.4-E_, E_, 8.4-E_; m = 4.9
+    lv = p.room(x0, -3.2, z0, m, 2.6, 'oakfloor', 'cream'); en = p.room(-3.2+IW, x1, z0, m, 2.6, 'oakfloor', 'cream'); st = p.room(x0, -5.4, m+IW, z1, 2.6, 'greencarpet', 'paleblue'); ba = p.room(-5.4+IW, -3.2, m+IW, z1, 2.6, 'tiles', 'white', wains='mint'); kt = p.room(-3.2+IW, x1, m+IW, z1, 2.6, 'checker', 'white')
+    p.link(lv, en, 2.6, 1.9, 2.3); p.link(st, lv, None, .9); p.link(ba, lv, None, .85); p.link(kt, en, -1.4, 1.5, 2.3); strip = (x1-.95, x1); ze = .30+FL; hole = flight(p, en, strip, ze); kitchen(p, kt, False); bath(p, ba); p.r = random.Random(seed); p.mid(kt, 'dining', -1.2, 7.0, 1) or p.mid(kt, 'cafe_table', -1.2, 7.)
+    living(p, lv); (bedroom(p, st) if p.r.random() < .4 else (p.wall(st, 'b', 'desk', .9), p.wall(st, 'r', 'bookshelf'), p.wall(st, 'l', 'bookshelf', .1), p.wall(st, 'f', 'armchair', .2), p.mid(st, 'plant', x0+.35, z1-.4))); p.wall(en, 'l', 'coats', .1); p.wall(en, 'b', 'dresser', .1); p.mid(en, 'plant', -2.7, 4.4); art(p, en, 1, 'lb')
+    u, _ = upper(12, x0, x1, z0, z1, strip, ze, 2.3, given=UPWIN, taste=seed+5); p.stack(u, STOREY, hole); p.boxes = [(a, b, 2.6, STOREY, c, d) for a, b, c, d in cut([(x0, x1, z0, z1)], [hole])]+[(x0, x1, STOREY+2.3, STOREY+2.42, z0, z1)]; p.start = (-.4, .8); return p
+def lot_flat(seed):
+    G = [('f', E_, 3.1, 4.6, .85, 2.15), ('f', E_, 6.3, 7.8, .85, 2.15), ('b', 11.6-E_, 4.7, 6.2, .85, 2.15), ('r', 9.-E_, 7.2, 8.6, .85, 2.15), ('r', 9.-E_, 2.8, 4.2, .85, 2.15), ('l', 1.37+E_, 2.3, 3.3, 0, 2.12)]
+    p = Plan(7, G); x0, x1, z0, z1 = 1.37+E_, 9.-E_, E_, 11.6-E_
+    lv = p.room(x0, x1, z0, 5.6, 2.6, 'oakfloor', 'cream'); kt = p.room(x0, 4.6, 5.6+IW, 8.6, 2.6, 'lino', 'white'); ba = p.room(x0, 4.6, 8.6+IW, z1, 2.6, 'tiles', 'white', wains='mint'); br = p.room(4.6+IW, x1, 5.6+IW, z1, 2.6, 'beigecarpet', 'paleblue')
+    p.rects.append((x0, 2., .3, 1.6)); p.link(kt, lv, None, 1.4, 2.2); p.link(br, lv, None, .9); p.link(ba, br, 10.6, .85); kitchen(p, kt, False); bath(p, ba); closet(p, lv); p.r = random.Random(seed); bedroom(p, br); living(p, lv); p.mid(lv, 'cafe_table', 3., 1.2); p.boxes = [(x0, x1, 2.6, 2.72, z0, z1)]; p.start = (2.1, 2.8); return p
+LOTS = {'lot cottage': lot_cottage, 'lot house': lot_house, 'lot flat': lot_flat}
 def garage(seed, w, d, dw=2.9, dt=2.25):
     p = Plan(seed); k = p.room(-w/2, w/2, T, d, 2.55, 'slab', p.r.choice(('white', 'cream', 'grey')), lamps=(1, 2)); p.out(k, 'f', ROLL, 0, dw, 0, dt, 1, 0., 0.); r = p.r
     p.wall(k, 'b', r.choice(('workbench', 'shelving')), .5)
@@ -121,7 +149,7 @@ def town(seed, sd):
     p.wall(h, o, 'coats', .3); p.wall(h, o, 'picture', .1); p.wall(g, o, r.choice(('workbench', 'shelving')), .75) if r.random() < .35 else p.mid(g, 'boxes', -1.1*sd, 6.0)
     kitchen(p, kt, False); living(p, lv, True); return p
 def cabin(seed):
-    p = Plan(seed); k = p.room(-2.4, 5.2, T, 6.2, 2.5, 'pinefloor', 'logs', 'beams'); r = p.r; door(p, k, HOUSE, 1., 2.1); p.windows(k, 'l', 1, 1.2, .8, 2.1); p.windows(k, 'f', 2, 1.2, .8, 2.1); p.wall(k, 'b', 'fireplace', .85); p.wall(k, 'r', 'bed1', .3) and p.pt('sleep', 3.2, 3.2, 90); p.wall(k, 'l', 'stove', .8); p.wall(k, 'l', 'sofa', .3) if False else None; p.wall(k, 'b', 'kitchen', .2); p.mid(k, 'cafe_table', .8, 3.2); p.mid(k, 'armchair', 3.3, 4.1, 0); p.wall(k, 'r', 'bookshelf', .8); p.mid(k, 'rug', 2., 3.6, 0, True); p.wall(k, 'f', 'coats', .9); return p
+    p = Plan(seed); k = p.room(-2.4, 5.2, T, 6.2, 2.5, 'pinefloor', 'logs', 'beams'); r = p.r; door(p, k, HOUSE, 1., 2.1); p.windows(k, 'l', 1, 1.2, .8, 2.1); p.windows(k, 'f', 2, 1.2, .8, 2.1); p.wall(k, 'b', 'fireplace', .85); closet(p, k); p.wall(k, 'r', 'bed1', .3) and p.pt('sleep', 3.2, 3.2, 90); p.wall(k, 'l', 'stove', .8); p.wall(k, 'l', 'sofa', .3) if False else None; p.wall(k, 'b', 'kitchen', .2); p.mid(k, 'cafe_table', .8, 3.2); p.mid(k, 'armchair', 3.3, 4.1, 0); p.wall(k, 'r', 'bookshelf', .8); p.mid(k, 'rug', 2., 3.6, 0, True); p.wall(k, 'f', 'coats', .9); return p
 def flats(seed, side, w, d):
     """a stairwell with mailboxes, one flat open to it. side: 1 the hall is at the -x end (the door is there), -1 at the other"""
     p = Plan(seed); r = p.r; H = 2.75; hw = 1.05; m = lambda a, b: (a, b) if side > 0 else (-b, -a); d = min(d, 9.5); hall = p.room(*m(-hw, hw+.35), T, d, H, r.choice(('greytiles', 'checker', 'redtiles')), r.choice(('cream', 'sage', 'mustard')), wains='panel', lamps=(1, 3)); door(p, hall, HOUSE, 1.2, 2.3)
@@ -131,7 +159,7 @@ def flats(seed, side, w, d):
     p.windows(lv, 'f', 2, 1.2, .8, 2.2); p.windows(kt, 'f', 1, 1.2, .8, 2.2); p.windows(br, 'r' if side > 0 else 'l', 1, 1.2, .8, 2.2)
     p.wall(hall, 'l' if side > 0 else 'r', 'mailboxes', .25); up = p.wall(hall, 'b', 'stairs', .5) or p.wall(hall, 'l' if side > 0 else 'r', 'stairs', .95); q = p.wall(hall, 'l' if side > 0 else 'r', 'planboard', .5)
     if up and up[2] == 2 and q: p.pt('lift', up[0], d-3.45, 0); p.pt('lease', q[0]+side*.95, q[1], 270 if side > 0 else 90)
-    kitchen(p, kt); bedroom(p, br); bath(p, ba); living(p, lv, W < 7.2); return p
+    closet(p, br, lv); kitchen(p, kt); bedroom(p, br); bath(p, ba); living(p, lv, W < 7.2); return p
 def motel(seed):
     p = Plan(seed); k = p.room(-.9, 2.95, T, 5.6, 2.55, p.r.choice(('greencarpet', 'redcarpet', 'beigecarpet')), p.r.choice(('cream', 'peach', 'mustard')), wains='panel'); b = p.room(-.9, 1.3, 5.6+IW, 7.8, 2.5, 'tiles', 'white'); door(p, k, HOUSE, 1., 2.15); p.windows(k, 'f', 1, 1.7, .7, 2.0) if False else p.out(k, 'f', WINDOW, 1.9, 1.7, .7, 2.0, 0, None)
     p.link(k, b, .2, .85); p.wall(k, 'r', 'bed2', .55) and p.pt('sleep', 1.0, 1.9, 270); p.wall(k, 'r', 'nightstand', .95); p.wall(k, 'l', 'tv', .7); p.wall(k, 'l', 'picture'); p.wall(k, 'b', 'dresser', .9); bath(p, b); return p
@@ -140,7 +168,7 @@ def aparts(seed, half, d, vest=1.6):
     p = Plan(seed); r = p.r; H = 2.75; v = p.room(-1.8, 1.8, -vest+.12, -.02, 2.7, 'greytiles', 'cream'); lw = 3.2 if half > 9 else 2.4; L = p.room(-lw, lw, T, 8.2, H, r.choice(('marble', 'checker', 'greytiles')), r.choice(('cream', 'mustard', 'sage')), wains='marble' if r.random() < .5 else 'panel'); p.link(v, L, 0, 3., 2.5); p.porch(v, 3.64, 2.72); p.out(v, 'f', SWING, 0, 2.6, 0, 2.2, 0, -vest)
     p.wall(L, 'b', 'elevator', .3) and p.pt('lift', p.props[-1][1], 7.1, 0); p.wall(L, 'b', 'stairs', .85) or p.wall(L, 'l', 'stairs', .95); q = p.wall(L, 'l', 'planboard', .92) or p.wall(L, 'f', 'planboard', .1); q and (p.pt('lease', q[0]+.9, q[1], 270) if q[2] == 1 else p.pt('lease', q[0], q[1]+.9, 180)); p.wall(L, 'l', 'mailboxes', .3); p.wall(L, 'l', 'seats', .6); p.mid(L, 'planter', lw-.7, .8, 1) or p.mid(L, 'plant', lw-.5, .6); p.mid(L, 'rug', 0, 4., 1, True); art(p, L)
     a, b = lw+IW, min(half-T, lw+IW+9.); dz = 4.6; W = b-a; xl = a+W*.58; lv = p.room(a, xl, T, dz, H, r.choice(FLOORS_H), r.choice(WALLS_H)); kt = p.room(xl+IW, b, T, dz, H, 'lino', 'white'); br = p.room(a+W*.34+IW, b, dz+IW, 8.2, H, r.choice(FLOORS_H[2:]), r.choice(WALLS_H)); ba = p.room(a, a+W*.34, dz+IW, 8.2, H, 'tiles', 'white')
-    p.link(L, lv, 3.0, .95); p.link(lv, kt, 2.6, 1.3, 2.2); p.link(ba, lv, None, .85); p.link(br, lv, xl-.6, .85); p.windows(lv, 'f', 2, 1.2, .8, 2.2); p.windows(kt, 'f', 1, 1.2, .8, 2.2); kitchen(p, kt); bedroom(p, br); bath(p, ba); living(p, lv, W < 7); return p
+    p.link(L, lv, 3.0, .95); p.link(lv, kt, 2.6, 1.3, 2.2); p.link(ba, lv, None, .85); p.link(br, lv, xl-.6, .85); p.windows(lv, 'f', 2, 1.2, .8, 2.2); p.windows(kt, 'f', 1, 1.2, .8, 2.2); closet(p, br, lv); kitchen(p, kt); bedroom(p, br); bath(p, ba); living(p, lv, W < 7); return p
 # ---------------------------------------------------------------- stores
 def counter(p, k, side='r', z=2.6, name='till', pub=True):
     """a counter along a side wall near the door, with somebody behind it"""
@@ -197,16 +225,16 @@ def upstairs(seed, kind):
         a, b = p.rooms[k]['b'][:2]; c = (a+b)/2; h = (c-.475, c+.475, 0, 2.1); p.rooms[k]['holes']['b'].append(h); p.thru.append(('b', Z, Z+IW, *h)); p._zone(k, 'b', c, .95, 1.05); p.pt('door', c, Z-.45, 180)
     if kind == 'studio':
         dz = 5.0; lv = p.room(x0, x1, T, dz, H, f, w1); ba = p.room(x0, x0+w*.46, dz+IW, Z, H, tile, 'white'); kt = p.room(x0+w*.46+IW, x1, dz+IW, Z, H, kf, kw); h = hall(x0+w*.75)
-        entry(kt); p.link(kt, lv, None, 1.5, 2.3); p.link(ba, kt, None, .8); p.windows(lv, 'f', 2, 1.5, **win); bedroom(p, lv); p.wall(lv, 'l', 'tv', .1) or p.wall(lv, 'r', 'tv', .1); p.wall(lv, 'r', 'armchair', .2) or p.wall(lv, 'l', 'armchair', .2) or p.mid(lv, 'armchair', 0, 1.4, 2); p.wall(lv, 'l', 'bookshelf') or p.wall(lv, 'r', 'bookshelf'); p.mid(lv, 'rug', 0, 2.4, 1, True); kitchen(p, kt, False); bath(p, ba); art(p, lv); return p
+        entry(kt); p.link(kt, lv, None, 1.5, 2.3); p.link(ba, kt, None, .8); p.windows(lv, 'f', 2, 1.5, **win); closet(p, lv, kt); bedroom(p, lv); p.wall(lv, 'l', 'tv', .1) or p.wall(lv, 'r', 'tv', .1); p.wall(lv, 'r', 'armchair', .2) or p.wall(lv, 'l', 'armchair', .2) or p.mid(lv, 'armchair', 0, 1.4, 2); p.wall(lv, 'l', 'bookshelf') or p.wall(lv, 'r', 'bookshelf'); p.mid(lv, 'rug', 0, 2.4, 1, True); kitchen(p, kt, False); bath(p, ba); art(p, lv); return p
     if kind in ('one bedroom', 'walk-up'):
         m = x0+w*.58; dz = 4.9; lv = p.room(x0, m, T, dz, H, f, w1); br = p.room(m+IW, x1, T, dz, H, r.choice(FLOORS_H[2:]), w2); kt = p.room(x0, x0+w*.36, dz+IW, Z, H, kf, kw); en = p.room(x0+w*.36+IW, x0+w*.60, dz+IW, Z, H, f, w1); ba = p.room(x0+w*.60+IW, x1, dz+IW, Z, H, tile, 'white'); c = x0+w*.48
         h = hall(c); entry(en); p.link(en, lv, None, .95); p.link(kt, lv, None, 1.4, 2.3); p.link(ba, br, None, .8); p.link(lv, br, 3.6, .85); p.windows(lv, 'f', 2, 1.5, **win); p.windows(br, 'f', 1, 1.6, **win)
-        kitchen(p, kt, False); bedroom(p, br); bath(p, ba); living(p, lv); p.wall(en, 'l', 'coats') or p.wall(en, 'r', 'coats'); return p
+        closet(p, lv, br); kitchen(p, kt, False); bedroom(p, br); bath(p, ba); living(p, lv); p.wall(en, 'l', 'coats') or p.wall(en, 'r', 'coats'); return p
     big = kind == 'penthouse'; H = 2.9 if big else H; a = x0+w*(.28 if big else .30); b = x0+w*(.74 if big else .72); dz = 4.9; lv = p.room(a+IW, b, T, dz, H, 'darkfloor' if big else f, w1); b1 = p.room(x0, a, T, dz, H, r.choice(FLOORS_H[2:]), w2); b2 = p.room(b+IW, x1, T, dz, H, r.choice(FLOORS_H[2:]), w3); c = a+(b-a)*.72
     ba = p.room(x0, a-.9, dz+IW, Z, H, tile, 'white'); kt = p.room(a-.9+IW, c-.85, dz+IW, Z, H, kf, kw); en = p.room(c-.85+IW, c+.85, dz+IW, Z, H, f, w1); st = p.room(c+.85+IW, x1, dz+IW, Z, H, tile, 'white'); h = hall(c)
     entry(en); p.link(en, lv, None, .95); p.link(kt, lv, None, 1.6, 2.3); p.link(ba, b1, None, .85); p.link(st, b2, None, .85); p.link(lv, b1, 3.9, .85); p.link(lv, b2, 3.9, .85); p.windows(lv, 'f', 3 if big else 2, 1.6, **win); p.windows(b1, 'f', 2 if big else 1, 1.35 if big else 1.6, **win); p.windows(b2, 'f', 2 if big else 1, 1.35 if big else 1.6, **win)
     if big: p.wall(lv, 'l', 'fireplace', .4); p.wall(lv, 'r', 'piano', .3) or p.wall(lv, 'b', 'piano')
-    kitchen(p, kt); bedroom(p, b1); keep = list(p.pts); (bedroom(p, b2, False) if not big else (p.mid(b2, 'pool', (b+IW+x1)/2, 2.6, 0) or p.mid(b2, 'pool', (b+IW+x1)/2, 2.6, 1), p.wall(b2, 'r', 'bottles'), p.wall(b2, 'b', 'jukebox'), art(p, b2, 2))); p.pts = keep; bath(p, ba); bath(p, st); living(p, lv); p.wall(en, 'l', 'coats') or p.wall(en, 'r', 'coats'); return p
+    closet(p, b1, lv); kitchen(p, kt); bedroom(p, b1); keep = list(p.pts); (bedroom(p, b2, False) if not big else (p.mid(b2, 'pool', (b+IW+x1)/2, 2.6, 0) or p.mid(b2, 'pool', (b+IW+x1)/2, 2.6, 1), p.wall(b2, 'r', 'bottles'), p.wall(b2, 'b', 'jukebox'), art(p, b2, 2))); p.pts = keep; bath(p, ba); bath(p, st); living(p, lv); p.wall(en, 'l', 'coats') or p.wall(en, 'r', 'coats'); return p
 def lobby(seed, w, d, kind, dw, top, h=3.6, tall=False):
     p = Plan(seed); r = p.r; x0, x1 = -w/2, w/2; k = p.room(x0, x1, T, d, h, r.choice(('marble', 'greytiles', 'checker', 'tiles')), r.choice(('cream', 'white', 'sage', 'marble')), wains=r.choice(('marble', 'panel', None))); door(p, k, kind, dw, top); n = 1 if w < 5.5 else 2 if w < 9 else 3
     [p.wall(k, 'b', 'elevator', (i+.5)/n) for i in range(n)]; g = r.choice((-1, 1)); p.pt('lift', 0, d-1.2, 0)

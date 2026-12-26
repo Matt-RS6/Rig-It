@@ -51,7 +51,7 @@ const array<string> CLERK_SAY = {"Just looking? Everybody's just looking.", "Slo
 Goods@ shopOf = null; int shopRoom = -1;
 void openGoods(int r)
 {
-    @shopOf = goodsOf(r); shopRoom = r; string k = game.roomKind(r);
+    @shopOf = goodsOf(r); shopRoom = r; string k = game.roomKind(r); if (game.roomName(r) == "FURNITURE") { cast<Furniture>(featureOf("furn")).openStore(); return; }
     if (k == "police") { openSheriff(null); return; }
     if (@shopOf == null) { say("\"" + (k == "bank" ? "Your account? It's in your pocket, sir." : k == "post office" ? "Nothing for you today. Plenty for your neighbor." : k == "library" ? "Shhh." : k == "town hall" ? "Take a number. It's one. You're the only one here." : k == "clinic" || k == "hospital" ? "You look fine. Next!" : k == "lobby" || k == "apartments" ? "Visitors sign in. Not that anyone does." : CLERK_SAY[mixed(r, 3) % CLERK_SAY.length()]) + "\"", 5.f); return; }
     newTill(game.roomName(r) == "" || k == "motel" ? upper(k) : game.roomName(r), shopOf.note); for (uint i = 0; i < shopOf.name.length(); i++) tillAdd(shopOf.kind[i], shopOf.name[i], shopOf.cost[i]); openScreen(SCR_TILL);
@@ -65,7 +65,7 @@ void offerRooms()
     if (roomNow < 0) return; string kind = game.roomKind(roomNow); vector3 t = game.roomPoint(roomNow, "till");
     if (kind != "leasing" && t.length() > 1.f && clerkRoom == roomNow && flat(pos, t) < 2.1f && clerkEyed())
     {
-        ItemClass@ c = carried(); if (@c != null && game.roomName(roomNow) == "PAWN" && sellValue(info(c)) >= 0.5f) offer("room:sell", "Sell the " + itemTitle(info(c).kind) + " for " + cash(sellValue(info(c)) * 0.8f), 0.05f, 1.0f); else offer("room:talk", @goodsOf(roomNow) != null || kind == "police" ? "See what they have" : "Talk", 0.2f);
+        ItemClass@ c = carried(); if (@c != null && game.roomName(roomNow) == "PAWN" && sellValue(info(c)) >= 0.5f) offer("room:sell", "Sell the " + itemTitle(info(c).kind) + " for " + cash(sellValue(info(c)) * 0.8f), 0.05f, 1.0f); else offer("room:talk", @goodsOf(roomNow) != null || kind == "police" || game.roomName(roomNow) == "FURNITURE" ? "See what they have" : "Talk", 0.2f);
     }
     if (kind == "motel") { vector3 b = game.roomPoint(roomNow, "sleep"); if (b.length() > 1.f && flat(pos, b) < 2.4f && game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.2f).findFirst("bed") == 0) offer("room:talk", "Rent this room", 0.3f); }
 }

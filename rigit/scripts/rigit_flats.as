@@ -7,7 +7,9 @@ bool flatKind(string k) { return k == "flats" || k == "apartments" || k == "town
 bool ownKind(string k) { return flatKind(k) || k == "house" || k == "cabin"; }          // every house you can walk into has a price, too
 string flatWhat = "";                                           // "house" or "cabin", otherwise an apartment or a townhome
 bool flatTown = false;                                          // a townhome: no bed downstairs, but a sofa, and a garage of its own
-Flat@ flatAt(vector3 p) { if (atUpBed(p)) return upFlat(upTower.at, upLev, upSlot); for (uint i = 0; i < flats.length(); i++) if (!flats[i].up && flat(flats[i].at, p) < 2.f && abs(flats[i].at.y - p.y) < 2.5f) return flats[i]; return null; }
+Flat@ flatAt(vector3 p) { if (atUpBed(p)) return upFlat(upTower.at, upLev, upSlot); for (uint i = 0; i < flats.length(); i++) if (!flats[i].up && flat(flats[i].at, p) < 2.f && abs(flats[i].at.y - p.y) < 2.5f) return flats[i];
+    int r = game.roomAt(p + vector3(0, 0.3f, 0)); if (r >= 0) for (uint i = 0; i < flats.length(); i++) if (!flats[i].up && flat(flats[i].at, p) < 14.f && game.roomAt(flats[i].at + vector3(0, 0.3f, 0)) == r) { flats[i].at = p; return flats[i]; }      // same place, but the bed stands somewhere else than it did in an older version
+    return null; }
 string whereIs(vector3 p) { string s = placeName(p); return s == "" ? "the country" : s; }
 /// Rough streets are cheap, big buildings are not
 float flatRent(vector3 p) { float r = roughAt(p); int s = spaceNear(p); return floor((hoodAt(p) >= 0 ? 210.f : 130.f) * (1.15f - 0.72f * r) / 5.f) * 5.f + (s >= 0 ? 25.f : 0.f); }
@@ -29,7 +31,8 @@ void offerFlats()
     if (roomNow < 0 || !ownKind(game.roomKind(roomNow)) || tutStep >= 0) { flatIn = -1; return; } vector3 b = bedOf(roomNow); if (b.length() < 1.f) return; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"), side(l.z, 0, -l.x);
     if (flatIn != roomNow) { flatIn = roomNow; string rk = game.roomKind(roomNow); flatTown = rk == "townhome"; flatWhat = rk == "house" || rk == "cabin" ? rk : ""; }
     // what the dot is on: the bed or the sofa, the kitchen cupboards or the bookshelf, the dresser or the coat rack, and the papers on the nightstand
-    string w = game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.1f); bool bed = w.findFirst("bed") == 0 || w.findFirst("sofa") == 0, shelf = w.findFirst("kitchen") == 0 || w.findFirst("bookshelf") == 0, robe = w.findFirst("dresser") == 0 || w.findFirst("coats") == 0 || w.findFirst("wardrobe") == 0, papers = w == "nightstand" || w.findFirst("picture") == 0 || w.findFirst("tv") == 0 || w == "fireplace";
+    string w = game.seenRoomThing(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.1f); bool bed = w.findFirst("bed") == 0, shelf = w.findFirst("closet") == 0 || w == "flight" || w.findFirst("kitchen") == 0 || w.findFirst("bookshelf") == 0, robe = w.findFirst("dresser") == 0 || w.findFirst("coats") == 0 || w.findFirst("wardrobe") == 0, papers = w == "nightstand" || w.findFirst("picture") == 0 || w.findFirst("tv") == 0 || w == "fireplace";
+    if (@f != null && f.owned && !shelf) return;                     // your own furniture: rigit_furn.as
     if (!bed && !shelf && !robe && !papers) return;
     if (carryId >= 0) { if (@f != null && shelf && storable(info(carried()))) offer("flat:in", "Put the " + itemTitle(carriedKind()) + " in your cabinet", 0.1f); return; }
     if (@f == null) { if (bed || papers) offer("flat:deal", "Rent or buy this " + placeWord() + ", from " + cash(rentOf(b, flatTown, flatWhat)) + " a week", 0.3f); return; }
@@ -38,23 +41,23 @@ void offerFlats()
 string placeWord() { return flatWhat != "" ? flatWhat : flatTown ? "townhome" : "apartment"; }
 void openFlat(Flat@ f)
 {
-    float rent = rentOf(flatAsk, flatTown, flatWhat), price = priceOf(flatAsk, flatTown, flatWhat); int s = flatTown || flatWhat != "" ? -1 : spaceNear(flatAsk); bool up_ = atUpBed(flatAsk); if (up_) s = spaceNear(upTower.at); openMenu("flat", up_ ? "APARTMENT " + doorNo(upTower, upLev, upSlot) : upper(placeWord()) + " IN " + upper(whereIs(flatAsk))); menuNote = flatWhat == "house" ? "A living room, a kitchen, a bedroom, and a yard to park in." : flatWhat == "cabin" ? "One room, a stove, and trees." : flatTown ? "A living room, a kitchen, and a garage right under it." : (up_ ? UP_NOTE[kindOn(upTower, upLev)] + "." : "One bedroom, a kitchen, neighbors.") + (s >= 0 ? " Comes with parking space number " + SPACE_NO[s] + "." : flatWhat != "" ? "" : " Street parking.") + (@f != null ? f.owned ? " It's yours." : " Paid until " + WEEK[f.until % 7] + "." : "");
+    float rent = rentOf(flatAsk, flatTown, flatWhat), price = priceOf(flatAsk, flatTown, flatWhat); int s = flatTown || flatWhat != "" ? -1 : spaceNear(flatAsk); bool up_ = atUpBed(flatAsk); if (up_) s = spaceNear(upTower.at); openMenu("flat", up_ ? "APARTMENT " + doorNo(upTower, upLev, upSlot) : upper(placeWord()) + " IN " + upper(whereIs(flatAsk))); menuNote = flatWhat == "house" ? "A living room, a kitchen, bedrooms, and a yard to park in." : flatWhat == "cabin" ? "One room, a stove, and trees." : flatTown ? "Three floors, four bedrooms, and a garage right under it." : (up_ ? UP_NOTE[kindOn(upTower, upLev)] + "." : "One bedroom, a kitchen, neighbors.") + (s >= 0 ? " Comes with parking space number " + SPACE_NO[s] + "." : flatWhat != "" ? "" : " Street parking.") + (@f != null ? f.owned ? " It's yours." : " Paid until " + WEEK[f.until % 7] + "." : "");
     if (@f == null || !f.owned) { menuLine(@f == null ? "Rent it for a week" : "Another week", cash(rent)); menuLine("Buy it", cash(price)); } if (@f != null) menuLine(f.owned ? "Sell it" : "Move out", f.owned ? cash(price * 0.7f) : "");
 }
 void flatChoice(int n)
 {
-    if (n < 0) return; Flat@ f = flatAt(flatAsk); float rent = rentOf(flatAsk, flatTown, flatWhat), price = priceOf(flatAsk, flatTown, flatWhat); closeMenu(); bool buys = (@f == null || !f.owned);
+    if (n < 0) return; Flat@ f = flatAt(flatAsk); float rent = rentOf(flatAsk, flatTown, flatWhat), price = priceOf(flatAsk, flatTown, flatWhat); closeMenu(); bool buys = (@f == null || !f.owned); if (buys && n == 1 && furnWant < 0) { askFurnished(placeWord(), price); return; } if (furnWant == 1) price = floor(price * (1.f + FURNISHED) + 0.5f);
     if (buys && n < 2)
     {
         if (!spend(n == 0 ? rent : price, n == 0 ? "a week's rent" : "the " + placeWord())) return; bool fresh = @f == null; if (fresh) { @f = Flat(); f.at = flatAsk; if (atUpBed(flatAsk)) { f.up = true; f.at = upTower.at; f.lev = upLev; f.slot = upSlot; f.rent = rent; f.id = doorNo(upTower, upLev, upSlot); } f.town = whereIs(flatAsk); f.town2 = flatTown; f.what = flatWhat; f.space = flatTown || flatWhat != "" ? -1 : spaceNear(f.at); f.until = dayCount; flats.insertLast(f); }
-        if (n == 0) { f.until += 7; good("Paid until " + WEEK[f.until % 7] + " next week" + (fresh ? flatTown ? ". The sofa folds out, more or less" : ". The bed is made" : "")); } else { f.owned = true; good("It's yours. The leak in the kitchen, too"); } play("cash"); saveSoon(); return;
+        if (n == 0) { f.until += 7; good("Paid until " + WEEK[f.until % 7] + " next week" + (fresh ? flatTown ? ". The beds are made" : ". The bed is made" : "")); } else { f.owned = true; newNest(flatNest(f), roomNow >= 0 && ownKind(game.roomKind(roomNow)) ? game.roomFurniture(roomNow) : game.roomFurniture(game.nearRoom(f.at, 1.5f, "sleep")), furnWant == 1); good("It's yours. The leak in the kitchen, too"); } play("cash"); saveSoon(); return;
     }
-    if (@f == null) return; if (f.store.length() > 0) { bad("Take your things out of the cabinet first"); return; } if (f.owned) { float p = floor(price * 0.7f); money += p; good("Sold, +" + cash(p)); } else say("Keys on the bed. Bye"); flats.removeAt(flats.findByRef(f)); saveSoon();
+    if (@f == null) return; if (f.store.length() > 0) { bad("Take your things out of the cabinet first"); return; } if (f.owned) { float p = floor(price * 0.7f); money += p; bool had = @nestOf(flatNest(f)) != null; packUp(flatNest(f), roomNow); good("Sold, +" + cash(p) + (had ? ". The furniture is in your closet" : "")); } else say("Keys on the bed. Bye"); flats.removeAt(flats.findByRef(f)); saveSoon();
 }
 bool flatAction(string id)
 {
     if (id.findFirst("flat:") != 0) return false; if (id == "flat:front") { flatAsk = townDoor; flatTown = townWhat == ""; flatWhat = townWhat; openFlat(null); return true; } vector3 b = roomNow < 0 ? vector3(0, 0, 0) : bedOf(roomNow); if (b.length() < 1.f) return true; Flat@ f = flatAt(b); vector3 l = game.roomPointLook(roomNow, "sleep"); string w = id.substr(5); if (w == "deal") { flatAsk = b; openFlat(f); return true; } if (@f == null) return true;
-    if (w == "sleep") { bedSide = vector3(l.z, 0, -l.x); bedFoot = b - bedSide * 0.95f + l * 0.42f + vector3(0, 0.62f, 0); bedDir = l * -1.f; if (flatTown) { bedSide = l; bedFoot = b - l * 0.86f + vector3(l.z, 0, -l.x) * 0.72f + vector3(0, 0.5f, 0); bedDir = vector3(-l.z, 0, l.x); } startNap(1, null); }
+    if (w == "sleep") { array<string>@ q = game.seenRoomPiece(roomNow, pos, game.getCameraPosition(), game.getCameraDirection(), 2.4f).split(" "); if (q.length() == 5) sleepOn(roomNow, q[0], vector3(parseFloat(q[1]), parseFloat(q[2]), parseFloat(q[3])), parseFloat(q[4])); }
     else if (w == "ward") { wardSpot = pos; wardFront = l; @wardHome = null; openWardrobe(); }
     else if (w == "store") { @stored = f.store; play("door_open", pos, 0.35f); openScreen(SCR_STORE); }
     else if (w == "in") { @stored = f.store; if (putAway()) play("pick", pos); } return true;

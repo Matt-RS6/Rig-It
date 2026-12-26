@@ -14,6 +14,9 @@ def rod(p, mat, prof, n=10): p.loft(mat, [oval(V(x, 0, 0), Yx, Zx, r, r, n, 2.) 
 def wrench():
     p = Piece(); p.box(ME, V(-.055, -.006, -.0035), V(.135, .006, .0035), N); p.loft(ME, [oval(V(-.066, 0, z), V(1, 0, 0), Yx, .017, .017, 10, 2.) for z in (-.005, .005)], N, True, True, auto=True); p.loft(DK, [oval(V(-.066, 0, z), V(1, 0, 0), Yx, .009, .009, 6, 2.) for z in (-.0055, .0055)], N, True, True, auto=True)
     p.box(ME, V(.128, -.018, -.005), V(.146, .018, .005), N); [p.box(ME, V(.140, y-.006, -.005), V(.172, y+.006, .005), N) for y in (-.0145, .0145)]; static(p, 'rigit_tool_wrench.mesh')
+def hex_():
+    """the furniture tool: a yellow grip with a long hex key in it"""
+    p = Piece(); rod(p, YE, [(-.060, .010), (-.055, .016), (.045, .016), (.055, .010)], 8); rod(p, DK, [(-.040, .0168), (-.030, .0168)], 8); rod(p, DK, [(.020, .0168), (.030, .0168)], 8); rod(p, ME, [(.050, .0055), (.190, .0055)], 6); p.box(ME, V(.182, -.005, -.005), V(.192, .045, .005), N); static(p, 'rigit_tool_hex.mesh')
 def spray():
     p = Piece(); rod(p, 'rigit_ps_spraycan', [(-.095, .030), (.062, .030)], 12); rod(p, ME, [(-.098, .031), (-.092, .031)], 12); rod(p, ME, [(.062, .030), (.080, .016)], 12); rod(p, WH, [(.080, .009), (.100, .008)], 8); p.box(DK, V(.090, .006, -.002), V(.095, .010, .002), N); static(p, 'rigit_tool_spray.mesh')
 def brush():
@@ -40,4 +43,4 @@ def keys():
 def flash():
     p = Piece(); [p.loft(YE, [oval(V(0, 0, 0), V(1, 0, 0), Zx, .012, .012, 6, 2.), oval(V(0, .07, 0), V(1, 0, 0), Zx, .045, .045, 6, 2.), oval(V(0, .20, 0), V(1, 0, 0), Zx, .004, .004, 6, 2.)], N, True, True, auto=True)]; static(p, 'rigit_fx_flash.mesh')
     p = Piece(); [p.box('rigit_ps_white', V(x-.05, y-.05, z-.05), V(x+.05, y+.05, z+.05), N) for x, y, z in ((0, 0, 0), (.06, .05, .02), (-.05, .07, -.03), (.01, .10, .05))]; static(p, 'rigit_fx_puff.mesh')
-if __name__ == '__main__': wrench(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()
+if __name__ == '__main__': wrench(); hex_(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()
