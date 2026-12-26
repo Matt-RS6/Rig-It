@@ -2,7 +2,7 @@
 
 Modelled as they lie in a right fist: x along the thumb, y the way the fingers point, z out of the palm; the fist is round the origin.
 """
-import os
+import os, math
 import numpy as np
 from build_person import V, oval, OUT, Piece
 import build_cockpit
@@ -23,6 +23,9 @@ def rod_():
     p = Piece(); p.loft(DK, [oval(V(y, 0, 0), V(0, 1, 0), V(0, 0, 1), r, r, 8, 2.) for y, r in ((-.32, .013), (.10, .012))], N, True, True, auto=True); p.loft(WD, [oval(V(y, 0, 0), V(0, 1, 0), V(0, 0, 1), r, r, 8, 2.) for y, r in ((.10, .008), (1.0, .0055), (1.95, .0025))], N, True, True, auto=True); p.box(ME, V(.09, -.055, -.03), V(.15, -.012, .03), N); static(p, 'rigit_tool_rod.mesh')
 def bobber():
     p = Piece(); [p.loft(m, [oval(V(0, y, 0), Zx, V(1, 0, 0), r, r, 10, 2.) for y, r in q], N, True, True, auto=True) for m, q in ((RD, ((0, .055), (.035, .045), (.055, .012))), (WH, ((-.055, .012), (-.035, .045), (0, .055))))]; static(p, 'rigit_bobber.mesh')
+def ball():
+    p = Piece(); c = np.cos; s = np.sin; A = [math.pi*k/9-math.pi/2 for k in range(10)]; p.loft('rigit_an_red', [oval(V(0, .12*s(a), 0), Zx, V(1, 0, 0), max(.004, .12*c(a)), max(.004, .12*c(a)), 14, 2.) for a in A], N, True, True, auto=True)
+    p.loft(DK, [oval(V(0, y, 0), Zx, V(1, 0, 0), .1212, .1212, 14, 2.) for y in (-.004, .004)], N, False, False, auto=True); [p.box(DK, V(-.1212, -.004, -.05) if i else V(.112, -.05, -.004), V(-.112, .004, .05) if i else V(.1212, .05, .004), N) for i in (0, 1)]; static(p, 'rigit_ball.mesh')
 def spray():
     p = Piece(); rod(p, 'rigit_ps_spraycan', [(-.095, .030), (.062, .030)], 12); rod(p, ME, [(-.098, .031), (-.092, .031)], 12); rod(p, ME, [(.062, .030), (.080, .016)], 12); rod(p, WH, [(.080, .009), (.100, .008)], 8); p.box(DK, V(.090, .006, -.002), V(.095, .010, .002), N); static(p, 'rigit_tool_spray.mesh')
 def brush():
@@ -49,4 +52,4 @@ def keys():
 def flash():
     p = Piece(); [p.loft(YE, [oval(V(0, 0, 0), V(1, 0, 0), Zx, .012, .012, 6, 2.), oval(V(0, .07, 0), V(1, 0, 0), Zx, .045, .045, 6, 2.), oval(V(0, .20, 0), V(1, 0, 0), Zx, .004, .004, 6, 2.)], N, True, True, auto=True)]; static(p, 'rigit_fx_flash.mesh')
     p = Piece(); [p.box('rigit_ps_white', V(x-.05, y-.05, z-.05), V(x+.05, y+.05, z+.05), N) for x, y, z in ((0, 0, 0), (.06, .05, .02), (-.05, .07, -.03), (.01, .10, .05))]; static(p, 'rigit_fx_puff.mesh')
-if __name__ == '__main__': wrench(); hex_(); phone(); rod_(); bobber(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()
+if __name__ == '__main__': wrench(); hex_(); phone(); rod_(); bobber(); ball(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()

@@ -4,6 +4,9 @@
 #include "rigit_bench.as"
 #include "rigit_tavern.as"
 #include "rigit_wild.as"
+#include "rigit_trouble.as"
+#include "rigit_hoops.as"
+#include "rigit_paths.as"
 
 void listPlay()
 {
@@ -12,4 +15,7 @@ void listPlay()
     plug(Workbench());
     plug(Tavern());
     plug(Wild());
+    plug(Trouble());
+    plug(Hoops());
+    plug(Paths());
 }

@@ -23,4 +23,14 @@ def yard(out):
     for x, z, n in ((.9, -1.9, 3), (1.6, -2.2, 2), (.8, 2.0, 2)):                          # old tires
         for k in range(n): m.box(dk, x-.34, x+.34, .20*k, .20*k+.18, z-.34, z+.34)
     m.write(os.path.join(out, 'rigit_yard.mesh'))
-build(sys.argv[1]); yard(sys.argv[1])
+def hoop(out):
+    """a hoop on a post, the board looks to -x like the row beside it; the ring stands 10 feet up"""
+    import math
+    m = Mesh(); st, wo, dk, wh, rd = ('rigit_pl_'+n for n in ('steel', 'wood', 'dark', 'white', 'red'))
+    m.box(dk, -.35, .35, 0, .10, -.35, .35); m.box(st, -.07, .07, .1, 3.3, -.07, .07); m.box(st, -.70, .0, 3.20, 3.30, -.05, .05)
+    m.box(wh, -.76, -.70, 2.90, 4.00, -.90, .90); m.box(rd, -.768, -.76, 3.05, 3.10, -.30, .30); m.box(rd, -.768, -.76, 3.50, 3.55, -.30, .30); [m.box(rd, -.768, -.76, 3.05, 3.55, z-.025, z+.025) for z in (-.30, .30)]
+    for k in range(14):
+        a, b = 2*math.pi*k/14, 2*math.pi*(k+1)/14; x, z = -1.15+.23*math.cos((a+b)/2), .23*math.sin((a+b)/2); m.box(rd, x-.036, x+.036, 3.035, 3.065, z-.036, z+.036)
+        for j in range(3): r = .21-.035*j; x, z = -1.15+r*math.cos(a+j*.22), r*math.sin(a+j*.22); m.box(wh, x-.009, x+.009, 3.03-.13*(j+1), 3.03-.13*j, z-.009, z+.009)
+    m.box(rd, -.92, -.70, 3.03, 3.06, -.03, .03); m.write(os.path.join(out, 'rigit_hoop.mesh'))
+build(sys.argv[1]); yard(sys.argv[1]); hoop(sys.argv[1])

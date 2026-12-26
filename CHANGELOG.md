@@ -13,6 +13,23 @@
 - **The Market** on your phone: private sellers all over the island. Go and look, haggle, and look closely, because not all of them tell you what's wrong with it. Put your own up for sale there, too
 - **The auction**, Sundays from 9 to 11 at the Redfield depot. Others bid as well, and they have budgets
 
+### Things to do
+- **Fishing.** 28 kinds of fish in the rivers, the lakes and along the ocean shore. What bites depends on the water, the hour and the bait. Rods, bait and a cooler are in the sports stores. Hold E to reel in and let go before the line snaps. Butchers, groceries and diners buy the catch, a campfire cooks it, and the fish log on your phone keeps your records
+- **Taverns:** pool and darts against the regulars, and twenty-one in the booths, for a bet or for nothing
+- **Basketball** at some of the depots: shoot around, or play somebody, ten shots each
+- **Wildlife.** Deer, moose, foxes, coyotes, raccoons, bears, rabbits and turkeys, each at its own hour and place. They keep their distance, and at dusk they cross the road. Photograph them with your phone and Calder Parks pays for the field guide. Give the bear some room
+
+### Junk yards and the workbench
+- **Six junk yards** with a new row of wrecks every day. Walk the row, take off what you need with the wrench, pay at the gate. Leaving without paying gets expensive
+- **The workbench** in your first garage cleans parts and restores worn ones for the price of the material. The more you do, the better they get
+- Dealers and junk yards are listed on the Market page, with the way there
+
+### Work
+- New jobs: frozen food against the clock, a cooler for the hospital in a hurry, night freight that pays more
+- Reputation goes on past 30 jobs, up to 260, with a check from the depot at every new rank
+- After your first job, Darlene asks what you want to be known for. That kind of work opens right away, with something to start on
+- **Trouble.** Somebody may come after a good load, not everybody who waves by the road at night needs help, and a thief may look into your garage while you're gone. Drive off, pay, call 911 or stand your ground. Hardware stores sell an alarm
+
 ### Co-op
 - **Three can play.** The host passes everything on, the bench seats all of you, and each of you can pick a name
 - **Traffic, passers-by and police are the same for everyone**, and so are the signals at the crossings

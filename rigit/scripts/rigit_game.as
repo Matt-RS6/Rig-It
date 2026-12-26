@@ -293,7 +293,7 @@ void load()
     {
         stage = 1; string h = db.exists("jobHome") ? db.getString("jobHome") : ""; if (job.type != J_BOUNTY) { job.src = -1; for (uint i = 0; i < homes.length(); i++) if (homes[i].id == h) job.src = i; } if (job.src < 0 || (job.type == J_BOUNTY && job.src >= int(POLICE_AT.length()))) { Job none; job = none; stage = 0; } else { dropKeys(); startLawJob(); }
     }
-    else dropKeys(); if (job.type == J_TOWN && !dropGood(job.dst)) { Job none; job = none; stage = 0; }
+    else dropKeys(); if (inTown(job.type) && !dropGood(job.dst)) { Job none; job = none; stage = 0; }
     if (!db.exists("drainPan")) spawnItem("drain_pan", PAN_HOME(), GARAGE_YAW);
     if (!db.exists("soundTires")) { bool poor = false; for (int i = 0; i < 4; i++) { if (!rig.has(S_WHEEL[i])) continue; if (holed(rig.psi[i]) || psiOf(rig.psi[i]) < 28.f || rig.cond[S_WHEEL[i]] < 0.7f) poor = true; rig.psi[i] = PSI_GOOD; rig.cond[S_WHEEL[i]] = max(rig.cond[S_WHEEL[i]], 0.9f); } if (poor) good("Four good tires, on the house. The old ones picked up far too many nails"); }
 }

@@ -5,11 +5,12 @@
 //   A loaded trailer takes a fifth wheel bed, a wreck that can't roll takes a tow bed.
 // Each path has its own reputation; more reputation means better pay and new kinds of work.
 
-enum JobType { J_NONE = -1, J_HAUL, J_FRAGILE, J_HEAVY, J_TAXI, J_TOW, J_BLAST, J_CHEM, J_TRAILER, J_LIFT, J_REPO, J_BOUNTY, J_CLEAR, J_TOWN }
+enum JobType { J_NONE = -1, J_HAUL, J_FRAGILE, J_HEAVY, J_TAXI, J_TOW, J_BLAST, J_CHEM, J_TRAILER, J_LIFT, J_REPO, J_BOUNTY, J_CLEAR, J_TOWN, J_FOOD, J_RUSH, J_NIGHT }
+bool inTown(int type) { return type == J_TOWN || type == J_RUSH; }        // these end at a door, not at a depot
 array<string> PATH_NAME = {"Trucking", "Taxi", "Recovery", "Hazard", "Law"};
 array<int> rep = {0, 0, 0, 0, 0};
-array<int> REP_STEPS = {0, 2, 5, 10, 18, 30};
-int pathOf(int type) { return type <= J_HEAVY || type == J_TRAILER || type == J_CLEAR || type == J_TOWN ? 0 : type == J_REPO || type == J_BOUNTY ? 4 : type == J_LIFT ? 2 : type == J_TAXI ? 1 : type == J_TOW ? 2 : 3; }
+array<int> REP_STEPS = {0, 2, 5, 10, 18, 30, 50, 80, 120, 180, 260}; const array<string> RANK = {"new here", "known", "a regular", "trusted", "an expert", "an ace", "a veteran", "a master", "a legend", "a household name", "on the wall at the depot"}; const array<int> RANK_GIFT = {0, 0, 0, 0, 0, 0, 500, 1000, 2000, 4000, 10000};
+int pathOf(int type) { return type <= J_HEAVY || type == J_TRAILER || type == J_CLEAR || type >= J_TOWN ? 0 : type == J_REPO || type == J_BOUNTY ? 4 : type == J_LIFT ? 2 : type == J_TAXI ? 1 : type == J_TOW ? 2 : 3; }
 int level(int path) { int l = 0; for (uint i = 0; i < REP_STEPS.length(); i++) if (rep[path] >= REP_STEPS[i]) l = i; return l; }
 int jobsDone() { return rep[0] + rep[1] + rep[2] + rep[3] + rep[4]; }
 
@@ -30,6 +31,9 @@ class Job
         if (type == J_REPO)    return "Repossess a truck";
         if (type == J_BOUNTY)  return "Bail jumper";
         if (type == J_CLEAR)   return "House clear-out, " + count + " boxes";
+        if (type == J_FOOD)    return formatInt(count) + " crates of frozen food";
+        if (type == J_RUSH)    return "A cooler, in a hurry";
+        if (type == J_NIGHT)   return "Night freight, " + formatInt(count) + " crates";
         if (type == J_TOWN)    return "In town: " + formatInt(count) + (count == 1 ? " crate" : " crates");
         return "";
     }
@@ -54,10 +58,10 @@ int pickDrop(vector3 from, float far)
     array<int> L; for (int l = 0; l < 5; l++) for (int i = 0; i < dropCount(l); i++) { int d = l * 10000 + i; if (!dropGood(d)) continue; float m = flat(dropAt(d), from); if (m > 420.f && m < far) L.insertLast(d); }
     return L.length() == 0 ? -1 : L[int(game.rangeRandom(0.f, float(L.length()) - 0.01f))];
 }
-float dstYaw() { return job.type == J_TOWN ? 0.f : DEPOT_YAW[job.dst]; }
-vector3 dstPoint() { return job.first ? FARM_ZONE : job.type == J_TOWN ? dropAt(job.dst) : job.type == J_BOUNTY ? POLICE_AT[job.dst] : job.type == J_REPO ? DEPOT_PARK[job.dst] : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
+float dstYaw() { return inTown(job.type) ? 0.f : DEPOT_YAW[job.dst]; }
+vector3 dstPoint() { return job.first ? FARM_ZONE : inTown(job.type) ? dropAt(job.dst) : job.type == J_BOUNTY ? POLICE_AT[job.dst] : job.type == J_REPO ? DEPOT_PARK[job.dst] : job.type == J_TAXI ? GAS_STATIONS[job.dst] : job.type == J_TOW || job.type == J_LIFT || job.type == J_TRAILER ? DEPOT_PARK[job.dst] : DEPOT_ZONE[job.dst]; }
 string srcName() { return job.type == J_BOUNTY ? "police in " + POLICE_TOWN[job.src] : @jobHome() != null ? "house in " + jobHome().town : job.type == J_TAXI || job.type == J_TOW || job.type == J_LIFT ? stationName(job.src) + " gas station" : DEPOT_TOWN[job.src] + " depot"; }
-string dstName() { return job.first ? "Halvorsen Farm" : job.type == J_TOWN ? dropName(job.dst) : job.type == J_BOUNTY ? "police in " + POLICE_TOWN[job.dst] : job.type == J_TAXI ? stationName(job.dst) + " gas station" : DEPOT_TOWN[job.dst] + " depot"; }
+string dstName() { return job.first ? "Halvorsen Farm" : inTown(job.type) ? dropName(job.dst) : job.type == J_BOUNTY ? "police in " + POLICE_TOWN[job.dst] : job.type == J_TAXI ? stationName(job.dst) + " gas station" : DEPOT_TOWN[job.dst] + " depot"; }
 string stationName(int i) { int best = 0; float bd = 1e9f; for (uint k = 0; k < DEPOT_TOWN.length(); k++) { float d = flat(DEPOT_PARK[k], GAS_STATIONS[i]); if (d < bd) { bd = d; best = k; } } return DEPOT_TOWN[best]; }
 
 // ---------------------------------------------------------------- the board
@@ -78,7 +82,7 @@ Job@ makeJob(int type, int depot)
     j.src = st ? nearStationOf(depot) : depot;
     // prefer places within 14 km, further away as reputation grows
     int path = pathOf(type); float far = 6000.f + 3000.f * level(path); bool law = type == J_REPO || type == J_BOUNTY || type == J_CLEAR; if (law && !makeLawJob(j, type, depot, far * 0.7f)) { j.type = J_NONE; return j; }
-    if (type == J_TOWN) { j.dst = -1; for (float r = 3500.f; r < 7500.f && j.dst < 0; r += 1500.f) j.dst = pickDrop(DEPOT_PARK[depot], r); if (j.dst < 0) { j.type = J_NONE; return j; } float m = 0.f; j.km = game.roadTrip(DEPOT_PARK[depot], dropAt(j.dst), m) > 0.f ? m / 1000.f : flat(DEPOT_PARK[depot], dropAt(j.dst)) * 1.35f / 1000.f; law = true; }
+    if (inTown(type)) { j.dst = -1; if (type == J_RUSH) { array<int> L; for (uint i = 0; i < HOSPITAL_AT.length(); i++) { float m = flat(HOSPITAL_AT[i], DEPOT_PARK[depot]); if (m > 1800.f && m < 15000.f) L.insertLast(20000 + i); } if (L.length() > 0) j.dst = L[int(game.rangeRandom(0.f, float(L.length()) - 0.01f))]; } else for (float r = 3500.f; r < 7500.f && j.dst < 0; r += 1500.f) j.dst = pickDrop(DEPOT_PARK[depot], r); if (j.dst < 0) { j.type = J_NONE; return j; } float m = 0.f; j.km = game.roadTrip(DEPOT_PARK[depot], dropAt(j.dst), m) > 0.f ? m / 1000.f : flat(DEPOT_PARK[depot], dropAt(j.dst)) * 1.35f / 1000.f; law = true; }
     for (int tries = 0; tries < 40 && !law; tries++)
     {
         int d = int(game.rangeRandom(0.f, float(DEPOT_TOWN.length()) - 0.01f)); if (d == depot) continue;
@@ -86,9 +90,12 @@ Job@ makeJob(int type, int depot)
         j.km = flat(DEPOT_PARK[depot], DEPOT_PARK[d]) * 1.35f / 1000.f;
         if (j.km * 1000.f < far + tries * 500.f) break;
     }
-    float bonus = PAY * (1.f + 0.12f * level(path));
+    float bonus = PAY * (1.f + 0.12f * min(5, level(path)) + 0.05f * max(0, level(path) - 5));
     if (type == J_HAUL)    { j.count = 3 + int(game.rangeRandom(0, 3.9f)); j.cargo = "crate";         j.pay = 70 + 32 * j.km + 8 * j.count; }
     if (type == J_TOWN)    { j.count = 1 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate";         j.pay = 70 + 34 * j.km + 10 * j.count; }
+    if (type == J_NIGHT)   { j.count = 3 + int(game.rangeRandom(0, 3.9f)); j.cargo = "crate";         j.pay = 1.45f * (70 + 32 * j.km + 8 * j.count); }
+    if (type == J_FOOD)    { j.count = 3 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate";         j.pay = 110 + 46 * j.km + 12 * j.count; j.limit = 150 + j.km * 74; }
+    if (type == J_RUSH)    { j.count = 1;                                  j.cargo = "crate_fragile"; j.pay = 150 + 62 * j.km; j.limit = 95 + j.km * 60; }
     if (type == J_FRAGILE) { j.count = 2 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate_fragile"; j.pay = 100 + 42 * j.km + 14 * j.count; }
     if (type == J_HEAVY)   { j.count = 2 + int(game.rangeRandom(0, 2.9f)); j.cargo = "crate_heavy";   j.pay = 120 + 48 * j.km + 20 * j.count; }
     if (type == J_TAXI)    { j.count = 1; j.pay = 35 + 30 * j.km; j.limit = 150 + j.km * 75; }
@@ -102,6 +109,7 @@ Job@ makeJob(int type, int depot)
 }
 void openBoard(int depot)
 {
+    Paths@ way_ = cast<Paths>(featureOf("paths")); if (@way_ != null && way_.open() && job.type == J_NONE) { way_.ask(); return; }
     if (tutStep == 12)
     {
         board.resize(0); Job j; j.type = J_HAUL; j.src = REDFIELD; j.count = 4; j.cargo = "crate"; j.pay = 200; j.first = true;
@@ -113,12 +121,13 @@ void openBoard(int depot)
         array<int> kinds = {J_TOWN, J_TOWN, J_HAUL, J_HAUL, J_TAXI};
         if (level(0) >= 1) kinds.insertLast(J_FRAGILE);
         if (level(0) >= 2) kinds.insertLast(J_HEAVY);
+        float hr = game.getHour(); if (level(0) >= 1 && (hr >= 19.f || hr < 5.f)) { kinds.insertLast(J_NIGHT); kinds.insertLast(J_NIGHT); } if (level(0) >= 1) kinds.insertLast(J_RUSH); if (level(0) >= 2) kinds.insertLast(J_FOOD);
         if (level(1) >= 1) kinds.insertLast(J_TAXI);
-        if (jobsDone() >= 3) kinds.insertLast(J_TOW);
+        if (jobsDone() >= 3 || level(2) >= 1) kinds.insertLast(J_TOW);
         if (jobsDone() >= 3 || rig.kind[S_BED] == "bed_tow") kinds.insertLast(J_LIFT);
         if (level(0) >= 1 || rig.kind[S_BED] == "bed_fifth") kinds.insertLast(J_TRAILER);
-        if (jobsDone() >= 6) { kinds.insertLast(J_BLAST); kinds.insertLast(J_CHEM); }
-        if (jobsDone() >= 2) kinds.insertLast(J_CLEAR); if (jobsDone() >= 3) kinds.insertLast(J_REPO); if (jobsDone() >= 4) kinds.insertLast(J_BOUNTY);
+        if (jobsDone() >= 6 || level(3) >= 1) { kinds.insertLast(J_BLAST); kinds.insertLast(J_CHEM); }
+        if (jobsDone() >= 2) kinds.insertLast(J_CLEAR); if (jobsDone() >= 3 || level(4) >= 1) kinds.insertLast(J_REPO); if (jobsDone() >= 4 || level(4) >= 1) kinds.insertLast(J_BOUNTY);
         for (uint i = 0; i < kinds.length(); i++) { Job@ j = makeJob(kinds[i], depot); if (j.type != J_NONE) board.insertLast(j); }
     }
     showBoard("JOB BOARD   " + DEPOT_TOWN[depot]);
@@ -137,12 +146,12 @@ void showBoard(string title)
     }
     dutyLine = -1; if (tutStep < 0) { dutyLine = board.length(); menuLine(duty ? "Taxi: go off duty" : "Taxi: go on duty and drive around, people wave you down", duty ? cash(dutyMade) : "meter and tips"); }
     trialsLine = -1; if (tutStep < 0) { trialsLine = menuItems.length(); menuLine("Time trials, town to town", "medals"); }
-    if (tutStep < 0 && jobsDone() < 3) menuLine("(Recovery work opens after 3 jobs)", "");
-    else if (tutStep < 0 && jobsDone() < 6) menuLine("(Hazard work opens after 6 jobs)", "");
+    if (tutStep < 0 && jobsDone() < 3 && level(2) < 1) menuLine("(Recovery work opens after 3 jobs)", "");
+    else if (tutStep < 0 && jobsDone() < 6 && level(3) < 1) menuLine("(Hazard work opens after 6 jobs)", "");
 }
 /// Some work takes the right bed on the truck
 string bedMissing(int type) { return type == J_LIFT && rig.kind[S_BED] != "bed_tow" ? "tow bed" : type == J_TRAILER && rig.kind[S_BED] != "bed_fifth" ? "fifth wheel bed" : ""; }
-string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i < 5; i++) s += i < l ? "*" : "-"; return s; }
+string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i < 5; i++) s += i < l ? "*" : "-"; return l > 5 ? s + " +" + (l - 5) : s; }
 void boardChoice(int n)
 {
     if (job.type != J_NONE) { closeMenu(); failJob("Job dropped"); return; }
@@ -241,7 +250,7 @@ void runJob(float dt)
     if (left == 0) { failJob("The cargo is gone"); return; }
     mark(dstPoint(), dstName());
     if (d > 30.f) { objText = "Deliver to " + dstName() + ", " + kmText(d) + " as the crow flies." + (needsCare() ? "\nCargo condition " + pct(cargoShape()) + ". Easy on the bumps." : ""); }
-    else objText = (job.type == J_TOWN ? "Unload at the marker: " : "Unload inside the yellow box: ") + down + " of " + left + " down.";
+    else objText = (inTown(job.type) ? "Unload at the marker: " : "Unload inside the yellow box: ") + down + " of " + left + " down.";
     if (d < 14.f && @me == null && carryId < 0 && !job.first && down < left && flat(pos, tp) < 6.f && offId == "" && truckEyed(t)) offer("crewunload", "Have the dock crew unload it, $10", 3.f, 1.5f);
     if (down >= left)
     {
@@ -375,7 +384,7 @@ void finishJob(float pay, string how)
 {
     int path = pathOf(job.type); int before = level(path); if (tipPath == path && !job.first) { pay *= 1.25f; how += ", with Darlene's tip"; tipPath = -1; } rep[path]++; bool f = job.first; clearJob();
     earn(floor(pay + 0.5f), how);
-    if (level(path) > before) good("+" + cash(pay) + "  " + how + ".  " + PATH_NAME[path] + " reputation up!");
+    if (level(path) > before) { int l = level(path); good("+" + cash(pay) + "  " + how + ".  " + PATH_NAME[path] + ": you're " + RANK[l] + " now"); if (RANK_GIFT[l] > 0) { money += RANK_GIFT[l]; phoneText("The depot", rep[path] + " jobs in " + lower(PATH_NAME[path]) + ". You're " + RANK[l] + " around here. The bosses put " + cash(RANK_GIFT[l]) + " in your account."); } }
     if (f && tutStep >= 0) nextStep();
 }
 bool jobAction(string id)

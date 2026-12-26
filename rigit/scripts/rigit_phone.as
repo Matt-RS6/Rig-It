@@ -93,7 +93,7 @@ class Phone : Feature
         if (d == 6 && h >= 8.f && h < 16.f && once("show")) phoneText("Calder County Fair", "Truck show today from 10 to 5. Bring yours, and wash it first.", "way " + int(SHOW_AT.x) + " " + int(SHOW_AT.z));
         if (d == 4 && h >= 18.f && h < 22.f && once("drag")) phoneText("Calder County Dragway", "Test and tune this weekend. Fastest one takes the pot.");
         // work that comes to you
-        if (coopGuest || job.type != J_NONE || duty || poHide > 0.f) return; offerT -= 1.f; if (offerT > 0.f) return; offerT = 420.f + game.rangeRandom(0.f, 420.f); int from = depotNear(pos); array<int> can = {J_HAUL, J_HAUL, J_FRAGILE, J_HEAVY}; if (jobsDone() >= 3) can.insertLast(J_TOWN); if (jobsDone() >= 6) { can.insertLast(J_BLAST); can.insertLast(J_CHEM); }
+        if (coopGuest || job.type != J_NONE || duty || poHide > 0.f) return; offerT -= 1.f; if (offerT > 0.f) return; offerT = 420.f + game.rangeRandom(0.f, 420.f); int from = depotNear(pos); array<int> can = {J_HAUL, J_HAUL, J_FRAGILE, J_HEAVY}; if (jobsDone() >= 3) can.insertLast(J_TOWN); if (level(0) >= 1) can.insertLast(J_RUSH); if (level(0) >= 2) can.insertLast(J_FOOD); if (jobsDone() >= 6) { can.insertLast(J_BLAST); can.insertLast(J_CHEM); }
         Job@ j = makeJob(can[int(game.rangeRandom(0.f, can.length() - 0.01f))], from); if (@j == null || j.type == J_NONE) return; j.pay = floor(j.pay * 1.15f / 5.f + 0.5f) * 5.f; offered.insertLast(@j); Job keep = job; job = j; string to = dstName(), t = j.title(); job = keep;
         phoneText(DEPOT_TOWN[from] + " depot", "Short on drivers. " + t + " to " + to + ", " + cash(j.pay) + ". That's more than the board pays. Want it?", "job " + (offered.length() - 1));
     }

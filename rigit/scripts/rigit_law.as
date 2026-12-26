@@ -161,7 +161,7 @@ void bounty(BeamClass@ t, vector3 tp, float dt)
 /// Someone of ours was hit: by a bullet, or by a bat or a bumper
 void lawHit(int id, bool shot)
 {
-    if (id != manId) { fine(shot ? "shooting at people" : "hitting people"); return; }
+    if (troubleHit(id, shot)) return; if (id != manId) { fine(shot ? "shooting at people" : "hitting people"); return; }
     if (job.type == J_REPO) { ownerFear = 14.f; fine(shot ? "shooting at people" : "hitting people"); return; }
     if (job.type != J_BOUNTY || lawState == 4 || lawState == 5) { if (lawState >= 4) fine("hurting a prisoner"); return; }
     lawHurt = lawHurt || shot; lawState = 3; downFor = shot ? 60.f : 6.f; say(shot ? "\"Ow! Who even gave you that?\"" : "\"Ow! Alright, ow!\"", 3.f);
