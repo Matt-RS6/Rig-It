@@ -341,6 +341,19 @@ void RoR::Terrain::initLight()
     }
 }
 
+void RoR::Terrain::UpdateView(float dt)
+{
+    const float want = m_close_view ? 1.f : 0.f; if (m_view == want || m_sight_range < UNLIMITED_SIGHTRANGE || dt <= 0.f) return; // whoever set a shorter view has it everywhere
+    static const float CITY = 4600.f, OPEN = 50000.f; // it comes in from beyond the edge of the map, so nobody sees it begin
+    m_view = want > m_view ? std::min(want, m_view + dt / 9.f) : std::max(want, m_view - dt / 9.f);
+    const float end = OPEN * std::pow(CITY / OPEN, m_view), start = end * (0.9f - 0.4f * m_view); Ogre::Camera* cam = App::GetCameraManager()->GetCamera();
+    cam->setFarClipDistance(m_view > 0.f ? end * 1.02f : App::gfx_water_mode->getEnum<GfxWaterMode>() != GfxWaterMode::HYDRAX ? 0.f : 9999.f * 6.f);
+#ifdef USE_CAELUM
+    if (m_sky_manager) { m_sky_manager->SetHaze(start, m_view > 0.f ? end : 0.f); return; }
+#endif
+    if (m_view > 0.f) App::GetGfxScene()->GetSceneManager()->setFog(FOG_LINEAR, m_def->ambient_color, 1.f, start, end); else this->initFog();
+}
+
 void RoR::Terrain::initFog()
 {
     if (m_sight_range >= UNLIMITED_SIGHTRANGE)

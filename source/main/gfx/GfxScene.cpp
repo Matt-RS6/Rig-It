@@ -172,6 +172,7 @@ void GfxScene::UpdateScene(float dt)
     }
 
     // Terrain - sky
+    App::GetGameContext()->GetTerrain()->UpdateView(dt); // Rig It
 #ifdef USE_CAELUM
     SkyManager* sky = App::GetGameContext()->GetTerrain()->getSkyManager();
     if (sky != nullptr)

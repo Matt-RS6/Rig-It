@@ -61,4 +61,7 @@ c.set_line_width(5); c.move_to(64, 54); c.line_to(46, 94); c.move_to(64, 54); c.
 badge((.20,.42,.24), 2, 2); shape((64, 34), (98, 84), (30, 84)); c.set_source_rgb(.20,.42,.24); shape((64, 54), (78, 84), (50, 84))       # camp: a tent
 badge((.10,.42,.60), 3, 2); rr(28, 40, 7, 46, 3); c.fill(); rr(28, 66, 72, 12, 3); c.fill(); rr(93, 60, 7, 26, 3); c.fill(); rr(56, 54, 38, 14, 5); c.fill(); c.arc(45, 58, 7.5, 0, 7); c.fill()       # motel: a bed
 badge((.52,.34,.20), 4, 2); rr(46, 28, 36, 62, 3); c.fill(); c.set_source_rgb(.52,.34,.20); [(c.rectangle(52+j*10, 35+i*10, 5, 6), c.fill()) for i in range(4) for j in range(3)]; c.rectangle(59, 78, 10, 12); c.fill()      # apartments
+badge((.24,.46,.52), 5, 2); rr(36, 40, 56, 30, 8); c.fill(); c.set_source_rgb(.24,.46,.52); c.rectangle(62.5, 42, 3, 20); c.fill(); rr(42, 60, 44, 4, 1); c.fill(); c.set_source_rgb(*WHITE); rr(28, 54, 14, 28, 6); c.fill(); rr(86, 54, 14, 28, 6); c.fill(); rr(36, 65, 56, 17, 3); c.fill(); c.rectangle(34, 82, 6, 7); c.fill(); c.rectangle(88, 82, 6, 7); c.fill()       # furniture: a sofa
+badge((.58,.36,.16), 6, 2)                                  # junk yard: cars on top of each other
+for k, (x, y) in enumerate(((30, 72), (35, 52), (31, 32))): shape((x, y+14), (x, y+7), (x+13, y+5), (x+20, y-1), (x+42, y-1), (x+49, y+5), (x+62, y+7), (x+62, y+14))
 srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')

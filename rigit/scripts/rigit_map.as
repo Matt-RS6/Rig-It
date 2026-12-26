@@ -275,23 +275,23 @@ float heading() { return @me == null ? rot : me.getRotation() - 1.5707963f; }
 array<vector2> plP; array<int> plI; array<string> plT;  // places with a badge
 void place(vector3 p, int ic, string t) { plP.insertLast(v2(p)); plI.insertLast(ic); plT.insertLast(t); }
 // ---- what you want to see: whole kinds of places, or this one and that one
-const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18};
-int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : 8; }
-array<bool> lgOff(9, false); array<string> lgHid; int lgOpen = -1; float lgRoll = 0.f; bool lgShown = true; vector2 lgA, lgS;
+const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22}; const int LG_N = 11;
+int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : ic == 21 ? 9 : ic == 22 ? 10 : 8; }
+array<bool> lgOff(LG_N, false); array<string> lgHid; int lgOpen = -1; float lgRoll = 0.f; bool lgShown = true; vector2 lgA, lgS;
 string placeKey(uint i) { return int(plP[i].x) + "_" + int(plP[i].y); }
 bool placeShown(uint i) { return !lgOff[kindOnMap(plI[i])] && (lgHid.length() == 0 || lgHid.find(placeKey(i)) < 0); }
-int kindsShown() { int n = 0; for (uint i = 0; i < 9; i++) if (!lgOff[i]) n++; return n; }
-string lgPack() { string s = "v"; for (uint i = 0; i < 9; i++) if (lgOff[i]) s += " " + i; for (uint i = 0; i < lgHid.length(); i++) s += " " + lgHid[i]; return s; }
-void lgUnpack(string s) { lgHid.resize(0); for (uint i = 0; i < 9; i++) lgOff[i] = false; array<string>@ f = s.split(" "); for (uint i = 1; i < f.length(); i++) if (f[i].findFirst("_") > 0) lgHid.insertLast(f[i]); else { int k = int(parseInt(f[i])); if (k >= 0 && k < 9) lgOff[k] = true; } }
+int kindsShown() { int n = 0; for (uint i = 0; i < LG_N; i++) if (!lgOff[i]) n++; return n; }
+string lgPack() { string s = "v"; for (uint i = 0; i < LG_N; i++) if (lgOff[i]) s += " " + i; for (uint i = 0; i < lgHid.length(); i++) s += " " + lgHid[i]; return s; }
+void lgUnpack(string s) { lgHid.resize(0); for (uint i = 0; i < LG_N; i++) lgOff[i] = false; array<string>@ f = s.split(" "); for (uint i = 1; i < f.length(); i++) if (f[i].findFirst("_") > 0) lgHid.insertLast(f[i]); else { int k = int(parseInt(f[i])); if (k >= 0 && k < LG_N) lgOff[k] = true; } }
 bool lgBox(vector2 a, bool on, bool half) { vector2 z = vector2(24, 24) * U; fillBox(a, z, on ? rgb(0xf5bd3a) : rgb(0x47525c), 5); color ink = rgb(0x1b2025); if (on && half) dl.AddLine(a + vector2(6, 12) * U, a + vector2(18, 12) * U, ink, 3.5f * U); else if (on) { dl.AddLine(a + vector2(5, 12) * U, a + vector2(10, 18) * U, ink, 3.5f * U); dl.AddLine(a + vector2(10, 18) * U, a + vector2(19, 6) * U, ink, 3.5f * U); } return hit(a - vector2(4, 4) * U, z + vector2(8, 8) * U); }
 void legend()
 {
-    float w = 340.f * U, row = 36.f * U; color white(1, 1, 1, 1), dim = rgb(0xa9b2ba); array<int> n(9, 0), hid(9, 0), L; array<float> D;
+    float w = 340.f * U, row = 36.f * U; color white(1, 1, 1, 1), dim = rgb(0xa9b2ba); array<int> n(LG_N, 0), hid(LG_N, 0), L; array<float> D;
     for (uint i = 0; i < plP.length(); i++) { int k = kindOnMap(plI[i]); n[k]++; if (lgHid.length() > 0 && lgHid.find(placeKey(i)) >= 0) hid[k]++; if (k == lgOpen) { float d = plP[i].distance(v2(pos)); uint at = 0; while (at < D.length() && D[at] < d) at++; D.insertAt(at, d); L.insertAt(at, int(i)); } }
     int most = 9, rows = lgOpen < 0 ? 0 : min(most, int(L.length())); if (lgOpen >= 0 && over(lgA, lgS)) { float wh = ImGui::GetMouseWheel(); if (wh != 0.f) lgRoll -= wh * 3.f; } lgRoll = clamp(lgRoll, 0.f, float(max(0, int(L.length()) - most)));
-    lgS = vector2(w, lgShown ? 112 * U + 9 * row + rows * 30.f * U + (rows > 0 ? 8 * U : 0.f) : 52 * U); lgA = vector2(DS.x - w - 28 * U, 28 * U); fillBox(lgA, lgS, rgb(0x1b2025, 0.94f), 10); if (over(lgA, lgS)) overUi = true;
+    lgS = vector2(w, lgShown ? 112 * U + LG_N * row + rows * 30.f * U + (rows > 0 ? 8 * U : 0.f) : 52 * U); lgA = vector2(DS.x - w - 28 * U, 28 * U); fillBox(lgA, lgS, rgb(0x1b2025, 0.94f), 10); if (over(lgA, lgS)) overUi = true;
     vector2 p = lgA + vector2(20, 12) * U; txt(F_BOLD, 24, p, white, "Show on the map"); txtRight(F_BOLD, 20, p + vector2(w - 40 * U, 3 * U), rgb(0xf5bd3a), lgShown ? "Hide" : "Open"); if (hit(lgA, vector2(w, 50 * U))) { lgShown = !lgShown; return; } if (!lgShown) return; p.y += 44 * U;
-    for (int k = 0; k < 9; k++)
+    for (int k = 0; k < LG_N; k++)
     {
         bool on = !lgOff[k]; if (lgBox(p + vector2(0, 5 * U), on, hid[k] > 0)) { if (on && hid[k] == 0) lgOff[k] = true; else { lgOff[k] = false; for (uint i = 0; i < plP.length(); i++) if (kindOnMap(plI[i]) == k) { int h = lgHid.find(placeKey(i)); if (h >= 0) lgHid.removeAt(h); } } saveSoon(); }
         int ic = LG_ICON[k]; vector2 c = p + vector2(48, 17) * U; if (ic >= 16) icon(ic - 16, 2, c, 28.f); else if (ic >= 10) icon(ic - 8, 1, c, 28.f); else icon(ic, 0, c, 28.f);
@@ -306,7 +306,7 @@ void legend()
             p.y += 8 * U;
         }
     }
-    vector2 b(144 * U, 38 * U); p.y += 6 * U; if (button(p, b, "All", rgb(0x39424b), white, true, 6, 20)) { lgHid.resize(0); for (uint i = 0; i < 9; i++) lgOff[i] = false; saveSoon(); } if (button(p + vector2(b.x + 12 * U, 0), b, "None", rgb(0x39424b), white, true, 6, 20)) { for (uint i = 0; i < 9; i++) lgOff[i] = true; saveSoon(); }
+    vector2 b(144 * U, 38 * U); p.y += 6 * U; if (button(p, b, "All", rgb(0x39424b), white, true, 6, 20)) { lgHid.resize(0); for (uint i = 0; i < LG_N; i++) lgOff[i] = false; saveSoon(); } if (button(p + vector2(b.x + 12 * U, 0), b, "None", rgb(0x39424b), white, true, 6, 20)) { for (uint i = 0; i < LG_N; i++) lgOff[i] = true; saveSoon(); }
 }
 void listPlaces()
 {
@@ -319,6 +319,8 @@ void listPlaces()
     // a bed for tonight: only what is near your truck
     BeamClass@ t = actorById(truckId); vector3 near_ = @t != null ? t.getVehiclePosition() : pos; for (uint i = 0; i < MOTEL_AT.length(); i++) if (flat(MOTEL_AT[i], near_) < 3300.f || flat(MOTEL_AT[i], pos) < 3300.f) place(MOTEL_AT[i], 19, "Motel in " + whereIs(MOTEL_AT[i]) + ", $35 a night");
     for (uint i = 0; i < LEASE_AT.length(); i++) if (flat(LEASE_AT[i], pos) < 6000.f) place(LEASE_AT[i], 20, upper1(lower(LEASE_NAME[i])) + ", apartments for rent");
+    for (uint i = 0; i < FURN_AT.length(); i++) { string w = whereIs(FURN_AT[i]); place(FURN_AT[i], 21, w != "" ? w + " furniture" : "Furniture store"); }
+    for (uint i = 0; i < YARD_POS.length(); i++) place(YARD_POS[i], 22, YARD_NAME[i] + ", used parts");
     for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name() + (h.town != "" ? " in " + h.town : "")); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
 }
 
@@ -353,7 +355,7 @@ void runMap(float dt)
     for (uint i = 0; i < plP.length(); i++)
     {
         if (!placeShown(i)) continue;
-        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 19 && z < 0.04f))) continue;
+        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 21 && z < 0.12f) || (plI[i] == 19 && z < 0.04f))) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }

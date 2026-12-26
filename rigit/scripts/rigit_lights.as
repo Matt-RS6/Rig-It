@@ -100,11 +100,11 @@ float darkness() { float h = game.getHour(); return clamp(h < 12.f ? (5.6f - h) 
 void toggleTorch() { torchOn = !torchOn; game.setLamp(torch, torchOn); play("switch", pos + vector3(0, 1.2f, 0), 0.6f); }
 void nightTown(bool on)
 {
-    for (uint i = 0; i < NIGHT_MATS.length(); i++) game.glowMaterial(NIGHT_MATS[i], on ? NIGHT_GLOW[i] : 0.f);
+    for (uint i = 0; i < NIGHT_MATS.length() && i < NIGHT_GLOW.length(); i++) game.glowMaterial(NIGHT_MATS[i], on ? NIGHT_GLOW[i] : 0.f);
 }
 // the towns' windows, shop signs, street lamps and the light they throw on the ground
 const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_b_roads", "rigit_b_guide", "rigit_b_names", "rigit_lamp_pool", "rigit_car_rest", "rigit_b_v"};
-const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f, 1.f, 0.95f};
+const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f, 1.f, 0.95f, 0.9f, 1.f, 0.95f};
 /// The two switches beside the garage door
 void offerSwitches()
 {

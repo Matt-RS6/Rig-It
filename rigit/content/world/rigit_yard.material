@@ -1,0 +1,51 @@
+// tools/world/yards.py
+material rigit_yard
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_yard.png
+        filtering none
+      }
+    }
+  }
+}
+material rigit_yard_fence
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      cull_hardware none
+      cull_software none
+      texture_unit
+      {
+        texture rigit_yard_fence.png
+
+      }
+    }
+  }
+}
+material rigit_yard_sign
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      texture_unit
+      {
+        texture rigit_yard_sign.png
+
+      }
+    }
+  }
+}

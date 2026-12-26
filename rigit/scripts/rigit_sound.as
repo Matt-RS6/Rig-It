@@ -68,7 +68,7 @@ void aside(string name, float gain) { float a = chance() * 6.283f; play("city_" 
 void cityFrame(float dt)
 {
     if (dt <= 0.f || dt > 0.5f) return; townTick -= dt;
-    if (townTick <= 0.f) { townTick = 1.f; townHood = hoodAt(pos); townRough = roughAt(pos); townWant = townHood >= 0 ? (HOOD[townHood] == "Downtown" ? 1.f : townRough < 0.12f ? 0.55f : 0.8f) : townAt(pos) >= 0 ? 0.32f : 0.f; }
+    if (townTick <= 0.f) { townTick = 1.f; townHood = hoodAt(pos); { float h = ear().y - game.getGroundHeight(ear()); game.setCloseView(townHood >= 0 && h < 22.f); } townRough = roughAt(pos); townWant = townHood >= 0 ? (HOOD[townHood] == "Downtown" ? 1.f : townRough < 0.12f ? 0.55f : 0.8f) : townAt(pos) >= 0 ? 0.32f : 0.f; }
     townie += clamp(townWant - townie, -dt * 0.12f, dt * 0.12f); if (townie < 0.04f) { cityWait = 6.f; return; }
     bool late = isLate(), in_ = indoors() || inGarage(pos), aboard = @me != null; float v = aboard ? abs(me.getSpeed()) : 0.f, hush = (in_ ? 0.30f : aboard ? clamp(0.55f - v * 0.03f, 0.f, 0.55f) : 1.f); if (hush <= 0.f) return;
     playLoop("city_hum", ear() + vector3(4, 2, -4), 0.20f * townie * hush * (late ? 0.55f : 1.f));

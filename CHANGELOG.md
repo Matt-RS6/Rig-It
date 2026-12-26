@@ -1,3 +1,15 @@
+## 0.5.1 (hotfix)
+
+### Fixed
+- **The display flickered from dusk to dawn.** Every few seconds one picture was drawn without it. The same mistake kept the street lamps, the lights of the traffic and the fair's signs dark at night. They all shine now
+
+### Changed
+- **Junk yards are real yards now:** a tall sheet metal fence, a gate with a sign, and rows of flattened cars stacked up behind it. The wrecks you can take apart are at the back, around the stacks, and they're there before you get to see them
+- **Downtown runs faster.** In the streets of a town, where houses hide it anyway, the land miles away isn't drawn. It fades back in as you leave, or go up high
+
+### Added
+- **Furniture stores and Junk yards on the map,** each with its own row under "Show on the map". There's a furniture store in most towns, and a junk yard in Maple Bend, Copper Fork, Sunfield, Dunmore, Pinecrest and Millbrook
+
 ## 0.5 - The open world
 
 ### The phone

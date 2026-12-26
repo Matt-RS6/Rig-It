@@ -96,6 +96,19 @@ float SkyManager::GetHour()
     return static_cast<float>((d - std::floor(d)) * 24.0);
 }
 
+void SkyManager::SetHaze(float start, float end)
+{
+    if (!m_caelum_system) return;
+    if (end <= 0.f)
+    {
+        m_caelum_system->setManageSceneFog(Ogre::FOG_EXP2); m_caelum_system->setManageSceneFogStart(900.f); m_caelum_system->setManageSceneFogEnd(1000.f); // as Caelum has them
+        m_caelum_system->setSceneFogDensityMultiplier(0.000055f); return;
+    }
+    // our shaders take density * (depth - start) / (end - start), so the density has to come out as 1 whatever the hour of the day makes of it
+    const float mul = m_caelum_system->getSceneFogDensityMultiplier(), now = App::GetGfxScene()->GetSceneManager()->getFogDensity(), day = mul > 0.f && now > 0.f ? now / mul : 1.f;
+    m_caelum_system->setManageSceneFog(Ogre::FOG_LINEAR); m_caelum_system->setManageSceneFogStart(start); m_caelum_system->setManageSceneFogEnd(end); m_caelum_system->setSceneFogDensityMultiplier(1.f / day);
+}
+
 void SkyManager::UpdateAmbient()
 {
     // Rig It: light from the open sky, by the height of the sun. A fixed 0.3 left every shaded side nearly black at noon.

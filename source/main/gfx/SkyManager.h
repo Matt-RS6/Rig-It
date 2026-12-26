@@ -53,6 +53,7 @@ public:
     bool           UpdateSky(float dt);
     void           NotifySkyCameraChanged(Ogre::Camera* cam);
     void           DetectSkyUpdate();
+    void           SetHaze(float start, float end); //!< Rig It: nothing to see beyond `end`; 0 = the usual haze of the distance
     void           UpdateAmbient(); //!< Rig It: light of the open sky follows the sun
     Caelum::CaelumSystem* GetCaelumSys()        { return m_caelum_system; }
 

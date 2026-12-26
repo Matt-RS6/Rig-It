@@ -102,6 +102,8 @@ public:
     /// @{
     Ogre::Light*            getMainLight()                { return m_main_light; }
     int                     getFarClip() const            { return m_sight_range; }
+    void                    SetCloseView(bool on)         { m_close_view = on; }    //!< Rig It: in the city the land far out isn't drawn, the haze takes its place
+    void                    UpdateView(float dt);
     float                   getPagedDetailFactor() const  { return m_paged_detail_factor; }
     /// @}
 
@@ -175,6 +177,8 @@ private:
     Terrn2DocumentPtr       m_def;
     float                   m_paged_detail_factor = 0.f;
     int                     m_sight_range = 1000;
+    bool                    m_close_view = false;
+    float                   m_view = 0.f;                 //!< 0 all of it, 1 the city's
 
     // Gameplay
 
