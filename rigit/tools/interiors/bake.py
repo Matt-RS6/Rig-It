@@ -5,10 +5,11 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import layouts as L
 from plan import *
-from kit import KIT, COL, NAMES, GLOW
+from kit import KIT, COL, NAMES, GLOW, TEX
+from atlas import TILES
 T0 = time.time(); F = lambda v, q: math.floor(v/q+1e-6)*q; C = lambda v, q: math.ceil(v/q-1e-6)*q
 KINDS = ['house', 'garage', 'cabin', 'flats', 'motel', 'apartments', 'lobby', 'store', 'market', 'diner', 'warehouse', 'factory', 'barn', 'school', 'church', 'police', 'fire station', 'library', 'bank', 'post office', 'town hall', 'clinic', 'hospital', 'townhome', 'leasing', 'studio', 'one bedroom', 'two bedroom', 'penthouse', 'walk-up']; PTS = ['clerk', 'till', 'sleep', 'host', 'lift', 'lease', 'door']
-cache = {}; MISS = collections.Counter()
+cache = {}; MISS = collections.Counter(); TWO = []
 def template(key, make):
     if key not in cache:
         cache[key] = None
@@ -16,7 +17,7 @@ def template(key, make):
             try: p = make(abs(hash(str(key)))%100000 if False else sum(ord(c)*(i+7) for i, c in enumerate(str(key)))+t*977)
             except ValueError as e: MISS[f'{key[0]}: {e}'] += 1; continue
             o = [q for q in p.opens if q[4] < .1 and q[0] not in (WINDOW, PORCH)][0]; x = sum(shop_door(o[2], o[3], o[6]))/2 if o[0] == SHOPF else o[2]
-            if p.reach((x, (o[7] or 0)+.75 if o[7] is None or o[7] > -1 else o[7]+.75)): cache[key] = p; break
+            if p.reach((x, (o[7] or 0)+.75 if o[7] is None or o[7] > -1 else o[7]+.75)) and all(q.reach(q.start) for _, q in p.levels[1:]): cache[key] = p; break
             MISS[f'{key[0]}: blocked'] += 1
     return cache[key]
 def units(tag, pics, solids, lm, seed):
@@ -36,7 +37,7 @@ def units(tag, pics, solids, lm, seed):
             if s is None or fl(.3, .33) is None: continue
             a, b, d = F(c-s[0]-T_, .5), F(s[1]-T_-c, .5), F(s[5]-s[4]-T_, .5); two = s[3] > 6
             if a+b < 7 or min(a, b) < .85 or d < 6: MISS['house too small'] += 1; continue
-            U.append((('house', a, b, d, two, v), lambda sd, a=a, b=b, d=d, two=two: L.house(sd, a, b, d, two), c, at, fl(.3, .33), 'house', '', [s]))
+            U.append((('house', a, b, d, two, v), lambda sd, a=a, b=b, d=d, two=two: L.house(sd, a, b, d, two), c, at, fl(.3, .33), 'house', '', [s])); two and TWO.append(a+b)
         for at, c, y, w, h, _ in P['GAR']:
             s = sol(at, c)
             if s is None or fl(.05, .15, .28, .33) is None: continue
@@ -126,9 +127,10 @@ if __name__ == '__main__':
             R = [(s[0], s[1], s[4], s[5])]
             for t, x, z, f, nm, S, p in got:
                 if s not in S: continue
-                for r in p.rooms:
-                    b = r['b']; q = (x+b[0]-IW, x+b[1]+IW, z+b[2]-T_-.05, z+b[3]+IW); R = subtract(R, q); a, c, d, e = max(q[0], s[0]), min(q[1], s[1]), max(q[2], s[4]), min(q[3], s[5])
-                    if a < c and d < e and s[3]-(f+r['h']) > .05: rest.append((a, c, f+r['h'], s[3], d, e))
+                for i, (Y, lv) in enumerate(p.levels):
+                    for r in lv.rooms:
+                        b = r['b']; q = (x+b[0]-IW, x+b[1]+IW, z+b[2]-T_-.05, z+b[3]+IW); R = subtract(R, q) if i == 0 else R; a, c, d, e = max(q[0], s[0]), min(q[1], s[1]), max(q[2], s[4]), min(q[3], s[5]); top = f+p.levels[i+1][0] if i+1 < len(p.levels) else s[3]
+                        if a < c and d < e and top-(f+Y+r['h']) > .05: rest += [(u0, u1, f+Y+r['h'], top, u2, u3) for u0, u1, u2, u3 in cut([(a, c, d, e)], [(x+h_[0], x+h_[1], z+h_[2], z+h_[3]) for h_ in lv.cutc])]
             rest += [(a, b, s[2], s[3], c, d) for a, b, c, d in R]
         for t, x, z, f, nm, S, p in got:                                       # the floor
             for r in p.rooms: b = r['b']; rest.append((x+b[0]-IW, x+b[1]+IW, -1., f, z+b[2]-(T_ if b[2] >= 0 else .15), z+b[3]+IW))
@@ -149,21 +151,21 @@ if __name__ == '__main__':
     V = lambda q: 'vector3(%.1f, %.1f, %.1f)' % (q[1][0]+q[5]*q[3][0]-(q[4]-1.5)*q[3][1], q[2]+50, q[1][1]+q[5]*q[3][1]+(q[4]-1.5)*q[3][0])
     open(os.path.join(OUT, 'rigit_lease_at.as'), 'w').write('// Written by tools/interiors/bake.py: the front doors of the apartment towers, and the motels, for the map\nconst array<vector3> LEASE_AT = {'+', '.join(V(q) for q in big)+'};\nconst array<string> LEASE_NAME = {'+', '.join('"%s"' % q[0] for q in big)+'};\n// and the motels\nconst array<vector3> MOTEL_AT = {'+', '.join('vector3(%.1f, %.1f, %.1f)' % (B[1][0], B[4]+50, B[1][1]) for B in SRCB if B[0] == 'motel')+'};\n'); print(' leasing offices: %d, %d of them in towers' % (len(lease), len(big)))
     # ---------------------------------------------------------------- the file
-    o = bytearray(b'RIRM'+struct.pack('<I', 1)); cm = lambda *v: struct.pack('<%dh' % len(v), *[max(-32767, min(32767, round(q*100))) for q in v]); mm = lambda *v: struct.pack('<%dh' % len(v), *[round(q*1000) for q in v]); st = lambda s: struct.pack('<B', len(s))+s.encode()
+    o = bytearray(b'RIRM'+struct.pack('<I', 2)); cm = lambda *v: struct.pack('<%dh' % len(v), *[max(-32767, min(32767, round(q*100))) for q in v]); mm = lambda *v: struct.pack('<%dh' % len(v), *[round(q*1000) for q in v]); st = lambda s: struct.pack('<B', len(s))+s.encode()
     o += struct.pack('<B', len(COL)); 
-    for n_, c in COL.items(): o += struct.pack('<4B', *[round(v*255) for v in c], n_ in GLOW)
+    for n_, c in COL.items(): o += struct.pack('<4B', *[round(v*255) for v in c], n_ in GLOW)+struct.pack('<B', TILES.index(TEX.get(n_, 'plain')))
     o += struct.pack('<B', len(SN))
-    for n_ in SN: a, b, pt = SURF[n_]; o += struct.pack('<7B', *[round(v*255) for v in a], *[round(v*255) for v in (b or a)], pt)
+    for n_ in SN: a, b, pt = SURF[n_]; o += struct.pack('<7B', *[round(v*255) for v in a], *[round(v*255) for v in (b or a)], pt)+struct.pack('<B', TILES.index(STEX[n_]))
     PN = list(KIT); assert len(PN) < 256; o += struct.pack('<H', len(PN))
     for n_ in PN:
-        q = KIT[n_]; o += struct.pack('<H', len(q['q'])); o += b''.join(struct.pack('<B', c)+mm(*[v for p_ in (P if len(P) == 4 else (*P, P[-1])) for v in p_]) for c, P in q['q']); o += struct.pack('<B', len(q['hit']))+b''.join(mm(*h) for h in q['hit'])
+        q = KIT[n_]; o += struct.pack('<H', len(q['q'])); o += b''.join(struct.pack('<B', c)+mm(*[v for p_ in (P if len(P) == 4 else (*P, P[-1])) for v in p_]) for c, P in q['q']); o += struct.pack('<B', len(q['hit']))+b''.join(mm(*h) for h in q['hit'])+struct.pack('<BB', q['move'], len(q['seats']))+b''.join(mm(*e[:3])+struct.pack('<B', e[3]) for e in q['seats'])
     o += struct.pack('<B', len(KINDS))+b''.join(st(k) for k in KINDS); o += struct.pack('<H', len(names))+b''.join(st(n_) for n_ in names); o += struct.pack('<I', len(TL))
     for kind, p in TL:
-        Q, X = p.walls(); o += struct.pack('<BH', KINDS.index(kind), len(Q)); o += b''.join(struct.pack('<BB', q[0], SN.index(q[6]))+cm(*q[1:6]) for q in Q); o += struct.pack('<H', len(X))+b''.join(cm(*q) for q in X); o += struct.pack('<H', len(p.props))+b''.join(struct.pack('<BB', PN.index(n_), k)+cm(x, z) for n_, x, z, k in p.props)
-        o += struct.pack('<B', len(p.lamps))+b''.join(cm(*q) for q in p.lamps); o += struct.pack('<B', len(p.opens))
-        for kind_, sd, c, w, y_0, y_1, var, plane, k in p.opens: b = p.rooms[k]['b']; inner = dict(f=b[2], b=b[3], l=b[0], r=b[1])[sd]; o += struct.pack('<BBB', kind_, 'fblr'.index(sd), var)+cm(c, w, y_0, y_1, inner+(-.16 if sd in 'fl' else .16) if plane is None else plane, inner)
-        o += struct.pack('<B', len(p.pts))+b''.join(struct.pack('<BB', PTS.index(k), int(yaw/90) % 4)+cm(x, z) for k, x, z, yaw in p.pts)
-        o += struct.pack('<B', len(p.rooms))+b''.join(cm(*r['b'], r['h']) for r in p.rooms)
+        Q, X, P_, L_, O_, T_s, R_ = p.whole(); o += struct.pack('<BH', KINDS.index(kind), len(Q)); o += b''.join(struct.pack('<BB', q[0], SN.index(q[6]))+cm(*q[1:6]) for q in Q); o += struct.pack('<H', len(X))+b''.join(cm(*q) for q in X); o += struct.pack('<H', len(P_))+b''.join(struct.pack('<BB', PN.index(n_), k)+cm(x, z, y) for n_, x, y, z, k in P_)
+        o += struct.pack('<B', len(L_))+b''.join(cm(*q) for q in L_); o += struct.pack('<B', len(O_))
+        for kind_, sd, c, w, y_0, y_1, var, inner, plane in O_: o += struct.pack('<BBB', kind_, 'fblr'.index(sd), var)+cm(c, w, y_0, y_1, inner+(-.16 if sd in 'fl' else .16) if plane is None else plane, inner)
+        o += struct.pack('<B', len(T_s))+b''.join(struct.pack('<BB', PTS.index(k), int(yaw/90) % 4)+cm(x, z, y) for k, x, y, z, yaw in T_s)
+        o += struct.pack('<B', len(R_))+b''.join(cm(*q) for q in R_)
     o += struct.pack('<I', len(BLD))
     for O, ex, y0, S, rest, first, cnt in BLD: o += struct.pack('<5fIB', O[0], y0+50., O[1], ex[0], ex[1], first, cnt)+struct.pack('<B', len(S))+b''.join(struct.pack('<2f', *q) for q in S)+struct.pack('<H', len(rest))+b''.join(cm(*q) for q in rest)
     o += struct.pack('<I', len(INST))+b''.join(struct.pack('<HHfff', t, nm, x, f, z) for t, x, z, f, nm in INST); o += b''.join(st(n_) for n_ in PN); open(os.path.join(OUT, 'rigit_rooms.bin'), 'wb').write(o); import zlib; print('%.1f MB, packed %.1f' % (len(o)/1e6, len(zlib.compress(bytes(o), 6))/1e6))

@@ -64,17 +64,34 @@ public:
     Ogre::Vector3 HallWay(Ogre::Vector3 const& from, Ogre::Vector3 const& to) const;    //!< Where to walk next on the way there
     int           CountLive() const { return (int)m_live.size(); }
 
+    // Furniture that belongs to the player. In a room that is his, everything that can be carried is what he put there: a list, one piece after another, "sofa x y z yaw;"
+    // in the frame of the room (metres, degrees). The rest (stairs, kitchen, bath) stays
+    std::string   FurnitureOf(int room) const;                          //!< what stands there while it is nobody's, as such a list
+    void          SetFurniture(int room, std::string const& list);
+    void          FreeFurniture(int room);                              //!< not his any more
+    int           SeenFurniture(int room, Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach) const;    //!< which one of his is under the crosshair, -1 = none
+    Ogre::Vector3 FurnitureSize(std::string const& piece, bool low) const;      //!< lowest or highest corner; the back of a piece is at z = 0
+    bool          FurnitureFits(std::string const& piece, Ogre::Vector3 const& at, float yaw) const;                //!< world
+    void          ShowFurniture(std::string const& piece, Ogre::Vector3 const& at, float yaw, int state);           //!< the piece in your hands: 0 none, 1 fits, 2 does not
+    Ogre::Vector3 ToRoom(int room, Ogre::Vector3 const& world) const;
+    Ogre::Vector3 FromRoom(int room, Ogre::Vector3 const& local) const;
+    float         RoomYaw(int room) const;
+    int           AddHome(Ogre::Vector3 const& at, float yaw, std::string const& rooms, std::string const& lamps);   //!< the inside of a place that is not in the file, "x0 x1 z0 z1 height floor;" and "x y z;"
+    void          SetRoomLight(int room, bool on);
+    Ogre::Vector3 SeatAt(Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach, Ogre::Vector3& look) const;       //!< a place to sit under the crosshair and which way one looks from there; zero = none
+
 private:
     typedef std::array<Ogre::int16, 6> Box16;
-    struct Colour   { float r, g, b; bool glow; };
-    struct Surface  { Ogre::Vector3 a, b; int pattern; };
+    struct Colour   { float r, g, b; bool glow; int tex; };
+    struct Surface  { Ogre::Vector3 a, b; int pattern, tex; };
+    struct Seat     { Ogre::Vector3 at; int turn; };
     struct PieceQuad{ Ogre::uint8 colour; std::array<Ogre::int16, 12> p; };
-    struct Piece    { std::vector<PieceQuad> q; std::vector<Box16> hit; std::string name; Ogre::AxisAlignedBox size; };
+    struct Piece    { std::vector<PieceQuad> q; std::vector<Box16> hit; std::string name; Ogre::AxisAlignedBox size; bool moves; std::vector<Seat> seats; };
     struct Rect     { Ogre::uint8 way, surface; std::array<Ogre::int16, 5> v; };
-    struct Prop     { Ogre::uint8 piece, turn; Ogre::int16 x, z; };
+    struct Prop     { Ogre::uint8 piece, turn; Ogre::int16 x, z, y; };
     struct Opening  { Ogre::uint8 kind, side, var; Ogre::int16 c, w, y0, y1, plane, inner; };
-    struct Point    { Ogre::uint8 what, turn; Ogre::int16 x, z; };
-    struct Plan     { Ogre::uint8 kind; std::vector<Rect> q; std::vector<Box16> box; std::vector<Prop> props; std::vector<std::array<Ogre::int16, 3>> lamps; std::vector<Opening> open; std::vector<Point> pts; std::vector<std::array<Ogre::int16, 5>> rooms; };
+    struct Point    { Ogre::uint8 what, turn; Ogre::int16 x, z, y; };
+    struct Plan     { Ogre::uint8 kind; std::vector<Rect> q; std::vector<Box16> box; std::vector<Prop> props; std::vector<std::array<Ogre::int16, 3>> lamps; std::vector<Opening> open; std::vector<Point> pts; std::vector<std::array<Ogre::int16, 6>> rooms; /* x0 x1 z0 z1, how high, its floor */ };
     struct Unit     { Ogre::uint16 plan, name; float x, y, z; };
     struct Building { Ogre::Vector3 at; Ogre::Vector2 ex; Ogre::uint32 first; Ogre::uint8 count; std::vector<Ogre::Vector2> solids; std::vector<Box16> rest; };
     struct Door
@@ -84,7 +101,8 @@ private:
         Ogre::ManualObject* hole = nullptr; Ogre::SceneNode* leaf[2] = { nullptr, nullptr }; Ogre::ManualObject* mesh[2] = { nullptr, nullptr };
         bool sees = false;                                              //!< somebody could look in through it right now
     };
-    struct LiveUnit { int unit = 0; Ogre::SceneNode* node = nullptr; Ogre::ManualObject* room = nullptr; Ogre::ManualObject* glass = nullptr; bool built = false, shown = false, has_porch = false; Opening porch; Ogre::ManualObject* hole = nullptr; };
+    struct Placed   { int piece; Ogre::Vector3 at; float yaw; };
+    struct LiveUnit { Ogre::ManualObject* own = nullptr; int unit = 0; Ogre::SceneNode* node = nullptr; Ogre::ManualObject* room = nullptr; Ogre::ManualObject* glass = nullptr; bool built = false, shown = false, has_porch = false; Opening porch; Ogre::ManualObject* hole = nullptr; };
     struct Live     { int building = -1; Ogre::SceneNode* root = nullptr; std::vector<LiveUnit> units; std::vector<Door> doors; std::vector<int> solids, walls; bool open = false; Ogre::ManualObject* steps = nullptr; std::vector<Box16> step_boxes; float d = 0.f; };
 
     Ogre::Vector3 World(Building const& b, float x, float y, float z) const { return Ogre::Vector3(b.at.x + x * b.ex.x - z * b.ex.y, b.at.y + y, b.at.z + x * b.ex.y + z * b.ex.x); }
@@ -95,6 +113,12 @@ private:
     void          Sleep(Live& l);
     void          Open(Live& l, bool on);                               //!< The solid block, or walls with doors in them
     void          Model(Live& l, LiveUnit& u);
+    void          ModelRoom(Live& l, LiveUnit& u);
+    void          ModelOwn(LiveUnit& u);
+    void          OwnBoxes(int unit);
+    std::vector<std::vector<Ogre::Vector3>> LampsOf(int unit) const;
+    static int    RoomIn(Plan const& p, float x, float y, float z);
+    int           PieceOf(std::string const& name) const;
     void          ModelDoors(Live& l, LiveUnit& u);
     void          Steps(Live& l, Door const& d);
     float         Ground(Ogre::Vector3 const& at, float below) const;
@@ -117,6 +141,12 @@ private:
     std::unordered_map<Ogre::int64, int> m_solids;                      //!< where a collision box has its middle -> its number
     std::vector<std::unique_ptr<Live>> m_live;
     std::unordered_map<int, std::vector<int>> m_walls;                  //!< building -> collision boxes it already has, switched off while it sleeps
+    std::unordered_map<int, std::vector<Placed>> m_own;                 //!< room -> what the player has put there
+    std::unordered_map<int, std::vector<int>> m_own_boxes;              //!< its collision boxes
+    std::map<std::string, std::vector<int>> m_prop_boxes, m_box_pool;   //!< boxes of the things a room came with that can be carried; every box that was ever made for a piece at some place
+    std::string              PropKey(int unit) const;
+    std::unordered_map<int, bool> m_homes, m_dark;                      //!< buildings made by AddHome(); rooms with the lights off
+    std::string              m_show; int m_show_state = 0; Ogre::SceneNode* m_show_node = nullptr; Ogre::ManualObject* m_show_mesh = nullptr;
     int                      m_up = -1, m_hollow = -1;                  //!< the building that holds the apartment upstairs, and the house it is in
     struct HallDoor { int id = 0; float x = 0.f, z = 0.f, dx = 0.f, dz = 1.f, pos = 0.f; bool open = false, slides = false; int box = -1; Ogre::SceneNode* leaf[2] = { nullptr, nullptr }; Ogre::ManualObject* mesh[2] = { nullptr, nullptr }; };       // x, z: middle of the sill, dx, dz: the way in (frame of the building m_up)
     struct HallRoom { float x0, x1, z0, z1; };

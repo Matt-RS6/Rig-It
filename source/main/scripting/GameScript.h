@@ -408,6 +408,24 @@ public:
     // Rig It: rooms behind ordinary doors, see gameplay/Interiors.h
     int  nearRoomDoor(const Ogre::Vector3& pos, const Ogre::Vector3& look);
     int  seenRoomDoor(const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir);
+    // Rig It: furniture, see Interiors.h
+    std::string   roomFurniture(int room);
+    void          setRoomFurniture(int room, std::string const& list);
+    void          freeRoomFurniture(int room);
+    int           seenFurniture(int room, const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
+    Ogre::Vector3 furnitureLow(std::string const& piece);
+    Ogre::Vector3 furnitureHigh(std::string const& piece);
+    bool          furnitureFits(std::string const& piece, const Ogre::Vector3& at, float yaw);
+    void          showFurniture(std::string const& piece, const Ogre::Vector3& at, float yaw, int state);
+    Ogre::Vector3 toRoom(int room, const Ogre::Vector3& world);
+    Ogre::Vector3 fromRoom(int room, const Ogre::Vector3& local);
+    float         roomYaw(int room);
+    int           addHomeRoom(const Ogre::Vector3& at, float yaw, std::string const& rooms, std::string const& lamps);
+    void          setRoomLight(int room, bool on);
+    Ogre::Vector3 seenSeat(const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
+    Ogre::Vector3 seenSeatLook(); //!< which way one looks from the seat that seenSeat() found last
+    void          setPersonSitting(bool on, const Ogre::Vector3& hips, float facing);
+    float         surfaceBelow(const Ogre::Vector3& at); //!< the highest thing under this point that is not above it
     std::string seenRoomThing(int room, const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
     bool isRoomDoorOpen(int door);
     void setRoomDoor(int door, bool open);

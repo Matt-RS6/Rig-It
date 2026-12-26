@@ -23,8 +23,10 @@
 #include <OgreResourceGroupManager.h>
 #include <OgreSceneManager.h>
 #include <OgreTechnique.h>
+#include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <functional>
 
@@ -47,13 +49,14 @@ static void Materials()
     if (!ResourceGroupManager::getSingleton().resourceGroupExists(ROOM_FILES)) ResourceGroupManager::getSingleton().createResourceGroup(ROOM_FILES);
     if (MaterialManager::getSingleton().getByName("rigit_room")) return;
     MaterialPtr m = MaterialManager::getSingleton().create("rigit_room", ROOM_FILES); m->setReceiveShadows(false); Pass* p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setVertexColourTracking(TVC_DIFFUSE | TVC_AMBIENT);      // light is baked into the colours
+    { TextureUnitState* t = p->createTextureUnitState("rigit_room_atlas.png"); t->setNumMipmaps(4); t->setTextureFiltering(TFO_ANISOTROPIC); t->setTextureAnisotropy(4); t->setTextureAddressingMode(TextureUnitState::TAM_CLAMP); t->setColourOperationEx(LBX_MODULATE_X2, LBS_TEXTURE, LBS_CURRENT); }
     m = MaterialManager::getSingleton().create("rigit_room_hole", ROOM_FILES); m->setReceiveShadows(false); p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setColourWriteEnabled(false); p->setDepthWriteEnabled(true);
     m = MaterialManager::getSingleton().create("rigit_room_glass", ROOM_FILES); m->setReceiveShadows(false); p = m->getTechnique(0)->getPass(0); p->setLightingEnabled(false); p->setVertexColourTracking(TVC_DIFFUSE | TVC_AMBIENT); p->setSceneBlending(SBT_TRANSPARENT_ALPHA); p->setDepthWriteEnabled(false); p->setCullingMode(CULL_NONE);
 }
 
 void Interiors::Load(std::string const& group)
 {
-    this->Clear(); m_up = m_hollow = -1; m_up_walls.clear(); m_up_key.clear(); m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
+    this->Clear(); m_own.clear(); m_own_boxes.clear(); m_prop_boxes.clear(); m_box_pool.clear(); m_homes.clear(); m_dark.clear(); m_up = m_hollow = -1; m_up_walls.clear(); m_up_key.clear(); m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
     if (!ResourceGroupManager::getSingleton().resourceExists(group, "rigit_rooms.bin")) return;
     try
     {
@@ -61,18 +64,18 @@ void Interiors::Load(std::string const& group)
         size_t at = 0; auto take = [&](void* to, size_t n) { if (at + n > d.size()) throw std::runtime_error("cut short"); std::memcpy(to, &d[at], n); at += n; };
         auto u8 = [&]() { uint8 v; take(&v, 1); return v; }; auto u16 = [&]() { uint16 v; take(&v, 2); return v; }; auto u32 = [&]() { uint32 v; take(&v, 4); return v; }; auto f32 = [&]() { float v; take(&v, 4); return v; };
         auto text = [&]() { std::string t(u8(), ' '); if (!t.empty()) take(&t[0], t.size()); return t; };
-        char tag[4]; take(tag, 4); if (std::memcmp(tag, "RIRM", 4) != 0 || u32() != 1) throw std::runtime_error("unknown version");
-        m_colours.resize(u8()); for (Colour& c : m_colours) { c.r = u8() / 255.f; c.g = u8() / 255.f; c.b = u8() / 255.f; c.glow = u8() != 0; }
-        m_surfaces.resize(u8()); for (Surface& f : m_surfaces) { float v[6]; for (float& q : v) q = u8() / 255.f; f.a = Vector3(v[0], v[1], v[2]); f.b = Vector3(v[3], v[4], v[5]); f.pattern = u8(); }
-        m_pieces.resize(u16()); for (Piece& p : m_pieces) { p.q.resize(u16()); for (PieceQuad& q : p.q) { q.colour = u8(); take(q.p.data(), 24); } p.hit.resize(u8()); for (Box16& h : p.hit) take(h.data(), 12); }
+        char tag[4]; take(tag, 4); if (std::memcmp(tag, "RIRM", 4) != 0 || u32() != 2) throw std::runtime_error("unknown version");
+        m_colours.resize(u8()); for (Colour& c : m_colours) { c.r = u8() / 255.f; c.g = u8() / 255.f; c.b = u8() / 255.f; c.glow = u8() != 0; c.tex = u8() & 15; }
+        m_surfaces.resize(u8()); for (Surface& f : m_surfaces) { float v[6]; for (float& q : v) q = u8() / 255.f; f.a = Vector3(v[0], v[1], v[2]); f.b = Vector3(v[3], v[4], v[5]); f.pattern = u8(); f.tex = u8() & 15; }
+        m_pieces.resize(u16()); for (Piece& p : m_pieces) { p.q.resize(u16()); for (PieceQuad& q : p.q) { q.colour = u8(); take(q.p.data(), 24); } p.hit.resize(u8()); for (Box16& h : p.hit) take(h.data(), 12); p.moves = u8() != 0; p.seats.resize(u8()); for (Seat& e : p.seats) { int16 v[3]; take(v, 6); e.at = Vector3(v[0], v[1], v[2]) * .001f; e.turn = u8() & 3; } }
         m_kinds.resize(u8()); for (std::string& t : m_kinds) t = text(); m_kinds.push_back("hallway"); m_names.resize(u16()); for (std::string& t : m_names) t = text();
         m_plans.resize(u32());
         for (Plan& p : m_plans)
         {
             p.kind = u8(); p.q.resize(u16()); for (Rect& r : p.q) { r.way = u8(); r.surface = u8(); take(r.v.data(), 10); }
-            p.box.resize(u16()); for (Box16& b : p.box) take(b.data(), 12); p.props.resize(u16()); for (Prop& q : p.props) { q.piece = u8(); q.turn = u8(); take(&q.x, 2); take(&q.z, 2); }
+            p.box.resize(u16()); for (Box16& b : p.box) take(b.data(), 12); p.props.resize(u16()); for (Prop& q : p.props) { q.piece = u8(); q.turn = u8(); take(&q.x, 2); take(&q.z, 2); take(&q.y, 2); }
             p.lamps.resize(u8()); for (auto& l : p.lamps) take(l.data(), 6); p.open.resize(u8()); for (Opening& o : p.open) { o.kind = u8(); o.side = u8(); o.var = u8(); take(&o.c, 2); take(&o.w, 2); take(&o.y0, 2); take(&o.y1, 2); take(&o.plane, 2); take(&o.inner, 2); }
-            p.pts.resize(u8()); for (Point& q : p.pts) { q.what = u8(); q.turn = u8(); take(&q.x, 2); take(&q.z, 2); } p.rooms.resize(u8()); for (auto& r : p.rooms) take(r.data(), 10);
+            p.pts.resize(u8()); for (Point& q : p.pts) { q.what = u8(); q.turn = u8(); take(&q.x, 2); take(&q.z, 2); take(&q.y, 2); } p.rooms.resize(u8()); for (auto& r : p.rooms) take(r.data(), 12);
         }
         m_buildings.resize(u32());
         for (Building& b : m_buildings) { b.at.x = f32(); b.at.y = f32(); b.at.z = f32(); b.ex.x = f32(); b.ex.y = f32(); b.first = u32(); b.count = u8(); b.solids.resize(u8()); for (Vector2& v : b.solids) { v.x = f32(); v.y = f32(); } b.rest.resize(u16()); for (Box16& r : b.rest) take(r.data(), 12); }
@@ -88,6 +91,7 @@ void Interiors::Load(std::string const& group)
 
 void Interiors::Clear()
 {
+    this->ShowFurniture("", Vector3::ZERO, 0.f, 0);
     for (HallDoor& d : m_hall) for (ManualObject*& m : d.mesh) if (m) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(m); m = nullptr; }
     m_hall.clear(); for (auto& l : m_live) this->Sleep(*l);
     m_live.clear();
@@ -97,7 +101,7 @@ Interiors::Live* Interiors::Find(int building) { for (auto& l : m_live) if (l->b
 
 bool Interiors::Inside(Building const&, Unit const& u, Vector3 const& p, float m) const
 {
-    for (auto const& r : m_plans[u.plan].rooms) if (p.x > u.x + r[0] * .01f - m && p.x < u.x + r[1] * .01f + m && p.z > u.z + r[2] * .01f - m && p.z < u.z + r[3] * .01f + m && p.y > u.y - .6f && p.y < u.y + r[4] * .01f + .4f) return true;
+    for (auto const& r : m_plans[u.plan].rooms) if (p.x > u.x + r[0] * .01f - m && p.x < u.x + r[1] * .01f + m && p.z > u.z + r[2] * .01f - m && p.z < u.z + r[3] * .01f + m && p.y > u.y + r[5] * .01f - .6f && p.y < u.y + (r[5] + r[4]) * .01f + .4f) return true;
     return false;
 }
 
@@ -142,7 +146,7 @@ void Interiors::Open(Live& l, bool on)
         {
             Unit const& u = m_units[b.first + k]; Plan const& p = m_plans[u.plan];
             for (Box16 const& q : p.box) add(q, u.x, u.y, u.z);
-            for (Prop const& r : p.props) for (Box16 const& h : m_pieces[r.piece].hit) { const Vector2 a = Turned(r.turn, h[0] * .001f, h[4] * .001f), e = Turned(r.turn, h[1] * .001f, h[5] * .001f); const float x = u.x + r.x * .01f, z = u.z + r.z * .01f; w.push_back(this->AddBox(b, x + std::min(a.x, e.x), x + std::max(a.x, e.x), u.y + h[2] * .001f, u.y + h[3] * .001f, z + std::min(a.y, e.y), z + std::max(a.y, e.y))); }
+            std::vector<int>& mv = m_prop_boxes[this->PropKey(b.first + k)]; mv.clear(); for (Prop const& r : p.props) for (Box16 const& h : m_pieces[r.piece].hit) { const Vector2 a = Turned(r.turn, h[0] * .001f, h[4] * .001f), e = Turned(r.turn, h[1] * .001f, h[5] * .001f); const float x = u.x + r.x * .01f, z = u.z + r.z * .01f; w.push_back(this->AddBox(b, x + std::min(a.x, e.x), x + std::max(a.x, e.x), u.y + r.y * .01f + h[2] * .001f, u.y + r.y * .01f + h[3] * .001f, z + std::min(a.y, e.y), z + std::max(a.y, e.y))); if (m_pieces[r.piece].moves) mv.push_back(w.back()); }
         }
         for (Door& d : l.doors)
         {
@@ -160,6 +164,7 @@ void Interiors::Open(Live& l, bool on)
     }
     else for (int i : w) c->setCollisionBoxEnabled(i, on);
     l.walls = w; for (Door& d : l.doors) if (d.box >= 0) c->setCollisionBoxEnabled(d.box, on && d.pos < .5f);
+    for (int k = 0; k < b.count; k++) if (m_own.count(b.first + k)) { if (on) for (int i : m_prop_boxes[this->PropKey(b.first + k)]) c->setCollisionBoxEnabled(i, false); for (int i : m_own_boxes[b.first + k]) c->setCollisionBoxEnabled(i, on); }
 }
 
 /// How high the ground is there, porches and steps of the town included, but nothing that lies above the door sill
@@ -203,17 +208,21 @@ namespace {
 /// Faces with the light already in their colours
 struct Painter
 {
-    ManualObject* m; std::vector<Vector3> const* lamps = nullptr; bool lit = true; float reach = 9.f;
+    ManualObject* m; std::vector<Vector3> const* lamps = nullptr; bool lit = true, dark = false; float reach = 9.f; int tex = 0;     // tex: see atlas.py in tools/interiors
     float Light(Vector3 const& p, Vector3 const& n) const
     {
-        if (!lit) return 1.f; float l = .47f + .05f * n.y; if (!lamps) return l + .35f;
+        if (!lit) return dark ? .35f : 1.f; if (dark) return .20f + .05f * n.y + .03f * n.x; float l = .47f + .05f * n.y; if (!lamps) return l + .35f;
         for (Vector3 const& q : *lamps) { const Vector3 d = q - p; const float r2 = d.squaredLength(), r = std::sqrt(r2); l += .62f * std::max(0.f, .25f + .75f * d.dotProduct(n) / std::max(.1f, r)) / (1.f + r2 / reach); }
         return std::min(1.12f, l);
     }
     void Quad(Vector3 const& a, Vector3 const& b, Vector3 const& c, Vector3 const& d, Vector3 const& col, float alpha = 1.f)
     {
         Vector3 n = (b - a).crossProduct(c - a); if (n.squaredLength() < 1e-10f) n = (c - a).crossProduct(d - a); n.normalise(); const uint32 k = (uint32)m->getCurrentVertexCount();
-        for (Vector3 const* v : { &a, &b, &c, &d }) { const float l = this->Light(*v, n); m->position(*v); m->colour(std::min(1.f, col.x * l), std::min(1.f, col.y * l), std::min(1.f, col.z * l), alpha); }
+        // where in the picture of all surfaces. Nothing repeats in there: what is bigger than its patch gets the whole patch
+        static const float SIZE[16] = { 1.f, 1.2f, .7f, .8f, 1.2f, 1.f, 0.f, 0.f, 1.f, 1.6f, .3f, .3f, 1.2f, .5f, 1.f, 1.f }; const float lu = (b - a).length(), lv = (d - a).length(), size = SIZE[tex]; float su = 1.f, sv = 1.f, ou = 0.f, ov = 0.f;
+        if (size > 0.f) { su = std::min(1.f, lu / size); sv = std::min(1.f, lv / size); if (tex == 8) { const float y = std::min(a.y, c.y); ov = std::min(1.f - sv, (std::floor(y * 4.f) - 4.f * std::floor(y)) * .25f); } else { const float h = Hash((int)(a.x * 37.f), (int)(a.y * 41.f), (int)(a.z * 43.f)); ou = (1.f - su) * h; ov = (1.f - sv) * std::fmod(h * 7.f, 1.f); } }
+        const bool along = (tex == 1 || tex == 3 || tex == 7 || tex == 14) && lv > lu; int corner = 0;
+        for (Vector3 const* v : { &a, &b, &c, &d }) { const float l = this->Light(*v, n); float tu = corner == 1 || corner == 2 ? 1.f : 0.f, tv = corner > 1 ? 1.f : 0.f; corner++; if (along) { std::swap(tu, tv); } const float fu = along ? sv : su, fv = along ? su : sv; m->position(*v); m->colour(std::min(1.f, col.x * l), std::min(1.f, col.y * l), std::min(1.f, col.z * l), alpha); m->textureCoord((tex % 4 + .006f + .988f * (ou + fu * tu)) * .25f, (tex / 4 + .994f - .988f * (ov + fv * tv)) * .25f); }
         m->quad(k, k + 1, k + 2, k + 3);
     }
     void Box(float x0, float x1, float y0, float y1, float z0, float z1, Vector3 const& c)
@@ -224,21 +233,34 @@ struct Painter
 
 } // namespace
 
+int Interiors::RoomIn(Plan const& p, float x, float y, float z)
+{
+    for (size_t i = 0; i < p.rooms.size(); i++) { auto const& r = p.rooms[i]; if (y > r[5] * .01f - .2f && y < (r[5] + r[4]) * .01f + .1f && x >= r[0] * .01f && x <= r[1] * .01f && z >= r[2] * .01f && z <= r[3] * .01f) return (int)i; } return -1;
+}
+std::vector<std::vector<Vector3>> Interiors::LampsOf(int unit) const
+{
+    Unit const& u = m_units[unit]; Plan const& p = m_plans[u.plan]; std::vector<std::vector<Vector3>> o(p.rooms.size());
+    for (auto const& q : p.lamps) { const int r = RoomIn(p, q[0] * .01f, q[1] * .01f, q[2] * .01f); if (r >= 0) o[r].push_back(Vector3(u.x + q[0] * .01f, u.y + q[1] * .01f - .35f, u.z + q[2] * .01f)); } return o;
+}
+
 void Interiors::Model(Live& l, LiveUnit& lu)
 {
-    const auto t0 = std::chrono::steady_clock::now(); Building const& b = m_buildings[l.building]; Unit const& u = m_units[lu.unit]; Plan const& p = m_plans[u.plan]; const Vector3 o(u.x, u.y, u.z);
-    lu.built = true; SceneManager* sm = App::GetGfxScene()->GetSceneManager(); lu.node = l.root->createChildSceneNode();
+    const auto t0 = std::chrono::steady_clock::now(); lu.built = true; lu.node = l.root->createChildSceneNode();
+    this->ModelRoom(l, lu); this->ModelDoors(l, lu); this->ModelOwn(lu); m_modelled++; m_model_ms += std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count();
+}
+void Interiors::ModelRoom(Live& l, LiveUnit& lu)
+{
+    (void)l; Unit const& u = m_units[lu.unit]; Plan const& p = m_plans[u.plan]; const Vector3 o(u.x, u.y, u.z); SceneManager* sm = App::GetGfxScene()->GetSceneManager();
     // lamps, room by room: walls stop the light
-    std::vector<std::vector<Vector3>> lamps(p.rooms.size()); auto room = [&](float x, float z) { for (size_t i = 0; i < p.rooms.size(); i++) if (x >= p.rooms[i][0] * .01f && x <= p.rooms[i][1] * .01f && z >= p.rooms[i][2] * .01f && z <= p.rooms[i][3] * .01f) return (int)i; return -1; };
-    for (auto const& q : p.lamps) { const int r = room(q[0] * .01f, q[2] * .01f); if (r >= 0) lamps[r].push_back(o + Vector3(q[0] * .01f, q[1] * .01f - .35f, q[2] * .01f)); }
+    const std::vector<std::vector<Vector3>> lamps = this->LampsOf(lu.unit); auto room = [&](float x, float z, float y) { return RoomIn(p, x, y, z); }; const bool own = m_own.count(lu.unit) > 0;
     lu.room = sm->createManualObject("rigit_room_" + TOSTRING(m_named++)); lu.room->setCastShadows(false); lu.room->setRenderQueueGroup(QUEUE_ROOM); size_t n = 4000; for (Prop const& r : p.props) n += m_pieces[r.piece].q.size() * 4; lu.room->estimateVertexCount(n); lu.room->estimateIndexCount(n * 3 / 2);
-    Painter g; g.m = lu.room; for (auto const& r : p.rooms) g.reach = std::max(g.reach, r[4] * r[4] * .0001f * 1.7f); lu.room->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST);
+    Painter g; g.m = lu.room; g.dark = m_dark.count(lu.unit) > 0; for (auto const& r : p.rooms) g.reach = std::max(g.reach, r[4] * r[4] * .0001f * 1.7f); lu.room->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST);
     static const Vector3 N[6] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
     int serial = 0;
     for (Rect const& r : p.q)
     {
         serial++; const float pl = r.v[0] * .01f, a0 = r.v[1] * .01f, a1 = r.v[2] * .01f, b0 = r.v[3] * .01f, b1 = r.v[4] * .01f, W = a1 - a0, H = b1 - b0; if (W < .004f || H < .004f) continue; Surface const& s = m_surfaces[r.surface]; const bool flat = r.way == 2 || r.way == 3;
-        const float ma = (a0 + a1) * .5f, mb = (b0 + b1) * .5f; Vector3 mid = r.way < 2 ? Vector3(pl, mb, ma) : flat ? Vector3(ma, pl, mb) : Vector3(ma, mb, pl); const Vector3 in = mid + N[r.way] * .05f; const int k = room(in.x, in.z); g.lamps = k >= 0 ? &lamps[k] : nullptr;
+        const float ma = (a0 + a1) * .5f, mb = (b0 + b1) * .5f; Vector3 mid = r.way < 2 ? Vector3(pl, mb, ma) : flat ? Vector3(ma, pl, mb) : Vector3(ma, mb, pl); const Vector3 in = mid + N[r.way] * .05f; const int k = room(in.x, in.z, in.y); g.lamps = k >= 0 ? &lamps[k] : nullptr;
         // cells: what the pattern asks for, and small enough for the light to look right
         float du = 1.2f, dv = 1.0f; const float area = W * H; bool longwise = W >= H;
         if (s.pattern == 1) { if (flat) { du = longwise ? 2.4f : .20f; dv = longwise ? .20f : 2.4f; if (area > 120.f) (longwise ? dv : du) = .5f; } else { du = area > 60.f ? .6f : .22f; dv = 1.3f; } }
@@ -259,20 +281,20 @@ void Interiors::Model(Live& l, LiveUnit& lu)
             case 4: q[0] = { u0, v0, pl }; q[1] = { u1, v0, pl }; q[2] = { u1, v1, pl }; q[3] = { u0, v1, pl }; break;
             default: q[0] = { u1, v0, pl }; q[1] = { u0, v0, pl }; q[2] = { u0, v1, pl }; q[3] = { u1, v1, pl }; break;
             }
-            g.Quad(o + q[0], o + q[1], o + q[2], o + q[3], c);
+            g.tex = s.tex; g.Quad(o + q[0], o + q[1], o + q[2], o + q[3], c);
         }
     }
     for (Prop const& r : p.props)
     {
-        const float x = r.x * .01f, z = r.z * .01f; const int k = room(x + (r.turn == 1 ? .1f : r.turn == 3 ? -.1f : 0.f), z + (r.turn == 0 ? .1f : r.turn == 2 ? -.1f : 0.f)); g.lamps = k >= 0 ? &lamps[k] : nullptr;
+        if (own && m_pieces[r.piece].moves) continue; const float x = r.x * .01f, z = r.z * .01f; const int k = room(x + (r.turn == 1 ? .1f : r.turn == 3 ? -.1f : 0.f), z + (r.turn == 0 ? .1f : r.turn == 2 ? -.1f : 0.f), r.y * .01f + .1f); g.lamps = k >= 0 ? &lamps[k] : nullptr;
         for (PieceQuad const& q : m_pieces[r.piece].q)
         {
-            Vector3 v[4]; for (int i = 0; i < 4; i++) { const Vector2 t = Turned(r.turn, q.p[i * 3] * .001f, q.p[i * 3 + 2] * .001f); v[i] = o + Vector3(x + t.x, q.p[i * 3 + 1] * .001f, z + t.y); }
-            Colour const& c = m_colours[q.colour]; g.lit = !c.glow; g.Quad(v[0], v[1], v[2], v[3], Vector3(c.r, c.g, c.b));
+            Vector3 v[4]; for (int i = 0; i < 4; i++) { const Vector2 t = Turned(r.turn, q.p[i * 3] * .001f, q.p[i * 3 + 2] * .001f); v[i] = o + Vector3(x + t.x, r.y * .01f + q.p[i * 3 + 1] * .001f, z + t.y); }
+            Colour const& c = m_colours[q.colour]; g.lit = !c.glow; g.tex = c.tex; g.Quad(v[0], v[1], v[2], v[3], Vector3(c.r, c.g, c.b));
         }
     }
-    g.lit = false; for (auto const& q : p.lamps) { const float x = o.x + q[0] * .01f, y = o.y + q[1] * .01f + .10f, z = o.z + q[2] * .01f; const Vector3 c(1.f, .97f, .86f); g.Box(x - .55f, x + .55f, y - .06f, y, z - .10f, z + .10f, c); }
-    g.lit = true; lu.room->end(); lu.node->attachObject(lu.room); this->ModelDoors(l, lu); m_modelled++; m_model_ms += std::chrono::duration<float, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    g.lit = false; g.tex = 0; for (auto const& q : p.lamps) { const float x = o.x + q[0] * .01f, y = o.y + q[1] * .01f + .10f, z = o.z + q[2] * .01f; const Vector3 c(1.f, .97f, .86f); g.Box(x - .55f, x + .55f, y - .06f, y, z - .10f, z + .10f, c); }
+    g.lit = true; lu.room->end(); lu.node->attachObject(lu.room);
 }
 
 /// Frames, glass and the things that move
@@ -392,8 +414,8 @@ void Interiors::Update(float dt)
             Live& l = *m_live[i]; Building const& b = m_buildings[l.building]; const Vector3 p = this->Local(b, feet); bool in = false; for (LiveUnit& u : l.units) if (this->Inside(b, m_units[u.unit], p, .3f)) in = true;
             if (l.d > SLEEP && !in && l.building != m_hollow && l.building != m_up) { this->Sleep(l); m_live.erase(m_live.begin() + i); continue; }
             float door = 1e9f; for (Door const& d : l.doors) door = std::min(door, d.at.distance(me)); bool left = false;
-            if (l.open) for (LooseItemPtr& q : items) if (!q->isRemoved() && q->getPosition().squaredDistance(b.at) < 60.f * 60.f) { const Vector3 v = this->Local(b, q->getPosition()); for (LiveUnit& u : l.units) { const bool here = this->Inside(b, m_units[u.unit], v, 0.f); if (here) left = true; home[q.GetRef()] |= here; } }
-            if (l.building == m_hollow) {} else if (in || door < OPEN_AT || l.building == m_up) this->Open(l, true); else if (door > SHUT_AT && !left) this->Open(l, false);
+            const bool lot = m_homes.count(l.building) > 0; if (l.open && !lot) for (LooseItemPtr& q : items) if (!q->isRemoved() && q->getPosition().squaredDistance(b.at) < 60.f * 60.f) { const Vector3 v = this->Local(b, q->getPosition()); for (LiveUnit& u : l.units) { const bool here = this->Inside(b, m_units[u.unit], v, 0.f); if (here) left = true; home[q.GetRef()] |= here; } }
+            if (l.building == m_hollow) {} else if (in || lot || door < OPEN_AT || l.building == m_up) this->Open(l, true); else if (door > SHUT_AT && !left) this->Open(l, false);
             i++;
         }
         for (auto& q : home) q.first->SetIndoors(q.second);
@@ -420,7 +442,7 @@ void Interiors::Update(float dt)
         Building const& b = m_buildings[l->building]; const Vector3 pe = this->Local(b, eye), pm = this->Local(b, feet);
         for (LiveUnit& u : l->units)
         {
-            Unit const& q = m_units[u.unit]; const bool eye_in = this->Inside(b, q, pe, .12f), in = eye_in || this->Inside(b, q, pm, .1f); bool see = in || l->building == m_up;
+            Unit const& q = m_units[u.unit]; const bool eye_in = this->Inside(b, q, pe, .12f), in = eye_in || this->Inside(b, q, pm, .1f); bool see = in || l->building == m_up || (l->d < 42.f && m_homes.count(l->building) > 0);
             for (Door& d : l->doors)
             {
                 if (d.unit != u.unit) continue; const bool through = !d.by_hand || d.pos > .02f;
@@ -480,8 +502,8 @@ std::string Interiors::SeenThing(int room, Vector3 const& person, Vector3 const&
     if (room < 0 || room >= (int)m_units.size()) return ""; Unit const& u = m_units[room]; Building const& b = m_buildings[m_unit_building[room]]; Plan const& pl = m_plans[u.plan]; const Vector3 o(u.x, u.y, u.z), e = this->Local(b, eye) - o, d = this->Local(b, eye + dir) - o - e; const Ray ray(e, d); float best = 9.f; std::string got;
     for (Prop const& r : pl.props)
     {
-        Piece const& p = m_pieces[r.piece]; if (!p.size.isFinite() || p.name.compare(0, 3, "rug") == 0) continue; const Vector3 lo = p.size.getMinimum(), hi = p.size.getMaximum(); const Vector2 a = Turned(r.turn, lo.x, lo.z), c = Turned(r.turn, hi.x, hi.z);
-        const AxisAlignedBox box(r.x * .01f + std::min(a.x, c.x) - .03f, lo.y - .03f, r.z * .01f + std::min(a.y, c.y) - .03f, r.x * .01f + std::max(a.x, c.x) + .03f, hi.y + .03f, r.z * .01f + std::max(a.y, c.y) + .03f);
+        Piece const& p = m_pieces[r.piece]; if ((p.moves && m_own.count(room)) || !p.size.isFinite() || p.name.compare(0, 3, "rug") == 0) continue; const Vector3 lo = p.size.getMinimum(), hi = p.size.getMaximum(); const Vector2 a = Turned(r.turn, lo.x, lo.z), c = Turned(r.turn, hi.x, hi.z);
+        const AxisAlignedBox box(r.x * .01f + std::min(a.x, c.x) - .03f, r.y * .01f + lo.y - .03f, r.z * .01f + std::min(a.y, c.y) - .03f, r.x * .01f + std::max(a.x, c.x) + .03f, r.y * .01f + hi.y + .03f, r.z * .01f + std::max(a.y, c.y) + .03f);
         const auto h = Math::intersects(ray, box); if (!h.first || h.second >= best) continue; Vector3 to = ray.getPoint(h.second) - (this->Local(b, person) - o); to.y = 0.f; if (to.length() > reach) { if (h.second > 0.f) { best = h.second; got = ""; } continue; } best = h.second; got = p.name;
     }
     for (Box16 const& w : pl.box) { const auto h = Math::intersects(ray, AxisAlignedBox(w[0] * .01f, w[2] * .01f, w[4] * .01f, w[1] * .01f, w[3] * .01f, w[5] * .01f)); if (h.first && h.second > .05f && h.second < best - .10f) return ""; }      // a wall in between
@@ -492,13 +514,13 @@ void Interiors::SetDoor(int k, bool open) { if (Door* d = const_cast<Door*>(this
 Vector3 Interiors::DoorAt(int k) const { Door const* d = this->FindDoor(k); return d ? d->at : Vector3::ZERO; }
 int Interiors::DoorKindOf(int k) const { Door const* d = this->FindDoor(k); return d ? d->o.kind : 0; }
 int Interiors::RoomOf(int k) const { Door const* d = this->FindDoor(k); return d ? d->unit : -1; }
-int Interiors::RoomAt(Vector3 const& at) const { for (auto& l : m_live) { Building const& b = m_buildings[l->building]; const Vector3 p = this->Local(b, at); for (LiveUnit const& u : l->units) if (this->Inside(b, m_units[u.unit], p, .05f)) return u.unit; } return -1; }
+int Interiors::RoomAt(Vector3 const& at) const { for (auto& l : m_live) { if (m_homes.count(l->building)) continue; Building const& b = m_buildings[l->building]; const Vector3 p = this->Local(b, at); for (LiveUnit const& u : l->units) if (this->Inside(b, m_units[u.unit], p, .05f)) return u.unit; } return -1; }
 std::string Interiors::KindOf(int r) const { return r < 0 || r >= (int)m_units.size() ? "" : m_kinds[m_plans[m_units[r].plan].kind]; }
 std::string Interiors::NameOf(int r) const { return r < 0 || r >= (int)m_units.size() ? "" : m_names[m_units[r].name]; }
 Vector3 Interiors::PointOf(int r, std::string const& what) const
 {
     if (r < 0 || r >= (int)m_units.size()) return Vector3::ZERO; Unit const& u = m_units[r];
-    for (Point const& p : m_plans[u.plan].pts) if (what == WHAT[p.what]) return this->World(m_buildings[m_unit_building[r]], u.x + p.x * .01f, u.y, u.z + p.z * .01f);
+    for (Point const& p : m_plans[u.plan].pts) if (what == WHAT[p.what]) return this->World(m_buildings[m_unit_building[r]], u.x + p.x * .01f, u.y + p.y * .01f, u.z + p.z * .01f);
     return Vector3::ZERO;
 }
 Vector3 Interiors::PointLook(int r, std::string const& what) const
@@ -510,6 +532,140 @@ Vector3 Interiors::PointLook(int r, std::string const& what) const
 int Interiors::NearRoom(Vector3 const& at, float within, std::string const& what) const
 {
     int got = -1; float best = within; for (auto& l : m_live) for (LiveUnit const& u : l->units) { const Vector3 p = this->PointOf(u.unit, what); if (p == Vector3::ZERO) continue; const float d = p.distance(at); if (d < best) { best = d; got = u.unit; } } return got;
+}
+
+// ---------------------------------------------------------------- furniture of the player's own
+
+static Vector3 Spun(float yaw, Vector3 const& p) { const float c = std::cos(yaw), s = std::sin(yaw); return Vector3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c); }
+int Interiors::PieceOf(std::string const& name) const { for (size_t i = 0; i < m_pieces.size(); i++) if (m_pieces[i].name == name) return (int)i; return -1; }
+std::string Interiors::PropKey(int unit) const { return m_up >= 0 && (int)m_unit_building[unit] == m_up ? "up " + TOSTRING(unit - (int)m_buildings[m_up].first) + " " + m_up_key : TOSTRING(unit); }
+Vector3 Interiors::ToRoom(int r, Vector3 const& w) const { if (r < 0 || r >= (int)m_units.size()) return Vector3::ZERO; Unit const& u = m_units[r]; return this->Local(m_buildings[m_unit_building[r]], w) - Vector3(u.x, u.y, u.z); }
+Vector3 Interiors::FromRoom(int r, Vector3 const& p) const { if (r < 0 || r >= (int)m_units.size()) return Vector3::ZERO; Unit const& u = m_units[r]; return this->World(m_buildings[m_unit_building[r]], u.x + p.x, u.y + p.y, u.z + p.z); }
+float Interiors::RoomYaw(int r) const { return r < 0 || r >= (int)m_units.size() ? 0.f : Radian(this->YawOf(m_buildings[m_unit_building[r]])).valueDegrees(); }
+
+std::string Interiors::FurnitureOf(int room) const
+{
+    if (room < 0 || room >= (int)m_units.size()) return ""; std::string o; char t[96];
+    for (Prop const& r : m_plans[m_units[room].plan].props) if (m_pieces[r.piece].moves) { std::snprintf(t, sizeof t, " %.2f %.2f %.2f %d;", r.x * .01f, r.y * .01f, r.z * .01f, r.turn * 90); o += m_pieces[r.piece].name + t; } return o;
+}
+
+void Interiors::OwnBoxes(int unit)
+{
+    Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions(); App::GetGameContext()->GetActorManager()->SyncWithSimThread(); std::vector<int>& now = m_own_boxes[unit]; for (int i : now) c->setCollisionBoxEnabled(i, false); now.clear();
+    auto own = m_own.find(unit); if (own == m_own.end()) return; const int home = (int)m_unit_building[unit]; Building const& b = m_buildings[home]; Unit const& u = m_units[unit]; Live* l = this->Find(home); const bool on = l && l->open;
+    for (Placed const& q : own->second)
+    {
+        const Vector3 at = this->World(b, u.x + q.at.x, u.y + q.at.y, u.z + q.at.z); const float yaw = this->YawOf(b) + q.yaw; char key[128]; std::snprintf(key, sizeof key, "%d %.2f %.2f %.2f %.1f", q.piece, at.x, at.y, at.z, yaw * 57.3f); auto had = m_box_pool.find(key);
+        if (had == m_box_pool.end())
+        {
+            std::vector<int> v; for (Box16 const& h : m_pieces[q.piece].hit) { const Vector3 lo(h[0] * .001f, h[2] * .001f, h[4] * .001f), hi(h[1] * .001f, h[3] * .001f, h[5] * .001f), half = (hi - lo) * .5f; v.push_back(c->addCollisionBox(false, false, at + Spun(yaw, (lo + hi) * .5f), Vector3(0.f, Radian(yaw).valueDegrees(), 0.f), -half, half, Vector3::ZERO, "", "", "", false, Vector3::ZERO)); }
+            had = m_box_pool.insert({ key, v }).first;
+        }
+        for (int i : had->second) { c->setCollisionBoxEnabled(i, on); now.push_back(i); }
+    }
+}
+
+void Interiors::ModelOwn(LiveUnit& lu)
+{
+    SceneManager* sm = App::GetGfxScene()->GetSceneManager(); if (lu.own) { sm->destroyManualObject(lu.own); lu.own = nullptr; } auto own = m_own.find(lu.unit); if (own == m_own.end() || own->second.empty()) return;
+    Unit const& u = m_units[lu.unit]; Plan const& p = m_plans[u.plan]; const Vector3 o(u.x, u.y, u.z); const std::vector<std::vector<Vector3>> lamps = this->LampsOf(lu.unit);
+    lu.own = sm->createManualObject("rigit_own_" + TOSTRING(m_named++)); lu.own->setCastShadows(false); lu.own->setRenderQueueGroup(QUEUE_ROOM); lu.own->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST); Painter g; g.m = lu.own; g.dark = m_dark.count(lu.unit) > 0; for (auto const& r : p.rooms) g.reach = std::max(g.reach, r[4] * r[4] * .0001f * 1.7f);
+    for (Placed const& q : own->second)
+    {
+        const Vector3 in = q.at + Spun(q.yaw, Vector3(0.f, .1f, .1f)); const int k = RoomIn(p, in.x, in.y, in.z); g.lamps = k >= 0 ? &lamps[k] : nullptr;
+        for (PieceQuad const& f : m_pieces[q.piece].q) { Vector3 v[4]; for (int i = 0; i < 4; i++) v[i] = o + q.at + Spun(q.yaw, Vector3(f.p[i * 3], f.p[i * 3 + 1], f.p[i * 3 + 2]) * .001f); Colour const& c = m_colours[f.colour]; g.lit = !c.glow; g.tex = c.tex; g.Quad(v[0], v[1], v[2], v[3], Vector3(c.r, c.g, c.b)); }
+    }
+    lu.own->end(); lu.node->attachObject(lu.own);
+}
+
+void Interiors::SetFurniture(int room, std::string const& list)
+{
+    if (room < 0 || room >= (int)m_units.size()) return; const bool first = m_own.count(room) == 0; std::vector<Placed>& v = m_own[room]; v.clear();
+    for (size_t at = 0; at < list.size();) { size_t end = list.find(';', at); if (end == std::string::npos) end = list.size(); char name[64] = ""; float x = 0.f, y = 0.f, z = 0.f, yaw = 0.f; if (std::sscanf(list.substr(at, end - at).c_str(), "%63s %f %f %f %f", name, &x, &y, &z, &yaw) == 5) { const int k = this->PieceOf(name); if (k >= 0) v.push_back({ k, Vector3(x, y, z), Degree(yaw).valueRadians() }); else v.push_back({ -1, Vector3::ZERO, 0.f }); } at = end + 1; }
+    v.erase(std::remove_if(v.begin(), v.end(), [](Placed const& q) { return q.piece < 0; }), v.end());
+    const int home = (int)m_unit_building[room]; Live* l = this->Find(home); this->OwnBoxes(room); if (!l) return; if (first && l->open) for (int i : m_prop_boxes[this->PropKey(room)]) App::GetGameContext()->GetTerrain()->GetCollisions()->setCollisionBoxEnabled(i, false);
+    for (LiveUnit& u : l->units) if (u.unit == room && u.built) { if (first) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(u.room); u.room = nullptr; this->ModelRoom(*l, u); } this->ModelOwn(u); u.node->setVisible(u.shown); for (Door& d : l->doors) if (d.unit == room) this->MoveDoor(*l, d); }
+}
+
+void Interiors::FreeFurniture(int room)
+{
+    if (m_own.count(room) == 0) return; m_own.erase(room); this->OwnBoxes(room); m_own_boxes.erase(room); Live* l = this->Find((int)m_unit_building[room]); if (!l) return; if (l->open) for (int i : m_prop_boxes[this->PropKey(room)]) App::GetGameContext()->GetTerrain()->GetCollisions()->setCollisionBoxEnabled(i, true);
+    for (LiveUnit& u : l->units) if (u.unit == room && u.built) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(u.room); u.room = nullptr; this->ModelRoom(*l, u); this->ModelOwn(u); u.node->setVisible(u.shown); }
+}
+
+void Interiors::SetRoomLight(int room, bool on)
+{
+    if (room < 0 || room >= (int)m_units.size() || on == (m_dark.count(room) == 0)) return; if (on) m_dark.erase(room); else m_dark[room] = true; Live* l = this->Find((int)m_unit_building[room]); if (!l) return;
+    for (LiveUnit& u : l->units) if (u.unit == room && u.built) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(u.room); u.room = nullptr; this->ModelRoom(*l, u); this->ModelOwn(u); u.node->setVisible(u.shown); }
+}
+
+int Interiors::SeenFurniture(int room, Vector3 const& person, Vector3 const& eye, Vector3 const& dir, float reach) const
+{
+    auto own = m_own.find(room); if (own == m_own.end()) return -1; const Vector3 e = this->ToRoom(room, eye), d = this->ToRoom(room, eye + dir) - e, me = this->ToRoom(room, person); float best = 9.f; int got = -1; bool flat = false;
+    for (size_t i = 0; i < own->second.size(); i++)
+    {
+        Placed const& q = own->second[i]; Piece const& p = m_pieces[q.piece]; const Ray ray(Spun(-q.yaw, e - q.at), Spun(-q.yaw, d)); const auto h = Math::intersects(ray, AxisAlignedBox(p.size.getMinimum() - .02f, p.size.getMaximum() + .02f)); if (!h.first) continue;
+        const bool rug = p.size.getMaximum().y < .05f; if (rug ? got >= 0 && !flat : !flat && h.second >= best) continue; Vector3 to = e + d * h.second - me; to.y = 0.f; if (to.length() > reach) continue; if (rug && got >= 0 && h.second >= best) continue; best = h.second; got = (int)i; flat = rug;      // a rug only when nothing stands in between
+    }
+    for (Box16 const& w : m_plans[m_units[room].plan].box) { const auto h = Math::intersects(Ray(e, d), AxisAlignedBox(w[0] * .01f, w[2] * .01f, w[4] * .01f, w[1] * .01f, w[3] * .01f, w[5] * .01f)); if (h.first && h.second > .05f && h.second < best - .10f) return -1; }
+    return got;
+}
+
+Vector3 Interiors::FurnitureSize(std::string const& piece, bool low) const { const int k = this->PieceOf(piece); return k < 0 || !m_pieces[k].size.isFinite() ? Vector3::ZERO : low ? m_pieces[k].size.getMinimum() : m_pieces[k].size.getMaximum(); }
+
+bool Interiors::FurnitureFits(std::string const& piece, Vector3 const& at, float yaw) const
+{
+    const int k = this->PieceOf(piece); if (k < 0) return false; Piece const& p = m_pieces[k]; Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions(); std::vector<AxisAlignedBox> all; const float a = Degree(yaw).valueRadians();
+    for (Box16 const& h : p.hit) all.push_back(AxisAlignedBox(h[0] * .001f, h[2] * .001f, h[4] * .001f, h[1] * .001f, h[3] * .001f, h[5] * .001f)); if (all.empty()) all.push_back(p.size); const bool rug = p.size.getMaximum().y < .05f;
+    for (AxisAlignedBox const& b : all)
+    {
+        Vector3 lo = b.getMinimum() + Vector3(.02f, 0.f, .02f), hi = b.getMaximum() - Vector3(.02f, .03f, .02f); lo.y = std::max(lo.y, .05f); hi.y = std::max(hi.y, lo.y + (rug ? 0.f : .01f)); const Vector3 s = hi - lo; const int nx = std::max(1, (int)std::ceil(s.x / .14f)), nz = std::max(1, (int)std::ceil(s.z / .14f)), ny = std::max(1, (int)std::ceil(s.y / .30f));
+        for (int i = 0; i <= nx; i++) for (int j = 0; j <= nz; j++) for (int n = 0; n <= ny; n++) { if (i > 0 && i < nx && j > 0 && j < nz && n > 0 && n < ny) continue; Vector3 q = at + Spun(a, Vector3(lo.x + s.x * i / nx, lo.y + s.y * n / ny, lo.z + s.z * j / nz)); if (c->collisionCorrect(&q, false)) return false; }
+    }
+    return true;
+}
+
+void Interiors::ShowFurniture(std::string const& piece, Vector3 const& at, float yaw, int state)
+{
+    SceneManager* sm = App::GetGfxScene()->GetSceneManager();
+    if (state == 0 || piece != m_show || state != m_show_state) { if (m_show_mesh) sm->destroyManualObject(m_show_mesh); m_show_mesh = nullptr; if (m_show_node) sm->destroySceneNode(m_show_node); m_show_node = nullptr; }
+    m_show = piece; m_show_state = state; const int k = state == 0 ? -1 : this->PieceOf(piece); if (k < 0) return;
+    if (!m_show_mesh)
+    {
+        m_show_mesh = sm->createManualObject("rigit_show_" + TOSTRING(m_named++)); m_show_mesh->setCastShadows(false); m_show_mesh->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST); Painter g; g.m = m_show_mesh; const Vector3 tint = state == 2 ? Vector3(1.f, .38f, .34f) : Vector3::UNIT_SCALE;
+        for (PieceQuad const& f : m_pieces[k].q) { Vector3 v[4]; for (int i = 0; i < 4; i++) v[i] = Vector3(f.p[i * 3], f.p[i * 3 + 1], f.p[i * 3 + 2]) * .001f; Colour const& c = m_colours[f.colour]; g.lit = !c.glow; g.tex = c.tex; g.Quad(v[0], v[1], v[2], v[3], Vector3(c.r, c.g, c.b) * tint); }
+        m_show_mesh->end(); m_show_node = sm->getRootSceneNode()->createChildSceneNode(); m_show_node->attachObject(m_show_mesh);
+    }
+    m_show_node->setPosition(at); m_show_node->setOrientation(Quaternion(Degree(yaw), Vector3::UNIT_Y));
+}
+
+int Interiors::AddHome(Vector3 const& at, float yaw, std::string const& rooms, std::string const& lamps)
+{
+    if (m_buildings.empty()) return -1; this->LeaveUpstairs(); const float a = Degree(yaw).valueRadians(); auto cm = [](float v) { return (int16)std::lround(v * 100.f); }; Plan p; p.kind = (uint8)(m_kinds.size() - 1);
+    auto each = [](std::string const& t, std::function<void(const char*)> const& f) { for (size_t i = 0; i < t.size();) { size_t e = t.find(';', i); if (e == std::string::npos) e = t.size(); f(t.substr(i, e - i).c_str()); i = e + 1; } };
+    each(rooms, [&](const char* t) { float v[6]; if (std::sscanf(t, "%f %f %f %f %f %f", v, v + 1, v + 2, v + 3, v + 4, v + 5) == 6) p.rooms.push_back({ cm(v[0]), cm(v[1]), cm(v[2]), cm(v[3]), cm(v[4]), cm(v[5]) }); });
+    each(lamps, [&](const char* t) { float v[3]; if (std::sscanf(t, "%f %f %f", v, v + 1, v + 2) == 3) p.lamps.push_back({ cm(v[0]), cm(v[1]), cm(v[2]) }); });
+    Building b; b.at = at; b.ex = Vector2(std::cos(a), -std::sin(a)); b.first = (uint32)m_units.size(); b.count = 1; Unit u; u.plan = (uint16)m_plans.size(); u.name = 0; u.x = u.y = u.z = 0.f;
+    m_plans.push_back(p); m_units.push_back(u); m_buildings.push_back(b); m_unit_building.push_back((uint32)m_buildings.size() - 1); const int k = (int)m_buildings.size() - 1; m_homes[k] = true; m_grid[CellOf(at.x, at.z)].push_back((uint32)k); m_own[(int)b.first]; return (int)b.first;
+}
+
+Vector3 Interiors::SeatAt(Vector3 const& person, Vector3 const& eye, Vector3 const& dir, float reach, Vector3& look) const
+{
+    float best = 9.f; Vector3 got = Vector3::ZERO;
+    for (auto& l : m_live) for (LiveUnit const& lu : l->units)
+    {
+        Building const& b = m_buildings[l->building]; Unit const& u = m_units[lu.unit]; if (!this->Inside(b, u, this->Local(b, person), .3f)) continue; const Vector3 e = this->ToRoom(lu.unit, eye), d = this->ToRoom(lu.unit, eye + dir) - e, me = this->ToRoom(lu.unit, person); auto own = m_own.find(lu.unit);
+        auto see = [&](Piece const& p, Vector3 const& at, float yaw)
+        {
+            if (!p.size.isFinite() || p.size.getMaximum().y < .05f) return; const Ray ray(Spun(-yaw, e - at), Spun(-yaw, d)); const auto h = Math::intersects(ray, p.size); if (!h.first || h.second >= best) return; best = h.second; got = Vector3::ZERO; Vector3 to = e + d * h.second - me; to.y = 0.f; if (to.length() > reach || p.seats.empty()) return;
+            const Vector3 q = ray.getPoint(h.second); Seat const* s = nullptr; float n = 9.f; for (Seat const& c : p.seats) { const float f = Vector2(c.at.x - q.x, c.at.z - q.z).length(); if (f < n) { n = f; s = &c; } }
+            got = this->FromRoom(lu.unit, at + Spun(yaw, s->at)); const Vector2 t = Turned(s->turn, 0.f, 1.f); const Vector3 w = at + Spun(yaw, s->at + Vector3(t.x, 0.f, t.y)); look = this->FromRoom(lu.unit, w) - got;
+        };
+        for (Prop const& r : m_plans[u.plan].props) if (own == m_own.end() || !m_pieces[r.piece].moves) see(m_pieces[r.piece], Vector3(r.x, r.y, r.z) * .01f, r.turn * Math::HALF_PI);
+        if (own != m_own.end()) for (Placed const& q : own->second) see(m_pieces[q.piece], q.at, q.yaw);
+        for (Box16 const& w : m_plans[u.plan].box) { const auto h = Math::intersects(Ray(e, d), AxisAlignedBox(w[0] * .01f, w[2] * .01f, w[4] * .01f, w[1] * .01f, w[3] * .01f, w[5] * .01f)); if (h.first && h.second > .05f && h.second < best - .10f) got = Vector3::ZERO; }
+    }
+    return got;
 }
 
 // ---------------------------------------------------------------- upper floors
@@ -692,7 +848,7 @@ void Interiors::LeaveUpstairs()
     if (m_up < 0) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions();
     for (HallDoor& d : m_hall) for (ManualObject*& m : d.mesh) if (m) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(m); m = nullptr; }
     m_hall.clear(); m_hall_rooms.clear(); for (size_t i = 0; i < m_live.size(); i++) if (m_live[i]->building == m_up) { this->Sleep(*m_live[i]); m_live.erase(m_live.begin() + i); break; }
-    m_walls.erase(m_up); for (int i = 0; i < 2; i++) { m_units.pop_back(); m_unit_building.pop_back(); } m_plans.pop_back(); m_buildings.pop_back(); m_up = -1;
+    m_walls.erase(m_up); for (int i = 0; i < 2; i++) { const int k = (int)m_units.size() - 1; for (int q : m_own_boxes[k]) c->setCollisionBoxEnabled(q, false); m_own_boxes.erase(k); m_own.erase(k); m_dark.erase(k); m_units.pop_back(); m_unit_building.pop_back(); } m_plans.pop_back(); m_buildings.pop_back(); m_up = -1;
     if (Live* l = this->Find(m_hollow)) { for (int i : l->walls) c->setCollisionBoxEnabled(i, true); for (Door& d : l->doors) if (d.box >= 0) c->setCollisionBoxEnabled(d.box, d.pos < .5f); } m_hollow = -1;
 }
 

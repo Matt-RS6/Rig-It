@@ -202,6 +202,7 @@ void Character::update(float dt)
 {
     this->updateBoarding(dt);
     if (m_board != BOARD_NONE && !m_actor_coupling) { m_air_time = 0.f; m_character_v_speed = 0.f; return; } // busy with a door
+    if (m_sit && !m_actor_coupling && !m_is_remote) { m_character_position = m_sit_pos - Vector3(0.f, 0.90f, 0.f); m_prev_position = m_character_position; m_character_v_speed = 0.f; m_air_time = 0.f; m_crouch = 0.f; return; } // Rig It: his eyes are as high as those of somebody who sits, the mouse still looks around
 
     if (!m_is_remote && (m_actor_coupling == nullptr) && (App::sim_state->getEnum<SimState>() != SimState::PAUSED))
     {
@@ -698,6 +699,7 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
     xc_person->SetLook(xc_character->getLook());
     ActorPtr actor = xc_simbuf.simbuf_actor_coupling;
     if (xc_character->m_lying) { now.pos = xc_character->m_lie_pos; now.rot = xc_character->m_lie_rot; now.lying = true; }
+    else if (xc_character->m_sit && actor == nullptr) { now.seated = true; now.pos = xc_character->m_sit_pos + Ogre::Vector3(0.f, 0.09f, 0.f); now.rot = Ogre::Quaternion(-Ogre::Radian(xc_character->m_sit_facing), Ogre::Vector3::UNIT_Y); now.inside_view = App::GetCameraManager()->GetCameraNode()->getPosition().distance(now.pos + Ogre::Vector3(0.f, 0.69f, 0.f)) < 0.42f; }
     else if (actor != nullptr)
     {
         GfxActor* gfx = actor->GetGfxActor(); show = gfx->HasDriverSeatProp() && gfx->GetSimDataBuffer().simbuf_actor_state != ActorState::NETWORKED_HIDDEN;

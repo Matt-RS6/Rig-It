@@ -3,18 +3,18 @@ front wall (z = 0 is the outside of the facade), y up from the floor. Everything
 import math, random
 import numpy as np
 from scipy import ndimage
-from kit import KIT
+from kit import KIT, STEPS, RUN, RISE
 # surfaces: colour, second colour, pattern (0 plain, 1 planks, 2 tiles, 3 carpet, 4 brick)
 SURF = {k: v for k, v in dict(oakfloor=((.56,.39,.23), (.50,.34,.19), 1), pinefloor=((.70,.54,.35), (.64,.48,.30), 1), darkfloor=((.36,.24,.16), (.31,.20,.13), 1), checker=((.86,.86,.82), (.20,.20,.22), 2), tiles=((.80,.82,.80), (.74,.77,.76), 2), redtiles=((.62,.30,.22), (.56,.26,.19), 2), greytiles=((.60,.61,.61), (.55,.56,.57), 2), bluetiles=((.72,.80,.84), (.60,.72,.80), 2), beigecarpet=((.66,.58,.46), (.62,.54,.43), 3), greencarpet=((.28,.38,.30), (.25,.35,.27), 3), redcarpet=((.50,.18,.17), (.46,.16,.15), 3), greycarpet=((.46,.47,.50), (.43,.44,.47), 3), bluecarpet=((.24,.32,.46), (.22,.29,.43), 3),
     slab=((.55,.55,.53), (.51,.51,.50), 3), dirt=((.44,.34,.24), (.40,.31,.21), 3), lino=((.74,.70,.60), (.70,.66,.56), 2),
     cream=((.88,.81,.68), None, 0), white=((.90,.89,.85), None, 0), sage=((.68,.75,.62), None, 0), paleblue=((.66,.75,.82), None, 0), peach=((.90,.72,.58), None, 0), mustard=((.84,.70,.40), None, 0), grey=((.70,.71,.71), None, 0), rose=((.80,.62,.60), None, 0), mint=((.70,.84,.76), None, 0), brickw=((.58,.30,.23), (.52,.26,.20), 4), panel=((.50,.34,.20), (.45,.30,.17), 1), logs=((.60,.43,.26), (.52,.36,.21), 1), sheetm=((.62,.65,.67), None, 0), conc=((.60,.59,.57), None, 0), marble=((.84,.83,.80), (.76,.75,.72), 2), darkwood=((.30,.19,.12), (.26,.16,.10), 1), barnw=((.52,.24,.18), (.47,.21,.16), 1),
     trim=((.92,.91,.87), None, 0), ceil=((.90,.89,.85), None, 0), ceilt=((.86,.86,.84), (.82,.82,.80), 2), beams=((.42,.29,.18), (.37,.25,.15), 1), steelroof=((.50,.52,.54), None, 0), dark=((.16,.16,.18), None, 0), jamb=((.84,.82,.76), None, 0), night=((.10,.12,.16), None, 0)).items()}
-SN = list(SURF)
+SN = list(SURF); STEX = {**{k: 'plaster' for k in SURF}, **{k: ('plaster', 'plank', 'tile', 'carpet', 'brick')[v[2]] for k, v in SURF.items()}, **dict(slab='concrete', conc='concrete', dirt='carpet', sheetm='sheet', steelroof='sheet', marble='marble', trim='plain', jamb='plain', dark='plain', night='plain')}
 HOUSE, SHOPF, SLIDE, SWING, ROLL, BARN, WINDOW, STAIN, PORCH = 1, 2, 3, 4, 5, 6, 7, 8, 9          # PORCH: no door, only a sheet that hides the old front wall behind a porch
 R4 = (lambda x, z: (x, z), lambda x, z: (z, -x), lambda x, z: (-x, -z), lambda x, z: (-z, x)); SIDE_K = dict(f=0, l=1, b=2, r=3)
 IW = .12
 class Plan:
-    def __init__(s, seed): s.r = random.Random(seed); s.rooms = []; s.props = []; s.pts = []; s.lamps = []; s.opens = []; s.rects = []; s.keep = []; s.extra = []; s.links = []; s.thru = []
+    def __init__(s, seed): s.r = random.Random(seed); s.rooms = []; s.props = []; s.pts = []; s.lamps = []; s.opens = []; s.rects = []; s.keep = []; s.extra = []; s.links = []; s.thru = []; s.levels = [(0., s)]; s.cutf = []; s.cutc = []; s.block = []       # cutf, cutc: holes in the floor and in the ceiling for stairs
     def room(s, x0, x1, z0, z1, h, floor='oakfloor', wall='cream', ceil='ceil', wains=None, lamps=None):
         s.rooms.append(dict(b=(x0, x1, z0, z1), h=h, floor=floor, wall=wall, ceil=ceil, wains=wains, holes=dict(f=[], b=[], l=[], r=[]))); k = len(s.rooms)-1
         nx, nz = lamps if lamps else (max(1, round((x1-x0)/5.5)), max(1, round((z1-z0)/5.5)))
@@ -50,7 +50,7 @@ class Plan:
         if q[0] < x0-.005 or q[1] > x1+.005 or q[2] < z0-.005 or q[3] > z1+.005: return False
         if flat: return True
         hit = lambda a, b, g: a[0] < b[1]+g and a[1] > b[0]-g and a[2] < b[3]+g and a[3] > b[2]-g
-        return not any(hit(q, b, 0) for b in s.keep) and not any(hit(q, b, gap) for b in s.rects)
+        return not any(hit(q, b, 0) for b in s.keep) and not any(hit(q, b, gap) for b in s.rects) and not any(hit(q, b, 0) for b in s.block)
     def pick(s, name):
         n = KIT[name]['var']; v = s.r.randrange(n) if n > 1 else 0; return name+(str(v) if v else '')
     def wall(s, room, side, name, at=None, gap=.03, high=None):
@@ -61,7 +61,7 @@ class Plan:
         for c in L:
             if any(c-hw < h[1]+.04 and c+hw > h[0]-.04 and top > h[2] and low < h[3] for h in s.rooms[room]['holes'][side]): continue
             sh = {0: -m, 1: m, 2: m, 3: -m}[k]; x, z = {'f': (c+sh, z0), 'b': (c+sh, z1), 'l': (x0, c+sh), 'r': (x1, c+sh)}[side]; q = s._rect(name, x, z, k)
-            if low > 1.: q2 = q; ok = not any(abs((r[0]+r[1])/2-(q[0]+q[1])/2) < .5 and abs((r[2]+r[3])/2-(q[2]+q[3])/2) < .5 for r in s.extra)
+            if low > 1.: q2 = q; ok = not any(q[0] < r[1]+.12 and q[1] > r[0]-.12 and q[2] < r[3]+.12 and q[3] > r[2]-.12 for r in s.extra+[s._rect(n_, a_, b_, k_) for n_, a_, b_, k_ in s.props if n_[:6] == 'flight'])
             else: ok = s._ok(q, room, top, gap=gap)
             if ok: s._add(name, x, z, k, q, low > 1.); return (x, z, k)
         return False
@@ -71,12 +71,24 @@ class Plan:
         s._add(name, x, z, k, q, flat); return (x, z, k)
     def _add(s, name, x, z, k, q, nohit): s.props.append((name, x, z, k)); (s.extra if nohit else s.rects).append(q)
     def pt(s, kind, x, z, yaw): s.pts.append((kind, x, z, yaw))
+    # ---------------------------------------------------------------- more than one floor
+    def stack(s, q, y, hole):
+        """q: the plan of the floor above, y its height, hole (x0, x1, z0, z1): where the stairs come through"""
+        s.levels[-1][1].cutc.append(hole); q.cutf.append(hole); s.levels.append((y, q)); s.seams = getattr(s, 'seams', [])+[(s.levels[-2][0]+s.levels[-2][1].rooms[0]['h'], y, hole)]
+    def whole(s):
+        """all floors as one: rectangles, boxes, furniture (name, x, y, z, turn), lamps, openings, points and rooms"""
+        Q, X, P, L, O, T, R = [], [], [], [], [], [], []
+        for y, q in s.levels:
+            a, b = q.walls(); Q += [(o, pl+(y if o in (2, 3) else 0), u0, u1, *((v0, v1) if o in (2, 3) else (v0+y, v1+y)), m) for o, pl, u0, u1, v0, v1, m in a]; X += [(*c[:2], c[2]+y, c[3]+y, *c[4:]) for c in b]; P += [(n, x, y, z, k) for n, x, z, k in q.props]; L += [(x, h+y, z) for x, h, z in q.lamps]
+            O += [(kd, sd, c, w, y0+y, y1+y, var, dict(f=q.rooms[k]['b'][2], b=q.rooms[k]['b'][3], l=q.rooms[k]['b'][0], r=q.rooms[k]['b'][1])[sd], plane) for kd, sd, c, w, y0, y1, var, plane, k in q.opens]; T += [(k, x, y, z, a_) for k, x, z, a_ in q.pts]; R += [(*r['b'], r['h'], y) for r in q.rooms]
+        for y0, y1, (a, b, c, d) in getattr(s, 'seams', []): Q += [(0, a, c, d, y0, y1, 'trim'), (1, b, c, d, y0, y1, 'trim'), (4, c, a, b, y0, y1, 'trim'), (5, d, a, b, y0, y1, 'trim')]
+        return Q, X, P, L, O, T, R
     # ---------------------------------------------------------------- results
     def walls(s):
         """(orientation, plane, a0, a1, y0, y1, surface): 0 looks +x, 1 -x, 2 up, 3 down, 4 +z, 5 -z"""
         Q = []; B = []; ex = dict(f=0., b=0., l=0., r=0.)
         for k, r in enumerate(s.rooms):
-            x0, x1, z0, z1 = r['b']; h = r['h']; Q += [(2, 0., x0, x1, z0, z1, r['floor']), (3, h, x0, x1, z0, z1, r['ceil'])]
+            x0, x1, z0, z1 = r['b']; h = r['h']; Q += [(2, 0., *c, r['floor']) for c in cut([(x0, x1, z0, z1)], s.cutf)]+[(3, h, *c, r['ceil']) for c in cut([(x0, x1, z0, z1)], s.cutc)]
             for sd, o, pl, a, b in (('f', 4, z0, x0, x1), ('b', 5, z1, x0, x1), ('l', 0, x0, z0, z1), ('r', 1, x1, z0, z1)):
                 H = sorted(r['holes'][sd]); H = [q for q in H]; bands = [(0, h, r['wall'])] if not r['wains'] else [(0, .95, r['wains']), (.95, h, r['wall'])]
                 def solidpart(u0, u1, v0, v1):
@@ -115,14 +127,14 @@ class Plan:
             for b in KIT[name]['hit']:
                 a, c = R4[k](b[0], b[4]), R4[k](b[1], b[5]); o.append((x+min(a[0], c[0]), x+max(a[0], c[0]), b[2], b[3], z+min(a[1], c[1]), z+max(a[1], c[1])))
         return o
-    def reach(s, start):
-        """can you get from the front door into every room, and to every counter? Drops what is in the way"""
-        while True:
+    def _stuck(s, start):
+        """the first place nobody can get to, or None"""
+        if True:
             g = .15; b = np.array([r['b'] for r in s.rooms]); X0, Z0 = b[:, 0].min()-.5, b[:, 2].min()-.5; nx, nz = int((b[:, 1].max()+.5-X0)/g)+1, int((b[:, 3].max()+.5-Z0)/g)+1; free = np.zeros((nz, nx), bool); R = .27
             def fill(x0, x1, z0, z1, v): i0, i1, j0, j1 = [int(math.ceil((q-o)/g)) for q, o in ((x0, X0), (x1, X0), (z0, Z0), (z1, Z0))]; free[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = v
             for x0, x1, z0, z1 in b: fill(x0+R, x1-R, z0+R, z1-R, True)
             for i, si, j, sj, (u, v, _, _) in s.links: q, p = s.rooms[i]['b'], s.rooms[j]['b']; e0, e1 = sorted((dict(f=q[2], b=q[3], l=q[0], r=q[1])[si], dict(f=p[2], b=p[3], l=p[0], r=p[1])[sj])); fill(*((u+R, v-R, e0-R-.1, e1+R+.1) if si in 'fb' else (e0-R-.1, e1+R+.1, u+R, v-R)), True)
-            H = s.hitboxes()
+            H = s.hitboxes()+[(a_, b_, 0, 1., c_, d_) for a_, b_, c_, d_ in s.block]
             for q in H:
                 if q[2] < 1.7 and q[3] > .35: fill(q[0]-R, q[1]+R, q[4]-R, q[5]+R, False)
             lab, n = ndimage.label(free); at = lambda x, z: lab[min(max(int(round((z-Z0)/g)), 0), nz-1), min(max(int(round((x-X0)/g)), 0), nx-1)]; near = lambda x, z: {at(x+a*g, z+c*g) for a in (-2, -1, 0, 1, 2) for c in (-2, -1, 0, 1, 2)}-{0}; me = near(*start)
@@ -133,10 +145,32 @@ class Plan:
             if bad is None:
                 for kind, x, z, _ in s.pts:
                     if kind != 'clerk' and not (near(x, z) & me): bad = (x-1.6, x+1.6, z-1.6, z+1.6); break
+            return bad
+    def reach(s, start):
+        """can you get from the front door into every room, and to every counter? Drops what is in the way: the smallest thing that helps"""
+        while True:
+            bad = s._stuck(start)
             if bad is None: return True
-            c = [i for i, (n_, x, z, k) in enumerate(s.props) if KIT[n_]['hit'] and bad[0]-.3 < x < bad[1]+.3 and bad[2]-.3 < z < bad[3]+.3 and n_ not in ('till', 'reception', 'bar')]
+            size = lambda i: (s.props[i][0][:4] in ('kitc', 'bed2', 'bed1'), (KIT[s.props[i][0]]['hi'][0]-KIT[s.props[i][0]]['lo'][0])*(KIT[s.props[i][0]]['hi'][2]-KIT[s.props[i][0]]['lo'][2]))
+            c = sorted((i for i, (n_, x, z, k) in enumerate(s.props) if KIT[n_]['hit'] and bad[0]-.3 < x < bad[1]+.3 and bad[2]-.3 < z < bad[3]+.3 and n_ not in ('till', 'reception', 'bar', 'flight', 'flight_up', 'railing')), key=size)
             if not c: return False
-            s.props.pop(c[-1])
+            for i in c:
+                q = s.props.pop(i)
+                if s._stuck(start) != bad: break
+                s.props.insert(i, q)
+            else: q = s.props.pop(c[-1])
+            if q[0][:3] == 'bed':                            # nobody sleeps where no bed is
+                t = min((p for p in s.pts if p[0] == 'sleep'), key=lambda p: math.hypot(p[1]-q[1], p[2]-q[2]), default=None)
+                if t: s.pts.remove(t)
+def cut(R, Q):                                              # rectangles left of R when all of Q are taken out
+    for q in Q:
+        o = []
+        for x0, x1, z0, z1 in R:
+            a, b, c, d = max(x0, q[0]), min(x1, q[1]), max(z0, q[2]), min(z1, q[3])
+            if a >= b or c >= d: o.append((x0, x1, z0, z1)); continue
+            o += [r for r in ((x0, a, z0, z1), (b, x1, z0, z1), (a, b, z0, c), (a, b, d, z1)) if r[1]-r[0] > .02 and r[3]-r[2] > .02]
+        R = o
+    return R
 def shop_door(c, w, var):
     """where the door is in the picture of a shop front; seen from outside, left is +x"""
     a, b = ((.41, .595), (.752, .932))[var % 2]; return c+w/2-b*w, c+w/2-a*w
