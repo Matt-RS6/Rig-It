@@ -329,6 +329,7 @@ def city():
     a[:SR] += a[n:n+SR]; save('rigit_city_music', filt(a[:n], lp(230, 1)), rms=.16)
 
 def phone():
+    n = int(.9*SR); q = np.arange(n)/SR; r = seed('splash'); x = filt(r.normal(0, 1, n), bp(500, 5200, 1)); save('rigit_splash_small', x/np.std(x)*np.minimum(1, q/.015)*np.exp(-q*6.5), .5)
     n = int(.85*SR); q = np.arange(n)/SR; on = np.clip(np.where(q < .32, np.minimum(q, .32-q), np.minimum(q-.48, .82-q))*60, 0, 1); save('rigit_phone_buzz', on*(np.sign(np.sin(2*np.pi*158*q))*.4+np.sin(2*np.pi*316*q)*.5+.25*np.sin(2*np.pi*948*q)), .45)
     r = seed('shutter'); a = np.zeros(int(.3*SR)); at(a, click(r, 1, .06, ((2600,.004,1),(5200,.003,.6)), .5, (1500, 9000), .001), 0); at(a, click(r, .8, .08, ((1700,.006,1),(3900,.004,.5)), .5, (1000, 8000), .001), .09); save('rigit_phone_shutter', a, .5)
     n = int(1.9*SR); q = np.arange(n)/SR; g = np.clip(np.minimum(q % 3, 1.6-q)*50, 0, 1); save('rigit_phone_ring', g*(np.sin(2*np.pi*440*q)+np.sin(2*np.pi*480*q))*.3, .35)

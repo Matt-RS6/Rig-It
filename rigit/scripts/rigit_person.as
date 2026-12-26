@@ -48,7 +48,7 @@ void loadLook(LocalStorageClass@ d) { if (d.exists("look_skin")) for (int i = 0;
 
 // ---------------------------------------------------------------- hands
 
-int boardWas = 0; string toolMesh = ""; float bodyGlow = 0.f; vector3 pickFrom; float pickAt = -9.f;
+int boardWas = 0; string toolMesh = "", handMesh = ""; float bodyGlow = 0.f; vector3 pickFrom; float pickAt = -9.f;
 /// Where the thing you hold is: close to the chest, however big it is
 vector3 holdSpot(ItemClass@ a, float &out side, float &out deep)
 {
@@ -75,7 +75,7 @@ void personFrame(float dt)
     float dark = darkness(), want = 0.03f * dark; if (@homeIn != null && homeIn.has(pos)) want = homeIn.light ? 0.06f + 0.42f * dark : 0.f; else if (inGarage(pos)) want = shopLight ? 0.05f + 0.40f * dark : 0.f; else if (yardLight && flat(pos, garagePoint(18.f, 0)) < 13.f) want = 0.22f * dark; if (torchOn) want += 0.05f * dark;
     bodyGlow += (want - bodyGlow) * clamp(dt * 6.f, 0.f, 1.f); game.setPersonGlow(bodyGlow);
     // what is in the right hand
-    bool busy = @me != null || b != 0; string m = busy || carryId >= 0 ? "" : @thePhone != null && thePhone.isOut() ? "rigit_tool_phone.mesh" : tool == T_WRENCH ? "rigit_tool_wrench.mesh" : tool == T_HEX ? "rigit_tool_hex.mesh" : tool == T_SPRAY ? "rigit_tool_spray.mesh" : tool == T_BRUSH ? "rigit_tool_brush.mesh" : gearMesh() != "" ? gearMesh() : torchOn ? "rigit_tool_light.mesh" : "";
+    bool busy = @me != null || b != 0; string m = busy || carryId >= 0 ? "" : @thePhone != null && thePhone.isOut() ? "rigit_tool_phone.mesh" : handMesh != "" ? handMesh : tool == T_WRENCH ? "rigit_tool_wrench.mesh" : tool == T_HEX ? "rigit_tool_hex.mesh" : tool == T_SPRAY ? "rigit_tool_spray.mesh" : tool == T_BRUSH ? "rigit_tool_brush.mesh" : gearMesh() != "" ? gearMesh() : torchOn ? "rigit_tool_light.mesh" : "";
     if (m != toolMesh) { toolMesh = m; game.setPersonTool(m); }
     if (busy) return;
     vector3 right(-fwd.z, 0, fwd.x);

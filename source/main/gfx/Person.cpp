@@ -319,6 +319,10 @@ void Person::Update(Moment const& now, float dt)
             case GRIP_COWER: want.dir = V3(-0.35f, 0.8f, -0.45f * g); want.thumb = V3(-0.8f, -0.3f, -0.2f * g); want.curl = 0.5f; pole = V3(1.f, 0.1f, 0.5f * g); break;
             case GRIP_CUFFED: if (now.seated) { want.dir = V3(0.9f, -0.2f, -0.3f * g); want.thumb = V3::UNIT_Y; pole = V3(-0.8f, -0.4f, 0.6f * g); } else { want.dir = V3(-0.15f, -0.95f, -0.15f * g); want.thumb = V3(-0.3f, 0.f, -g); pole = V3(-1.f, 0.f, 0.35f * g); } want.curl = 0.5f; break;
             case GRIP_SWING: if (s == R) { const V3 r0 = V3(goal[s].x, 0.f, goal[s].z).normalisedCopy(); want.thumb = (r0 + V3(0, 0.55f * Clip((goal[s].y - 1.1f) * 3.f, 0.f, 1.f), 0)).normalisedCopy(); want.dir = V3(r0.z, 0.f, -r0.x); want.dir = -want.dir; want.curl = 1.35f; pole = V3(-0.5f, -0.8f, 0.7f); } break;
+            case GRIP_ROD: // in front of the belt, the goal is where the tip points
+            {
+                const V3 hold(0.33f, 1.04f, 0.09f); V3 rod = goal[R] - hold; if (rod.length() < 0.2f || gw[R] < 0.01f) rod = V3(0.6f, 0.8f, 0.f); rod.normalise(); want.at = s == R ? hold : hold - rod * 0.17f - V3(0.f, 0.f, 0.02f); want.thumb = rod; want.dir = V3(0.85f, -0.1f, -0.5f * g); want.dir = want.dir - rod * want.dir.dotProduct(rod); want.curl = 1.35f; pole = V3(-0.5f, -0.9f, 0.35f * g); break;
+            }
             case GRIP_POUR: want.dir = V3(0.35f, -0.9f, -0.1f * g); want.thumb = V3(0.9f, 0.35f, 0); want.curl = 1.3f; break;
             default: want.dir = (to + V3(0, 0.1f, 0)).normalisedCopy(); want.thumb = (V3(0.3f, 1.f, -0.2f * g)); want.curl = 0.45f; break;
             }

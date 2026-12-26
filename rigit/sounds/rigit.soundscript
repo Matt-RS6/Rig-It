@@ -955,6 +955,12 @@ rigit/phone_buzz
 	start_sound unpitched rigit_phone_buzz.wav
 }
 
+rigit/splash_small
+{
+	trigger_source repair
+	start_sound unpitched rigit_splash_small.wav
+}
+
 rigit/phone_shutter
 {
 	trigger_source repair

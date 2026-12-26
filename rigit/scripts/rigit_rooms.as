@@ -41,7 +41,7 @@ Goods@ goodsOf(int r)
     else if (b == "BUTCHER") { g.note = "\"Fresh today. Mostly.\""; g.food("Smoked sausage", 4, 0, 540); g.food("Beef jerky", 3, 0, 240); }
     else if (b == "HARDWARE") { g.note = "\"If we don't have it, you don't need it.\""; g.deed("covers", "Paint, wallpaper and floors", 0); array<string> t = {"gascan", "oil", "coolant", "atf", "drain_pan", "patch", "air_gauge", "pads", "straps", "jack_stand", "compressor", "pack_trail"}; for (uint i = 0; i < t.length(); i++) g.thing(t[i]); }
     else if (b == "PAWN") { g.note = "\"I buy, I sell, I don't ask.\" Bring a part to the counter to sell it."; array<string> t = {"bat", "revolver", "ammo_38", "air_gauge", "gascan"}; for (uint i = 0; i < t.length(); i++) g.thing(t[i]); }
-    else if (b == "SPORTS") { g.note = "\"Batting practice is outside, please.\""; g.thing("bat"); for (uint i = 0; i < PACK_ID.length(); i++) g.thing(PACK_ID[i]); g.deed("look", "Try on shoes and caps", 0); }
+    else if (b == "SPORTS") { g.note = "\"Batting practice is outside, please.\""; fishGoods(g); g.thing("bat"); for (uint i = 0; i < PACK_ID.length(); i++) g.thing(PACK_ID[i]); g.deed("look", "Try on shoes and caps", 0); }
     else if (b == "BARBER") { g.note = "\"The usual?\""; g.deed("look", "Haircut and beard", 12); }
     else if (b == "SHOES" || b == "TAILOR" || b == "OPTICIAN") { g.note = b == "OPTICIAN" ? "\"Better like this, or like this?\"" : "\"That's your size, trust me.\""; g.deed("look", "Try something on", 0); }
     else if (k == "motel") { g.note = "Room " + b; g.deed("bed", "Sleep until morning", 35); }

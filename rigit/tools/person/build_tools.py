@@ -19,6 +19,10 @@ def hex_():
     p = Piece(); rod(p, YE, [(-.060, .010), (-.055, .016), (.045, .016), (.055, .010)], 8); rod(p, DK, [(-.040, .0168), (-.030, .0168)], 8); rod(p, DK, [(.020, .0168), (.030, .0168)], 8); rod(p, ME, [(.050, .0055), (.190, .0055)], 6); p.box(ME, V(.182, -.005, -.005), V(.192, .045, .005), N); static(p, 'rigit_tool_hex.mesh')
 def phone():
     p = Piece(); p.box(DK, V(-.034, -.040, -.005), V(.112, .034, .005), N); p.box(CL, V(-.028, -.035, .0045), V(.106, .029, .0062), N); static(p, 'rigit_tool_phone.mesh')
+def rod_():
+    p = Piece(); p.loft(DK, [oval(V(y, 0, 0), V(0, 1, 0), V(0, 0, 1), r, r, 8, 2.) for y, r in ((-.32, .013), (.10, .012))], N, True, True, auto=True); p.loft(WD, [oval(V(y, 0, 0), V(0, 1, 0), V(0, 0, 1), r, r, 8, 2.) for y, r in ((.10, .008), (1.0, .0055), (1.95, .0025))], N, True, True, auto=True); p.box(ME, V(.09, -.055, -.03), V(.15, -.012, .03), N); static(p, 'rigit_tool_rod.mesh')
+def bobber():
+    p = Piece(); [p.loft(m, [oval(V(0, y, 0), Zx, V(1, 0, 0), r, r, 10, 2.) for y, r in q], N, True, True, auto=True) for m, q in ((RD, ((0, .055), (.035, .045), (.055, .012))), (WH, ((-.055, .012), (-.035, .045), (0, .055))))]; static(p, 'rigit_bobber.mesh')
 def spray():
     p = Piece(); rod(p, 'rigit_ps_spraycan', [(-.095, .030), (.062, .030)], 12); rod(p, ME, [(-.098, .031), (-.092, .031)], 12); rod(p, ME, [(.062, .030), (.080, .016)], 12); rod(p, WH, [(.080, .009), (.100, .008)], 8); p.box(DK, V(.090, .006, -.002), V(.095, .010, .002), N); static(p, 'rigit_tool_spray.mesh')
 def brush():
@@ -45,4 +49,4 @@ def keys():
 def flash():
     p = Piece(); [p.loft(YE, [oval(V(0, 0, 0), V(1, 0, 0), Zx, .012, .012, 6, 2.), oval(V(0, .07, 0), V(1, 0, 0), Zx, .045, .045, 6, 2.), oval(V(0, .20, 0), V(1, 0, 0), Zx, .004, .004, 6, 2.)], N, True, True, auto=True)]; static(p, 'rigit_fx_flash.mesh')
     p = Piece(); [p.box('rigit_ps_white', V(x-.05, y-.05, z-.05), V(x+.05, y+.05, z+.05), N) for x, y, z in ((0, 0, 0), (.06, .05, .02), (-.05, .07, -.03), (.01, .10, .05))]; static(p, 'rigit_fx_puff.mesh')
-if __name__ == '__main__': wrench(); hex_(); phone(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()
+if __name__ == '__main__': wrench(); hex_(); phone(); rod_(); bobber(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()
