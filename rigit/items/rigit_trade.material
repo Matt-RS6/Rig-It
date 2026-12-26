@@ -1,0 +1,16 @@
+material rigit_sign_dealer
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .25 .25 .25
+      texture_unit
+      {
+        texture rigit_sign_dealer.png
+      }
+    }
+  }
+}

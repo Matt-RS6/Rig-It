@@ -11,4 +11,5 @@ void listHome()
     plug(Furniture());
     plug(CoOp());
     plug(Phone());
+    plug(Trade());
 }

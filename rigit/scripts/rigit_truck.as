@@ -168,7 +168,7 @@ string startProblem(Rig@ r)
 }
 int wheelNo(BeamClass@ t, int i) { return t.getWheelByNode(HUB_NODE[i]); }
 /// Nobody gets into a truck without a seat, without the key, or two metres up. Kept current while you stand next to it
-void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == wreckId && !repoReady()) || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT) || upOnLift(t)); }
+void lockDoors(Rig@ r, BeamClass@ t) { t.setDoorsLocked((@r != @rig && r.id == wreckId && !repoReady()) || (@r == @rig && !hasKeys) || !r.has(S_CAB) || !r.has(S_SEAT) || upOnLift(t) || tradeLocks(r)); }
 /// Condition, paint and locks: everything about the parts that isn't their shape
 void applyRig(Rig@ r, BeamClass@ t)
 {
