@@ -3,13 +3,18 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
-## Next: 0.5
+## 0.4.8 - Co-op for two (beta) and homes worth living in
+
+**Co-op is a beta.** It worked between two games here, but it's new and hasn't been through much. Before you host a save you care about, copy the folder `Documents\My Games\Rig It`.
 
 ### Co-op for two
-- **Play with a friend**, in the main menu and the pause menu. One of you hosts and sends a 13-letter code, the other types it in
+- **Play with a friend (beta)**, in the main menu and the pause menu. One of you hosts and sends a 13-letter code, the other types it in
 - One save, one wallet, one truck. Parts, fluids, things lying around, homes, furniture and the job are the same for both. The host keeps the save
 - One drives, the other gets in on the other side. Whoever sits at the wheel feels the truck without lag
 - Your friend's place, clothes, pockets and backpack are kept in the host's save, so he's back where he left off
+- Both of you need this version. If your router doesn't let your friend in, the menu names the port to forward. A VPN tool like Tailscale works too
+- **Still separate for now:** traffic, police and pedestrians are each player's own. Jacks, jack stands and a second vehicle aren't seen by the other one. Taxi duty is for the host only. When the driver pauses, the truck stands still for both
+
 ### Added
 - The small map also shows while you walk, with the street and the name of the town. The town's name comes up when you arrive
 - **Two floors are two floors.** Every house that looks like it has an upstairs has one now, with stairs you can climb: bedrooms, a bath, a hallway. Townhomes have three

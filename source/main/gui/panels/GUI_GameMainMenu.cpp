@@ -222,7 +222,7 @@ void GameMainMenu::DrawFriend()
 {
     Coop& c = *App::GetCoop(); const bool in_game = App::app_state->getEnum<AppState>() == AppState::SIMULATION; const int state = c.GetState(); const ImVec2 display = ImGui::GetIO().DisplaySize; const float line = ImGui::GetTextLineHeight(); const ImVec2 size(std::min(display.x - 40.f, line * 36.f), 0.f);
     ImGui::SetNextWindowPos(ImVec2((display.x - size.x) * .5f, display.y * .28f)); ImGui::SetNextWindowSize(size); ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 7.f)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.f, 14.f));
-    ImGui::Begin(_LC("MainMenu", "Play with a friend"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove); const ImVec2 wide(line * 14.f, 0.f); bool back = false;
+    ImGui::Begin(_LC("MainMenu", "Play with a friend (beta)"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove); const ImVec2 wide(line * 14.f, 0.f); bool back = false;
     if (state == Coop::OFF)
     {
         ImGui::TextWrapped("%s", _LC("MainMenu", "Two people, one game: the same save, the same money, the same truck. The game belongs to whoever hosts it, and only he keeps the save.")); ImGui::Spacing();
@@ -348,7 +348,7 @@ void GameMainMenu::DrawMenuPanel()
                 m_show_saves = true;
             }
 
-            if (HighlightButton(_LC("MainMenu", "Play with a friend"), btn_size, button_index++)) m_show_friend = true;
+            if (HighlightButton(_LC("MainMenu", "Play with a friend (beta)"), btn_size, button_index++)) m_show_friend = true;
             if (HighlightButton(_LC("MainMenu", "Test level"), btn_size, button_index++))
             {
                 this->SetVisible(false);
@@ -374,7 +374,7 @@ void GameMainMenu::DrawMenuPanel()
                 this->SetVisible(false);
             }
             if (App::rigit_story->getBool() && HighlightButton(ImGui::GetTime() - m_kept_at < 2.5 ? _LC("MainMenu", "Saved") : _LC("MainMenu", "Save game"), btn_size, button_index++)) this->KeepSave(); // the game wrote its file when it was paused
-            if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Play with a friend"), btn_size, button_index++)) m_show_friend = true;
+            if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Play with a friend (beta)"), btn_size, button_index++)) m_show_friend = true;
             if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Load game"), btn_size, button_index++))
             {
                 m_saves_known = false; // the game saved itself when it was paused
