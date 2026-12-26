@@ -5,9 +5,9 @@
 - `work`: hotfixes for the released version. `next`: the next big update. Everyone else works on a branch of their own, made from `next`, and hands it over for the merge
 - Take the latest `next` into your branch before you hand it over. Small commits, `git add` with names, never everything at once
 
-## Who does what (0.5)
+## Who does what
 - Agent 1: the engine (`source/`), the map and roads, homes, furniture, stores, phone, trade, releases, changelog and version
-- Agent 2: activities: games, fishing, wildlife, junk yard, workbench, jobs, trouble. Scripts, items and sounds only
+- Agent 2: co-op (`source/main/network/Coop.*`, `rigit/scripts/rigit_coop.as` and the hooks they need elsewhere): a wallet and a truck of his own for every player, then making the rest hold up in co-op. The activities of 0.5 are done, agent 1 looks after them
 - Need something from the other side? Write it into the handover, don't change it yourself
 
 ## New features

@@ -1,4 +1,4 @@
-## Next: 0.5
+## 0.5 - The open world
 
 ### The phone
 - **BACKSPACE takes out your phone.** Calls, messages, parts, the map, a camera, the Market and your garage are all in it. It replaces the old call menu
@@ -38,6 +38,7 @@
 - **Traffic, passers-by and police are the same for everyone**, and so are the signals at the crossings
 - The radio plays the host's stations, and turning the dial turns it for all of you
 - Two people who grab the same thing no longer both have it
+- Still a beta: money and the truck are shared, only the host can buy and sell vehicles, and the new activities have barely been played together yet
 
 ## 0.4.8 - Co-op for two (beta) and homes worth living in
 
