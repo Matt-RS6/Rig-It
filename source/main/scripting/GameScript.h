@@ -541,6 +541,7 @@ public:
     void setPersonCloseUp(float k);
     void setPersonTool(const std::string& mesh);
     /// Rig It: grip 0 reach, 1 carry, 2 wrench, 3 spray, 4 scrub, 5 torch, 6 pour; hands: 1 left, 2 right, 3 both. Ask again every frame.
+    void personHide(bool hidden);
     void personReach(int grip, const Ogre::Vector3& left, const Ogre::Vector3& right, int hands);
     void personTouch(const Ogre::Vector3& target, float seconds);
     int getPersonBoarding();

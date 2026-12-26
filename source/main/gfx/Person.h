@@ -49,10 +49,12 @@ public:
     void Touch(Ogre::Vector3 const& target, float seconds); //!< Once: bend to something, touch it, and back
     void Update(Moment const& now, float dt);
     void SetVisible(bool visible);
+    void Hide(bool hidden) { m_hidden = hidden; }   //!< Not in the picture he is taking himself
     void SetFar(float distance);                            //!< From how far you look at them: no shadows and no buttons across the street
     bool IsIndoors() const { return m_indoors; }
     void SetIndoors(bool in);                               //!< In a room of gameplay/Interiors: drawn along with it, so a window shows them
     bool IsVisible() const { return m_visible; }
+    bool m_hidden = false;
     Ogre::SceneNode* GetNode() { return m_node; }
 
 private:

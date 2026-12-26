@@ -138,7 +138,7 @@ void Person::SetFar(float distance)
 
 void Person::SetVisible(bool visible)
 {
-    m_visible = visible; for (Entity* e : m_pieces) e->setVisible(visible); if (m_tool) m_tool->setVisible(visible);
+    visible = visible && !m_hidden; m_visible = visible; for (Entity* e : m_pieces) e->setVisible(visible); if (m_tool) m_tool->setVisible(visible);
 }
 
 void Person::Reach(int grip, V3 const& left, V3 const& right, bool use_left, bool use_right)

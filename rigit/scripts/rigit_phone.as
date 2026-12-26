@@ -182,8 +182,8 @@ class Phone : Feature
         if (orders.length() > 0) head("On the way"); for (uint i = 0; i < orders.length(); i++) { int m = int(orders[i].left * 24.f / 60.f) + 1; row(kindName(orders[i].kind), "", m > 60 ? "1 h " + (m - 60) + " min" : m + " min", false); }
     }
     // ---- camera
-    void startCamera() { closeScreen(); camera_ = true; zoom = 0.f; clickWait = 0.4f; CVarClass@ f = console.cVarFind("gfx_fov_external"); if (@f != null) fovWas = f.getInt(); tool = T_NONE; }
-    void stopCamera() { if (!camera_) return; camera_ = false; console.cVarSet("gfx_fov_external", "" + int(fovWas)); console.cVarSet("gfx_fov_internal", "" + int(fovWas)); }
+    void startCamera() { closeScreen(); camera_ = true; game.personHide(true); zoom = 0.f; clickWait = 0.4f; CVarClass@ f = console.cVarFind("gfx_fov_external"); if (@f != null) fovWas = f.getInt(); tool = T_NONE; }
+    void stopCamera() { if (!camera_) return; camera_ = false; game.personHide(false); console.cVarSet("gfx_fov_external", "" + int(fovWas)); console.cVarSet("gfx_fov_internal", "" + int(fovWas)); }
     void cameraFrame()
     {
         if (screen != SCR_NONE || menuId != "" || carryId >= 0 || (@me != null && abs(me.getSpeed()) > 2.f)) { stopCamera(); return; } float wh = ImGui::GetMouseWheel(); if (wh != 0.f) { zoom = clamp(zoom + (wh > 0.f ? 0.12f : -0.12f), 0.f, 1.f); int v = int(fovWas * (1.f - 0.72f * zoom)); console.cVarSet("gfx_fov_external", "" + v); console.cVarSet("gfx_fov_internal", "" + v); }
