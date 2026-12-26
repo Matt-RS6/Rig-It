@@ -52,6 +52,7 @@ public:
     // co-op, see network/Coop.h: everyone runs the cars he brought in and shows the others' the way they say
     std::string Pack(std::vector<Ogre::Vector3> const& friends);
     void  Unpack(int from, std::string const& data);
+    std::string Report() const;                                         //!< for the tests
     void  Forget(int from);                                             //!< he left; -1 = all of them
     float LightPhase();                                                 //!< Which picture the signals show, 0..8, with a fraction
     float LimitAt(Ogre::Vector3 const& at) const;                       //!< Speed limit of the road here, mph; 0 = no road

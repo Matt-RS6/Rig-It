@@ -471,10 +471,11 @@ void Traffic::Unpack(int from, std::string const& data)
         WireCar w; std::memcpy(&w, &data[at], sizeof w); if (w.model >= MODEL_N || w.col > 20 || !std::isfinite(w.x) || !std::isfinite(w.y) || !std::isfinite(w.z)) continue; const int net = from * 65536 + w.id; now.insert(net); const Vector3 p(w.x, w.y, w.z); Quaternion q(w.q[0] / 32000.f, w.q[1] / 32000.f, w.q[2] / 32000.f, w.q[3] / 32000.f); if (q.Norm() < .5f) continue; q.normalise();
         Car* c = nullptr; for (Car& k : m_cars) if (k.net == net) c = &k; if (c && c->shape != w.model) { c->net_age = 99.f; c = nullptr; }
         if (!c) { Car k; k.net = net; k.roam = true; k.order = -1; this->Dress(k, w.model, p, w.col); if (!k.body) return; k.body->carryTo(p, q); k.pos = p - q * Vector3::UNIT_Y * k.body->getHalfSize().y; k.dir = q * Vector3::UNIT_X; m_cars.push_back(k); c = &m_cars.back(); }
-        c->net_pos = p; c->net_q = q; c->net_age = 0.f; c->v = w.v * .01f; c->brake = w.brake * .1f; c->want = w.signal; c->lights = w.lights & 127; c->net_wreck = (w.lights & 128) != 0;
+        c->net_pos = p; c->net_q = q; c->net_age = 0.f; c->v = w.v * .01f; c->brake = w.brake * .1f; c->want = w.signal; const std::string lamps = std::string("rigit_car_") + MODELS[w.model].name + "_red.mesh"; c->lights = (w.lights & 127) && ResourceGroupManager::getSingleton().resourceExists(PACK_GROUP, lamps) ? std::min(w.lights & 127, 3) : 0; c->net_wreck = (w.lights & 128) != 0;
     }
     for (Car& c : m_cars) if (c.net >= 0 && c.net / 65536 == from && !now.count(c.net)) c.net_age = 99.f;
 }
+std::string Traffic::Report() const { std::string o; int own = 0, net = 0; for (Car const& c : m_cars) { (c.net >= 0 ? net : own)++; if (c.body && o.size() < 700 && Flat(c.pos, m_eye) < 200.f) o += "\n   " + TOSTRING(c.net >= 0 ? c.net % 65536 : (int)c.body->getId()) + (c.net >= 0 ? " from " + TOSTRING(c.net / 65536) : std::string(" own")) + " " + MODELS[c.shape].name + " " + TOSTRING((int)c.pos.x) + " " + TOSTRING((int)c.pos.z) + (c.crashed >= 0.f || c.net_wreck ? " wreck" : ""); } return "own " + TOSTRING(own) + " theirs " + TOSTRING(net) + " signals " + TOSTRING(const_cast<Traffic*>(this)->LightPhase()) + o; }
 void Traffic::Forget(int from) { for (Car& c : m_cars) if (c.net >= 0 && (from < 0 || c.net / 65536 == from)) c.net_age = 99.f; }
 void Traffic::Shown(Car& c, float dt)
 {

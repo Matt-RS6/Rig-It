@@ -32,6 +32,7 @@ public:
     std::string Pack(std::vector<Ogre::Vector3> const& friends, bool looks);      //!< co-op: the people this side runs, near a friend. looks: how they look, too
     void Unpack(int from, std::string const& data);
     void Forget(int from);
+    int  Theirs() const { return (int)m_ghosts.size(); }
     int  Count() const { return (int)m_people.size(); }
 
     // people the scripts direct: owners who want their truck back, someone who jumped bail, a passenger

@@ -373,6 +373,7 @@ void Coop::UpdateScene(float dt)
     {
         m_crowd_wait = .1f; m_crowd_no++; const std::vector<Vector3> friends = this->Friends(); const float phase = m_hosting ? am->GetTraffic().LightPhase() : -1.f; const std::string head = std::string((const char*)&m_me, 4) + std::string((const char*)&phase, 4);
         this->Tell(M_CARS, head + am->GetTraffic().Pack(friends), true); if (m_crowd_no % 2 == 0) this->Tell(M_FOLK, head + App::GetGfxScene()->GetPeople().Pack(friends, m_crowd_no % 20 == 0), true);
+        static const bool test = std::getenv("RIGIT_COOP") != nullptr; if (test && m_crowd_no % 50 == 0) LOG("[RigIt|Coop] crowd: people " + TOSTRING(App::GetGfxScene()->GetPeople().Count()) + " theirs " + TOSTRING(App::GetGfxScene()->GetPeople().Theirs()) + ", leads " + TOSTRING(mine ? this->Leads(mine->getPosition()) : this->Leads(me ? me->getPosition() : Vector3::ZERO)) + ", cars " + am->GetTraffic().Report());
         // the signals: whoever is ahead of the host slows his down a little until they show the same
         if (!m_hosting && m_signals >= 0.f) { const float mine_ = am->GetTraffic().LightPhase(); float err = std::remainder(m_signals - mine_, 8.f); m_signals = -1.f; if (mine_ >= 0.f) ControllerManager::getSingleton().setTimeFactor(std::abs(err) < .12f ? 1.f : Math::Clamp(1.f + err * .5f, .4f, 3.f)); }
     }

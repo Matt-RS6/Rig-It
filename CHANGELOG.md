@@ -1,7 +1,10 @@
-# Changelog
+## Next: 0.5
 
-Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
-Units are miles, Fahrenheit, psi and quarts, like in the game.
+### Co-op
+- **Three can play.** The host passes everything on, the bench seats all of you, and each of you can pick a name
+- **Traffic, passers-by and police are the same for everyone**, and so are the signals at the crossings
+- The radio plays the host's stations, and turning the dial turns it for all of you
+- Two people who grab the same thing no longer both have it
 
 ## 0.4.8 - Co-op for two (beta) and homes worth living in
 
