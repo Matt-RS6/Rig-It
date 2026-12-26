@@ -40,8 +40,13 @@
 #include <OgrePlatform.h>
 #include <OgreFileSystem.h>
 #include <string>
+#include <condition_variable>
 #include <cstdio>
 #include <fstream>
+#include <map>
+#include <mutex>
+#include <set>
+#include <thread>
 
 namespace RoR {
 
@@ -261,5 +266,38 @@ std::time_t GetFileLastModifiedTime(std::string const & path)
     std::time_t time = fs_archive->getModifiedTime(path);
     factory.destroyInstance(fs_archive);
     return time;
+}
+
+// -------------------------- Rig It: files written while the game goes on --------------------------
+
+namespace {
+struct LaterWriter
+{
+    std::mutex lock; std::condition_variable wake, done; std::map<std::string, std::string> waiting; std::set<std::string> failed; bool busy = false, quit = false; std::thread hand;
+    ~LaterWriter() { { std::lock_guard<std::mutex> l(lock); quit = true; } wake.notify_all(); if (hand.joinable()) hand.join(); }
+    void Work()
+    {
+        std::unique_lock<std::mutex> l(lock);
+        for (;;)
+        {
+            wake.wait(l, [&] { return quit || !waiting.empty(); }); if (waiting.empty()) return;
+            const std::string path = waiting.begin()->first, text = std::move(waiting.begin()->second); waiting.erase(waiting.begin()); busy = true; l.unlock();
+            bool ok = false; try { ok = WriteWholeFile(path, text); } catch (...) {}
+            l.lock(); busy = false; if (ok) failed.erase(path); else failed.insert(path); done.notify_all();
+        }
+    }
+};
+LaterWriter s_later;
+}
+
+bool WriteWholeFileLater(std::string const& path, std::string const& text)
+{
+    bool ok; { std::lock_guard<std::mutex> l(s_later.lock); ok = s_later.failed.count(path) == 0; s_later.waiting[path] = text; if (!s_later.hand.joinable()) s_later.hand = std::thread([] { s_later.Work(); }); }
+    s_later.wake.notify_all(); return ok;
+}
+
+void FinishWriting()
+{
+    std::unique_lock<std::mutex> l(s_later.lock); s_later.done.wait(l, [] { return s_later.waiting.empty() && !s_later.busy; });
 }
 } // namespace RoR

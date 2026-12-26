@@ -5,7 +5,10 @@
 
 ### Changed
 - **Junk yards are real yards now:** a tall sheet metal fence, a gate with a sign, and rows of flattened cars stacked up behind it. The wrecks you can take apart are at the back, around the stacks, and they're there before you get to see them
-- **Downtown runs faster.** In the streets of a town, where houses hide it anyway, the land miles away isn't drawn. It fades back in as you leave, or go up high
+- **The game runs faster everywhere.** It no longer goes through thousands of things you can't see for every picture, and the shadows and reflections profit from it as well
+- **Downtown runs faster still.** In the streets of a town, where houses hide it anyway, the land miles away isn't drawn. It fades back in as you leave, or go up high
+- **The big map is smooth.** The world behind it isn't drawn while it covers the screen
+- **No more hitch every minute.** The game saves in the background instead of stopping for it
 
 ### Added
 - **Furniture stores and Junk yards on the map,** each with its own row under "Show on the map". There's a furniture store in most towns, and a junk yard in Maple Bend, Copper Fork, Sunfield, Dunmore, Pinecrest and Millbrook

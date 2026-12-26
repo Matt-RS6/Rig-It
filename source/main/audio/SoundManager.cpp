@@ -21,6 +21,7 @@
 
 #ifdef USE_OPENAL
 
+#include <chrono>
 #include "Radio.h"
 #include "SoundManager.h"
 
@@ -591,18 +592,15 @@ const EFXEAXREVERBPROPERTIES* SoundManager::GetReverbPresetAt(const Ogre::Vector
     }
 
     // check if position is inside a collision box with a reverb_preset assigned to it
-    for (const collision_box_t& collision_box : App::GetGameContext()->GetTerrain()->GetCollisions()->getCollisionBoxes())
+    // Rig It: the island has tens of thousands of boxes, and hardly one of them has an echo. Those few are looked up once a second, not all of them for every sound of every picture
+    static std::vector<std::pair<Ogre::AxisAlignedBox, std::string>> s_echo; static size_t s_boxes = 0; static std::chrono::steady_clock::time_point s_looked;
+    auto const& boxes = App::GetGameContext()->GetTerrain()->GetCollisions()->getCollisionBoxes(); const auto now = std::chrono::steady_clock::now();
+    if (boxes.size() != s_boxes || now - s_looked > std::chrono::seconds(1))
     {
-        if (!collision_box.reverb_preset_name.empty())
-        {
-            const Ogre::AxisAlignedBox collision_box_aab = Ogre::AxisAlignedBox(collision_box.lo, collision_box.hi);
-
-            if (collision_box_aab.contains(position))
-            {
-                return this->GetEfxProperties(collision_box.reverb_preset_name);
-            }
-        }
+        s_boxes = boxes.size(); s_looked = now; s_echo.clear();
+        for (const collision_box_t& box : boxes) if (!box.reverb_preset_name.empty()) s_echo.emplace_back(Ogre::AxisAlignedBox(box.lo, box.hi), box.reverb_preset_name);
     }
+    for (auto const& e : s_echo) if (e.first.contains(position)) return this->GetEfxProperties(e.second);
 
     if (!App::audio_default_efx_preset->getStr().empty())
     {

@@ -76,6 +76,7 @@ void GfxScene::ClearScene()
     m_people.Clear();
 
     // Wipe scene manager
+    m_covered = false; m_scene_manager->setFindVisibleObjects(true); // Rig It
     m_scene_manager->clearScene();
     m_gfx_freebeams_grouping_node = nullptr;
 
@@ -99,6 +100,8 @@ void GfxScene::UpdateScene(float dt)
 {
     // NOTE: The `dt` parameter here is simulation time (0 when paused), not real time!
     // ================================================================================
+
+    const bool covered = m_covered; m_covered = false; m_scene_manager->setFindVisibleObjects(!covered); // Rig It: behind the big map
 
     // Actors - start threaded tasks
     for (GfxActor* gfx_actor: m_live_gfx_actors)
@@ -141,7 +144,7 @@ void GfxScene::UpdateScene(float dt)
 
     // Realtime reflections on player vehicle
     // IMPORTANT: Toggles visibility of all meshes -> must be done before any other visibility control is evaluated (i.e. aero propellers)
-    if (player_gfx_actor != nullptr)
+    if (player_gfx_actor != nullptr && !covered)
     {
         // Safe to be called here, only modifies OGRE objects, doesn't read any physics state.
         GUI::BugReport::Lap(GUI::BugReport::SCENE);

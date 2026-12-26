@@ -216,7 +216,7 @@ bool Coop::Handle(Peer& p, int type, std::string const& b)
     case M_NO: if (m_joining) { m_note = b.substr(0, 200); p.refused = true; } return false;
     case M_SAVE:
     {
-        if (!m_joining || b.size() < 4) return false; std::memcpy(&m_me, b.data(), 4); const std::string slot = "coop_guest"; std::ofstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); f.write(b.data() + 4, b.size() - 4); if (!f) { m_note = "Can't write the save"; p.refused = true; return false; }
+        if (!m_joining || b.size() < 4) return false; std::memcpy(&m_me, b.data(), 4); const std::string slot = "coop_guest"; FinishWriting(); std::ofstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); f.write(b.data() + 4, b.size() - 4); if (!f) { m_note = "Can't write the save"; p.refused = true; return false; }
         m_got_save = slot; m_joining = false; p.welcome = p.ready = true; m_note = "You are in your friend's game"; LOG("[RigIt|Coop] got the save, " + TOSTRING(b.size()) + " bytes, I am number " + TOSTRING(m_me)); break;
     }
     case M_WHO: if (!m_hosting && b.size() >= 4) { int id; std::memcpy(&id, b.data(), 4); m_bodies[id].name = CleanName(b.substr(4)); } break;
@@ -275,7 +275,7 @@ void Coop::SendSave(std::string const& slot)
 {
     for (auto& q : m_peers)
     {
-        Peer& p = *q; if (!p.wants) continue; p.wants = false; std::ifstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); std::string b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); if (b.empty()) { LOG("[RigIt|Coop] no save to send: " + slot); p.wants = true; return; }
+        Peer& p = *q; if (!p.wants) continue; p.wants = false; FinishWriting(); std::ifstream f(PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"), std::ios::binary); std::string b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>()); if (b.empty()) { LOG("[RigIt|Coop] no save to send: " + slot); p.wants = true; return; }
         this->Send(p, M_SAVE, std::string((const char*)&p.id, 4) + b); auto who = [&](Peer& to, int id, std::string const& n) { this->Send(to, M_WHO, std::string((const char*)&id, 4) + n); }; who(p, 0, m_name.empty() ? "Host" : m_name); this->Send(p, M_OWNER, std::string((const char*)&m_owner, 4)); m_bodies[p.id].name = p.name;
         for (auto& o : m_peers) if (o->ready && o.get() != &p) { who(p, o->id, o->name); who(*o, p.id, p.name); } p.ready = true; return;
     }

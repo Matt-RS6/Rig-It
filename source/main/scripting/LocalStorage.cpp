@@ -217,7 +217,7 @@ bool LocalStorage::saveDict()
         if (m_resource_group == RGN_SAVEGAMES) // Rig It
         {
             std::string all; for (auto const& part : mSettingsPtr) { if (!part.first.empty()) all += "[" + part.first + "]\n"; for (auto const& line : *part.second) all += line.first + "=" + line.second + "\n"; }
-            if (!WriteWholeFile(PathCombine(App::sys_savegames_dir->getStr(), m_filename), all)) throw std::runtime_error("the file could not be written");
+            if (!WriteWholeFileLater(PathCombine(App::sys_savegames_dir->getStr(), m_filename), all)) throw std::runtime_error("the file could not be written the last time");
             this->saved = true; return true;
         }
         this->saveImprovedCfg(m_filename, m_resource_group);
@@ -236,6 +236,7 @@ bool LocalStorage::loadDict()
 {
     try
     {
+        if (m_resource_group == RGN_SAVEGAMES) FinishWriting(); // Rig It
         this->loadImprovedCfg(m_filename, m_resource_group);
     }
     catch (std::exception& e)

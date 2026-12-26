@@ -193,6 +193,7 @@ void loadNames()
     nmLine.resize(a); for (int i = 0; i < a; i++) nmLine[i] = int(n[o + i]); o += a; nmP.resize(b); nmTurn.resize(b); nmName.resize(b); nmClass.resize(b); nmRoom.resize(b);
     for (int i = 0; i < b; i++) { nmP[i] = vector2(n[o], n[o+1]); nmTurn[i] = n[o+2] * 0.001f; nmName[i] = int(n[o+3]); nmClass[i] = int(n[o+4]); nmRoom[i] = n[o+5]; o += 6; }
 }
+array<uint> nmNear;           // the names that can be on the big map now
 void drawNames(float z)
 {
     color ink = rgb(0x2b3036), pale = rgb(0xfdfbf4, 0.95f); const array<float> FROM = {0.075f, 0.20f, 0.34f, 0.12f}, SIZE = {25.f, 21.f, 18.f, 18.f};
@@ -200,10 +201,10 @@ void drawNames(float z)
     {
         vector2 c = toMap(vector2(HOOD_U[i], HOOD_V[i]) * WORLD); if (!inView(c, 60)) continue; string t = upper(HOOD[i]); float s = z < 0.1f ? 19.f : 24.f, a = clamp((z - 0.055f) * 60.f, 0.f, 1.f) * clamp((0.30f - z) * 20.f, 0.f, 1.f); vector2 h = ImGui::TextSize(F_HEAD, s * U, t) * 0.5f; if (!freeSpot(c, h)) continue; take(c, h); halo(F_HEAD, s, c, fade(rgb(0x5d5147), a), fade(pale, 0.8f * a), t, 1.8f);
     }
-    if (z > 0.07f) for (uint i = 0; i < nmP.length(); i++) if (nmClass[i] == 4) { vector2 c = toMap(nmP[i]) + vector2(0, -26 * U); string t = ST_NAME[nmName[i]]; vector2 h = ImGui::TextSize(F_BOLD, 16 * U, t) * 0.5f + vector2(6, 3) * U; if (!inView(c, 0) || !freeSpot(c, h)) continue; take(c, h); dl.AddRectFilled(c - h, c + h, rgb(0x10683e), 4 * U); dl.AddRect(c - h, c + h, rgb(0xf4f6f0), 4 * U, 15, 1.2f * U); txtMid(F_BOLD, 16, c, rgb(0xffffff), t); }
-    for (int pass = 0; pass < 4; pass++) { int k = pass == 3 ? 2 : pass == 2 ? 3 : pass; if (z < FROM[k]) continue; for (uint i = 0; i < nmP.length(); i++)
+    if (z > 0.07f) for (uint j = 0; j < nmNear.length(); j++) { uint i = nmNear[j]; if (nmClass[i] != 4) continue; vector2 c = toMap(nmP[i]) + vector2(0, -26 * U); string t = ST_NAME[nmName[i]]; vector2 h = ImGui::TextSize(F_BOLD, 16 * U, t) * 0.5f + vector2(6, 3) * U; if (!inView(c, 0) || !freeSpot(c, h)) continue; take(c, h); dl.AddRectFilled(c - h, c + h, rgb(0x10683e), 4 * U); dl.AddRect(c - h, c + h, rgb(0xf4f6f0), 4 * U, 15, 1.2f * U); txtMid(F_BOLD, 16, c, rgb(0xffffff), t); }
+    for (int pass = 0; pass < 4; pass++) { int k = pass == 3 ? 2 : pass == 2 ? 3 : pass; if (z < FROM[k]) continue; for (uint j = 0; j < nmNear.length(); j++)
     {
-        if (nmClass[i] != k) continue; vector2 c = toMap(nmP[i]); if (!inView(c, 0)) continue; string t = ST_NAME[nmName[i]]; float s = SIZE[k] * (z > 0.8f ? 1.15f : 1.f); vector2 b = ImGui::TextSize(k < 2 ? F_BOLD : F_TEXT, s * U, t);
+        uint i = nmNear[j]; if (nmClass[i] != k) continue; vector2 c = toMap(nmP[i]); if (!inView(c, 0)) continue; string t = ST_NAME[nmName[i]]; float s = SIZE[k] * (z > 0.8f ? 1.15f : 1.f); vector2 b = ImGui::TextSize(k < 2 ? F_BOLD : F_TEXT, s * U, t);
         if (k > 0 && b.x > nmRoom[i] * vS * 1.15f) continue; float cs = abs(cos(nmTurn[i])), sn = abs(sin(nmTurn[i])); vector2 h = vector2(b.x * cs + b.y * sn, b.x * sn + b.y * cs) * 0.5f; if (!freeSpot(c, h * 0.92f)) continue; take(c, h);
         int v0 = dl.VtxCount(); halo(k < 2 ? F_BOLD : F_TEXT, s, c, k == 0 ? rgb(0xa3261c) : ink, pale, t, 1.5f); dl.Turn(v0, c, nmTurn[i]);
     } }
@@ -238,9 +239,17 @@ void drawView(array<int>@ vis, bool mini)
         dl.AddLine(toMap(p), toMap(q), rgb(0x3f8cff), w); dl.AddPath(routeP, routeAt + 1, n - routeAt - 1, vC, vS, vM, rgb(0x3f8cff), w);
     }
 }
-array<vector2> takenA, takenB;
-bool freeSpot(vector2 c, vector2 half) { vector2 a = c - half, b = c + half; for (uint i = 0; i < takenA.length(); i++) if (a.x < takenB[i].x && b.x > takenA[i].x && a.y < takenB[i].y && b.y > takenA[i].y) return false; return true; }
-void take(vector2 c, vector2 half) { takenA.insertLast(c - half); takenB.insertLast(c + half); }
+// what is taken on the map, in 24 columns of the screen, so that a name only looks at its neighbors
+array<vector2> takenA, takenB; array<array<uint>> takenIn(24);
+void clearTaken() { takenA.resize(0); takenB.resize(0); for (uint i = 0; i < 24; i++) takenIn[i].resize(0); }
+int mapColumn(float x) { int c = int((x - vA.x) / (vB.x - vA.x) * 24.f); return c < 0 ? 0 : c > 23 ? 23 : c; }
+bool freeSpot(vector2 c, vector2 half)
+{
+    vector2 a = c - half, b = c + half; int last = mapColumn(b.x);
+    for (int k = mapColumn(a.x); k <= last; k++) { array<uint>@ in_ = takenIn[k]; for (uint j = 0; j < in_.length(); j++) { uint i = in_[j]; if (a.x < takenB[i].x && b.x > takenA[i].x && a.y < takenB[i].y && b.y > takenA[i].y) return false; } }
+    return true;
+}
+void take(vector2 c, vector2 half) { uint n = takenA.length(); takenA.insertLast(c - half); takenB.insertLast(c + half); int last = mapColumn(c.x + half.x); for (int k = mapColumn(c.x - half.x); k <= last; k++) takenIn[k].insertLast(n); }
 bool inView(vector2 s, float m = 0.f) { return s.x > vA.x - m && s.y > vA.y - m && s.x < vB.x + m && s.y < vB.y + m; }
 void icon(int cx, int cy, vector2 c, float size) { vector2 h(size * U * 0.5f, size * U * 0.5f); dl.AddImage(texIcon, c - h, c + h, vector2(cx / 8.f, cy / 4.f), vector2((cx + 1) / 8.f, (cy + 1) / 4.f), color(1, 1, 1, 1)); }
 void pin(int cx, vector2 c, float size) { icon(cx, 1, c - vector2(0, size * U * 0.48f), size); }        // its tip is on the spot
@@ -254,13 +263,19 @@ void numberSign(vector2 c, int num, bool big, float s)
     }
     else { dl.AddImage(texIcon, c - h, c + h, vector2(0.375f, 0), vector2(0.5f, 0.25f), color(1, 1, 1, 1)); txtMid(F_HEAD, s * 0.66f, c + vector2(0, -s * U * 0.005f), rgb(0x1c2126), t); }
 }
+array<uint> snNear; uint snAll = 0; float snGap = 0.f, snS = 1.f; vector2 snC;
 void numberSigns(float gap, float size)
 {
-    int step = 1; while (step * 400.f * vS < gap * U) step *= 2;
-    for (int pass = 0; pass < 2; pass++) for (uint i = 0; i < shP.length(); i++)
+    // the few that can be on screen, looked up when the view has moved on. There are thousands on the island
+    if (gap != snGap || shP.length() != snAll || abs(vS / snS - 1.f) > 0.01f || vC.distance(snC) * vS > 60.f * U)
     {
-        if (shBig[i] != (pass == 0) || !(shMid[i] || shI[i] % step == step / 2)) continue; if (!shBig[i] && vS < 0.028f) continue;
-        vector2 c = toMap(shP[i]); if (!inView(c)) continue; float s = shBig[i] ? size : size * 0.8f; vector2 h(s * U * 0.62f, s * U * 0.55f);
+        snGap = gap; snAll = shP.length(); snS = vS; snC = vC; snNear.resize(0); float r = ((vB - vA).length() * 0.5f + 70.f * U) / vS; int step = 1; while (step * 400.f * vS < gap * U) step *= 2;
+        for (int pass = 0; pass < 2; pass++) for (uint i = 0; i < snAll; i++)
+            if (shBig[i] == (pass == 0) && (shMid[i] || shI[i] % step == step / 2) && (pass == 0 || vS >= 0.028f) && abs(shP[i].x - vC.x) < r && abs(shP[i].y - vC.y) < r) snNear.insertLast(i);
+    }
+    for (uint j = 0; j < snNear.length(); j++)
+    {
+        uint i = snNear[j]; vector2 c = toMap(shP[i]); if (!inView(c)) continue; float s = shBig[i] ? size : size * 0.8f; vector2 h(s * U * 0.62f, s * U * 0.55f);
         if (!freeSpot(c, h)) continue; take(c, h); numberSign(c, shN[i], shBig[i], s);
     }
 }
@@ -347,10 +362,10 @@ void runMap(float dt)
     float kx = (ImGui::IsKeyDown(KC_D) || ImGui::IsKeyDown(KC_RIGHT) ? 1.f : 0.f) - (ImGui::IsKeyDown(KC_A) || ImGui::IsKeyDown(KC_LEFT) ? 1.f : 0.f), kz = (ImGui::IsKeyDown(KC_S) || ImGui::IsKeyDown(KC_DOWN) ? 1.f : 0.f) - (ImGui::IsKeyDown(KC_W) || ImGui::IsKeyDown(KC_UP) ? 1.f : 0.f);
     mC += vector2(kx, kz) * (900.f * U * frameTime / mS); mC = vector2(clamp(mC.x, 1500, WORLD - 1500), clamp(mC.y, 1500, WORLD - 1500));
     vC = mC; vS = mS;
-    if (visS == 0.f || abs(vS / visS - 1.f) > 0.02f || vC.distance(visC) * vS > 60.f) { pickVisible(visBig, 160.f / vS); visC = vC; visS = vS; }
-    drawView(visBig, false);
+    if (visS == 0.f || abs(vS / visS - 1.f) > 0.02f || vC.distance(visC) * vS > 60.f) { pickVisible(visBig, 160.f / vS); visC = vC; visS = vS; vector2 a = fromMap(vA) - vector2(100, 100) / vS, b = fromMap(vB) + vector2(100, 100) / vS; nmNear.resize(0); for (uint i = 0; i < nmP.length(); i++) if (nmP[i].x > a.x && nmP[i].y > a.y && nmP[i].x < b.x && nmP[i].y < b.y) nmNear.insertLast(i); }
+    game.coverWorld(); drawView(visBig, false);
 
-    takenA.resize(0); takenB.resize(0); float z = vS / U; color ink = rgb(0x23282d), pale = rgb(0xfbf8ee, 0.92f); vector2 meAt = toMap(v2(pos)); take(meAt, vector2(20, 20) * U);
+    clearTaken(); float z = vS / U; color ink = rgb(0x23282d), pale = rgb(0xfbf8ee, 0.92f); vector2 meAt = toMap(v2(pos)); take(meAt, vector2(20, 20) * U);
     // badges claim their room first, names go where it is free
     string tip = ""; vector2 tipAt; int snap = -1; array<vector2> bP; array<int> bI; array<float> bS; bool few = kindsShown() <= 3;     // just these: then from far away, too
     for (uint i = 0; i < plP.length(); i++)
@@ -431,7 +446,7 @@ void drawMini()
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; plNear.resize(0); for (uint i = 0; i < plP.length(); i++) if (abs(plP[i].x - vC.x) < 900.f && abs(plP[i].y - vC.y) < 900.f) plNear.insertLast(i); pickVisible(visMini, 260.f); streetFrame2(visMini); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
     for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
-    takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
+    clearTaken(); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
     if (coopOn) for (int i = 0; i < game.coopFriends(); i++) friendDot(game.coopFriendAt(i));

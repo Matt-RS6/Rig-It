@@ -617,6 +617,7 @@ public:
     AngelScript::CScriptArray* getAllItems();
     float nearestLane(Ogre::Vector3 const& at, Ogre::Vector3& where, Ogre::Vector3& dir); //!< Rig It: the closest lane somebody drives on; metres to it, -1 = no roads
     AngelScript::CScriptArray* lanesNear(Ogre::Vector3 const& at, float r); //!< Rig It: pairs of points
+    void coverWorld();                                              //!< Rig It: for one picture, a full screen drawing hides the world, so it needn't be drawn
     void setCloseView(bool on);                                     //!< Rig It: in the city the land far out isn't drawn
     std::string getPace();                                          //!< Rig It: frames per second and where the time goes, parts with | between
     int addUnit(const std::string& model, Ogre::Vector3 const& at, float yaw); //!< Rig It: police, ambulance, firetruck or any car of the traffic, standing there; see gameplay/Traffic.h

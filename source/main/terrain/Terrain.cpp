@@ -209,6 +209,7 @@ bool RoR::Terrain::initialize()
 
     loading_window->SetProgress(80, _L("Loading Terrain Objects"));
     this->loadTerrainObjects(); // *.tobj files
+    if (m_object_manager) m_object_manager->GroupByPlace(); // Rig It
 
     // init things after loading the terrain
     this->initTerrainCollisions();

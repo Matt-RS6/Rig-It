@@ -21,6 +21,7 @@
 
 #pragma once
 
+#include "SceneCells.h"
 #include "Application.h"
 #include "ConfigFile.h"
 #include "OTCFileFormat.h"
@@ -72,6 +73,7 @@ private:
     std::shared_ptr<RoR::OTCDocument> m_spec;
     RoR::Terrain*      terrainManager;
     Ogre::TerrainGroup*  m_ogre_terrain_group;
+    SceneCells           m_cells; //!< Rig It: the pieces of land, by where they lie
     bool                 m_was_new_geometry_generated;
 
     // Terrn position lookup - ported from OGRE engine.

@@ -364,6 +364,7 @@ int main(int argc, char *argv[])
                     try
                     {
                         App::GetConsole()->saveConfig(); // RoR.cfg
+                        FinishWriting(); // Rig It: the last save
                         App::GetDiscordRpc()->Shutdown();
     #ifdef USE_SOCKETW
                         if (App::mp_state->getEnum<MpState>() == MpState::CONNECTED)

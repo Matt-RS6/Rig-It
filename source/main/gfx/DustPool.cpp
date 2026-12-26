@@ -196,6 +196,7 @@ void DustPool::update()
 {
     for (int i = 0; i < allocated; i++)
     {
+        if (!pss[i]->isAttached()) sns[i]->attachObject(pss[i]);
         App::GetGfxScene()->AdjustParticleSystemTimeFactor(pss[i]);
         ParticleEmitter* emit = pss[i]->getEmitter(0);
         Vector3 ndir = velocities[i];
@@ -294,6 +295,7 @@ void DustPool::update()
     for (int i = allocated; i < size; i++)
     {
         pss[i]->getEmitter(0)->setEnabled(false);
+        if (pss[i]->getNumParticles() == 0 && pss[i]->isAttached()) sns[i]->detachObject(pss[i]); // Rig It: with nothing in the air it still wanted its place worked out for every picture
     }
     allocated = 0;
 }

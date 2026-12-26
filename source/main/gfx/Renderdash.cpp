@@ -88,6 +88,7 @@ void RoR::Renderdash::setEnable(bool en)
 void RoR::Renderdash::preRenderTargetUpdate(const Ogre::RenderTargetEvent& evt)
 {
     // hide everything
+    m_world_found = App::GetGfxScene()->GetSceneManager()->getFindVisibleObjects(); // Rig It: behind the big map it is hidden anyway
     App::GetGfxScene()->GetSceneManager()->setFindVisibleObjects(false);
 
     // Disable DearIMGUI overlay
@@ -106,7 +107,7 @@ void RoR::Renderdash::preRenderTargetUpdate(const Ogre::RenderTargetEvent& evt)
 void RoR::Renderdash::postRenderTargetUpdate(const Ogre::RenderTargetEvent& evt)
 {
     // show everything
-    App::GetGfxScene()->GetSceneManager()->setFindVisibleObjects(true);
+    App::GetGfxScene()->GetSceneManager()->setFindVisibleObjects(m_world_found);
 
     // Enable DearIMGUI overlay
     App::GetGfxScene()->GetSceneManager()->addRenderQueueListener(&App::GetGuiManager()->GetImGui());

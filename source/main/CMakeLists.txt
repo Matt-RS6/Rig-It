@@ -58,6 +58,7 @@ set(SOURCE_FILES
         gfx/ShadowManager.{h,cpp}
         gfx/SimBuffers.{h,cpp}
         gfx/Skidmark.{h,cpp}
+        gfx/SceneCells.h
         gfx/SkyManager.{h,cpp}
         gfx/SkyXManager.{h,cpp}
         gfx/SurveyMapTextureCreator.{h,cpp}

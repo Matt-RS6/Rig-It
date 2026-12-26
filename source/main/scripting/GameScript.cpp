@@ -1613,6 +1613,7 @@ AngelScript::CScriptArray* GameScript::lanesNear(Vector3 const& at, float r)
     for (AngelScript::asUINT i = 0; i < arr->GetSize(); i++) arr->SetValue(i, const_cast<Vector3*>(&p[i])); return arr;
 }
 
+void GameScript::coverWorld() { App::GetGfxScene()->CoverWorld(); }
 void GameScript::setCloseView(bool on) { if (App::GetGameContext()->GetTerrain()) App::GetGameContext()->GetTerrain()->SetCloseView(on); }
 std::string GameScript::getPace() { return GUI::BugReport::LiveText(); }
 

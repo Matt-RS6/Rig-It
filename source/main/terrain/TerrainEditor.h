@@ -47,6 +47,7 @@ public:
     std::string tobj_comments;
     // ~ only for static objects:
     Ogre::SceneNode* static_object_node = nullptr;
+    Ogre::SceneNode* hidden_from = nullptr; //!< Rig It: where the node goes back to when it is shown again
     std::vector<int> static_collision_boxes;
     std::vector<int> static_collision_tris;
     bool enable_collisions = true;

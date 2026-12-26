@@ -22,6 +22,7 @@
 
 #pragma once
 
+#include "SceneCells.h"
 #include "Application.h"
 
 #include "ODefFileFormat.h"
@@ -100,6 +101,7 @@ public:
 
     ProceduralManagerPtr& getProceduralManager() { return m_procedural_manager; }
     Ogre::SceneNode* getGroupingSceneNode();
+    void GroupByPlace(); //!< Rig It: once, when everything of the map stands
 
 protected:
 
@@ -147,6 +149,7 @@ protected:
     ProceduralManagerPtr      m_procedural_manager;
     int                       m_entity_counter = 0;
     Ogre::SceneNode*          m_terrn2_grouping_node = nullptr; //!< For a readable scene graph (via inspector script)
+    SceneCells                m_cells; //!< Rig It: buildings, props and road tiles, by where they stand
     Ogre::SceneNode*          m_tobj_grouping_node = nullptr; //!< For even more readable scene graph (via inspector script)
     Ogre::SceneNode*          m_angelscript_grouping_node = nullptr; //!< For even more readable scene graph (via inspector script)
 

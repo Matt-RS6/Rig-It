@@ -12,7 +12,8 @@ array<array<int>> SL_OFFI, SL_ONI, KD_FIT;            // the name lists as numbe
 array<vector3> KD_BEDSIZE;                            // length, floor height, half width of the load floor
 const color STOCK1(0.74f, 0.10f, 0.10f, 1), STOCK2(0.81f, 0.81f, 0.80f, 1), PRIMER(0.35f, 0.35f, 0.36f, 1);
 
-int kindOf(string id) { return KD_ID.find(id); }
+dictionary kindNo;            // asked for hundreds of times a frame, and there are hundreds of kinds
+int kindOf(string id) { if (kindNo.isEmpty()) for (uint i = 0; i < KD_ID.length(); i++) if (!kindNo.exists(KD_ID[i])) kindNo.set(KD_ID[i], int(i)); int n = -1; return kindNo.get(id, n) ? n : -1; }
 bool heavyKind(string k) { int i = kindOf(k); return i >= 0 && KD_KG[i] >= 60; }
 string kindTitle(string k) { int i = kindOf(k); return i >= 0 ? KD_TITLE[i] : k; }
 bool fitsSlot(string k, int s) { int i = kindOf(k); return i >= 0 && KD_FIT[i].find(s) >= 0; }

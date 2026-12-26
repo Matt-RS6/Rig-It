@@ -155,6 +155,7 @@ TerrainGeometryManager::~TerrainGeometryManager()
 {
     if (m_ogre_terrain_group != nullptr)
     {
+        m_cells.Undo(); // the terrain looks for its nodes where it put them
         m_ogre_terrain_group->removeAllTerrains();
     }
 }
@@ -421,6 +422,10 @@ bool TerrainGeometryManager::InitTerrain(std::string otc_filename)
     }
 
     m_ogre_terrain_group->freeTemporaryResources();
+
+    // Rig It: 5461 pieces of land in all sizes, side by side. In squares, most of them are never asked whether they are in view
+    m_cells.Group(terrain->_getRootSceneNode(), 2048.f, 1100.f); m_cells.Group(terrain->_getRootSceneNode(), 8192.f, 2600.f);
+    LOG(fmt::format("[RigIt] land in {} squares", m_cells.Count()));
     return true;
 }
 

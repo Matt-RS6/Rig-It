@@ -51,7 +51,7 @@ using namespace GUI;
 
 // ---------------------------------------------------------------- Rig It: saved games
 
-static std::string SavePath(std::string const& slot) { return PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"); }
+static std::string SavePath(std::string const& slot) { FinishWriting(); return PathCombine(App::sys_savegames_dir->getStr(), slot + ".asdata"); }
 static const int MAX_SAVES = 24;
 // Saves made by hand are copies ("rigit_kept_N", with a line saying which game they belong to). Playing one puts it back in the place of that game
 static std::string KeptSlot(int i) { return fmt::format("rigit_kept_{}", i); }

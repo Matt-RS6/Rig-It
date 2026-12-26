@@ -163,7 +163,7 @@ static void UpdateTowns(Vector3 const& eye)
 
 TerrainObjectManager::~TerrainObjectManager()
 {
-    ProceduralRoad::dropTiles(); DropTowns(); // before all entities go, below
+    m_cells.Undo(); ProceduralRoad::dropTiles(); DropTowns(); // before all entities go, below
     m_forest.reset();
     for (MeshObject* mo : m_mesh_objects)
     {
@@ -500,9 +500,8 @@ void TerrainObjectManager::setObjectState(const String& instancename, bool visib
     if (object->static_object_node)
     {
         // out of the scene altogether: an invisible node still costs a visit every frame
-        Ogre::SceneNode* parent = this->getGroupingSceneNode();
-        if (visible && !object->static_object_node->getParent()) parent->addChild(object->static_object_node);
-        if (!visible && object->static_object_node->getParent()) object->static_object_node->getParent()->removeChild(object->static_object_node);
+        if (visible && !object->static_object_node->getParent()) (object->hidden_from ? object->hidden_from : this->getGroupingSceneNode())->addChild(object->static_object_node);
+        if (!visible && object->static_object_node->getParent()) { object->hidden_from = object->static_object_node->getParentSceneNode(); object->hidden_from->removeChild(object->static_object_node); }
     }
     for (int box : object->static_collision_boxes)
         terrainManager->GetCollisions()->setCollisionBoxEnabled(box, solid);
@@ -1153,6 +1152,13 @@ void TerrainObjectManager::ProcessODefCollisionBoxes(TerrainEditorObjectPtr obj,
             obj->static_collision_boxes.push_back(boxnum);
         }
     }
+}
+
+void TerrainObjectManager::GroupByPlace()
+{
+    const std::vector<Ogre::Node*> groups(m_terrn2_grouping_node->getChildren().begin(), m_terrn2_grouping_node->getChildren().end());
+    for (Ogre::Node* g : groups) { Ogre::SceneNode* n = static_cast<Ogre::SceneNode*>(g); if (n->getChildren().size() < 50) continue; m_cells.Group(n, 1024.f, 900.f); m_cells.Group(n, 4096.f, 2600.f); }
+    LOG(fmt::format("[RigIt] things of the map in {} squares", m_cells.Count()));
 }
 
 Ogre::SceneNode* TerrainObjectManager::getGroupingSceneNode()

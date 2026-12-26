@@ -46,6 +46,7 @@ public:
     void postRenderTargetUpdate(const Ogre::RenderTargetEvent& evt) override;
 
 private:
+    bool m_world_found = true; //!< Rig It
     Ogre::Camera*          m_dash_cam;
     Ogre::RenderTexture*   m_rtt_tex;
     Ogre::TexturePtr       m_texture;
