@@ -84,7 +84,7 @@ void buyPart(string k)
     float c = floor(kindCost(k) * storeCut() + 0.5f); if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; saveSoon(); if (inStore >= 0 ? !handOver(k) : !deliver(k)) { money += c; tell(flashText, true); flashTime = 0.f; return; }
     play("cash");
-    tell(kindName(k) + (pocketThing(k) ? " is in your pocket" : inStore >= 0 ? " is waiting out front" : onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
+    tell(kindName(k) + (phoneShop ? " is on its way" : pocketThing(k) ? " is in your pocket" : inStore >= 0 ? " is waiting out front" : onFloor(k) ? " is on the shop floor" : " is on the parts rack")); flashTime = 0.f;
 }
 void buyFrame(int n)
 {
@@ -125,7 +125,7 @@ void runShop(float dt)
     float y = 24 * U; color w(1, 1, 1, 1);
     for (int i = 0; i < int(stores.length()); i++)
     {
-        if (inStore >= 0 && i != inStore && i != 6) continue;
+        if (inStore >= 0 && i != inStore && i != 6) continue; if (phoneShop && stores[i].iconKind == "") continue;
         if (i == 6) { dl.AddLine(vector2(30 * U, y + 5 * U), vector2(dock - 30 * U, y + 5 * U), color(1, 1, 1, 0.22f), U); y += 18 * U; }
         vector2 a(14 * U, y), s(dock - 28 * U, 98 * U); bool on = site == i, h = over(a, s); if (on || h) fillBox(a, s, color(1, 1, 1, on ? 0.20f : 0.10f), 10);
         siteIcon(i, a + vector2(10, 12) * U, 74); array<string>@ q = stores[i].name.split(" "); string l1 = q[0], l2 = ""; for (uint n = 1; n < q.length(); n++) { if (l2 == "" && (l1 + " " + q[n]).length() < 12 && q.length() > 2) l1 += " " + q[n]; else l2 += (l2 == "" ? "" : " ") + q[n]; }

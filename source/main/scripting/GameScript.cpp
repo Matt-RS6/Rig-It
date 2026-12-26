@@ -677,6 +677,7 @@ bool GameScript::placeObject(const String& objectName, const String& instanceNam
 }
 
 // Rig It: co-op for two
+void GameScript::takePhoto() { App::GetAppContext()->TakePhoto(); }
 int GameScript::coopState() { Coop& c = *App::GetCoop(); return c.GetState() == Coop::GUEST ? 2 : c.HasFriend() ? 3 : c.IsHosting() ? 1 : 0; }
 bool GameScript::coopHost() { Coop& c = *App::GetCoop(); return c.StartHost(); }
 void GameScript::coopStop(std::string const& w) { Coop& c = *App::GetCoop(); c.Stop(w, false); }

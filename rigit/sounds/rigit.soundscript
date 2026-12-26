@@ -949,6 +949,24 @@ rigit/step_metal_3
 	start_sound unpitched rigit_step_metal_3.wav
 }
 
+rigit/phone_buzz
+{
+	trigger_source repair
+	start_sound unpitched rigit_phone_buzz.wav
+}
+
+rigit/phone_shutter
+{
+	trigger_source repair
+	start_sound unpitched rigit_phone_shutter.wav
+}
+
+rigit/phone_ring
+{
+	trigger_source repair
+	start_sound unpitched rigit_phone_ring.wav
+}
+
 rigit/jack
 {
 	trigger_source repair

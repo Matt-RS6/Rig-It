@@ -59,6 +59,8 @@ public:
     // Rendering
     Ogre::RenderWindow*  CreateCustomRenderWindow(std::string const& name, int width, int height);
     void                 CaptureScreenshot();
+    void                 TakePhoto() { m_photo = true; }        //!< Rig It: the next picture without anything written on it, kept as a screenshot
+    bool                 m_photo = false;
     void                 ActivateFullscreen(bool val);
 
     // Getters

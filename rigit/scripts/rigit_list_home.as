@@ -2,10 +2,13 @@
 #include "rigit_town.as"
 #include "rigit_furn.as"
 #include "rigit_coop.as"
+#include "rigit_phone.as"
+#include "rigit_trade.as"
 
 void listHome()
 {
     plug(TownName());
     plug(Furniture());
     plug(CoOp());
+    plug(Phone());
 }

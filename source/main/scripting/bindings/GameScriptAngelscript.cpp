@@ -212,6 +212,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 furnitureHigh(const string &in)", asMETHOD(GameScript, furnitureHigh), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool furnitureFits(const string &in, vector3 &in, float)", asMETHOD(GameScript, furnitureFits), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void showFurniture(const string &in, vector3 &in, float, int)", asMETHOD(GameScript, showFurniture), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void takePhoto()", asMETHOD(GameScript, takePhoto), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopState()", asMETHOD(GameScript, coopState), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool coopHost()", asMETHOD(GameScript, coopHost), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coopStop(const string &in)", asMETHOD(GameScript, coopStop), asCALL_THISCALL); ROR_ASSERT(result >= 0);

@@ -17,6 +17,8 @@ def wrench():
 def hex_():
     """the furniture tool: a yellow grip with a long hex key in it"""
     p = Piece(); rod(p, YE, [(-.060, .010), (-.055, .016), (.045, .016), (.055, .010)], 8); rod(p, DK, [(-.040, .0168), (-.030, .0168)], 8); rod(p, DK, [(.020, .0168), (.030, .0168)], 8); rod(p, ME, [(.050, .0055), (.190, .0055)], 6); p.box(ME, V(.182, -.005, -.005), V(.192, .045, .005), N); static(p, 'rigit_tool_hex.mesh')
+def phone():
+    p = Piece(); p.box(DK, V(-.034, -.040, -.005), V(.112, .034, .005), N); p.box(CL, V(-.028, -.035, .0045), V(.106, .029, .0062), N); static(p, 'rigit_tool_phone.mesh')
 def spray():
     p = Piece(); rod(p, 'rigit_ps_spraycan', [(-.095, .030), (.062, .030)], 12); rod(p, ME, [(-.098, .031), (-.092, .031)], 12); rod(p, ME, [(.062, .030), (.080, .016)], 12); rod(p, WH, [(.080, .009), (.100, .008)], 8); p.box(DK, V(.090, .006, -.002), V(.095, .010, .002), N); static(p, 'rigit_tool_spray.mesh')
 def brush():
@@ -43,4 +45,4 @@ def keys():
 def flash():
     p = Piece(); [p.loft(YE, [oval(V(0, 0, 0), V(1, 0, 0), Zx, .012, .012, 6, 2.), oval(V(0, .07, 0), V(1, 0, 0), Zx, .045, .045, 6, 2.), oval(V(0, .20, 0), V(1, 0, 0), Zx, .004, .004, 6, 2.)], N, True, True, auto=True)]; static(p, 'rigit_fx_flash.mesh')
     p = Piece(); [p.box('rigit_ps_white', V(x-.05, y-.05, z-.05), V(x+.05, y+.05, z+.05), N) for x, y, z in ((0, 0, 0), (.06, .05, .02), (-.05, .07, -.03), (.01, .10, .05))]; static(p, 'rigit_fx_puff.mesh')
-if __name__ == '__main__': wrench(); hex_(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()
+if __name__ == '__main__': wrench(); hex_(); phone(); spray(); brush(); light(); bat(); revolver(); shotgun(); cuffs(); keys(); flash()

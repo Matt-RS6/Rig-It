@@ -2189,7 +2189,10 @@ int main(int argc, char *argv[])
             else
             {
                 GUI::BugReport::Lap(GUI::BugReport::SCENE);
+                const bool photo = App::GetAppContext()->m_photo; App::GetAppContext()->m_photo = false; // Rig It: taken with the phone, nothing in front of it
+                if (photo) { App::GetGfxScene()->GetSceneManager()->removeRenderQueueListener(&App::GetGuiManager()->GetImGui()); ImGui::Render(); }
                 App::GetAppContext()->GetOgreRoot()->renderOneFrame();
+                if (photo) { try { App::GetAppContext()->CaptureScreenshot(); } catch (std::exception& e) { LOG(std::string("[RigIt] no photo: ") + e.what()); } App::GetGfxScene()->GetSceneManager()->addRenderQueueListener(&App::GetGuiManager()->GetImGui()); }
                 GUI::BugReport::Lap(GUI::BugReport::FLIP);
                 if (!render_window->isActive() && render_window->isVisible())
                 {

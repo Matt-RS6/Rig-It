@@ -447,7 +447,6 @@ void menuChoice(int n)
     else if (menuId == "trials") trialsChoice(n);
     else if (menuId == "street") streetChoice(n);
     else if (menuId == "fairfood") fairFoodChoice(n);
-    else if (menuId == "help") helpChoice(n);
     else if (menuId == "repairs") repairChoice(n);
     else if (menuId == "board") { if (n >= 0) boardChoice(n); }
     else if (!featuresMenu(menuId, n)) closeMenu();

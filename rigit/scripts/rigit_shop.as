@@ -101,6 +101,7 @@ array<vector3> FLOOR_SPOT = {vector3(6.6f, 0.02f, 4.2f), vector3(-5.6f, 0.02f, -
 int freeSpot() { for (uint i = 0; i < FLOOR_SPOT.length(); i++) { vector3 w = garagePoint(FLOOR_SPOT[i].x, FLOOR_SPOT[i].z); bool free = true; for (uint j = 0; j < things.length() && free; j++) free = flat(things[j].getPosition(), w) >= 1.9f; if (free) return i; } return -1; }
 bool deliver(string k, bool primer = true)
 {
+    if (phoneShop && !phoneDrop) { phoneOrder(k); return true; }
     if (pocketThing(k)) return toPocket(k);
     vector3 at;
     if (onFloor(k))

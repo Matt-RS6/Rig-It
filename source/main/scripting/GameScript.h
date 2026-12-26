@@ -418,6 +418,7 @@ public:
     bool          furnitureFits(std::string const& piece, const Ogre::Vector3& at, float yaw);
     void          showFurniture(std::string const& piece, const Ogre::Vector3& at, float yaw, int state);
     // Rig It: co-op for two, see network/Coop.h
+    void takePhoto();                           //!< Rig It: a screenshot without the interface
     int coopState();
     bool coopHost();
     void coopStop(std::string const& w);

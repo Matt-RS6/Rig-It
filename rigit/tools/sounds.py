@@ -328,6 +328,10 @@ def city():
         f = (55, 55, 65.4, 55, 49, 49, 58.3, 73.4)[k//2]; m = int(b/2*.86*SR); t = np.arange(m)/SR; at(a, .55*(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t))*np.minimum(1, t/.01)*np.minimum(1, (m/SR-t)/.03), w_)
     a[:SR] += a[n:n+SR]; save('rigit_city_music', filt(a[:n], lp(230, 1)), rms=.16)
 
+def phone():
+    n = int(.85*SR); q = np.arange(n)/SR; on = np.clip(np.where(q < .32, np.minimum(q, .32-q), np.minimum(q-.48, .82-q))*60, 0, 1); save('rigit_phone_buzz', on*(np.sign(np.sin(2*np.pi*158*q))*.4+np.sin(2*np.pi*316*q)*.5+.25*np.sin(2*np.pi*948*q)), .45)
+    r = seed('shutter'); a = np.zeros(int(.3*SR)); at(a, click(r, 1, .06, ((2600,.004,1),(5200,.003,.6)), .5, (1500, 9000), .001), 0); at(a, click(r, .8, .08, ((1700,.006,1),(3900,.004,.5)), .5, (1000, 8000), .001), .09); save('rigit_phone_shutter', a, .5)
+    n = int(1.9*SR); q = np.arange(n)/SR; g = np.clip(np.minimum(q % 3, 1.6-q)*50, 0, 1); save('rigit_phone_ring', g*(np.sin(2*np.pi*440*q)+np.sin(2*np.pi*480*q))*.3, .35)
 def hallway():
     r = seed('hallway'); a = np.zeros(int(1.5*SR)); [at(a, click(r, g, .05, ((f,.42,1),(f*2.76,.16,.28),(f*5.4,.05,.12)), .05), w) for f, g, w in ((1318,1.,0),(1047,.8,.30))]; save('rigit_lift_bell', a, .35)
     n = int(1.1*SR); q = np.arange(n)/SR; e = np.minimum(1, q/.12)*np.minimum(1, (1.1-q)/.2); x = filt(r.normal(0, 1, n), bp(220, 1600, 1)); y = np.sin(2*np.pi*96*q)*.5; a = e*(x/np.std(x)+y); at(a, click(r, 3.4, .3, ((130,.05,1),(410,.03,.6)), .5), int(.0)); at(a, click(r, 4., .3, ((110,.06,1),(350,.03,.6)), .5), .93); save('rigit_lift_door', a, .4)
@@ -335,4 +339,4 @@ def hallway():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone'): g[f]()

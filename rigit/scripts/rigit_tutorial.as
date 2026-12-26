@@ -10,7 +10,7 @@ void endTutorial()
 {
     tutStep = -1; unmark();
     openMenu("done", "OPEN FOR BUSINESS");
-    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTires, brakes and shocks wear out, and tires lose air, so keep an eye on them: the compressor is by the paint shelf. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? Hold BACKSPACE for a tow truck or a taxi.\n\nWhen the garage gets too small: grey houses on the map (M) are for sale, orange bags are stores you can walk into.";
+    menuNote = "That's the tour. The garage is yours.\n\nThe job board on the wall has work: trucking and taxi runs now, recovery after 3 jobs, hazardous loads after 6.\n\nTires, brakes and shocks wear out, and tires lose air, so keep an eye on them: the compressor is by the paint shelf. Everything on the truck comes off with the wrench (R), down to the bare frame, and other cabs, beds and engines go on. The heavy pieces hang from the garage hoist. There's paint on the shelf and a wash bucket out front.\n\nStuck or upside down? BACKSPACE takes out your phone: tow truck, taxi, parts, messages and more.\n\nWhen the garage gets too small: grey houses on the map (M) are for sale, orange bags are stores you can walk into.";
     saveSoon();
 }
 /// The first thing a new game asks, and what F7 asks for as long as the tour runs

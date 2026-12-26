@@ -29,19 +29,16 @@ void darkFrame(float dt)
     dl.AddRectFilled(vector2(0, 0), DS, color(0.02f, 0.025f, 0.03f, clamp(a, 0.f, 1.f))); float b = clamp(a * 1.6f - 0.6f, 0.f, 1.f); txtMid(F_HEAD, 46, DS * 0.5f, color(1, 1, 1, b), darkText);
     for (int i = 0; i < 3; i++) dl.AddCircleFilled(DS * 0.5f + vector2((i - 1) * 34.f, 62.f) * U, 7.f * U, color(0.96f, 0.79f, 0.36f, b * (int(darkT * 3.f) % 3 == i ? 1.f : 0.25f))); dl.PopClipRect(); ImGui::End();
 }
-/// Every frame in the open game: the key, and nothing else on the screen
 void helpFrame(float dt)
 {
     if (standIn > 0.f) { standIn -= dt; if (@me == null) { if (flat(pos, standAt) > 1.5f) game.setPersonPosition(standAt); } else standIn = 0.6f; }
-    if (darkT >= 0.f) return;
-    if (!story || menuId != "" || screen != SCR_NONE || napAt != 0 || !inputs.isKeyDown(KC_BACKSPACE)) { helpHeld = 0.f; return; }
-    helpHeld += dt; offId = "help"; offHold = 0; offText = "Calling for help  " + barText(helpHeld / HELP_HOLD); if (helpHeld < HELP_HOLD) return;
-    helpHeld = -1.f; if (wantedNow()) { bad("Nobody comes out here with the police after you"); return; } openHelp();
 }
-void helpLine(string what, string text, float cost) { helpDo.insertLast(what); helpCost.insertLast(cost); menuLine(text, cost > 0.f ? cash(cost) : ""); }
-void openHelp()
+array<string> helpText;
+void helpLine(string what, string text, float cost) { helpDo.insertLast(what); helpCost.insertLast(cost); helpText.insertLast(text); }
+/// Who could come out here, and for how much: for the phone, see rigit_phone.as
+void listHelp()
 {
-    helpDo.resize(0); helpCost.resize(0); openMenu("help", "WHO DO YOU CALL?"); BeamClass@ t = actorById(truckId); vector3 home = garagePoint(17, 0);
+    helpDo.resize(0); helpCost.resize(0); helpText.resize(0); BeamClass@ t = actorById(truckId); vector3 home = garagePoint(17, 0);
     if (@t != null)
     {
         vector3 at = t.getVehiclePosition(); int s = stationNear(at); bool there = flat(GAS_STATIONS[s], at) < 45.f;
@@ -52,8 +49,6 @@ void openHelp()
     if (flat(pos, home) > 150.f) helpLine("taxi home", "Taxi to your garage", taxiCost(pos, home));
     if (hasWay && flat(pos, wayPoint()) > 150.f) helpLine("taxi way", "Taxi to your waypoint", taxiCost(pos, wayPoint()));
     if (@t != null && flat(pos, t.getVehiclePosition()) > 150.f) helpLine("taxi truck", "Taxi to your truck", taxiCost(pos, t.getVehiclePosition()));
-    if (helpDo.length() == 0) { closeMenu(); say("You're home, and so is the truck. Nobody to call"); return; }
-    menuNote = job.type != J_NONE ? "A tow is paid right away, and the job you're on is lost." : "The tow is paid right away. The shop bills parts and " + cash(LABOR) + " an hour."; helpLine("no", "Never mind", 0.f);
 }
 void helpChoice(int n)
 {
