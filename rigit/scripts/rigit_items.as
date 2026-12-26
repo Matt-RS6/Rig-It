@@ -76,9 +76,29 @@ void holdItem(ItemClass@ a, float ahead = -1.f, float up = 1.12f)
     string k = info(a).kind;
     if (heavyKind(k)) { hoistItem(a); return; }
     if (isRolled(k)) { rollStand(a); return; }
-    float turn = isWheel(k) ? -rot : -(rot + 1.5708f), side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
+    float side, deep; vector3 at = holdSpot(a, side, deep); if (ahead >= 0.f) at = pos + fwd * ahead + vector3(0, up, 0);
     float t = clamp((now - pickAt) / 0.32f, 0.f, 1.f); if (ahead < 0.f && t < 1.f) at = pickFrom + (at - pickFrom) * (t * t * (3.f - 2.f * t));       // up from where it lay
-    a.carryTo(at, quaternion(radian(turn), vector3(0, 1, 0)));
+    a.carryTo(at, heldTurn(a));
+}
+// ---- turning it, tipping it over, holding it further away
+float hTurn = 0.f, hOut = 0.f, hOutTo = 0.f; int hTip = 0, hId = -1; bool tipWas = false, handsWas = false; const float HOLD_FAR = 0.95f;
+bool canTurn(ItemClass@ a) { return !isRolled(a.getKind()) && !heavyKind(info(a).kind); }
+quaternion heldTurn(ItemClass@ a, float base = -999.f)
+{
+    if (base < -998.f) base = isWheel(info(a).kind) ? -rot : -(rot + 1.5708f); quaternion q(radian(base + hTurn * 0.0174533f), vector3(0, 1, 0)); return hTip == 0 ? q : q * quaternion(radian(1.5708f * hTip), vector3(1, 0, 0));
+}
+/// Its half size as it is held: x across in front of you, z away from you
+vector3 heldHalf(ItemClass@ a)
+{
+    vector3 h = a.getHalfSize(); if (hTip % 2 == 1) { float y = h.y; h.y = h.z; h.z = y; } float c = abs(cos(hTurn * 0.0174533f)), s = abs(sin(hTurn * 0.0174533f)); return vector3(h.x * c + h.z * s, h.y, h.x * s + h.z * c);
+}
+void turnHeld(ItemClass@ c)
+{
+    bool can = @c != null && @me == null && screen == SCR_NONE && canTurn(c); if (can != handsWas) { handsWas = can; console.cVarSet("rigit_hands", can ? "true" : "false"); }
+    if (@c == null || c.getId() != hId) { hId = @c == null ? -1 : c.getId(); hTurn = hOut = hOutTo = 0.f; hTip = 0; } if (!can) return;
+    float d = (inputs.isKeyDown(KC_Z) ? 1.f : 0.f) - (inputs.isKeyDown(KC_X) ? 1.f : 0.f); if (d != 0.f) hTurn += d * frameTime * (inputs.isKeyDown(KC_LSHIFT) ? 30.f : 110.f); if (hTurn > 180.f) hTurn -= 360.f; if (hTurn < -180.f) hTurn += 360.f;
+    bool t = inputs.isKeyDown(KC_T); if (t && !tipWas) { hTip = (hTip + 1) % 4; play("pick", pos, 0.4f); } tipWas = t;
+    float wh = ImGui::GetMouseWheel(); if (wh != 0.f) hOutTo = clamp(hOutTo + (wh > 0.f ? 0.12f : -0.12f), 0.f, HOLD_FAR); hOut += (hOutTo - hOut) * clamp(frameTime * 14.f, 0.f, 1.f);
 }
 float reachAhead(ItemClass@ a) { vector3 h = a.getHalfSize(); return 0.7f + (h.x < h.z ? h.x : h.z) + 0.35f * abs(h.x - h.z); }
 /// The hoist follows you: up first, then across
@@ -126,7 +146,7 @@ void putDown()
     }
     if (shelfAimed(c)) { putOnShelf(c); return; }
     play(dropSound(info(c).kind), pos, 0.6f);
-    carryId = -1; float ahead = 0.42f + (h.x > h.z ? h.x : h.z); holdItem(c, ahead, h.y + 0.12f); game.personTouch(pos + fwd * (ahead < 0.7f ? ahead : 0.7f) + vector3(0, h.y + 0.12f, 0), 0.45f);
+    carryId = -1; float ahead; if (hTurn == 0.f && hTip == 0 && hOutTo == 0.f) ahead = 0.42f + (h.x > h.z ? h.x : h.z); else { h = heldHalf(c); ahead = 0.35f + (isWheel(info(c).kind) ? h.x : h.z) + hOutTo; vector3 q = pos + fwd * ahead; float s = game.getSurfaceHeight(vector3(q.x, pos.y + 1.1f, q.z)) - pos.y; if (s > 0.05f && s < 1.1f) h.y += s; } holdItem(c, ahead, h.y + 0.12f); game.personTouch(pos + fwd * (ahead < 0.7f ? ahead : 0.7f) + vector3(0, h.y + 0.12f, 0), 0.45f);
 }
 void destroyCarried() { if (carryId >= 0) dropItem(carryId); carryId = -1; hideChain(); }
 
@@ -199,6 +219,7 @@ void offerItems()
         }
         offerTies(t); offerProp(t); offerCreep(t);
         bool on = !isRolled(k) && !heavyKind(k) && shelfAimed(c); offer("drop", isRolled(k) ? "Leave the " + itemTitle(k) + " here" : on ? "Put the " + itemTitle(k) + " on there" : "Put down the " + itemTitle(k), on ? 0.9f : 5.f);
+        if (sideHint == "" && canTurn(c) && now - pickAt < 7.f) sideHint = "Wheel: closer or farther    Z X: turn    T: tip over";
         return;
     }
     vector3 hand = pos + fwd * 0.7f + vector3(0, 0.5f, 0);

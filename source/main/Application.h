@@ -640,6 +640,7 @@ extern CVar* app_config_long_names;
 extern CVar* app_custom_scripts;
 extern CVar* rigit_fuel_rate; // Rig It: fuel use multiplier
 extern CVar* rigit_story;     // Rig It: single-player story running: sandbox tools and panels are off
+extern CVar* rigit_hands;     // Rig It: something in the hands, the wheel moves it instead of the camera
 extern CVar* rigit_slot;      // Rig It: file name of the save being played
 extern CVar* rigit_new_game;  // Rig It: set by the menu, the game script starts over and clears it
 extern CVar* app_recent_scripts;

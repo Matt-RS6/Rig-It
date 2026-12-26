@@ -675,7 +675,7 @@ bool CameraManager::handleMouseMoved()
             m_cam_rot_x = Radian(0);
             m_cam_rot_y += Degree(turn_y);
             m_cam_rot_y = Radian(Math::Clamp(m_cam_rot_y.valueRadians(), Degree(-10.f - 62.f * m_closeup).valueRadians(), Degree(50).valueRadians()));
-            if (ms.Z.rel != 0)
+            if (ms.Z.rel != 0 && !App::rigit_hands->getBool())
                 m_cam_dist = Math::Clamp(m_cam_dist - ms.Z.rel * 0.004f, 2.5f, 14.0f);
             RoR::App::GetGuiManager()->SetMouseCursorVisibility(RoR::GUIManager::MouseCursorVisibility::HIDDEN);
             return true;

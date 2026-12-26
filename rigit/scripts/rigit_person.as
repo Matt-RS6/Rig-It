@@ -52,8 +52,8 @@ int boardWas = 0; string toolMesh = ""; float bodyGlow = 0.f; vector3 pickFrom; 
 /// Where the thing you hold is: close to the chest, however big it is
 vector3 holdSpot(ItemClass@ a, float &out side, float &out deep)
 {
-    vector3 h = a.getHalfSize(); bool w = isWheel(info(a).kind); side = w ? h.z : h.x; deep = w ? h.x : h.z;
-    return pos + fwd * (0.31f + deep) + vector3(0, 1.06f, 0);
+    vector3 h = heldHalf(a); bool w = isWheel(info(a).kind); side = w ? h.z : h.x; deep = w ? h.x : h.z;
+    return pos + fwd * (0.31f + deep + hOut) + vector3(0, 1.06f, 0);
 }
 /// Not further than an arm can go, and not into the floor
 vector3 inReach(vector3 p, float most = 0.78f)
@@ -84,8 +84,8 @@ void personFrame(float dt)
     {
         if (heavyKind(info(c).kind)) return;
         if (isStand(c)) { vector3 m = c.getPosition() + c.getRotation() * vector3(0.42f, 0.36f, 0); m = inReach(m); game.personReach(1, m - right * 0.13f, m + right * 0.13f, 3); return; }
-        float side, deep; vector3 at = holdSpot(c, side, deep), h = c.getHalfSize(); float s = side < 0.32f ? side : 0.27f; vector3 low = side < 0.32f ? vector3(0, -0.02f, 0) : vector3(0, -h.y + 0.02f, 0), near = fwd * (side < 0.32f ? -deep * 0.25f : -deep + 0.06f);
-        game.personReach(offId == "pour" && eDown ? 6 : 1, at + near + low - right * s, at + near + low + right * s, 3); return;
+        float side, deep; vector3 at = holdSpot(c, side, deep), h = heldHalf(c); float s = side < 0.32f ? side : 0.27f; vector3 low = side < 0.32f ? vector3(0, -0.02f, 0) : vector3(0, -h.y + 0.02f, 0), near = fwd * (side < 0.32f ? -deep * 0.25f : -deep + 0.06f);
+        vector3 g = at + near + low; if (hOut > 0.02f) g = inReach(g, 0.62f); game.personReach(offId == "pour" && eDown ? 6 : 1, g - right * s, g + right * s, 3); return;
     }
     vector3 look_ = game.getCameraDirection(); vector3 ahead = pos + fwd * 0.62f + vector3(0, clamp(1.28f + look_.y * 1.1f, 0.35f, 1.95f), 0);
     if (tool == T_WRENCH && holdId != "" && holdTime > 0.f && @aim != null) { vector3 p = inReach(pickPos); game.personReach(2, p - right * 0.20f + vector3(0, 0.06f, 0), p, 3); }

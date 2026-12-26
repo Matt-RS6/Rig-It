@@ -190,7 +190,7 @@ vector3 shelfAt; bool shelfOk = false; float shelfTick = 0.f;
 /// Is the crosshair on something flat above the floor, within reach? Then what you hold goes there
 bool shelfAimed(ItemClass@ c)
 {
-    shelfTick -= frameTime; if (shelfTick > 0.f) return shelfOk; shelfTick = 0.08f; shelfOk = false; vector3 h = c.getHalfSize(), eye = game.getCameraPosition(), d = game.getCameraDirection(); float deep = min(h.x, h.z), last = -1.f; vector3 into(d.x, 0, d.z); into.normalise();
+    shelfTick -= frameTime; if (shelfTick > 0.f) return shelfOk; shelfTick = 0.08f; shelfOk = false; vector3 h = heldHalf(c), eye = game.getCameraPosition(), d = game.getCameraDirection(); float deep = min(h.x, h.z), last = -1.f; vector3 into(d.x, 0, d.z); into.normalise();
     for (float t = 0.35f; t < 5.f; t += 0.045f)
     {
         vector3 p = eye + d * t; float r = flat(p, pos); if (r > 1.75f) { if (t > 1.f && last > 0.f && r > last) break; last = r; continue; } last = r; if (p.y < pos.y + 0.2f) break; float s = game.getSurfaceHeight(p + vector3(0, 0.03f, 0)); if (s < pos.y + 0.28f || s > pos.y + 2.1f || p.y - s > 0.09f) continue;
@@ -201,5 +201,5 @@ bool shelfAimed(ItemClass@ c)
 }
 void putOnShelf(ItemClass@ c)
 {
-    vector3 h = c.getHalfSize(); string k = info(c).kind; carryId = -1; vector3 d(shelfAt.x - pos.x, 0, shelfAt.z - pos.z); float turn = atan2(-d.z, d.x) * 57.29578f; if (h.z > h.x) turn += 0.f; else turn += 90.f; c.carryTo(shelfAt + vector3(0, h.y + 0.008f, 0), yawQ(turn)); play(dropSound(k), shelfAt, 0.6f); game.personTouch(shelfAt + vector3(0, h.y, 0), 0.45f); saveSoon(); shelfTick = 0.f;
+    vector3 h = heldHalf(c); string k = info(c).kind; carryId = -1; vector3 d(shelfAt.x - pos.x, 0, shelfAt.z - pos.z); float turn = atan2(-d.z, d.x) * 57.29578f; if (hTurn == 0.f && hTip == 0) c.carryTo(shelfAt + vector3(0, h.y + 0.008f, 0), yawQ(h.z > h.x ? turn : turn + 90.f)); else c.carryTo(shelfAt + vector3(0, h.y + 0.008f, 0), heldTurn(c)); play(dropSound(k), shelfAt, 0.6f); game.personTouch(shelfAt + vector3(0, h.y, 0), 0.45f); saveSoon(); shelfTick = 0.f;
 }

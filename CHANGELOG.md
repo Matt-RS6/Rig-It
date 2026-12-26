@@ -3,7 +3,15 @@
 Every version of Rig It, newest first. Big releases bring new things, the small ones in between (0.2.1, 0.2.2) are hotfixes.
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
-## Next (hotfix)
+## Next: 0.5
+### Added
+- The small map also shows while you walk, with the street and the name of the town. The town's name comes up when you arrive
+- Things in your hands can be turned (Z, X), tipped over (T) and held closer or farther away (mouse wheel). They go down the way you hold them
+
+### Behind the scenes
+- New features plug into the game in one place (`rigit/scripts/rigit_feature.as`)
+
+## 0.4.7 (hotfix)
 
 ### Fixed
 - The game crashed when you went back to the menu, or loaded another save while playing

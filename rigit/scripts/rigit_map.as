@@ -419,7 +419,7 @@ float miniS = 0.f;
 /// About two blocks each way, a little more at highway speed
 void drawMini()
 {
-    if (!mapReady || (@me == null && (flat(pos, gLift) < 12.f || @homeIn != null))) return;
+    if (!mapReady || (@me == null && (flat(pos, gLift) < 7.f || @homeIn != null))) return;
     DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vA = vector2(26 * U, DS.y - 26 * U - side); vB = vA + vector2(side * 1.18f, side); vM = (vA + vB) * 0.5f; vC = v2(pos);
     float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
@@ -436,13 +436,14 @@ void drawMini()
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
     vector2 to; if (gpsTarget(to) && routeP.length() > 1) { string s = kmText(routeKm * 1000.f); vector2 b = ImGui::TextSize(F_BOLD, 20 * U, s) + vector2(18, 8) * U; vector2 a(vA.x + 3 * U, vB.y - b.y - 2 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 20 * U, a + vector2(9, 4) * U, rgb(0x7db4ff), s); }
     if (streetNow != "") { string s = streetNow; vector2 b = ImGui::TextSize(F_BOLD, 19 * U, s) + vector2(16, 7) * U; vector2 a(vB.x - b.x - 3 * U, vB.y - b.y - 3 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.88f), 4 * U); dl.AddTextSized(F_BOLD, 19 * U, a + vector2(8, 3) * U, rgb(0xf4f2ea), s); }
+    if (placeNow != "") { string s = placeNow; vector2 b = ImGui::TextSize(F_BOLD, 19 * U, s) + vector2(16, 7) * U; vector2 a = vA + vector2(3, 3) * U; dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.88f), 4 * U); dl.AddTextSized(F_BOLD, 19 * U, a + vector2(8, 3) * U, rgb(0xf4c95c), s); }
     dl.PopClipRect(); ImGui::End();
     vTurn = 0.f;
 }
 /// The time, on the corner of the small map, or alone where there is none
 void drawClock()
 {
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 12.f || @homeIn != null)); string s = weekday() + " " + clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; bool map = mapReady && !(@me == null && (flat(pos, gLift) < 7.f || @homeIn != null)); string s = weekday() + " " + clockText(); float limit = @me != null ? game.speedLimit(pos) : 0.f; bool fast = limit > 0.f && abs(me.getSpeed()) * 2.23694f > limit + 8.f; string l = limit > 0.f ? f0(limit) : "", p = placeT > 0.f ? lastPlace : "";
     vector2 b = ImGui::TextSize(F_BOLD, 24 * U, s) + vector2(20, 10) * U, a(26.f * U, map ? DS.y - 276.f * U - b.y - 6.f * U : DS.y - 26.f * U - b.y), q = ImGui::TextSize(F_HEAD, 26 * U, p); float w = b.x + 60.f * U;
     ImGui::SetNextWindowPos(a - vector2(4, 44 * U)); ImGui::SetNextWindowSize(vector2(max(w, q.x) + 30 * U, b.y + 52 * U)); bool open = true; ImGui::Begin("rigit_clock", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
     dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 24 * U, a + vector2(10, 5) * U, rgb(0xffffff), s);
