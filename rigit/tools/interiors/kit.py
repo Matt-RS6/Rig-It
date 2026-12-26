@@ -274,6 +274,14 @@ def booth(g):                                            # against a wall with i
 def menu(g): g.box('oak', -1.0, 1.0, 1.55, 2.45, 0, .03, skip='b'); g.box('chalk', -.95, .95, 1.60, 2.40, .03, .035, skip='b'); [g.box('white', x, x+w, y, y+.035, .035, .037, skip='b') for x, w, y in ((-.8, .55, 2.22), (-.8, .45, 2.10), (-.8, .5, 1.98), (-.8, .38, 1.86), (.1, .5, 2.22), (.1, .6, 2.10), (.1, .42, 1.98), (.1, .55, 1.86))]; g.box('yellow', -.35, .35, 2.31, 2.36, .035, .037, skip='b')
 @piece()
 def jukebox(g): g.box('walnut', -.42, .42, 0, 1.10, 0, .55, True, 'bd'); g.box('orange', -.38, .38, 1.10, 1.42, 0, .50, skip='b'); g.box('lamp', -.40, -.34, .2, 1.35, .55, .57); g.box('lamp', .34, .40, .2, 1.35, .55, .57); g.box('screen', -.28, .28, .80, 1.05, .55, .56, skip='b'); g.box('dark', -.28, .28, .2, .65, .55, .56, skip='b')
+@piece()
+def dartboard(g):
+    g.box('walnut', -.40, .40, 1.30, 2.16, 0, .03, skip='b'); g.box('black', -.36, .36, 1.34, 2.12, .03, .035, skip='b')
+    P = lambda a, r: (r*math.cos(a), 1.73+r*math.sin(a), .045); w = math.pi/10
+    for k in range(20):
+        a, b = (k-.5)*w, (k+.5)*w; d = k % 2
+        for r0, r1, c in ((.02, .13, ('bread', 'black')), (.13, .145, ('green', 'red')), (.145, .215, ('bread', 'black')), (.215, .23, ('green', 'red'))): g.quad(c[d], P(a, r0), P(a, r1), P(b, r1), P(b, r0))
+    g.box('red', -.018, .018, 1.712, 1.748, .045, .05, skip='b'); [g.box(c, x, x+.012, 1.78, 1.92, .05, .062, skip='b') for c, x in (('yellow', .05), ('yellow', .075), ('sky', -.09))]
 @piece(mid=True)
 def pool(g): g.box('walnut', -1.25, 1.25, .55, .80, -.70, .70, True); g.legs('walnut', -1.15, 1.15, -.60, .60, .55, .14); g.box('green', -1.12, 1.12, .80, .805, -.57, .57, skip='dlrfb'); [g.box('oak', *b, .80, .86, *z) for b, z in (((-1.25, 1.25), (-.70, -.57)), ((-1.25, 1.25), (.57, .70)), ((-1.25, -1.12), (-.57, .57)), ((1.12, 1.25), (-.57, .57)))]; [g.box(c, x, x+.05, .805, .855, z, z+.05, skip='d') for c, x, z in (('white', -.6, 0), ('red', .3, .1), ('yellow', .42, -.1), ('blue', .5, .05), ('black', .7, 0), ('orange', .1, -.3), ('green', -.2, .32))]
 @piece(var=2)

@@ -2,10 +2,12 @@
 #include "rigit_fish.as"
 #include "rigit_junk.as"
 #include "rigit_bench.as"
+#include "rigit_tavern.as"
 
 void listPlay()
 {
     plug(Fishing());
     plug(JunkYard());
     plug(Workbench());
+    plug(Tavern());
 }
