@@ -259,9 +259,9 @@ void Traffic::Units(ActorPtr const& mine, Vector3 const& me, float dt)
 {
     m_trail_v = mine ? std::hypot(mine->ar_nodes[0].Velocity.x, mine->ar_nodes[0].Velocity.z) : 0.f;
     if (m_trail.empty() || m_trail.back().distance(me) > 2.f) { if (!m_trail.empty() && m_trail.back().distance(me) > 60.f) { m_trail_base += (long)m_trail.size(); m_trail.clear(); } m_trail.push_back(me); while (m_trail.size() > 320) { m_trail.pop_front(); m_trail_base++; } }
-    m_blaring.clear(); if (!App::GetSoundScriptManager() || App::GetSoundScriptManager()->isDisabled()) { for (int i = 0; i < (int)m_cars.size(); i++) if (m_cars[i].role && m_cars[i].lights >= 2 && m_cars[i].crashed < 0.f) m_blaring.push_back(i); return; }
+    m_blaring.clear(); if (!App::GetSoundScriptManager() || App::GetSoundScriptManager()->isDisabled()) { for (int i = 0; i < (int)m_cars.size(); i++) if ((m_cars[i].role || m_cars[i].net >= 0) && m_cars[i].lights >= 2 && m_cars[i].crashed < 0.f) m_blaring.push_back(i); return; }
     std::vector<std::pair<float, int>> loud;
-    for (int i = 0; i < (int)m_cars.size(); i++) { Car& c = m_cars[i]; if (!c.role) continue; if (c.lights >= 2 && c.crashed < 0.f && c.body) { m_blaring.push_back(i); loud.push_back({ c.pos.squaredDistance(m_eye), i }); } else if (c.siren) this->Quiet(c); }
+    for (int i = 0; i < (int)m_cars.size(); i++) { Car& c = m_cars[i]; if (!c.role && c.net < 0) continue; if (c.lights >= 2 && c.crashed < 0.f && c.body) { m_blaring.push_back(i); loud.push_back({ c.pos.squaredDistance(m_eye), i }); } else if (c.siren) this->Quiet(c); }
     std::sort(loud.begin(), loud.end());
     for (size_t k = 0; k < loud.size(); k++)
     {

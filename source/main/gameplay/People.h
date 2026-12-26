@@ -29,6 +29,9 @@ public:
     void Update(float dt);
     void PushOut(Ogre::Vector3& pos) const;                             //!< The player's feet: not inside anyone
     void SetClerk(bool on, Ogre::Vector3 const& pos, float yaw, std::string const& look = "");        //!< Someone behind the counter of the store nearby, looks your way
+    std::string Pack(std::vector<Ogre::Vector3> const& friends, bool looks);      //!< co-op: the people this side runs, near a friend. looks: how they look, too
+    void Unpack(int from, std::string const& data);
+    void Forget(int from);
     int  Count() const { return (int)m_people.size(); }
 
     // people the scripts direct: owners who want their truck back, someone who jumped bail, a passenger
@@ -48,7 +51,7 @@ private:
     struct Walk { std::vector<Ogre::Vector3> p; std::vector<unsigned char> road; std::vector<float> s; std::vector<Link> links; };
     struct Walker
     {
-        std::unique_ptr<Person> body; int walk = 0, dir = 1; float s = 0.f, side = 0.4f, side_to = 0.4f, pace = 1.35f, speed = 0.f, yaw = 0.f, pause = 0.f, wait = 0.f, aside = 0.f, late = 0.f, turned = 0.f; float fear = 0.f, low = 0.f; bool crossing = false; Ogre::Vector3 pos;
+        std::unique_ptr<Person> body; std::string look; int number = 0; int walk = 0, dir = 1; float s = 0.f, side = 0.4f, side_to = 0.4f, pace = 1.35f, speed = 0.f, yaw = 0.f, pause = 0.f, wait = 0.f, aside = 0.f, late = 0.f, turned = 0.f; float fear = 0.f, low = 0.f; bool crossing = false; Ogre::Vector3 pos;
     };
     Ogre::Vector3 At(Walk const& w, float s, bool* road = nullptr) const;
     std::string   Look();
@@ -62,11 +65,13 @@ private:
     std::mt19937        m_rng{ 1500 };
     float               m_count_t = 0.f, m_target = 0.f, m_next = 0.f, m_glow = 0.f;
     int                 m_named = 0;
-    struct Part { int id = 0; std::unique_ptr<Person> body; int way = STAND, pose = -1, state = 0, walk = -1, dir = 1; Ogre::Vector3 pos, to; float yaw = 0.f, speed = 0.f, pace = 0.f, s = 0.f, side = 0.4f, turned = 0.f; std::deque<Ogre::Vector3> trail; };
+    struct Part { int id = 0; std::unique_ptr<Person> body; std::string look; int way = STAND, pose = -1, state = 0, walk = -1, dir = 1; Ogre::Vector3 pos, to; float yaw = 0.f, speed = 0.f, pace = 0.f, s = 0.f, side = 0.4f, turned = 0.f; std::deque<Ogre::Vector3> trail; };
     void  Play(Part& a, float dt);
     Ogre::Vector3 Around(Ogre::Vector3 const& from, Ogre::Vector3 const& to) const; //!< Where to head for if a truck stands in between
     Part const* Find(int id) const { for (Part const& a : m_cast) if (a.id == id) return &a; return nullptr; }
     std::vector<Part>   m_cast; int m_cast_id = 1;
+    struct Ghost { int net = 0; std::unique_ptr<Person> body; std::string look; Ogre::Vector3 pos, to; float yaw = 0.f, yaw_to = 0.f, speed = 0.f, age = 0.f; int pose = -1; bool ride = false; };
+    std::vector<Ghost>  m_ghosts;                                       //!< the people of the other players
     std::unique_ptr<Person> m_clerk; Ogre::Vector3 m_clerk_pos = Ogre::Vector3::ZERO; float m_clerk_yaw = 0.f, m_clerk_turn = 0.f; //!< see SetClerk()
 };
 

@@ -226,6 +226,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriends()", asMETHOD(GameScript, coopFriends), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriendId(int)", asMETHOD(GameScript, coopFriendId), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriendMode(int)", asMETHOD(GameScript, coopFriendMode), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool coopLeads()", asMETHOD(GameScript, coopLeads), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopDriver()", asMETHOD(GameScript, coopDriver), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopMe()", asMETHOD(GameScript, coopMe), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string coopSelf()", asMETHOD(GameScript, coopSelf), asCALL_THISCALL); ROR_ASSERT(result >= 0);

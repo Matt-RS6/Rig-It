@@ -73,6 +73,9 @@ public:
     void        Share(int key, int actor);                              //!< a vehicle all of you have
     bool        IsMine() const;                                         //!< this side works out how the shared vehicles move
     void        Claim();                                                //!< from now on this side does
+    std::vector<Ogre::Vector3> Friends() const;                         //!< where they are
+    bool        Leads(Ogre::Vector3 const& me) const;                   //!< this side brings in the traffic, the passers-by and the police around here
+    bool        SeatBeside(Ogre::Vector3& pos, Ogre::Quaternion& rot) const;    //!< where someone who rides with the driver sits
     int         Driver() const;                                         //!< the number of the friend at the wheel, or -1
     bool        PartnerDrives(int actor) const;
     bool        IsRiding() const { return m_ride != 0; }
@@ -92,6 +95,7 @@ private:
     bool        Handle(Peer& p, int type, std::string const& body);
     bool        Pump(Peer& p);                                          //!< false = the line is dead
     void        SetOwner(int id);
+    void        DropCrowd(int id);
     void        Apply(Shared& s);
     void        ShowTruck(Shared& s, ActorPtr const& a, float dt);
     std::string PackTruck(ActorPtr const& a) const;
@@ -108,6 +112,7 @@ private:
     std::string m_code, m_note, m_got_save, m_self, m_name;
     std::deque<std::string> m_texts;
     unsigned    m_pin = 0; int m_port = 0;
+    float       m_crowd_wait = 0.f, m_signals = -1.f; int m_crowd_no = 0;
     float       m_ping = 0.f, m_pose_wait = 0.f, m_knock = 0.f;
     double      m_time = 0., m_claimed = -9.;
     int         m_ride = 0, m_seat = 0; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;

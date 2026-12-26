@@ -201,6 +201,7 @@ void eventsFrame(float dt)
         else { if (e.kind == 5) over_ = rageFrame(e, dt); over_ = over_ || flat(e.at, pos) > 640.f || e.t > 900.f; }
         if (over_) { endEvent(e); evs.removeAt(i); }
     }
+    if (coopOn && !game.coopLeads()) { evNext = max(evNext, 20.f); return; }        // the friend you are with brings them in
     evNext -= dt; if (evNext > 0.f || evs.length() >= 2 || wantedNow()) return; float r = roughAt(pos); bool city = hoodAt(pos) >= 0, late = isLate();
     if (startEvent(pickEvent(r, late))) evNext = (city ? 95.f : 190.f) * (1.f - 0.55f * r) * (late ? 0.62f : 1.f) * game.rangeRandom(0.7f, 1.5f); else evNext = 7.f;
 }

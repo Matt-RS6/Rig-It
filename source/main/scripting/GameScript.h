@@ -433,6 +433,7 @@ public:
     int coopFriendId(int i);
     int coopFriendMode(int i);
     int coopDriver();
+    bool coopLeads();
     int coopMe();
     std::string coopSelf();
     std::string coopName(int id);

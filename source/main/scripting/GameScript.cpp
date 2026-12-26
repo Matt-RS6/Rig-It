@@ -691,6 +691,7 @@ bool GameScript::coopRiding() { Coop& c = *App::GetCoop(); return c.IsRiding(); 
 int GameScript::coopFriends() { return (int)App::GetCoop()->Others().size(); }
 int GameScript::coopFriendId(int i) { const std::vector<int> o = App::GetCoop()->Others(); return i >= 0 && i < (int)o.size() ? o[i] : -1; }
 int GameScript::coopFriendMode(int i) { Coop::Body const* b = App::GetCoop()->BodyAt(i); return b ? b->now.mode : -1; }
+bool GameScript::coopLeads() { ActorPtr a = App::GetGameContext()->GetPlayerActor(); Character* c = App::GetGameContext()->GetPlayerCharacter(); return !a && !c ? true : App::GetCoop()->Leads(a ? a->getPosition() : c->getPosition()); }
 int GameScript::coopDriver() { return App::GetCoop()->Driver(); }
 int GameScript::coopMe() { return App::GetCoop()->GetMe(); }
 std::string GameScript::coopSelf() { return App::GetCoop()->GetSelf(); }

@@ -4,6 +4,9 @@
 */
 
 #include "People.h"
+#include "Coop.h"
+#include <algorithm>
+#include <cstring>
 #include "ActorManager.h"
 #include "Interiors.h"
 
@@ -59,7 +62,7 @@ void People::SetClerk(bool on, Vector3 const& pos, float yaw, std::string const&
     m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(look.empty() ? this->Look() : look); m_clerk->SetGlow(0.35f); m_clerk->SetIndoors(App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(pos + Vector3(0.f, .3f, 0.f)) >= 0); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
 }
 
-void People::Clear() { m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
+void People::Clear() { m_ghosts.clear(); m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
 
 Vector3 People::At(Walk const& w, float s, bool* road) const
 {
@@ -92,8 +95,8 @@ bool People::Spawn(Vector3 const& me, Vector3 const& eye, Vector3 const& look)
     {
         const float a = this->Rnd(0.f, Math::TWO_PI), r = this->Rnd(20.f, 115.f); auto cell = m_grid.find(CellOf(me.x + r * std::cos(a), me.z + r * std::sin(a))); if (cell == m_grid.end()) continue;
         const auto q = cell->second[this->Pick((int)cell->second.size())]; const Walk& w = m_walks[q.first]; const float s = this->Rnd(w.s[q.second], w.s[q.second + 1]); bool road = false; const Vector3 p = this->At(w, s, &road); if (road) continue;
-        const float d = Flat(p, me); if (d < 16.f || d > 120.f) continue; if (d < 85.f && (p - eye).normalisedCopy().dotProduct(look) > 0.45f) continue;
-        Walker k; k.walk = (int)q.first; k.s = s; k.dir = this->Pick(2) ? 1 : -1; k.side = k.side_to = this->Rnd(0.1f, 0.75f); k.pace = this->Rnd(1.05f, 1.6f); k.pos = p; k.body.reset(new Person(fmt::format("Passer-by {}", m_named++))); k.body->SetLook(this->Look()); k.body->SetGlow(m_glow); m_people.push_back(std::move(k)); return true;
+        const float d = Flat(p, me); if (d < 16.f || d > 120.f) continue; bool close = false; for (Vector3 const& f : App::GetCoop()->Friends()) close = close || Flat(p, f) < 30.f; if (close) continue; if (d < 85.f && (p - eye).normalisedCopy().dotProduct(look) > 0.45f) continue;
+        Walker k; k.walk = (int)q.first; k.s = s; k.dir = this->Pick(2) ? 1 : -1; k.side = k.side_to = this->Rnd(0.1f, 0.75f); k.pace = this->Rnd(1.05f, 1.6f); k.pos = p; k.number = m_named; k.look = this->Look(); k.body.reset(new Person(fmt::format("Passer-by {}", m_named++))); k.body->SetLook(k.look); k.body->SetGlow(m_glow); m_people.push_back(std::move(k)); return true;
     }
     return false;
 }
@@ -102,11 +105,40 @@ void People::PushOut(Vector3& pos) const
 {
     if (m_clerk) { Vector3 d = pos - m_clerk_pos; d.y = 0.f; const float l = d.length(); if (l < 0.55f && std::abs(pos.y - m_clerk_pos.y) < 1.7f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l); }
     for (Part const& a : m_cast) if (a.way != RIDE) { Vector3 d = pos - a.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.45f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.45f - l); }
+    for (Ghost const& g : m_ghosts) if (!g.ride) { Vector3 d = pos - g.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.45f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.45f - l); }
     for (Walker const& k : m_people)
     {
         Vector3 d = pos - k.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.55f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l);
     }
 }
+
+// ---- co-op
+
+#pragma pack(push, 1)
+struct WireMan { uint16_t id; float x, y, z; int16_t yaw, speed; int8_t pose; uint8_t ride, look; };
+#pragma pack(pop)
+std::string People::Pack(std::vector<Vector3> const& friends, bool looks)
+{
+    std::string o; auto add = [&](int id, Vector3 const& p, float yaw, float speed, int pose, bool ride, std::string const& look)
+    {
+        bool near_ = false; for (Vector3 const& f : friends) near_ = near_ || Flat(p, f) < 190.f; if (!near_) return; const size_t n = looks ? std::min<size_t>(look.size(), 250) : 0;
+        WireMan w = { (uint16_t)id, p.x, p.y, p.z, (int16_t)(std::remainder(yaw, Math::TWO_PI) * 10000.f), (int16_t)(Math::Clamp(speed, -20.f, 20.f) * 1000.f), (int8_t)pose, (uint8_t)ride, (uint8_t)n }; o.append((const char*)&w, sizeof w); o.append(look, 0, n);
+    };
+    for (Walker const& k : m_people) add(k.number & 0x7fff, k.pos, k.yaw, k.speed, k.low > 0.f ? (int)Person::GRIP_COWER : -1, false, k.look);
+    for (Part const& a : m_cast) add(0x8000 | (a.id & 0x7fff), a.pos, a.yaw, a.speed, a.pose, a.way == RIDE, a.look); return o;
+}
+void People::Unpack(int from, std::string const& d)
+{
+    std::vector<int> now; size_t at = 0;
+    while (at + sizeof(WireMan) <= d.size())
+    {
+        WireMan w; std::memcpy(&w, &d[at], sizeof w); at += sizeof w; if (at + w.look > d.size() || now.size() > 200 || !std::isfinite(w.x) || !std::isfinite(w.y) || !std::isfinite(w.z)) return; const std::string look = d.substr(at, w.look); at += w.look; const int net = from * 65536 + w.id; now.push_back(net);
+        Ghost* g = nullptr; for (Ghost& k : m_ghosts) if (k.net == net) g = &k; if (!g) { if (look.empty()) continue; Ghost k; k.net = net; k.pos = Vector3(w.x, w.y, w.z); k.yaw = w.yaw / 10000.f; k.look = look; k.body.reset(new Person(fmt::format("Theirs {}", net))); k.body->SetLook(look); k.body->SetGlow(m_glow); m_ghosts.push_back(std::move(k)); g = &m_ghosts.back(); }
+        if (!look.empty() && look != g->look) { g->look = look; g->body->SetLook(look); } g->to = Vector3(w.x, w.y, w.z); g->yaw_to = w.yaw / 10000.f; g->speed = w.speed / 1000.f; g->pose = w.pose; g->ride = w.ride != 0; g->age = 0.f;
+    }
+    for (Ghost& g : m_ghosts) if (g.net / 65536 == from && std::find(now.begin(), now.end(), g.net) == now.end()) g.age = 99.f;
+}
+void People::Forget(int from) { for (Ghost& g : m_ghosts) if (from < 0 || g.net / 65536 == from) g.age = 99.f; }
 
 void People::Update(float dt)
 {
@@ -118,6 +150,13 @@ void People::Update(float dt)
         m_clerk_turn += Math::Clamp(to - m_clerk_turn, -2.f * dt, 2.f * dt); Person::Moment now; now.pos = m_clerk_pos; now.rot = Quaternion(Radian(-m_clerk_turn), Vector3::UNIT_Y); m_clerk->Update(now, dt);
     }
     for (Part& a : m_cast) this->Play(a, dt);
+    for (size_t n = 0; n < m_ghosts.size();)
+    {
+        Ghost& g = m_ghosts[n]; g.age += dt; if (g.age > 3.f) { m_ghosts.erase(m_ghosts.begin() + n); continue; } n++; if (!g.body) continue; Person::Moment now; const float far_ = Flat(g.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); g.body->SetVisible(far_ < 190.f); g.body->SetFar(far_);
+        if (g.ride) { if (!App::GetCoop()->SeatBeside(now.pos, now.rot)) { now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); } g.pos = now.pos; now.seated = true; }
+        else { const Vector3 want = g.to + Vector3(std::cos(g.yaw_to), 0.f, std::sin(g.yaw_to)) * g.speed * std::min(g.age, .4f); const float k = 1.f - std::exp(-dt * 8.f); g.pos = g.pos.squaredDistance(want) > 36.f ? want : g.pos + (want - g.pos) * k; g.yaw += std::remainder(g.yaw_to - g.yaw, Math::TWO_PI) * k; now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); now.crouch = g.pose == Person::GRIP_COWER ? .8f : 0.f; }
+        if (g.pose >= 0) g.body->Pose(g.pose); if (far_ < 190.f) g.body->Update(now, dt);
+    }
     if (m_walks.empty()) return;
     Character* person = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); if (!person && !mine) return;
     const Vector3 me = mine ? mine->getPosition() : person->getPosition(); SceneNode* cam = App::GetCameraManager()->GetCameraNode(); const Vector3 eye = cam->getPosition(), look = cam->getOrientation() * Vector3::NEGATIVE_UNIT_Z; Traffic& cars = App::GetGameContext()->GetActorManager()->GetTraffic();
@@ -135,11 +174,12 @@ void People::Update(float dt)
         }
         m_target = std::min(16.f, sum / 55.f) * (night ? 0.3f : 1.f) * App::rigit_people->getFloat(); for (Walker& k : m_people) k.body->SetGlow(m_glow);
     }
-    m_next -= dt; if (m_next <= 0.f && m_people.size() + 0.5f < m_target) { m_next = 0.35f; this->Spawn(me, eye, look); }
+    const std::vector<Vector3> friends = App::GetCoop()->Friends(); size_t here = friends.empty() ? m_people.size() : 0; if (!friends.empty()) { for (Walker const& k : m_people) here += Flat(k.pos, me) < 150.f; for (Ghost const& g : m_ghosts) here += Flat(g.pos, me) < 150.f; }
+    m_next -= dt; if (m_next <= 0.f && App::GetCoop()->Leads(me) && here + 0.5f < m_target) { m_next = 0.35f; this->Spawn(me, eye, look); }
 
     for (size_t n = 0; n < m_people.size();)
     {
-        Walker& k = m_people[n]; const float d = Flat(k.pos, me); const bool seen = (k.pos - eye).normalisedCopy().dotProduct(look) > 0.4f;
+        Walker& k = m_people[n]; float d = Flat(k.pos, me); for (Vector3 const& f : friends) d = std::min(d, Flat(k.pos, f)); const bool seen = (k.pos - eye).normalisedCopy().dotProduct(look) > 0.4f;
         if (d > 150.f || (d > 60.f && !seen && m_people.size() > m_target + 1.f) || k.turned > 6.f) { if (n + 1 < m_people.size()) std::swap(m_people[n], m_people.back()); m_people.pop_back(); continue; }
         n++;
         const Walk* w = &m_walks[k.walk]; float want = k.pace; if (k.fear > 0.f) { k.fear -= dt; want = 4.6f; k.pause = 0.f; } if (k.low > 0.f) { k.low -= dt; want = 0.f; k.pause = 0.f; k.body->Pose(Person::GRIP_COWER); if (k.low <= 0.f) k.fear = 14.f; }
@@ -174,7 +214,7 @@ void People::Update(float dt)
 
 int People::Enter(std::string const& look, Vector3 const& pos, float yaw)
 {
-    Part a; a.id = m_cast_id++; a.pos = pos; a.to = pos; a.yaw = yaw; a.body.reset(new Person(fmt::format("Cast {}", a.id))); a.body->SetLook(look.empty() ? this->Look() : look); a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); if (App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(pos + Vector3(0.f, .3f, 0.f)) >= 0) { a.body->SetIndoors(true); a.body->SetGlow(0.35f); } m_cast.push_back(std::move(a)); return m_cast.back().id;
+    Part a; a.id = m_cast_id++; a.pos = pos; a.to = pos; a.yaw = yaw; a.body.reset(new Person(fmt::format("Cast {}", a.id))); a.look = look.empty() ? this->Look() : look; a.body->SetLook(a.look); a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); if (App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(pos + Vector3(0.f, .3f, 0.f)) >= 0) { a.body->SetIndoors(true); a.body->SetGlow(0.35f); } m_cast.push_back(std::move(a)); return m_cast.back().id;
 }
 void People::Leave(int id) { for (size_t i = 0; i < m_cast.size(); i++) if (m_cast[i].id == id) { m_cast.erase(m_cast.begin() + i); return; } }
 void People::Direct(int id, int way, Vector3 const& to, float speed)

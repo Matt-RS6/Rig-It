@@ -44,7 +44,7 @@ bool seatAction(string id, BeamClass@ t)
 int radioAt = 0; string radioName = ""; float radioK = 0.f, radioMuf = 0.f, radioVol = 1.f, radioTold = -9.f;
 void tuneRadio(int step)
 {
-    array<string>@ L = game.radioStations(); if (L.length() == 0) { radioName = ""; game.radioTune(""); return; }
+    array<string>@ L = coopGuest && coopStations.length() > 0 ? coopStations : game.radioStations(); if (L.length() == 0) { radioName = ""; game.radioTune(""); return; }
     radioAt = (radioAt + step + int(L.length())) % int(L.length()); array<string>@ a = L[radioAt].split("|"); radioName = a[0]; if (a.length() > 1) game.radioTune(L[radioAt].substr(a[0].length() + 1)); saveSoon();
 }
 string radioText()

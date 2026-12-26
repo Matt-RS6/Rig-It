@@ -49,6 +49,11 @@ public:
     int   UnitState(int id) const;                                      //!< -1 gone, 0 stands, 1 under way, 2 arrived, 3 somebody hit it
     Ogre::Vector3 UnitAt(int id) const; Ogre::Vector3 UnitVel(int id) const;
     bool  UnitSees(int id, Ogre::Vector3 const& at) const;
+    // co-op, see network/Coop.h: everyone runs the cars he brought in and shows the others' the way they say
+    std::string Pack(std::vector<Ogre::Vector3> const& friends);
+    void  Unpack(int from, std::string const& data);
+    void  Forget(int from);                                             //!< he left; -1 = all of them
+    float LightPhase();                                                 //!< Which picture the signals show, 0..8, with a fraction
     float LimitAt(Ogre::Vector3 const& at) const;                       //!< Speed limit of the road here, mph; 0 = no road
 
 private:
@@ -61,7 +66,8 @@ private:
     {
         LooseItemPtr       body; float firm_t = 0.f;
         std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
-        float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
+        int side_shown = 0; float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
+        int                net = -1, col = 0; Ogre::Vector3 net_pos = Ogre::Vector3::ZERO; Ogre::Quaternion net_q; float net_age = 0.f, loose_t = 0.f; bool net_wreck = false;       //!< net: from another player, his number * 65536 + its own
         int                style = 1; float change_t = 3.f, think_t = 0.f, slide = 0.f; int want = 0; bool changing = false;                  //!< style: 0 slow, 1 like most, 2 in a hurry; want: which way it would like to get over
         int                passing = 0; float pass_t = 0.f, stuck_t = 0.f; int pass_who = -1;                                             //!< overtaking on the other side of the road
         int                role = 0, order = 0, lights = 0, siren_mode = 0, goal_lane = -1; bool roam = false, there = false, gone = false, yield = false, wide = false, gave = false; int press = 2; float push_t = 0.f; float look_t = 0.f, yield_t = 0.f, yaw = 0.f, top = 20.f, goal_s = 0.f, hunt_t = 0.f; long crumb = -1; std::deque<unsigned> route; SoundScriptInstancePtr siren;   //!< role 1: sent by a script
@@ -89,7 +95,8 @@ private:
     void         Tempers(Car& c, int index, float dt, float gap, Obstacle const* who);
     // TrafficUnits.cpp
     static int   ModelOf(std::string const& name);
-    void         Dress(Car& c, int model, Ogre::Vector3 const& at);     //!< Its body, wheels and paint
+    void         Dress(Car& c, int model, Ogre::Vector3 const& at, int colour = -1);
+    void         Shown(Car& c, float dt);                               //!< one of somebody else's     //!< Its body, wheels and paint
     Car*         Unit(int id); Car const* Unit(int id) const;
     bool         Plan(unsigned from, unsigned to, std::deque<unsigned>& way) const;
     void         Stand(Car& c, float dt);

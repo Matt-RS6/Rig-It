@@ -9,6 +9,8 @@
 //   n / x / p / d  id ...   an item is new, has changed, moved, is gone
 //   c  hour day   C ...     the host's clock; C: somebody slept
 //   j / J                   the job as the host sees it; the friend picks one or drops it
+//   S  list                 the host's radio stations, a line for each
+//   s  on station portable  the radio: which station it is on, for everybody
 //   l  look                 what he wears
 //   g  text                 a friend's place, pockets and backpack, kept in the host's save under cp<his number>_
 //   t  id                   somebody else has that in his hands already
@@ -16,6 +18,7 @@
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()
 bool coopGuest = false, coopOn = false; // coopGuest: this is a friend's game
+array<string> coopStations;              // the host's radio stations
 string coopTitle = "", coopText = "", coopMark = ""; vector3 coopMarkAt;
 const string TB = "\t";
 
@@ -44,14 +47,14 @@ void coopAdopt(LocalStorageClass@ d)
 class CoOp : Feature
 {
     LocalStorageClass@ box; array<CoItem@> its; dictionary byUid, byId; bool started = false, friendIn = false; int made = 0; float tItems = 0.f, tFast = 0.f, tSlow = 0.f, tText = 0.f, tClaim = 0.f, out_ = -1.f, hourWas = -1.f;
-    float purse = 0.f; string partsLast = "", worldLast = "", stateLast = "", selfLast = "", lookLast = "", jobLast = "", worldWaits = ""; int partsNo = 0, worldNo_ = 0; bool worldThere = false;
+    float purse = 0.f; string partsLast = "", worldLast = "", stateLast = "", selfLast = "", lookLast = "", radioLast = "", listLast = "", jobLast = "", worldWaits = ""; int partsNo = 0, worldNo_ = 0; bool worldThere = false;
     CoOp() { id = "coop"; }
     void begin() override
     {
         forget(); if (!coopGuest) return; started = friendIn = true; purse = money; numberThings(); partsLast = partsText(); worldLast = worldText(); game.coopSend("hi"); good("You are in " + game.coopName(0) + "'s game. What you earn, buy and fix belongs to all of you");
     }
     void leave() override { forget(); coopGuest = coopOn = false; }
-    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; partsLast = worldLast = stateLast = selfLast = lookLast = jobLast = worldWaits = ""; partsNo = worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
+    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; coopStations.resize(0); radioLast = listLast = ""; partsLast = worldLast = stateLast = selfLast = lookLast = jobLast = worldWaits = ""; partsNo = worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
 
     void frame(float dt) override
     {
@@ -63,7 +66,7 @@ class CoOp : Feature
         claims(dt); holdThings();
         if (!friendIn) { tItems -= dt; if (tItems <= 0.f) { tItems = 0.25f; scan(false); } return; }
         purseFrame(); tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); }
-        tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; string p = partsText(); if (p != partsLast) { partsLast = p; if (!coopGuest) partsNo++; game.coopSend("r" + TB + partsNo + TB + p); } if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } }
+        tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; string p = partsText(); if (p != partsLast) { partsLast = p; if (!coopGuest) partsNo++; game.coopSend("r" + TB + partsNo + TB + p); } radioFrame_(); if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } }
         tSlow -= dt; if (tSlow <= 0.f) { tSlow = 1.f; slow(); }
         clockFrame(dt);
     }
@@ -177,6 +180,11 @@ class CoOp : Feature
         }
         loadFlats(d); Feature@ f = featureOf("furn"); if (@f != null) { f.load(d); f.begin(); Furniture@ u = cast<Furniture>(f); if (@u != null) u.upLev_ = -99; } worldLast = worldText();
     }
+    string radioText() { return (radioOn ? "1" : "0") + TB + radioAt + TB + (portOn ? "1" : "0"); }
+    void radioFrame_()
+    {
+        if (!coopGuest) { string l = join(game.radioStations(), "\n"); if (l != listLast) { listLast = l; game.coopSend("S" + TB + l); } } string r = radioText(); if (r != radioLast) { if (radioLast != "" || !coopGuest) game.coopSend("s" + TB + r); radioLast = r; }
+    }
     void slow()
     {
         if (worldWaits != "" && !handsFull()) { string s = worldWaits; worldWaits = ""; readWorld(s); }
@@ -206,14 +214,14 @@ class CoOp : Feature
         }
         if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". The host keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
         if (!started) return;
-        if (k == "hi") { friendIn = true; lookLast = stateLast = jobLast = ""; tClock = 0.f; good(who + " is here"); if (!coopGuest) { game.coopSendTo(from, "N" + TB + partsNo + TB + worldNo_); game.coopPassOn(from, s); } return; } if (f.length() < 2) return;
+        if (k == "hi") { friendIn = true; lookLast = stateLast = jobLast = ""; if (!coopGuest) radioLast = listLast = ""; tClock = 0.f; good(who + " is here"); if (!coopGuest) { game.coopSendTo(from, "N" + TB + partsNo + TB + worldNo_); game.coopPassOn(from, s); } return; } if (f.length() < 2) return;
         if (k == "N" && f.length() >= 3) { partsNo = parseInt(f[1]); worldNo_ = parseInt(f[2]); return; }
         if (k == "t") { CoItem@ c; if (byUid.get(f[1], @c) && carryId == c.id) { carryId = -1; hideChain(); c.ours = false; say("Somebody else has that already", 2.f); } return; }
         CoItem@ c = null; if (k == "p" || k == "d" || k == "x" || k == "n") byUid.get(f[1], @c);
         if (!coopGuest)
         {
             if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
-            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b") game.coopPassOn(from, s);
+            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b" || k == "s") game.coopPassOn(from, s);
         }
         if (k == "m") { float d = parseFloat(f[1]); money += d; purse += d; say(who + (d > 0.f ? " made " : " spent ") + cash(abs(d)), 3.f); if (!coopGuest) saveSoon(); }
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
@@ -226,6 +234,8 @@ class CoOp : Feature
         else if (k == "r" && f.length() >= 3) { int n = parseInt(f[1]); if (coopGuest) { partsNo = n; if (f[2] != partsText()) readParts(f[2]); } else { if (n == partsNo && partsText() == partsLast) readParts(f[2]); partsNo++; partsLast = partsText(); game.coopSend("r" + TB + partsNo + TB + partsLast); } }
         else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else if (w != worldText()) readWorld(w); } else { if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
         else if (k == "b") { if (!game.coopIsMine()) readState(f); }
+        else if (k == "S") { coopStations = s.substr(2).split("\n"); if (radioOn || portOn) tuneRadio(0); }
+        else if (k == "s" && f.length() >= 4) { bool was = radioOn || portOn; int at = parseInt(f[2]); bool other = at != radioAt; radioOn = f[1] == "1"; portOn = f[3] == "1"; radioAt = max(0, at); if ((radioOn || portOn) && (other || !was)) tuneRadio(0); radioLast = radioText(); }
         else if (k == "l") game.coopFriendLook(from, f[1]);
         else if (k == "g" && !coopGuest) { if (f[1].findFirst("|") == 8) db.unpack(s.substr(11), "cp" + f[1].substr(0, 8) + "_"); }
         else if ((k == "c" || k == "C") && f.length() >= 3) { float h = parseFloat(f[1]), d = abs(h - game.getHour()); if (d > 12.f) d = 24.f - d; if (d > 0.06f) { game.setHour(h); hourWas = game.getHour(); } dayCount = parseInt(f[2]); }
