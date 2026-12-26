@@ -4,6 +4,12 @@ Every version of Rig It, newest first. Big releases bring new things, the small 
 Units are miles, Fahrenheit, psi and quarts, like in the game.
 
 ## Next: 0.5
+
+### Co-op for two
+- **Play with a friend**, in the main menu and the pause menu. One of you hosts and sends a 13-letter code, the other types it in
+- One save, one wallet, one truck. Parts, fluids, things lying around, homes, furniture and the job are the same for both. The host keeps the save
+- One drives, the other gets in on the other side. Whoever sits at the wheel feels the truck without lag
+- Your friend's place, clothes, pockets and backpack are kept in the host's save, so he's back where he left off
 ### Added
 - The small map also shows while you walk, with the street and the name of the town. The town's name comes up when you arrive
 - **Two floors are two floors.** Every house that looks like it has an upstairs has one now, with stairs you can climb: bedrooms, a bath, a hallway. Townhomes have three
