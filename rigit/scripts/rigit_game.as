@@ -71,7 +71,7 @@ void endGame()
 {
     ready = false; story = false; closeMenu(); screen = SCR_NONE; mapReady = false; hasWay = false; @wayNode = null; routeP.resize(0); console.cVarSet("rigit_screen", "false"); Job none; job = none; stage = 0; board.resize(0); boardAt = -1; boardSeed = -1;
     forgetGear(); manId = -1; riderId = -1; goingAway.resize(0); leftHere.resize(0); cargoIds.resize(0); cargoHealth.resize(0); @rider = null; riderIn = false; wreckId = -1; trailerId = -1; hitchWant = 0;
-    onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null;
+    onSeat_.resize(0); cabTake = -1; rigs.resize(0); @rig = Rig(); forgetSpots(); @chainTop = null; @chainLow = null; @wasteDrum = null;
     @me = null; @db = null; @markNode = null; @keyProp = null; markLabel = ""; objText = ""; objTitle = ""; flashTime = 0; liftGoing = 0;
     for (uint i = 0; i < rep.length(); i++) rep[i] = 0; resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetFlats(); resetPack(); featuresLeave();
     console.cVarSet("rigit_story", "false");
@@ -82,7 +82,7 @@ void begin()
     featuresList(); game.getLoadedTerrain(mapName); defineItems(); @things = game.getAllItems(); canId.resize(0);
     CVarClass@ mp = console.cVarFind("mp_state");
     bool online = @mp != null && mp.getInt() != 0;
-    console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; lastPosOk = false;
+    console.cVarGet("rigit_screen", CVAR_TYPE_BOOL); initParts(); rigs.resize(0); @rig = Rig(); rig.preset(0); @chainTop = null; @chainLow = null; @wasteDrum = null; lastPosOk = false;
     resetPolice(); resetTaxi(); resetSelf(); resetRaces(); resetFair(); resetFlats(); resetPack(); resetLights(); lvReset(mapName); resetBar(); shopLight = true; yardLight = false;
     truckId = -1; carryId = -1; onSeat_.resize(0); cabTake = -1; liftId = -1; tool = T_NONE; tutStep = -1; hasKeys = true; money = 0; @keyProp = null; @markNode = null; markBroken = false; itemInfo.deleteAll();
     for (uint i = 0; i < DEPOT_TOWN.length(); i++) if (DEPOT_TOWN[i] == "Redfield") REDFIELD = i;
