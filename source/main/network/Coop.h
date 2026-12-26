@@ -37,6 +37,8 @@ public:
     void        Stop(std::string const& why, bool tell = true);
     void        Update(float dt);                                       //!< every frame, in the menus too
     void        UpdateScene(float dt);                                  //!< main thread, vehicles halted
+    void        DrawFriend(float dt);                                   //!< with the other people
+    bool        RideSeat(Ogre::Vector3& pos, Ogre::Quaternion& rot) const;      //!< riding along: where you sit
     void        ClearScene();                                           //!< the island is going away
 
     int         GetState() const { return m_state; }

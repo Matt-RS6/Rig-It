@@ -57,6 +57,7 @@ class Actor : public RefCountingObject<Actor>
 {
     friend class ActorSpawner;
     friend class ActorManager;
+    friend class Coop;  // Rig It
     friend class GfxActor; // Temporary until all visuals are moved there. ~ only_a_ptr, 2018
     friend class OutGauge;
     friend class GameContext; // Rig It: rebuilding a vehicle in place

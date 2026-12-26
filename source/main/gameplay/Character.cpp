@@ -20,6 +20,7 @@
 */
 
 #include "Character.h"
+#include "Coop.h"
 
 #include "Application.h"
 #include "Actor.h"
@@ -699,6 +700,7 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
     xc_person->SetLook(xc_character->getLook());
     ActorPtr actor = xc_simbuf.simbuf_actor_coupling;
     if (xc_character->m_lying) { now.pos = xc_character->m_lie_pos; now.rot = xc_character->m_lie_rot; now.lying = true; }
+    else if (actor == nullptr && App::GetCoop()->RideSeat(now.pos, now.rot)) now.seated = true;
     else if (xc_character->m_sit && actor == nullptr) { now.seated = true; now.pos = xc_character->m_sit_pos + Ogre::Vector3(0.f, 0.09f, 0.f); now.rot = Ogre::Quaternion(-Ogre::Radian(xc_character->m_sit_facing), Ogre::Vector3::UNIT_Y); now.inside_view = App::GetCameraManager()->GetCameraNode()->getPosition().distance(now.pos + Ogre::Vector3(0.f, 0.69f, 0.f)) < 0.42f; }
     else if (actor != nullptr)
     {

@@ -25,6 +25,7 @@
 #include "Actor.h"
 #include "ActorManager.h"
 #include "ApproxMath.h"
+#include "Coop.h"
 #include "Console.h"
 #include "DustPool.h"
 #include "HydraxWater.h"
@@ -237,6 +238,7 @@ void GfxScene::UpdateScene(float dt)
         gfx_actor->UpdateFlares(dt_actor, (gfx_actor == player_gfx_actor));
     }
     // Player avatars. Rig It: after the props, or the driver reaches for where the steering wheel was a frame ago
+    App::GetCoop()->DrawFriend(dt);
     for (GfxCharacter* a: m_all_gfx_characters)
     {
         a->UpdateCharacterInScene(dt);

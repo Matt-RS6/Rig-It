@@ -86,7 +86,7 @@ public:
         if (!set)
         {
             // new section
-            set = new SettingsMultiMap();
+            set = &mSettings[section]; // Rig It: getSetting() looks there; a section of its own could be written but not read
             mSettingsPtr[section] = set;
         }
         if (set->count(key))

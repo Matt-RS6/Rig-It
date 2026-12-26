@@ -278,14 +278,14 @@ void Coop::ShowTruck(Shared& s, ActorPtr const& a, float dt)
         auto ring = [&](node_t** nodes, int count, float radius) { for (int j = 0; j < count / 2; j++) { const Vector3 u = Quaternion(Radian(s.spin - Math::TWO_PI * j / (count / 2)), axis) * ray * radius; node_t* p[2] = { nodes[j * 2], nodes[j * 2 + 1] }; p[0]->AbsPosition = w.wh_axis_node_0->AbsPosition + u; p[1]->AbsPosition = w.wh_axis_node_1->AbsPosition + u; for (node_t* n : p) { n->RelPosition = n->AbsPosition - a->ar_origin; n->Velocity = w.wh_axis_node_0->Velocity; } } };
         ring(w.wh_nodes, w.wh_num_nodes, w.wh_radius); if (w.wh_num_rim_nodes > 1) ring(w.wh_rim_nodes, w.wh_num_rim_nodes, w.wh_rim_radius);
     }
-    a->UpdateBoundingBoxes(); a->calculateAveragePosition(); while (k > 0) { s.shots.pop_front(); k--; }
+    a->m_avg_node_velocity = (q.nodes[0] - p.nodes[0]) * v; a->UpdateBoundingBoxes(); a->calculateAveragePosition(); while (k > 0) { s.shots.pop_front(); k--; }
 }
 
-static const Vector3 BESIDE(.72f, 0.f, 0.f);         // from the driver's hips to the other seat's
+static const Vector3 BESIDE(0.f, 0.f, .72f);         // from the driver's hips to the other seat's
 bool Coop::Ride(bool on)
 {
     Character* me = App::GetGameContext()->GetPlayerCharacter(); auto it = m_shared.find(1); ActorPtr a = it == m_shared.end() ? nullptr : App::GetGameContext()->GetActorManager()->GetActorById(it->second.actor); if (!me || on == m_ride) return false; if (on && (!a || !a->GetGfxActor() || !a->GetGfxActor()->HasDriverSeatProp())) return false;
-    if (!on) { if (a && a->ar_nodes[0].Velocity.length() > 2.5f) return false; me->setSitting(false, me->getPosition(), 0.f); if (a && a->GetGfxActor()) { Vector3 p; Quaternion q; a->GetGfxActor()->CalculateDriverPos(p, q); me->setPosition(p + q * Vector3(BESIDE.x + 1.15f, -.75f, 0.f)); } } m_ride = on; return true;
+    if (!on) { if (a && a->ar_nodes[0].Velocity.length() > 2.5f) return false; me->setSitting(false, me->getPosition(), 0.f); if (a && a->GetGfxActor()) { Vector3 p; Quaternion q; a->GetGfxActor()->CalculateDriverPos(p, q); me->setPosition(p + q * Vector3(0.f, -.75f, BESIDE.z + 1.15f)); } } m_ride = on; return true;
 }
 
 void Coop::UpdateScene(float dt)
@@ -300,13 +300,25 @@ void Coop::UpdateScene(float dt)
     ActorPtr shared; auto f = m_shared.find(1); if (f != m_shared.end()) shared = am->GetActorById(f->second.actor);
     if (shared && mine == shared) this->Claim();
     Vector3 seat; Quaternion turn; const bool seats = shared && shared->GetGfxActor() && shared->GetGfxActor()->HasDriverSeatProp(); if (seats) shared->GetGfxActor()->CalculateDriverPos(seat, turn);
-    if (m_ride && me) { if (!seats || mine) this->Ride(false); else { const Vector3 hips = seat + turn * BESIDE, ahead = turn * Vector3::NEGATIVE_UNIT_Z; me->setSitting(true, hips, std::atan2(ahead.z, ahead.x)); } }
+    if (m_ride && me) { if (!seats || mine) this->Ride(false); else { const Vector3 hips = seat + turn * BESIDE - Vector3(0.f, .09f, 0.f), ahead = turn * Vector3::UNIT_X; me->setSitting(true, hips, std::atan2(ahead.z, ahead.x)); } }
     m_pose_wait -= dt;
     if (m_pose_wait <= 0.f && me)
     {
         m_pose_wait = .05f; Pose p = {}; Vector3 at = me->getPosition(); p.facing = me->getRotation().valueRadians(); p.crouch = me->getCrouch(); p.air = me->getAirTime(); const Vector3 eye = App::GetCameraManager()->GetCameraNode()->getOrientation() * Vector3::NEGATIVE_UNIT_Z; p.look = std::asin(Math::Clamp(eye.y, -1.f, 1.f));
         if (mine && mine == shared) p.mode = 1; else if (mine) { p.mode = 0; at = mine->getPosition(); } else if (m_ride) p.mode = 2; else if (m_seat) { p.mode = (unsigned char)m_seat; at = m_seat_at; p.facing = m_seat_facing; } p.x = at.x; p.y = at.y; p.z = at.z; this->Send(M_POSE, std::string((const char*)&p, sizeof p), true);
     }
+}
+
+bool Coop::RideSeat(Vector3& pos, Quaternion& rot) const
+{
+    auto f = m_shared.find(1); if (!m_ride || f == m_shared.end()) return false; ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor); if (!a || !a->GetGfxActor() || !a->GetGfxActor()->HasDriverSeatProp()) return false; a->GetGfxActor()->CalculateDriverPos(pos, rot); pos += rot * BESIDE; return true;
+}
+
+/// After the vehicles have been drawn: whoever sits in one moves with what is on the screen, not with the frame before
+void Coop::DrawFriend(float dt)
+{
+    if (m_state != GUEST && !(m_state == HOST && m_welcome)) return; Character* me = App::GetGameContext()->GetPlayerCharacter(); ActorPtr shared; auto f = m_shared.find(1); if (f != m_shared.end()) shared = App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor);
+    Vector3 seat; Quaternion turn; const bool seats = shared && shared->GetGfxActor() && shared->GetGfxActor()->HasDriverSeatProp(); if (seats) shared->GetGfxActor()->CalculateDriverPos(seat, turn);
     if (!m_known || !me) return; if (!m_person) { m_person.reset(new Person("rigit_partner")); m_look_set.clear(); } if (m_look_set != m_look && !m_look.empty()) { m_look_set = m_look; m_person->SetLook(m_look); } if (m_look_set.empty()) { m_person->SetLook(me->getLook()); m_look_set = "?"; }
     Person::Moment w; bool show = true;
     if ((m_now.mode == 1 || m_now.mode == 2) && seats)
