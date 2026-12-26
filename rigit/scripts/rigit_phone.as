@@ -36,10 +36,15 @@ float emBest = 1e9f; bool emDirect = false; int emUnit = -1, emKind = 0, emState
 void callEmergency(int k)
 {
     if (emState != 0) { bad("Somebody is already on the way"); return; } if (k == 0 && wantedNow()) { good("\"We know exactly where you are. So does everybody else.\""); poSeen = pos; return; }
-    vector3 at, dir, goal, along; bool found = false; float best = 1400.f; game.nearestLane(pos, goal, along);
-    for (int i = 0; i < 40; i++) { float a = game.rangeRandom(0.f, 6.28f), r = game.rangeRandom(130.f, 340.f); vector3 p = pos + vector3(cos(a) * r, 0, sin(a) * r); p.y = game.getGroundHeight(p); vector3 w, u; float d = game.nearestLane(p, w, u); if (d < 0.f || d > 60.f || flat(w, pos) < 110.f) continue; float m = 0.f; if (game.roadTrip(w + u * 4.f, goal, m) < 0.f || m < 60.f || m > best) continue; best = m; at = w; dir = u; found = true; }
-    if (!found) { bad("\"There's no road to you that we can find. Get to one and call again.\""); return; }
-    emUnit = game.addUnit(EM_CAR[k], at, atan2(-dir.z, dir.x) * 57.29578f); if (emUnit < 0) return; emKind = k; emState = 1; emBest = 1e9f; emDirect = false; emT = 0.f; emAt = pos; game.lightUnit(emUnit, 2); game.orderUnit(emUnit, 6, goal, 60.f); phoneText("911", EM_NAME[k] + " dispatched to you. Stay where you are.");
+    emTry = 0; if (!emSend(k)) { bad("\"There's no road to you that we can find. Get to one and call again.\""); return; } emKind = k; emState = 1; emT = 0.f; emAt = pos; phoneText("911", EM_NAME[k] + " dispatched to you. Stay where you are.");
+}
+/// One sets out, from a road a little way off
+int emTry = 0; float emWatch = 0.f, emWas = 0.f;
+bool emSend(int k)
+{
+    vector3 at, dir, goal, along; bool found = false; float best = 1400.f, far_ = emTry == 0 ? 340.f : 240.f; game.nearestLane(pos, goal, along);
+    for (int i = 0; i < 40; i++) { float a = game.rangeRandom(0.f, 6.28f), r = game.rangeRandom(110.f, far_); vector3 p = pos + vector3(cos(a) * r, 0, sin(a) * r); p.y = game.getGroundHeight(p); vector3 w, u; float d = game.nearestLane(p, w, u); if (d < 0.f || d > 60.f || flat(w, pos) < 95.f) continue; float m = 0.f; if (game.roadTrip(w + u * 4.f, goal, m) < 0.f || m < 60.f || m > best) continue; best = m * (emTry == 0 ? 1.f : game.rangeRandom(0.6f, 1.2f)); at = w; dir = u; found = true; }
+    if (!found) return false; emUnit = game.addUnit(EM_CAR[k], at, atan2(-dir.z, dir.x) * 57.29578f); if (emUnit < 0) return false; emBest = 1e9f; emDirect = false; emWatch = 0.f; emWas = flat(at, pos); game.orderUnit(emUnit, 1, goal, 62.f); game.lightUnit(emUnit, 2); return true;
 }
 bool emHurt() { return health < 0.92f; }
 void emergencyFrame(float dt)
@@ -49,6 +54,8 @@ void emergencyFrame(float dt)
     {
         if (s == 3 || emT > 150.f) { emState = 3; emT = 0.f; phoneText("911", "They couldn't get through to you. Call again if you still need them."); return; }
         float d = flat(c, pos); if (d < emBest) emBest = d;
+        // held up by whatever stands there: another one comes from somewhere else, and the last one straight across
+        emWatch += dt; if (emWatch > 9.f) { bool stuck = d > emWas - 9.f && d > 30.f; emWatch = 0.f; emWas = d; if (stuck && emTry < 4) { emTry++; if (emTry < 4 && d > 70.f) { game.removeUnit(emUnit); emUnit = -1; if (!emSend(emKind)) { emState = 3; emT = 0.f; phoneText("911", "They couldn't get through to you. Call again if you still need them."); } return; } emDirect = true; vector3 to = c - pos; to.y = 0.f; to.normalise(); array<vector3> way_; for (int i = 1; i <= 12; i++) { vector3 q = c + (pos + to * 8.f - c) * (i / 12.f); q.y = game.getGroundHeight(q); way_.insertLast(q); } game.pathUnit(emUnit, way_, 28.f, 3.f); } }
         if (!emDirect && d < 150.f && (d < 45.f || d > emBest + 5.f || s == 2)) { emDirect = true; vector3 to = c - pos; to.y = 0.f; to.normalise(); array<vector3> way_; for (int i = 1; i <= 8; i++) { vector3 q = c + (pos + to * 8.f - c) * (i / 8.f); q.y = game.getGroundHeight(q); way_.insertLast(q); } game.pathUnit(emUnit, way_, 28.f, 3.f); }      // the last bit across whatever lies between the road and you
         if (d > 13.f && !(emDirect && s == 2)) return; game.orderUnit(emUnit, 0, c, 0.f); emState = 2; emT = 0.f; bool need = false; BeamClass@ t = actorById(truckId);
         if (emKind == 1) { need = emHurt(); if (need) { float f = min(money, 140.f); money -= f; health = 1.f; good("Patched up on the spot. " + cash(f)); } }
