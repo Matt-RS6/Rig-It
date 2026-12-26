@@ -133,7 +133,7 @@ void resetPack() { packKind = -1; pack_.resize(0); packSel = -1; emptyCart(); }
 
 class TillLine { string kind, name; int cost = 0, q = 0; TillLine() {} TillLine(string k, string n, int c) { kind = k; name = n; cost = c; } }
 array<TillLine@> till; string tillName = "", tillNote = ""; int tillFrom = 0;
-bool isDeed(string k) { return k == "look" || k == "bed" || k == "repairs" || k == "tip"; }
+bool isDeed(string k) { return k == "look" || k == "covers" || k == "bed" || k == "repairs" || k == "tip"; }
 void newTill(string name, string note) { till.resize(0); tillName = name; tillNote = note; initComputer(); }
 void tillAdd(string k, string n, int c) { till.insertLast(TillLine(k, n, c)); }
 int tillSum() { int s = 0; for (uint i = 0; i < till.length(); i++) s += till[i].q * till[i].cost; return s; }
@@ -180,6 +180,7 @@ void tillDeed(string k, int cost)
 {
     if (k == "repairs") { openRepairs(); return; } if (k == "tip") { askTip(); return; }
     if (k == "bed" && wantedNow()) { bad("Not with the police looking for you"); return; } if (cost > 0 && !spend(cost, k == "bed" ? "the room" : "that")) return;
+    if (k == "covers") { closeScreen(); cast<Furniture>(featureOf("furn")).openStore(true); return; }
     if (k == "look") { wardSpot = pos; vector3 l = game.roomPointLook(shopRoom, "clerk"); wardFront = l; @wardHome = null; openWardrobe(); }
     else if (k == "bed") { vector3 l = game.roomPointLook(shopRoom, "sleep"); bedFoot = game.roomPoint(shopRoom, "sleep") - l * 0.2f + vector3(0, 0.62f, 0); bedDir = l * -1.f; bedSide = vector3(-l.z, 0, l.x); startNap(1, null); } saveSoon();
 }

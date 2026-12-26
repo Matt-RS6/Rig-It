@@ -82,6 +82,8 @@ public:
     int           AddHome(std::string const& kind, Ogre::Vector3 const& at, float yaw);      //!< rooms behind walls that build_homes.py made: the first plan of this kind
     std::string   FurnitureLike(std::string const& kind, int nth) const;        //!< what stands in the nth plan of this kind
     void          SetRoomLight(int room, bool on);
+    void          SetCovers(int room, std::string const& list);         //!< new walls and floors, "which wall floor;" for each of its rooms that has some, - = as it was
+    int           PartAt(int room, Ogre::Vector3 const& world) const;   //!< which of its rooms that is, -1 = none
     Ogre::Vector3 SeatAt(Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach, Ogre::Vector3& look) const;       //!< a place to sit under the crosshair and which way one looks from there; zero = none
 
 private:
@@ -151,6 +153,8 @@ private:
     std::unordered_map<int, std::vector<int>> m_own_boxes;              //!< its collision boxes
     std::map<std::string, std::vector<int>> m_prop_boxes, m_box_pool;   //!< boxes of the things a room came with that can be carried; every box that was ever made for a piece at some place
     std::string              PropKey(int unit) const;
+    std::unordered_map<int, std::map<int, std::array<int, 2>>> m_covers; //!< room -> which of its rooms -> wall and floor, -1 = as it was
+    std::vector<std::string> m_surface_names;
     std::unordered_map<int, bool> m_homes, m_dark;                      //!< buildings made by AddHome(); rooms with the lights off
     std::string              m_show; int m_show_state = 0; Ogre::SceneNode* m_show_node = nullptr; Ogre::ManualObject* m_show_mesh = nullptr;
     int                      m_up = -1, m_hollow = -1;                  //!< the building that holds the apartment upstairs, and the house it is in

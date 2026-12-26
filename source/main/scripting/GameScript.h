@@ -423,6 +423,8 @@ public:
     int           addHomeRoom(std::string const& kind, const Ogre::Vector3& at, float yaw);
     std::string   furnitureLike(std::string const& kind, int nth);
     void          setRoomLight(int room, bool on);
+    void          setRoomCovers(int room, std::string const& list);
+    int           roomPartAt(int room, const Ogre::Vector3& world);
     std::string   seenRoomPiece(int room, const Ogre::Vector3& person, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
     Ogre::Vector3 wallAhead(int room, const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach);
     Ogre::Vector3 wallAheadOut();

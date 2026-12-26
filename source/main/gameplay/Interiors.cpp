@@ -57,7 +57,7 @@ static void Materials()
 
 void Interiors::Load(std::string const& group)
 {
-    this->Clear(); m_own.clear(); m_own_boxes.clear(); m_prop_boxes.clear(); m_box_pool.clear(); m_homes.clear(); m_dark.clear(); m_up = m_hollow = -1; m_up_walls.clear(); m_up_key.clear(); m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
+    this->Clear(); m_own.clear(); m_own_boxes.clear(); m_prop_boxes.clear(); m_box_pool.clear(); m_homes.clear(); m_dark.clear(); m_covers.clear(); m_up = m_hollow = -1; m_up_walls.clear(); m_up_key.clear(); m_buildings.clear(); m_units.clear(); m_plans.clear(); m_pieces.clear(); m_grid.clear(); m_solids.clear(); m_walls.clear(); m_colours.clear(); m_surfaces.clear(); m_kinds.clear(); m_names.clear(); m_unit_building.clear();
     if (!ResourceGroupManager::getSingleton().resourceExists(group, "rigit_rooms.bin")) return;
     try
     {
@@ -84,6 +84,7 @@ void Interiors::Load(std::string const& group)
         m_unit_building.assign(m_units.size(), 0);
         for (uint32 i = 0; i < m_buildings.size(); i++) { Building const& b = m_buildings[i]; if (b.first + b.count > m_units.size()) throw std::runtime_error("bad building"); for (int k = 0; k < b.count; k++) m_unit_building[b.first + k] = i; const Unit& u = m_units[b.first + b.count / 2]; const Vector3 w = this->World(b, u.x, 0.f, u.z); m_grid[CellOf(w.x, w.z)].push_back(i); }
         if (at < d.size()) for (Piece& p : m_pieces) p.name = text();
+        m_surface_names.clear(); if (at < d.size()) for (size_t i = 0; i < m_surfaces.size(); i++) m_surface_names.push_back(text());
         for (Piece& p : m_pieces) for (PieceQuad const& q : p.q) for (int i = 0; i < 4; i++) p.size.merge(Vector3(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]) * .001f);
         Materials(); LOG("[RigIt|Rooms] " + TOSTRING(m_buildings.size()) + " buildings to walk into, " + TOSTRING(m_units.size()) + " rooms, " + TOSTRING(m_plans.size()) + " plans");
     }
@@ -212,7 +213,7 @@ struct Painter
     ManualObject* m; std::vector<Vector3> const* lamps = nullptr; bool lit = true, dark = false; float reach = 9.f; int tex = 0;     // tex: see atlas.py in tools/interiors
     float Light(Vector3 const& p, Vector3 const& n) const
     {
-        if (!lit) return dark ? .35f : 1.f; if (dark) return .20f + .05f * n.y + .03f * n.x; float l = .47f + .05f * n.y; if (!lamps) return l + .35f;
+        if (!lit) return dark ? .35f : 1.f; if (dark) return .29f + .06f * n.y + .04f * n.x; float l = .47f + .05f * n.y; if (!lamps) return l + .35f;
         for (Vector3 const& q : *lamps) { const Vector3 d = q - p; const float r2 = d.squaredLength(), r = std::sqrt(r2); l += .62f * std::max(0.f, .25f + .75f * d.dotProduct(n) / std::max(.1f, r)) / (1.f + r2 / reach); }
         return std::min(1.12f, l);
     }
@@ -253,24 +254,24 @@ void Interiors::ModelRoom(Live& l, LiveUnit& lu)
 {
     (void)l; Unit const& u = m_units[lu.unit]; Plan const& p = m_plans[u.plan]; const Vector3 o(u.x, u.y, u.z); SceneManager* sm = App::GetGfxScene()->GetSceneManager();
     // lamps, room by room: walls stop the light
-    const std::vector<std::vector<Vector3>> lamps = this->LampsOf(lu.unit); auto room = [&](float x, float z, float y) { return RoomIn(p, x, y, z); }; const bool own = m_own.count(lu.unit) > 0;
+    const std::vector<std::vector<Vector3>> lamps = this->LampsOf(lu.unit); auto room = [&](float x, float z, float y) { return RoomIn(p, x, y, z); }; const bool own = m_own.count(lu.unit) > 0; const auto cv = m_covers.find(lu.unit); auto const* cover = cv == m_covers.end() ? nullptr : &cv->second; enum { S_TRIM = 33, S_JAMB = 39 };
     lu.room = sm->createManualObject("rigit_room_" + TOSTRING(m_named++)); lu.room->setCastShadows(false); lu.room->setRenderQueueGroup(QUEUE_ROOM); size_t n = 4000; for (Prop const& r : p.props) n += m_pieces[r.piece].q.size() * 4; lu.room->estimateVertexCount(n); lu.room->estimateIndexCount(n * 3 / 2);
     Painter g; g.m = lu.room; g.dark = m_dark.count(lu.unit) > 0; for (auto const& r : p.rooms) g.reach = std::max(g.reach, r[4] * r[4] * .0001f * 1.7f); lu.room->begin("rigit_room", RenderOperation::OT_TRIANGLE_LIST);
     static const Vector3 N[6] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 1, 0 }, { 0, -1, 0 }, { 0, 0, 1 }, { 0, 0, -1 } };
     int serial = 0;
     for (Rect const& r : p.q)
     {
-        serial++; const float pl = r.v[0] * .01f, a0 = r.v[1] * .01f, a1 = r.v[2] * .01f, b0 = r.v[3] * .01f, b1 = r.v[4] * .01f, W = a1 - a0, H = b1 - b0; if (W < .004f || H < .004f) continue; Surface const& s = m_surfaces[r.surface]; const bool flat = r.way == 2 || r.way == 3;
+        serial++; const float pl = r.v[0] * .01f, a0 = r.v[1] * .01f, a1 = r.v[2] * .01f, b0 = r.v[3] * .01f, b1 = r.v[4] * .01f, W = a1 - a0, H = b1 - b0; if (W < .004f || H < .004f) continue; int face = r.surface; if (cover) { const float c0 = (a0 + a1) * .5f, c1 = (b0 + b1) * .5f; const Vector3 q = (r.way < 2 ? Vector3(pl, c1, c0) : r.way < 4 ? Vector3(c0, pl, c1) : Vector3(c0, c1, pl)) + N[r.way] * .05f; const auto f = cover->find(RoomIn(p, q.x, q.y, q.z)); if (f != cover->end()) { if (r.way == 2 && f->second[1] >= 0) face = f->second[1]; else if (r.way != 2 && r.way != 3 && r.surface != S_TRIM && r.surface != S_JAMB && f->second[0] >= 0) face = f->second[0]; } } Surface const& s = m_surfaces[face]; const bool flat = r.way == 2 || r.way == 3;
         const float ma = (a0 + a1) * .5f, mb = (b0 + b1) * .5f; Vector3 mid = r.way < 2 ? Vector3(pl, mb, ma) : flat ? Vector3(ma, pl, mb) : Vector3(ma, mb, pl); const Vector3 in = mid + N[r.way] * .05f; const int k = room(in.x, in.z, in.y); g.lamps = k >= 0 ? &lamps[k] : nullptr;
         // cells: what the pattern asks for, and small enough for the light to look right
         float du = 1.2f, dv = 1.0f; const float area = W * H; bool longwise = W >= H;
         if (s.pattern == 1) { if (flat) { du = longwise ? 2.4f : .20f; dv = longwise ? .20f : 2.4f; if (area > 120.f) (longwise ? dv : du) = .5f; } else { du = area > 60.f ? .6f : .22f; dv = 1.3f; } }
-        else if (s.pattern == 2) du = dv = area > 150.f ? 1.f : .5f; else if (s.pattern == 3) du = dv = area > 300.f ? 2.f : .9f; else if (s.pattern == 4) { du = area > 150.f ? 2.f : 1.f; dv = area > 150.f ? .5f : .25f; } else if (area > 200.f) { du = 3.f; dv = 2.5f; }
+        else if (s.pattern == 2) du = dv = area > 150.f ? 1.f : .5f; else if (s.pattern == 3) du = dv = area > 300.f ? 2.f : .9f; else if (s.pattern == 4) { du = area > 150.f ? 2.f : 1.f; dv = area > 150.f ? .5f : .25f; } else if (s.pattern == 5) { du = .16f; dv = 1.4f; } else if (s.pattern == 6) du = dv = .22f; else if (area > 200.f) { du = 3.f; dv = 2.5f; }
         const int nu = std::max(1, (int)std::ceil(W / du - .02f)), nv = std::max(1, (int)std::ceil(H / dv - .02f));
         for (int i = 0; i < nu; i++) for (int j = 0; j < nv; j++)
         {
             float u0 = a0 + W * i / nu, u1 = a0 + W * (i + 1) / nu, v0 = b0 + H * j / nv, v1 = b0 + H * (j + 1) / nv; Vector3 c = s.a;
-            if (s.pattern == 1) c = Math::lerp(s.a, s.b, Hash(i, j, serial)); else if (s.pattern == 2) c = (i + j) & 1 ? s.b : s.a; else if (s.pattern) c = Math::lerp(s.a, s.b, Hash(i, j, serial));
+            if (s.pattern == 1) c = Math::lerp(s.a, s.b, Hash(i, j, serial)); else if (s.pattern == 2 || s.pattern == 6) c = (i + j) & 1 ? s.b : s.a; else if (s.pattern == 5) c = i & 1 ? s.b : s.a; else if (s.pattern) c = Math::lerp(s.a, s.b, Hash(i, j, serial));
             if (!flat) { const float y = (v0 + v1) * .5f; c *= .93f + .07f * std::min(1.f, y / .8f); }
             Vector3 q[4];
             switch (r.way)                                               // seen from the room, counterclockwise
@@ -612,6 +613,15 @@ void Interiors::SetRoomLight(int room, bool on)
     for (LiveUnit& u : l->units) if (u.unit == room && u.built) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(u.room); u.room = nullptr; this->ModelRoom(*l, u); this->ModelOwn(u); u.node->setVisible(u.shown); }
 }
 
+int Interiors::PartAt(int room, Vector3 const& w) const { if (room < 0 || room >= (int)m_units.size()) return -1; const Vector3 q = this->ToRoom(room, w); return RoomIn(m_plans[m_units[room].plan], q.x, q.y + .3f, q.z); }
+void Interiors::SetCovers(int room, std::string const& list)
+{
+    if (room < 0 || room >= (int)m_units.size()) return; auto& c = m_covers[room]; c.clear(); auto find = [&](const char* n) { for (size_t i = 0; i < m_surface_names.size(); i++) if (m_surface_names[i] == n) return (int)i; return -1; };
+    for (size_t at = 0; at < list.size();) { size_t e = list.find(';', at); if (e == std::string::npos) e = list.size(); int k = -1; char w[40] = "", f[40] = ""; if (std::sscanf(list.substr(at, e - at).c_str(), "%d %39s %39s", &k, w, f) == 3) c[k] = { { find(w), find(f) } }; at = e + 1; }
+    if (c.empty()) m_covers.erase(room); Live* l = this->Find((int)m_unit_building[room]); if (!l) return;
+    for (LiveUnit& u : l->units) if (u.unit == room && u.built) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(u.room); u.room = nullptr; this->ModelRoom(*l, u); u.node->setVisible(u.shown); for (Door& d : l->doors) if (d.unit == room) this->MoveDoor(*l, d); }
+}
+
 int Interiors::SeenFurniture(int room, Vector3 const& person, Vector3 const& eye, Vector3 const& dir, float reach) const
 {
     auto own = m_own.find(room); if (own == m_own.end()) return -1; const Vector3 e = this->ToRoom(room, eye), d = this->ToRoom(room, eye + dir) - e, me = this->ToRoom(room, person); float best = 9.f; int got = -1; bool flat = false;
@@ -887,7 +897,7 @@ void Interiors::LeaveUpstairs()
     if (m_up < 0) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions();
     for (HallDoor& d : m_hall) for (ManualObject*& m : d.mesh) if (m) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(m); m = nullptr; }
     m_hall.clear(); m_hall_rooms.clear(); for (size_t i = 0; i < m_live.size(); i++) if (m_live[i]->building == m_up) { this->Sleep(*m_live[i]); m_live.erase(m_live.begin() + i); break; }
-    m_walls.erase(m_up); for (int i = 0; i < 2; i++) { const int k = (int)m_units.size() - 1; for (int q : m_own_boxes[k]) c->setCollisionBoxEnabled(q, false); m_own_boxes.erase(k); m_own.erase(k); m_dark.erase(k); m_units.pop_back(); m_unit_building.pop_back(); } m_plans.pop_back(); m_buildings.pop_back(); m_up = -1;
+    m_walls.erase(m_up); for (int i = 0; i < 2; i++) { const int k = (int)m_units.size() - 1; for (int q : m_own_boxes[k]) c->setCollisionBoxEnabled(q, false); m_own_boxes.erase(k); m_own.erase(k); m_dark.erase(k); m_covers.erase(k); m_units.pop_back(); m_unit_building.pop_back(); } m_plans.pop_back(); m_buildings.pop_back(); m_up = -1;
     if (Live* l = this->Find(m_hollow)) { for (int i : l->walls) c->setCollisionBoxEnabled(i, true); for (Door& d : l->doors) if (d.box >= 0) c->setCollisionBoxEnabled(d.box, d.pos < .5f); } m_hollow = -1;
 }
 

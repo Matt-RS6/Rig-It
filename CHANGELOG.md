@@ -6,7 +6,17 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 ## Next: 0.5
 ### Added
 - The small map also shows while you walk, with the street and the name of the town. The town's name comes up when you arrive
+- **Two floors are two floors.** Every house that looks like it has an upstairs has one now, with stairs you can climb: bedrooms, a bath, a hallway. Townhomes have three
+- **Furniture.** 65 pieces in the furniture stores, delivered into the storage closet every home of yours has. Carry a piece to its place, turn it, push it away or pull it closer, set it down, hang pictures on the wall
+- **The furniture tool** locks a piece in place and unlocks it again. It lives in the closet and never leaves the house
+- **Furnished or empty:** you choose when you buy a home. Furnished costs 15% more, in whatever colors the movers have on the truck
+- **Paint, wallpaper and floors** in the hardware stores: 42 of them, each enough for one room
+- **Sit down** on sofas, armchairs, chairs, benches and stools, at home and everywhere else
 - Things in your hands can be turned (Z, X), tipped over (T) and held closer or farther away (mouse wheel). They go down the way you hold them
+
+### Changed
+- Everything indoors has textures now, on every side: wood, cloth, tiles, brick, carpet
+- The cottage and the house you can buy have new, bigger layouts. A home you already own comes furnished
 
 ### Behind the scenes
 - New features plug into the game in one place (`rigit/scripts/rigit_feature.as`)

@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image
 from kit import KIT, COL, NAMES, GLOW, TEX
 from atlas import T as SKIN
+from plan import SURF, STEX
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', '..')
 # piece: name, price, shelf of the store
 CAT = ['Living room', 'Bedroom', 'Dining', 'Kitchen', 'Light and green', 'Walls and floors', 'Fun']
@@ -29,9 +30,25 @@ def picture(q):
             uu = b0*U[t[0]][0]+b1*U[t[1]][0]+b2*U[t[2]][0]; ww = b0*U[t[0]][1]+b1*U[t[1]][1]+b2*U[t[2]][1]; tx = tex[(ww*230).astype(int) % 256, (uu*230).astype(int) % 256]*2
             zb[y0:y1+1, x0:x1+1][m] = z[m]; im[y0:y1+1, x0:x1+1][m] = np.concatenate([np.clip(base*tx[..., None], 0, 1), np.ones_like(tx)[..., None]], -1)[m]
     im = im.reshape(H, S, W, S, 4); al = im[..., 3].mean((1, 3)); rgb = im[..., :3].sum((1, 3))/np.maximum(im[..., 3:].sum((1, 3)), 1e-6); return np.dstack([rgb, al])
+COVER = dict(wall=[('cream', 'Cream paint', 30), ('white', 'White paint', 30), ('sage', 'Sage paint', 30), ('paleblue', 'Pale blue paint', 30), ('peach', 'Peach paint', 30), ('mustard', 'Mustard paint', 30), ('rose', 'Rose paint', 30), ('mint', 'Mint paint', 30), ('lemon', 'Lemon paint', 30), ('lilac', 'Lilac paint', 30), ('grey', 'Gray paint', 30), ('charcoal', 'Charcoal paint', 35), ('navyw', 'Navy paint', 35), ('forest', 'Forest green paint', 35), ('wine', 'Wine red paint', 35), ('str_blue', 'Blue striped wallpaper', 55), ('str_green', 'Green striped wallpaper', 55), ('str_red', 'Red striped wallpaper', 55), ('str_gold', 'Gold striped wallpaper', 55), ('chk_blue', 'Blue checked wallpaper', 55), ('chk_red', 'Red checked wallpaper', 55), ('chk_green', 'Green checked wallpaper', 55), ('panel', 'Wood paneling', 90), ('brickw', 'Bare brick', 120), ('logs', 'Log cabin boards', 110)],
+    floor=[('oakfloor', 'Oak floor', 140), ('pinefloor', 'Pine floor', 120), ('darkfloor', 'Dark wood floor', 150), ('cherry', 'Cherry wood floor', 180), ('greyplank', 'Gray plank floor', 130), ('beigecarpet', 'Beige carpet', 90), ('greencarpet', 'Green carpet', 90), ('redcarpet', 'Red carpet', 90), ('greycarpet', 'Gray carpet', 90), ('bluecarpet', 'Blue carpet', 90), ('rosecarpet', 'Rose carpet', 90), ('checker', 'Checkerboard tiles', 110), ('tiles', 'White tiles', 100), ('bluetiles', 'Blue tiles', 100), ('redtiles', 'Terracotta tiles', 110), ('blacktile', 'Black tiles', 120), ('marble', 'Marble', 260)])
+def swatch(n, floor):
+    a, b, pt = SURF[n]; b = b or a; h, w = 128, 192; y, x = np.mgrid[0:h, 0:w]/100.*1.25; t = SKIN[STEX[n]]; R = np.random.default_rng(5)
+    if pt == 1: i, u, v = (np.floor(y/.2) if floor else np.floor(x/.22)).astype(int), (x/2.4 if floor else y/1.3) % 1, (y/.2 if floor else x/.22) % 1; m = R.random(64)[i % 64]
+    elif pt == 2: i = np.floor(x/.5)+np.floor(y/.5); u, v, m = (x/.5) % 1, (y/.5) % 1, i % 2
+    elif pt == 5: u, v, m = x % 1, y % 1, np.floor(x/.16) % 2
+    elif pt == 6: u, v, m = x % 1, y % 1, (np.floor(x/.22)+np.floor(y/.22)) % 2
+    elif pt == 4: u, v, m = x % 1, y % 1, np.full_like(x, .3)
+    else: u, v, m = (x/1.2) % 1, (y/1.2) % 1, np.zeros_like(x)
+    c = np.array(a)*(1-m[..., None])+np.array(b)*m[..., None]; return np.clip(c*2*t[(v*255).astype(int), (u*255).astype(int)][..., None], 0, 1)
+def covers():
+    L = [(*q, 0) for q in COVER['wall']]+[(*q, 1) for q in COVER['floor']]; C = 7; R_ = math.ceil(len(L)/C); sh = np.zeros((R_*128, C*192, 3)); q = lambda z: '{'+', '.join(z)+'}'
+    for i, (n, _, _, f) in enumerate(L): sh[i//C*128:i//C*128+128, i % C*192:i % C*192+192] = swatch(n, f)
+    Image.fromarray((sh*255).astype('uint8')).save(os.path.join(OUT, 'ui', 'rigit_cover_art.png'), optimize=True); s = chr(34)
+    return f'// paint, wallpaper and floors, enough for one room\nconst array<string> CV = {q([s+l[0]+s for l in L])};\nconst array<string> CV_NAME = {q([s+l[1]+s for l in L])};\nconst array<int> CV_COST = {q([str(l[2]) for l in L])}, CV_FLOOR = {q([str(l[3]) for l in L])};\nconst int CV_COLS = {C}, CV_ROWS = {R_};\n'
 def main():
     base = lambda n: n if n in SHOP else n[:4] if n[:4] in SHOP else re.sub(r'\d+$', '', n); names = [n for n in KIT if KIT[n]['move'] and base(n) in SHOP]; names.sort(key=lambda n: (SHOP[base(n)][2], list(SHOP).index(base(n)), n)); C = 1024//W+ (0); C = 10; R = math.ceil(len(names)/C); sheet = np.zeros((R*H, C*W, 4))
     for i, n in enumerate(names): sheet[i//C*H:i//C*H+H, i % C*W:i % C*W+W] = picture(KIT[n])
     Image.fromarray((np.clip(sheet, 0, 1)*255).astype('uint8'), 'RGBA').save(os.path.join(OUT, 'ui', 'rigit_furn_art.png'), optimize=True); q = lambda L: '{'+', '.join(L)+'}'
-    open(os.path.join(OUT, 'scripts', 'rigit_furn_data.as'), 'w').write('// Written by rigit/tools/interiors/shop.py: every piece of furniture, what it is called and what it costs\n'+f'const array<string> FU = {q([chr(34)+n+chr(34) for n in names])};\nconst array<string> FU_NAME = {q([chr(34)+SHOP[base(n)][0]+chr(34) for n in names])};\nconst array<int> FU_COST = {q([str(SHOP[base(n)][1]) for n in names])}, FU_CAT = {q([str(SHOP[base(n)][2]) for n in names])};\nconst array<string> FU_CATS = {q([chr(34)+c+chr(34) for c in CAT])};\nconst int FU_COLS = {C}, FU_W = {W}, FU_H = {H}, FU_SHEETW = {C*W}, FU_SHEETH = {R*H};\n'); print(len(names), 'pieces', sheet.shape)
+    open(os.path.join(OUT, 'scripts', 'rigit_furn_data.as'), 'w').write('// Written by rigit/tools/interiors/shop.py: every piece of furniture, what it is called and what it costs\n'+f'const array<string> FU = {q([chr(34)+n+chr(34) for n in names])};\nconst array<string> FU_NAME = {q([chr(34)+SHOP[base(n)][0]+chr(34) for n in names])};\nconst array<int> FU_COST = {q([str(SHOP[base(n)][1]) for n in names])}, FU_CAT = {q([str(SHOP[base(n)][2]) for n in names])};\nconst array<string> FU_CATS = {q([chr(34)+c+chr(34) for c in CAT])};\nconst int FU_COLS = {C}, FU_W = {W}, FU_H = {H}, FU_SHEETW = {C*W}, FU_SHEETH = {R*H};\n'+covers()); print(len(names), 'pieces', sheet.shape)
 if __name__ == '__main__': main()
