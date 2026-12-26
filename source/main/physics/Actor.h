@@ -289,6 +289,12 @@ public:
     void              setPartPaint(std::string const& mesh, Ogre::ColourValue main, Ogre::ColourValue lower, float dirt); //!< Rig It: colour one body part; empty name = all
     void              setPartDecals(std::string const& mesh, std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< Rig It: see DecalSkin.h
     DecalHit          pickPaint(Ogre::Vector3 from, Ogre::Vector3 dir);                        //!< Rig It: painted panel along a ray
+    // Rig It: keeps wheels from ending up inside out, see GuardSuspension()
+    static constexpr float GUARD_REACH = 0.36f;
+    struct Guard { struct Pair { int a, b; Ogre::Vector3 rest; }; int frame[4]; std::vector<std::pair<int, Ogre::Vector3>> hold; std::vector<Pair> pairs; };
+    void              GuardSuspension();
+    void              GuardFrame(Guard const& g, Ogre::Vector3 const* from, Ogre::Vector3& o, Ogre::Vector3& x, Ogre::Vector3& y, Ogre::Vector3& z) const;
+    std::vector<Guard> m_guards; int m_guard_state = 0;
     int               getNodeByName(std::string const& name);                                  //!< Rig It: -1 if this vehicle has no such node
     int               getWheelByNode(std::string const& axis_node);                            //!< Rig It: -1 if there is no wheel on that hub
     void              setSpringCondition(std::string const& a, std::string const& b, float spring, float damping); //!< Rig It: like setShockCondition(), by node names
@@ -482,6 +488,7 @@ public:
     bool              alb_notoggle = false;       //!< Anti-lock brake attribute: Disable in-game toggle?
     float             alb_timer = 0.f;          //!< Anti-lock brake state;
     float             ar_anim_shift_timer = 0.f;//!< For 'animator' with flag 'shifter'
+    bool              cc_alone = false;           //!< Rig It: cruising, and the driver's own foot is off the gas
     bool              cc_mode = false;            //!< Cruise Control
     bool              cc_can_brake = false;       //!< Cruise Control
     float             cc_target_rpm = 0.f;      //!< Cruise Control

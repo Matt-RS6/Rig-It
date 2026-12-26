@@ -22,7 +22,7 @@ void pourIn(Rig@ r, BeamClass@ t)
 }
 void healthOf(Rig@ r, EngineClass@ e)
 {
-    e.setHealth(r.cond[S_ENGINE] * (r.has(S_HEAD) ? 0.75f + 0.25f * r.cond[S_HEAD] : 1.f), r.cond[S_TRANS], r.clutch, r.has(S_RADIATOR) ? 0.30f + 0.70f * r.cond[S_RADIATOR] : 0.f);
+    e.setHealth(r.cond[S_ENGINE] * (r.has(S_HEAD) ? 0.75f + 0.25f * r.cond[S_HEAD] : 1.f), r.cond[S_TRANS], r.clutch, r.has(S_RADIATOR) ? 0.60f + 0.40f * r.cond[S_RADIATOR] : 0.f);
 }
 bool seized(Rig@ r) { return r.has(S_ENGINE) && r.cond[S_ENGINE] < 0.045f; }
 
@@ -36,7 +36,7 @@ void engineFrame(Rig@ r, BeamClass@ t, float dt)
     if (w > 0.f) { r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - w, 0.03f, 1.f); if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - w * 0.7f, 0.05f, 1.f); }
     if (g > 0.f && r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - g, 0.05f, 1.f);
     if (c > 0.f) r.clutch = clamp(r.clutch - c, 0.02f, 1.f);
-    if (e.isRunning() && r.has(S_RADIATOR) && r.cond[S_RADIATOR] < 0.35f && e.getCoolantTemp() > 85.f) e.addCoolant(-dt * 0.004f * (0.35f - r.cond[S_RADIATOR]) / 0.35f);      // an old radiator weeps
+    if (e.isRunning() && r.has(S_RADIATOR) && r.cond[S_RADIATOR] < 0.20f && e.getCoolantTemp() > 85.f) e.addCoolant(-dt * 0.004f * (0.20f - r.cond[S_RADIATOR]) / 0.20f);      // an old radiator weeps
     healthOf(r, e);
     int ev = e.takeDriveEvents(); if ((ev & 1) != 0 && r.has(S_STARTER)) r.cond[S_STARTER] = clamp(r.cond[S_STARTER] - 0.0005f, 0.05f, 1.f);
     if (@me == null || me.getInstanceId() != t.getInstanceId()) return;
@@ -53,7 +53,7 @@ void agedBy(Rig@ r, EngineClass@ e, float km)
     float bad_ = 1.f - r.oilLife; r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - km * (0.00015f + 0.0022f * bad_ * bad_ * bad_), 0.03f, 1.f);
     if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - km * (0.0002f + 0.0016f * bad_ * bad_ * bad_), 0.05f, 1.f);
     if (r.has(S_MANIFOLD)) r.cond[S_MANIFOLD] = clamp(r.cond[S_MANIFOLD] - km * (isTurbo(r.kind[S_MANIFOLD]) ? 0.0004f + 0.003f * bad_ * bad_ : 0.0002f), 0.05f, 1.f);      // a turbo lives on clean oil
-    if (r.has(S_RADIATOR)) r.cond[S_RADIATOR] = clamp(r.cond[S_RADIATOR] - km * 0.0008f, 0.05f, 1.f);
+    if (r.has(S_RADIATOR)) r.cond[S_RADIATOR] = clamp(r.cond[S_RADIATOR] - km * 0.0002f, 0.05f, 1.f);
     if (r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - km * 0.0003f, 0.05f, 1.f);
 }
 string oilLook(float life) { return life > 0.75f ? "clean" : life > 0.45f ? "getting dark" : life > 0.2f ? "dark" : "black, change it"; }

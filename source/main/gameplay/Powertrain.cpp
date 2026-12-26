@@ -212,7 +212,8 @@ void Powertrain::ThinkAutomatic(const PowertrainInput& in, float dt)
     if (m_shift_t >= 0.f) return;
 
     const int highest = selector == FIRST ? 1 : selector == SECOND ? std::min(2, NumGears()) : NumGears();
-    const float a = m_pedal, w = in.wheel_w;
+    // On cruise a hill or a heavy load only means more gas. It gives a lower gear when the speed really drops, not because the pedal is down
+    const float a = in.cruise ? 0.55f * m_pedal : m_pedal, w = in.wheel_w;
     const float here = w * Ratio(m_gear) * RPM;
 
     if (m_gear > highest) // pulled the lever down: as soon as the engine can take it
@@ -226,8 +227,8 @@ void Powertrain::ThinkAutomatic(const PowertrainInput& in, float dt)
     {
         const float below = w * Ratio(m_gear - 1) * RPM;
         // lugging: foot well down, still losing speed
-        m_lug_t = a > 0.60f && m_accel < -0.35f ? m_lug_t + dt : 0.f;
-        const bool lug = m_lug_t > 0.8f && m_since_shift > 1.2f && below < spec.max_rpm * 0.86f;
+        m_lug_t = m_pedal > (in.cruise ? 0.90f : 0.60f) && m_accel < -0.35f ? m_lug_t + dt : 0.f;
+        const bool lug = m_lug_t > (in.cruise ? 3.f : 0.8f) && m_since_shift > 1.2f && below < spec.max_rpm * 0.86f;
         if (lug) { m_hold_t = m_hold_len; m_hold_len = std::min(90.f, m_hold_len * 2.f); } // it couldn't pull that gear on this hill: wait longer each time
         if (below < this->DownshiftRpm(m_gear - 1, a) || lug) { this->BeginAutoShift(m_gear - 1); return; }
     }
@@ -428,7 +429,7 @@ void Powertrain::StepHeat(const PowertrainInput& in, float dt)
     thermostat += (ramp(t_block, 86.f, 96.f) - thermostat) * clampf(dt / 2.f, 0.f, 1.f);
     fan += ((running ? ramp(t_block, 92.f, 102.f) * clampf(now / 2500.f, 0.25f, 1.f) : 0.f) - fan) * clampf(dt / 1.5f, 0.f, 1.f);
     const float air = std::fabs(in.road_speed) * (radiator > 0.f ? 1.f : 0.f);
-    const float ua_rad = radiator * wet * thermostat * (0.10f + 0.36f * fan + 1.35f * (1.f - std::exp(-air / 16.f))) * (0.45f + 0.75f * size);
+    const float ua_rad = radiator * wet * thermostat * (0.10f + 0.36f * fan + 1.35f * (1.f - std::exp(-air / 16.f))) * (0.45f + 0.75f * size) * 1.45f;
     const float ua_skin = 0.035f + 0.0011f * std::fabs(in.road_speed);
     const float ua_oil = 0.14f + 0.22f * size;          // block to oil
     t_block += (heat_kw - (ua_rad + ua_skin) * (t_block - in.ambient) - ua_oil * (t_block - t_oil)) / store * dt;

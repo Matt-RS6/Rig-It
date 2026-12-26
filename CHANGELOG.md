@@ -25,7 +25,14 @@ Units are miles, Fahrenheit, psi and quarts, like in the game.
 - **Sit down** on sofas, armchairs, chairs, benches and stools, at home and everywhere else
 - Things in your hands can be turned (Z, X), tipped over (T) and held closer or farther away (mouse wheel). They go down the way you hold them
 
+### Fixed
+- An engine, axle or anything else that heavy from Torque Barn was stuck out front. It now goes straight into the bed of your truck, or gets brought to the nearest garage you own when it doesn't fit
+- A hard crash could turn a wheel inside out or throw the rear axle over the frame, and it stayed like that
+- Radiators: they last four times as long, take a front hit better, and an old one still copes with full throttle and a heavy load
+- Cruise control stays in gear on hills and with a load on, instead of dropping a gear at every rise
+
 ### Changed
+- Every garage you own has a chain hoist now, not only the first one
 - Everything indoors has textures now, on every side: wood, cloth, tiles, brick, carpet
 - The cottage and the house you can buy have new, bigger layouts. A home you already own comes furnished
 

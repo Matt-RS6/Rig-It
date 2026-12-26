@@ -54,6 +54,7 @@ void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
         if (body > 0) for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) ar_nodes[i].Forces += m_push / (float)body;
     }
     this->rigitPropForces(); // Rig It
+    this->GuardSuspension(); // Rig It
     this->UpdateBoundingBoxes();
     this->CalcEventBoxes();
     this->CalcReplay();
@@ -72,6 +73,49 @@ void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
     this->CalcCabCollisions();
     this->updateSlideNodeForces(PHYSICS_DT); // must be done after the contacters are updated
     this->CalcForceFeedback(doUpdate);
+}
+
+/// Rig It: a hard crash can throw a hub or the rear axle past the arms that hold it. There it is as much at rest as on the right side, and stays: a wheel
+/// inside out. Real arms and joints can't go there. So whatever carries a wheel is held within reach of its place on the frame next to it, and may not turn over.
+void Actor::GuardSuspension()
+{
+    if (m_guard_state == 0)
+    {
+        m_guard_state = -1; auto id = [this](std::string const& n) { return this->getNodeByName(n); };
+        for (int rear = 0; rear < 2; rear++)
+        {
+            Guard g; const char* st[2] = { rear ? "fr_B1" : "fr_A1", rear ? "fr_B2" : "fr_A3" }; bool ok = true; for (int k = 0; k < 2; k++) { g.frame[k * 2] = id(std::string(st[k]) + "Rd"); g.frame[k * 2 + 1] = id(std::string(st[k]) + "Ld"); } for (int n : g.frame) if (n < 0) ok = false; if (!ok) continue;
+            Vector3 o, x, y, z; this->GuardFrame(g, ar_initial_node_positions.data(), o, x, y, z); auto rest = [&](int n) { const Vector3 d = ar_initial_node_positions[n] - o; return Vector3(d.dotProduct(x), d.dotProduct(y), d.dotProduct(z)); };
+            for (const char* sd : { "R", "L" })
+            {
+                const std::string p = rear ? std::string("ax_") + sd : std::string("h") + sd + "_"; const int in = id(p + (rear ? "I" : "AI")), out = id(p + (rear ? "O" : "AO")), low = rear ? in : id(p + "BL"), up = id(p + (rear ? "U" : "BU")); if (in < 0 || out < 0 || low < 0 || up < 0) continue;
+                for (int n : { in, out, low, up }) { bool had = false; for (auto const& q : g.hold) had = had || q.first == n; if (!had) g.hold.push_back({ n, rest(n) }); }
+                g.pairs.push_back({ in, out, rest(out) - rest(in) }); g.pairs.push_back({ low, up, rest(up) - rest(low) });
+            }
+            if (!g.hold.empty()) { m_guards.push_back(g); m_guard_state = 1; }
+        }
+    }
+    if (m_guard_state < 0) return;
+    for (Guard const& g : m_guards)
+    {
+        Vector3 o, x, y, z, v = Vector3::ZERO, back = Vector3::ZERO; for (int k = 0; k < 4; k++) v += ar_nodes[g.frame[k]].Velocity * 0.25f; this->GuardFrame(g, nullptr, o, x, y, z);
+        for (auto const& h : g.hold)
+        {
+            node_t& n = ar_nodes[h.first]; const Vector3 off = n.RelPosition - (o + x * h.second.x + y * h.second.y + z * h.second.z); const float d2 = off.squaredLength(); if (d2 < GUARD_REACH * GUARD_REACH) continue;
+            const float d = std::sqrt(d2); const Vector3 dir = off / d; const Vector3 f = dir * -Math::Clamp((d - GUARD_REACH) * 4.0e5f + (n.Velocity - v).dotProduct(dir) * 1500.f, 0.f, 60000.f); n.Forces += f; back -= f;
+        }
+        for (auto const& p : g.pairs)
+        {
+            node_t &a = ar_nodes[p.a], &b = ar_nodes[p.b]; const float len = p.rest.length(); const Vector3 dir = (x * p.rest.x + y * p.rest.y + z * p.rest.z) / len; const float c = (b.RelPosition - a.RelPosition).dotProduct(dir) / len; if (c > 0.58f) continue;
+            const Vector3 f = dir * Math::Clamp((0.58f - c) * len * 5.0e5f - (b.Velocity - a.Velocity).dotProduct(dir) * 900.f, 0.f, 40000.f); b.Forces += f; a.Forces -= f;
+        }
+        if (back != Vector3::ZERO) for (int k = 0; k < 4; k++) ar_nodes[g.frame[k]].Forces += back * 0.25f;
+    }
+}
+void Actor::GuardFrame(Guard const& g, Vector3 const* from, Vector3& o, Vector3& x, Vector3& y, Vector3& z) const
+{
+    Vector3 p[4]; for (int k = 0; k < 4; k++) p[k] = from ? from[g.frame[k]] : ar_nodes[g.frame[k]].RelPosition;
+    o = (p[0] + p[1] + p[2] + p[3]) * 0.25f; x = ((p[2] + p[3]) - (p[0] + p[1])).normalisedCopy(); z = (p[1] + p[3]) - (p[0] + p[2]); y = z.crossProduct(x).normalisedCopy(); z = x.crossProduct(y);
 }
 
 void Actor::CalcForceFeedback(bool doUpdate)
