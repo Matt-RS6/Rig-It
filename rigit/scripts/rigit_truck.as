@@ -299,7 +299,7 @@ string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 |
 /// The vehicle you are standing at: your own, or on the test level any of them
 BeamClass@ workTruck()
 {
-    return story ? actorById(truckId) : truckHere();
+    if (!story) return truckHere(); BeamClass@ y = yardTruck(); return @y != null ? y : actorById(truckId);
 }
 /// How far a place is from the body of a truck, seen from above: 0 = in it
 float offBody(Rig@ r, BeamClass@ t, vector3 p) { vector3 l = toTruck(t, p); float x = l.x < -1.f ? -1.f - l.x : l.x > r.tail() ? l.x - r.tail() : 0.f, z = abs(l.z) > 0.95f ? abs(l.z) - 0.95f : 0.f; return sqrt(x * x + z * z); }

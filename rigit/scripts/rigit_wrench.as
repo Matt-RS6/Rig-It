@@ -375,8 +375,8 @@ void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
     if (s == S_ENGINE) { Rig e; moveOver(r, e, s); @it.eng = e; dressItem(a); if (@t != null) { r.oil = r.water = 0.f; r.oilLife = 1.f; } } else r.kind[s] = "";
     if (s == S_TRANS && @t != null) { r.fluid = 0.f; it.fuel = r.clutch; }                      // the clutch goes along with it
     if (@t != null) refit(r); else { if (s == S_ENGINE) @info(stand).eng = null; dressItem(stand); }
-    game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f); carryId = a.getId();
-    if (heavy) { hoistAt = at; if (@stand != null) { vector3 x = stand.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; } else hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else say(upper1(name) + " off");
+    yardOff(r, a); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f); carryId = a.getId();
+    if (heavy) { hoistAt = at; if (@stand != null) { vector3 x = stand.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; } else hoistYaw = truckYaw(t); say("The " + name + " is on the hoist. Walk it where you want it"); } else if (!yardRig(r)) say(upper1(name) + " off");
 }
 void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
 {
@@ -385,7 +385,7 @@ void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
     if (mount) { @info(stand).eng = e; @r = e; }
     else if (s == S_ENGINE) { moveOver(e, r, s); r.oil = r.water = 0.f; r.oilLife = 1.f; }
     else { r.set(s, k, it.cond); r.c1[s] = it.c1; r.c2[s] = it.c2; r.dirt[s] = it.dirt; r.deco[s] = it.deco; if (s == S_TRANS) { r.fluid = 0.f; r.clutch = fuel > 0.f ? fuel : 1.f; } if (S_WHEEL.find(s) >= 0) r.psi[S_WHEEL.find(s)] = fuel; }
-    if (a.getId() == carryId) destroyCarried(); else dropItem(a.getId());
+    yardBack(r, a); if (a.getId() == carryId) destroyCarried(); else dropItem(a.getId());
     if (@t != null) { BeamClass@ n = refit(r); if (s == S_TANK && @n != null) setFuel(n, fuel); } else dressItem(stand);
     play("part_on", pos + fwd * 0.8f); if (KD_KG[kindOf(k)] > 60) play("drop_heavy", pickPos, 0.6f); game.log("[RigIt] fit: " + k + " in " + SL_ID[s] + (@stand != null ? " on the stand" : ""));
     if (mount) good("Bolted to the stand. Push it where you like"); else if (@t != null && s == S_ENGINE) good("Engine in. It needs " + qt(fluidCap(r, F_OIL)) + " of oil and " + qt(fluidCap(r, F_WATER)) + " of coolant");
