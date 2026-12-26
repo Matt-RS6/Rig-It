@@ -196,6 +196,15 @@ void LocalStorage::set(std::string key, const Ogre::Degree &value)
     saved = false;
 }
 
+std::string LocalStorage::pack(std::string prefix)
+{
+    std::string o; auto it = mSettingsPtr.find(sectionName); if (it == mSettingsPtr.end()) return o; for (auto const& l : *it->second) if (l.first.compare(0, prefix.size(), prefix) == 0) o += l.first.substr(prefix.size()) + "=" + l.second + "\n"; return o;
+}
+void LocalStorage::unpack(std::string const& text, std::string prefix)
+{
+    size_t at = 0; while (at < text.size()) { size_t e = text.find('\n', at); if (e == std::string::npos) e = text.size(); const std::string l = text.substr(at, e - at); at = e + 1; const size_t q = l.find('='); if (q != std::string::npos && q > 0) { setSetting(prefix + l.substr(0, q), l.substr(q + 1), sectionName); saved = false; } }
+}
+
 bool LocalStorage::saveDict()
 {
     if (this->saved)
@@ -251,7 +260,7 @@ void LocalStorage::eraseKey(std::string key)
 
 void LocalStorage::deleteAll()
 {
-    // SLOG("This feature is not available yet");
+    auto it = mSettingsPtr.find(sectionName); if (it != mSettingsPtr.end()) it->second->clear(); // Rig It
 }
 
 void LocalStorage::parseKey(std::string& key, std::string &section)

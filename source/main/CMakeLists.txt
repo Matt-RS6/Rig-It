@@ -158,6 +158,7 @@ set(SOURCE_FILES
         gui/panels/GUI_SimPerfStats.{h,cpp}
         gui/panels/GUI_SurveyMap.{h,cpp}
         network/CurlHelpers.{h,cpp}
+        network/Coop.{h,cpp}
         network/DiscordRpc.{h,cpp}
         network/Network.{h,cpp}
         network/OutGauge.{h,cpp}

@@ -127,6 +127,7 @@ int dutyLine = -1, trialsLine = -1;
 void showBoard(string title)
 {
     openMenu("board", title);
+    if (coopGuest && coopTitle != "") { menuNote = "The two of you already have a job."; menuLine("Give up this job", "no pay"); return; }
     if (job.type != J_NONE) { menuNote = "You already have a job: " + job.title() + " to " + dstName() + "."; menuLine("Give up this job", "no pay"); return; }
     menuNote = "Trucking " + stars(0) + "   Taxi " + stars(1) + "   Recovery " + stars(2) + "   Hazard " + stars(3) + "   Law " + stars(4);
     for (uint i = 0; i < board.length(); i++)
@@ -145,9 +146,11 @@ string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i <
 void boardChoice(int n)
 {
     if (job.type != J_NONE) { closeMenu(); failJob("Job dropped"); return; }
-    if (n == trialsLine && n >= 0) { openTrials(); return; } if (n == dutyLine) { closeMenu(); setDuty(!duty); return; } if (n >= int(board.length())) return;
+    if (coopGuest && coopTitle != "") { closeMenu(); game.coopSend("J\tdrop"); return; }
+    if (n == trialsLine && n >= 0) { openTrials(); return; } if (n == dutyLine) { closeMenu(); if (coopGuest) bad("Only the host can go on taxi duty"); else setDuty(!duty); return; } if (n >= int(board.length())) return;
     if (duty) { endFare(); waitTime = 0; }
     if (bedMissing(board[n].type) != "") { bad("That one needs a " + bedMissing(board[n].type) + " on the truck. The parts computer sells them"); return; }
+    if (coopGuest) { coopTake(board[n]); closeMenu(); boardSeed = -3; return; }
     job = board[n]; stage = 1; closeMenu(); boardSeed = -3;
     cargoIds.resize(0); timeLeft = 0; comfort = 1.f; riderIn = false; wreckId = -1; trailerId = -1; waitTime = 0;
     good("Job taken: " + job.title() + " to " + dstName()); startLawJob();
@@ -194,7 +197,13 @@ int cargoInZone(BeamClass@ t)
 }
 float cargoShape() { float s = 0; for (uint i = 0; i < cargoHealth.length(); i++) s += cargoHealth[i]; return cargoHealth.length() == 0 ? 1.f : s / cargoHealth.length(); }
 
+string jobTitle = "", jobSays = "";      // for the other half of a co-op game
 void updateJob(float dt)
+{
+    if (coopGuest) { if (coopTitle != "") { objTitle = coopTitle; objText = coopText; if (coopMark != "") mark(coopMarkAt, coopMark); } return; }        // the host's game runs the job
+    runJob(dt); jobTitle = objTitle; jobSays = objText;
+}
+void runJob(float dt)
 {
     if (job.type == J_NONE) { dutyFrame(actorById(truckId), dt); return; }
     BeamClass@ t = actorById(truckId); if (@t == null) return;

@@ -28,6 +28,7 @@
 #include "CacheSystem.h"
 #include "Collisions.h"
 #include "Console.h"
+#include "Coop.h"
 #include "DashBoardManager.h"
 #include "Engine.h"
 #include "GfxScene.h"
@@ -1105,7 +1106,8 @@ void GameContext::UpdateSimInputEvents(float dt)
     // Enter/exit truck - With a toggle delay
     if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_ENTER_OR_EXIT_TRUCK, 0.5f))
     {
-        if (this->GetPlayerActor() == nullptr) // no vehicle
+        if (App::GetCoop()->IsRiding()) App::GetCoop()->Ride(false); // Rig It: beside a friend
+        else if (this->GetPlayerActor() == nullptr) // no vehicle
         {
             // find the nearest vehicle
             float mindist = 1000.0;
@@ -1137,7 +1139,8 @@ void GameContext::UpdateSimInputEvents(float dt)
             }
             else if (mindist < 4.5) // Rig It: you have to be at the vehicle (was 20 m)
             {
-                if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startBoarding(nearest_actor);
+                if (App::GetCoop()->PartnerDrives(nearest_actor->ar_instance_id)) App::GetCoop()->Ride(true); // Rig It: the seat beside him
+                else { App::GetCoop()->Claim(); if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startBoarding(nearest_actor); }
             }
         }
         else // We're in a vehicle -> If moving slowly enough, get out

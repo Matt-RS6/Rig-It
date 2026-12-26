@@ -99,8 +99,8 @@ string coverDeed(int k) { string n = CV_NAME[k]; return CV_FLOOR[k] == 1 ? "Lay 
 
 // ---- sitting down
 bool sat = false; vector3 satFrom; float satFor = 0.f;
-void sitDown(vector3 seat, vector3 look) { sat = true; satFor = 0.f; satFrom = pos; float f = atan2(look.z, look.x); game.setPersonSitting(true, seat, f); game.setPersonRotation(radian(f)); tool = T_NONE; play("bed_down", pos, 0.2f); }
-void standUp(bool move = true) { if (!sat) return; sat = false; game.setPersonSitting(false, satFrom, 0.f); if (move) game.setPersonPosition(satFrom + vector3(0, 0.03f, 0)); }
+void sitDown(vector3 seat, vector3 look) { sat = true; satFor = 0.f; satFrom = pos; float f = atan2(look.z, look.x); game.setPersonSitting(true, seat, f); game.coopSit(true, seat, f); game.setPersonRotation(radian(f)); tool = T_NONE; play("bed_down", pos, 0.2f); }
+void standUp(bool move = true) { if (!sat) return; sat = false; game.setPersonSitting(false, satFrom, 0.f); game.coopSit(false, satFrom, 0.f); if (move) game.setPersonPosition(satFrom + vector3(0, 0.03f, 0)); }
 
 // ---- buying
 void furnBought(int i) { money -= thingCost(i); closet.insertLast(thingId(i)); play("cash"); saveSoon(); }

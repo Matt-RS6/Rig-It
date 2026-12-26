@@ -74,6 +74,8 @@ public:
 
     // removes a key and its associated value
     void eraseKey(std::string key);
+    std::string pack(std::string prefix);                       //!< Rig It: the keys that begin like this, as text
+    void unpack(std::string const& text, std::string prefix);   //!< and back, with something in front
 
     // Returns true if the key is set
     bool exists(std::string key);

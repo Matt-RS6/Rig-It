@@ -43,6 +43,7 @@
 #include "ChatSystem.h"
 #include "Collisions.h"
 #include "Console.h"
+#include "Coop.h"
 #include "CurlHelpers.h"
 #include "Engine.h"
 #include "GameContext.h"
@@ -675,6 +676,24 @@ bool GameScript::placeObject(const String& objectName, const String& instanceNam
     return App::GetGameContext()->GetTerrain()->getObjectManager()->placeObject(objectName, instanceName, pos, yaw);
 }
 
+// Rig It: co-op for two
+int GameScript::coopState() { Coop& c = *App::GetCoop(); return c.IsHosting() ? 1 : c.GetState() == Coop::GUEST ? 2 : c.HasFriend() ? 3 : 0; }
+bool GameScript::coopHost() { Coop& c = *App::GetCoop(); return c.StartHost(); }
+void GameScript::coopStop(std::string const& w) { Coop& c = *App::GetCoop(); c.Stop(w, false); }
+void GameScript::coopSend(std::string const& t) { Coop& c = *App::GetCoop(); c.SendText(t); }
+std::string GameScript::coopNext() { Coop& c = *App::GetCoop(); std::string t; c.TakeText(t); return t; }
+bool GameScript::coopWantsSave() { Coop& c = *App::GetCoop(); return c.WantsSave(); }
+void GameScript::coopSendSave(std::string const& s) { Coop& c = *App::GetCoop(); c.SendSave(s); }
+void GameScript::coopShare(int k, int a) { Coop& c = *App::GetCoop(); c.Share(k, a); }
+bool GameScript::coopIsMine() { Coop& c = *App::GetCoop(); return c.IsMine(); }
+void GameScript::coopClaim() { Coop& c = *App::GetCoop(); c.Claim(); }
+bool GameScript::coopRiding() { Coop& c = *App::GetCoop(); return c.IsRiding(); }
+int GameScript::coopFriend() { Coop& c = *App::GetCoop(); return c.PartnerMode(); }
+Ogre::Vector3 GameScript::coopFriendAt() { Coop& c = *App::GetCoop(); return c.PartnerAt(); }
+void GameScript::coopFriendLook(std::string const& l) { Coop& c = *App::GetCoop(); c.SetPartnerLook(l); }
+void GameScript::coopSit(bool on, const Ogre::Vector3& h, float f) { Coop& c = *App::GetCoop(); c.SetSeat(on ? 3 : 0, h, f); }
+std::string GameScript::coopCode() { Coop& c = *App::GetCoop(); return c.GetCode(); }
+std::string GameScript::coopNote() { Coop& c = *App::GetCoop(); return c.GetNote(); }
 static Interiors& Rooms() { return App::GetGameContext()->GetActorManager()->GetInteriors(); }
 int  GameScript::nearRoomDoor(const Vector3& pos, const Vector3& look) { return Rooms().NearDoor(pos, look); }
 int  GameScript::seenRoomDoor(const Vector3& person, const Vector3& eye, const Vector3& dir) { return Rooms().SeenDoor(person, eye, dir); }

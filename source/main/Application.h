@@ -621,6 +621,7 @@ enum VideoCamRole
 // Global variables
 // ------------------------------------------------------------------------------------------------
 
+class Coop;                                                          // Rig It
 namespace App {
 
 // App
@@ -870,6 +871,7 @@ Network*             GetNetwork();
 GameContext*         GetGameContext();
 OutGauge*            GetOutGauge();
 DiscordRpc*          GetDiscordRpc();
+Coop*                GetCoop();                                     // Rig It
 
 // Factories
 void CreateOverlayWrapper();

@@ -1,9 +1,11 @@
 // Rig It: what plugs into the game, first list: homes, furniture, stores, phone, trade. See rigit_feature.as. Included by rigit_game.as.
 #include "rigit_town.as"
 #include "rigit_furn.as"
+#include "rigit_coop.as"
 
 void listHome()
 {
     plug(TownName());
     plug(Furniture());
+    plug(CoOp());
 }

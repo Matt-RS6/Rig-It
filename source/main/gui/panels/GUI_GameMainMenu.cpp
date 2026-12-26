@@ -29,6 +29,7 @@
 #include <fmt/format.h>
 
 #include "Application.h"
+#include "Coop.h"
 #include "GameContext.h"
 #include "GUIManager.h"
 #include "GUIUtils.h"
@@ -214,6 +215,34 @@ void GameMainMenu::DrawSaves()
     ImGui::PopStyleVar(2);
 }
 
+void GameMainMenu::PlayFriend() { const std::string slot = App::GetCoop()->TakeSave(); if (!slot.empty()) { m_show_friend = false; this->PlaySave(slot, false); } }
+
+/// Rig It: co-op for two. The host plays his own game and hands out a code, the friend types it in
+void GameMainMenu::DrawFriend()
+{
+    Coop& c = *App::GetCoop(); const bool in_game = App::app_state->getEnum<AppState>() == AppState::SIMULATION; const int state = c.GetState(); const ImVec2 display = ImGui::GetIO().DisplaySize; const float line = ImGui::GetTextLineHeight(); const ImVec2 size(std::min(display.x - 40.f, line * 36.f), 0.f);
+    ImGui::SetNextWindowPos(ImVec2((display.x - size.x) * .5f, display.y * .28f)); ImGui::SetNextWindowSize(size); ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(12.f, 7.f)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18.f, 14.f));
+    ImGui::Begin(_LC("MainMenu", "Play with a friend"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove); const ImVec2 wide(line * 14.f, 0.f); bool back = false;
+    if (state == Coop::OFF)
+    {
+        ImGui::TextWrapped("%s", _LC("MainMenu", "Two people, one game: the same save, the same money, the same truck. The game belongs to whoever hosts it, and only he keeps the save.")); ImGui::Spacing();
+        if (in_game) { if (ImGui::Button(_LC("MainMenu", "Host this game"), wide)) c.StartHost(); }
+        else
+        {
+            if (!m_saves_known) this->RefreshSaves(); int last = -1; for (int i = 0; i < (int)m_saves.size(); i++) if (!m_saves[i].kept && (last < 0 || m_saves[i].slot == App::rigit_slot->getStr())) last = i;
+            if (last >= 0) { if (ImGui::Button(_LC("MainMenu", "Host my last game"), wide) && c.StartHost()) { this->PlaySave(std::string(m_saves[last].slot), false); m_show_friend = false; } ImGui::SameLine(); ImGui::TextDisabled("%s", _LC("MainMenu", "Another one? Load it, press Esc, then host")); } else ImGui::TextDisabled("%s", _LC("MainMenu", "To host, begin a game of your own first"));
+            ImGui::Spacing(); ImGui::Separator(); ImGui::Spacing(); ImGui::TextUnformatted(_LC("MainMenu", "Your friend's code")); ImGui::PushItemWidth(line * 14.f); const bool enter = ImGui::InputText("##code", m_friend_code, sizeof m_friend_code, ImGuiInputTextFlags_CharsUppercase | ImGuiInputTextFlags_EnterReturnsTrue); ImGui::PopItemWidth(); ImGui::SameLine();
+            if (ImGui::Button(_LC("MainMenu", "Paste"))) { const char* t = ImGui::GetClipboardText(); std::snprintf(m_friend_code, sizeof m_friend_code, "%s", t ? t : ""); } ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Join")) || enter) c.Join(m_friend_code);
+        }
+    }
+    else if (state == Coop::WAITING) { ImGui::TextUnformatted(_LC("MainMenu", "Your code")); ImGui::SameLine(); ImGui::TextColored(ImVec4(1.f, .78f, .25f, 1.f), "%s", c.GetCode().c_str()); ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Copy"))) ImGui::SetClipboardText(c.GetCode().c_str()); }
+    if (!c.GetNote().empty()) { ImGui::Spacing(); ImGui::TextWrapped("%s", c.GetNote().c_str()); } ImGui::Spacing();
+    if (state != Coop::OFF && ImGui::Button(state == Coop::JOINING ? _LC("MainMenu", "Cancel") : _LC("MainMenu", "Stop co-op"), wide)) c.Stop("Co-op ended", false);
+    if (state != Coop::OFF && state != Coop::JOINING) ImGui::SameLine();
+    if (state != Coop::JOINING && (ImGui::Button(_LC("MainMenu", "Back"), ImVec2(line * 7.f, 0.f)) || ImGui::IsKeyPressed(ImGui::GetKeyIndex(ImGuiKey_Escape)))) back = true; if (back) m_show_friend = false;
+    App::GetGuiManager()->RequestGuiCaptureKeyboard(true); ImGui::End(); ImGui::PopStyleVar(2);
+}
+
 void GameMainMenu::Draw()
 {
     if (!m_pending_slot.empty() && App::app_state->getEnum<AppState>() == AppState::MAIN_MENU)
@@ -225,6 +254,7 @@ void GameMainMenu::Draw()
         }
         return;
     }
+    if (m_show_friend) { this->DrawFriend(); return; }
     if (m_show_saves)
     {
         this->DrawSaves();
@@ -318,6 +348,7 @@ void GameMainMenu::DrawMenuPanel()
                 m_show_saves = true;
             }
 
+            if (HighlightButton(_LC("MainMenu", "Play with a friend"), btn_size, button_index++)) m_show_friend = true;
             if (HighlightButton(_LC("MainMenu", "Test level"), btn_size, button_index++))
             {
                 this->SetVisible(false);
@@ -343,6 +374,7 @@ void GameMainMenu::DrawMenuPanel()
                 this->SetVisible(false);
             }
             if (App::rigit_story->getBool() && HighlightButton(ImGui::GetTime() - m_kept_at < 2.5 ? _LC("MainMenu", "Saved") : _LC("MainMenu", "Save game"), btn_size, button_index++)) this->KeepSave(); // the game wrote its file when it was paused
+            if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Play with a friend"), btn_size, button_index++)) m_show_friend = true;
             if (App::rigit_story->getBool() && HighlightButton(_LC("MainMenu", "Load game"), btn_size, button_index++))
             {
                 m_saves_known = false; // the game saved itself when it was paused

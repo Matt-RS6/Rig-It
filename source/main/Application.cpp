@@ -30,6 +30,7 @@
 #include "CameraManager.h"
 #include "Console.h"
 #include "ContentManager.h"
+#include "Coop.h"
 #include "DiscordRpc.h"
 #include "GameContext.h"
 #include "GfxScene.h"
@@ -59,6 +60,7 @@ static CameraManager*       g_camera_manager = nullptr;
 static Console              g_console;
 static ContentManager       g_content_manager;
 static DiscordRpc           g_discord_rpc;
+static Coop                 g_coop;
 static GameContext          g_game_context;
 static GfxScene             g_gfx_scene;
 static GUIManager*          g_gui_manager = nullptr;
@@ -317,6 +319,7 @@ ScriptEngine*          GetScriptEngine       () { return g_script_engine; }
 GameContext*           GetGameContext        () { return &g_game_context; }
 OutGauge*              GetOutGauge           () { return &g_out_gauge; }
 DiscordRpc*            GetDiscordRpc         () { return &g_discord_rpc; }
+Coop*                  GetCoop               () { return &g_coop; }
 #if USE_SOCKETW
     Network*           GetNetwork            () { return &g_network; }
 #else

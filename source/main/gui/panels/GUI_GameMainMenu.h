@@ -36,6 +36,7 @@ namespace GUI {
 class GameMainMenu
 {
 public:
+    void PlayFriend();                              //!< Rig It: his save has arrived
     void             SwitchTest(float dt);         //!< Release check: RIGIT_SWITCHTEST="seconds save save menu ..." goes through saves and the menu by itself, the way the buttons do
     // This class implements hand-made keyboard focus - button count must be known for wrapping
     const float   WINDOW_WIDTH          = 200.f;
@@ -44,7 +45,7 @@ public:
     const ImVec2  BUTTON_PADDING        = ImVec2(4.f, 6.f);
 
     inline bool   IsVisible() const                { return m_is_visible; }
-    inline void   SetVisible(bool v)               { m_is_visible = v; m_kb_focus_index = -1; m_show_saves = false; m_saves_known = false; m_confirm_delete = -1; }
+    inline void   SetVisible(bool v)               { m_is_visible = v; m_kb_focus_index = -1; m_show_saves = m_show_friend = false; m_saves_known = false; m_confirm_delete = -1; }
     void          Draw();
     void          CacheUpdatedNotice();
 
@@ -66,6 +67,9 @@ private:
     std::string      FreeSlot() const;
     std::vector<SaveInfo> m_saves;                 //!< newest first
     bool             m_show_saves = false;
+    bool             m_show_friend = false;        //!< Rig It: co-op for two
+    char             m_friend_code[24] = {};
+    void             DrawFriend();
     double           m_kept_at = -100.0;           //!< when "Save game" was pressed last
     bool             m_saves_known = false;
     int              m_confirm_delete = -1;

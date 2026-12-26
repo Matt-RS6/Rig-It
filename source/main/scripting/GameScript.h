@@ -417,6 +417,24 @@ public:
     Ogre::Vector3 furnitureHigh(std::string const& piece);
     bool          furnitureFits(std::string const& piece, const Ogre::Vector3& at, float yaw);
     void          showFurniture(std::string const& piece, const Ogre::Vector3& at, float yaw, int state);
+    // Rig It: co-op for two, see network/Coop.h
+    int coopState();
+    bool coopHost();
+    void coopStop(std::string const& w);
+    void coopSend(std::string const& t);
+    std::string coopNext();
+    bool coopWantsSave();
+    void coopSendSave(std::string const& s);
+    void coopShare(int k, int a);
+    bool coopIsMine();
+    void coopClaim();
+    bool coopRiding();
+    int coopFriend();
+    Ogre::Vector3 coopFriendAt();
+    void coopFriendLook(std::string const& l);
+    void coopSit(bool on, const Ogre::Vector3& h, float f);
+    std::string coopCode();
+    std::string coopNote();
     Ogre::Vector3 toRoom(int room, const Ogre::Vector3& world);
     Ogre::Vector3 fromRoom(int room, const Ogre::Vector3& local);
     float         roomYaw(int room);

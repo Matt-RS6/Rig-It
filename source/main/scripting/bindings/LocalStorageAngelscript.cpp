@@ -82,6 +82,9 @@ void RoR::RegisterLocalStorage(asIScriptEngine *engine)
     r = engine->RegisterObjectMethod("LocalStorageClass", "bool reload()", asMETHOD(LocalStorage,loadDict), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
 
     r = engine->RegisterObjectMethod("LocalStorageClass", "bool exists(string &in) const", asMETHOD(LocalStorage,exists), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
+    r = engine->RegisterObjectMethod("LocalStorageClass", "void deleteAll()", asMETHOD(LocalStorage,deleteAll), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
+    r = engine->RegisterObjectMethod("LocalStorageClass", "string pack(string)", asMETHOD(LocalStorage,pack), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
+    r = engine->RegisterObjectMethod("LocalStorageClass", "void unpack(const string &in, string)", asMETHOD(LocalStorage,unpack), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
     r = engine->RegisterObjectMethod("LocalStorageClass", "void delete(string &in)",       asMETHOD(LocalStorage,eraseKey), asCALL_THISCALL); ROR_ASSERT( r >= 0 );
 
 }

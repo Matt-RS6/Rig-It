@@ -29,6 +29,7 @@
 #include "Collisions.h"
 #include "Console.h"
 #include "ContentManager.h"
+#include "Coop.h"
 #include "DiscordRpc.h"
 #include "ErrorUtils.h"
 #include "GameContext.h"
@@ -2013,6 +2014,7 @@ int main(int argc, char *argv[])
 #endif // USE_SOCKETW
 
             App::GetGuiManager()->GameMainMenu.SwitchTest(dt);
+            App::GetCoop()->Update(dt); App::GetGuiManager()->GameMainMenu.PlayFriend();       // Rig It: a friend's game
 
             // Process input events
             if (dt != 0.f)

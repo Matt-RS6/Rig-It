@@ -154,6 +154,7 @@ void startStory()
     moved = otherWorld = truckWent = playedOld = false;
     gLift = G_LIFT; gYaw = GARAGE_YAW; tidied = 0; listHomes();
     CVarClass@ slot = console.cVarFind("rigit_slot"); @db = LocalStorageClass(@slot != null && slot.getStr() != "" ? slot.getStr() : "rigit_story", "game", "Savegames");
+    coopAdopt(db); saveNo.deleteAll();
     CVarClass@ fresh = console.cVarFind("rigit_new_game");
     bool isNew = (@fresh != null && fresh.getBool()) || !db.exists("version");
     console.cVarSet("rigit_new_game", "false");
@@ -179,7 +180,7 @@ void startStory()
         for (int i = 0; i < n; i++)
         {
             string k = "item" + i; vector3 p = newPlace(db.getVector3(k + "pos")); string kind = newName(db.getString(k)); if (kind.findFirst("car_") == 0) continue;
-            ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond"));
+            ItemClass@ a = spawnItem(kind, p, db.getFloat(k + "yaw"), db.getFloat(k + "cond")); if (@a != null) saveNo.set("" + a.getId(), i);
             if (@a != null && db.exists(k + "seat") && db.getInt(k + "seat") >= 0) onSeat_.insertLast(OnSeat(a.getId(), -1, db.getInt(k + "seat"), 0.f));
             if (@a != null && isEngine(kind) && !db.exists("slot_head")) { @info(a).eng = wholeEngine(kind, info(a).cond); dressItem(a); }          // from when an engine was one piece
             if (@a != null && db.exists(k + "eng")) { @info(a).eng = unpackEngine(db.getString(k + "eng")); dressItem(a); }
@@ -244,12 +245,12 @@ void save()
     for (uint i = 0; i < rep.length(); i++) db.setInt("rep" + i, rep[i]);
     db.setString("mapShow", lgPack()); db.setInt("jobType", job.type); db.setInt("jobSrc", job.src); db.setString("jobHome", @jobHome() == null ? "none" : jobHome().id); db.setInt("jobDst", job.dst); db.setInt("jobCount", job.count); db.setString("jobCargo", job.cargo == "" ? "none" : job.cargo);
     db.setFloat("jobPay", job.pay); db.setFloat("jobLimit", job.limit); db.setFloat("jobLeft", timeLeft); db.setBool("jobFirst", job.first); db.setInt("jobStage", stage);
-    int n = 0; lvPool.resize(0);
+    int n = 0; lvPool.resize(0); saveNo.deleteAll();
     for (uint i = 0; i < things.length() && n < 160; i++)
     {
         string k = things[i].getKind(); if (cargoIds.find(things[i].getId()) >= 0 || isStationCan(things[i])) continue;
         vector3 p = things[i].getPosition();
-        string key = "item" + n; db.setString(key, k); if (leftUp(p)) p = upTower.at + vector3(0.5f, 0.3f + things[i].getHalfSize().y, 0); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
+        string key = "item" + n; db.setString(key, k); saveNo.set("" + things[i].getId(), n); if (leftUp(p)) p = upTower.at + vector3(0.5f, 0.3f + things[i].getHalfSize().y, 0); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
     saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); featuresSave(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setFloat("radioVol", radioVol); db.setBool("portOn", portOn); db.setFloat("portVol", portVol); db.setVector3("portAt", portAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);

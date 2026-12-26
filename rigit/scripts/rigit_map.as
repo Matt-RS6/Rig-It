@@ -431,6 +431,7 @@ void drawMini()
     takenA.resize(0); takenB.resize(0); numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
+    if (coopOn && game.coopFriend() >= 0) friendDot();
     mapCops(); arrow(vM, -1.5707963f, 13.f, color(1, 1, 1, 1));
     vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
@@ -474,4 +475,6 @@ void drawCompass()
     dl.AddTriangleFilled(c + vector2(0, -14) * U, c + vector2(-6, -23) * U, c + vector2(6, -23) * U, color(1, 1, 1, 0.95f));
     ImGui::End();
 }
+/// Your friend in a co-op game: a blue dot
+void friendDot() { vector2 c = toMap(v2(game.coopFriendAt())); float m = 9.f * U; c.x = clamp(c.x, vA.x + m, vB.x - m); c.y = clamp(c.y, vA.y + m, vB.y - m); dl.AddCircleFilled(c, 8.f * U, color(1, 1, 1, 1), 20); dl.AddCircleFilled(c, 6.f * U, color(0.20f, 0.62f, 1.f, 1), 20); }
 void edgePin(vector2 w, int cx, int cy, float s) { vector2 c = toMap(w); float m = s * 0.5f * U; c.x = clamp(c.x, vA.x + m, vB.x - m); c.y = clamp(c.y, vA.y + (cy == 1 ? s * U * 0.9f : m), vB.y - m); if (cy == 1) pin(cx, c, s); else icon(cx, cy, c, s); }
