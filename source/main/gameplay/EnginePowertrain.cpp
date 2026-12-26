@@ -93,7 +93,7 @@ void Engine::StepPowertrain(float dt, int doUpdate)
 
     PowertrainInput in;
     in.throttle = Math::Clamp(std::max(m_cur_acc, this->getPrimeMixture()), 0.f, 1.f);
-    in.brake = m_actor->ar_brake;
+    in.brake = m_actor->ar_brake; in.cruise = m_actor->isCruising() && m_actor->cc_alone;
     in.clutch = Math::Clamp(m_clutch_pedal, 0.f, 1.f);
     in.contact = m_contact; in.starter = m_starter;
     in.may_run = m_fuel > 0.f && !m_start_blocked;

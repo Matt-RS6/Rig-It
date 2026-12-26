@@ -51,6 +51,7 @@ struct PowertrainInput
     float wheel_inertia = 6.f;   //!< all driven wheels together
     float road_speed = 0.f;      //!< m/s, air through the radiator
     float ambient = 20.f;
+    bool  cruise = false;        //!< the cruise control works the pedal: hang on to the gear
     float extra_load = 0.f;      //!< N*m on the crank: winch and boom hydraulics
 };
 

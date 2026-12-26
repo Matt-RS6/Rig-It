@@ -61,6 +61,7 @@ void Actor::UpdateCruiseControl(float dt)
     if (ar_engine->getGear() != 0 && App::GetInputEngine()->getEventValue(EV_TRUCK_MANUAL_CLUTCH) > 0.05f)
         return;
 
+    cc_alone = App::GetInputEngine()->getEventValue(EV_TRUCK_ACCELERATE) < 0.1f; // Rig It
     float acc = ar_engine->getAccToHoldRPM();
 
     if (ar_engine->getGear() > 0)
