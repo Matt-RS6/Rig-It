@@ -1,5 +1,18 @@
 ## Next: 0.5
 
+### The phone
+- **BACKSPACE takes out your phone.** Calls, messages, parts, the map, a camera, the Market and your garage are all in it. It replaces the old call menu
+- **Order parts from anywhere.** A van brings them to whichever of your garages is nearest
+- **911** sends a police car, an ambulance or a fire truck to you. The ambulance patches you up on the spot, the fire truck cools down an engine that boils over. Don't call for nothing
+- Messages: when the fair, the truck show and the auction are on, when a delivery has arrived, and work that pays better than the board
+- The camera has a zoom, and its photos have nothing written over them. They land in your screenshots folder
+
+### Trade
+- **Own as many vehicles as you like.** They stay where you park them. Get into one and it's the truck you drive
+- **Dealers** in Ashburn, Westfield, Northshore, Fairhaven, Southport and Redfield: new and used, with test drives and trade-ins. Different ones every day
+- **The Market** on your phone: private sellers all over the island. Go and look, haggle, and look closely, because not all of them tell you what's wrong with it. Put your own up for sale there, too
+- **The auction**, Sundays from 9 to 11 at the Redfield depot. Others bid as well, and they have budgets
+
 ### Co-op
 - **Three can play.** The host passes everything on, the bench seats all of you, and each of you can pick a name
 - **Traffic, passers-by and police are the same for everyone**, and so are the signals at the crossings
