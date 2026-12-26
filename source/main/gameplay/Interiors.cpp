@@ -613,6 +613,7 @@ void Interiors::SetRoomLight(int room, bool on)
     for (LiveUnit& u : l->units) if (u.unit == room && u.built) { App::GetGfxScene()->GetSceneManager()->destroyManualObject(u.room); u.room = nullptr; this->ModelRoom(*l, u); this->ModelOwn(u); u.node->setVisible(u.shown); }
 }
 
+float Interiors::CeilingAt(int room, Vector3 const& w) const { const int k = this->PartAt(room, w); if (k < 0) return 0.f; auto const& r = m_plans[m_units[room].plan].rooms[k]; return w.y - this->ToRoom(room, w).y + (r[5] + r[4]) * .01f; }
 int Interiors::PartAt(int room, Vector3 const& w) const { if (room < 0 || room >= (int)m_units.size()) return -1; const Vector3 q = this->ToRoom(room, w); return RoomIn(m_plans[m_units[room].plan], q.x, q.y + .3f, q.z); }
 void Interiors::SetCovers(int room, std::string const& list)
 {

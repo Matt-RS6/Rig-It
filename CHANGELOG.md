@@ -21,8 +21,11 @@
 
 ### Junk yards and the workbench
 - **Six junk yards** with a new row of wrecks every day. Walk the row, take off what you need with the wrench, pay at the gate. Leaving without paying gets expensive
-- **The workbench** in your first garage cleans parts and restores worn ones for the price of the material. The more you do, the better they get
+- **The workbench** in your first garage, or one from the furniture store, cleans parts and restores worn ones for the price of the material. The more you do, the better they get
 - Dealers and junk yards are listed on the Market page, with the way there
+
+### Homes
+- **Ceiling lamps, ceiling fans, kitchen sinks and bathroom sinks** in the furniture stores. Lamps and fans hang wherever you hold them up
 
 ### Work
 - New jobs: frozen food against the clock, a cooler for the hospital in a hurry, night freight that pays more

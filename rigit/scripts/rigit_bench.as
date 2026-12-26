@@ -3,15 +3,17 @@
 
 class Workbench : Feature
 {
-    int done = 0, item = -1, job_ = 0; float left = 0.f, whole = 1.f, to = 0.f; bool eWas = false;      // job_: 0 nothing, 1 cleaning, 2 restoring
+    int done = 0, item = -1, job_ = 0; float left = 0.f, whole = 1.f, to = 0.f; bool eWas = false, own_ = false; vector3 spot;      // own_: the bench you bought, not the one in the first garage. job_: 0 nothing, 1 cleaning, 2 restoring
     Workbench() { id = "bench"; }
     void leave() override { item = -1; job_ = 0; done = 0; }
     bool busy() override { return job_ != 0; }
-    vector3 top() { return garagePoint(-8.55f, -1.5f, 0.97f); }
+    vector3 top() { return own_ ? spot : garagePoint(-8.55f, -1.5f, 0.97f); }
+    /// The one you stand at: the old one in the first garage, or one from the furniture store
+    bool atBench() { own_ = false; if (flat(pos, top()) < 2.0f && on(top(), 0.75f)) return true; if (@nest == null || nestRoom < 0) return false; int i = game.seenFurniture(nestRoom, pos, game.getCameraPosition(), game.getCameraDirection(), 2.3f); if (i < 0 || i >= int(nest.s.length()) || !isA(nest.s[i].k, "homebench")) return false; for (float r = 0.5f; r < 1.5f; r += 0.1f) { vector3 c = pos + fwd * r; float y = game.surfaceBelow(vector3(c.x, pos.y + 1.05f, c.z)); if (abs(y - pos.y - 0.92f) < 0.06f) { spot = vector3(c.x, y + 0.01f, c.z) + fwd * 0.12f; own_ = true; return true; } } return false; }
     float best() { return min(0.97f, 0.80f + 0.01f * done); }
     bool takes(string k) { return kindOf(k) >= 0 && !heavyKind(k) && !isTire(k) && !isWheel(k) && k != "pads" && k.findFirst("battery") != 0 && k.findFirst("glass") < 0; }
     int cost(Item@ it, float goal) { return max(3, int(kindCost(it.kind) * max(0.f, goal - it.cond) * 0.34f + 0.5f)); }
-    void offers(BeamClass@ t) override { if (@me != null || job_ != 0 || flat(pos, top()) > 2.0f || !on(top(), 0.75f)) return; ItemClass@ c = carried(); if (@c == null || !takes(info(c).kind)) return; Item@ it = info(c); offer("bench:put", it.cond < best() - 0.02f || it.dirt > 0.04f ? "Work on the " + itemTitle(it.kind) + " (" + pct(it.cond) + ")" : "Look at the " + itemTitle(it.kind), 0.1f); }
+    void offers(BeamClass@ t) override { if (@me != null || job_ != 0) return; ItemClass@ c = carried(); if (@c == null || !takes(info(c).kind) || !atBench()) return; Item@ it = info(c); offer("bench:put", it.cond < best() - 0.02f || it.dirt > 0.04f ? "Work on the " + itemTitle(it.kind) + " (" + pct(it.cond) + ")" : "Look at the " + itemTitle(it.kind), 0.1f); }
     void action(string what, BeamClass@ t) override
     {
         ItemClass@ c = carried(); if (@c == null) return; Item@ it = info(c); item = c.getId(); openMenu("bench", "WORKBENCH"); float g = best(), half = min(g, it.cond + (g - it.cond) * 0.5f); menuNote = upper1(itemTitle(it.kind)) + ", " + pct(it.cond) + (it.dirt > 0.04f ? ", dirty" : "") + ".\nYour hands get a part back to " + pct(g) + (g < 0.97f ? ". They get better with every one" : "") + "."; if (it.dirt > 0.04f) menuLine("Clean it", "free"); if (it.cond < g - 0.02f) { if (it.cond < g - 0.16f) menuLine("Patch it up to " + pct(half), cash(cost(it, half))); menuLine("Restore it to " + pct(g), cash(cost(it, g))); } if (menuItems.length() == 0) menuNote += "\nNothing left to do on this one."; menuLine("Leave it");

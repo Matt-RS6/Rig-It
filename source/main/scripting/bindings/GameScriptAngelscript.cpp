@@ -249,6 +249,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 wallAhead(int, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, wallAhead), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 wallAheadOut()", asMETHOD(GameScript, wallAheadOut), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setRoomCovers(int, const string &in)", asMETHOD(GameScript, setRoomCovers), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "float roomCeiling(int, vector3 &in)", asMETHOD(GameScript, roomCeiling), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int roomPartAt(int, vector3 &in)", asMETHOD(GameScript, roomPartAt), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 seenSeat(vector3 &in, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, seenSeat), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 seenSeatLook()", asMETHOD(GameScript, seenSeatLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);

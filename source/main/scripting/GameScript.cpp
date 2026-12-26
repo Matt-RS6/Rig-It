@@ -721,6 +721,7 @@ float GameScript::roomYaw(int r) { return Rooms().RoomYaw(r); }
 int  GameScript::addHomeRoom(std::string const& kind, const Vector3& at, float yaw) { return Rooms().AddHome(kind, at, yaw); }
 std::string GameScript::furnitureLike(std::string const& kind, int nth) { return Rooms().FurnitureLike(kind, nth); }
 void GameScript::setRoomCovers(int r, std::string const& l) { Rooms().SetCovers(r, l); }
+float GameScript::roomCeiling(int r, const Vector3& w) { return Rooms().CeilingAt(r, w); }
 int  GameScript::roomPartAt(int r, const Vector3& w) { return Rooms().PartAt(r, w); }
 void GameScript::setRoomLight(int r, bool on) { Rooms().SetRoomLight(r, on); }
 static Vector3 s_seat_look = Vector3::UNIT_X, s_wall_out = Vector3::UNIT_X;

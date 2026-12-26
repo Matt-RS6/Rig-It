@@ -57,6 +57,7 @@ void askFurnished(string what, float price)
 // ---- the piece in your hands
 string held = ""; float heldYaw = 0.f, heldOut = 1.6f, heldTap = 0.f; vector3 heldAt; bool heldOk = false, heldFrom = false, handsSaid = false; int heldKey = 0; vector3 heldRim;
 bool hangs(string k) { return game.furnitureLow(k).y > 1.f; }
+bool onCeiling(string k) { return isA(k, "ceil_"); }
 void holdPiece(string k, float yaw)
 {
     held = k; vector3 a = game.furnitureLow(k), b = game.furnitureHigh(k); heldYaw = yaw; heldOut = clamp(1.0f + (b.z - a.z) * 0.5f, 1.2f, 2.4f); heldTap = 0.f; heldKey = 0; tool = T_NONE; console.cVarSet("rigit_hands", "true"); play("pick", pos); handsSaid = false;
@@ -70,7 +71,11 @@ void heldFrame(float dt)
     vector3 eye = game.getCameraPosition(), look = game.getCameraDirection(), lo = game.furnitureLow(held), hi = game.furnitureHigh(held);
     int d = (inputs.isKeyDown(KC_Z) ? 1 : 0) - (inputs.isKeyDown(KC_X) ? 1 : 0); if (d != 0) { if (heldKey != d) { heldYaw += d * 15.f; heldTap = 0.35f; } else { heldTap -= dt; if (heldTap <= 0.f) { heldTap = 0.06f; heldYaw += d * 15.f; } } } heldKey = d;
     float wh = ImGui::GetMouseWheel(); if (wh != 0.f) heldOut = clamp(heldOut + (wh > 0.f ? 0.15f : -0.15f), 0.7f, 3.6f);
-    if (hangs(held))
+    if (onCeiling(held))
+    {
+heldOk = false; heldAt = pos + fwd * heldOut + vector3(0, 0.1f, 0); for (float r = heldOut; r > -0.3f && !heldOk; r -= 0.06f) { vector3 c = pos + fwd * r; float top = game.roomCeiling(nestRoom, vector3(c.x, pos.y + 0.2f, c.z)); if (top < 1.f) continue; heldAt = vector3(c.x, top - hi.y - 0.004f, c.z); heldOk = game.furnitureFits(held, heldAt, heldYaw); }
+    }
+    else if (hangs(held))
     {
         vector3 w = game.wallAhead(nestRoom, eye, look, 4.f); heldOk = w.length() > 0.5f; if (heldOk) { vector3 o = game.wallAheadOut(); heldYaw = atan2(o.x, o.z) * 57.29578f; heldAt = w + o * 0.004f - vector3(0, (lo.y + hi.y) * 0.5f, 0); float fl = pos.y; if (heldAt.y + lo.y < fl + 0.1f) heldAt.y = fl + 0.1f - lo.y; heldOk = game.furnitureFits(held, heldAt + o * 0.03f, heldYaw); } else heldAt = pos + fwd * 1.2f;
     }
@@ -160,7 +165,7 @@ class Furniture : Feature
         if (held != "")
         {
             string c = game.seenRoomPiece(nestRoom, pos, eye, look, 2.2f); if (isA(c, "closet") || isA(c, "flight ")) { offer("furn:stow", "Put the " + furnSmall(held) + " in the closet", 0.f); return; }
-            if (heldOk) offer("furn:put", hangs(held) ? "Hang it here" : "Put the " + furnSmall(held) + " here", 0.f); sideHint = (heldOk ? "" : hangs(held) ? "Look at a wall    " : "Not enough room here    ") + (hangs(held) ? "Q: into the closet" : "Wheel: closer or farther    Z X: turn    Q: into the closet"); if (inputs.isKeyDownValueBounce(KC_Q, 0.4f)) { say("Back in the closet"); dropHeld(true); saveSoon(); } return;
+            if (heldOk) offer("furn:put", hangs(held) ? "Hang it here" : "Put the " + furnSmall(held) + " here", 0.f); sideHint = (heldOk ? "" : onCeiling(held) ? "No room up there    " : hangs(held) ? "Look at a wall    " : "Not enough room here    ") + (hangs(held) && !onCeiling(held) ? "Q: into the closet" : "Wheel: closer or farther    Z X: turn    Q: into the closet"); if (inputs.isKeyDownValueBounce(KC_Q, 0.4f)) { say("Back in the closet"); dropHeld(true); saveSoon(); } return;
         }
         if (cover != "")
         {

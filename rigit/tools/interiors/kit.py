@@ -7,7 +7,7 @@ COL = dict(white=(.90,.90,.87), cream=(.86,.80,.68), beige=(.78,.70,.58), grey=(
 NAMES = list(COL); GLOW = {'lamp', 'screen'}
 TEX = dict(steel='metal', chrome='metal', copper='metal', gold='metal', oak='wood', pine='wood', walnut='wood', brick='concrete', red='cloth', orange='cloth', green='cloth', dgreen='cloth', olive='cloth', teal='cloth', blue='cloth', navy='cloth', purple='cloth', pink='cloth', rose='cloth', beige='cloth', tan='cloth', sheet='cloth', pillow='cloth', leaf='leaf', soil='carpet', hay='carpet', concrete='concrete', rubber='rubber', paper='paper', bread='concrete')
 # what can be bought, carried and put anywhere
-MOVABLE = {'sofa', 'armchair', 'coffee_table', 'tv', 'rug', 'bookshelf', 'floor_lamp', 'plant', 'dining', 'fridge', 'stove', 'washer', 'bed2', 'bed1', 'nightstand', 'wardrobe', 'dresser', 'desk', 'picture', 'coats', 'boxes', 'piano', 'pool', 'jukebox', 'stool', 'cafe_table', 'bench', 'guitars', 'chair'}
+MOVABLE = {'sofa', 'armchair', 'coffee_table', 'tv', 'rug', 'bookshelf', 'floor_lamp', 'plant', 'dining', 'fridge', 'stove', 'washer', 'bed2', 'bed1', 'nightstand', 'wardrobe', 'dresser', 'desk', 'picture', 'coats', 'boxes', 'piano', 'pool', 'jukebox', 'stool', 'cafe_table', 'bench', 'guitars', 'chair', 'ceil_lamp', 'ceil_fan', 'sinkunit', 'vanity', 'homebench'}
 # where somebody sits: x, height of the seat, z, and which way (0 to the front, then quarter turns)
 _D = [(x, .46, z, a) for x, z, a in ((-.36, -.62, 0), (.36, -.62, 0), (-.36, .62, 2), (.36, .62, 2))]
 SEATS = dict(sofa=[(-.55, .54, .42, 0), (0, .54, .42, 0), (.55, .54, .42, 0)], armchair=[(0, .54, .42, 0)], dining=_D, desk=[(.15, .46, .85, 2)], bed2=[(-.62, .56, 1.3, 3), (.62, .56, 1.3, 1)], bed1=[(-.32, .56, 1.1, 3), (.32, .56, 1.1, 1)], chair=[(0, .46, 0, 0)], stool=[(0, .76, 0, 0)], bench=[(-.4, .45, 0, 0), (.4, .45, 0, 0)], seats=[(-1.02+i*.51+.24, .48, .28, 0) for i in range(4)], pew=[(x, .45, .02, 0) for x in (-1.4, -.7, .7, 1.4)], cafe_table=[(-.62, .46, 0, 1), (.62, .46, 0, 3)], barber=[])
@@ -434,3 +434,25 @@ def shelving(g):
 @piece()
 def cellbars(g): [g.box('dark', -1.25+k*.13, -1.225+k*.13, 0, 2.6, 0, .025, skip='ud') for k in range(20)]; [g.box('dark', -1.27, 1.27, y, y+.05, -.01, .035) for y in (.02, 1.05, 2.1)]; g.solid(-1.27, 1.27, 0, 2.6, -.02, .05)
 if __name__ == '__main__': print(len(KIT), 'pieces,', sum(len(k['q']) for k in KIT.values())*2, 'triangles;', 'largest', sorted(((len(k['q'])*2, n) for n, k in KIT.items()), reverse=True)[:8])
+# ---------------------------------------------------------------- what the home store sells beside furniture. ceil_: hangs from the ceiling, its top is where that is
+@piece(mid=True, var=4)
+def ceil_lamp(g, r):
+    v = g.v
+    if v == 0: g.bar('white', 0, 0, 2.37, 2.40, .17, 12); g.bar('lamp', 0, 0, 2.28, 2.37, .15, 12)
+    elif v == 1: g.bar('dark', 0, 0, 2.38, 2.40, .07, 8); g.bar('dark', 0, 0, 1.98, 2.38, .008, 4); g.bar('dgreen', 0, 0, 1.86, 1.98, .19, 12); g.bar('lamp', 0, 0, 1.845, 1.86, .15, 12)
+    elif v == 2: g.box('dark', -.45, .45, 2.37, 2.40, -.04, .04); [(g.bar('chrome', x, 0, 2.26, 2.37, .012, 5), g.bar('lamp', x, 0, 2.14, 2.26, .06, 8)) for x in (-.36, 0, .36)]
+    else:
+        g.bar('gold', 0, 0, 2.38, 2.40, .08, 8); g.bar('gold', 0, 0, 1.96, 2.38, .012, 5); g.bar('gold', 0, 0, 1.92, 1.98, .05, 8)
+        for i in range(6): a = i*math.pi/3; x, z = .30*math.cos(a), .30*math.sin(a); [g.box('gold', x*t-.012, x*t+.012, 1.94, 1.96, z*t-.012, z*t+.012) for t in (.25, .4, .55, .7, .85, 1.)]; g.bar('white', x, z, 1.96, 2.03, .014, 5); g.bar('lamp', x, z, 2.03, 2.08, .018, 5)
+@piece(mid=True, var=2)
+def ceil_fan(g, r):
+    c, m = (('walnut', 'gold'), ('white', 'chrome'))[g.v]; g.bar(m, 0, 0, 2.37, 2.40, .07, 8); g.bar(m, 0, 0, 2.20, 2.37, .014, 5); g.bar(m, 0, 0, 2.08, 2.20, .10, 10); g.bar('lamp', 0, 0, 1.97, 2.08, .085, 10)
+    for i in range(5):
+        a = i*2*math.pi/5+.2; ca, sa = math.cos(a), math.sin(a); P = lambda u, v, y: (u*ca-v*sa, y, u*sa+v*ca); top, low = [P(u, v, 2.155) for u, v in ((.12, -.05), (.62, -.075), (.62, .075), (.12, .05))], [P(u, v, 2.14) for u, v in ((.12, -.05), (.62, -.075), (.62, .075), (.12, .05))]
+        g.quad(c, *top[::-1]); g.quad(c, *low); [g.quad(c, low[j], low[(j+1) % 4], top[(j+1) % 4], top[j]) for j in range(4)]; [g.quad(c, top[j], top[(j+1) % 4], low[(j+1) % 4], low[j]) for j in range(4)]
+@piece(var=2)
+def sinkunit(g, r): c, t = (('white', 'dgrey'), ('oak', 'white'))[g.v]; g.box(c, -.60, .60, .08, .88, 0, .58, True); g.box('dark', -.58, .58, 0, .08, .04, .52); g.box(t, -.62, .62, .88, .92, 0, .62); [g.box('chrome', x-.05, x+.05, .60, .62, .58, .60) for x in (-.15, .15)]; g.box('dark', -.004, .004, .12, .84, .58, .583); g.box('steel', -.34, .34, .921, .925, .10, .50); g.box('grey', -.30, .30, .925, .928, .14, .46); g.box('chrome', -.02, .02, .925, 1.18, .04, .08); g.box('chrome', -.015, .015, 1.16, 1.19, .06, .26); [g.box('chrome', x-.03, x+.03, .925, .96, .04, .08) for x in (-.12, .12)]
+@piece(var=2)
+def vanity(g, r): c = ('white', 'walnut')[g.v]; g.box(c, -.45, .45, .06, .80, 0, .48, True); g.box('dark', -.43, .43, 0, .06, .04, .42); g.box('white', -.47, .47, .80, .85, 0, .52); g.box('sky', -.26, .26, .851, .854, .12, .42); g.box('chrome', -.018, .018, .85, .99, .05, .085); g.box('chrome', -.014, .014, .97, .99, .06, .20); g.box('dark', -.004, .004, .10, .76, .48, .483); g.box(c, -.42, .42, 1.12, 1.88, 0, .02); g.box('mirror', -.38, .38, 1.16, 1.84, .02, .025)
+@piece()
+def homebench(g): workbench.__wrapped__(g) if hasattr(workbench, '__wrapped__') else workbench(g)

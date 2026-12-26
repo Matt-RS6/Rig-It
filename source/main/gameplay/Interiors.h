@@ -83,6 +83,7 @@ public:
     std::string   FurnitureLike(std::string const& kind, int nth) const;        //!< what stands in the nth plan of this kind
     void          SetRoomLight(int room, bool on);
     void          SetCovers(int room, std::string const& list);         //!< new walls and floors, "which wall floor;" for each of its rooms that has some, - = as it was
+    float         CeilingAt(int room, Ogre::Vector3 const& world) const;   //!< how high the ceiling over this place is, in the world; 0 = none
     int           PartAt(int room, Ogre::Vector3 const& world) const;   //!< which of its rooms that is, -1 = none
     Ogre::Vector3 SeatAt(Ogre::Vector3 const& person, Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach, Ogre::Vector3& look) const;       //!< a place to sit under the crosshair and which way one looks from there; zero = none
 

@@ -7,9 +7,10 @@ from atlas import T as SKIN
 from plan import SURF, STEX
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', '..')
 # piece: name, price, shelf of the store
-CAT = ['Living room', 'Bedroom', 'Dining', 'Kitchen', 'Light and green', 'Walls and floors', 'Fun']
+CAT = ['Living room', 'Bedroom', 'Dining', 'Kitchen and bath', 'Light and green', 'Walls and floors', 'Fun and work']
 SHOP = dict(sofa=('Sofa', 240, 0), armchair=('Armchair', 130, 0), coffee_table=('Coffee table', 60, 0), tv=('Television', 180, 0), bookshelf=('Bookshelf', 90, 0), coats=('Coat rack', 40, 0), desk=('Desk and chair', 150, 0), boxes=('Moving boxes', 5, 0), bed2=('Double bed', 300, 1), bed1=('Single bed', 180, 1), nightstand=('Nightstand', 45, 1), wardrobe=('Wardrobe', 210, 1), dresser=('Dresser', 160, 1),
-    dining=('Dining table, four chairs', 220, 2), cafe_table=('Small table, two chairs', 110, 2), chair=('Chair', 35, 2), stool=('Bar stool', 30, 2), bench=('Bench', 60, 2), fridge=('Refrigerator', 380, 3), stove=('Stove', 320, 3), washer=('Washing machine', 290, 3), floor_lamp=('Floor lamp', 35, 4), plant=('Plant', 20, 4), picture=('Picture', 25, 5), rug=('Rug', 70, 5), piano=('Piano', 900, 6), pool=('Pool table', 1200, 6), jukebox=('Jukebox', 1500, 6), guitars=('Guitars on the wall', 250, 6))
+    dining=('Dining table, four chairs', 220, 2), cafe_table=('Small table, two chairs', 110, 2), chair=('Chair', 35, 2), stool=('Bar stool', 30, 2), bench=('Bench', 60, 2), fridge=('Refrigerator', 380, 3), stove=('Stove', 320, 3), washer=('Washing machine', 290, 3), floor_lamp=('Floor lamp', 35, 4), plant=('Plant', 20, 4), picture=('Picture', 25, 5), rug=('Rug', 70, 5), piano=('Piano', 900, 6), pool=('Pool table', 1200, 6), jukebox=('Jukebox', 1500, 6), guitars=('Guitars on the wall', 250, 6),
+    ceil_lamp=('Ceiling lamp', 45, 4), ceil_fan=('Ceiling fan', 85, 4), sinkunit=('Kitchen sink', 190, 3), vanity=('Bathroom sink and mirror', 170, 3), homebench=('Workbench', 220, 6))
 W, H = 192, 160; S = 3
 def picture(q):
     P = np.array([p for _, f in q['q'] for p in f]); lo, hi = np.array(q['lo']), np.array(q['hi']); c = (lo+hi)/2; a, e = math.radians(-32), math.radians(24); ca, sa, ce, se = math.cos(a), math.sin(a), math.cos(e), math.sin(e)
