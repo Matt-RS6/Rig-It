@@ -20,7 +20,7 @@ bool kindOfWater(vector3 p, int &out kind, float &out y)
 string fishWord(int k, uint n) { return FISH[k].split("|")[n]; }
 /// What sports stores have for it, see goodsOf()
 void fishGoods(Goods@ g) { Fishing@ f = theFishing; for (int i = 1; i <= 3; i++) if (@f == null || f.rod < i) g.deed("fish:rod" + i, ROD_NAME[i] + ", holds fish up to " + int(ROD_HOLDS[i]) + " lb", ROD_COST[i]); g.deed("fish:bait0", "Worms, box of 12", 4); g.deed("fish:bait1", "Lures, 3 of them", 11); g.deed("fish:bait2", "Cut bait, 8 pieces", 7); if (@f != null && !f.cooler) g.deed("fish:cooler", "Cooler, room for 12 fish", 35); }
-bool fishBuy(string k) { if (k.findFirst("fish:") != 0 || @theFishing == null) return false; theFishing.bought(k.substr(5)); return true; }
+bool fishBuy(string k) { if (k.findFirst("fish:") != 0 || @theFishing == null) return false; theFishing.bought(k.substr(5)); openGoods(shopRoom); return true; }
 bool buysFish(string room, string kind) { return room == "BUTCHER" || room == "GROCERY" || room == "DINER" || kind == "diner" || kind == "market"; }
 Fishing@ theFishing = null;
 
@@ -105,7 +105,7 @@ class Fishing : Feature
     void page(Phone@ p)
     {
         int n = 0; for (uint i = 0; i < count.length(); i++) if (count[i] > 0) n++; p.title("Fish log"); p.words(n + " of " + FISH.length() + " species. " + (rod == 0 ? "Rods and bait are sold in sports stores." : ROD_NAME[rod] + ". Worms " + baits[0] + ", lures " + baits[1] + ", cut bait " + baits[2] + ".") + (kept.length() > 0 ? "\nIn the " + (cooler ? "cooler" : "bag") + ": " + kept.length() + ", worth " + cash(value()) : ""));
-        for (int w = 0; w < 3; w++) { p.head(w == 0 ? "Rivers" : w == 1 ? "Lakes" : "Ocean shore"); for (uint i = 0; i < FISH.length(); i++) { array<string>@ f = FISH[i].split("|"); if (f[1] != (w == 0 ? "r" : w == 1 ? "l" : "s")) continue; bool have = count[i] > 0; float y0 = p.Y; p.row("            " + (have ? f[0] : "Not caught yet"), "              " + (have ? "Biggest " + pounds(best[i]) + ", caught " + count[i] : hint(f)), "", false); picture(p.A + vector2(56, y0 + 34) * U, 58.f, have ? f[9] : "3a4249,4a535b"); } }
+        for (int w = 0; w < 3; w++) { p.head(w == 0 ? "Rivers" : w == 1 ? "Lakes" : "Ocean shore"); for (uint i = 0; i < FISH.length(); i++) { array<string>@ f = FISH[i].split("|"); if (f[1] != (w == 0 ? "r" : w == 1 ? "l" : "s")) continue; bool have = count[i] > 0; float y0 = p.Y; p.row(have ? f[0] : "Not caught yet", have ? "Biggest " + pounds(best[i]) + ", caught " + count[i] : hint(f), "", have); picture(p.A + vector2(346, y0 + 32) * U, 62.f, have ? f[9] : "3a4249,4a535b"); } }
     }
     string hint(array<string>@ f) { string t = f[2] == "a" ? "any time" : f[2].findFirst("e") >= 0 ? "mornings and evenings" : f[2] == "n" ? "at night" : "by day"; return "Bites " + t; }
     void picture(vector2 c, float w, string cols) { array<string>@ k = cols.split(","); color a = rgb(int(parseInt(k[0], 16))), b = rgb(int(parseInt(k[1], 16))); w *= U; dl.AddTriangleFilled(c + vector2(w * 0.26f, 0), c + vector2(w * 0.52f, -w * 0.2f), c + vector2(w * 0.52f, w * 0.2f), a); for (int i = -10; i <= 10; i++) { float x = i / 10.f, h = sqrt(1.f - x * x) * 0.17f; dl.AddRectFilled(c + vector2(x * 0.40f - 0.022f, -h) * w, c + vector2(x * 0.40f + 0.022f, 0.02f) * w, a); dl.AddRectFilled(c + vector2(x * 0.40f - 0.022f, 0.02f) * w, c + vector2(x * 0.40f + 0.022f, h) * w, b); } dl.AddCircleFilled(c + vector2(-0.27f, -0.03f) * w, 2.4f * U, color(0, 0, 0, 1), 10); }
@@ -119,5 +119,6 @@ class Fishing : Feature
     {
         leave(); if (!d.exists("fish_rod")) return; rod = clampI(d.getInt("fish_rod"), 0, 3); array<string>@ b = d.getString("fish_bait").split(" "); for (uint i = 0; i < 3 && i < b.length(); i++) baits[i] = parseInt(b[i]); cooler = b.length() > 3 && b[3] == "1";
         array<string>@ l = d.getString("fish_log").split(";"); for (uint i = 0; i < l.length(); i++) { array<string>@ f = l[i].split(":"); if (f.length() < 3) continue; int k = named(f[0]); if (k >= 0) { count[k] = parseInt(f[1]); best[k] = parseFloat(f[2]); } } @l = d.getString("fish_kept").split(";"); for (uint i = 0; i < l.length(); i++) { array<string>@ f = l[i].split(":"); if (f.length() < 3) continue; Catch c; c.kind = named(f[0]); c.lb = parseFloat(f[1]); c.trophy = f[2] == "1"; if (c.kind >= 0) kept.insertLast(@c); }
+        if (coopGuest) kept.resize(0);      // those are in the host's cooler
     }
 }
