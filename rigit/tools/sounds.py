@@ -328,6 +328,15 @@ def city():
         f = (55, 55, 65.4, 55, 49, 49, 58.3, 73.4)[k//2]; m = int(b/2*.86*SR); t = np.arange(m)/SR; at(a, .55*(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t))*np.minimum(1, t/.01)*np.minimum(1, (m/SR-t)/.03), w_)
     a[:SR] += a[n:n+SR]; save('rigit_city_music', filt(a[:n], lp(230, 1)), rms=.16)
 
+def animals():
+    """a bear that would rather be alone, coyotes a few hills away"""
+    n = int(1.7*SR); q = np.arange(n)/SR; r = seed('growl'); f = 62+14*np.sin(2*np.pi*.7*q)+6*filt(r.normal(0, 1, n), lp(9, 1))/.05*.02; ph = np.cumsum(f)/SR; x = sum(np.sin(2*np.pi*k*ph+k)/k**.7 for k in range(1, 14))*(1+.7*np.sin(2*np.pi*27*q+2*np.sin(9*q)))+1.6*filt(r.normal(0, 1, n), bp(120, 900, 1)); x = filt(x, bp(60, 1500, 1)); save('rigit_bear', x/np.std(x)*np.minimum(1, q/.12)*np.minimum(1, (n/SR-q)/.5), .6)
+    n = int(4.2*SR); q = np.arange(n)/SR; x = np.zeros(n)
+    for t0, f0, d, a in ((0, 520, 2.6, 1.), (.9, 640, 2.2, .7), (2.0, 580, 2.0, .6)):
+        u = np.clip((q-t0)/d, 0, 1); f = f0*(1+.55*np.sin(np.pi*np.minimum(1, u*1.25))**.6+.012*np.sin(2*np.pi*5.5*q)); ph = np.cumsum(f)/SR; x += a*np.sin(np.pi*u)**.7*(np.sin(2*np.pi*ph)+.25*np.sin(4*np.pi*ph)+.08*np.sin(6*np.pi*ph))
+    y = x.copy()
+    for d, g in ((.11, .35), (.23, .25), (.41, .18)): k = int(d*SR); y[k:] += g*x[:-k]
+    save('rigit_coyotes', filt(y, bp(250, 2600, 1)), .5)
 def phone():
     n = int(.9*SR); q = np.arange(n)/SR; r = seed('splash'); x = filt(r.normal(0, 1, n), bp(500, 5200, 1)); save('rigit_splash_small', x/np.std(x)*np.minimum(1, q/.015)*np.exp(-q*6.5), .5)
     n = int(.85*SR); q = np.arange(n)/SR; on = np.clip(np.where(q < .32, np.minimum(q, .32-q), np.minimum(q-.48, .82-q))*60, 0, 1); save('rigit_phone_buzz', on*(np.sign(np.sin(2*np.pi*158*q))*.4+np.sin(2*np.pi*316*q)*.5+.25*np.sin(2*np.pi*948*q)), .45)
@@ -340,4 +349,4 @@ def hallway():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals'): g[f]()

@@ -961,6 +961,18 @@ rigit/splash_small
 	start_sound unpitched rigit_splash_small.wav
 }
 
+rigit/bear
+{
+	trigger_source repair
+	start_sound unpitched rigit_bear.wav
+}
+
+rigit/coyotes
+{
+	trigger_source repair
+	start_sound unpitched rigit_coyotes.wav
+}
+
 rigit/phone_shutter
 {
 	trigger_source repair

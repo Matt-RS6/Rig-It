@@ -3,6 +3,7 @@
 #include "rigit_junk.as"
 #include "rigit_bench.as"
 #include "rigit_tavern.as"
+#include "rigit_wild.as"
 
 void listPlay()
 {
@@ -10,4 +11,5 @@ void listPlay()
     plug(JunkYard());
     plug(Workbench());
     plug(Tavern());
+    plug(Wild());
 }

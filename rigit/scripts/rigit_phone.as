@@ -142,7 +142,7 @@ class Phone : Feature
     }
     void body(float dt)
     {
-        if (page == "calls") calls(); else if (page == "notes") messages(); else if (page == "parts") parts(); else if (page == "fish") theFishing.page(this); else if (!tradePage(this, page, dt)) { title("Rig It"); words("Nothing here yet."); }
+        if (page == "calls") calls(); else if (page == "notes") messages(); else if (page == "parts") parts(); else if (page == "fish") theFishing.page(this); else if (page == "wild") theWild.page(this); else if (!tradePage(this, page, dt)) { title("Rig It"); words("Nothing here yet."); }
     }
     // ---- calls
     void calls()
@@ -180,7 +180,7 @@ class Phone : Feature
     void cameraFrame()
     {
         if (screen != SCR_NONE || menuId != "" || carryId >= 0 || (@me != null && abs(me.getSpeed()) > 2.f)) { stopCamera(); return; } float wh = ImGui::GetMouseWheel(); if (wh != 0.f) { zoom = clamp(zoom + (wh > 0.f ? 0.12f : -0.12f), 0.f, 1.f); int v = int(fovWas * (1.f - 0.72f * zoom)); console.cVarSet("gfx_fov_external", "" + v); console.cVarSet("gfx_fov_internal", "" + v); }
-        bool m = ImGui::IsMouseDown(0); if (m && !mouseWas && clickWait <= 0.f) { clickWait = 0.8f; game.takePhoto(); play("phone_shutter", pos + vector3(0, 1.4f, 0), 0.8f); flash_ = 0.35f; } mouseWas = m;
+        bool m = ImGui::IsMouseDown(0); if (m && !mouseWas && clickWait <= 0.f) { clickWait = 0.8f; game.takePhoto(); theWild.snap(); play("phone_shutter", pos + vector3(0, 1.4f, 0), 0.8f); flash_ = 0.35f; } mouseWas = m;
     }
     float flash_ = 0.f;
     void draw(float dt) override

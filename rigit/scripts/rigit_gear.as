@@ -64,7 +64,7 @@ void gunFrame(float dt, bool edge)
         vector3 hit; int id, part; int what = game.shoot(from, strayed(dir, h == "revolver" ? 0.35f : 1.9f), far_, true, hit, id, part); if (what == 0) continue; if (i == 0 || what != 1) showPuff(hit);
         if (what == 6) fined = true; else if (what == 5) lawHit(id, true); else if (what == 4) knock(id, dir, h == "revolver" ? 1.6f : 1.1f); else if (what == 3) shotWheel(id, part, hit); else if (what == 2 && !told.exists("" + id)) { told.set("" + id, 1); play("clang", hit, 0.8f); }
     }
-    if (fined) fine("shooting at people"); lawBang(); if (h == "shotgun") play("gun_pump", chest, 0.5f); saveSoon();
+    wildNoise(pos, 220.f); if (fined) fine("shooting at people"); lawBang(); if (h == "shotgun") play("gun_pump", chest, 0.5f); saveSoon();
 }
 /// Right through the tread
 void shotWheel(int id, int wheel, vector3 at)
