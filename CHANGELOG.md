@@ -13,6 +13,10 @@
 - **Fluids, tire pressure and washing** are the same for all of you, whoever fills, drains, pumps or washes, also while another one sits in the cab
 - When a friend's game crashes, its note about where goes to the host as he comes back, so there is one place to look
 
+### Fixed
+- **The random crash.** Whenever somebody broke down by the road and it was an ordinary car, the game looked for the light bar of a police car on its roof and gave up. It flashes its hazard lights now, and a model that is missing no longer ends the game
+- A vehicle on the Market is still the same one after you got into another
+
 All of you need this version to play together.
 
 ## 0.5.2 (hotfix)
