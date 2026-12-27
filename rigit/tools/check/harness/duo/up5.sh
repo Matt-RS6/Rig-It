@@ -1,0 +1,1 @@
+rm -f /tmp/duo.up; EACH="$(tr '\n' ' ' < /tmp/eduo.txt)" setsid nohup unshare -n bash /tmp/duo5.sh "$1" > /tmp/duo5.log 2>&1 & for i in $(seq 1 70); do sleep 6; [ -f /tmp/duo.up ] && break; done; grep -a "rror =" /home/claude/rigit-home/.rigit/logs/Angelscript.log | head -3
