@@ -72,7 +72,7 @@ void offerRooms()
 bool roomAction(string id)
 {
     if (id.findFirst("room:") != 0) return false; array<string>@ f = id.split(":");
-    if (f[1] == "door") { int d = parseInt(f[2]); bool o = !game.isRoomDoorOpen(d); game.setRoomDoor(d, o); vector3 h = game.roomDoorAt(d) + vector3(0, 1.f, 0); game.personTouch(h, 0.6f); play(game.roomDoorKind(d) == 1 ? "door_open" : "switch", h, 0.6f); }
+    if (f[1] == "door") { int d = parseInt(f[2]); bool o = !game.isRoomDoorOpen(d); game.setRoomDoor(d, o); coopDoor("r", "" + d, o); vector3 h = game.roomDoorAt(d) + vector3(0, 1.f, 0); game.personTouch(h, 0.6f); play(game.roomDoorKind(d) == 1 ? "door_open" : "switch", h, 0.6f); }
     else if (f[1] == "talk") openGoods(roomNow);
     else if (f[1] == "sell") { ItemClass@ c = carried(); if (@c == null) return true; float v = sellValue(info(c)) * 0.8f; string n = itemTitle(info(c).kind); destroyCarried(); money += v; play("cash"); good("+" + cash(v) + "  sold the " + n); saveSoon(); }
     return true;

@@ -14,6 +14,7 @@
 //   l  look                 what he wears
 //   g  text                 a friend's place, pockets and backpack, kept in the host's save under cp<his number>_
 //   t  id                   somebody else has that in his hands already
+//   D  what which open     a door: r in a building, h in a hallway, f of a home, g of a garage, p what stands open on the truck
 //   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()
@@ -21,6 +22,8 @@ bool coopGuest = false, coopOn = false; // coopGuest: this is a friend's game
 array<string> coopStations;              // the host's radio stations
 string coopTitle = "", coopText = "", coopMark = ""; vector3 coopMarkAt;
 const string TB = "\t";
+/// He opened or shut one
+void coopDoor(string what, string which, bool open) { if (coopOn) game.coopSend("D" + TB + what + TB + which + TB + (open ? "1" : "0")); }
 
 /// From 0.4.8, when there was only one friend: his things go to the first who comes
 void coopOldFriend(LocalStorageClass@ d, string self)
@@ -54,7 +57,7 @@ class CoOp : Feature
         forget(); if (!coopGuest) return; started = friendIn = true; purse = money; numberThings(); partsLast = partsText(); worldLast = worldText(); game.coopSend("hi"); good("You are in " + game.coopName(0) + "'s game. What you earn, buy and fix belongs to all of you");
     }
     void leave() override { forget(); coopGuest = coopOn = false; }
-    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; coopStations.resize(0); radioLast = listLast = ""; partsLast = worldLast = stateLast = selfLast = lookLast = jobLast = worldWaits = ""; partsNo = worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
+    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; openLast = "-"; doorWaits.resize(0); modeWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; partsLast = worldLast = stateLast = selfLast = lookLast = jobLast = worldWaits = ""; partsNo = worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
 
     void frame(float dt) override
     {
@@ -69,7 +72,7 @@ class CoOp : Feature
         purseFrame(); tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); }
         tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; string p = partsText(); if (p != partsLast) { partsLast = p; if (!coopGuest) partsNo++; game.coopSend("r" + TB + partsNo + TB + p); } radioFrame_(); if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } }
         tSlow -= dt; if (tSlow <= 0.f) { tSlow = 1.f; slow(); }
-        clockFrame(dt);
+        clockFrame(dt); doorsFrame(dt);
     }
     /// Host: a friend knocks. The save goes over as it is this moment, and from here on he hears of every change
     void hand()
@@ -198,6 +201,31 @@ class CoOp : Feature
         }
     }
 
+    // ---------------------------------------------------------------- doors
+    string openLast = "-"; array<string> doorWaits; array<int> modeWas; array<float> letIn = {0.f, 0.f}; float tDoor = 0.f;
+    void doorsFrame(float dt)
+    {
+        string o = openText(rig); if (o != openLast) { openLast = o; coopDoor("p", o, true); }
+        // a friend gets in or out: his door swings here too
+        int n = game.coopFriends(); if (int(modeWas.length()) != n) modeWas.resize(n); for (int i = 0; i < n; i++) { int m = game.coopFriendMode(i), was = modeWas[i]; modeWas[i] = m; if (m == was) continue; int side = m == 1 || was == 1 ? 0 : m == 2 || m == 4 || was == 2 || was == 4 ? 1 : -1; if (side >= 0 && rig.has(PN_SLOT[PN_DOOR + side]) && rig.gapTo[PN_DOOR + side] < 0.5f) { letIn[side] = 0.9f; rig.gapTo[PN_DOOR + side] = 1.f; openLast = openText(rig); BeamClass@ t = actorById(truckId); if (@t != null) play(panelSound(rig, PN_DOOR + side, false), fromTruck(t, handleOf(rig, PN_DOOR + side)), 0.8f); } }
+        for (int i = 0; i < 2; i++) if (letIn[i] > 0.f) { letIn[i] -= dt; if (letIn[i] <= 0.f) { rig.gapTo[PN_DOOR + i] = 0.f; openLast = openText(rig); } }
+        tDoor -= dt; if (tDoor > 0.f || doorWaits.length() == 0) return; tDoor = 0.7f; for (int i = int(doorWaits.length()) - 1; i >= 0; i--) { int d = parseInt(doorWaits[i].substr(1)); if (game.roomDoorKind(d) == 0) continue; game.setRoomDoor(d, doorWaits[i].substr(0, 1) == "1"); doorWaits.removeAt(i); }
+    }
+    void hearDoor(string what, string which, bool open)
+    {
+        if (what == "p") { array<string>@ a = which.split(" "); for (int p = 0; p < PN_N; p++) { bool to = a.find(PN_ID[p]) >= 0; if ((rig.gapTo[p] > 0.5f) == to) continue; rig.gapTo[p] = to ? 1.f : 0.f; BeamClass@ t = actorById(truckId); if (to && @t != null) play(panelSound(rig, p, false), fromTruck(t, handleOf(rig, p)), 0.8f); } openLast = openText(rig); return; }
+        if (what == "r")
+        {
+            int d = parseInt(which); for (int i = int(doorWaits.length()) - 1; i >= 0; i--) if (parseInt(doorWaits[i].substr(1)) == d) doorWaits.removeAt(i);
+            if (game.roomDoorKind(d) == 0) { doorWaits.insertLast((open ? "1" : "0") + which); if (doorWaits.length() > 200) doorWaits.removeAt(0); return; }       // that house isn't there for you yet: when you get to it
+            if (game.isRoomDoorOpen(d) == open) return; game.setRoomDoor(d, open); play(game.roomDoorKind(d) == 1 ? "door_open" : "switch", game.roomDoorAt(d) + vector3(0, 1.f, 0), 0.6f); return;
+        }
+        int q = which.findFirst(":"); if (what == "h") { if (q < 0) return; int d = parseInt(which.substr(0, q)); vector3 p = game.hallDoorAt(d, 0.f); if (p.length() < 1.f || p.distance(unSpot(which.substr(q + 1))) > 1.5f || game.isHallDoorOpen(d) == open) return; game.setHallDoor(d, open); play(open ? "door_open" : "door_shut", p + vector3(0, 1.f, 0), 0.6f); return; }
+        Place@ a = homeOf(what == "g" && q > 0 ? which.substr(0, q) : which); if (@a == null) return; bool same = worldLast != "" && worldText() == worldLast;
+        if (what == "f") { if (a.open != open) { a.open = open; if (open) play("door_open", a.dp(0.9f, 0.f, 1.03f), 0.6f); } } else { int d = parseInt(which.substr(q + 1)); if (d >= 0 && d < 2) a.upTo[d] = open ? 1.f : 0.f; }
+        if (same) worldLast = worldText();
+    }
+
     // ---------------------------------------------------------------- clock and job
     void clockFrame(float dt)
     {
@@ -224,7 +252,7 @@ class CoOp : Feature
         if (!coopGuest)
         {
             if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
-            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b" || k == "s") game.coopPassOn(from, s);
+            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b" || k == "s" || k == "D") game.coopPassOn(from, s);
         }
         if (k == "m") { float d = parseFloat(f[1]); money += d; purse += d; say(who + (d > 0.f ? " made " : " spent ") + cash(abs(d)), 3.f); if (!coopGuest) saveSoon(); }
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
@@ -237,6 +265,7 @@ class CoOp : Feature
         else if (k == "r" && f.length() >= 3) { int n = parseInt(f[1]); if (coopGuest) { partsNo = n; if (f[2] != partsText()) readParts(f[2]); } else { if (n == partsNo && partsText() == partsLast) readParts(f[2]); partsNo++; partsLast = partsText(); game.coopSend("r" + TB + partsNo + TB + partsLast); } }
         else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else if (w != worldText()) readWorld(w); } else { if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
         else if (k == "b") { if (!game.coopIsMine()) readState(f); }
+        else if (k == "D" && f.length() >= 4) hearDoor(f[1], f[2], f[3] == "1");
         else if (k == "S") { coopStations = s.substr(2).split("\n"); if (radioOn || portOn) tuneRadio(0); }
         else if (k == "s" && f.length() >= 4) { bool was = radioOn || portOn; int at = parseInt(f[2]); bool other = at != radioAt; radioOn = f[1] == "1"; portOn = f[3] == "1"; radioAt = max(0, at); if ((radioOn || portOn) && (other || !was)) tuneRadio(0); radioLast = radioText(); }
         else if (k == "l") game.coopFriendLook(from, f[1]);

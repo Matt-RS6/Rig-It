@@ -157,7 +157,7 @@ void opener(Place@ a)
     for (int d = 0; d < HK_ROLLS[a.kind]; d++)
     {
         vector3 r = a.roll(d); bool side = HK_SIDE[a.kind] == 1; float ahead = side ? l.z - r.z : l.x - r.x, off = side ? l.x - r.x : l.z - r.z;
-        if (a.upTo[d] == 0.f && abs(off) < 2.6f && ahead > -9.f && ahead < 16.f) { vector3 v = me.getOrientation() * vector3(0, 0, -1), o = side ? a.p(r.x, r.z + 1.f) - a.p(r) : a.p(r.x + 1.f, r.z) - a.p(r); if (abs(v.dotProduct(o)) > 0.75f) { a.upTo[d] = 1.f; play("switch", pos, 0.4f); } }
+        if (a.upTo[d] == 0.f && abs(off) < 2.6f && ahead > -9.f && ahead < 16.f) { vector3 v = me.getOrientation() * vector3(0, 0, -1), o = side ? a.p(r.x, r.z + 1.f) - a.p(r) : a.p(r.x + 1.f, r.z) - a.p(r); if (abs(v.dotProduct(o)) > 0.75f) { a.upTo[d] = 1.f; play("switch", pos, 0.4f); coopDoor("g", a.id + ":" + d, true); } }
     }
 }
 
@@ -207,8 +207,8 @@ bool homeAction(string id)
 {
     if (id.findFirst("home:") != 0) return false; array<string>@ f = id.split(":"); Place@ a = homes[parseInt(f[1])]; string w = f[2];
     if (w == "buy") buyHome(a);
-    else if (w == "door") { a.open = !a.open; vector3 h = a.dp(0.9f, 0.f, 1.03f); game.personTouch(h, 0.6f); if (a.open) play("door_open", h, 0.6f); }
-    else if (w.findFirst("roll") == 0) { int d = parseInt(w.substr(4)); a.upTo[d] = a.upTo[d] > 0.5f ? 0.f : 1.f; play("switch", pos, 0.5f); }
+    else if (w == "door") { a.open = !a.open; coopDoor("f", a.id, a.open); vector3 h = a.dp(0.9f, 0.f, 1.03f); game.personTouch(h, 0.6f); if (a.open) play("door_open", h, 0.6f); }
+    else if (w.findFirst("roll") == 0) { int d = parseInt(w.substr(4)); a.upTo[d] = a.upTo[d] > 0.5f ? 0.f : 1.f; play("switch", pos, 0.5f); coopDoor("g", a.id + ":" + d, a.upTo[d] > 0.5f); }
     else if (w == "light") { a.light = !a.light; if (a.room >= 0) game.setRoomLight(a.room, a.light); play("switch", a.p(HK_LIGHT[a.kind], 1.24f), 0.9f); game.personTouch(a.p(HK_LIGHT[a.kind].x + 0.3f, HK_LIGHT[a.kind].z, 1.24f), 0.6f); saveSoon(); }
     else if (w == "ward") { wardSpot = a.p(HK_WARD[a.kind], 0.03f); wardFront = a.p(HK_WARD[a.kind]) - a.p(HK_WARDLOOK[a.kind]); @wardHome = a; openWardrobe(); }
     else if (w == "sleep") { vector3 b = HK_BEDHEAD[a.kind]; float sd = HK_BED[a.kind].z > b.z ? 1.f : -1.f; bedFoot = a.p(b.x + 1.62f, b.z + 0.38f * sd, 0.67f); bedDir = a.p(-1, 0) - a.p(0, 0); bedSide = a.p(0, sd) - a.p(0, 0); startNap(1, null); }

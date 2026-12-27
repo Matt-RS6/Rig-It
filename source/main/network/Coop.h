@@ -87,8 +87,9 @@ public:
 
 private:
     struct Shot { double sent = 0.; std::vector<Ogre::Vector3> nodes; };
-    struct Shared { int actor = -1; float spin = 0.f; std::deque<Shot> shots; float wait = 0.f; double offset = 1e18, late = 0., play = -1., shown = 0.;      //!< offset: his clock to ours, late: how unevenly it arrives, play: where on his clock we are
-        void Fresh() { shots.clear(); offset = 1e18; late = 0.; play = -1.; } };
+    struct Shared { int actor = -1; float spin = 0.f; std::deque<Shot> shots; float wait = 0.f;
+        std::deque<std::pair<double, double>> beats; double his = 0., ours = 0., rate = 1., late = 0., play = -1., shown = 0.;      //!< beats: sent and arrived. his: what his clock said when ours said `ours`, rate: how fast it runs, late: how unevenly it arrives, play: where on his clock we are
+        void Fresh() { shots.clear(); beats.clear(); rate = 1.; late = 0.; play = -1.; } };
     /// A line to another game: the host has one to each friend, a friend has one to the host. ready: he has the save and hears everything
     struct Peer { long long line = -1; std::string in, out, self, name; int id = 0; float quiet = 0.f; bool welcome = false, wants = false, ready = false, dead = false, refused = false; };
 

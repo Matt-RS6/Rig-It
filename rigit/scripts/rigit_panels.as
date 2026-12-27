@@ -201,4 +201,6 @@ bool askPanel(BeamClass@ t, string slot)
 // ---------------------------------------------------------------- saving
 
 string panelsText(Rig@ r) { string s = ""; for (int p = 0; p < PN_N; p++) if (r.gapTo[p] > 0.5f && !isDoor(p)) s += (s == "" ? "" : " ") + PN_ID[p]; return s == "" ? "-" : s; }
-void panelsFrom(Rig@ r, string s) { array<string>@ a = s.split(" "); for (int p = 0; p < PN_N; p++) r.gap[p] = r.gapTo[p] = a.find(PN_ID[p]) >= 0 ? 1.f : 0.f; }
+void panelsFrom(Rig@ r, string s) { array<string>@ a = s.split(" "); for (int p = 0; p < PN_N; p++) if (!isDoor(p)) r.gap[p] = r.gapTo[p] = a.find(PN_ID[p]) >= 0 ? 1.f : 0.f; }
+/// Everything that stands open, the doors too: for co-op
+string openText(Rig@ r) { string s = "-"; for (int p = 0; p < PN_N; p++) if (r.gapTo[p] > 0.5f) s += " " + PN_ID[p]; return s; }

@@ -280,16 +280,19 @@ void Coop::ReadTruck(std::string const& b)
     for (float v : f) if (!std::isfinite(v)) return; for (float v : c) if (!std::isfinite(v)) return; if (!std::isfinite(t)) return;
     Shot q; q.sent = t; q.nodes.resize(n); q.nodes[0] = Vector3(c[0], c[1], c[2]); for (int i = 1; i < n; i++) { int16_t d[3]; take(d, 6); q.nodes[i] = q.nodes[0] + Vector3(d[0], d[1], d[2]) * .001f; }
     if (!s.shots.empty() && (t <= s.shots.back().sent || s.shots.back().nodes.size() != n)) s.shots.clear(); s.shots.push_back(std::move(q)); while (s.shots.size() > 24) s.shots.pop_front();
-    const double lag = m_time - t; if (lag > s.offset + 1.) { const Shot last = std::move(s.shots.back()); s.Fresh(); s.shots.push_back(last); } if (lag < s.offset) s.offset = lag; else s.offset += .0005 + .01 * (lag - s.offset); s.late = std::max(s.late * .985, lag - s.offset);
+    // his clock, from when things arrive: the earliest ones count, the rest were held up on the way. It runs slow when his PC can't keep up
+    if (!s.beats.empty() && m_time - s.beats.back().second > 1.) { const Shot last = std::move(s.shots.back()); s.Fresh(); s.shots.push_back(last); }
+    s.beats.push_back({ t, m_time }); if (s.beats.size() > 50) s.beats.pop_front(); const double span = m_time - s.beats.front().second; if (span > .8) { const double r = Math::Clamp((float)((t - s.beats.front().first) / span), .02f, 1.1f); s.rate += ((std::abs(r - 1.) < .04 ? 1. : r) - s.rate) * .1; }
+    double says = s.his + (m_time - s.ours) * s.rate; if (s.beats.size() == 1 || t > says) says = t; else says += (t - says) * .01; s.his = says; s.ours = m_time; s.late = std::max(s.late * .985, says - t);
     a->ar_hydro_dir_wheel_display = f[3]; a->ar_brake = f[4]; a->ar_wheel_speed = f[5]; a->ar_parking_brake = (flags & 4) != 0; if (a->ar_engine) a->ar_engine->hearKey((flags & 1) != 0, (flags & 8) != 0); if (a->ar_engine) a->ar_engine->pushNetworkState(f[0], f[1], f[2], (int)f[6], (flags & 2) != 0, (flags & 1) != 0, Math::Clamp((int)f[7], 0, 4)); if ((uint32_t)a->getLightStateMask() != lights) a->setLightStateMask((BitMask_t)lights);
 }
 
 /// A tenth of a second behind, so there is always a next picture to move towards
 void Coop::ShowTruck(Shared& s, ActorPtr const& a, float dt)
 {
-    if (s.shots.size() < 2 || (int)s.shots.back().nodes.size() != a->ar_num_nodes) return; const double want = m_time - s.offset - Math::Clamp((float)(.07 + s.late * 1.15), .09f, .45f), went = m_time - s.shown; s.shown = m_time;
+    if (s.shots.size() < 2 || (int)s.shots.back().nodes.size() != a->ar_num_nodes) return; const double want = s.his + (m_time - s.ours) * s.rate - Math::Clamp((float)(.07 + s.late * 1.15), .09f, .45f), went = m_time - s.shown; s.shown = m_time;
     // our own even clock, that only ever leans towards his: what comes in unevenly must not show
-    if (s.play < 0. || std::abs(want - s.play) > .6) s.play = want; else s.play += went * (1. + Math::Clamp((float)(want - s.play) * 2.f, -.12f, .12f)); const double now = s.play; size_t k = 0; while (k + 2 < s.shots.size() && s.shots[k + 1].sent <= now) k++; Shot const& p = s.shots[k]; Shot const& q = s.shots[k + 1];
+    if (s.play < 0. || std::abs(want - s.play) > .6) s.play = want; else s.play += went * s.rate * (1. + Math::Clamp((float)(want - s.play) * 2.f, -.12f, .12f)); const double now = s.play; size_t k = 0; while (k + 2 < s.shots.size() && s.shots[k + 1].sent <= now) k++; Shot const& p = s.shots[k]; Shot const& q = s.shots[k + 1];
     const float len = (float)std::max(.005, q.sent - p.sent), t = Math::Clamp((float)(now - p.sent) / len, 0.f, 1.5f), v = t > 1.45f ? 0.f : 1.f / len; if (q.nodes[0].squaredDistance(p.nodes[0]) > 100.f) { for (int i = 0; i < a->ar_num_nodes; i++) { node_t& n = a->ar_nodes[i]; n.AbsPosition = q.nodes[i]; n.RelPosition = n.AbsPosition - a->ar_origin; n.Velocity = Vector3::ZERO; } }
     else for (int i = 0; i < a->ar_num_nodes; i++) { node_t& n = a->ar_nodes[i]; const Vector3 d = q.nodes[i] - p.nodes[i]; n.AbsPosition = p.nodes[i] + d * t; n.RelPosition = n.AbsPosition - a->ar_origin; n.Velocity = d * v; }
     s.spin = std::fmod(s.spin + a->ar_wheel_speed * dt / .38f, Math::TWO_PI);

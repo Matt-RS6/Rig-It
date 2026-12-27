@@ -111,7 +111,7 @@ bool leaseAction(string id)
     if (id.findFirst("lease:") != 0) return false; string w = id.substr(6); if (w == "down") { if (!upTower.walk) { int d = game.seenHallDoor(pos, game.getCameraPosition(), game.getCameraDirection()); tnDoor(d >= 1000 ? d : 1000, true); } else play("switch", pos, 0.5f); goDark(upTower.walk ? "Down the stairs" : "Lobby", "lift down", 0.f, 1.2f); return true; }
     if (w.findFirst("door:") == 0)
     {
-        if (upRoom < 0) return true; int d = parseInt(w.substr(5)); if (d == upSlot) { bool o = !game.isHallDoorOpen(d); vector3 h = game.hallDoorAt(d, 0.f) + vector3(0, 1.f, 0); game.setHallDoor(d, o); game.personTouch(h, 0.6f); play(o ? "door_open" : "door_shut", h, 0.6f); }
+        if (upRoom < 0) return true; int d = parseInt(w.substr(5)); if (d == upSlot) { bool o = !game.isHallDoorOpen(d); vector3 h = game.hallDoorAt(d, 0.f) + vector3(0, 1.f, 0); game.setHallDoor(d, o); coopDoor("h", d + ":" + spot(game.hallDoorAt(d, 0.f)), o); game.personTouch(h, 0.6f); play(o ? "door_open" : "door_shut", h, 0.6f); }
         else if (mayOpen(d)) swapFlat(d); else { vector3 h = game.hallDoorAt(d, 0.f) + vector3(0, 1.4f, 0); game.personTouch(h, 0.6f); play("knock", h, 0.7f); say(d == tnSlot && tnStep > 0 ? "\"I just got here. Give me a minute.\"" : KNOCK[(mixed(upTower.seed, uint(d)) + uint(knocks++)) % KNOCK.length()], 4.f); } return true;
     }
     if (roomNow < 0) return true; Tower@ t = towerOf(roomNow); if (@t == null) { say("No plans on the board today", 3.f); return true; } @leaseOf = t;
