@@ -29,6 +29,7 @@
 #include "ChatSystem.h"
 #include "Console.h"
 #include "ContentManager.h"
+#include "CrashLog.h"
 #include "DashBoardManager.h"
 #include "Engine.h"
 #include "ErrorUtils.h"
@@ -523,6 +524,8 @@ void AppContext::SetUpLogging()
 
     auto ogre_log_manager = OGRE_NEW Ogre::LogManager();
     std::string rorlog_path = PathCombine(logs_dir, "RoR.log");
+    const std::string before = PathCombine(logs_dir, "RoR.last.log"); std::remove(before.c_str()); std::rename(rorlog_path.c_str(), before.c_str());      // Rig It: after a crash everybody starts the game again first
+    SetUpCrashLog(PathCombine(logs_dir, "crash.txt"));
     Ogre::Log* rorlog = ogre_log_manager->createLog(rorlog_path, true, true);
     rorlog->stream() << "[RigIt] " GAME_NAME " " GAME_VERSION ", based on Rigs of Rods (www.rigsofrods.org) version " << ROR_VERSION_STRING;
     std::time_t t = std::time(nullptr);

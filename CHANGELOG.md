@@ -6,10 +6,18 @@
 - **Heavy parts come off the wrecks in the junk yards.** So far there was nothing there to lift them with
 - **Co-op: the code works when the router says no.** It used to hold an address that only works in your own house. Now you get a code for each way in: the internet (once the port is open), a VPN like Tailscale, Radmin or Hamachi, and the same house. The game also tries harder to open the router by itself
 
+- **Riding along is smooth.** The truck moves evenly for the passenger, in both views, also when the driver's PC is a slow one. He sits at the right height now, and looks where the truck goes
+- **The passenger hears the key, the starter and the engine catch,** and no more footsteps while the other one drives
+- **Everybody can sleep in co-op.** The night passes for all of you, whoever goes to bed
+- **Doors open for everyone in co-op:** on the truck, of houses, garages and rooms
+- **The ground no longer turns white** in towns at some hours of the day, and the clouds stay in the sky
+- A crash now leaves a note of where it happened, and the log of that session is kept
+
 ### Changed
 - **A new game starts where you like:** Redfield, Ashburn, Westfield, Millbrook, Elk Ridge or Seabright. You get a small garage there with a cot, a bench and a parts computer, and your truck stands in it on a jack, nose to the door. The tour and the first job are in that town
 - **The big garage with the lift is something to work for.** Each of the six towns has a shop for sale, with a two-post lift, hoist, paint shelf, parts rack and job board. Hold E at the sign in front of it. Whoever already has a game keeps the one in Redfield
 - Tow trucks, taxis and deliveries go to whichever of your places is nearest
+- **Slow motion is gone,** and its keys with it
 
 ### Added
 - **A hoist on wheels in every junk yard.** Push it up to a wreck, take the engine off with the wrench and it hangs from the hook. Push it to your truck and let it down into the bed, or onto a trailer. It gets heavy things off your truck as well

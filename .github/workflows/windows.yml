@@ -70,6 +70,8 @@ jobs:
         with: { name: "RigIt-${{ env.RIGIT_version }}", path: installer/*, if-no-files-found: error }
       - uses: actions/upload-artifact@v6
         with: { name: "RigIt-${{ env.RIGIT_version }}-portable", path: dist }
+      - uses: actions/upload-artifact@v6
+        with: { name: "RigIt-${{ env.RIGIT_version }}-map", path: build/rigit.map, if-no-files-found: warn }
       - name: Publish release for the in-game updater
         if: github.ref == 'refs/heads/main'
         shell: pwsh

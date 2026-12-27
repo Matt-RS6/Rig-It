@@ -238,6 +238,7 @@ set(SOURCE_FILES
         terrain/TerrainObjectManager.{h,cpp}
         threadpool/ThreadPool.h
         utils/ConfigFile.{h,cpp}
+        utils/CrashLog.{h,cpp}
         utils/ErrorUtils.{h,cpp}
         utils/ForceFeedback.{h,cpp}
         utils/GenericFileFormat.{h,cpp}
@@ -436,6 +437,10 @@ else ()
     set(OS_LIBS "X11 -l${CMAKE_DL_LIBS} -lrt")
 endif ()
 target_link_libraries(${BINNAME} PRIVATE ${OS_LIBS} version_info)
+if (MSVC)
+    # Rig It: the names to the numbers in a crash.txt
+    target_link_options(${BINNAME} PRIVATE "/MAP:${CMAKE_BINARY_DIR}/rigit.map")
+endif ()
 
 
 target_link_libraries(${BINNAME} PRIVATE
