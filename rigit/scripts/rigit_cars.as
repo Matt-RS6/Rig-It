@@ -48,5 +48,5 @@ void carsHere(float dt)
     if (@me != null) { atOther = 0.f; for (uint i = 0; i < fleet.length(); i++) if (fleet[i].id == me.getInstanceId()) { switchTo(fleet[i]); return; } return; }
     if (game.coopRiding() || job.type != J_NONE || duty || menuId != "" || screen != SCR_NONE || tutStep >= 0) { atOther = 0.f; return; }
     BeamClass@ t = truckHere(); if (@t == null || t.getInstanceId() == truckId) { atOther = 0.f; return; }
-    for (uint i = 0; i < fleet.length(); i++) if (fleet[i].id == t.getInstanceId()) { if (offBody(fleet[i].r, t, pos) > 1.6f) break; atOther += dt; if (atOther > 0.5f) { atOther = 0.f; switchTo(fleet[i], true); } return; } atOther = 0.f;
+    for (uint i = 0; i < fleet.length(); i++) if (fleet[i].id == t.getInstanceId()) { if (saleOf(i) >= 0 || offBody(fleet[i].r, t, pos) > 1.6f) break; atOther += dt; if (atOther > 0.5f) { atOther = 0.f; switchTo(fleet[i], true); } return; } atOther = 0.f;
 }

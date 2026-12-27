@@ -53,7 +53,9 @@ void around(array<Ride@>@ a, float near_, float far_) { for (uint i = 0; i < a.l
 /// You got into another one of yours: that's the truck now
 void switchTo(Ride@ q, bool quiet = false)
 {
-    BeamClass@ old = actorById(truckId); Ride o; @o.r = rig; o.id = truckId; o.key = rigKey; o.friend = rigFriend; rigKey = q.key; rigFriend = q.friend; if (@old != null) keepPlace(o, old); Rig@ was = rig; for (int i = int(fleet.length()) - 1; i >= 0; i--) if (fleet[i] is q) fleet.removeAt(i);
+    BeamClass@ old = actorById(truckId); Ride o; @o.r = rig; o.id = truckId; o.key = rigKey; o.friend = rigFriend; rigKey = q.key; rigFriend = q.friend; if (@old != null) keepPlace(o, old); Rig@ was = rig;
+    for (int i = int(fleet.length()) - 1; i >= 0; i--) if (fleet[i] is q) { fleet.removeAt(i); for (int k = int(sales.length()) - 1; k >= 0; k--) { if (sales[k].ride == i) sales.removeAt(k); else if (sales[k].ride > i) sales[k].ride--; } }
+   
     drop(q.r); @rig = q.r; truckId = q.id; rig.id = q.id; rigs.insertLast(was); fleet.insertLast(@o); lastPosOk = false; forgetSpots(); hasKeys = true; odo = rig.odo; if (!quiet) good("The " + lower(rigName(rig)) + " is your truck now"); saveSoon();
 }
 void own(Ride@ q) { q.whose = 0; q.seller = q.says = ""; if (q.man >= 0) { game.removePerson(q.man); q.man = -1; } fleet.insertLast(@q); BeamClass@ t = actorById(q.id); if (@t != null) lockDoors(q.r, t); saveSoon(); }
@@ -147,7 +149,7 @@ string keepsTruck()
 float dealerPays(Rig@ r, float k = 0.78f) { return floor(worth(r) * k / 10.f) * 10.f; }
 Ride@ nearestRide() { Ride@ b = null; float bd = 1e9f; for (uint i = 0; i < fleet.length(); i++) { float d = flat(fleet[i].at, pos); if (friendHas(fleet[i].key, fleet[i].friend)) continue; if (saleOf(i) >= 0) d += 1e6f; if (d < bd) { bd = d; @b = fleet[i]; } } return b; }
 /// From now on you drive another one of yours, and the one before is parked. Its place in the fleet, -1 if there is no other
-int parkMine(Ride@ other = null) { Ride@ q = @other != null ? other : nearestRide(); if (@q == null) return -1; Rig@ was = rig; wake(q); if (q.id < 0) return -1; int n = -1; for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is q) n = i; for (int k = int(sales.length()) - 1; k >= 0; k--) { if (sales[k].ride == n) sales.removeAt(k); else if (sales[k].ride > n) sales[k].ride--; } switchTo(q); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].r is was) return i; return -1; }
+int parkMine(Ride@ other = null) { Ride@ q = @other != null ? other : nearestRide(); if (@q == null) return -1; Rig@ was = rig; wake(q); if (q.id < 0) return -1; switchTo(q); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].r is was) return i; return -1; }
 
 class Trade : Feature
 {
@@ -245,5 +247,6 @@ string worthMark(int i) { int s = saleOf(i); return s < 0 ? "" : "for sale"; }
 void tradeNote(Phone@ p, PhoneNote@ n)
 {
     if (n.act.findFirst("sale ") != 0) return; int r = parseInt(n.act.substr(5)), s = saleOf(r); if (s < 0 || sales[s].offer <= 0.f || r >= int(fleet.length()) || sales[s].who != n.from) { p.words("That's settled.", rgb(0xe0a04a)); return; }
+    if (friendHas(fleet[r].key, fleet[r].friend)) { p.words("A friend is using it right now.", rgb(0xe0a04a)); return; }
     if (p.row("Sell it", rigName(fleet[r].r), cash(sales[s].offer))) { float o = sales[s].offer; n.act = ""; soldRide(r, o); closeScreen(); good("Sold for " + cash(o) + ". They'll come and get it"); return; } if (p.row("No, thanks", "Somebody else may offer more")) { sales[s].offer = 0.f; sales[s].left = roll(80.f, 260.f); n.act = ""; }
 }

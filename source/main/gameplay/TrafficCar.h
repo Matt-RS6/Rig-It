@@ -35,6 +35,7 @@ public:
 
 private:
     Ogre::Entity* Add(std::string const& mesh, Ogre::SceneNode* on, float distance);
+    bool          Has(const char* mesh) const;
     void          Lamp(Ogre::Entity*& e, const char* which, bool on);
 
     Shape            m_shape;
@@ -42,7 +43,7 @@ private:
     Ogre::SceneNode* m_node; Ogre::SceneNode* m_body; Ogre::SceneNode* m_wheel[3] = {};     //!< front left, front right, rear axle
     Ogre::Entity*    m_whole; Ogre::Entity* m_near = nullptr; Ogre::Entity* m_rim[3] = {}; Ogre::Entity* m_stop = nullptr; Ogre::Entity* m_left = nullptr; Ogre::Entity* m_right = nullptr; Ogre::Entity* m_red = nullptr; Ogre::Entity* m_blue = nullptr;
     std::string      m_paint, m_paint_group;
-    bool             m_close = false;
+    bool             m_close = false; int m_bar = -1;        //!< m_bar: 1 with lights on the roof, 0 without, -1 not looked yet
 };
 
 } // namespace RoR

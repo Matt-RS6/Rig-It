@@ -29,11 +29,14 @@ Entity* CarLooks::Add(std::string const& mesh, SceneNode* on, float distance)
     e->setRenderingDistance(distance); e->setVisibilityFlags(NO_SHADOW); on->attachObject(e); return e;
 }
 
+/// Not every car has every lamp, and asking for one that isn't there must not bring the game down
+bool CarLooks::Has(const char* mesh) const { return ResourceGroupManager::getSingleton().resourceExists(CAR_GROUP, "rigit_car_" + std::string(m_shape.name) + mesh + ".mesh"); }
+
 void CarLooks::Paint(std::string const& material, std::string const& group) { m_paint = material; m_paint_group = group; if (m_near) m_near->getSubEntity(0)->setMaterialName(material, group); }
 
 void CarLooks::Lamp(Entity*& e, const char* which, bool on)
 {
-    if (!on && !e) return; if (!e) e = this->Add(which, m_body, which[1] == 'r' && which[2] == 'e' ? BAR : which[1] == 'b' ? BAR : LAMPS); if (e->isVisible() != on) e->setVisible(on);
+    if (!on && !e) return; if (!e && !this->Has(which)) return; if (!e) e = this->Add(which, m_body, which[1] == 'r' && which[2] == 'e' ? BAR : which[1] == 'b' ? BAR : LAMPS); if (e->isVisible() != on) e->setVisible(on);
 }
 
 void CarLooks::Show(Pose const& p, float distance)
@@ -63,7 +66,8 @@ void CarLooks::Show(Pose const& p, float distance)
         const float tilt = (p.hop[2] - p.hop[3]) / (2.f * m_shape.track);
         m_wheel[2]->setPosition(Vector3(m_shape.rear, m_shape.r_rear + 0.5f * (p.hop[2] + p.hop[3]), 0.f) - m_mid); m_wheel[2]->setOrientation(Quaternion(Radian(tilt), Vector3::UNIT_X) * roll);
     }
-    const bool lamps = distance < LAMPS; this->Lamp(m_stop, "_stop", lamps && p.stop); this->Lamp(m_left, "_left", lamps && p.signal < 0); this->Lamp(m_right, "_right", lamps && p.signal > 0); if (p.bar || m_red) { this->Lamp(m_red, "_red", p.bar == 1 || p.bar == 2); this->Lamp(m_blue, "_blue", p.bar == 3 || p.bar == 4); }
+    if (p.bar && m_bar < 0) m_bar = this->Has("_red") ? 1 : 0; const bool lamps = distance < LAMPS, hazard = p.bar > 0 && p.bar < 3 && m_bar == 0;       // no bar on the roof: it flashes all four
+    this->Lamp(m_stop, "_stop", lamps && p.stop); this->Lamp(m_left, "_left", lamps && (p.signal < 0 || hazard)); this->Lamp(m_right, "_right", lamps && (p.signal > 0 || hazard)); if (m_bar == 1 && (p.bar || m_red)) { this->Lamp(m_red, "_red", p.bar == 1 || p.bar == 2); this->Lamp(m_blue, "_blue", p.bar == 3 || p.bar == 4); }
 }
 
 void CarLooks::Rest() { for (Entity* e : { m_stop, m_left, m_right, m_red, m_blue }) if (e && e->isVisible()) e->setVisible(false); }

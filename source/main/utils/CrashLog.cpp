@@ -49,6 +49,12 @@ void RoR::SetUpCrashLog(std::string const& path)
     if (!MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, s_path, 1024)) s_path[0] = 0;
     SetUnhandledExceptionFilter(OnCrash); std::signal(SIGABRT, OnAbort); _set_purecall_handler(OnPure);
 }
+void RoR::NoteCrash(std::string const& what)
+{
+    if (InterlockedExchange(&s_done, 1) != 0 || !s_path[0]) return; HANDLE f = CreateFileW(s_path, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr); if (f == INVALID_HANDLE_VALUE) return;
+    SYSTEMTIME t; GetLocalTime(&t); char line[64]; std::snprintf(line, sizeof line, "error, %04d-%02d-%02d %02d:%02d:%02d\r\n", t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond); Write(f, line); Write(f, what.c_str()); Write(f, "\r\n"); CloseHandle(f);
+}
 #else
 void RoR::SetUpCrashLog(std::string const&) {}
+void RoR::NoteCrash(std::string const&) {}
 #endif

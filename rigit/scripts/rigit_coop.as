@@ -51,6 +51,7 @@ void coopAdopt(LocalStorageClass@ d)
     d.setString("placed", spot(d.getVector3("playerPos")) + " " + WORLD_NO); d.setInt("jobType", J_NONE); d.setString("jobCargo", "none"); d.setInt("jobStage", 0); d.setInt("step", -1); d.setBool("duty", false); d.setBool("keys", true); d.setFloat("hide", 0.f);
 }
 
+class Board { int id = -1; bool on = false; vector3 dir; Ogre::SceneNode@ node; }
 /// A door that shuts by itself behind a friend
 class Swing { int key = 0, p = 0; float left = 0.9f; }
 
@@ -63,8 +64,8 @@ class CoOp : Feature
     {
         forget(); if (!coopGuest) return; started = friendIn = true; purse = money; takeOwn(); carsFrame(false); numberThings(); worldLast = worldText(); game.coopSend("hi"); say("You are in " + game.coopName(0) + "'s game. The marked truck is yours, and the money belongs to all of you", 9.f);
     }
-    void leave() override { forget(); coopGuest = coopOn = false; }
-    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); array<string>@ on_ = under.getKeys(); for (uint i = 0; i < on_.length(); i++) noCreeper(on_[i]); underLast = "-"; swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
+    void leave() override { under.resize(0); forget(); coopGuest = coopOn = false; }
+    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); noCreeper(-1); underLast = "-"; swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
 
     void frame(float dt) override
     {
@@ -105,13 +106,13 @@ class CoOp : Feature
         for (int i = -1; i < int(fleet.length()); i++)
         {
             Ride@ q = i < 0 ? null : fleet[i]; Rig@ r = i < 0 ? rig : q.r; bool fresh = i >= 0 && q.key == 0; if (fresh) q.key = newKey(); int key = i < 0 ? rigKey : q.key; CoCar@ c = car(key);
-            if (@c == null) { @c = CoCar(); c.key = key; c.parts = partsText(r); c.open = openText(r); c.props = propsOf(key); cars.insertLast(c); if (fresh && tell && friendIn || (tell && i >= 0 && q.friend != "" && friendIn && !coopGuest)) game.coopSend("V" + TB + key + TB + rigWords(r) + TB + spot(q.at) + TB + num(q.yaw) + TB + num(q.fuel) + TB + (q.friend == "" ? "-" : q.friend)); }
+            if (@c == null) { @c = CoCar(); c.key = key; c.parts = partsText(r); c.open = openText(r); c.props = propsOf(key); cars.insertLast(c); if (tell && (fresh || (i >= 0 && q.friend != "" && !coopGuest))) game.coopSend("V" + TB + key + TB + rigWords(r) + TB + spot(q.at) + TB + num(q.yaw) + TB + num(q.fuel) + TB + (q.friend == "" ? "-" : q.friend)); }
             c.seen = true; game.coopShare(key, i < 0 ? truckId : q.id);
         }
-        for (int i = int(cars.length()) - 1; i >= 0; i--) if (!cars[i].seen) { game.coopShare(cars[i].key, -1); if (tell && friendIn) game.coopSend("v" + TB + cars[i].key); cars.removeAt(i); }
+        for (int i = int(cars.length()) - 1; i >= 0; i--) if (!cars[i].seen) { game.coopShare(cars[i].key, -1); if (tell) game.coopSend("v" + TB + cars[i].key); cars.removeAt(i); }
         if (tell && friendIn && keyLast != rigKey) { keyLast = rigKey; game.coopSend("k" + TB + rigKey); }
     }
-    dictionary under, underDir; string underLast = "-";
+    array<Board@> under; string underLast = "-";
     void tellProps()
     {
         for (uint i = 0; i < cars.length(); i++) { CoCar@ c = cars[i]; string s = propsOf(c.key); if (s != c.props) { c.props = s; game.coopSend("P" + TB + c.key + TB + s); } }
@@ -120,13 +121,17 @@ class CoOp : Feature
     /// The board under a friend who lies on it
     void creepers()
     {
-        int n = game.coopFriends(); for (int i = 0; i < n; i++)
+        for (uint k = 0; k < under.length(); k++)
         {
-            string id_ = "" + game.coopFriendId(i), d; Ogre::SceneNode@ b; if (!under.get(id_, @b) || @b == null || !underDir.get(id_, d) || d == "-") continue; array<string>@ a = d.split(" "); if (a.length() < 2) continue; vector3 v(parseFloat(a[0]), 0, parseFloat(a[1]));
-            b.setPosition(game.coopFriendAt(i) + v * 0.16f + cross(vector3(0, 1, 0), v) * -0.185f); b.setOrientation(yawQ(atan2(v.z, -v.x) * 57.29578f));
+            Board@ b = under[k]; if (!b.on || @b.node == null) continue; int n = game.coopFriends(); for (int i = 0; i < n; i++) if (game.coopFriendId(i) == b.id) { b.node.setPosition(game.coopFriendAt(i) + b.dir * 0.16f + cross(vector3(0, 1, 0), b.dir) * -0.185f); b.node.setOrientation(yawQ(atan2(b.dir.z, -b.dir.x) * 57.29578f)); }
         }
     }
-    void noCreeper(string id_) { Ogre::SceneNode@ b; if (under.get(id_, @b)) hideNode(b); under.delete(id_); underDir.delete(id_); }
+    void hearCreeper(int id_, string d)
+    {
+        Board@ b = null; for (uint k = 0; k < under.length(); k++) if (under[k].id == id_) @b = under[k]; array<string>@ a = d.split(" "); bool on_ = a.length() == 2; if (@b == null) { if (!on_) return; @b = Board(); b.id = id_; @b.node = spawnProp("rigit_creeper.mesh", pos, 0.f); under.insertLast(b); }
+        b.on = on_; if (on_) b.dir = vector3(parseFloat(a[0]), 0, parseFloat(a[1])); if (@b.node != null) b.node.setVisible(on_);
+    }
+    void noCreeper(int id_) { for (uint k = 0; k < under.length(); k++) if (under[k].id == id_ || id_ < 0) { under[k].on = false; hideNode(under[k].node); } }
     // ---- oil, coolant, transmission fluid, fuel, four tires; then the life of the oil, the clutch, and the dirt on each part
     array<float> valsOf(Rig@ r, BeamClass@ t) { array<float> v = {fluidIn(r, F_OIL), fluidIn(r, F_WATER), fluidIn(r, F_TRANS), fuelIn(t), r.psi[0], r.psi[1], r.psi[2], r.psi[3], r.oilLife, r.clutch}; for (uint i = 0; i < NS; i++) v.insertLast(r.dirt[i]); return v; }
     /// What somebody did by hand to a vehicle that isn't his to work out goes to the one whose it is, or his next word would undo it
@@ -332,7 +337,7 @@ class CoOp : Feature
         array<string>@ f = s.split(TB); string k = f[0]; string who = game.coopName(from);
         if (k.findFirst("left|") == 0)
         {
-            bad(k.substr(5) + " left"); friendCar.delete("" + from); noCreeper("" + from); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
+            bad(k.substr(5) + " left"); friendCar.delete("" + from); noCreeper(from); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
         }
         if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". The host keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
         if (!started) return;
@@ -366,7 +371,7 @@ class CoOp : Feature
         else if (k == "V" && f.length() >= 7) { int key = parseInt(f[1]); if (@rigOfKey(key) != null) return; Ride q; Rig r; @q.r = r; if (!rigFrom(r, f[2])) return; q.key = key; q.at = unSpot(f[3]); q.yaw = parseFloat(f[4]); q.fuel = parseFloat(f[5]); q.friend = f[6] == "-" ? "" : f[6]; fleet.insertLast(@q); CoCar w; w.key = key; w.parts = partsText(r); w.open = openText(r); cars.insertLast(w); }
         else if (k == "f") { int key = parseInt(f[1]); CoCar@ q = car(key); Rig@ r = rigOfKey(key); if (@q != null && @r != null) hearVals(q, r, f); }
         else if (k == "P" && f.length() >= 3) { int key = parseInt(f[1]); CoCar@ q = car(key); Rig@ r = rigOfKey(key); if (@q == null || @r == null) return; BeamClass@ t = carOf(key); if (@t != null) applyProps(r, t, f[2], false); else { Ride@ d = rideOf(key); if (@d != null) d.props = f[2]; } q.props = propsOf(key); }
-        else if (k == "u") { Ogre::SceneNode@ n; if (!under.get("" + from, @n)) { if (f[1] == "-") return; @n = spawnProp("rigit_creeper.mesh", pos, 0.f); under.set("" + from, @n); } if (@n != null) n.setVisible(f[1] != "-"); underDir.set("" + from, f[1]); }
+        else if (k == "u") hearCreeper(from, f[1]);
         else if (k == "v") { int key = parseInt(f[1]); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].key == key) { if (fleet[i].id >= 0) doze(fleet[i]); fleet.removeAt(i); break; } for (uint i = 0; i < cars.length(); i++) if (cars[i].key == key && key != rigKey) { cars.removeAt(i); game.coopShare(key, -1); break; } }
         else if (k == "D" && f.length() >= 4) hearDoor(f[1], f[2], f[3] == "1");
         else if (k == "S") { coopStations = s.substr(2).split("\n"); if (radioOn || portOn) tuneRadio(0); }

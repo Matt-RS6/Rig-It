@@ -30,6 +30,7 @@
 #include "Console.h"
 #include "ContentManager.h"
 #include "Coop.h"
+#include "CrashLog.h"
 #include "DiscordRpc.h"
 #include "ErrorUtils.h"
 #include "GameContext.h"
@@ -2167,7 +2168,8 @@ int main(int argc, char *argv[])
                 {
                     App::GetGameContext()->GetTerrain()->getWater()->FrameStepWaveField(dt_sim);
                 }
-                App::GetGameContext()->UpdateActors(); // *** Start new physics tasks. No reading from Actor N/B beyond this point.
+                // Rig It: something that can't be drawn is left out, it doesn't end the game
+                try { App::GetGameContext()->UpdateActors(); } catch (Ogre::Exception& e) { static int told = 0; if (told++ < 40) LOG("[RigIt] left out: " + e.getFullDescription()); } // *** Start new physics tasks. No reading from Actor N/B beyond this point.
             }
 
             GUI::BugReport::Lap(GUI::BugReport::WORLD);
@@ -2212,12 +2214,12 @@ int main(int argc, char *argv[])
     }
     catch (Ogre::Exception& e)
     {
-        LOG(e.getFullDescription());
+        LOG(e.getFullDescription()); NoteCrash(e.getFullDescription());
         ErrorUtils::ShowError(_L("An exception has occured!"), e.getFullDescription());
     }
     catch (std::runtime_error& e)
     {
-        LOG(e.what());
+        LOG(e.what()); NoteCrash(e.what());
         ErrorUtils::ShowError(_L("An exception (std::runtime_error) has occured!"), e.what());
     }
 #endif
