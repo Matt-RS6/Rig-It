@@ -4,7 +4,7 @@
 // The one you drove last is `rig` and `truckId`, as everywhere in the game. The others are Rides: they stand where you left them, and are only in the
 // world while you are near. Get into one and it becomes `rig`, and the one before becomes a Ride.
 
-class Ride { Rig@ r; int id = -1; vector3 at; float yaw = 0.f, fuel = 20.f; int whose = 0, key = 0; string friend = ""; float ask = 0.f, least = 0.f; string seller = "", town = "", says = ""; int man = -1; bool haggled = false, met = false; }      // whose: 0 yours, 1 a dealer's, 2 a private seller's, 3 at the auction
+class Ride { Rig@ r; int id = -1; vector3 at; float yaw = 0.f, fuel = 20.f; int whose = 0, key = 0; string friend = "", props = ""; float ask = 0.f, least = 0.f; string seller = "", town = "", says = ""; int man = -1; bool haggled = false, met = false; }      // whose: 0 yours, 1 a dealer's, 2 a private seller's, 3 at the auction
 array<Ride@> fleet, stock, ads, lots;
 
 // ---------------------------------------------------------------- a vehicle as text, and what it is worth
@@ -42,7 +42,7 @@ Rig@ someRig(bool fresh)
 // ---------------------------------------------------------------- where they stand
 void wake(Ride@ q)
 {
-    if (q.id >= 0) return; vector3 at = q.at; at.y = game.getGroundHeight(at); BeamClass@ t = spawnRigAt(q.r, at, q.yaw); if (@t == null) return; q.id = q.r.id; setFuel(t, q.fuel); t.setParkingBrake(true); lockDoors(q.r, t);
+    if (q.id >= 0) return; vector3 at = q.at; at.y = game.getGroundHeight(at); BeamClass@ t = spawnRigAt(q.r, at, q.yaw); if (@t == null) return; q.id = q.r.id; setFuel(t, q.fuel); t.setParkingBrake(true); lockDoors(q.r, t); if (q.props != "" && q.props != "-") applyProps(q.r, t, q.props, true);
 }
 void doze(Ride@ q) { BeamClass@ t = actorById(q.id); if (@t != null) { if (q.whose == 0) keepPlace(q, t); unhitch(t); removeActor(q.id); } drop(q.r); q.id = -1; q.r.id = -1; }
 void drop(Rig@ r) { for (int i = int(rigs.length()) - 1; i >= 0; i--) if (rigs[i] is r) rigs.removeAt(i); }
@@ -209,13 +209,13 @@ class Trade : Feature
     void tags(array<Ride@>@ a) { for (uint i = 0; i < a.length(); i++) if (a[i].id >= 0 && flat(a[i].at, pos) < 28.f) drawTag("rigit_sale" + i + "_" + a[i].whose, fromTruck(actorById(a[i].id), vector3(1.6f, 2.35f, 0)), cash(a[i].ask), C_GOLD); }
     void save(LocalStorageClass@ d) override
     {
-        d.setInt("trade_n", fleet.length()); for (uint i = 0; i < fleet.length(); i++) { Ride@ q = fleet[i]; BeamClass@ t = actorById(q.id); if (@t != null) keepPlace(q, t); string k = "trade_" + i; d.setVector3(k + "at", q.at); d.setFloat(k + "yaw", q.yaw); d.setFloat(k + "fuel", q.fuel); string s = rigWords(q.r); d.setString(k + "rig", s); d.setInt(k + "key", q.key); d.setString(k + "friend", q.friend == "" ? "-" : q.friend); }
+        d.setInt("trade_n", fleet.length()); for (uint i = 0; i < fleet.length(); i++) { Ride@ q = fleet[i]; BeamClass@ t = actorById(q.id); if (@t != null) keepPlace(q, t); string k = "trade_" + i; d.setVector3(k + "at", q.at); d.setFloat(k + "yaw", q.yaw); d.setFloat(k + "fuel", q.fuel); string s = rigWords(q.r); d.setString(k + "rig", s); d.setInt(k + "key", q.key); d.setString(k + "friend", q.friend == "" ? "-" : q.friend); string u = q.id >= 0 ? propsText(q.r) : q.props; d.setString(k + "props", u == "" ? "-" : u); }
         d.setInt("trade_mykey", rigKey); d.setString("trade_mine", rigFriend == "" ? "-" : rigFriend);
         d.setInt("trade_au", auDay); d.setInt("trade_s", sales.length()); for (uint i = 0; i < sales.length(); i++) d.setString("trade_s" + i, sales[i].ride + " " + num(sales[i].ask) + " " + num(sales[i].left));
     }
     void load(LocalStorageClass@ d) override
     {
-        fleet.resize(0); sales.resize(0); rigKey = 1; rigFriend = ""; if (!d.exists("trade_n")) return; if (d.exists("trade_mykey")) { rigKey = max(1, d.getInt("trade_mykey")); rigFriend = d.getString("trade_mine"); if (rigFriend == "-") rigFriend = ""; } int n = d.getInt("trade_n"); for (int i = 0; i < n && i < 40; i++) { string k = "trade_" + i; Ride q; Rig r; @q.r = r; if (!rigFrom(r, d.getString(k + "rig"))) { game.log("[RigIt] a stored vehicle can't be read"); continue; } q.at = d.getVector3(k + "at"); q.yaw = d.getFloat(k + "yaw"); q.fuel = d.getFloat(k + "fuel"); if (d.exists(k + "key")) { q.key = d.getInt(k + "key"); if (q.key == rigKey || @rideOf(q.key) != null) q.key = 0; q.friend = d.getString(k + "friend"); if (q.friend == "-") q.friend = ""; } fleet.insertLast(@q); }
+        fleet.resize(0); sales.resize(0); rigKey = 1; rigFriend = ""; if (!d.exists("trade_n")) return; if (d.exists("trade_mykey")) { rigKey = max(1, d.getInt("trade_mykey")); rigFriend = d.getString("trade_mine"); if (rigFriend == "-") rigFriend = ""; } int n = d.getInt("trade_n"); for (int i = 0; i < n && i < 40; i++) { string k = "trade_" + i; Ride q; Rig r; @q.r = r; if (!rigFrom(r, d.getString(k + "rig"))) { game.log("[RigIt] a stored vehicle can't be read"); continue; } q.at = d.getVector3(k + "at"); q.yaw = d.getFloat(k + "yaw"); q.fuel = d.getFloat(k + "fuel"); if (d.exists(k + "key")) { q.key = d.getInt(k + "key"); if (q.key == rigKey || @rideOf(q.key) != null) q.key = 0; q.friend = d.getString(k + "friend"); if (q.friend == "-") q.friend = ""; if (d.exists(k + "props")) q.props = d.getString(k + "props"); } fleet.insertLast(@q); }
         auDay = d.getInt("trade_au"); n = d.getInt("trade_s"); for (int i = 0; i < n; i++) { array<string>@ f = d.getString("trade_s" + i).split(" "); if (f.length() < 3) continue; Sale s; s.ride = parseInt(f[0]); s.ask = parseFloat(f[1]); s.left = parseFloat(f[2]); sales.insertLast(@s); }
     }
 }

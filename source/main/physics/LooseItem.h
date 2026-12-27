@@ -86,6 +86,7 @@ public:
     int                getStrapped() const { return m_strap; }              //!< which vehicle, -1 = none
     void               setVelocity(Ogre::Vector3 v) { m_vel = v; this->wakeUp(); }
     void               wakeUp() { m_asleep = false; m_still = 0.f; }
+    void               rest() { m_vel = m_spin = Ogre::Vector3::ZERO; m_held = 0; m_asleep = true; }     //!< Rig It: it lies right there until something hits it
     void               setPaint(Ogre::ColourValue main, Ogre::ColourValue lower, float dirt);
     void               setDecals(std::vector<DecalQuad> const& quads, Ogre::Vector3 to_truck, float dirt); //!< see DecalSkin.h
     void               setVisible(bool visible);

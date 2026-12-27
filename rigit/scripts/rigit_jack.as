@@ -32,7 +32,7 @@ void tieFrame(float dt)
     for (uint i = 0; i < things.length(); i++)
     {
         Item@ it = info(things[i]); if (@it.tied == null) continue; BeamClass@ t = actorById(it.tied.id);
-        if (@t == null || !hasFrame(t)) { if (it.tied !is rig) untie(things[i]); continue; }
+        if (@t == null || !hasFrame(t)) { if (it.tied !is rig && !(coopOn && keyOf(it.tied) != 0)) untie(things[i]); continue; }
         if (things[i].getStrapped() != it.tied.id) things[i].strap(t, it.ta, it.tb, it.tc);
         if (it.how == "bed" && !it.tied.has(S_BED) && !closedBody(it.tied.kind[S_CAB])) untie(things[i]);
     }
@@ -108,7 +108,7 @@ const array<string> SP_NAME = {"left rail, front", "right rail, front", "left ra
 
 class Prop
 {
-    bool jack = true; Rig@ r; int slot = 0, pt = 0; float top = 0.f, floor_ = 0.f, stroke = 0.f, lean = 0.f; bool down = false; vector3 dir; Ogre::SceneNode@ base, arm, cup, pole;
+    bool jack = true; Rig@ r; int slot = 0, pt = 0; float top = 0.f, floor_ = 0.f, stroke = 0.f, lean = 0.f, load = 0.f; bool down = false; vector3 dir; Ogre::SceneNode@ base, arm, cup, pole;
     string a() const { return jack ? JP_A[pt] : SP_A[pt]; }
     string b() const { return jack ? JP_B[pt] : ""; }
     float below() const { return jack ? JP_BELOW[pt] : 0.f; }
@@ -154,7 +154,7 @@ void showProp(Prop@ p, BeamClass@ t)
     p.cup.setPosition(at + vector3(0, p.top - J_CUP, 0)); p.cup.setOrientation(q); p.pole.setPosition(v + p.dir * 0.14f + vector3(0, 0.14f, 0)); p.pole.setOrientation(q * quaternion(radian(0.80f + p.lean), vector3(0, 0, 1)));
 }
 /// Newtons on it
-float loadOn(Prop@ p) { BeamClass@ t = actorById(p.r.id); return @t == null ? 0.f : t.getPropLoad(p.slot); }
+float loadOn(Prop@ p) { if (coopOn && !game.coopIsMine(keyOf(p.r))) return p.load; BeamClass@ t = actorById(p.r.id); return @t == null ? 0.f : t.getPropLoad(p.slot); }
 int standsUnder(Rig@ r) { int n = 0; for (uint i = 0; i < props_.length(); i++) if (props_[i].r is r && !props_[i].jack && loadOn(props_[i]) > 400.f) n++; return n; }
 bool jackUnder(Rig@ r) { for (uint i = 0; i < props_.length(); i++) if (props_[i].r is r && props_[i].jack && loadOn(props_[i]) > 400.f) return true; return false; }
 bool proppedUp(Rig@ r) { for (uint i = 0; i < props_.length(); i++) if (props_[i].r is r) return true; return false; }
@@ -196,8 +196,13 @@ void jackFrame(float dt)
     for (uint i = 0; i < props_.length(); i++)
     {
         Prop@ p = props_[i]; BeamClass@ t = actorById(p.r.id);
-        if (@t == null || !hasFrame(t)) { dropProp(i, true); i--; continue; }
-        if (t.isPropGone(p.slot) || t.getNodeByName(p.a()) < 0) { bool stood = !p.jack; dropProp(i, true); i--; play("drop_metal", pos, 0.9f); bad(stood ? "The truck slid off the jack stand" : "The truck slid off the jack"); saveSoon(); continue; }
+        if (@t == null || !hasFrame(t))
+        {
+            Ride@ q = null; for (uint k = 0; k < fleet.length(); k++) if (fleet[k].r is p.r) @q = fleet[k]; if (@q == null || q.id >= 0) { dropProp(i, true); i--; continue; }
+            q.props = propsText(q.r); for (int k = int(props_.length()) - 1; k >= 0; k--) if (props_[k].r is q.r) dropProp(k, false); break;       // it isn't in the world here now, and stands on them again when it is
+        }
+        if (coopOn && !game.coopIsMine(keyOf(p.r))) { if (t.getNodeByName(p.a()) < 0) continue; }
+        else if (t.isPropGone(p.slot) || t.getNodeByName(p.a()) < 0) { bool stood = !p.jack; dropProp(i, true); i--; play("drop_metal", pos, 0.9f); bad(stood ? "The truck slid off the jack stand" : "The truck slid off the jack"); saveSoon(); continue; }
         t.setProp(p.slot, p.a(), p.b(), p.floor_ + p.top, p.below(), p.jack ? 0.06f : 0.65f); showProp(p, t);
         if (@me != null || creep || carryId >= 0 || (tool != T_NONE && tool != T_WRENCH)) continue;
         if (p.jack) { float d = flat(pos, poleEnd(p, t)); if (d < bd && (on(poleEnd(p, t), 0.30f) || on(pivotOf(p, t), 0.35f))) { bd = d; @mine = p; mineAt = i; } }
@@ -278,6 +283,26 @@ void saveProps(LocalStorageClass@ d)
     int n = 0; for (uint i = 0; i < props_.length(); i++) { Prop@ p = props_[i]; if (!(p.r is rig)) continue; d.setInt("prop" + n, (p.jack ? 100 : 0) + p.pt); d.setFloat("prop" + n + "h", p.top); n++; }
     d.setInt("props", n);
 }
+/// What is under one of them, as text; "-" if nothing
+string propsText(Rig@ r)
+{
+    string s = ""; for (uint i = 0; i < props_.length(); i++) { Prop@ p = props_[i]; if (p.r is r) s += (s == "" ? "" : ";") + (p.jack ? 100 + p.pt : p.pt) + " " + num(p.top) + " " + num(p.floor_) + " " + num(p.dir.x) + " " + num(p.dir.z); } return s == "" ? "-" : s;
+}
+/// Under it goes what the text says, and nothing else. up: it was put down on its wheels a moment ago
+void applyProps(Rig@ r, BeamClass@ t, string s, bool up)
+{
+    array<string>@ l = s == "" || s == "-" ? array<string>() : s.split(";"); array<int> have; float more = 0.f;
+    for (uint i = 0; i < l.length(); i++) { array<string>@ f = l[i].split(" "); int v = parseInt(f[0]); have.insertLast(v); if (up && f.length() > 2 && padThere(t, v >= 100, v % 100)) more = max(more, float(parseFloat(f[1]) + parseFloat(f[2])) - padAt(t, v >= 100, v % 100).y); }
+    for (int i = int(props_.length()) - 1; i >= 0; i--) if (props_[i].r is r && have.find(props_[i].jack ? 100 + props_[i].pt : props_[i].pt) < 0) dropProp(i, false);
+    if (more > 0.f && more < 0.9f) t.carryTo(t.getVehiclePosition() + vector3(0, more + 0.01f, 0), quaternion(1, 0, 0, 0));
+    for (uint i = 0; i < l.length(); i++)
+    {
+        array<string>@ f = l[i].split(" "); if (f.length() < 5) continue; int v = have[i]; bool jack = v >= 100; int pt = v % 100; if (!padThere(t, jack, pt)) continue; Prop@ p = propAt(r, jack, pt); float top = parseFloat(f[1]); if (@p == null) @p = setPropUnder(r, t, jack, pt, top); if (@p == null) continue;
+        if (jack && abs(p.top - top) > 0.002f) { p.stroke += abs(p.top - top) * 9.f; float k = p.stroke - floor(p.stroke); p.lean = 0.52f * ((k < 0.5f ? 1.f - 2.f * k : 2.f * k - 1.f) - 0.5f); } p.top = top; p.floor_ = parseFloat(f[2]); p.dir = vector3(parseFloat(f[3]), 0, parseFloat(f[4]));
+    }
+}
+string loadsText(Rig@ r) { string s = "-"; for (uint i = 0; i < props_.length(); i++) if (props_[i].r is r) s += " " + (props_[i].jack ? 100 + props_[i].pt : props_[i].pt) + ":" + int(loadOn(props_[i]) / 200.f) * 200; return s; }
+void readLoads(Rig@ r, string s) { array<string>@ a = s.split(" "); for (uint i = 1; i < a.length(); i++) { array<string>@ f = a[i].split(":"); if (f.length() < 2) continue; int v = parseInt(f[0]); Prop@ p = propAt(r, v >= 100, v % 100); if (@p != null) p.load = parseFloat(f[1]); } }
 /// The truck stands where it stood: under it goes what was under it
 void loadProps(LocalStorageClass@ d, BeamClass@ t)
 {

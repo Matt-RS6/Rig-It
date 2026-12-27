@@ -15,6 +15,8 @@
 //   l  look                 what he wears
 //   g  text                 a friend's place, pockets and backpack, kept in the host's save under cp<his number>_
 //   t  id                   somebody else has that in his hands already
+//   f  key  no value ...    he filled, drained, pumped up or washed something on one that another of you works out: 0-7 are added, the rest is how it is now
+//   P  key  text            jacks and stands under a vehicle. u  dir  he lies on the creeper
 //   D  what which open     a door: r in a building, h in a hallway, f of a home, g of a garage, p what stands open on a vehicle, after its key
 //   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
@@ -34,7 +36,7 @@ void coopOldFriend(LocalStorageClass@ d, string self)
 float coopNearest(vector3 p) { float b = 1e6f; int n = game.coopFriends(); for (int i = 0; i < n; i++) b = min(b, game.coopFriendAt(i).distance(p)); return b; }
 
 class CoItem { string uid, txt;       // car: the vehicle it lies in; then p and q count from that
-    int id = -1, by = -1, car = 0; vector3 p; quaternion q; bool ours = true, held = false, seen = false; }
+    int id = -1, by = -1, car = 0; vector3 p; quaternion q; bool ours = true, going = false, pinned = false, held = false, seen = false; }
 
 string cut3(float v) { return formatFloat(v, "", 0, 3); }
 string turnText(quaternion q) { return cut3(q.w) + " " + cut3(q.x) + " " + cut3(q.y) + " " + cut3(q.z); }
@@ -62,7 +64,7 @@ class CoOp : Feature
         forget(); if (!coopGuest) return; started = friendIn = true; purse = money; takeOwn(); carsFrame(false); numberThings(); worldLast = worldText(); game.coopSend("hi"); say("You are in " + game.coopName(0) + "'s game. The marked truck is yours, and the money belongs to all of you", 9.f);
     }
     void leave() override { forget(); coopGuest = coopOn = false; }
-    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
+    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); array<string>@ on_ = under.getKeys(); for (uint i = 0; i < on_.length(); i++) noCreeper(on_[i]); underLast = "-"; swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
 
     void frame(float dt) override
     {
@@ -74,10 +76,10 @@ class CoOp : Feature
         carsFrame(true); if (liftId >= 0) game.coopShare(2, liftId);
         claims(dt); holdThings();
         if (!friendIn) { tItems -= dt; if (tItems <= 0.f) { tItems = 0.25f; scan(false); } return; }
-        purseFrame(); tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); }
-        tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; tellParts(); radioFrame_(); if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } }
+        purseFrame(); tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); tellProps(); }
+        tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; tellParts(); for (uint i = 0; i < cars.length(); i++) tellVals(cars[i], rigOfKey(cars[i].key), carOf(cars[i].key)); radioFrame_(); if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } }
         tSlow -= dt; if (tSlow <= 0.f) { tSlow = 1.f; slow(); }
-        clockFrame(dt); doorsFrame(dt);
+        clockFrame(dt); doorsFrame(dt); creepers();
     }
     /// Host: a friend knocks. The save goes over as it is this moment, and from here on he hears of every change
     void hand()
@@ -103,11 +105,45 @@ class CoOp : Feature
         for (int i = -1; i < int(fleet.length()); i++)
         {
             Ride@ q = i < 0 ? null : fleet[i]; Rig@ r = i < 0 ? rig : q.r; bool fresh = i >= 0 && q.key == 0; if (fresh) q.key = newKey(); int key = i < 0 ? rigKey : q.key; CoCar@ c = car(key);
-            if (@c == null) { @c = CoCar(); c.key = key; c.parts = partsText(r); c.open = openText(r); cars.insertLast(c); if (fresh && tell && friendIn || (tell && i >= 0 && q.friend != "" && friendIn && !coopGuest)) game.coopSend("V" + TB + key + TB + rigWords(r) + TB + spot(q.at) + TB + num(q.yaw) + TB + num(q.fuel) + TB + (q.friend == "" ? "-" : q.friend)); }
+            if (@c == null) { @c = CoCar(); c.key = key; c.parts = partsText(r); c.open = openText(r); c.props = propsOf(key); cars.insertLast(c); if (fresh && tell && friendIn || (tell && i >= 0 && q.friend != "" && friendIn && !coopGuest)) game.coopSend("V" + TB + key + TB + rigWords(r) + TB + spot(q.at) + TB + num(q.yaw) + TB + num(q.fuel) + TB + (q.friend == "" ? "-" : q.friend)); }
             c.seen = true; game.coopShare(key, i < 0 ? truckId : q.id);
         }
         for (int i = int(cars.length()) - 1; i >= 0; i--) if (!cars[i].seen) { game.coopShare(cars[i].key, -1); if (tell && friendIn) game.coopSend("v" + TB + cars[i].key); cars.removeAt(i); }
         if (tell && friendIn && keyLast != rigKey) { keyLast = rigKey; game.coopSend("k" + TB + rigKey); }
+    }
+    dictionary under, underDir; string underLast = "-";
+    void tellProps()
+    {
+        for (uint i = 0; i < cars.length(); i++) { CoCar@ c = cars[i]; string s = propsOf(c.key); if (s != c.props) { c.props = s; game.coopSend("P" + TB + c.key + TB + s); } }
+        string u = creep ? num(creepDir.x) + " " + num(creepDir.z) : "-"; if (u != underLast) { underLast = u; game.coopSend("u" + TB + u); }
+    }
+    /// The board under a friend who lies on it
+    void creepers()
+    {
+        int n = game.coopFriends(); for (int i = 0; i < n; i++)
+        {
+            string id_ = "" + game.coopFriendId(i), d; Ogre::SceneNode@ b; if (!under.get(id_, @b) || @b == null || !underDir.get(id_, d) || d == "-") continue; array<string>@ a = d.split(" "); if (a.length() < 2) continue; vector3 v(parseFloat(a[0]), 0, parseFloat(a[1]));
+            b.setPosition(game.coopFriendAt(i) + v * 0.16f + cross(vector3(0, 1, 0), v) * -0.185f); b.setOrientation(yawQ(atan2(v.z, -v.x) * 57.29578f));
+        }
+    }
+    void noCreeper(string id_) { Ogre::SceneNode@ b; if (under.get(id_, @b)) hideNode(b); under.delete(id_); underDir.delete(id_); }
+    // ---- oil, coolant, transmission fluid, fuel, four tires; then the life of the oil, the clutch, and the dirt on each part
+    array<float> valsOf(Rig@ r, BeamClass@ t) { array<float> v = {fluidIn(r, F_OIL), fluidIn(r, F_WATER), fluidIn(r, F_TRANS), fuelIn(t), r.psi[0], r.psi[1], r.psi[2], r.psi[3], r.oilLife, r.clutch}; for (uint i = 0; i < NS; i++) v.insertLast(r.dirt[i]); return v; }
+    /// What somebody did by hand to a vehicle that isn't his to work out goes to the one whose it is, or his next word would undo it
+    void tellVals(CoCar@ c, Rig@ r, BeamClass@ t)
+    {
+        if (@r == null || @t == null) { c.vals.resize(0); return; } array<float> v = valsOf(r, t); if (game.coopIsMine(c.key) || c.vals.length() != v.length()) { c.vals = v; return; }
+        string s = ""; for (uint i = 0; i < v.length(); i++) { float d = v[i] - c.vals[i]; if (abs(d) > (i < 3 ? 0.004f : i < 4 ? 0.01f : i < 8 ? 0.05f : 0.01f)) { s += TB + i + " " + cut3(i < 8 ? d : v[i]); c.vals[i] = v[i]; } } if (s != "") game.coopSend("f" + TB + c.key + s);
+    }
+    void hearVals(CoCar@ c, Rig@ r, array<string>@ f)
+    {
+        BeamClass@ t = r.id < 0 ? null : actorById(r.id); if (!game.coopIsMine(c.key) || @t == null) return; bool washed = false;
+        for (uint i = 2; i < f.length(); i++)
+        {
+            array<string>@ a = f[i].split(" "); if (a.length() < 2) continue; int n = parseInt(a[0]); float v = parseFloat(a[1]); if (n < 3) { int k = n == 0 ? F_OIL : n == 1 ? F_WATER : F_TRANS; setFluid(r, k, max(0.f, fluidIn(r, k) + v)); }
+            else if (n == 3) setFuel(t, max(0.f, fuelIn(t) + v)); else if (n < 8) { r.psi[n - 4] = max(0.f, r.psi[n - 4] + v); applyWheel(r, t, n - 4); } else if (n == 8) r.oilLife = v; else if (n == 9) r.clutch = v; else if (n - 10 < int(NS)) { r.dirt[n - 10] = v; washed = true; }
+        }
+        if (washed) paintRig(r, t); c.vals = valsOf(r, t); c.state = "";
     }
     string conds(Rig@ r) { string s = ""; for (uint i = 0; i < NS; i++) s += (i > 0 ? " " : "") + cut3(r.cond[i]); return s; }
     void tellParts()
@@ -117,7 +153,7 @@ class CoOp : Feature
     /// Who works out how one moves: whoever drives it, else whoever works on it, else whoever is there at all
     void claims(float dt)
     {
-        tClaim -= dt; if (tClaim > 0.f) return; bool e = inputs.isKeyDown(KC_E) || liftGoing != 0, lifts = false;
+        tClaim -= dt; if (tClaim > 0.f) return; bool e = inputs.isKeyDown(KC_E) || inputs.isKeyDown(KC_G) || liftGoing != 0, lifts = false;
         for (uint i = 0; i < cars.length(); i++)
         {
             int key = cars[i].key; BeamClass@ t = carOf(key); if (@t == null) continue; vector3 at = t.getVehiclePosition(); bool lifted = liftId >= 0 && flat(at, gLift) < 4.f; if (game.coopIsMine(key)) { lifts = lifts || lifted; continue; }
@@ -144,10 +180,10 @@ class CoOp : Feature
         for (uint i = 0; i < things.length(); i++)
         {
             ItemClass@ a = things[i]; CoItem@ c; if (!byId.get("" + a.getId(), @c)) { if (isStationCan(a)) continue; @c = CoItem(); c.uid = game.coopMe() + "." + made++; c.id = a.getId(); c.txt = itemText(a); note(c, a); c.seen = true; keep(c); game.coopSend("n" + TB + c.uid + TB + where(c) + TB + c.txt); continue; }
-            c.seen = true; vector3 p = c.p; quaternion q = c.q; bool held = c.held, inT = c.car != 0; if (inT && !c.ours && @carOf(c.car) == null) continue; CoItem now_; now_.id = c.id; note(now_, a); bool went = now_.held != held || now_.car != c.car || now_.p.distance(p) > 0.03f || turnGap(now_.q, q) > 0.002f;
+            c.seen = true; vector3 p = c.p; quaternion q = c.q; bool held = c.held, inT = c.car != 0; if (inT && !c.ours && @carOf(c.car) == null) continue; CoItem now_; now_.id = c.id; note(now_, a); bool went = now_.held != held || now_.car != c.car || now_.p.distance(p) > (inT ? 0.03f : 0.008f) || turnGap(now_.q, q) > (inT ? 0.002f : 0.0001f);
             if (now_.held) c.ours = true; else if (went && !c.ours && !held && (now_.car != 0 ? game.coopIsMine(now_.car) : !inT && pos.distance(a.getPosition()) + 0.5f < coopNearest(a.getPosition()))) c.ours = true;
             if (c.ours) c.by = -1; if (went && c.ours) { c.p = now_.p; c.q = now_.q; c.held = now_.held; c.car = now_.car; game.coopSend("p" + TB + c.uid + TB + where(c)); }
-            else if (went && !held && !inT && now_.p.distance(p) > 0.3f) a.carryTo(p, q);
+            else if (went && !held && !inT && !c.going) { a.carryTo(p, q); a.rest(); }
             if (deep) { string s = itemText(a); if (s != c.txt) { c.txt = s; game.coopSend("x" + TB + c.uid + TB + where(c) + TB + s); } }
         }
         for (int i = int(its.length()) - 1; i >= 0; i--) if (!its[i].seen) { game.coopSend("d" + TB + its[i].uid); lose(i); }
@@ -159,17 +195,25 @@ class CoOp : Feature
         float k = clamp(frameTime * 12.f, 0.f, 1.f); int was = -1; bool shown = false; BeamClass@ t = null; quaternion r; float v = 0.f;
         for (uint i = 0; i < its.length(); i++)
         {
-            CoItem@ c = its[i]; if (c.id == carryId || (!c.held && c.car == 0)) continue;
+            CoItem@ c = its[i]; if (c.id == carryId || c.ours || (!c.held && c.car == 0)) { if (c.pinned) loosen(c); if (c.id == carryId || c.held || (c.ours && c.car == 0)) continue; }
+            if (c.car == 0 && !c.held)      // he pushes it about, or has put it down
+            {
+                if (!c.going) continue; ItemClass@ a = itemById(c.id); if (@a == null) continue; vector3 p = a.getPosition(); float d = p.distance(c.p); quaternion o = a.getRotation();
+                if (d < 0.006f && turnGap(o, c.q) < 0.0001f) { a.carryTo(c.p, c.q); a.rest(); c.going = false; continue; } a.carryTo(p + (c.p - p) * k, blend(o, c.q, k)); a.rest(); continue;
+            }
             if (c.held) { if (c.ours) continue; ItemClass@ a = itemById(c.id); if (@a == null) continue; vector3 p = a.getPosition(); a.carryTo(p.distance(c.p) > 3.f ? c.p : p + (c.p - p) * k, c.q); continue; }
-            if (c.car != was) { was = c.car; shown = !game.coopIsMine(was); @t = shown ? carOf(was) : null; if (@t != null) { r = truckTurn(t); v = abs(t.getSpeed()); } } if (!shown) continue; ItemClass@ a = itemById(c.id); if (@a == null) continue;
-            if (@t != null) { vector3 p = fromTruck(t, c.p); if (v > 0.3f || a.getPosition().distance(p) > 0.5f) a.carryTo(p, r * c.q); } else { vector3 p; quaternion q; if (carPlace(was, c.p, p, q) && a.getPosition().distance(p) > 6.f) a.carryTo(p, q * c.q); }
+            if (c.car != was) { was = c.car; shown = !game.coopIsMine(was); @t = shown ? carOf(was) : null; if (@t != null) { r = truckTurn(t); v = abs(t.getSpeed()); } } if (!shown) { if (c.pinned) loosen(c); continue; } ItemClass@ a = itemById(c.id); if (@a == null) continue;
+            if (@t != null) { if (c.pinned || @info(a).tied != null || @seatThing(c.id) != null) continue; c.pinned = true; a.strap(t, c.p, c.p + c.q * vector3(1, 0, 0), c.p + c.q * vector3(0, 1, 0)); } else { vector3 p; quaternion q; if (carPlace(was, c.p, p, q) && a.getPosition().distance(p) > 6.f) a.carryTo(p, q * c.q); }
         }
     }
+    /// It lay still on his truck, now it's for you to move
+    void loosen(CoItem@ c) { c.pinned = false; ItemClass@ a = itemById(c.id); if (@a != null && @info(a).tied == null) a.unstrap(); }
+    quaternion blend(quaternion a, quaternion b, float k) { float s = a.w * b.w + a.x * b.x + a.y * b.y + a.z * b.z < 0.f ? -1.f : 1.f; quaternion q(a.w + (b.w * s - a.w) * k, a.x + (b.x * s - a.x) * k, a.y + (b.y * s - a.y) * k, a.z + (b.z * s - a.z) * k); q.normalise(); return q; }
     void put(CoItem@ c, array<string>@ f, uint at)
     {
-        c.held = f[at] == "H"; c.car = f[at].substr(0, 1) == "T" ? parseInt(f[at].substr(1)) : 0; c.p = unSpot(f[at + 1]); c.q = unTurn(f[at + 2]); c.ours = false; ItemClass@ a = itemById(c.id); if (@a == null) return;
+        c.held = f[at] == "H"; c.car = f[at].substr(0, 1) == "T" ? parseInt(f[at].substr(1)) : 0; c.p = unSpot(f[at + 1]); c.q = unTurn(f[at + 2]); c.ours = c.going = false; if (c.pinned) loosen(c); ItemClass@ a = itemById(c.id); if (@a == null) return;
         if (carryId == c.id && c.held) { carryId = -1; hideChain(); } else if (carryId == c.id) carryId = -1;
-        if (c.held) return; vector3 p; quaternion q; if (c.car == 0) a.carryTo(c.p, c.q); else if (carPlace(c.car, c.p, p, q)) a.carryTo(p, q * c.q);
+        if (c.held) return; vector3 p; quaternion q; if (c.car == 0) { if (a.getPosition().distance(c.p) < 3.f) c.going = true; else { a.carryTo(c.p, c.q); a.rest(); } } else if (carPlace(c.car, c.p, p, q)) a.carryTo(p, q * c.q);
     }
     /// Wear, paint, and what is bolted to an engine or hangs on an engine stand
     void dressAs(ItemClass@ a, array<string>@ f, uint at)
@@ -197,15 +241,15 @@ class CoOp : Feature
     }
     string stateText(Rig@ r, BeamClass@ t)
     {
-        string s = ""; for (uint i = 0; i < NS; i++) s += (i > 0 ? " " : "") + cut3(r.cond[i]) + " " + formatFloat(r.dirt[i], "", 0, 2); s += TB; for (int i = 0; i < 4; i++) s += cut3(r.psi[i]) + " ";
-        return s + TB + cut3(r.oil) + " " + cut3(r.oilLife) + " " + cut3(r.water) + " " + cut3(r.fluid) + " " + cut3(r.clutch) + " " + cut3(r.cap) + " " + formatFloat(r.tWater, "", 0, 0) + " " + formatFloat(r.tOil, "", 0, 0) + " " + formatFloat(r.tTrans, "", 0, 0) + " " + formatFloat(fuelIn(t), "", 0, 2) + TB + formatFloat(r.odo, "", 0, 2) + TB + formatFloat(r.eKm, "", 0, 2) + TB + panelsText(r) + TB + spot(fromTruck(t, vector3(0, -r.rideUp(), 0))) + TB + num(truckYaw(t));
+        EngineClass@ e = t.getEngine(); bool hot = @e != null && e.hasPowertrain() && r.has(S_ENGINE); string s = ""; for (uint i = 0; i < NS; i++) s += (i > 0 ? " " : "") + cut3(r.cond[i]) + " " + formatFloat(r.dirt[i], "", 0, 2); s += TB; for (int i = 0; i < 4; i++) s += cut3(r.psi[i]) + " ";
+        return s + TB + cut3(r.oil) + " " + cut3(r.oilLife) + " " + cut3(r.water) + " " + cut3(r.fluid) + " " + cut3(r.clutch) + " " + cut3(r.cap) + " " + (hot ? formatFloat(e.getCoolantTemp(), "", 0, 0) + " " + formatFloat(e.getOilTemp(), "", 0, 0) + " " + formatFloat(e.getTransmissionTemp(), "", 0, 0) : "-1 -1 -1") + " " + formatFloat(fuelIn(t), "", 0, 2) + TB + formatFloat(r.odo, "", 0, 2) + TB + formatFloat(r.eKm, "", 0, 2) + TB + panelsText(r) + TB + spot(fromTruck(t, vector3(0, -r.rideUp(), 0))) + TB + num(truckYaw(t)) + TB + loadsText(r);
     }
     void readState(CoCar@ k, Rig@ r, array<string>@ f)
     {
         BeamClass@ t = r.id < 0 ? null : actorById(r.id); if (f.length() < 9) return; array<string>@ a = f[1].split(" "), b = f[2].split(" "), c = f[3].split(" "); if (a.length() < NS * 2 || b.length() < 4 || c.length() < 10) return; float dirt = 0.f;
         for (uint i = 0; i < NS; i++) { r.cond[i] = parseFloat(a[i * 2]); float d = parseFloat(a[i * 2 + 1]); dirt += abs(d - r.dirt[i]); r.dirt[i] = d; } for (int i = 0; i < 4; i++) r.psi[i] = parseFloat(b[i]);
-        r.oil = parseFloat(c[0]); r.oilLife = parseFloat(c[1]); r.water = parseFloat(c[2]); r.fluid = parseFloat(c[3]); r.clutch = parseFloat(c[4]); r.cap = parseFloat(c[5]); r.tWater = parseFloat(c[6]); r.tOil = parseFloat(c[7]); r.tTrans = parseFloat(c[8]); Ride@ q = rideOf(k.key); if (@q != null) { q.at = unSpot(f[7]); q.yaw = parseFloat(f[8]); q.fuel = parseFloat(c[9]); } if (@t != null) setFuel(t, parseFloat(c[9])); r.odo = parseFloat(f[4]); r.eKm = parseFloat(f[5]);
-        if (panelsText(r) != f[6] && k.hold <= 0.f) { panelsFrom(r, f[6]); k.open = openText(r); } if (@t == null) return; for (int i = 0; i < 4; i++) applyWheel(r, t, i); applySprings(r, t); if (dirt > 0.3f) paintRig(r, t); lockDoors(r, t); blockStart(r, t); t.setOdometer(r.odo / 1.609344);
+        r.oil = parseFloat(c[0]); r.oilLife = parseFloat(c[1]); r.water = parseFloat(c[2]); r.fluid = parseFloat(c[3]); r.clutch = parseFloat(c[4]); r.cap = parseFloat(c[5]); r.tWater = parseFloat(c[6]); r.tOil = parseFloat(c[7]); r.tTrans = parseFloat(c[8]); Ride@ q = rideOf(k.key); if (@q != null) { q.at = unSpot(f[7]); q.yaw = parseFloat(f[8]); q.fuel = parseFloat(c[9]); } if (@t != null) { setFuel(t, parseFloat(c[9])); if (r.oil >= 0.f) setFluid(r, F_OIL, r.oil); if (r.water >= 0.f) setFluid(r, F_WATER, r.water); if (r.has(S_TRANS) && r.fluid >= 0.f) setFluid(r, F_TRANS, r.fluid); EngineClass@ e = t.getEngine(); if (@e != null && r.tWater > 0.f) { e.setTemperatures(r.tWater, r.tOil, r.tTrans); r.tWater = -1.f; } } r.odo = parseFloat(f[4]); r.eKm = parseFloat(f[5]);
+        if (panelsText(r) != f[6] && k.hold <= 0.f) { panelsFrom(r, f[6]); k.open = openText(r); } if (@t == null) return; if (f.length() > 9) readLoads(r, f[9]); for (int i = 0; i < 4; i++) applyWheel(r, t, i); applySprings(r, t); if (dirt > 0.3f) paintRig(r, t); lockDoors(r, t); blockStart(r, t); t.setOdometer(r.odo / 1.609344);
     }
 
     // ---------------------------------------------------------------- homes, closets, furniture
@@ -288,7 +332,7 @@ class CoOp : Feature
         array<string>@ f = s.split(TB); string k = f[0]; string who = game.coopName(from);
         if (k.findFirst("left|") == 0)
         {
-            bad(k.substr(5) + " left"); friendCar.delete("" + from); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
+            bad(k.substr(5) + " left"); friendCar.delete("" + from); noCreeper("" + from); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
         }
         if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". The host keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
         if (!started) return;
@@ -299,7 +343,7 @@ class CoOp : Feature
         if (!coopGuest)
         {
             if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
-            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v") game.coopPassOn(from, s);
+            if (k == "m" || k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f") game.coopPassOn(from, s);
         }
         if (k == "m") { float d = parseFloat(f[1]); money += d; purse += d; say(who + (d > 0.f ? " made " : " spent ") + cash(abs(d)), 3.f); if (!coopGuest) saveSoon(); }
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
@@ -317,9 +361,12 @@ class CoOp : Feature
             string s_ = join(h, ";"); if (s_ != partsText(r)) readParts(q, r, s_, f[4]); q.no++; q.parts = partsText(r); game.coopSend("r" + TB + key + TB + q.no + TB + q.parts + TB + conds(r) + TB + "-");
         }
         else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else if (w != worldText()) readWorld(w); } else { if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
-        else if (k == "b") { int key = parseInt(f[1]); CoCar@ q = car(key); if (@q == null || (game.coopIsMine(key) && @carOf(key) != null)) return; f.removeAt(1); readState(q, rigOfKey(key), f); }
+        else if (k == "b") { int key = parseInt(f[1]); CoCar@ q = car(key); if (@q == null || (game.coopIsMine(key) && @carOf(key) != null)) return; f.removeAt(1); Rig@ r = rigOfKey(key); if (@r == null) return; tellVals(q, r, carOf(key)); readState(q, r, f); BeamClass@ t = carOf(key); if (@t != null) q.vals = valsOf(r, t); }
         else if (k == "k") friendCar.set("" + from, parseInt(f[1]));
         else if (k == "V" && f.length() >= 7) { int key = parseInt(f[1]); if (@rigOfKey(key) != null) return; Ride q; Rig r; @q.r = r; if (!rigFrom(r, f[2])) return; q.key = key; q.at = unSpot(f[3]); q.yaw = parseFloat(f[4]); q.fuel = parseFloat(f[5]); q.friend = f[6] == "-" ? "" : f[6]; fleet.insertLast(@q); CoCar w; w.key = key; w.parts = partsText(r); w.open = openText(r); cars.insertLast(w); }
+        else if (k == "f") { int key = parseInt(f[1]); CoCar@ q = car(key); Rig@ r = rigOfKey(key); if (@q != null && @r != null) hearVals(q, r, f); }
+        else if (k == "P" && f.length() >= 3) { int key = parseInt(f[1]); CoCar@ q = car(key); Rig@ r = rigOfKey(key); if (@q == null || @r == null) return; BeamClass@ t = carOf(key); if (@t != null) applyProps(r, t, f[2], false); else { Ride@ d = rideOf(key); if (@d != null) d.props = f[2]; } q.props = propsOf(key); }
+        else if (k == "u") { Ogre::SceneNode@ n; if (!under.get("" + from, @n)) { if (f[1] == "-") return; @n = spawnProp("rigit_creeper.mesh", pos, 0.f); under.set("" + from, @n); } if (@n != null) n.setVisible(f[1] != "-"); underDir.set("" + from, f[1]); }
         else if (k == "v") { int key = parseInt(f[1]); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].key == key) { if (fleet[i].id >= 0) doze(fleet[i]); fleet.removeAt(i); break; } for (uint i = 0; i < cars.length(); i++) if (cars[i].key == key && key != rigKey) { cars.removeAt(i); game.coopShare(key, -1); break; } }
         else if (k == "D" && f.length() >= 4) hearDoor(f[1], f[2], f[3] == "1");
         else if (k == "S") { coopStations = s.substr(2).split("\n"); if (radioOn || portOn) tuneRadio(0); }

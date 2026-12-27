@@ -4,7 +4,7 @@
 // last, or stands at to work on. A friend finds a truck of his own when he first comes, marked with his number in the host's save. It can't be sold.
 
 int rigKey = 1; string rigFriend = "";        // the number of `rig`, and whose it is if it was given to a friend. Number 2 is the lift
-class CoCar { int key = 0, no = 0; string parts = "", state = "", open = "-"; float hold = 0.f; bool seen = false; }      // what the others know about it. no: how often the host has spoken about its parts
+class CoCar { int key = 0, no = 0; string parts = "", state = "", open = "-", props = "-"; float hold = 0.f; bool seen = false; array<float> vals; }      // what the others know about it. no: how often the host has spoken about its parts
 dictionary friendCar;                         // a player's number -> the key of the one he uses
 
 Ride@ rideOf(int key) { for (uint i = 0; i < fleet.length(); i++) if (fleet[i].key == key) return fleet[i]; return null; }
@@ -12,6 +12,7 @@ Rig@ rigOfKey(int key) { if (key == rigKey) return rig; Ride@ q = rideOf(key); r
 BeamClass@ carOf(int key) { Rig@ r = rigOfKey(key); return @r == null || r.id < 0 ? null : actorById(r.id); }
 int keyOf(Rig@ r) { if (r is rig) return rigKey; for (uint i = 0; i < fleet.length(); i++) if (fleet[i].r is r) return fleet[i].key; return 0; }
 int newKey() { int k = 3 + game.coopMe() % 60 * 1000; while (k == rigKey || @rideOf(k) != null) k++; return k; }
+string propsOf(int key) { if (key == rigKey) return propsText(rig); Ride@ q = rideOf(key); return @q == null ? "-" : q.id >= 0 ? propsText(q.r) : q.props == "" ? "-" : q.props; }
 /// A friend sits in it, works on it, or it is his
 bool friendHas(int key, string whose) { if (whose != "") return true; if (!coopOn || key == 0) return false; array<string>@ a = friendCar.getKeys(); for (uint i = 0; i < a.length(); i++) { int k = 0; if (friendCar.get(a[i], k) && k == key) return true; } return false; }
 /// A place on a vehicle, also when it isn't in the world here

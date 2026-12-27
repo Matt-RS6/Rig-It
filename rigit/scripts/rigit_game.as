@@ -341,7 +341,7 @@ void frameStep(float dt)
     if (screen == SCR_MAP) offId = "";
     if (@actorById(truckId) == null) adoptTruck();
     BeamClass@ t = @me == null ? workTruck() : actorById(truckId);
-    for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i])) { EngineClass@ en = actors[i].getEngine(); if (@en != null && (en.isRunning() || en.getCoolantTemp() > 40.f)) engineFrame(rigOf(actors[i]), actors[i], frameTime); }
+    for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i])) { EngineClass@ en = actors[i].getEngine(); if (@en != null && (en.isRunning() || en.getCoolantTemp() > 40.f)) { Rig@ r_ = rigOf(actors[i]); if (coopOn && keyOf(r_) != 0 && !game.coopIsMine(keyOf(r_))) continue; engineFrame(r_, actors[i], frameTime); } }
 
     if (story) stationCans();
     ItemClass@ c = carried(); turnHeld(c);

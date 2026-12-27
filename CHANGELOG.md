@@ -1,3 +1,20 @@
+## 0.5.3 (hotfix)
+
+### Co-op: a vehicle for everyone
+- **Each of you drives his own.** All of you can be on the road at once, in different places. Get into any vehicle you own together and it's the one you drive; stand at one and it's the one you work on. Riding along works in all of them
+- **A friend gets a truck of his own** the first time he comes: old, but it runs. It stands near the host, marked on his map, and it's there again the next time. It's his, so it can't be sold
+- **Friends take jobs of their own** at the board, while you do yours
+- The money still belongs to all of you
+
+### Fixed in co-op
+- **Parts carry over.** What goes on or comes off, on a vehicle or an engine stand, shows up for everybody. Two of you can work on the same one at the same time
+- **Jacks, jack stands and the creeper stay in sight** when somebody uses them, and each of you can work the jack another one has set
+- **Things lie where they were put,** exactly, and what is in the bed of a truck stays put while it drives
+- **Fluids, tire pressure and washing** are the same for all of you, whoever fills, drains, pumps or washes, also while another one sits in the cab
+- When a friend's game crashes, its note about where goes to the host as he comes back, so there is one place to look
+
+All of you need this version to play together.
+
 ## 0.5.2 (hotfix)
 
 ### Fixed
