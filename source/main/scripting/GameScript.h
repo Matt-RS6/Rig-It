@@ -427,13 +427,15 @@ public:
     std::string coopWantsSave();
     void coopSendSave(std::string const& s);
     void coopShare(int k, int a);
-    bool coopIsMine();
-    void coopClaim();
+    bool coopIsMine(int k);
+    void coopClaim(int k);
     bool coopRiding();
     int coopFriends();
     int coopFriendId(int i);
     int coopFriendMode(int i);
-    int coopDriver();
+    int coopDriver(int k);
+    int coopRidesIn();
+    int coopFriendCar(int i);
     bool coopLeads();
     int coopMe();
     std::string coopSelf();

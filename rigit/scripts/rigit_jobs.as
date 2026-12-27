@@ -142,7 +142,6 @@ int dutyLine = -1, trialsLine = -1;
 void showBoard(string title)
 {
     openMenu("board", title);
-    if (coopGuest && coopTitle != "") { menuNote = "The two of you already have a job."; menuLine("Give up this job", "no pay"); return; }
     if (job.type != J_NONE) { menuNote = "You already have a job: " + job.title() + " to " + dstName() + "."; menuLine("Give up this job", "no pay"); return; }
     menuNote = "Trucking " + stars(0) + "   Taxi " + stars(1) + "   Recovery " + stars(2) + "   Hazard " + stars(3) + "   Law " + stars(4);
     for (uint i = 0; i < board.length(); i++)
@@ -161,11 +160,9 @@ string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i <
 void boardChoice(int n)
 {
     if (job.type != J_NONE) { closeMenu(); failJob("Job dropped"); return; }
-    if (coopGuest && coopTitle != "") { closeMenu(); game.coopSend("J\tdrop"); return; }
     if (n == trialsLine && n >= 0) { openTrials(); return; } if (n == dutyLine) { closeMenu(); if (coopGuest) bad("Only the host can go on taxi duty"); else setDuty(!duty); return; } if (n >= int(board.length())) return;
     if (duty) { endFare(); waitTime = 0; }
     if (bedMissing(board[n].type) != "") { bad("That one needs a " + bedMissing(board[n].type) + " on the truck. The parts computer sells them"); return; }
-    if (coopGuest) { coopTake(board[n]); closeMenu(); boardSeed = -3; return; }
     job = board[n]; stage = 1; closeMenu(); boardSeed = -3;
     cargoIds.resize(0); timeLeft = 0; comfort = 1.f; riderIn = false; wreckId = -1; trailerId = -1; waitTime = 0;
     good("Job taken: " + job.title() + " to " + dstName()); startLawJob();
@@ -215,7 +212,7 @@ float cargoShape() { float s = 0; for (uint i = 0; i < cargoHealth.length(); i++
 string jobTitle = "", jobSays = "";      // for the other half of a co-op game
 void updateJob(float dt)
 {
-    if (coopGuest) { if (coopTitle != "") { objTitle = coopTitle; objText = coopText; if (coopMark != "") mark(coopMarkAt, coopMark); } return; }        // the host's game runs the job
+    if (coopGuest && job.type == J_NONE) { if (coopTitle != "") { objTitle = game.coopName(0) + ": " + coopTitle; objText = coopText; if (coopMark != "") mark(coopMarkAt, coopMark); } return; }        // nothing of his own to do: he sees what the host is at
     runJob(dt); jobTitle = objTitle; jobSays = objText;
 }
 void runJob(float dt)

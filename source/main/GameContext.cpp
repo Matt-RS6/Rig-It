@@ -1139,8 +1139,8 @@ void GameContext::UpdateSimInputEvents(float dt)
             }
             else if (mindist < 4.5) // Rig It: you have to be at the vehicle (was 20 m)
             {
-                if (App::GetCoop()->PartnerDrives(nearest_actor->ar_instance_id)) App::GetCoop()->Ride(true); // Rig It: the seat beside him
-                else { App::GetCoop()->Claim(); if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startBoarding(nearest_actor); }
+                if (App::GetCoop()->PartnerDrives(nearest_actor->ar_instance_id)) App::GetCoop()->Ride(true, nearest_actor->ar_instance_id); // Rig It: the seat beside him
+                else { App::GetCoop()->Claim(App::GetCoop()->KeyOf(nearest_actor->ar_instance_id)); if (this->GetPlayerCharacter()) this->GetPlayerCharacter()->startBoarding(nearest_actor); }
             }
         }
         else // We're in a vehicle -> If moving slowly enough, get out

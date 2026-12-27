@@ -32,7 +32,7 @@ class Coop
 public:
     enum State { OFF = 0, WAITING, JOINING, GUEST, HOST };              //!< WAITING: hosting, nobody there yet. JOINING: on the way in. GUEST and HOST: together
 #pragma pack(push, 1)
-    struct Pose { float x, y, z, facing, crouch, look, air; unsigned char mode; };      //!< mode: 0 on foot, 1 drives the shared vehicle, 2 by the door, 4 in the middle, 3 sits somewhere else
+    struct Pose { float x, y, z, facing, crouch, look, air; unsigned char mode; uint16_t car; };      //!< mode: 0 on foot, 1 drives, 2 by the door, 4 in the middle, 3 sits somewhere else. car: the vehicle he is in, as in Share()
 #pragma pack(pop)
     /// Somebody else in the game
     struct Body
@@ -73,15 +73,17 @@ public:
     Body const* BodyAt(int i) const;                                    //!< i: as in Others()
     void        SetLook(int id, std::string const& look) { m_bodies[id].look = look; }
     void        Share(int key, int actor);                              //!< a vehicle all of you have
-    bool        IsMine() const;                                         //!< this side works out how the shared vehicles move
-    void        Claim();                                                //!< from now on this side does
+    bool        IsMine(int key) const;                                  //!< this side works out how that vehicle moves
+    void        Claim(int key);                                         //!< from now on this side does
+    int         KeyOf(int actor) const;                                 //!< 0: not a shared one
     std::vector<Ogre::Vector3> Friends() const;                         //!< where they are
     bool        Leads(Ogre::Vector3 const& me) const;                   //!< this side brings in the traffic, the passers-by and the police around here
-    bool        SeatBeside(Ogre::Vector3& pos, Ogre::Quaternion& rot) const;    //!< where someone who rides with the driver sits
-    int         Driver() const;                                         //!< the number of the friend at the wheel, or -1
+    bool        SeatBeside(int id, Ogre::Vector3& pos, Ogre::Quaternion& rot) const;    //!< where someone who rides with that friend sits
+    int         Driver(int key) const;                                  //!< the number of the friend at the wheel of it, or -1
     bool        PartnerDrives(int actor) const;
     bool        IsRiding() const { return m_ride != 0; }
-    bool        Ride(bool on);                                          //!< beside your friend, or out again
+    bool        Ride(bool on, int actor = -1);                          //!< beside the friend who drives that one, or out again
+    int         RidesIn() const { return m_ride ? m_ride_car : 0; }     //!< the vehicle
     bool        RideSeat(Ogre::Vector3& pos, Ogre::Quaternion& rot) const;      //!< riding along: where you sit
     void        SetSeat(int mode, Ogre::Vector3 const& hips, float facing) { m_seat = mode; m_seat_at = hips; m_seat_facing = facing; }
 
@@ -98,13 +100,15 @@ private:
     void        Tell(int type, std::string const& body, bool may_skip = false, int but = -1);
     bool        Handle(Peer& p, int type, std::string const& body);
     bool        Pump(Peer& p);                                          //!< false = the line is dead
-    void        SetOwner(int id);
+    void        SetOwner(int key, int id);
+    int         OwnerOf(int key) const { auto i = m_owners.find(key); return i == m_owners.end() ? 0 : i->second.id; }
+    ActorPtr    CarOf(int key) const;
     void        DropCrowd(int id);
-    void        Apply(Shared& s);
+    void        Apply(int key, Shared& s);
     void        ShowTruck(Shared& s, ActorPtr const& a, float dt);
     std::string PackTruck(ActorPtr const& a) const;
     void        ReadTruck(std::string const& body);
-    GfxActor*   Bench() const;
+    GfxActor*   Bench(int key) const;
     void        OpenRouter();
     void        CloseRouter();
     void        DoorDone();
@@ -114,14 +118,16 @@ private:
     long long   m_listen = -1;
     std::vector<std::unique_ptr<Peer>> m_peers;
     std::map<int, Body> m_bodies;
-    int         m_me = 0, m_owner = 0, m_joined = 0;
+    struct Owner { int id = 0; double claimed = -9.; };
+    std::map<int, Owner> m_owners;                                       //!< by vehicle; the host's where nothing is said
+    int         m_me = 0, m_joined = 0;
     std::string m_code, m_note, m_got_save, m_self, m_name;
     std::deque<std::string> m_texts;
     unsigned    m_pin = 0; int m_port = 0;
     float       m_crowd_wait = 0.f, m_signals = -1.f; int m_crowd_no = 0;
     float       m_ping = 0.f, m_pose_wait = 0.f, m_knock = 0.f;
-    double      m_time = 0., m_claimed = -9., m_sim = 0., m_stamp = 0.;     //!< m_sim: how far the vehicles have been worked out
-    int         m_ride = 0, m_seat = 0; float m_ride_yaw = 0.f; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
+    double      m_time = 0., m_sim = 0., m_stamp = 0.;     //!< m_sim: how far the vehicles have been worked out
+    int         m_ride = 0, m_ride_car = 0, m_seat = 0; float m_ride_yaw = 0.f; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
     std::map<int, Shared> m_shared;
     std::vector<std::pair<std::string, std::string>> m_codes;            //!< for whom, the code
 };

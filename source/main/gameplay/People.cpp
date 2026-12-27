@@ -153,7 +153,7 @@ void People::Update(float dt)
     for (size_t n = 0; n < m_ghosts.size();)
     {
         Ghost& g = m_ghosts[n]; g.age += dt; if (g.age > 3.f) { m_ghosts.erase(m_ghosts.begin() + n); continue; } n++; if (!g.body) continue; Person::Moment now; const float far_ = Flat(g.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); g.body->SetVisible(far_ < 190.f); g.body->SetFar(far_);
-        if (g.ride) { if (!App::GetCoop()->SeatBeside(now.pos, now.rot)) { now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); } g.pos = now.pos; now.seated = true; }
+        if (g.ride) { if (!App::GetCoop()->SeatBeside(g.net / 65536, now.pos, now.rot)) { now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); } g.pos = now.pos; now.seated = true; }
         else { const Vector3 want = g.to + Vector3(std::cos(g.yaw_to), 0.f, std::sin(g.yaw_to)) * g.speed * std::min(g.age, .4f); const float k = 1.f - std::exp(-dt * 8.f); g.pos = g.pos.squaredDistance(want) > 36.f ? want : g.pos + (want - g.pos) * k; g.yaw += std::remainder(g.yaw_to - g.yaw, Math::TWO_PI) * k; now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); now.crouch = g.pose == Person::GRIP_COWER ? .8f : 0.f; }
         if (g.pose >= 0) g.body->Pose(g.pose); if (far_ < 190.f) g.body->Update(now, dt);
     }
