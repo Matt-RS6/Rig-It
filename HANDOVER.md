@@ -16,7 +16,7 @@ You start with an empty machine and none of the earlier conversation, so everyth
 - Leave `next` and `work` as they are. Matt's Claude merges on Tuesday
 - Every push builds Windows on GitHub (about 9 minutes). Red means not finished
 - Tell Matt plainly what you tested and what you didn't. He tests on his PC and answers from his phone: short messages, no jargon
-- When you stop, write down under "Log" at the end of this file, on your branch: what is done, what is half done, what you tried that didn't work
+- After every push, and when you stop, write into `TEAMLOG.md` (it says where and how): what is done, what is half done, what you tried that didn't work
 
 ## What to do, in this order
 
@@ -99,4 +99,4 @@ Then:
 
 ## Log
 
-(yours)
+Kept in `TEAMLOG.md`, for both sides.
