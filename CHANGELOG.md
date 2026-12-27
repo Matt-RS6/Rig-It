@@ -5,7 +5,6 @@
 - **Heavy parts can be fitted in every garage of yours.** The chain hoist in houses, garages and warehouses now takes engines, cabs and beds off and puts them on, as the one in the first garage does
 - **Heavy parts come off the wrecks in the junk yards.** So far there was nothing there to lift them with
 - **Co-op: the code works when the router says no.** It used to hold an address that only works in your own house. Now you get a code for each way in: the internet (once the port is open), a VPN like Tailscale, Radmin or Hamachi, and the same house. The game also tries harder to open the router by itself
-
 - **Riding along is smooth.** The truck moves evenly for the passenger, in both views, also when the driver's PC is a slow one. He sits at the right height now, and looks where the truck goes
 - **The passenger hears the key, the starter and the engine catch,** and no more footsteps while the other one drives
 - **Everybody can sleep in co-op.** The night passes for all of you, whoever goes to bed

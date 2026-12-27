@@ -167,7 +167,7 @@ class CoOp : Feature
         BeamClass@ t = actorById(truckId); if (f.length() < 7 || @t == null) return; array<string>@ a = f[1].split(" "), b = f[2].split(" "), c = f[3].split(" "); if (a.length() < NS * 2 || b.length() < 4 || c.length() < 10) return; float dirt = 0.f;
         for (uint i = 0; i < NS; i++) { rig.cond[i] = parseFloat(a[i * 2]); float d = parseFloat(a[i * 2 + 1]); dirt += abs(d - rig.dirt[i]); rig.dirt[i] = d; } for (int i = 0; i < 4; i++) rig.psi[i] = parseFloat(b[i]);
         rig.oil = parseFloat(c[0]); rig.oilLife = parseFloat(c[1]); rig.water = parseFloat(c[2]); rig.fluid = parseFloat(c[3]); rig.clutch = parseFloat(c[4]); rig.cap = parseFloat(c[5]); rig.tWater = parseFloat(c[6]); rig.tOil = parseFloat(c[7]); rig.tTrans = parseFloat(c[8]); setFuel(t, parseFloat(c[9])); rig.odo = parseFloat(f[4]); rig.eKm = parseFloat(f[5]);
-        if (panelsText(rig) != f[6]) panelsFrom(rig, f[6]); for (int i = 0; i < 4; i++) applyWheel(rig, t, i); applySprings(rig, t); if (dirt > 0.3f) paintRig(rig, t); lockDoors(rig, t); blockStart(rig, t); t.setOdometer(rig.odo / 1.609344);
+        if (panelsText(rig) != f[6]) if (doorHold <= 0.f) { panelsFrom(rig, f[6]); openLast = openText(rig); } for (int i = 0; i < 4; i++) applyWheel(rig, t, i); applySprings(rig, t); if (dirt > 0.3f) paintRig(rig, t); lockDoors(rig, t); blockStart(rig, t); t.setOdometer(rig.odo / 1.609344);
     }
 
     // ---------------------------------------------------------------- homes, closets, furniture
@@ -202,10 +202,10 @@ class CoOp : Feature
     }
 
     // ---------------------------------------------------------------- doors
-    string openLast = "-"; array<string> doorWaits; array<int> modeWas; array<float> letIn = {0.f, 0.f}; float tDoor = 0.f;
+    string openLast = "-"; float doorHold = 0.f; array<string> doorWaits; array<int> modeWas; array<float> letIn = {0.f, 0.f}; float tDoor = 0.f;
     void doorsFrame(float dt)
     {
-        string o = openText(rig); if (o != openLast) { openLast = o; coopDoor("p", o, true); }
+        doorHold -= dt; string o = openText(rig); if (o != openLast) { openLast = o; coopDoor("p", o, true); doorHold = 2.5f; }       // his next word on it may be from before he heard of this
         // a friend gets in or out: his door swings here too
         int n = game.coopFriends(); if (int(modeWas.length()) != n) modeWas.resize(n); for (int i = 0; i < n; i++) { int m = game.coopFriendMode(i), was = modeWas[i]; modeWas[i] = m; if (m == was) continue; int side = m == 1 || was == 1 ? 0 : m == 2 || m == 4 || was == 2 || was == 4 ? 1 : -1; if (side >= 0 && rig.has(PN_SLOT[PN_DOOR + side]) && rig.gapTo[PN_DOOR + side] < 0.5f) { letIn[side] = 0.9f; rig.gapTo[PN_DOOR + side] = 1.f; openLast = openText(rig); BeamClass@ t = actorById(truckId); if (@t != null) play(panelSound(rig, PN_DOOR + side, false), fromTruck(t, handleOf(rig, PN_DOOR + side)), 0.8f); } }
         for (int i = 0; i < 2; i++) if (letIn[i] > 0.f) { letIn[i] -= dt; if (letIn[i] <= 0.f) { rig.gapTo[PN_DOOR + i] = 0.f; openLast = openText(rig); } }
