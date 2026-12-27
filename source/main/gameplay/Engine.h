@@ -115,6 +115,8 @@ public:
     void           setFuelCapacity(float litres);
     float          getFuelRate() const { return m_fuel_rate; }  //!< Litres per hour right now
     bool           hasContact() { return m_contact; } //!< Ignition
+    bool           isStarterOn() const { return m_starter; }
+    void           hearKey(bool contact, bool starter);     //!< Rig It: somebody else turns the key, on another PC. Before pushNetworkState()
     float          getCurEngineTorque() { return m_cur_engine_torque; }
     float          getInputShaftRPM() { return m_cur_wheel_revolutions * m_gear_ratios[m_cur_gear + 1]; }
     float          getDriveRatio() { return m_gear_ratios[m_cur_gear + 1]; }

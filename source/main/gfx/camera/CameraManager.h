@@ -56,6 +56,7 @@ public:
     };
 
     void UpdateInputEvents(float dt);
+    void RideAlong(Ogre::Vector3 const& moved, Ogre::Vector3 const& eye, Ogre::Quaternion const& seat);     //!< Rig It: in the passenger seat, after the vehicles have been drawn
 
     bool hasActiveBehavior();
 

@@ -87,7 +87,8 @@ public:
 
 private:
     struct Shot { double sent = 0.; std::vector<Ogre::Vector3> nodes; };
-    struct Shared { int actor = -1; float spin = 0.f; std::deque<Shot> shots; float wait = 0.f; double offset = 1e18; };
+    struct Shared { int actor = -1; float spin = 0.f; std::deque<Shot> shots; float wait = 0.f; double offset = 1e18, late = 0., play = -1., shown = 0.;      //!< offset: his clock to ours, late: how unevenly it arrives, play: where on his clock we are
+        void Fresh() { shots.clear(); offset = 1e18; late = 0.; play = -1.; } };
     /// A line to another game: the host has one to each friend, a friend has one to the host. ready: he has the save and hears everything
     struct Peer { long long line = -1; std::string in, out, self, name; int id = 0; float quiet = 0.f; bool welcome = false, wants = false, ready = false, dead = false, refused = false; };
 
@@ -118,8 +119,8 @@ private:
     unsigned    m_pin = 0; int m_port = 0;
     float       m_crowd_wait = 0.f, m_signals = -1.f; int m_crowd_no = 0;
     float       m_ping = 0.f, m_pose_wait = 0.f, m_knock = 0.f;
-    double      m_time = 0., m_claimed = -9.;
-    int         m_ride = 0, m_seat = 0; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
+    double      m_time = 0., m_claimed = -9., m_sim = 0., m_stamp = 0.;     //!< m_sim: how far the vehicles have been worked out
+    int         m_ride = 0, m_seat = 0; float m_ride_yaw = 0.f; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
     std::map<int, Shared> m_shared;
     std::vector<std::pair<std::string, std::string>> m_codes;            //!< for whom, the code
 };

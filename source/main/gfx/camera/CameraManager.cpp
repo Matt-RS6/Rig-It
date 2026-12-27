@@ -20,6 +20,7 @@
 */
 
 #include "CameraManager.h"
+#include "Coop.h"
 
 #include "GfxActor.h"
 
@@ -215,6 +216,7 @@ void CameraManager::UpdateCurrentBehavior()
         const Vector3 moved = m_cam_look_at - m_view_from; m_view_from = m_cam_look_at;
         if (m_view_fresh || moved.squaredLength() > 4.f) m_view_trail = Vector3::ZERO;
         else { m_view_trail -= moved; m_view_trail *= Vector3(1.f - follow, std::exp(-m_cct_dt / STEP_EASE), 1.f - follow); }
+        if (App::GetCoop()->IsRiding()) m_view_trail = Vector3::ZERO; // there are no steps in the air, and at 60 mph this would be a yard
         m_view_fresh = false;
         if (!m_charactercam_is_3rdperson)
         {
@@ -320,6 +322,13 @@ void CameraManager::UpdateCurrentBehavior()
     case CAMERA_BEHAVIOR_INVALID:         return;
     default:                              return;
     }
+}
+
+void CameraManager::RideAlong(Vector3 const& moved, Vector3 const& eye, Quaternion const& seat)
+{
+    if (m_charactercam_is_3rdperson) { this->GetCameraNode()->setPosition(this->GetCameraNode()->getPosition() + moved); return; }
+    const Vector3 ahead = seat * Vector3::UNIT_X; const Quaternion level(-Radian(std::atan2(ahead.z, ahead.x)), Vector3::UNIT_Y), lean = seat * level.Inverse(); // the cab's pitch and roll; where he looks is up to him
+    this->GetCameraNode()->setPosition(eye); this->GetCameraNode()->setOrientation(lean * this->GetCameraNode()->getOrientation());
 }
 
 void CameraManager::UpdateInputEvents(float dt) // Called every frame

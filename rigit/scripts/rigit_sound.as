@@ -94,7 +94,7 @@ string underfoot()
 }
 void feet(float dt)
 {
-    if (@me != null) { stepPos = pos; aloft = false; return; }
+    if (@me != null || game.coopRiding()) { stepPos = pos; aloft = false; return; }
     airFrames = game.getPersonAirTime() > 0.14f ? airFrames + 1 : 0; bool air = airFrames > 2; float d = flat(pos, stepPos); stepPos = pos;
     if (game.getPersonJumps() != jumps) { jumps = game.getPersonJumps(); play("jump", pos, 0.7f); }
     if (air) { if (!aloft) { aloft = true; topY = pos.y; } if (pos.y > topY) topY = pos.y; return; }

@@ -60,6 +60,7 @@ class CoOp : Feature
     {
         if (out_ >= 0.f) { out_ -= dt; if (out_ < 0.f) { out_ = 1e6f; game.pushMessage(MSG_SIM_UNLOAD_TERRN_REQUESTED, {}); game.pushMessage(MSG_GUI_OPEN_MENU_REQUESTED, {}); } return; }
         int st = game.coopState(); coopOn = st >= 2 && started; if (st == 3 && game.coopWantsSave() != "") hand();
+        if (coopOn && friendIn) clockJump();      // before anything they say about the time
         for (int i = 0; i < 400; i++) { string s = game.coopNext(); if (s == "") break; int q = s.findFirst(TB); hear(s.substr(q + 1), parseInt(s.substr(0, q))); if (out_ >= 0.f) return; }
         if (!coopOn) return;
         game.coopShare(1, truckId); if (liftId >= 0) game.coopShare(2, liftId);
@@ -200,9 +201,11 @@ class CoOp : Feature
     // ---------------------------------------------------------------- clock and job
     void clockFrame(float dt)
     {
-        float h = game.getHour(); if (hourWas >= 0.f) { float d = h - hourWas; if (d < -12.f) d += 24.f; if (abs(d) > 0.25f) game.coopSend("C" + TB + cut3(h) + TB + dayCount); } hourWas = h; if (!coopGuest) { tClock -= dt; if (tClock <= 0.f) { tClock = 4.f; game.coopSend("c" + TB + cut3(h) + TB + dayCount); } }
+        clockJump(); quietClock -= dt; float h = game.getHour(); if (!coopGuest) { tClock -= dt; if (tClock <= 0.f) { tClock = 4.f; game.coopSend("c" + TB + cut3(h) + TB + dayCount); } }
     }
-    float tClock = 0.f;
+    float tClock = 0.f, quietClock = 0.f;
+    /// He slept, or turned the clock: the others hear it at once, and what the host said before that no longer counts
+    void clockJump() { float h = game.getHour(); if (hourWas >= 0.f) { float d = h - hourWas; if (d < -12.f) d += 24.f; if (abs(d) > 0.25f) { game.coopSend("C" + TB + cut3(h) + TB + dayCount + TB + (napAt != 0 ? "1" : "0")); quietClock = 6.f; } } hourWas = h; }
     void tellJob() { string s = job.type == J_NONE ? "" : jobTitle + TB + jobSays + TB + markLabel + TB + spot(markAt); if (s != jobLast) { jobLast = s; game.coopSend("j" + TB + s); } }
 
     void hear(string s, int from)
@@ -238,7 +241,11 @@ class CoOp : Feature
         else if (k == "s" && f.length() >= 4) { bool was = radioOn || portOn; int at = parseInt(f[2]); bool other = at != radioAt; radioOn = f[1] == "1"; portOn = f[3] == "1"; radioAt = max(0, at); if ((radioOn || portOn) && (other || !was)) tuneRadio(0); radioLast = radioText(); }
         else if (k == "l") game.coopFriendLook(from, f[1]);
         else if (k == "g" && !coopGuest) { if (f[1].findFirst("|") == 8) db.unpack(s.substr(11), "cp" + f[1].substr(0, 8) + "_"); }
-        else if ((k == "c" || k == "C") && f.length() >= 3) { float h = parseFloat(f[1]), d = abs(h - game.getHour()); if (d > 12.f) d = 24.f - d; if (d > 0.06f) { game.setHour(h); hourWas = game.getHour(); } dayCount = parseInt(f[2]); }
+        else if ((k == "c" || k == "C") && f.length() >= 3)
+        {
+            if (k == "c" && quietClock > 0.f) return; float h = parseFloat(f[1]), d = abs(h - game.getHour()); if (d > 12.f) d = 24.f - d; if (d > 0.06f) { game.setHour(h); hourWas = game.getHour(); ::hourWas = hourWas; } dayCount = parseInt(f[2]);
+            if (k == "C" && f.length() > 3 && f[3] == "1") { slept(true); good(who + " slept until morning, and the night is over for all of you"); }
+        }
         else if (k == "j") { if (f.length() >= 5) { coopTitle = f[1]; coopText = f[2]; coopMark = f[3]; coopMarkAt = unSpot(f[4]); } else coopTitle = coopText = coopMark = ""; }
         else if (k == "J" && !coopGuest)
         {

@@ -64,6 +64,7 @@ void LayeredClouds_vp
 ) {
 
 	oPosition = mul(worldViewProj, position);
+	oPosition.z = oPosition.w * 0.99999;      // Rig It: at the back of everything, however short the view is. In towns the land far out is cut off, and the clouds went with it
 	worldPosition = mul(worldMatrix, position);
 	oUv = uv;
 

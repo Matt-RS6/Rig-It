@@ -247,17 +247,17 @@ bool Coop::SeatBeside(Vector3& pos, Quaternion& rot) const { GfxActor* g = this-
 
 // ---------------------------------------------------------------- the shared vehicle
 
-void Coop::Share(int key, int actor) { Shared& s = m_shared[key]; if (s.actor != actor) { s.actor = actor; s.shots.clear(); } this->Apply(s); }
+void Coop::Share(int key, int actor) { Shared& s = m_shared[key]; if (s.actor != actor) { s.actor = actor; s.Fresh(); } this->Apply(s); }
 void Coop::Claim() { if (this->IsMine()) return; m_claimed = m_time; if (m_hosting) { this->SetOwner(0); return; } m_owner = m_me; for (auto& e : m_shared) this->Apply(e.second); if (!m_peers.empty()) this->Send(*m_peers[0], M_OWNER, ""); }
 /// The host says who has it, and everyone hears it, whoever asked too: so three can't disagree for long
-void Coop::SetOwner(int id) { if (id != m_owner) for (auto& e : m_shared) { e.second.shots.clear(); e.second.offset = 1e18; } m_owner = id; if (m_hosting) this->Tell(M_OWNER, std::string((const char*)&id, 4)); for (auto& e : m_shared) this->Apply(e.second); }
+void Coop::SetOwner(int id) { if (id != m_owner) for (auto& e : m_shared) e.second.Fresh(); m_owner = id; if (m_hosting) this->Tell(M_OWNER, std::string((const char*)&id, 4)); for (auto& e : m_shared) this->Apply(e.second); }
 bool Coop::IsMine() const { return (!m_hosting && m_peers.empty()) || m_owner == m_me; }
 int  Coop::Driver() const { for (auto const& b : m_bodies) if (b.second.known && b.second.now.mode == 1) return b.first; return -1; }
 bool Coop::PartnerDrives(int actor) const { auto it = m_shared.find(1); return actor >= 0 && it != m_shared.end() && it->second.actor == actor && this->Driver() >= 0; }
 
 void Coop::Apply(Shared& s)
 {
-    ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a) return; const bool shown = a->ar_state == ActorState::NETWORKED_OK; if (this->IsMine() != shown) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); s.shots.clear(); s.offset = 1e18;
+    ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a) return; const bool shown = a->ar_state == ActorState::NETWORKED_OK; if (this->IsMine() != shown) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); s.Fresh();
     if (!this->IsMine()) { if (a->ar_state != ActorState::DISPOSED) a->ar_state = ActorState::NETWORKED_OK; return; }
     a->ar_state = ActorState::LOCAL_SIMULATED; a->ar_sleep_counter = 0.f; for (int i = 0; i < a->ar_num_nodes; i++) a->ar_nodes[i].Forces = Vector3::ZERO;         // it goes on as fast as it was seen to go
     for (int i = 0; i < a->ar_num_beams; i++) { beam_t& b = a->ar_beams[i]; if ((b.bm_type != BEAM_NORMAL && b.bm_type != BEAM_HYDRO) || b.bounded != NOSHOCK || b.bm_disabled || b.bm_broken) continue; const float l = b.p1->RelPosition.distance(b.p2->RelPosition); if (l > .01f && std::abs(l - b.L) > b.L * (b.bm_type == BEAM_HYDRO ? .002f : .05f)) b.L = l; }        // the dents he drove into it stay
@@ -265,9 +265,9 @@ void Coop::Apply(Shared& s)
 
 std::string Coop::PackTruck(ActorPtr const& a) const
 {
-    std::string o; auto put = [&](void const* p, size_t n) { o.append((const char*)p, n); }; const double t = m_time; put(&t, 8); const uint16_t n = (uint16_t)a->ar_num_nodes; put(&n, 2); Engine* e = a->ar_engine.GetRef();
+    std::string o; auto put = [&](void const* p, size_t n) { o.append((const char*)p, n); }; const double t = m_stamp; put(&t, 8); const uint16_t n = (uint16_t)a->ar_num_nodes; put(&n, 2); Engine* e = a->ar_engine.GetRef();
     const float f[8] = { e ? e->getRPM() : 0.f, e ? e->getAcc() : 0.f, e ? e->getClutch() : 0.f, a->ar_hydro_dir_state, a->ar_brake, a->ar_wheel_speed, e ? (float)e->getGear() : 0.f, e ? (float)(int)e->getAutoMode() : 0.f }; put(f, sizeof f);
-    const uint32_t lights = (uint32_t)a->getLightStateMask(); put(&lights, 4); const unsigned char flags = (e && e->hasContact() ? 1 : 0) | (e && e->isRunning() ? 2 : 0) | (a->ar_parking_brake ? 4 : 0); put(&flags, 1);
+    const uint32_t lights = (uint32_t)a->getLightStateMask(); put(&lights, 4); const unsigned char flags = (e && e->hasContact() ? 1 : 0) | (e && e->isRunning() ? 2 : 0) | (a->ar_parking_brake ? 4 : 0) | (e && e->isStarterOn() ? 8 : 0); put(&flags, 1);
     const Vector3 c = a->ar_nodes[0].AbsPosition; const float cc[3] = { c.x, c.y, c.z }; put(cc, 12); for (int i = 1; i < n; i++) { const Vector3 d = a->ar_nodes[i].AbsPosition - c; const int16_t q[3] = { (int16_t)Math::Clamp(d.x * 1000.f, -32767.f, 32767.f), (int16_t)Math::Clamp(d.y * 1000.f, -32767.f, 32767.f), (int16_t)Math::Clamp(d.z * 1000.f, -32767.f, 32767.f) }; put(q, 6); }
     return o;
 }
@@ -279,14 +279,17 @@ void Coop::ReadTruck(std::string const& b)
     if (n != a->ar_num_nodes || b.size() != at + (size_t)(n - 1) * 6) return;       // he has a part on it that hasn't arrived here yet
     for (float v : f) if (!std::isfinite(v)) return; for (float v : c) if (!std::isfinite(v)) return; if (!std::isfinite(t)) return;
     Shot q; q.sent = t; q.nodes.resize(n); q.nodes[0] = Vector3(c[0], c[1], c[2]); for (int i = 1; i < n; i++) { int16_t d[3]; take(d, 6); q.nodes[i] = q.nodes[0] + Vector3(d[0], d[1], d[2]) * .001f; }
-    if (!s.shots.empty() && (t <= s.shots.back().sent || s.shots.back().nodes.size() != n)) s.shots.clear(); s.shots.push_back(std::move(q)); while (s.shots.size() > 12) s.shots.pop_front(); s.offset = std::min(s.offset + .002, m_time - t);
-    a->ar_hydro_dir_wheel_display = f[3]; a->ar_brake = f[4]; a->ar_wheel_speed = f[5]; a->ar_parking_brake = (flags & 4) != 0; if (a->ar_engine) a->ar_engine->pushNetworkState(f[0], f[1], f[2], (int)f[6], (flags & 2) != 0, (flags & 1) != 0, Math::Clamp((int)f[7], 0, 4)); if ((uint32_t)a->getLightStateMask() != lights) a->setLightStateMask((BitMask_t)lights);
+    if (!s.shots.empty() && (t <= s.shots.back().sent || s.shots.back().nodes.size() != n)) s.shots.clear(); s.shots.push_back(std::move(q)); while (s.shots.size() > 24) s.shots.pop_front();
+    const double lag = m_time - t; if (lag > s.offset + 1.) { const Shot last = std::move(s.shots.back()); s.Fresh(); s.shots.push_back(last); } if (lag < s.offset) s.offset = lag; else s.offset += .0005 + .01 * (lag - s.offset); s.late = std::max(s.late * .985, lag - s.offset);
+    a->ar_hydro_dir_wheel_display = f[3]; a->ar_brake = f[4]; a->ar_wheel_speed = f[5]; a->ar_parking_brake = (flags & 4) != 0; if (a->ar_engine) a->ar_engine->hearKey((flags & 1) != 0, (flags & 8) != 0); if (a->ar_engine) a->ar_engine->pushNetworkState(f[0], f[1], f[2], (int)f[6], (flags & 2) != 0, (flags & 1) != 0, Math::Clamp((int)f[7], 0, 4)); if ((uint32_t)a->getLightStateMask() != lights) a->setLightStateMask((BitMask_t)lights);
 }
 
 /// A tenth of a second behind, so there is always a next picture to move towards
 void Coop::ShowTruck(Shared& s, ActorPtr const& a, float dt)
 {
-    if (s.shots.size() < 2 || (int)s.shots.back().nodes.size() != a->ar_num_nodes) return; const double now = m_time - s.offset - .10; size_t k = 0; while (k + 2 < s.shots.size() && s.shots[k + 1].sent <= now) k++; Shot const& p = s.shots[k]; Shot const& q = s.shots[k + 1];
+    if (s.shots.size() < 2 || (int)s.shots.back().nodes.size() != a->ar_num_nodes) return; const double want = m_time - s.offset - Math::Clamp((float)(.07 + s.late * 1.15), .09f, .45f), went = m_time - s.shown; s.shown = m_time;
+    // our own even clock, that only ever leans towards his: what comes in unevenly must not show
+    if (s.play < 0. || std::abs(want - s.play) > .6) s.play = want; else s.play += went * (1. + Math::Clamp((float)(want - s.play) * 2.f, -.12f, .12f)); const double now = s.play; size_t k = 0; while (k + 2 < s.shots.size() && s.shots[k + 1].sent <= now) k++; Shot const& p = s.shots[k]; Shot const& q = s.shots[k + 1];
     const float len = (float)std::max(.005, q.sent - p.sent), t = Math::Clamp((float)(now - p.sent) / len, 0.f, 1.5f), v = t > 1.45f ? 0.f : 1.f / len; if (q.nodes[0].squaredDistance(p.nodes[0]) > 100.f) { for (int i = 0; i < a->ar_num_nodes; i++) { node_t& n = a->ar_nodes[i]; n.AbsPosition = q.nodes[i]; n.RelPosition = n.AbsPosition - a->ar_origin; n.Velocity = Vector3::ZERO; } }
     else for (int i = 0; i < a->ar_num_nodes; i++) { node_t& n = a->ar_nodes[i]; const Vector3 d = q.nodes[i] - p.nodes[i]; n.AbsPosition = p.nodes[i] + d * t; n.RelPosition = n.AbsPosition - a->ar_origin; n.Velocity = d * v; }
     s.spin = std::fmod(s.spin + a->ar_wheel_speed * dt / .38f, Math::TWO_PI);
@@ -311,15 +314,15 @@ bool Coop::Ride(bool on)
 
 void Coop::UpdateScene(float dt)
 {
-    const int state = this->GetState(); const bool together = state == GUEST || state == HOST; ActorManager* am = App::GetGameContext()->GetActorManager(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); Character* me = App::GetGameContext()->GetPlayerCharacter();
+    m_stamp = m_sim; m_sim += dt; const int state = this->GetState(); const bool together = state == GUEST || state == HOST; ActorManager* am = App::GetGameContext()->GetActorManager(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); Character* me = App::GetGameContext()->GetPlayerCharacter();
     for (auto& e : m_shared)
     {
         Shared& s = e.second; ActorPtr a = am->GetActorById(s.actor); if (!a) continue; if (!together) { this->Apply(s); continue; }
-        if (!this->IsMine()) { this->ShowTruck(s, a, dt); continue; } s.wait -= dt; if (s.wait > 0.f || this->Others().empty()) continue; s.wait = a->ar_state == ActorState::LOCAL_SIMULATED ? .05f : .5f; this->Tell(M_TRUCK, std::string(1, (char)e.first) + this->PackTruck(a), true);
+        if (!this->IsMine()) { this->ShowTruck(s, a, dt); continue; } s.wait -= dt; if (s.wait > 0.f || this->Others().empty()) continue; s.wait = a->ar_state == ActorState::LOCAL_SIMULATED ? std::max(s.wait, -.04f) + .05f : .5f; this->Tell(M_TRUCK, std::string(1, (char)e.first) + this->PackTruck(a), true);
     }
     if (!together) { for (auto& b : m_bodies) b.second.person.reset(); if (state != JOINING) m_bodies.clear(); if (m_ride) this->Ride(false); return; }
     auto f = m_shared.find(1); ActorPtr shared = f == m_shared.end() ? nullptr : am->GetActorById(f->second.actor); if (shared && mine == shared) this->Claim();
-    if (m_ride && me) { GfxActor* g = this->Bench(); if (!g || mine) { me->setSitting(false, me->getPosition(), 0.f); m_ride = 0; } else { Vector3 seat; Quaternion turn; g->CalculateDriverPos(seat, turn); const Vector3 ahead = turn * Vector3::UNIT_X; me->setSitting(true, seat + turn * Beside(m_ride) - Vector3(0.f, .09f, 0.f), std::atan2(ahead.z, ahead.x)); } }
+    if (m_ride && me) { GfxActor* g = this->Bench(); if (!g || mine) { me->setSitting(false, me->getPosition(), 0.f); m_ride = 0; } else { Vector3 seat; Quaternion turn; g->CalculateDriverPos(seat, turn); const Vector3 ahead = turn * Vector3::UNIT_X; const float yaw = std::atan2(ahead.z, ahead.x); me->setRotation(me->isSitting() ? me->getRotation() + Radian(std::remainder(yaw - m_ride_yaw, Math::TWO_PI)) : Radian(yaw)); m_ride_yaw = yaw; me->setSitting(true, seat + turn * Beside(m_ride) - Vector3(0.f, .09f, 0.f), yaw); } }
     m_crowd_wait -= dt;
     if (m_crowd_wait <= 0.f && !this->Others().empty())
     {
@@ -339,6 +342,12 @@ bool Coop::RideSeat(Vector3& pos, Quaternion& rot) const { GfxActor* g = m_ride 
 void Coop::DrawFriend(float dt)
 {
     const int state = this->GetState(); if (state != GUEST && state != HOST) return; Character* me = App::GetGameContext()->GetPlayerCharacter(); if (!me) return; GfxActor* g = this->Bench(); Vector3 seat; Quaternion turn; if (g) g->CalculateDriverPos(seat, turn); auto f = m_shared.find(1); ActorPtr shared = f == m_shared.end() ? nullptr : App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor);
+    // the view of whoever rides along was placed before the truck moved on: it comes with it, or it shakes against the cab
+    if (g && m_ride && me->isSitting() && App::GetCameraManager()->GetCurrentBehavior() == CameraManager::CAMERA_BEHAVIOR_CHARACTER)
+    {
+        const Vector3 at = seat + turn * Beside(m_ride), was = me->getPosition() + Vector3(0.f, .99f, 0.f); Vector3 eye(.08f, .72f, 0.f); if (shared && shared->ar_num_cinecams > 0) { eye = turn.Inverse() * (g->ToWorld(g->GetSimNodeBuffer()[shared->ar_cinecam_node[0]].Local) - seat); eye.z = 0.f; }
+        App::GetCameraManager()->RideAlong(at - was, at + turn * eye, turn);
+    }
     for (auto& e : m_bodies)
     {
         Body& b = e.second; if (!b.known) { b.person.reset(); continue; } if (!b.person) { b.person.reset(new Person("rigit_partner" + TOSTRING(e.first))); b.look_set.clear(); } if (b.look_set != b.look && !b.look.empty()) { b.look_set = b.look; b.person->SetLook(b.look); } if (b.look_set.empty()) { b.person->SetLook(me->getLook()); b.look_set = "?"; }

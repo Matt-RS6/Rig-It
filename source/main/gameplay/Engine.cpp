@@ -921,6 +921,12 @@ float Engine::getAcc()
     return m_cur_acc;
 }
 
+void Engine::hearKey(bool contact, bool starter)
+{
+    if (contact != m_contact) { if (contact) SOUND_START(m_actor, SS_TRIG_IGNITION); else SOUND_STOP(m_actor, SS_TRIG_IGNITION); }
+    if (starter != (m_starter != 0)) { m_starter = starter; if (starter) SOUND_START(m_actor, SS_TRIG_STARTER); else SOUND_STOP(m_actor, SS_TRIG_STARTER); }
+}
+
 void Engine::pushNetworkState(float rpm, float acc, float clutch, int gear, bool running, bool contact, char automode, char autoselect)
 {
     m_cur_engine_rpm = rpm;

@@ -36,9 +36,6 @@ const char* mOISDeviceType[6] = {"Unknown Device", "Keyboard", "Mouse", "JoyStic
 
 InputEvent eventInfo[] = {
     // Common: generic
-    {"COMMON_ACCELERATE_SIMULATION",  EV_COMMON_ACCELERATE_SIMULATION,  "Keyboard CTRL+EQUALS",         _LC("InputEvent", "accelerate the simulation")},
-    {"COMMON_DECELERATE_SIMULATION",  EV_COMMON_DECELERATE_SIMULATION,  "Keyboard SHIFT+EQUALS",        _LC("InputEvent", "decelerate the simulation")},
-    {"COMMON_RESET_SIMULATION_PACE",  EV_COMMON_RESET_SIMULATION_PACE,  "Keyboard BACKSLASH",           _LC("InputEvent", "reset the simulation pace")},
     {"COMMON_OUTPUT_POSITION",        EV_COMMON_OUTPUT_POSITION,        "Keyboard H",                   _LC("InputEvent", "write current position to log (you can open the logfile and reuse the position)")},
     {"COMMON_QUIT_GAME",              EV_COMMON_QUIT_GAME,              "Keyboard EXPL+ESCAPE",         _LC("InputEvent", "exit the game")},
     {"COMMON_QUICKLOAD",              EV_COMMON_QUICKLOAD,              "Keyboard MULTIPLY",            _LC("InputEvent", "quickload scene")},

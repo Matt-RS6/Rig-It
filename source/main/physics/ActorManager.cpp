@@ -1490,54 +1490,7 @@ std::vector<ActorPtr> ActorManager::GetLocalActors()
 
 void ActorManager::UpdateInputEvents(float dt)
 {
-    // Simulation pace adjustment (slowmotion)
-    if (!App::GetGameContext()->GetRaceSystem().IsRaceInProgress())
-    {
-        // EV_COMMON_ACCELERATE_SIMULATION
-        if (App::GetInputEngine()->getEventBoolValue(EV_COMMON_ACCELERATE_SIMULATION))
-        {
-            float simulation_speed = this->GetSimulationSpeed() * pow(2.0f, dt / 2.0f);
-            this->SetSimulationSpeed(simulation_speed);
-            String ssmsg = _L("New simulation speed: ") + TOSTRING(Round(simulation_speed * 100.0f, 1)) + "%";
-            App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, ssmsg);
-        }
-
-        // EV_COMMON_DECELERATE_SIMULATION
-        if (App::GetInputEngine()->getEventBoolValue(EV_COMMON_DECELERATE_SIMULATION))
-        {
-            float simulation_speed = this->GetSimulationSpeed() * pow(0.5f, dt / 2.0f);
-            this->SetSimulationSpeed(simulation_speed);
-            String ssmsg = _L("New simulation speed: ") + TOSTRING(Round(simulation_speed * 100.0f, 1)) + "%";
-            App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, ssmsg);
-        }
-
-        // EV_COMMON_RESET_SIMULATION_PACE
-        if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_RESET_SIMULATION_PACE))
-        {
-            float simulation_speed = this->GetSimulationSpeed();
-            if (simulation_speed != 1.0f)
-            {
-                m_last_simulation_speed = simulation_speed;
-                this->SetSimulationSpeed(1.0f);
-                std::string ssmsg = _L("Simulation speed reset.");
-                App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, ssmsg);
-            }
-            else if (m_last_simulation_speed != 1.0f)
-            {
-                this->SetSimulationSpeed(m_last_simulation_speed);
-                String ssmsg = _L("New simulation speed: ") + TOSTRING(Round(m_last_simulation_speed * 100.0f, 1)) + "%";
-                App::GetConsole()->putMessage(Console::CONSOLE_MSGTYPE_INFO, Console::CONSOLE_SYSTEM_NOTICE, ssmsg);
-            }
-        }
-
-        // Special adjustment while racing
-        if (App::GetGameContext()->GetRaceSystem().IsRaceInProgress() && this->GetSimulationSpeed() != 1.0f)
-        {
-            m_last_simulation_speed = this->GetSimulationSpeed();
-            this->SetSimulationSpeed(1.f);
-        }
-    }
-
+    // Rig It: no slow motion and no fast motion
     // EV_COMMON_TOGGLE_PHYSICS - Freeze/unfreeze physics
     if (App::GetInputEngine()->getEventBoolValueBounce(EV_COMMON_TOGGLE_PHYSICS))
     {

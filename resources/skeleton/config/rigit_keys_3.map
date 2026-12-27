@@ -153,9 +153,6 @@ COMMANDS_82                    Keyboard             EXPL+CTRL+SHIFT+ALT+F10
 COMMANDS_83                    Keyboard             EXPL+CTRL+SHIFT+ALT+F11 
 COMMANDS_84                    Keyboard             EXPL+CTRL+SHIFT+ALT+F12 
 ; COMMON
-COMMON_ACCELERATE_SIMULATION   Keyboard             CTRL+EQUALS 
-COMMON_DECELERATE_SIMULATION   Keyboard             SHIFT+EQUALS 
-COMMON_RESET_SIMULATION_PACE   Keyboard             BACKSLASH 
 COMMON_CONSOLE_TOGGLE          Keyboard             EXPL+GRAVE
 COMMON_ENTER_OR_EXIT_TRUCK     Keyboard             RETURN 
 COMMON_ENTER_NEXT_TRUCK        Keyboard             EXPL+CTRL+RBRACKET 

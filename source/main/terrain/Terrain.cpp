@@ -344,9 +344,9 @@ void RoR::Terrain::initLight()
 
 void RoR::Terrain::UpdateView(float dt)
 {
-    const float want = m_close_view ? 1.f : 0.f; if (m_view == want || m_sight_range < UNLIMITED_SIGHTRANGE || dt <= 0.f) return; // whoever set a shorter view has it everywhere
+    const float want = m_close_view ? 1.f : 0.f; if (m_sight_range < UNLIMITED_SIGHTRANGE || dt <= 0.f || (m_view == want && m_view == 0.f)) return; // whoever set a shorter view has it everywhere
     static const float CITY = 4600.f, OPEN = 50000.f; // it comes in from beyond the edge of the map, so nobody sees it begin
-    m_view = want > m_view ? std::min(want, m_view + dt / 9.f) : std::max(want, m_view - dt / 9.f);
+    if (m_view != want) m_view = want > m_view ? std::min(want, m_view + dt / 9.f) : std::max(want, m_view - dt / 9.f);
     const float end = OPEN * std::pow(CITY / OPEN, m_view), start = end * (0.9f - 0.4f * m_view); Ogre::Camera* cam = App::GetCameraManager()->GetCamera();
     cam->setFarClipDistance(m_view > 0.f ? end * 1.02f : App::gfx_water_mode->getEnum<GfxWaterMode>() != GfxWaterMode::HYDRAX ? 0.f : 9999.f * 6.f);
 #ifdef USE_CAELUM
@@ -360,7 +360,7 @@ void RoR::Terrain::initFog()
     if (m_sight_range >= UNLIMITED_SIGHTRANGE)
         App::GetGfxScene()->GetSceneManager()->setFog(FOG_NONE, ColourValue::White, 0.f); // Rig It: no density either, our shaders go by that alone
     else
-        App::GetGfxScene()->GetSceneManager()->setFog(FOG_LINEAR, m_def->ambient_color, 0.000f, m_sight_range * 0.65f, m_sight_range*0.9);
+        App::GetGfxScene()->GetSceneManager()->setFog(FOG_LINEAR, m_def->ambient_color, 1.f, m_sight_range * 0.65f, m_sight_range*0.9);
 }
 
 void RoR::Terrain::initVegetation()

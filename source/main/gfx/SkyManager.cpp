@@ -105,7 +105,7 @@ void SkyManager::SetHaze(float start, float end)
         m_caelum_system->setSceneFogDensityMultiplier(0.000055f); return;
     }
     // our shaders take density * (depth - start) / (end - start), so the density has to come out as 1 whatever the hour of the day makes of it
-    const float mul = m_caelum_system->getSceneFogDensityMultiplier(), now = App::GetGfxScene()->GetSceneManager()->getFogDensity(), day = mul > 0.f && now > 0.f ? now / mul : 1.f;
+    const float day = std::max(.05f, (float)m_caelum_system->getFogDensity(0.f, m_caelum_system->getSunDirection(m_caelum_system->getJulianDay())));
     m_caelum_system->setManageSceneFog(Ogre::FOG_LINEAR); m_caelum_system->setManageSceneFogStart(start); m_caelum_system->setManageSceneFogEnd(end); m_caelum_system->setSceneFogDensityMultiplier(1.f / day);
 }
 
@@ -176,6 +176,7 @@ void SkyManager::LoadCaelumScript(std::string script, int fogStart, int fogEnd)
             m_caelum_system->getMoon()->getMainLight()->setCastShadows(false);
         }
 
+        if (m_caelum_system->getCloudSystem()) for (int i = 0; i < m_caelum_system->getCloudSystem()->getLayerCount(); i++) m_caelum_system->getCloudSystem()->getLayer(i)->setCloudBlendTime(3600.f * 24.f * 30.f); // Rig It: they drift. Going over into other shapes within the hour, they all thinned out and came back
         m_caelum_system->setManageAmbientLight(false); // Rig It: UpdateAmbient() does it, without the deep blue floor
         m_caelum_system->setEnsureSingleShadowSource(true);
         m_caelum_system->setEnsureSingleLightSource(true);

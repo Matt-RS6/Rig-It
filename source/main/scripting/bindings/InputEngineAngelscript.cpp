@@ -215,9 +215,6 @@ void registerEventTypeEnum(asIScriptEngine* engine)
     result = engine->RegisterEnumValue("inputEvents", "EV_COMMANDS_83",                    EV_COMMANDS_83                ); ROR_ASSERT(result >= 0);
     result = engine->RegisterEnumValue("inputEvents", "EV_COMMANDS_84",                    EV_COMMANDS_84                ); ROR_ASSERT(result >= 0);
 
-    result = engine->RegisterEnumValue("inputEvents", "EV_COMMON_ACCELERATE_SIMULATION",   EV_COMMON_ACCELERATE_SIMULATION ); ROR_ASSERT(result >= 0);
-    result = engine->RegisterEnumValue("inputEvents", "EV_COMMON_DECELERATE_SIMULATION",   EV_COMMON_DECELERATE_SIMULATION ); ROR_ASSERT(result >= 0);
-    result = engine->RegisterEnumValue("inputEvents", "EV_COMMON_RESET_SIMULATION_PACE",   EV_COMMON_RESET_SIMULATION_PACE ); ROR_ASSERT(result >= 0);
     result = engine->RegisterEnumValue("inputEvents", "EV_COMMON_AUTOLOCK",                EV_COMMON_AUTOLOCK            ); ROR_ASSERT(result >= 0);
     result = engine->RegisterEnumValue("inputEvents", "EV_COMMON_CONSOLE_TOGGLE",          EV_COMMON_CONSOLE_TOGGLE      ); ROR_ASSERT(result >= 0);
     result = engine->RegisterEnumValue("inputEvents", "EV_COMMON_ENTER_CHATMODE",          EV_COMMON_ENTER_CHATMODE      ); ROR_ASSERT(result >= 0);

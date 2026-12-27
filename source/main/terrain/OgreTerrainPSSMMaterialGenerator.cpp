@@ -1276,16 +1276,8 @@ void TerrainPSSMMaterialGenerator::SM2Profile::ShaderHelperCg::generateVpFooter(
     bool fog = terrain->getSceneManager()->getFogMode() != FOG_NONE && tt != RENDER_COMPOSITE_MAP;
     if (fog)
     {
-        if (terrain->getSceneManager()->getFogMode() == FOG_LINEAR)
-        {
-            outStream <<
-                "	fogVal = saturate((oPos.z - fogParams.y) * fogParams.w);\n";
-        }
-        else
-        {
-            outStream <<
-                "	fogVal = 1 - saturate(1 / (exp(oPos.z * fogParams.x)));\n";
-        }
+        // Rig It: the shader is made once, but in towns the haze is linear (its density is 1 then) and outside it isn't. Made for only one of them, the land turns white in the other
+        outStream << "	fogVal = fogParams.x > 0.5 ? saturate((oPos.z - fogParams.y) * fogParams.w) : 1 - saturate(1 / (exp(oPos.z * fogParams.x)));\n";
     }
 
     if (prof->isShadowingEnabled(tt, terrain))
