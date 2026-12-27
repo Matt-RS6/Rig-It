@@ -4,6 +4,7 @@
 - **You can sell the truck you drive.** Dealers take it in trade, also when it's the only one you own. With a second one, sell it to a dealer or put it on the Market from the Garage page of your phone, and drive the other one from then on
 - **Heavy parts can be fitted in every garage of yours.** The chain hoist in houses, garages and warehouses now takes engines, cabs and beds off and puts them on, as the one in the first garage does
 - **Heavy parts come off the wrecks in the junk yards.** So far there was nothing there to lift them with
+- **Co-op: the code works when the router says no.** It used to hold an address that only works in your own house. Now you get a code for each way in: the internet (once the port is open), a VPN like Tailscale, Radmin or Hamachi, and the same house. The game also tries harder to open the router by itself
 
 ### Changed
 - **A new game starts where you like:** Redfield, Ashburn, Westfield, Millbrook, Elk Ridge or Seabright. You get a small garage there with a cot, a bench and a parts computer, and your truck stands in it on a jack, nose to the door. The tour and the first job are in that town

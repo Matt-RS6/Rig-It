@@ -25,6 +25,7 @@
 namespace RoR {
 
 class Person;
+namespace CoopDoor { struct Job; }
 
 class Coop
 {
@@ -54,6 +55,7 @@ public:
     bool        IsHosting() const { return this->GetState() == WAITING; }
     bool        HasFriend() const { if (m_hosting) for (auto const& p : m_peers) if (p->welcome) return true; return false; }
     std::string const& GetCode() const { return m_code; }
+    std::vector<std::pair<std::string, std::string>> const& GetCodes() const { return m_codes; }   //!< for whom, the code: more than one if the router stays shut
     std::string const& GetNote() const { return m_note; }               //!< one line for the menu
     std::string const& GetName() { this->LoadSelf(); return m_name; }
     void        SetName(std::string const& name);
@@ -103,6 +105,8 @@ private:
     GfxActor*   Bench() const;
     void        OpenRouter();
     void        CloseRouter();
+    void        DoorDone();
+    std::shared_ptr<CoopDoor::Job> m_job, m_door;                        //!< asking the router, and what has to be shut again
 
     bool        m_hosting = false, m_joining = false;
     long long   m_listen = -1;
@@ -117,8 +121,7 @@ private:
     double      m_time = 0., m_claimed = -9.;
     int         m_ride = 0, m_seat = 0; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
     std::map<int, Shared> m_shared;
-    std::string m_router_url, m_router_kind; bool m_router_open = false;
-    std::shared_ptr<struct RouterJob> m_job;
+    std::vector<std::pair<std::string, std::string>> m_codes;            //!< for whom, the code
 };
 
 } // namespace RoR

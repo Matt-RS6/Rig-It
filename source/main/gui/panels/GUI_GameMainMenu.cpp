@@ -270,7 +270,11 @@ void GameMainMenu::DrawFriend()
             if (ImGui::Button(_LC("MainMenu", "Paste"))) { const char* t = ImGui::GetClipboardText(); std::snprintf(m_friend_code, sizeof m_friend_code, "%s", t ? t : ""); } ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Join")) || enter) c.Join(m_friend_code);
         }
     }
-    else if ((state == Coop::WAITING || state == Coop::HOST) && !c.IsFull()) { ImGui::TextUnformatted(_LC("MainMenu", "Your code")); ImGui::SameLine(); ImGui::TextColored(ImVec4(1.f, .78f, .25f, 1.f), "%s", c.GetCode().c_str()); ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Copy"))) ImGui::SetClipboardText(c.GetCode().c_str()); }
+    else if ((state == Coop::WAITING || state == Coop::HOST) && !c.IsFull())
+    {
+        const auto& codes = c.GetCodes(); const ImVec4 gold(1.f, .78f, .25f, 1.f); if (codes.size() < 2) { ImGui::TextUnformatted(_LC("MainMenu", "Your code")); ImGui::SameLine(); ImGui::TextColored(gold, "%s", c.GetCode().c_str()); ImGui::SameLine(); if (ImGui::Button(_LC("MainMenu", "Copy"))) ImGui::SetClipboardText(c.GetCode().c_str()); }
+        else for (size_t i = 0; i < codes.size(); i++) { ImGui::PushID((int)i); if (ImGui::Button(_LC("MainMenu", "Copy"))) ImGui::SetClipboardText(codes[i].second.c_str()); ImGui::SameLine(); ImGui::TextColored(gold, "%s", codes[i].second.c_str()); ImGui::SameLine(); ImGui::TextUnformatted(codes[i].first.c_str()); ImGui::PopID(); }
+    }
     if (!c.GetNote().empty()) { ImGui::Spacing(); ImGui::TextWrapped("%s", c.GetNote().c_str()); } ImGui::Spacing();
     if (state != Coop::OFF && ImGui::Button(state == Coop::JOINING ? _LC("MainMenu", "Cancel") : _LC("MainMenu", "Stop co-op"), wide)) c.Stop("Co-op ended", false);
     if (state != Coop::OFF && state != Coop::JOINING) ImGui::SameLine();

@@ -19,6 +19,7 @@
 #endif
 
 #include "Coop.h"
+#include "CoopDoor.h"
 
 #include "Actor.h"
 #include "ActorManager.h"
@@ -83,66 +84,22 @@ static bool ReadCode(std::string const& t, uint32_t& ip, unsigned& port, unsigne
     unsigned long long v = 0; int n = 0; for (char c : t) { c = (char)std::toupper((unsigned char)c); const char* p = c ? std::strchr(LETTERS, c) : nullptr; if (!p) { if (c == '-' || c == ' ') continue; return false; } if (n > 12) return false; v |= (unsigned long long)(p - LETTERS) << (5 * n); n++; }
     if (n != 13) return false; ip = (uint32_t)(v >> 32); port = (unsigned)(v >> 16) & 0xffff; pin = (unsigned)v & 0xffff; return port != 0;
 }
-/// The address other machines in the same house know this one by
-static uint32_t HomeAddress()
-{
-    Ready(); long long s = (long long)socket(AF_INET, SOCK_DGRAM, 0); if (s < 0) return 0; sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons(9); a.sin_addr.s_addr = htonl(0x08080808); uint32_t r = 0;          // nothing is sent: it only picks the way out
-    if (connect((Sock)s, (sockaddr*)&a, sizeof a) == 0) { sockaddr_in me = {}; socklen_t n = sizeof me; if (getsockname((Sock)s, (sockaddr*)&me, &n) == 0) r = ntohl(me.sin_addr.s_addr); } Shut(s); return r;
-}
-static std::string Dotted(uint32_t ip) { char t[32]; std::snprintf(t, sizeof t, "%u.%u.%u.%u", ip >> 24, (ip >> 16) & 255, (ip >> 8) & 255, ip & 255); return t; }
+// ---------------------------------------------------------------- the way in from outside: CoopDoor.cpp
 
-// ---------------------------------------------------------------- the router: asked to let the friend in, and to forget it afterwards (UPnP)
-
-namespace RoR { struct RouterJob { std::atomic<int> step{ 0 }; std::mutex lock; std::string url, kind; uint32_t outside = 0; }; }        // step 1 = opened, 2 = no router that would
-
-static std::string Ask(std::string const& host, int port, std::string const& what)
+void Coop::OpenRouter() { m_job = CoopDoor::Open(m_port); }
+void Coop::CloseRouter() { if (m_door) CoopDoor::Close(m_door); m_door.reset(); m_job.reset(); m_codes.clear(); }
+/// What came of it: one code if the router let us, otherwise one for every way a friend could come
+void Coop::DoorDone()
 {
-    std::string got; long long s = (long long)socket(AF_INET, SOCK_STREAM, 0); if (s < 0) return got; sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons((unsigned short)port); if (inet_pton(AF_INET, host.c_str(), &a.sin_addr) != 1) { Shut(s); return got; }
-#ifdef _WIN32
-    DWORD t = 3000;
-#else
-    timeval t = { 3, 0 };
-#endif
-    setsockopt((Sock)s, SOL_SOCKET, SO_RCVTIMEO, (const char*)&t, sizeof t); setsockopt((Sock)s, SOL_SOCKET, SO_SNDTIMEO, (const char*)&t, sizeof t);
-    if (connect((Sock)s, (sockaddr*)&a, sizeof a) == 0 && send((Sock)s, what.data(), (int)what.size(), MSG_NOSIGNAL) == (int)what.size()) { char b[2048]; int n; while (got.size() < 200000 && (n = (int)recv((Sock)s, b, sizeof b, 0)) > 0) got.append(b, n); }
-    Shut(s); return got;
-}
-static std::string Between(std::string const& t, std::string const& a, std::string const& b, size_t from = 0) { const size_t i = t.find(a, from); if (i == std::string::npos) return ""; const size_t j = t.find(b, i + a.size()); return j == std::string::npos ? "" : t.substr(i + a.size(), j - i - a.size()); }
-static bool Split(std::string const& url, std::string& host, int& port, std::string& path)
-{
-    if (url.compare(0, 7, "http://") != 0) return false; const size_t s = url.find('/', 7); std::string h = url.substr(7, s == std::string::npos ? std::string::npos : s - 7); path = s == std::string::npos ? "/" : url.substr(s); const size_t c = h.find(':'); port = c == std::string::npos ? 80 : std::atoi(h.c_str() + c + 1); host = h.substr(0, c); return !host.empty() && port > 0;
-}
-static std::string Order(std::string const& url, std::string const& kind, std::string const& verb, std::string const& args)
-{
-    std::string host, path; int port; if (!Split(url, host, port, path)) return ""; const std::string body = "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:" + verb + " xmlns:u=\"" + kind + "\">" + args + "</u:" + verb + "></s:Body></s:Envelope>";
-    return Ask(host, port, "POST " + path + " HTTP/1.1\r\nHost: " + host + ":" + std::to_string(port) + "\r\nContent-Type: text/xml; charset=\"utf-8\"\r\nSOAPAction: \"" + kind + "#" + verb + "\"\r\nConnection: close\r\nContent-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body);
-}
-static void AskRouter(std::shared_ptr<RouterJob> job, uint32_t me, int port)
-{
-    long long s = (long long)socket(AF_INET, SOCK_DGRAM, 0); if (s < 0) { job->step = 2; return; }
-#ifdef _WIN32
-    DWORD t = 700;
-#else
-    timeval t = { 0, 700000 };
-#endif
-    setsockopt((Sock)s, SOL_SOCKET, SO_RCVTIMEO, (const char*)&t, sizeof t); sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons(1900); inet_pton(AF_INET, "239.255.255.250", &a.sin_addr); std::string where;
-    for (int k = 0; k < 4 && where.empty(); k++)
+    const CoopDoor::Result& r = m_job->result; auto code = [this](uint32_t ip) { return CodeOf(ip, (unsigned)m_port, m_pin); }; m_codes.clear();
+    if (!m_job->url.empty() || m_job->gate) m_door = m_job; if (r.open) { m_code = code(r.outside); m_codes.push_back({ "", m_code }); m_note = "Send your friends this code"; }
+    else
     {
-        const std::string q = std::string("M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 1\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:") + (k % 2 ? "2" : "1") + "\r\n\r\n"; sendto((Sock)s, q.data(), (int)q.size(), 0, (sockaddr*)&a, sizeof a);
-        char b[2048]; const int n = (int)recvfrom((Sock)s, b, sizeof b - 1, 0, nullptr, nullptr); if (n <= 0) continue; std::string r(b, n), low = r; for (char& c : low) c = (char)std::tolower((unsigned char)c); const size_t i = low.find("location:"); if (i == std::string::npos) continue; size_t e = r.find('\r', i); where = r.substr(i + 9, e - i - 9); while (!where.empty() && where[0] == ' ') where.erase(0, 1);
+        for (auto const& v : r.nets) m_codes.push_back({ v.first, code(v.second) }); if (r.home) m_codes.push_back({ "Same house", code(r.home) }); if (r.outside) m_codes.push_back({ "Internet, once the port is open", code(r.outside) });
+        if (!m_codes.empty()) m_code = m_codes[0].second; const std::string port = TOSTRING(m_port), me = CoopDoor::Dotted(r.home);
+        m_note = std::string(r.shared ? "Your router opened the door, but there is another one behind it (your provider's, or a second router at home), so nobody gets in from outside." : "Your router didn't open the door by itself. Turn on UPnP in it and host again, or forward TCP port " + port + " to this PC (" + me + ") and send the internet code.")
+            + (r.nets.empty() ? " The easy way around it: all of you install Tailscale or Radmin VPN and join the same network, then host again. There will be a code for it here." : " Friends in the same VPN can use its code right away.");
     }
-    Shut(s); std::string host, path; int p; if (!Split(where, host, p, path)) { job->step = 2; return; }
-    const std::string d = Ask(host, p, "GET " + path + " HTTP/1.1\r\nHost: " + host + ":" + std::to_string(p) + "\r\nConnection: close\r\n\r\n"); std::string kind, control;
-    for (const char* k : { "urn:schemas-upnp-org:service:WANIPConnection:1", "urn:schemas-upnp-org:service:WANIPConnection:2", "urn:schemas-upnp-org:service:WANPPPConnection:1" }) { const size_t i = d.find(k); if (i == std::string::npos) continue; kind = k; control = Between(d, "<controlURL>", "</controlURL>", i); break; }
-    if (control.empty()) { job->step = 2; return; } const std::string url = control.compare(0, 7, "http://") == 0 ? control : "http://" + host + ":" + std::to_string(p) + (control[0] == '/' ? "" : "/") + control; const std::string no = std::to_string(port);
-    const std::string r = Order(url, kind, "AddPortMapping", "<NewRemoteHost></NewRemoteHost><NewExternalPort>" + no + "</NewExternalPort><NewProtocol>TCP</NewProtocol><NewInternalPort>" + no + "</NewInternalPort><NewInternalClient>" + Dotted(me) + "</NewInternalClient><NewEnabled>1</NewEnabled><NewPortMappingDescription>Rig It co-op</NewPortMappingDescription><NewLeaseDuration>0</NewLeaseDuration>");
-    const std::string ip = Between(Order(url, kind, "GetExternalIPAddress", ""), "<NewExternalIPAddress>", "</NewExternalIPAddress>"); in_addr o; if (r.find(" 200 ") == std::string::npos || inet_pton(AF_INET, ip.c_str(), &o) != 1) { job->step = 2; return; }
-    { std::lock_guard<std::mutex> g(job->lock); job->url = url; job->kind = kind; job->outside = ntohl(o.s_addr); } job->step = 1;
-}
-void Coop::OpenRouter() { const uint32_t me = HomeAddress(); if (!me) return; m_job = std::make_shared<RouterJob>(); std::shared_ptr<RouterJob> j = m_job; const int port = m_port; std::thread([j, me, port]() { AskRouter(j, me, port); }).detach(); }
-void Coop::CloseRouter()
-{
-    if (m_router_open) { const std::string u = m_router_url, k = m_router_kind; const int port = m_port; std::thread([u, k, port]() { Order(u, k, "DeletePortMapping", "<NewRemoteHost></NewRemoteHost><NewExternalPort>" + std::to_string(port) + "</NewExternalPort><NewProtocol>TCP</NewProtocol>"); }).detach(); } m_router_open = false; m_job.reset();
 }
 
 // ---------------------------------------------------------------- coming together
@@ -163,7 +120,7 @@ bool Coop::StartHost()
 {
     this->Stop("", false); this->LoadSelf(); Ready(); m_listen = (long long)socket(AF_INET, SOCK_STREAM, 0); if (m_listen < 0) { m_note = "No network"; return false; } bool ok = false;
     for (m_port = PORT; m_port < PORT + 8 && !ok; m_port++) { sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons((unsigned short)m_port); a.sin_addr.s_addr = htonl(INADDR_ANY); ok = bind((Sock)m_listen, (sockaddr*)&a, sizeof a) == 0 && listen((Sock)m_listen, 2) == 0; } m_port--;
-    if (!ok) { Shut(m_listen); m_note = "Another program is using the port"; return false; } Free(m_listen); std::random_device r; m_pin = r() & 0xffff; m_hosting = true; m_owner = m_me = 0; m_joined = 0; m_code = CodeOf(HomeAddress(), (unsigned)m_port, m_pin); m_note = "Asking your router to let your friends in..."; this->OpenRouter(); LOG("[RigIt|Coop] hosting on port " + TOSTRING(m_port)); return true;
+    if (!ok) { Shut(m_listen); m_note = "Another program is using the port"; return false; } Free(m_listen); std::random_device r; m_pin = r() & 0xffff; m_hosting = true; m_owner = m_me = 0; m_joined = 0; m_code = CodeOf(CoopDoor::Home(), (unsigned)m_port, m_pin); m_note = "Asking your router to let your friends in..."; this->OpenRouter(); LOG("[RigIt|Coop] hosting on port " + TOSTRING(m_port)); return true;
 }
 
 bool Coop::Join(std::string const& code)
@@ -248,12 +205,7 @@ void Coop::Update(float dt)
     static const char* test = std::getenv("RIGIT_COOP"); static float wait = 0.f;                       // the test of two games on one machine: "host", or the file the code comes in
     if (test && this->GetState() == OFF && (wait += dt) > 4.f) { wait = 0.f; if (std::string(test) == "host") { if (App::sim_state->getEnum<SimState>() == SimState::RUNNING) { this->StartHost(); std::ofstream("/tmp/coop.code") << CodeOf(0x7f000001, (unsigned)m_port, m_pin); } } else { std::ifstream f(test); std::string c; f >> c; if (!c.empty()) { test = nullptr; this->Join(c); } } }
     if (!m_hosting && m_peers.empty()) return; m_time += dt; for (auto& b : m_bodies) b.second.since += dt; if (m_knock > 0.f) m_knock -= dt;
-    if (m_job && m_job->step != 0)
-    {
-        if (m_job->step == 1) { std::lock_guard<std::mutex> g(m_job->lock); m_router_url = m_job->url; m_router_kind = m_job->kind; m_router_open = true; m_code = CodeOf(m_job->outside, (unsigned)m_port, m_pin); m_note = "Send your friends this code"; }
-        else m_note = "Your router didn't open the door by itself. This code works in the same house or over a shared VPN; for the internet, forward TCP port " + TOSTRING(m_port) + " to this PC";
-        m_job.reset();
-    }
+    if (m_job && m_job->done) { this->DoorDone(); m_job.reset(); }
     if (m_hosting && m_knock <= 0.f && m_peers.size() < (size_t)GUESTS + 1) { const long long s = (long long)accept((Sock)m_listen, nullptr, nullptr); if (s >= 0) { std::unique_ptr<Peer> p(new Peer()); p->line = s; Free(s); Quick(s); m_peers.push_back(std::move(p)); } }
     m_ping -= dt; const bool ping = m_ping <= 0.f; if (ping) m_ping = 1.f;
     for (size_t i = 0; i < m_peers.size(); i++)
