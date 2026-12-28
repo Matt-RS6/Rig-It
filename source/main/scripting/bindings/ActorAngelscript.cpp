@@ -23,9 +23,11 @@
 #include "Actor.h"
 #include "AngelScriptBindings.h"
 #include "DecalSkin.h"
+#include "GfxActor.h"
 #include "ScriptEngine.h"
 #include "ScriptUtils.h"
 #include "SimData.h"
+#include "SoundScriptManager.h"
 #include <angelscript.h>
 
 using namespace AngelScript;
@@ -41,6 +43,48 @@ static CScriptArray* RigItPickPaint(Actor* a, Ogre::Vector3 from, Ogre::Vector3 
     std::vector<float> o;
     if (h.face >= 0) o = { (float)h.face, h.at.x, h.at.y, h.at.z, h.normal.x, h.normal.y, h.normal.z, h.distance };
     return RoR::VectorToScriptArray(o, "float");
+}
+
+// ---- rims, glass and horn of one vehicle, see rigit_custom.as
+static void RigItSetRim(Actor* a, int wheel, std::string const& material) // "" = as they came
+{
+    Ogre::Entity* rim = a->GetGfxActor() ? a->GetGfxActor()->getWheelRim(wheel) : nullptr;
+    if (!rim) return;
+    try
+    {
+        Ogre::MaterialPtr mat = material.empty() ? a->getManagedMaterialInstance("pickup_palette") : Ogre::MaterialManager::getSingleton().getByName(material, "RigItItemsRG");
+        if (mat) for (size_t i = 0; i < rim->getNumSubEntities(); i++) rim->getSubEntity(i)->setMaterial(mat);
+    }
+    catch (Ogre::Exception& e) { LOG("[RigIt] setRim: " + e.getDescription()); }
+}
+static void RigItSetGlass(Actor* a, std::string const& texture) // every vehicle has a glass of its own
+{
+    Ogre::MaterialPtr mat = a->getManagedMaterialInstance("pickup_glass");
+    if (!mat) return;
+    try
+    {
+        Ogre::TexturePtr tex = Ogre::TextureManager::getSingleton().load(texture, "RigItItemsRG");
+        for (Ogre::Technique* t : mat->getTechniques())
+            for (Ogre::Pass* p : t->getPasses())
+                for (Ogre::TextureUnitState* u : p->getTextureUnitStates())
+                    if (u->getTextureName() == "pickup_glass.png" || u->getTextureName().compare(0, 17, "rigit_custom_tint") == 0) u->setTexture(tex);
+    }
+    catch (Ogre::Exception& e) { LOG("[RigIt] setGlass: " + e.getDescription()); }
+}
+static void RigItSetHorn(Actor* a, std::string const& sound) // takes the place of the one it has, so whoever hears it blown hears this
+{
+    SoundScriptManager* sounds = App::GetSoundScriptManager();
+    if (!sounds || sounds->isDisabled()) return;
+    for (int i = 0; i < a->ar_num_soundsources; i++)
+    {
+        SoundScriptInstancePtr old = a->ar_soundsources[i].ssi;
+        if (!old || !old->getTemplate() || old->getTemplate()->getName().compare(0, 10, "rigit/horn") != 0) continue;
+        if (old->getTemplate()->getName() == sound) return;
+        SoundScriptInstancePtr fresh = sounds->createInstance(sound, a->ar_instance_id);
+        if (!fresh) return;
+        old->kill(); sounds->removeInstance(old); a->ar_soundsources[i].ssi = fresh;
+        LOG("[RigIt] horn of " + TOSTRING(a->ar_instance_id) + ": " + sound); return;
+    }
 }
 
 void RoR::RegisterActor(asIScriptEngine *engine)
@@ -250,6 +294,9 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     // decals: 16 numbers for each one, see DecalSkin.h; and what a ray hits: side, x, y, z, normal, distance (empty: nothing)
     result = engine->RegisterObjectMethod("BeamClass", "void setPartDecals(const string &in, const array<float> &in, vector3, float)", asFUNCTION(RigItSetPartDecals), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "array<float>@ pickPaint(vector3, vector3)", asFUNCTION(RigItPickPaint), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setRim(int, const string &in)", asFUNCTION(RigItSetRim), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setGlass(const string &in)", asFUNCTION(RigItSetGlass), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setHorn(const string &in)", asFUNCTION(RigItSetHorn), asCALL_CDECL_OBJFIRST); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getHookedActor(int)", asMETHOD(Actor,getHookedActor), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isHookTight(int)", asMETHOD(Actor,isHookTight), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void followPedals(BeamClass @+)", asMETHOD(Actor,followPedals), asCALL_THISCALL); ROR_ASSERT(result>=0);
