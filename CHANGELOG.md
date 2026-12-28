@@ -30,6 +30,9 @@
 - **Metal detecting.** Sports stores sell the detector. On beaches, along rivers and on the old camp grounds it beeps faster the closer you are. Dig it up: most of it is junk, some of it is gold, and pawn shops buy it
 - **Horseshoes** at every camp ground: 20 shoes against your best, or first to 21 against one of the campers, for fun or for money
 
+### The people around you
+- They do more than walk: they stop and talk, lean on walls, make calls, wait, and sit in diners and taverns. They greet you, look after a loud truck, jump at horns and crashes, and say so
+
 ### Changed
 - What a dealer has stays the same for the whole day, also when you drive away and come back. So do the wrecks in a junk yard
 
