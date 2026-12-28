@@ -17,6 +17,19 @@
 - **One basketball** for everybody at the hoop
 - You see what a friend has in his hand: the rod, a wrench, a bat
 
+### Your truck
+- **Calder Graphics fits extras,** on a page of their own in the decal shop: window tint in four shades, rims in eight finishes, underglow in eight colors, an LED bar, round lamps or cab lights for the roof, and four other horns, La Cucaracha among them. L switches the roof lights, Shift + L the underglow, or use the switches over the windshield
+- It stays on the part: take the cab or a wheel off, sell it or hand it to a friend, and the extras go with it
+
+### Clothes and backpacks
+- **New in the wardrobe:** canvas work jacket, rain jacket, bib overalls, puffer vest, hi-vis jacket and varsity jacket, three pairs of pants, rubber boots, bucket hat, trapper hat, ear defenders, goggles, a dust mask, welding and nitrile gloves
+- **Three more packs:** a hip bag you run a little faster with, a tool backpack with loops that tools hang in without taking a slot, and a frame pack that takes parts up to 40 lb and a gas can but slows you down
+- Every pack you bought stays yours. Swap them in the wardrobe, what you carry moves over with you. You take it off when you sit down or lie under a truck
+
+### Things to do on foot
+- **Metal detecting.** Sports stores sell the detector. On beaches, along rivers and on the old camp grounds it beeps faster the closer you are. Dig it up: most of it is junk, some of it is gold, and pawn shops buy it
+- **Horseshoes** at every camp ground: 20 shoes against your best, or first to 21 against one of the campers, for fun or for money
+
 ### Changed
 - What a dealer has stays the same for the whole day, also when you drive away and come back. So do the wrecks in a junk yard
 
