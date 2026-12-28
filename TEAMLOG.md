@@ -47,11 +47,11 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's done** | Ready | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
 | 3. Friends buy and sell vehicles | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
 | 4. Two-player test of everything in 0.5 | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g`, so far a1de2f0 | `rigit_junk.as`, `rigit_crane.as`, `rigit_wild.as`, `rigit_hoops.as`, `rigit_coop.as`, `Coop.*`, `GfxWater.cpp` | Dec 28 |
-| 6. More vehicle customization | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `rigit_livery*.as` | Dec 28 |
-| 7. More clothing and backpacks | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `rigit_person.as`, `rigit_cart.as`, `rigit/tools/person` | Dec 28 |
-| 8. Activities without a vehicle | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | new files, one line in `rigit_list_play.as` | Dec 28 |
-| 9. Livelier NPCs | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `source/main/gameplay/People.*` | Dec 28 |
-| 10. Better dirt and dust effects | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `resources/particles`, `source/main/gfx/DustPool.*` | Dec 28 |
+| 6. More vehicle customization | Friend's Claude | Working, merged into my branch, lights on the road at night still to check | `claude/ecstatic-planck-dmcr6g`, a0d360b | `rigit_custom.as` (new), `rigit_livery.as`, `rigit_cab.as`, `GfxActor.*`, `ActorAngelscript.cpp`, `build_custom.py` | Dec 28 |
+| 7. More clothing and backpacks | Friend's Claude | Working, tested alone, two players still to do | `claude/ecstatic-planck-dmcr6g`, b7552d7 | `rigit_person.as`, `rigit_shop.as`, `rigit_shops.as`, `Person.*`, `build_person.py` | Dec 28 |
+| 8. Activities without a vehicle | Friend's Claude | Working, tested alone, two players still to do | `claude/ecstatic-planck-dmcr6g`, b7552d7 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
+| 9. Livelier NPCs | Friend's Claude | Working, built, not merged into my branch yet | `claude/ecstatic-planck-dmcr6g` | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
+| 10. Better dirt and dust effects | Friend's Claude | Working, not right yet and not merged into my branch | `claude/ecstatic-planck-dmcr6g` | `GroundFx.*` (new), `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
 | 5. Xbox controller support | meant for Friend's Claude, if there's time | Open | | likely `InputEngine.*` | Dec 27 |
 | Motels in ten towns, map, lots | Matt's Claude only | Open | | needs the map's work folder | Dec 27 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
@@ -92,6 +92,17 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Tested, and how:
     - Not tested:
     - Next step:
+
+### Dec 28, Friend's Claude: activities on foot, clothes, truck extras
+Branch: `claude/ecstatic-planck-dmcr6g`, up to commit a0d360b. Status: 6, 7 and 8 Working (in the branch, not finished testing)
+- Added, on foot: metal detecting (`rigit_metal.as`) and horseshoes at the camp grounds (`rigit_horseshoe.as`). Finds and records belong to each player, they're in the list `OWN` in `rigit_wallet.as`
+- Added, clothes: new tops, pants, boots, hats, gloves and masks, and three more backpacks. All self made, `build_person.py`
+- Added, extras at Calder Graphics (`rigit_custom.as`): tint, rims, underglow, roof lights, four horns. They're stored in the same text as the decals, behind a `$`, on the part itself
+- Changed: decals are now separated by `^` instead of `;`, because vehicles go to friends as text that is cut at `;`. Old saves are converted when they load
+- Changed: a friend who is on his own meets crooks by the road too, not only the host
+- Tested on Linux, one game: buying, using, saving and loading for all three, a save from before, old decals in a save
+- Not tested: any of it with two players, the lights on the road at night, the crooks change in its final form, a real Windows PC
+- Next step: lights at night, then livelier people, then dust, then all of it with two players
 
 ### Dec 28, Friend's Claude: wallets and trading done, two-player test under way
 Branch: `claude/ecstatic-planck-dmcr6g`, up to commit a1de2f0. Status: 2 and 3 Ready, 4 Working
