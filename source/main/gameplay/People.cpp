@@ -24,7 +24,9 @@
 #include <OgreDataStream.h>
 #include <OgreResourceGroupManager.h>
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <fmt/format.h>
 
 using namespace Ogre;
@@ -50,6 +52,12 @@ void People::Load(std::string const& group)
             for (Link& l : w.links) { float a, b; uint32 k; f->read(&a, 4); f->read(&k, 4); f->read(&b, 4); l = { a, k, b }; }
         }
         for (unsigned i = 0; i < m_walks.size(); i++) for (unsigned k = 0; k + 1 < m_walks[i].p.size(); k++) m_grid[CellOf(m_walks[i].p[k].x, m_walks[i].p[k].z)].push_back({ i, k });
+        // the houses are on the other side of it than the sidewalk across the road, and that one comes right before or after it in the file
+        for (size_t i = 0; i < m_walks.size(); i++)
+        {
+            Walk& w = m_walks[i]; if (w.p.size() < 2) continue; const size_t m = w.p.size() / 2; const Vector3 c = (w.p[m - 1] + w.p[m]) * 0.5f, t = w.p[m] - w.p[m - 1]; float best = 45.f;
+            for (size_t j : { i - 1, i + 1 }) if (j < m_walks.size()) for (size_t k = 0; k + 1 < m_walks[j].p.size(); k++) { const Vector3 a = m_walks[j].p[k], v = m_walks[j].p[k + 1] - a, d = c - a; const float f = Math::Clamp((d.x * v.x + d.z * v.z) / std::max(1e-3f, v.x * v.x + v.z * v.z), 0.f, 1.f), l = Flat(a + v * f, c); if (l > 6.f && l < best) { best = l; const Vector3 r = a + v * f - c; w.out = t.x * r.z - t.z * r.x > 0.f ? -1.f : 1.f; } }
+        }
         LOG("[RigIt|People] " + TOSTRING(m_walks.size()) + " walks");
     }
     catch (std::exception& e) { LOG(std::string("[RigIt|People] ") + e.what()); m_walks.clear(); m_grid.clear(); }
@@ -62,7 +70,7 @@ void People::SetClerk(bool on, Vector3 const& pos, float yaw, std::string const&
     m_clerk.reset(new Person(fmt::format("Clerk {}", m_named++))); m_clerk->SetLook(look.empty() ? this->Look() : look); m_clerk->SetGlow(0.35f); m_clerk->SetIndoors(App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(pos + Vector3(0.f, .3f, 0.f)) >= 0); m_clerk_pos = pos; m_clerk_yaw = m_clerk_turn = yaw;
 }
 
-void People::Clear() { m_ghosts.clear(); m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; }
+void People::Clear() { m_ghosts.clear(); m_clerk.reset(); m_cast.clear(); m_people.clear(); m_count_t = 0.f; m_target = 0.f; m_spots.clear(); m_spots_new.clear(); m_doors.clear(); m_doors_todo.clear(); m_seats.clear(); m_said.clear(); m_noises.clear(); m_heard.clear(); m_chat.no = 0; m_spots_at = Vector3(0.f, -9999.f, 0.f); }
 
 Vector3 People::At(Walk const& w, float s, bool* road) const
 {
@@ -91,14 +99,7 @@ std::string People::Look()
 
 bool People::Spawn(Vector3 const& me, Vector3 const& eye, Vector3 const& look)
 {
-    for (int tries = 0; tries < 8; tries++)
-    {
-        const float a = this->Rnd(0.f, Math::TWO_PI), r = this->Rnd(20.f, 115.f); auto cell = m_grid.find(CellOf(me.x + r * std::cos(a), me.z + r * std::sin(a))); if (cell == m_grid.end()) continue;
-        const auto q = cell->second[this->Pick((int)cell->second.size())]; const Walk& w = m_walks[q.first]; const float s = this->Rnd(w.s[q.second], w.s[q.second + 1]); bool road = false; const Vector3 p = this->At(w, s, &road); if (road) continue;
-        const float d = Flat(p, me); if (d < 16.f || d > 120.f) continue; bool close = false; for (Vector3 const& f : App::GetCoop()->Friends()) close = close || Flat(p, f) < 30.f; if (close) continue; if (d < 85.f && (p - eye).normalisedCopy().dotProduct(look) > 0.45f) continue;
-        Walker k; k.walk = (int)q.first; k.s = s; k.dir = this->Pick(2) ? 1 : -1; k.side = k.side_to = this->Rnd(0.1f, 0.75f); k.pace = this->Rnd(1.05f, 1.6f); k.pos = p; k.number = m_named; k.look = this->Look(); k.body.reset(new Person(fmt::format("Passer-by {}", m_named++))); k.body->SetLook(k.look); k.body->SetGlow(m_glow); m_people.push_back(std::move(k)); return true;
-    }
-    return false;
+    int walk = 0; float s = 0.f; if (!this->Somewhere(me, eye, look, walk, s)) return false; const Vector3 p = this->At(m_walks[walk], s); this->Add(p, walk, s, 0.f); return true;
 }
 
 void People::PushOut(Vector3& pos) const
@@ -108,7 +109,7 @@ void People::PushOut(Vector3& pos) const
     for (Ghost const& g : m_ghosts) if (!g.ride) { Vector3 d = pos - g.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.45f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.45f - l); }
     for (Walker const& k : m_people)
     {
-        Vector3 d = pos - k.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < 0.55f) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (0.55f - l);
+        const float r = k.doing == WALK ? 0.55f : 0.45f; Vector3 d = pos - k.pos; if (std::abs(d.y) > 1.7f) continue; d.y = 0.f; const float l = d.length(); if (l < r) pos += (l > 0.01f ? d / l : Vector3::UNIT_X) * (r - l);
     }
 }
 
@@ -124,7 +125,7 @@ std::string People::Pack(std::vector<Vector3> const& friends, bool looks)
         bool near_ = false; for (Vector3 const& f : friends) near_ = near_ || Flat(p, f) < 190.f; if (!near_) return; const size_t n = looks ? std::min<size_t>(look.size(), 250) : 0;
         WireMan w = { (uint16_t)id, p.x, p.y, p.z, (int16_t)(std::remainder(yaw, Math::TWO_PI) * 10000.f), (int16_t)(Math::Clamp(speed, -20.f, 20.f) * 1000.f), (int8_t)pose, (uint8_t)ride, (uint8_t)n }; o.append((const char*)&w, sizeof w); o.append(look, 0, n);
     };
-    for (Walker const& k : m_people) add(k.number & 0x7fff, k.pos, k.yaw, k.speed, k.low > 0.f ? (int)Person::GRIP_COWER : -1, false, k.look);
+    for (Walker const& k : m_people) add(k.number & 0x7fff, k.pos, k.yaw, k.speed, k.low > 0.f ? (int)Person::GRIP_COWER : k.mind.wave > 0.f ? (int)Person::GRIP_WAVE : k.doing == WALK && k.grip < 0 ? -1 : Code(k.grip, k.doing == LEAN && k.stage == THERE, k.doing == SEAT), false, k.look);
     for (Part const& a : m_cast) add(0x8000 | (a.id & 0x7fff), a.pos, a.yaw, a.speed, a.pose, a.way == RIDE, a.look); return o;
 }
 void People::Unpack(int from, std::string const& d)
@@ -150,12 +151,19 @@ void People::Update(float dt)
         m_clerk_turn += Math::Clamp(to - m_clerk_turn, -2.f * dt, 2.f * dt); Person::Moment now; now.pos = m_clerk_pos; now.rot = Quaternion(Radian(-m_clerk_turn), Vector3::UNIT_Y); m_clerk->Update(now, dt);
     }
     for (Part& a : m_cast) this->Play(a, dt);
+    { Character* p = App::GetGameContext()->GetPlayerCharacter(); ActorPtr t = App::GetGameContext()->GetPlayerActor(); const Vector3 at = t ? t->getPosition() + Vector3(0.f, 1.f, 0.f) : p ? p->getPosition() + Vector3(0.f, 1.62f, 0.f) : m_you; m_you_drive = !!t; m_you_speed += ((t ? t->getSpeed() : Flat(at, m_you) / dt) - m_you_speed) * std::min(1.f, dt * 6.f); m_you = at; this->Listen(at, dt); this->Voices(dt); }
     for (size_t n = 0; n < m_ghosts.size();)
     {
         Ghost& g = m_ghosts[n]; g.age += dt; if (g.age > 3.f) { m_ghosts.erase(m_ghosts.begin() + n); continue; } n++; if (!g.body) continue; Person::Moment now; const float far_ = Flat(g.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); g.body->SetVisible(far_ < 190.f); g.body->SetFar(far_);
         if (g.ride) { if (!App::GetCoop()->SeatBeside(g.net / 65536, now.pos, now.rot)) { now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); } g.pos = now.pos; now.seated = true; }
         else { const Vector3 want = g.to + Vector3(std::cos(g.yaw_to), 0.f, std::sin(g.yaw_to)) * g.speed * std::min(g.age, .4f); const float k = 1.f - std::exp(-dt * 8.f); g.pos = g.pos.squaredDistance(want) > 36.f ? want : g.pos + (want - g.pos) * k; g.yaw += std::remainder(g.yaw_to - g.yaw, Math::TWO_PI) * k; now.pos = g.pos; now.rot = Quaternion(Radian(-g.yaw), Vector3::UNIT_Y); now.crouch = g.pose == Person::GRIP_COWER ? .8f : 0.f; }
-        if (g.pose >= 0) g.body->Pose(g.pose); if (far_ < 190.f) g.body->Update(now, dt);
+        g.late += dt; if (far_ > 190.f || (far_ > 45.f && g.late < (std::abs(g.speed) < .05f && !g.ride ? .12f : .05f))) continue;
+        // leaning and sitting are in the same number as what the hands do, see Code(). What he looks at and says is worked out here: it's about you
+        int grip = g.pose; if (g.pose >= 39 && !g.ride) { grip = g.pose % 40; if (grip == 39) grip = -1; if (g.pose >= 80) { now.seated = true; now.chair = grip == Person::GRIP_STOOL ? .85f : .55f; now.pos.y += now.chair; } else if (g.pose >= 40) now.against = 1.f; }
+        if (grip == Person::GRIP_PHONE) now.look = -.62f; const Vector3 head = g.pos + Vector3(0.f, now.seated ? now.chair + .78f : 1.75f, 0.f);
+        g.indoors -= dt; if (g.indoors <= 0.f) { g.indoors = 1.5f; const bool in = App::GetGameContext()->GetActorManager()->GetInteriors().RoomAt(g.pos + Vector3(0.f, .3f, 0.f)) >= 0; if (in != g.body->IsIndoors()) { g.body->SetIndoors(in); g.body->SetGlow(in ? std::max(.35f, m_glow) : m_glow); } }
+        if (!g.ride && g.net % 65536 < 0x8000) { for (Noise const& q : m_noises) if (Flat(q.at, g.pos) < q.reach) { g.mind.at = q.at; g.mind.at_you = false; g.mind.look = 2.5f; } if (far_ < 30.f) this->Notice(g.mind, now, -1 - g.net, head, g.yaw, g.pose != Person::GRIP_COWER, g.late); if (grip == Person::GRIP_TALK && far_ < 14.f) this->Chatter(-1 - g.net, head, now.seated); if (g.mind.wave > 0.f) grip = Person::GRIP_WAVE; }
+        Hands(*g.body, grip); g.body->Update(now, g.late); g.late = 0.f;
     }
     if (m_walks.empty()) return;
     Character* person = App::GetGameContext()->GetPlayerCharacter(); ActorPtr mine = App::GetGameContext()->GetPlayerActor(); if (!person && !mine) return;
@@ -164,7 +172,7 @@ void People::Update(float dt)
     m_count_t -= dt;
     if (m_count_t <= 0.f)
     {
-        m_count_t = 2.f; float sum = 0.f, hour = 12.f;
+        m_count_t = 2.f; float sum = 0.f, hour = 12.f; // sum: metres of sidewalk around you
 #ifdef USE_CAELUM
         if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->getSkyManager()) hour = App::GetGameContext()->GetTerrain()->getSkyManager()->GetHour();
 #endif
@@ -172,42 +180,56 @@ void People::Update(float dt)
         {
             auto cell = m_grid.find(CellOf(me.x + x * CELL, me.z + z * CELL)); if (cell == m_grid.end()) continue; for (auto& q : cell->second) { const Walk& w = m_walks[q.first]; if (Flat(w.p[q.second], me) < 115.f) sum += w.s[q.second + 1] - w.s[q.second]; }
         }
-        m_target = std::min(16.f, sum / 55.f) * (night ? 0.3f : 1.f) * App::rigit_people->getFloat(); for (Walker& k : m_people) k.body->SetGlow(m_glow);
+        m_hour = hour; m_target = this->Busy(std::min(16.f, sum / 55.f)) * App::rigit_people->getFloat(); for (Walker& k : m_people) if (k.doing != SEAT) k.body->SetGlow(m_glow);
     }
-    const std::vector<Vector3> friends = App::GetCoop()->Friends(); size_t here = friends.empty() ? m_people.size() : 0; if (!friends.empty()) { for (Walker const& k : m_people) here += Flat(k.pos, me) < 150.f; for (Ghost const& g : m_ghosts) here += Flat(g.pos, me) < 150.f; }
-    m_next -= dt; if (m_next <= 0.f && App::GetCoop()->Leads(me) && here + 0.5f < m_target) { m_next = 0.35f; this->Spawn(me, eye, look); }
+    static const bool logged = std::getenv("RIGIT_FOLK_LOG") != nullptr; const auto t0 = std::chrono::steady_clock::now(); this->Surroundings(me);
+    const std::vector<Vector3> friends = App::GetCoop()->Friends(); size_t here = 0, seated = 0; for (Walker const& k : m_people) { if (k.doing == SEAT) seated++; else here += friends.empty() || Flat(k.pos, me) < 150.f; } if (!friends.empty()) for (Ghost const& g : m_ghosts) here += g.pose < 80 && Flat(g.pos, me) < 150.f;
+    const bool lead = App::GetCoop()->Leads(me); const int most = (int)(20.f * App::rigit_people->getFloat() + 0.5f); m_next -= dt; if (m_next <= 0.f && lead && here + 0.5f < m_target && (int)(here + seated) < most) { m_next = here * 2.f < m_target ? 0.2f : 0.35f; if (!this->Settle(me, eye, look, std::min(most - (int)(here + seated), (int)(m_target + 0.5f) - (int)here))) this->Spawn(me, eye, look); }
+    m_guest_t -= dt; if (m_guest_t <= 0.f) { m_guest_t = 0.4f; this->Guests(me, lead, most - (int)here); } Interiors const& rooms = App::GetGameContext()->GetActorManager()->GetInteriors();
 
     for (size_t n = 0; n < m_people.size();)
     {
-        Walker& k = m_people[n]; float d = Flat(k.pos, me); for (Vector3 const& f : friends) d = std::min(d, Flat(k.pos, f)); const bool seen = (k.pos - eye).normalisedCopy().dotProduct(look) > 0.4f;
-        if (d > 150.f || (d > 60.f && !seen && m_people.size() > m_target + 1.f) || k.turned > 6.f) { if (n + 1 < m_people.size()) std::swap(m_people[n], m_people.back()); m_people.pop_back(); continue; }
+        Walker& k = m_people[n]; float d = Flat(k.pos, me); for (Vector3 const& f : friends) d = std::min(d, Flat(k.pos, f)); const bool seen = (k.pos - eye).normalisedCopy().dotProduct(look) > 0.4f, guest = k.doing == SEAT; const bool shown = !guest || rooms.IsShown(k.room);
+        if (guest ? !rooms.IsAwake(k.room) || (!shown && m_hour > 1.f && m_hour < 6.f) : d > 150.f || (d > 60.f && !seen && here > m_target + 1.f) || k.turned > 6.f) { if (n + 1 < m_people.size()) std::swap(m_people[n], m_people.back()); m_people.pop_back(); if (!guest && here > 0) here--; continue; }
         n++;
-        const Walk* w = &m_walks[k.walk]; float want = k.pace; if (k.fear > 0.f) { k.fear -= dt; want = 4.6f; k.pause = 0.f; } if (k.low > 0.f) { k.low -= dt; want = 0.f; k.pause = 0.f; k.body->Pose(Person::GRIP_COWER); if (k.low <= 0.f) k.fear = 14.f; }
-        if (k.pause > 0.f) { k.pause -= dt; want = 0.f; } else if (this->Rnd(0.f, 1.f) < dt * 0.012f && !k.crossing) k.pause = this->Rnd(2.5f, 9.f);
-        // before the road: is anyone coming?
-        bool here = false, ahead = false; this->At(*w, k.s, &here); this->At(*w, k.s + k.dir * 1.2f, &ahead); k.crossing = here;
-        if (ahead && !here) { const Vector3 mid = this->At(*w, k.s + k.dir * 5.f); if (k.fear <= 0.f && k.wait < 20.f && cars.IsComing(mid, 5.f)) { k.wait += dt; want = 0.f; } } else k.wait = 0.f;
-        // you are in the way
-        if (!mine && person)
+        Person::Moment now; k.mind.wave = std::max(0.f, k.mind.wave); this->Startle(k); if (k.react > 0.f) k.react -= dt; else k.stare = std::max(0.f, k.stare - dt);
+        const Walk* w = &m_walks[k.walk]; float want = k.pace; if (k.fear > 0.f) { k.fear -= dt; want = 4.6f; k.pause = 0.f; k.stare = 0.f; } if (k.low > 0.f) { k.low -= dt; want = 0.f; k.pause = 0.f; if (k.low <= 0.f) k.fear = 14.f; }
+        const bool frozen = k.low > 0.f || k.react > 0.f || k.stare > 0.f; bool turns = k.low <= 0.f && k.react <= 0.f && k.stare > 0.f && !guest;
+        if (guest) this->Live(k, dt, now); else if (k.low <= 0.f && this->Dodge(k, dt)) { k.grip = -1; turns = false; } else if ((k.low > 0.f || (frozen && k.stage != THERE)) && k.doing != WALK) { k.speed = 0.f; k.grip = -1; } else if (!this->Live(k, dt, now))
         {
-            const Vector3 to = me - k.pos; const Vector3 f(std::cos(k.yaw), 0.f, std::sin(k.yaw)); const float along = to.x * f.x + to.z * f.z, across = -to.x * f.z + to.z * f.x;
-            if (std::abs(to.y) < 1.8f && along > 0.f && along < 2.6f && std::abs(across) < 0.8f && k.aside <= 0.f) { k.side_to = k.side + (across > 0.f ? -1.f : 1.f); if (std::abs(k.side_to) > 1.05f) k.side_to = k.side + (across > 0.f ? 1.f : -1.f); k.aside = 3.f; }
-            if (along > -0.1f && along < 0.75f && std::abs(across) < 0.55f && std::abs(to.y) < 1.8f) want = 0.f;
+            if (k.pause > 0.f) { k.pause -= dt; want = 0.f; } if (frozen) want = 0.f; const bool plain = k.doing == WALK && k.fear <= 0.f && k.low <= 0.f; if (plain) { k.next -= dt; if (k.next <= 0.f && !k.crossing && k.wait <= 0.f && lead) this->Decide(k); }
+            // before the road: is anyone coming?
+            bool on = false, ahead = false; this->At(*w, k.s, &on); this->At(*w, k.s + k.dir * 1.2f, &ahead); k.crossing = on; if (on && frozen && k.low <= 0.f) { want = k.pace; turns = false; } // not in the middle of the road
+            if (ahead && !on) { const Vector3 mid = this->At(*w, k.s + k.dir * 5.f); if (k.fear <= 0.f && k.wait < 20.f && cars.IsComing(mid, 5.f)) { k.wait += dt; want = 0.f; now.eyes = true; now.eyes_at = k.pos + Quaternion(Radian(std::fmod(k.wait, 4.f) < 2.f ? 1.1f : -1.1f), Vector3::UNIT_Y) * Vector3(std::cos(k.yaw), 0.f, std::sin(k.yaw)) * 20.f + Vector3(0.f, 1.5f, 0.f); if (k.wait > 5.f && k.wait < 5.f + dt) this->Speak(SAY_WAIT, k.number, k.pos + Vector3(0.f, 1.75f, 0.f), 2.8f); } } else k.wait = 0.f;
+            // you are in the way
+            if (!mine && person)
+            {
+                const Vector3 to = me - k.pos; const Vector3 f(std::cos(k.yaw), 0.f, std::sin(k.yaw)); const float along = to.x * f.x + to.z * f.z, across = -to.x * f.z + to.z * f.x; bool block = false;
+                if (std::abs(to.y) < 1.8f && along > 0.f && along < 2.6f && std::abs(across) < 0.8f && k.aside <= 0.f) { k.side_to = k.side + (across > 0.f ? -1.f : 1.f); if (std::abs(k.side_to) > 1.05f) k.side_to = k.side + (across > 0.f ? 1.f : -1.f); k.aside = 3.f; }
+                if (along > -0.1f && along < 0.75f && std::abs(across) < 0.55f && std::abs(to.y) < 1.8f) { want = 0.f; block = true; } k.stuck = block ? k.stuck + dt : std::max(0.f, k.stuck - dt); if (k.stuck > 1.1f) { k.stuck = -14.f; this->Speak(SAY_EXCUSE, k.number, k.pos + Vector3(0.f, 1.75f, 0.f), 2.4f); }
+            }
+            k.heed -= dt; if (k.heed <= 0.f) { k.heed = 0.2f; if (want > 0.f && lead) this->Mingle(k); }
+            if (k.aside > 0.f) { k.aside -= dt; if (k.aside <= 0.f) k.side_to = this->Rnd(0.1f, 0.75f); }
+            k.side += Math::Clamp(k.side_to - k.side, -0.8f * dt, 0.8f * dt); k.speed += Math::Clamp(want - k.speed, -4.f * dt, 2.2f * dt);
+            // along the walk, round a corner now and then, back at its end
+            const float s0 = k.s; if (Flat(k.pos, this->At(*w, k.s)) < 2.4f) k.s += k.dir * k.speed * dt; k.turned = std::max(0.f, k.turned - dt * 0.05f);
+            if (k.doing == WALK) for (Link const& l : w->links) if ((l.s - s0) * (l.s - k.s) <= 0.f && s0 != k.s && this->Rnd(0.f, 1.f) < 0.4f) { k.walk = (int)l.walk; k.s = l.s_there; k.dir = this->Pick(2) ? 1 : -1; w = &m_walks[k.walk]; break; }
+            if (k.s <= 0.3f || k.s >= w->s.back() - 0.3f) { k.dir = k.s <= 0.3f ? 1 : -1; k.s = Math::Clamp(k.s, 0.35f, w->s.back() - 0.35f); k.turned += 1.f; }
+            const Vector3 a = this->At(*w, k.s), b = this->At(*w, k.s + k.dir * 1.1f); Vector3 f = b - a; f.y = 0.f; if (f.normalise() < 0.01f) f = Vector3(std::cos(k.yaw), 0.f, std::sin(k.yaw));
+            const Vector3 goal = a + Vector3(-f.z, 0.f, f.x) * k.side + f * 0.35f; Vector3 to = goal; for (Vector3 const& p : m_parked) if (Flat(p, k.pos) < 8.f) { to = this->Around(k.pos, goal); to.y = goal.y; break; } Vector3 go = to - k.pos; const float rise = go.y; go.y = 0.f; const float far_ = go.length(); if (far_ > 12.f) { k.pos = goal; go = Vector3::ZERO; }
+            const float step = std::min(far_, std::max(k.speed, 0.f) * dt * (far_ > 0.8f ? 1.5f : 1.f)); if (far_ > 0.02f && far_ <= 12.f) k.pos += go / far_ * step; k.pos.y += Math::Clamp(rise, -1.6f * dt, 1.6f * dt); if (std::abs(rise) > 1.2f) k.pos.y = goal.y;
+            const float heading = far_ > 0.12f && k.speed > 0.2f ? std::atan2(go.z, go.x) : k.yaw, turn = std::remainder(heading - k.yaw, Math::TWO_PI); if (!turns) k.yaw += Math::Clamp(turn, -4.5f * dt, 4.5f * dt);
         }
-        if (k.aside > 0.f) { k.aside -= dt; if (k.aside <= 0.f) k.side_to = this->Rnd(0.1f, 0.75f); }
-        k.side += Math::Clamp(k.side_to - k.side, -0.8f * dt, 0.8f * dt); k.speed += Math::Clamp(want - k.speed, -4.f * dt, 2.2f * dt);
-        // along the walk, round a corner now and then, back at its end
-        const float s0 = k.s; k.s += k.dir * k.speed * dt; k.turned = std::max(0.f, k.turned - dt * 0.05f);
-        for (Link const& l : w->links) if ((l.s - s0) * (l.s - k.s) <= 0.f && s0 != k.s && this->Rnd(0.f, 1.f) < 0.4f) { k.walk = (int)l.walk; k.s = l.s_there; k.dir = this->Pick(2) ? 1 : -1; w = &m_walks[k.walk]; break; }
-        if (k.s <= 0.3f || k.s >= w->s.back() - 0.3f) { k.dir = k.s <= 0.3f ? 1 : -1; k.s = Math::Clamp(k.s, 0.35f, w->s.back() - 0.35f); k.turned += 1.f; }
-        const Vector3 a = this->At(*w, k.s), b = this->At(*w, k.s + k.dir * 1.1f); Vector3 f = b - a; f.y = 0.f; if (f.normalise() < 0.01f) f = Vector3(std::cos(k.yaw), 0.f, std::sin(k.yaw));
-        const Vector3 goal = a + Vector3(-f.z, 0.f, f.x) * k.side + f * 0.35f; Vector3 go = goal - k.pos; const float rise = go.y; go.y = 0.f; const float far_ = go.length(); if (far_ > 6.f) { k.pos = goal; go = Vector3::ZERO; }
-        const float step = std::min(far_, std::max(k.speed, 0.f) * dt * (far_ > 0.8f ? 1.5f : 1.f)); if (far_ > 0.02f && far_ <= 6.f) k.pos += go / far_ * step; k.pos.y += Math::Clamp(rise, -1.6f * dt, 1.6f * dt); if (std::abs(rise) > 1.2f) k.pos.y = goal.y;
-        const float heading = far_ > 0.12f && k.speed > 0.2f ? std::atan2(go.z, go.x) : k.yaw, turn = std::remainder(heading - k.yaw, Math::TWO_PI); k.yaw += Math::Clamp(turn, -4.5f * dt, 4.5f * dt);
-        // far away the legs may move in coarser steps
-        k.late += dt; if (d > 45.f && k.late < 0.05f) continue; if (!seen && d > 12.f && k.late < 0.1f) continue;
-        Person::Moment now; now.pos = k.pos; now.rot = Quaternion(Radian(-k.yaw), Vector3::UNIT_Y); now.crouch = k.low > 0.f ? std::min(1.f, k.low) : 0.f; k.body->Update(now, k.late); k.late = 0.f;
+        if (turns) { const float off = std::remainder(std::atan2(k.noise.z - k.pos.z, k.noise.x - k.pos.x) - k.yaw, Math::TWO_PI); if (std::abs(off) > 0.6f) k.yaw += Math::Clamp(off, -5.f * dt, 5.f * dt); } // round to where the noise was
+        // far away the legs may move in coarser steps, and whoever only stands there in very coarse ones
+        const float from = Flat(k.pos, eye); const bool still = k.doing != WALK && k.stage == THERE && k.speed < 0.05f && k.duck <= 0.f && k.stare <= 0.f; k.late += dt; k.late_was += dt; if (!((d > 45.f && k.late_was < 0.05f) || (!seen && d > 12.f && k.late_was < 0.1f))) { m_updates_was++; k.late_was = 0.f; }
+        if (guest) { k.body->SetVisible(shown); if (!shown) continue; } k.body->SetFar(from); if (k.late < (!seen && d > 12.f ? (still ? 0.3f : 0.1f) : from > 80.f ? (still ? 0.4f : 0.1f) : from > 45.f ? (still ? 0.12f : 0.05f) : from > 25.f && still ? 0.05f : 0.f)) continue;
+        const float up = guest ? k.chair + 0.78f : 1.75f; if (k.low <= 0.f && k.fear <= 0.f && from < 35.f) this->Notice(k.mind, now, k.number, k.pos + Vector3(0.f, up, 0.f), k.yaw, k.duck <= 0.f, k.late); else k.mind.wave = 0.f;
+        now.pos = k.pos; now.rot = Quaternion(Radian(-k.yaw), Vector3::UNIT_Y); now.crouch = k.low > 0.f && !guest ? std::min(1.f, k.low) : 0.f; if (guest) { now.seated = true; now.chair = k.chair; now.pos.y += k.chair; }
+        const int grip = k.low > 0.f ? (int)Person::GRIP_COWER : k.mind.wave > 0.f ? (int)Person::GRIP_WAVE : k.grip; Hands(*k.body, grip); const auto t1 = std::chrono::steady_clock::now(); k.body->Update(now, k.late); k.late = 0.f; if (logged) { m_updates++; m_cost_all += std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - t1).count(); }
     }
+    if (!logged) return; m_cost += std::chrono::duration<float, std::micro>(std::chrono::steady_clock::now() - t0).count(); m_frames++; m_log_t += dt;
+    if (m_log_t > 3.f) { int by[7] = {}; std::string who; for (Walker const& k : m_people) { by[k.doing]++; who += fmt::format(" {}{}:{:.1f},{:.1f},{:.1f}/{:.0f}", "wtplncs"[k.doing], k.stage == THERE ? "" : "~", k.pos.x, k.pos.z, k.pos.y, Radian(k.yaw).valueDegrees()); } LOG(fmt::format("[RigIt|People] hour {:.1f} want {:.1f} have {} walk {} talk {} phone {} lean {} window {} curb {} seat {}, spots {} doors {} seats {}, per frame {:.0f} us, {:.0f} of them for the bodies, bodies moved {:.2f}, with the old rule {:.2f},{}", m_hour, m_target, m_people.size(), by[0], by[1], by[2], by[3], by[4], by[5], by[6], m_spots.size(), m_doors.size(), m_seats.size(), m_cost / m_frames, m_cost_all / m_frames, (float)m_updates / m_frames, (float)m_updates_was / m_frames, who)); m_log_t = 0.f; m_cost = m_cost_all = 0.f; m_updates = m_updates_was = m_frames = 0; }
 }
 
 // ---------------------------------------------------------------- people the scripts direct
@@ -240,6 +262,7 @@ void People::Scare(Vector3 const& at, float radius)
 {
     for (Walker& k : m_people) if (Flat(k.pos, at) < radius && k.low <= 0.f)
     {
+        if (this->Pick(3) == 0) this->Speak(SAY_SCARED, k.number, k.pos + Vector3(0.f, 1.75f, 0.f), 2.4f); if (k.doing == SEAT) { k.low = this->Rnd(4.f, 7.f); continue; } // under the table
         const Walk& w = m_walks[k.walk]; const Vector3 a = this->At(w, k.s - 2.f), b = this->At(w, k.s + 2.f); k.dir = Flat(b, at) > Flat(a, at) ? 1 : -1; k.fear = this->Rnd(9.f, 16.f); k.turned = 0.f;
     }
 }
@@ -318,5 +341,5 @@ void People::Play(Part& a, float dt)
     const float heading = !fixed && far_ > 0.1f && a.speed > 0.25f ? std::atan2(go.z, go.x) : !fixed && a.state != 0 ? std::atan2(me.z - a.pos.z, me.x - a.pos.x) : a.yaw; a.yaw += Math::Clamp((float)std::remainder(heading - a.yaw, Math::TWO_PI), -6.f * dt, 6.f * dt);
     if (land) { const float y = land->getSurfaceHeightBelow(a.pos.x, a.pos.z, a.pos.y + 0.9f); if (std::abs(y - a.pos.y) > 1.5f) a.pos.y = y; else a.pos.y += Math::Clamp(y - a.pos.y, -4.f * dt, 4.f * dt); }
     const float d = Flat(a.pos, App::GetCameraManager()->GetCameraNode()->getPosition()); if (d > 190.f) { a.body->SetVisible(false); return; } a.body->SetVisible(true); a.body->SetFar(d);
-    if (a.pose >= 0) a.body->Pose(a.pose); now.pos = a.pos; now.rot = Quaternion(Radian(-a.yaw), Vector3::UNIT_Y); now.crouch = a.pose == Person::GRIP_COWER ? 0.8f : 0.f; a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); a.body->Update(now, dt);
+    Hands(*a.body, a.pose); if (a.pose == Person::GRIP_PHONE) now.look = -0.62f; now.pos = a.pos; now.rot = Quaternion(Radian(-a.yaw), Vector3::UNIT_Y); now.crouch = a.pose == Person::GRIP_COWER ? 0.8f : 0.f; a.body->SetGlow(a.body->IsIndoors() ? std::max(0.35f, m_glow) : m_glow); a.body->Update(now, dt);
 }
