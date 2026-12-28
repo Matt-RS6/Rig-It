@@ -48,14 +48,15 @@ float People::Busy(float walks) const
 
 bool People::Unseen(Vector3 const& p, Vector3 const& me, Vector3 const& eye, Vector3 const& look) const
 {
-    const float d = Flat(p, me); if (d < 16.f || d > 120.f) return false; for (Vector3 const& f : App::GetCoop()->Friends()) if (Flat(p, f) < 30.f) return false; return d >= 85.f || (p - eye).normalisedCopy().dotProduct(look) <= 0.45f;
+    const float d = Flat(p, me); if (d < 16.f || d > 120.f) return false; for (Vector3 const& f : App::GetCoop()->Friends()) if (Flat(p, f) < 30.f) return false; if (d >= 85.f || (p - eye).normalisedCopy().dotProduct(look) <= 0.45f) return true;
+    Collisions* land = App::GetGameContext()->GetTerrain()->GetCollisions(); return d > 28.f && land->nearestTri(eye, p + Vector3(0.f, 1.7f, 0.f)) < 0.96f && land->nearestTri(eye, p + Vector3(0.f, 0.7f, 0.f)) < 0.96f; // or behind a house
 }
 
 bool People::Somewhere(Vector3 const& me, Vector3 const& eye, Vector3 const& look, int& walk, float& s)
 {
     for (int tries = 0; tries < 8; tries++)
     {
-        const float a = this->Rnd(0.f, Math::TWO_PI), r = this->Rnd(20.f, 115.f); auto cell = m_grid.find(CellOf(me.x + r * std::cos(a), me.z + r * std::sin(a))); if (cell == m_grid.end()) continue;
+        const float a = this->Rnd(0.f, Math::TWO_PI), u = this->Rnd(0.f, 1.f), r = 18.f + 97.f * u * std::sqrt(u); auto cell = m_grid.find(CellOf(me.x + r * std::cos(a), me.z + r * std::sin(a))); if (cell == m_grid.end()) continue;
         const auto q = cell->second[this->Pick((int)cell->second.size())]; const Walk& w = m_walks[q.first]; const float at = this->Rnd(w.s[q.second], w.s[q.second + 1]); bool road = false; const Vector3 p = this->At(w, at, &road); if (road || !this->Unseen(p, me, eye, look)) continue; walk = (int)q.first; s = at; return true;
     }
     return false;
@@ -116,19 +117,19 @@ bool People::Blocked(Vector3 const& from, Vector3 const& to) const
 
 bool People::Settle(Vector3 const& me, Vector3 const& eye, Vector3 const& look, int room_for)
 {
-    const bool evening = m_hour > 17.f || m_hour < 1.5f; const float r = this->Rnd(0.f, 1.f); int walk = 0; float s = 0.f;
-    if (r < 0.42f && !m_spots.empty()) for (int tries = 0; tries < 14; tries++) // by a shop; in the evening first of all by the tavern
+    const bool evening = m_hour > 17.f || m_hour < 1.5f; const float r = this->Rnd(0.f, 1.f), wall = evening ? 0.42f : 0.30f; int walk = 0; float s = 0.f;
+    if (r < wall && !m_spots.empty()) for (int tries = 0; tries < 14; tries++) // by a shop; in the evening first of all by the tavern
     {
-        Spot const& p = m_spots[this->Pick((int)m_spots.size())]; if ((evening && tries < 11 && !p.tavern) || (p.window && evening) || !this->Unseen(p.at, me, eye, look) || !this->Free(p.at, 1.f, 0)) continue;
+        Spot const& p1 = m_spots[this->Pick((int)m_spots.size())], & p2 = m_spots[this->Pick((int)m_spots.size())]; Spot const& p = Flat(p1.at, me) < Flat(p2.at, me) ? p1 : p2; if ((evening && tries < 11 && !p.tavern) || (p.window && evening) || !this->Unseen(p.at, me, eye, look) || !this->Free(p.at, 1.f, 0)) continue;
         Walker& k = this->Add(p.at, p.walk, p.s, p.yaw); this->Stop(k, p.window ? WINDOW : LEAN, p.at, p.yaw, p.window ? this->Rnd(8.f, 25.f) : this->Rnd(35.f, 110.f), true); return true;
     }
-    if (r > 0.80f || !this->Somewhere(me, eye, look, walk, s) || !this->MayStand(walk, s)) return false;
-    if (r < 0.68f && room_for > 1)
+    if (r > wall + 0.28f || !this->Somewhere(me, eye, look, walk, s) || !this->MayStand(walk, s)) return false;
+    if (r < wall + 0.15f && room_for > 1)
     {
         if (!this->MayStand(walk, s + 1.f) || !this->Free(this->Beside(walk, s, 0.7f), 1.8f, 0)) return false; const int n = this->Add(this->Beside(walk, s, 0.7f), walk, s, 0.f).number; Walker& b = this->Add(this->Beside(walk, s + 1.f, 0.7f), walk, s + 1.f, 0.f); // the second one may move the first in memory
         for (Walker& a : m_people) if (a.number == n) this->Pair(a, b, this->Rnd(40.f, 120.f), true); return true;
     }
-    float yaw = 0.f; const bool curb = r > 0.75f; const Vector3 at = this->Beside(walk, s, curb ? -0.85f : 0.75f, &yaw); if (!this->Free(at, 1.f, 0)) return false; Walker& k = this->Add(at, walk, s, yaw); const float out = yaw + m_walks[walk].out * Math::HALF_PI;
+    float yaw = 0.f; const bool curb = r > wall + 0.22f; const Vector3 at = this->Beside(walk, s, curb ? -0.85f : 0.75f, &yaw); if (!this->Free(at, 1.f, 0)) return false; Walker& k = this->Add(at, walk, s, yaw); const float out = yaw + m_walks[walk].out * Math::HALF_PI;
     this->Stop(k, curb ? CURB : PHONE, at, curb ? out + Math::PI : out + Math::PI + this->Rnd(-1.f, 1.f), this->Rnd(20.f, 60.f), true); return true;
 }
 

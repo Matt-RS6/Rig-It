@@ -157,8 +157,8 @@ void Person::Pose(int grip)
     if (grip >= GRIP_PHONE && grip != m_grip && std::max(m_goal_w[L], m_goal_w[R]) > 0.12f) return; // hands come down before they go somewhere else
     m_grip = grip; const float t = m_time; for (int s = 0; s < 2; s++)
     {
-        if ((grip == GRIP_WAVE || grip == GRIP_PHONE || grip == GRIP_CALL || (grip == GRIP_TALK && std::sin(t * 0.7f) < -0.1f)) && s != R) continue;
-        const float g = s == R ? 1.f : -1.f; const V3 rest = m_seated ? m_hip + V3(0.f, -0.93f, 0.f) : V3::ZERO; const V3 at = grip == GRIP_PHONE ? rest + V3(0.29f, 1.25f, 0.07f) : grip == GRIP_CALL ? rest + V3(0.07f, 1.60f, 0.135f)
+        const bool lap = m_seated && s != R && (grip == GRIP_PHONE || grip == GRIP_CALL); if ((grip == GRIP_WAVE || grip == GRIP_PHONE || grip == GRIP_CALL || (grip == GRIP_TALK && !m_seated && std::sin(t * 0.7f) < -0.1f)) && s != R && !lap) continue;
+        const float g = s == R ? 1.f : -1.f; const V3 rest = m_seated ? m_hip + V3(0.f, -0.93f, 0.f) : V3::ZERO; const V3 at = lap ? m_hip + V3(0.37f, 0.23f, 0.13f * g) : grip == GRIP_PHONE ? rest + V3(0.29f, 1.25f, 0.07f) : grip == GRIP_CALL ? rest + V3(0.07f, 1.60f, 0.135f)
             : grip == GRIP_TALK ? rest + V3(0.29f + 0.05f * std::sin(t * 2.3f + g), 1.13f + 0.07f * std::sin(t * 3.1f + 1.7f * g) + 0.05f * std::sin(t * 1.3f), (0.17f + 0.06f * std::sin(t * 1.9f + 0.6f * g)) * g) : grip == GRIP_FOLD ? V3(s == R ? 0.20f : 0.235f, s == R ? 1.20f : 1.16f, -0.155f * g)
             : grip == GRIP_HIPS ? V3(0.01f, 1.00f, 0.205f * g) : grip == GRIP_POCKET ? V3(0.09f, 0.90f, 0.175f * g) : grip == GRIP_SIT || grip == GRIP_STOOL ? m_hip + V3(0.37f, 0.23f, 0.13f * g)
             : grip == GRIP_WAVE ? V3(0.12f, 1.92f, 0.30f + 0.17f * std::sin(m_work * 8.f)) : grip == GRIP_HANDSUP ? V3(0.10f, 1.72f, 0.34f * g) : grip == GRIP_COWER ? V3(0.10f, 1.40f, 0.12f * g) : m_seated ? m_hip + V3(0.34f, 0.10f, 0.05f * g) : V3(-0.17f, 0.92f, 0.05f * g);
@@ -307,7 +307,7 @@ void Person::Update(Moment const& now, float dt)
         else if (gw[s] > 0.01f)
         {
             set = true; w = gw[s]; want.at = goal[s]; const V3 to = (goal[s] - (m_pos[iC] + chest * (m_bind[b[1]] - m_bind[iC]))).normalisedCopy(); const V3 flat = V3(to.x, 0, to.z).normalisedCopy(); const V3 side(-flat.z, 0, flat.x);
-            switch (grip)
+            switch (now.seated && s == L && (grip == GRIP_PHONE || grip == GRIP_CALL) ? (int)GRIP_SIT : grip) // the other hand lies on the table
             {
             case GRIP_CARRY: want.dir = V3(0.92f, -0.28f, -0.12f * g); want.thumb = V3(0.25f, 0.9f, 0.05f * g); want.curl = 0.45f; pole = V3(-0.6f, -0.8f, 0.7f * g); break;
             case GRIP_WRENCH:
