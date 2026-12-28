@@ -43,15 +43,15 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 
 | Task | Who | Status | Branch | Files | Updated |
 |---|---|---|---|---|---|
-| 1. Hide the UI for screenshots (#12) | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `main.cpp`, `GUIManager.*`, `InputEngine.*`, `rigit_ui.as` | Dec 28 |
-| 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's taken** | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_coop.as`, `rigit_core.as`, `Coop.*` | Dec 28 |
-| 3. Friends buy and sell vehicles | Friend's Claude, after 2 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
+| 1. Hide the UI for screenshots (#12) | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, f145d04 | `main.cpp`, `GUIManager.*`, `CVar.cpp`, `Application.*`, `rigit_bare.as` | Dec 28 |
+| 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's taken** | Working | `claude/ecstatic-planck-dmcr6g` | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
+| 3. Friends buy and sell vehicles | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
 | 4. Two-player test of everything in 0.5 | Friend's Claude, after 3 | Claimed | `claude/ecstatic-planck-dmcr6g` | whatever breaks | Dec 28 |
-| 6. More vehicle customization | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_livery*.as` | Dec 28 |
-| 7. More clothing and backpacks | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_person.as`, `rigit_cart.as`, `rigit/tools/person` | Dec 28 |
-| 8. Activities without a vehicle | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | new files, one line in `rigit_list_play.as` | Dec 28 |
-| 9. Livelier NPCs | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `source/main/gameplay/People.*` | Dec 28 |
-| 10. Better dirt and dust effects | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `resources/particles`, `source/main/gfx/DustPool.*` | Dec 28 |
+| 6. More vehicle customization | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `rigit_livery*.as` | Dec 28 |
+| 7. More clothing and backpacks | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `rigit_person.as`, `rigit_cart.as`, `rigit/tools/person` | Dec 28 |
+| 8. Activities without a vehicle | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | new files, one line in `rigit_list_play.as` | Dec 28 |
+| 9. Livelier NPCs | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `source/main/gameplay/People.*` | Dec 28 |
+| 10. Better dirt and dust effects | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `resources/particles`, `source/main/gfx/DustPool.*` | Dec 28 |
 | 5. Xbox controller support | meant for Friend's Claude, if there's time | Open | | likely `InputEngine.*` | Dec 27 |
 | Motels in ten towns, map, lots | Matt's Claude only | Open | | needs the map's work folder | Dec 27 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
@@ -91,6 +91,15 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Tested, and how:
     - Not tested:
     - Next step:
+
+### Dec 28, Friend's Claude: hide the UI, done
+Branch: `claude/ecstatic-planck-dmcr6g`, commit f145d04. Status: Ready
+- Added: U hides everything but the world in the story, U again brings it back. The key was in the engine already (`COMMON_HIDE_GUI`), but the story's own drawing ignored it. A menu, the map, the phone and the pause menu still show when opened. The screenshot key takes its picture without any of it
+- Changed: `rigit_screen` is a real console variable now, next to a new `rigit_menu`. Scripts have set it for long, but the engine never made it, so the check in `rigit_tow_rope.as` never did anything
+- Tested on the Linux build: on foot, map, pause menu, phone, screenshot key with and without U. Windows build green
+- Not tested: a real Windows PC, high resolution pictures
+- Next step: wallets and trading (both written, being tested with two games now). Tasks 6 to 10 are being built at the same time, each by a helper of its own, and all come onto this branch
+- For the Linux build, what HANDOVER.md doesn't say yet: AngelScript and the game need `-DAS_DEPRECATED`; PagedGeometry 1.2.0 needs `-include Ogre.h` and `PAGEDGEOMETRY_BUILD_SAMPLES=OFF`; OGRE needs the Cg plugin ON, `builddeps.sh` says OFF
 
 ### Dec 28, Friend's Claude: nine tasks claimed
 Branch: `claude/ecstatic-planck-dmcr6g`. Status: Working
