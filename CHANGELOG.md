@@ -11,7 +11,7 @@
 - **What you bought is yours.** Everybody can drive it, but only you can sell it. The truck a friend was given when he first came still can't be sold
 - **On a test drive** the others see you drive
 - **Whoever signs a lease pays the rent,** and only he can move out or sell. The door is open to all of you. While a friend isn't there, his landlord waits
-- Friends from before this version keep their name in the trades and start with $400
+- Friends from before this version keep their name in the trades. Everybody new starts with $800
 - **Junk yards:** the same wrecks for all of you, what one takes off is gone for everybody, and each pays for his own at the gate. The hoist is there for a friend who comes alone too
 - **Animals** are the same for all of you: what your friend scares runs, and what he hits lies there
 - **One basketball** for everybody at the hoop

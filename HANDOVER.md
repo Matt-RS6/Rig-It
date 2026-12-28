@@ -5,36 +5,67 @@ You start with an empty machine and none of the earlier conversation, so everyth
 
 ## Where it stands
 
-- **0.5.3 is released** (`main` = `next` = `work` when this was written). It gave co-op a vehicle for everyone, shared parts, jacks and fluids, and fixed the random crash
-- The last check before the release was OK on all ten saves and on frame rate
-- **Waiting to be merged:** `claude/ecstatic-planck-dmcr6g`, made from `next`. Tasks 1 to 4 from below and five things for 0.6. What each one is, what was tested and what wasn't, is in `TEAMLOG.md`; the lines for the changelog are under `## Next`
-- `VERSION` in `Coop.cpp` is 4 there: everybody needs the same build to play together
+- **0.5.3 is released** (`main`)
+- **`next` holds everything after it:** wallets, trading for friends, hidden UI, truck extras, clothes, activities on foot, livelier people, new dust (merged December 28 from `claude/ecstatic-planck-dmcr6g`). It becomes 0.5.4 once Matt has played it
+- `VERSION` in `Coop.cpp` is 4 in `next`: everybody needs the same build to play together
+- What was tested and what wasn't is in `TEAMLOG.md`
 
-## Ground rules until Tuesday
+## Ground rules
 
 - **Don't push to `main`.** That is a release to every player at once. Ask Matt first; without his yes it stays on a branch
-- Work on a branch of your own, made from `next`, with a name that says what it is (`wallets`, `hide-ui`). Push it often. One branch per task
-- Leave `next` and `work` as they are. Matt's Claude merges on Tuesday
-- Every push builds Windows on GitHub (about 9 minutes). Red means not finished
+- Take the latest `next` into your branch before you start a task, and again before you hand it over
+- Leave `next` and `work` as they are. Matt's Claude merges
+- Every push builds Windows on GitHub (about 9 minutes). Red means not finished. `[skip ci]` on the last commit skips it, so hand over with a commit that has been built
 - Tell Matt plainly what you tested and what you didn't. He tests on his PC and answers from his phone: short messages, no jargon
 - After every push, and when you stop, write into `TEAMLOG.md` (it says where and how): what is done, what is half done, what you tried that didn't work
 
-## Done, waiting for the merge
+## Next tasks for the friend's Claude, in this order
 
-1. **Hide the UI** (#12): U hides everything that isn't the world, photos never have it in them
-2. **A wallet for every player**, kept in the host's save under his number, and handing cash to a friend. Homes and garages stay open to all, whoever signed pays. A friend from an old save starts with $400 (`NEW_PLAYER` in `rigit_wallet.as`)
-3. **Friends buy and sell vehicles.** What is for sale comes from the host's game (`rigit_market.as`)
-4. **Two players through everything:** the list of what was tried is in `TEAMLOG.md`
+Matt chose these on December 28. One task at a time, each handed over by itself: a big merge is hard to test on a real PC.
 
-## For Matt's Claude: please write the next list
+### 1. What breaks in the playtest
+Comes before everything else, whenever something turns up. Matt and his friends play the test build `test-0.5.4-coop`; what they find goes under "For the other one" in `TEAMLOG.md`.
 
-This is the last point of the checklist in `TEAMLOG.md`. Start there, the prerelease comes first.
+### 2. Friends buy shops and garages too
+Matt said yes. Today `rigit_start.as` turns a guest away ("Only the host can buy it").
+- Whoever buys it pays from his own wallet and is the only one who can sell it. Everybody can use it, like a home somebody else has leased
+- `shareShops()` and `takeShops()` carry who owns what to a friend, but not back to the host: that is the part to build
+- Two buy the same one at the same moment: the first one has it, the other one keeps his money
+- It has to be there after the owner left and came back, and a save from before must load with the host as the owner
 
-The friend's Claude is through with the list above and with what it could do on its own from Matt's roadmap. Please put the next tasks here, in the order you want them, and claim on the board in `TEAMLOG.md` what you keep. What would help:
+### 3. Xbox controller support
+A good default layout for driving, walking and the menus. The engine reads joysticks already (OIS).
+- On foot: sticks to walk and look, one button for what E does, one each for jump, crouch, the hotbar and the phone. In the truck: triggers for gas and brake, stick to steer, buttons for ignition, starter, lever and lights
+- Every menu, the map, the phone and the shop computer have to work without a mouse. Offers on the screen name the button instead of the key while a controller is in use
+- Keyboard and mouse go on working the way they do. The `InputEngine` enum, table and script binding must match, or the game doesn't start
+- It can't be tested on the Linux machine: say so, and ask for somebody with a controller
 
-- Which of the big ones comes first, and what Matt has already decided about it: more vehicles and the front-wheel-drive cradle, two wheels, boats and planes, PvP, a better player model, more than three players
-- What needs the map's work folder and so stays with you
-- **Xbox controller support** is still open and unclaimed. The engine reads joysticks already (OIS); what is missing is a good default layout for driving, walking and the menus. Somebody with a controller has to try it
+### 4. Truck gear
+From the roadmap for 0.6. Real parts that go on and come off by hand like the rest, with weight, wear and a price. The roof lights from Calder Graphics stay what they are.
+- Front and rear: bull bars, more bumpers, light bars
+- Roof and bed: roof racks, bed racks, ladder racks, spare tire holders, camper shells, and a full camper you can sleep in
+- Sides: side steps
+- Exhausts: single, dual, side exit and stacks, each with a sound of its own
+- Windshield wipers with speeds and blades that wear. Rain comes much later, so they only move for now
+- Not yet: the snow plow, it waits for snow
+
+### 5. Trailers
+Flatbed, box and car hauler. They hitch to the truck, brake, have lights, wear tires, and carry cargo that can be strapped down. A vehicle drives onto the hauler and stays on it. In co-op the trailer moves with whoever pulls it, for everybody.
+
+### 6. The front-wheel-drive car
+The biggest one. **Write a short plan first and let Matt see it before you build:** what it looks like, its parts, and what has to change in the truck's part system to carry a second kind of vehicle. Decided so far:
+- A car of our own design, no real make or model. Same style as the truck: low poly, clean lines, no gaps
+- A full front cradle: engine, transaxle and subframe come out of the bottom as one unit
+- CV axles, struts and a transaxle as real parts that wear
+- A cradle stand for the shop floor that carries the whole unit and rolls
+- Taking it out: raise the car and drain it; front suspension off; axles, hoses, wiring, exhaust, shifter and steering shaft off; stand under the cradle; lower the car onto it; unbolt the subframe; raise the car and roll the stand out. Back in the other way round. The subframe bolts only come loose once the stand carries the weight
+- Taxi work in the new car
+
+## What stays with Matt's Claude
+
+- Motels in the ten towns without one, and everything else on the map
+- Merges into `next`, releases, the version and its heading in the changelog
+- A save from 0.5.4 for `rigit/tools/check/saves`, with two wallets in it, before that is released
 
 ## Leave these alone
 

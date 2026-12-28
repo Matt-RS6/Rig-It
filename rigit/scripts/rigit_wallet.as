@@ -7,7 +7,7 @@
 // Whoever does a job or sells something keeps what it brings, whoever buys pays. Homes and garages are open to all of you. A lease is paid by the one who signed it, and only
 // he can end it. A friend who stands beside you can be handed cash.
 
-const float NEW_PLAYER = 400.f;                          // what somebody has on him who comes to a save for the first time: as much as after the tour
+const float NEW_PLAYER = 800.f;                          // what somebody has on him who comes to a save for the first time (Matt, Dec 28)
 const array<string> OWN = {"paths", "fish", "wild", "tavern", "hoops", "bench", "junk", "phone", "metal", "horseshoe"};      // features that are about the player. Their save keys begin with their names
 dictionary selfOf;                                       // host: a player's number in this session -> the one that stays the same
 
