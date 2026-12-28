@@ -119,6 +119,5 @@ class Fishing : Feature
     {
         leave(); if (!d.exists("fish_rod")) return; rod = clampI(d.getInt("fish_rod"), 0, 3); array<string>@ b = d.getString("fish_bait").split(" "); for (uint i = 0; i < 3 && i < b.length(); i++) baits[i] = parseInt(b[i]); cooler = b.length() > 3 && b[3] == "1";
         array<string>@ l = d.getString("fish_log").split(";"); for (uint i = 0; i < l.length(); i++) { array<string>@ f = l[i].split(":"); if (f.length() < 3) continue; int k = named(f[0]); if (k >= 0) { count[k] = parseInt(f[1]); best[k] = parseFloat(f[2]); } } @l = d.getString("fish_kept").split(";"); for (uint i = 0; i < l.length(); i++) { array<string>@ f = l[i].split(":"); if (f.length() < 3) continue; Catch c; c.kind = named(f[0]); c.lb = parseFloat(f[1]); c.trophy = f[2] == "1"; if (c.kind >= 0) kept.insertLast(@c); }
-        if (coopGuest) kept.resize(0);      // those are in the host's cooler
     }
 }

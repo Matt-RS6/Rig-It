@@ -10,7 +10,7 @@ class Paths : Feature
     void leave() override { chosen = -1; asked = false; t = 0.f; }
     void frame(float dt) override
     {
-        if (tutStep >= 0 || chosen >= 0 || coopGuest) return; if (jobsDone() > 4) { chosen = 9; return; } if (jobsDone() < 1 || asked || job.type != J_NONE || @me != null || menuId != "" || screen != SCR_NONE || carryId >= 0 || wantedNow()) { t = 0.f; return; } t += dt; if (t < 5.f) return; ask();
+        if (tutStep >= 0 || chosen >= 0) return; if (jobsDone() > 4) { chosen = 9; return; } if (jobsDone() < 1 || asked || job.type != J_NONE || @me != null || menuId != "" || screen != SCR_NONE || carryId >= 0 || wantedNow()) { t = 0.f; return; } t += dt; if (t < 5.f) return; ask();
     }
     void ask() { asked = true; openMenu("paths", "WHAT DO YOU WANT TO BE KNOWN FOR?"); menuNote = "Darlene at the depot: \"First job done, and nobody complained. I can put a word in for you with one crew. Which one?\"\n\nYou can still take any other work."; for (uint i = 0; i < PATH_NAME.length(); i++) menuLine(PATH_NAME[i] + ": " + PATH_SAYS[i], PATH_START[i]); menuLine("Let me think about it"); }
     void menu(int n) override

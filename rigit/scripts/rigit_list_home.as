@@ -2,9 +2,11 @@
 #include "rigit_town.as"
 #include "rigit_furn.as"
 #include "rigit_cars.as"      // co-op: whose vehicle is which
+#include "rigit_wallet.as"    // co-op: everybody his own
 #include "rigit_coop.as"
 #include "rigit_phone.as"
 #include "rigit_trade.as"
+#include "rigit_market.as"    // co-op: the same for sale for everybody
 #include "rigit_crane.as"
 #include "rigit_bare.as"
 
@@ -13,6 +15,7 @@ void listHome()
     plug(TownName());
     plug(Furniture());
     plug(CoOp());
+    plug(Wallet());
     plug(Phone());
     plug(Trade());
     plug(Shops());

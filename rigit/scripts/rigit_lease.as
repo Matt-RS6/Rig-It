@@ -171,10 +171,10 @@ void runLease(float dt)
         if (taken_) { txt(F_BOLD, 24.f, r + vector2(0, y * U), rgb(0xd98b6a), "Somebody lives here"); }
         else
         {
-            if (@f != null) { txt(F_BOLD, 24.f, r + vector2(0, y * U), gold, f.owned ? "It's yours" : "Rented until " + WEEK[f.until % 7]); y += 44.f; } else { txt(F_BOLD, 30.f, r + vector2(0, y * U), ink, cash(rent) + " a week"); y += 40.f; txt(F_TEXT, 21.f, r + vector2(0, y * U), dim, "or " + cash(price) + ", and it's yours"); y += 50.f; }
+            if (@f != null) { txt(F_BOLD, 24.f, r + vector2(0, y * U), gold, f.by != mySelf() ? (f.owned ? "A friend's" : "A friend's until " + WEEK[f.until % 7]) : f.owned ? "It's yours" : "Rented until " + WEEK[f.until % 7]); y += 44.f; } else { txt(F_BOLD, 30.f, r + vector2(0, y * U), ink, cash(rent) + " a week"); y += 40.f; txt(F_TEXT, 21.f, r + vector2(0, y * U), dim, "or " + cash(price) + ", and it's yours"); y += 50.f; }
             vector2 b(rw, 54 * U); if (button(r + vector2(0, y * U), b, @f != null ? "Ride up" : "Ride up and look at it", key, ink)) go = "up"; y += 66.f;
-            if (@f == null || !f.owned) { if (button(r + vector2(0, y * U), b, (@f == null ? "Rent it for " : "Another week for ") + cash(rent), gold, dark, money >= rent)) go = "rent"; y += 66.f; if (button(r + vector2(0, y * U), b, "Buy it for " + cash(price), rgb(0x2f6f4a), ink, money >= price)) go = "buy"; y += 66.f; }
-            if (@f != null) { if (button(r + vector2(0, y * U), b, f.owned ? "Sell it for " + cash(floor(price * 0.7f)) : "Move out", rgb(0x5a2f28), ink)) go = "out"; y += 66.f; }
+            if (@f == null || !f.owned) { if (button(r + vector2(0, y * U), b, (@f == null ? "Rent it for " : "Another week for ") + cash(rent), gold, dark, money >= rent)) go = "rent"; y += 66.f; if ((@f == null || f.by == mySelf()) && button(r + vector2(0, y * U), b, "Buy it for " + cash(price), rgb(0x2f6f4a), ink, money >= price)) go = "buy"; y += 66.f; }
+            if (@f != null && f.by == mySelf()) { if (button(r + vector2(0, y * U), b, f.owned ? "Sell it for " + cash(floor(price * 0.7f)) : "Move out", rgb(0x5a2f28), ink)) go = "out"; y += 66.f; }
         }
     }
     txt(F_TEXT, 20.f, a + vector2(1090, 790) * U, dim, "You have " + cash(money)); if (button(a + vector2(1288, 806) * U, vector2(180, 50) * U, "Close", rgb(0x39424b), ink)) go = "close";
@@ -184,7 +184,7 @@ void signUp(Tower@ t, int lev, int slot, string how)
 {
     Flat@ f = upFlat(t.at, lev, slot); float rent = upRent(t, lev), price = floor(rent * 52.f / 100.f + 0.5f) * 100.f;
     if (how == "out") { if (@f == null) return; if (f.store.length() > 0) { tell("Take your things out of the cabinet up there first", true); return; } if (f.owned) { float p = floor(price * 0.7f); money += p; tell("Sold, +" + cash(p)); } else tell("Keys on the desk. Bye"); flats.removeAt(flats.findByRef(f)); play("cash"); saveSoon(); return; }
-    if (!spend(how == "rent" ? rent : price, how == "rent" ? "a week's rent" : "the apartment")) { tell("Not enough money", true); return; } bool fresh = @f == null; if (fresh) { @f = Flat(); f.up = true; f.at = t.at; f.lev = lev; f.slot = slot; f.rent = rent; f.id = doorNo(t, lev, slot); f.town = whereIs(t.at); f.space = spaceNear(t.at); f.until = dayCount; flats.insertLast(f); }
+    if (!spend(how == "rent" ? rent : price, how == "rent" ? "a week's rent" : "the apartment")) { tell("Not enough money", true); return; } bool fresh = @f == null; if (fresh) { @f = Flat(); f.by = mySelf(); f.up = true; f.at = t.at; f.lev = lev; f.slot = slot; f.rent = rent; f.id = doorNo(t, lev, slot); f.town = whereIs(t.at); f.space = spaceNear(t.at); f.until = dayCount; flats.insertLast(f); }
     if (how == "rent") { f.until += 7; tell("Apartment " + f.id + " is paid until " + WEEK[f.until % 7] + " next week"); } else { f.owned = true; tell("Apartment " + f.id + " is yours"); } play("cash"); saveSoon();
 }
 void resetLease() { leaveTenant(); if (upRoom >= 0) game.leaveUpstairs(); upRoom = -1; @leaseOf = null; @upTower = null; leaseTold = ""; }

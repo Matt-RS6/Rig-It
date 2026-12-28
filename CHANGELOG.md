@@ -4,6 +4,23 @@
 - **Hide everything but the world** with U, for screenshots: no money, clock, hints or name tags. U again brings it back. Maps, menus and the phone still show when you open them
 - Pictures taken with the screenshot key never have any of it on them
 
+### Co-op: everybody his own
+- **A wallet of your own.** Every player who joins a save gets one, made the first time he comes, and it's still there when he comes back. Next to it, also his own: his name in the trades, his catches, photos and records, his phone with messages and parcels on their way. In another save he starts over
+- **Hand a friend cash.** Stand beside him, look at him, and pick how much
+- **Friends buy and sell vehicles,** at the dealers, from private sellers, on the Market and at the Sunday auction, where all of you can bid against each other. What is for sale is the same for everybody, and it goes to the one who is first
+- **What you bought is yours.** Everybody can drive it, but only you can sell it. The truck a friend was given when he first came still can't be sold
+- **On a test drive** the others see you drive
+- **Whoever signs a lease pays the rent,** and only he can move out or sell. The door is open to all of you. While a friend isn't there, his landlord waits
+- Friends from before this version keep their name in the trades and start with $400
+
+### Changed
+- What a dealer has stays the same for the whole day, also when you drive away and come back
+
+### Fixed
+- The main menu no longer gives up when a picture is missing
+
+All of you need this version to play together.
+
 ## 0.5.3 (hotfix)
 
 ### Co-op: a vehicle for everyone
