@@ -17,7 +17,7 @@ def look(t, skin, hr, hc, tp, tc, lg, lc, sh, sc, *more):
     hat_ = [m for m in more if m[0] == 'hat']
     if hr: L.append((hair(hr, bool(hat_)), dict(c1=hc, c2=(40, 40, 40))))
     L += [(TOPS[tp](t), dict(c1=tc[0], c2=tc[1])), (LEGS[lg](t), dict(c1=lc[0], c2=lc[1])), (shoe(sh), dict(c1=sc[0], c2=sc[1]))]
-    for m in more: f = dict(hat=hat, beard=beard, eyes=glasses, gloves=lambda _: gloves(), watch=lambda _: watch(), belt=lambda _: toolbelt(t), pack=lambda _: backpack(t))[m[0]](m[1]); L.append((f, dict(c1=m[2], c2=m[3] if len(m) > 3 else m[2])))
+    for m in more: f = dict(hat=hat, beard=beard, eyes=glasses, gloves=lambda k: {'': gloves, 'weld': gloves_weld, 'thin': gloves_thin}[k](), watch=lambda _: watch(), belt=lambda _: toolbelt(t), pack=lambda k: PACKS[k](t) if k else backpack(t))[m[0]](m[1]); L.append((f, dict(c1=m[2], c2=m[3] if len(m) > 3 else m[2])))
     return L
 if __name__ == '__main__':
     A, Bk, C, D = (214, 160, 128), (120, 78, 54), (236, 188, 158), (172, 118, 82)

@@ -10,7 +10,7 @@ float tipOf(int type) { return tipPath >= 0 && pathOf(type) == tipPath ? 1.25f :
 void shopsFrame(float dt)
 {
     if (tipWait > 0.f) tipWait -= dt; if (wired > 0.f) { wired -= dt; if (wired <= 0.f) say("The coffee is wearing off"); }
-    bool was = fed > 0.f; if (was) { fed -= dt; if (fed <= 0.f) say("Lunch is wearing off"); } game.setPersonPace(fed > 0.f ? 1.18f : 1.f);
+    bool was = fed > 0.f; if (was) { fed -= dt; if (fed <= 0.f) say("Lunch is wearing off"); } game.setPersonPace((fed > 0.f ? 1.18f : 1.f) * packPace());
 }
 // ---- the diner ----
 const array<string> TIP_SAY = {"The depots can't find drivers this week. Next load you haul pays a quarter extra. Say Darlene sent you.", "Somebody big is in town and every cab is taken. Your next fare pays a quarter extra, hon.", "Two wreckers broke down on 95. Your next tow pays a quarter extra.", "The quarry is in a hurry with that nasty stuff. Next hazard load pays a quarter extra. Don't tell your mother.", "The sheriff is short on deputies. Your next law job pays a quarter extra."};
@@ -30,7 +30,7 @@ void askTip()
 void openMart(Place@ a)
 {
     @counterOf = a; newTill("GAS STATION SHOP", "Pumps are outside. Coffee is fresh, the jerky is not."); if (truckAtShop(pos)) tillAdd("repairs", "Repairs on your truck, parts and labor", 0);
-    tillAdd(FOOD_KIND[0], FOOD[0], FOOD_COST[0]); tillAdd(FOOD_KIND[3], FOOD[3], FOOD_COST[3]); tillAdd("eat 480 0", "Energy drink", 3); tillAdd("eat 0 300", "Donut", 1); for (uint i = 0; i < MART.length(); i++) tillAdd(MART[i], kindName(MART[i]), kindCost(MART[i])); tillAdd("pack_day", PACK_NAME[0], PACK_COST[0]); openScreen(SCR_TILL);
+    tillAdd(FOOD_KIND[0], FOOD[0], FOOD_COST[0]); tillAdd(FOOD_KIND[3], FOOD[3], FOOD_COST[3]); tillAdd("eat 480 0", "Energy drink", 3); tillAdd("eat 0 300", "Donut", 1); for (uint i = 0; i < MART.length(); i++) tillAdd(MART[i], kindName(MART[i]), kindCost(MART[i])); tillAdd("pack_day", PACK_NAME[0], PACK_COST[0]); tillAdd("pack_hip", PACK_NAME[3], PACK_COST[3]); openScreen(SCR_TILL);
 }
 
 // ---- the sheriff's desk: law work only ----

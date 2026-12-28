@@ -56,7 +56,7 @@ void Person::Clear()
         if (i > 0) m_pieces[i]->stopSharingSkeletonInstance();
         m_node->detachObject(m_pieces[i]); scene->destroyEntity(m_pieces[i]);
     }
-    m_pieces.clear(); m_skel = nullptr;
+    m_pieces.clear(); m_back.clear(); m_skel = nullptr;
     for (Paint& p : m_paint) MaterialManager::getSingleton().remove(p.material);
     m_paint.clear();
 }
@@ -73,9 +73,15 @@ void Person::SetLook(std::string const& look)
         StringVector f = StringUtil::split(item, ","); if (f.empty()) continue;
         ColourValue col[2] = {ColourValue(0.5f, 0.5f, 0.5f), ColourValue(0.3f, 0.3f, 0.3f)};
         for (size_t i = 1; i < f.size() && i < 3; i++) { ColourValue c; c.setAsRGBA(((RGBA)std::strtoul(f[i].c_str(), nullptr, 16) << 8) | 0xFF); col[i - 1] = c; }
-        const std::string mesh_name = "rigit_ps_" + f[0] + ".mesh"; Entity* ent = nullptr;
-        try { ent = scene->createEntity(fmt::format("{}#{}", m_name, m_count++), mesh_name, "RigItItemsRG"); ent->setVisibilityFlags(NEAR_SHADOW); }
-        catch (Ogre::Exception& e) { LOG(fmt::format("[RoR|Person] no piece '{}': {}", mesh_name, e.getDescription())); continue; }
+        // a friend with a newer version may wear what isn't here: something plain then, there is no body under the clothes
+        const std::string cut = StringUtil::endsWith(f[0], "_f") ? "_f" : "_m", plain = StringUtil::startsWith(f[0], "top_") ? "top_tee" + cut : StringUtil::startsWith(f[0], "leg_") ? "leg_jeans" + cut : StringUtil::startsWith(f[0], "shoe_") ? "shoe_boots" : ""; Entity* ent = nullptr;
+        for (std::string const& n : {f[0], plain})
+        {
+            if (ent || n.empty()) continue; const std::string mesh_name = "rigit_ps_" + n + ".mesh";
+            try { ent = scene->createEntity(fmt::format("{}#{}", m_name, m_count++), mesh_name, "RigItItemsRG"); ent->setVisibilityFlags(NEAR_SHADOW); }
+            catch (Ogre::Exception& e) { LOG(fmt::format("[RoR|Person] no piece '{}': {}", mesh_name, e.getDescription())); }
+        }
+        if (!ent) continue; if (StringUtil::startsWith(f[0], "pack")) m_back.push_back(ent);
         ent->getMesh()->_setBounds(AxisAlignedBox(-1.3f, -0.4f, -1.3f, 1.3f, 2.4f, 1.3f), false);
         for (unsigned int i = 0; i < ent->getNumSubEntities(); i++)
         {
@@ -352,6 +358,7 @@ void Person::Update(Moment const& now, float dt)
         if (p < 0) { b->setPosition(k < 1.f ? Mix(m_from_hip, m_pos[i], k) : m_pos[i]); b->setOrientation(r); }
         else { const Q4 up = k < 1.f ? Q4::Slerp(k, m_from[p], m_rot[p], true) : m_rot[p]; b->setOrientation(up.Inverse() * r); }
     }
+    for (Entity* e : m_back) e->setVisible(m_visible && !now.seated && !now.lying); // nobody sits or lies on his backpack
     m_pieces[0]->getAllAnimationStates()->_notifyDirty(); // or only the first piece would follow the bones
     m_skel->getBone("head")->setScale(now.inside_view ? V3(0.01f, 0.01f, 0.01f) : V3::UNIT_SCALE);
     m_node->setPosition(now.seated ? now.pos - now.rot * m_bind[0] : now.pos); m_node->setOrientation(now.rot); m_fresh = false;

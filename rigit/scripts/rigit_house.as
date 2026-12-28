@@ -25,44 +25,45 @@ bool houseAction(string id)
 // ---------------------------------------------------------------- wardrobe
 
 class WardRow { string name; int look; const array<string>@ list; int tint = -1; const array<uint>@ tints; float at = 0.95f, near = 2.7f; WardRow(string n, int l, const array<string>@ a, int t, const array<uint>@ c, float y, float d) { name = n; look = l; @list = a; tint = t; @tints = c; at = y; near = d; } }
-array<WardRow@> wardRows; array<int> lkWas; int wardOn = -1; float wardSpin = 0.f, wardAt = 0.95f, wardNear = 2.7f, wardMx = 0.f;
+array<WardRow@> wardRows; array<int> lkWas; int wardOn = -1; float wardSpin = 0.f, wardAt = 0.95f, wardNear = 2.7f, wardMx = 0.f, wardBack = 0.f;
 void openWardrobe()
 {
     if (wardRows.length() == 0)
     {
         wardRows.insertLast(WardRow("Build", LK_TYPE, TYPE_NAME, LK_SKIN, SKIN, 0.95f, 2.7f)); wardRows.insertLast(WardRow("Hair", LK_HAIR, HAIR_NAME, LK_HAIRC, HAIRC, 1.62f, 0.95f)); wardRows.insertLast(WardRow("Beard", LK_BEARD, BEARD_NAME, -1, null, 1.60f, 0.85f));
         wardRows.insertLast(WardRow("Top", LK_TOP, TOP_NAME, LK_TOPC, CLOTH, 1.18f, 1.7f)); wardRows.insertLast(WardRow("Pants", LK_LEGS, LEGS_NAME, LK_LEGSC, CLOTH, 0.60f, 1.9f)); wardRows.insertLast(WardRow("Shoes", LK_SHOES, SHOES_NAME, LK_SHOESC, CLOTH, 0.22f, 1.2f));
-        wardRows.insertLast(WardRow("Hat", LK_HAT, HAT_NAME, LK_HATC, CLOTH, 1.66f, 0.95f)); wardRows.insertLast(WardRow("Glasses", LK_EYES, EYES_NAME, LK_EYESC, CLOTH, 1.62f, 0.80f)); wardRows.insertLast(WardRow("Hands", LK_GLOVES, GLOVES_NAME, LK_GLOVESC, CLOTH, 0.98f, 1.7f)); wardRows.insertLast(WardRow("Carrying", LK_CARRY, CARRY_NAME, -1, null, 1.0f, 2.4f));
+        wardRows.insertLast(WardRow("Hat", LK_HAT, HAT_NAME, LK_HATC, CLOTH, 1.66f, 0.95f)); wardRows.insertLast(WardRow("Glasses", LK_EYES, EYES_NAME, LK_EYESC, CLOTH, 1.62f, 0.80f)); wardRows.insertLast(WardRow("Hands", LK_GLOVES, GLOVES_NAME, LK_GLOVESC, CLOTH, 0.98f, 1.7f)); wardRows.insertLast(WardRow("Carrying", LK_CARRY, CARRY_NAME, -1, null, 1.0f, 2.4f)); wardRows.insertLast(WardRow("Backpack", LK_PACK, PACK_SHORT, LK_PACKC, CLOTH, 1.1f, 2.4f));
     }
-    lkWas = lk; wardOn = -1; wardSpin = 0.f; wardAt = 0.95f; wardNear = 2.7f; tool = T_NONE; play("door_open", pos, 0.3f); openScreen(SCR_WARD);
+    lkWas = lk; wardOn = -1; wardSpin = 0.f; wardAt = 0.95f; wardNear = 2.7f; wardBack = 0.f; tool = T_NONE; play("door_open", pos, 0.3f); openScreen(SCR_WARD);
 }
-void closeWardrobe(bool keep) { if (!keep) { lk = lkWas; sendLook(); } closeScreen(); saveSoon(); play("door_shut", pos, 0.25f); }
+void closeWardrobe(bool keep) { if (!keep) undoLook(); closeScreen(); saveSoon(); play("door_shut", pos, 0.25f); }
+void undoLook() { lk = lkWas; if (packKind >= 0 && packMine(lk[LK_PACK])) packKind = lk[LK_PACK]; sendLook(); }
 void runWardrobe(float dt)
 {
     // stand in the room with your back to the wardrobe, and look at yourself from the front
-    vector3 spot = wardSpot; float front = atan2(wardFront.z, wardFront.x); bool houseLight = @wardHome == null ? shopLight : wardHome.light; if (flat(pos, spot) > 0.06f || abs(pos.y - spot.y) > 0.3f) game.setPersonPosition(spot); game.setPersonRotation(radian(front + wardSpin));       // put there once: every frame, and it hops
+    vector3 spot = wardSpot; float front = atan2(wardFront.z, wardFront.x); bool houseLight = @wardHome == null ? shopLight : wardHome.light; if (flat(pos, spot) > 0.06f || abs(pos.y - spot.y) > 0.3f) game.setPersonPosition(spot); bool behind = wardOn >= 0 && (wardRows[wardOn].look == LK_PACK || wardRows[wardOn].look == LK_CARRY); wardBack += ((behind ? 2.5f : 0.f) - wardBack) * clamp(dt * 4.f, 0.f, 1.f); game.setPersonRotation(radian(front + wardSpin + wardBack));       // put there once: every frame, and it hops
     float y = 0.95f, n = 2.7f; if (wardOn >= 0) { y = wardRows[wardOn].at; n = wardRows[wardOn].near; }
     float q = clamp(dt * 5.f, 0.f, 1.f); wardAt += (y - wardAt) * q; wardNear += (n - wardNear) * q; float side = wardNear * 0.36f;       // the figure stands right of the middle, the list is on the left
     vector3 f(cos(front), 0, sin(front)), r(-f.z, 0, f.x); vector3 eye = spot + f * wardNear + r * side + vector3(0, wardAt + 0.10f + wardNear * 0.05f, 0); game.setCameraPosition(eye); game.cameraLookAt(spot + r * side + vector3(0, wardAt, 0)); game.setPersonGlow(houseLight ? 0.10f + 0.40f * darkness() : 0.05f);
     if (!beginScreen(dt)) { closeWardrobe(true); endScreen(); return; }
-    float w = 620 * U, x = 48 * U, top = 40 * U, rowH = 82 * U; vector2 a(x, top); color ink = rgb(0xf1ece0), dim = rgb(0x9fa8a6), box_ = rgb(0x15191b, 0.88f), key = rgb(0x2c3438), gold = rgb(0xf0b93c);
+    float w = 620 * U, x = 48 * U, top = 40 * U, rowH = 75 * U; vector2 a(x, top); color ink = rgb(0xf1ece0), dim = rgb(0x9fa8a6), box_ = rgb(0x15191b, 0.88f), key = rgb(0x2c3438), gold = rgb(0xf0b93c);
     fillBox(a, vector2(w, 104 * U + rowH * wardRows.length() + 86 * U), box_, 12.f); txt(F_HEAD, 44.f, a + vector2(28 * U, 20 * U), ink, "Wardrobe"); txtRight(F_TEXT, 20.f, a + vector2(w - 28 * U, 40 * U), dim, "Drag beside the list to turn round");
     bool changed = false; int over_ = -1;
     for (uint i = 0; i < wardRows.length(); i++)
     {
         WardRow@ t = wardRows[i]; vector2 p = a + vector2(16 * U, 96 * U + rowH * i); vector2 sz(w - 32 * U, rowH - 8 * U); if (over(p, sz)) over_ = i; if (wardOn == int(i)) fillBox(p, sz, rgb(0x232b2f), 8.f);
-        txt(F_BOLD, 21.f, p + vector2(14 * U, 10 * U), dim, t.name); int c = int(t.list.length()), v = clampI(lk[t.look], 0, c - 1);
-        vector2 b(34 * U, 34 * U); float bx = p.x + 132 * U; if (button(vector2(bx, p.y + 5 * U), b, "<", key, ink)) { v = (v + c - 1) % c; lk[t.look] = v; changed = true; wardOn = i; }
-        txtMid(F_BOLD, 23.f, vector2(bx + 34 * U + 110 * U, p.y + 22 * U), ink, t.list[v]); if (button(vector2(bx + 34 * U + 220 * U, p.y + 5 * U), b, ">", key, ink)) { v = (v + 1) % c; lk[t.look] = v; changed = true; wardOn = i; }
+        txt(F_BOLD, 21.f, p + vector2(14 * U, 10 * U), dim, t.name); int c = int(t.list.length()), v = known(lk[t.look], c); bool bag = t.look == LK_PACK;
+        vector2 b(34 * U, 34 * U); float bx = p.x + 132 * U; if (button(vector2(bx, p.y + 5 * U), b, "<", key, ink)) { if (bag) swapPack(-1); else { v = (v + c - 1) % c; lk[t.look] = v; } changed = true; wardOn = i; }
+        txtMid(F_BOLD, 23.f, vector2(bx + 34 * U + 110 * U, p.y + 22 * U), ink, bag && packKind < 0 ? "None yet" : t.list[v]); if (button(vector2(bx + 34 * U + 220 * U, p.y + 5 * U), b, ">", key, ink)) { if (bag) swapPack(1); else { v = (v + 1) % c; lk[t.look] = v; } changed = true; wardOn = i; }
         if (t.tint >= 0)
         {
             int m = int(t.tints.length()); float s = 21 * U, g = 3.2f * U, sx = bx; if (m > 13) { s = 19 * U; g = 2.6f * U; }
-            for (int k = 0; k < m; k++) { vector2 o(sx + k * (s + g), p.y + 45 * U), z(s, s); fillBox(o, z, rgb(int(t.tints[k])), 4.f); if (lk[t.tint] == k) edgeBox(o - vector2(2 * U, 2 * U), z + vector2(4 * U, 4 * U), gold, 5.f, 2.5f); if (hit(o - vector2(1, 1), z + vector2(2, 2))) { lk[t.tint] = k; changed = true; wardOn = i; } }
+            for (int k = 0; k < m; k++) { vector2 o(sx + k * (s + g), p.y + 45 * U), z(s, s); fillBox(o, z, rgb(int(t.tints[k])), 4.f); if (lk[t.tint] == k) edgeBox(o - vector2(2 * U, 2 * U), z + vector2(4 * U, 4 * U), gold, 5.f, 2.5f); if (hit(o - vector2(1, 1), z + vector2(2, 2))) { lk[t.tint] = bag && lk[t.tint] == k ? -1 : k; changed = true; wardOn = i; } }
         }
     }
     float by = top + 100 * U + rowH * wardRows.length() + 14 * U; vector2 bs(180 * U, 52 * U);
     if (button(vector2(x + 24 * U, by), bs, "Surprise me", key, ink)) { randomLook(); changed = true; wardOn = -1; }
-    if (button(vector2(x + 24 * U + 194 * U, by), bs, "Undo all", key, ink)) { lk = lkWas; changed = true; wardOn = -1; }
+    if (button(vector2(x + 24 * U + 194 * U, by), bs, "Undo all", key, ink)) { undoLook(); wardOn = -1; }
     if (button(vector2(x + 24 * U + 388 * U, by), bs, "Done", rgb(0xf0b93c), rgb(0x1b1608))) { closeWardrobe(true); endScreen(); return; }
     if (changed) sendLook();
     if (pressing && pressAt.x > x + w) { if (clicked) wardMx = MP.x; wardSpin -= (MP.x - wardMx) / DS.x * 7.f; wardMx = MP.x; }
@@ -94,7 +95,7 @@ bool putAway()
 void takeOut(int i)
 {
     string s = stored[i], h = barHead(s); int f = barFree(); if (carryId < 0 && packFree() > 0 && packable(h)) { pack_.insertLast(s); stored.removeAt(i); play("pick", pos); tell(storeTitle(s) + " is in your backpack"); saveSoon(); return; }
-    if (h == "food") { if (!stash(s)) { tell("Your pockets are full", true); return; } stored.removeAt(i); play("pick", pos); saveSoon(); return; } if (h == "spray" || h == "brush" || h == "gauge" || h == "patch" || gearKind(h)) { if (f < 0) { tell("Your pockets are full", true); return; } bar_[f] = s; stored.removeAt(i); tell(storeTitle(s) + " is in pocket " + (f + 1)); play("pick", pos); saveSoon(); return; }
+    if (h == "food") { if (!stash(s)) { tell("Your pockets are full", true); return; } stored.removeAt(i); play("pick", pos); saveSoon(); return; } if (h == "spray" || h == "brush" || h == "gauge" || h == "patch" || gearKind(h)) { if (f < 0) { if (packFree(h) <= 0) { tell("Your pockets are full", true); return; } pack_.insertLast(s); stored.removeAt(i); play("pick", pos); tell(storeTitle(s) + " is in your backpack"); saveSoon(); return; } bar_[f] = s; stored.removeAt(i); tell(storeTitle(s) + " is in pocket " + (f + 1)); play("pick", pos); saveSoon(); return; }
     if (carryId >= 0) { tell("Your hands are full", true); return; }
     ItemClass@ a = spawnItem(h, pos + fwd * 0.6f + vector3(0, 1.1f, 0), 0, parseFloat(barPart(s, 1))); if (@a == null) return;
     if (barPart(s, 5) != "") { paintItem(a, unColor(barPart(s, 2)), unColor(barPart(s, 3)), parseFloat(barPart(s, 4))); info(a).fuel = parseFloat(barPart(s, 5)); lvDressItem(a, barPart(s, 6)); }
