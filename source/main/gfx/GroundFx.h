@@ -22,8 +22,8 @@ namespace RoR {
 class GroundFx
 {
 public:
-    static constexpr int   MAX_CLOUDS = 280, MAX_BITS = 140, MAX_VEHICLES = 24;
-    static constexpr float MAX_SCREENS = 2.5f, SIGHT = 220.f;
+    static constexpr int   MAX_CLOUDS = 240, MAX_BITS = 140, MAX_VEHICLES = 24;
+    static constexpr float MAX_SCREENS = 2.f, SIGHT = 220.f, NEAR_LEAST = 1.8f, NEAR_MOST = 6.f;
 
     void Load(Ogre::SceneManager* sm);                                  //!< with the terrain: which ground is where
     void Clear();                                                       //!< before the scene is wiped
@@ -31,7 +31,8 @@ public:
     void Steam(Ogre::Vector3 const& at, Ogre::Vector3 const& vel, float thick); //!< boiling coolant, wet exhausts. thick 0..1
     void Update(float dt);                                              //!< moves what is in the air
     void Draw();                                                        //!< turns it to the camera
-    void Hide()                                                         { if (m_mesh) m_mesh->setVisible(false); }
+    void Drop()                                                         { m_filled = false; this->Show(true); } //!< nothing to see until the next Draw()
+    void Show(bool on)                                                  { if (m_mesh) m_mesh->setVisible(on && m_filled); } //!< the water's pictures are taken without it
     static Ogre::ColourValue Daylight();                                   //!< daylight on something that floats: nothing glows in the dark
 
 private:
@@ -59,11 +60,12 @@ private:
     int                                m_ground_side = 0;
     float                              m_ground_cell = 16.f;
     std::vector<Bit>                   m_air;
+    bool                               m_filled = false;
     int                                m_clouds = 0, m_bits = 0, m_frame = 0;
     std::unordered_map<int, State>     m_vehicles;
     std::unordered_map<int, float>     m_items;                         //!< how fast the heavy loose ones are coming down
     std::vector<Walker>                m_walkers;
-    float                              m_near = 2.6f, m_clock = 0.f, m_drawn = 0.f;
+    float                              m_near = 1.8f, m_clock = 0.f, m_drawn = 0.f;
     std::vector<std::pair<float, int>> m_order;
 };
 

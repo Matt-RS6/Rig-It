@@ -126,7 +126,7 @@ void GfxScene::UpdateScene(float dt)
     }
 
     // Particles
-    m_ground_fx.Hide(); // Rig It: not in the reflections on the paint
+    m_ground_fx.Drop(); // Rig It: not in the reflections on the paint
     if (App::gfx_particles_mode->getInt() == 1)
     {
         // Generate particles as needed
@@ -288,7 +288,7 @@ void GfxScene::SetParticlesVisible(bool visible)
     {
         itor.second->setVisible(visible);
     }
-    if (!visible) m_ground_fx.Hide();
+    m_ground_fx.Show(visible);
 }
 
 DustPool* GfxScene::GetDustPool(const char* name)
