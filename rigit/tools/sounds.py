@@ -347,6 +347,17 @@ def hallway():
     n = int(1.1*SR); q = np.arange(n)/SR; e = np.minimum(1, q/.12)*np.minimum(1, (1.1-q)/.2); x = filt(r.normal(0, 1, n), bp(220, 1600, 1)); y = np.sin(2*np.pi*96*q)*.5; a = e*(x/np.std(x)+y); at(a, click(r, 3.4, .3, ((130,.05,1),(410,.03,.6)), .5), int(.0)); at(a, click(r, 4., .3, ((110,.06,1),(350,.03,.6)), .5), .93); save('rigit_lift_door', a, .4)
     a = np.zeros(int(.9*SR)); [at(a, click(r, g, .4, ((190,.03,1),(420,.02,.8),(900,.01,.35)), .5, (200, 2500), .008), w) for g, w in ((1.,0),(.85,.17),(1.,.35))]; save('rigit_knock', a, .6)
 
+def pastimes():
+    """the metal detector and its spade, horseshoes"""
+    n = int(.13*SR); q = np.arange(n)/SR; save('rigit_detector', (np.sin(2*np.pi*760*q)+.28*np.sin(2*np.pi*1520*q)+.10*np.sin(2*np.pi*2280*q))*np.clip(q*500, 0, 1)*np.clip((.085-q)*90, 0, 1), .42)      # played higher and higher by the script
+    for i in range(3):
+        r = seed(f'dig{i}'); n = int(.62*SR); q = np.arange(n)/SR; a = np.zeros(n); x = filt(r.normal(0, 1, n), bp(900, 6200, 1)); y = filt(r.normal(0, 1, n), bp(160, 900, 1)); g = .6+.4*np.clip(filt(r.normal(0, 1, n), lp(60, 1))*14, -1, 1)
+        a += x/np.std(x)*g*np.clip(q*28, 0, 1)*np.exp(-np.clip(q-.07, 0, 9)*17)*.55+y/np.std(y)*np.clip(q*40, 0, 1)*np.exp(-q*19)*.8          # the blade goes in
+        for _ in range(34): k = int(r.uniform(.24, .56)*SR); w = int(r.uniform(90, 420)); w = min(w, n-k); a[k:k+w] += filt(r.normal(0, 1, w), bp(700, 5200, 1))*np.exp(-np.arange(w)/(w*.25))*r.uniform(.15, .75)      # what was on it falls beside the hole
+        save(f'rigit_dig_{i+1}', a, .55)
+    r = seed('shoe'); a = np.zeros(int(1.1*SR)); at(a, click(r, 1., .9, ((1840,.20,1),(2710,.13,.7),(4390,.07,.5),(610,.05,.5),(6120,.03,.3)), .5, (1500, 9000), .002), 0); at(a, click(r, .45, .5, ((1840,.12,1),(2710,.09,.6),(4390,.05,.5)), .4, (1500, 9000), .002), .085); at(a, click(r, .2, .3, ((1840,.08,1),(4390,.04,.6)), .3, (1500, 9000), .002), .15); save('rigit_shoe_ring', a, .6)
+    r = seed('sandfall'); n = int(.5*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(500, 4200, 1)); save('rigit_shoe_land', 1.1*np.sin(2*np.pi*(92*q-70*q*q))*np.exp(-q*24)+x/np.std(x)*(.5*np.exp(-q*34)+.16*np.exp(-q*9)), .62)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes'): g[f]()

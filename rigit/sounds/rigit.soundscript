@@ -1582,3 +1582,45 @@ rigit/carhorn
 	near 6
 	sound 60 rigit_horn.wav
 }
+
+rigit/detector
+{
+	trigger_source repair
+	near 3
+	start_sound 1 rigit_detector.wav
+}
+
+rigit/dig_1
+{
+	trigger_source repair
+	near 4
+	start_sound unpitched rigit_dig_1.wav
+}
+
+rigit/dig_2
+{
+	trigger_source repair
+	near 4
+	start_sound unpitched rigit_dig_2.wav
+}
+
+rigit/dig_3
+{
+	trigger_source repair
+	near 4
+	start_sound unpitched rigit_dig_3.wav
+}
+
+rigit/shoe_ring
+{
+	trigger_source repair
+	near 4
+	start_sound unpitched rigit_shoe_ring.wav
+}
+
+rigit/shoe_land
+{
+	trigger_source repair
+	near 4
+	start_sound unpitched rigit_shoe_land.wav
+}
