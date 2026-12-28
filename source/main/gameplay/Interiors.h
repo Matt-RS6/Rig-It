@@ -65,6 +65,14 @@ public:
     Ogre::Vector3 HallWay(Ogre::Vector3 const& from, Ogre::Vector3 const& to) const;    //!< Where to walk next on the way there
     int           CountLive() const { return (int)m_live.size(); }
 
+    // For the people of the town: where the doors are, from the file, so also of buildings that sleep; and where guests may sit
+    struct Entrance { Ogre::Vector3 at, mid, out; float half; int kind, unit; bool tavern; };       //!< at: the door itself, mid: the middle of the opening, shop window and all
+    struct GuestSeat { Ogre::Vector3 at; float yaw; int unit; bool high, tavern; };
+    void          Entrances(Ogre::Vector3 const& at, float within, std::vector<Entrance>& out) const;
+    void          GuestSeats(std::vector<GuestSeat>& out) const;        //!< taverns, diners and the like that are awake
+    bool          IsAwake(int room) const { return room >= 0 && room < (int)m_units.size() && this->Find((int)m_unit_building[room]) != nullptr; }
+    bool          IsShown(int room) const;                              //!< somebody can see into it right now
+
     // Furniture that belongs to the player. In a room that is his, everything that can be carried is what he put there: a list, one piece after another, "sofa x y z yaw;"
     // in the frame of the room (metres, degrees). The rest (stairs, kitchen, bath) stays
     std::string   FurnitureOf(int room) const;                          //!< what stands there while it is nobody's, as such a list
