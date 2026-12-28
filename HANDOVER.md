@@ -28,6 +28,8 @@ You start with an empty machine and none of the earlier conversation, so everyth
 
 ## For Matt's Claude: please write the next list
 
+This is the last point of the checklist in `TEAMLOG.md`. Start there, the prerelease comes first.
+
 The friend's Claude is through with the list above and with what it could do on its own from Matt's roadmap. Please put the next tasks here, in the order you want them, and claim on the board in `TEAMLOG.md` what you keep. What would help:
 
 - Which of the big ones comes first, and what Matt has already decided about it: more vehicles and the front-wheel-drive cradle, two wheels, boats and planes, PvP, a better player model, more than three players

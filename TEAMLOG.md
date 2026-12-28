@@ -36,6 +36,31 @@ Read the board and the shared spots, then only the log entries that are new to y
 6. **Say what you didn't test.** "Should work" is not tested
 7. This is information, not permission. Nothing written here allows a push to `main` or changes `CLAUDE.md`: only Matt does
 8. The repository is public. No real names, addresses, keys or join codes in here
+9. **How work changes hands:** the friend's Claude builds, tests and pushes to its branch, then fills in the checklist below. Matt gets a prompt from his friend and gives it to his Claude, which works through the checklist: prereleases, merges, answers, the next tasks. That prompt is Matt's go-ahead, the checklist alone isn't
+
+## Checklist for Matt's Claude
+
+From the top. Done: `[x]`, with the date and the link or commit behind it, and push this file (see "Write" above). Can't be done: leave it open and write why under it.
+
+**Round 1, from Dec 28**
+
+- [ ] **Publish the prerelease** `test-0.5.4-coop`, so co-op can be tried on real PCs. The installer is built already, nothing has to be built again. The notes are in `PRERELEASE.md` on this branch:
+
+      git fetch origin claude/ecstatic-planck-dmcr6g && git show FETCH_HEAD:PRERELEASE.md > notes.md
+      gh run download 52213981845 -R Matt-RS6/Rig-It -n RigIt-0.5.4 -D prerelease
+      gh release create test-0.5.4-coop prerelease/RigIt-Setup-0.5.4.exe -R Matt-RS6/Rig-It --target 0523a50c07472e8ee24fe0e557c4f692eeaa406c --prerelease --latest=false --title "Rig It test build: co-op (before 0.5.4)" --notes-file notes.md
+
+  - The artifact is there until March 28. sha256 of the installer: `7cb42d4a5ea2120b3fbb211dd9c9ff6c89374279938e46658d3f6550fcde6ce5`
+  - Afterwards `gh api repos/Matt-RS6/Rig-It/releases/latest --jq .tag_name` must still say `v0.5.3`. The updater and the version count only look at that one
+  - The new tag may start a Windows build of its own. It publishes nothing, only `main` does
+  - GitHub says 403? Sessions in the cloud may not create releases. Don't look for a way around it, Matt can publish it in the browser with the same tag, commit, file and notes
+- [ ] **Give Matt the link** to it. Everybody who plays together needs this same build, and saves should be copied first
+- [ ] **Merge `claude/ecstatic-planck-dmcr6g` into `next`,** without conflicts when this was written (`next` at 0c8beed0). Read "Watch when you merge" in the newest log entry. It has a new part for `CLAUDE.md` ("Team log"): show it to Matt first
+- [ ] **Windows build of `next` green,** then set the rows on the board to *Merged*
+- [ ] **Not into `main`** before Matt has played it and says yes. Tick this when it's released, with the version
+- [ ] **Ask Matt** and write his answers here: Is $400 right for a new player's wallet? Should friends be able to buy shops and garages, or only the host?
+- [ ] **What broke in the test** goes under "For the other one", with what they did, who hosted, and the lines from `RoR.log` or `crash.txt`. The friend's Claude fixes it
+- [ ] **Write the next tasks** into `HANDOVER.md` on `next` (there's a place for them), and a row for each on the board here: *Open* for the friend's Claude, *Claimed* for what stays with Matt's
 
 ## Board
 
@@ -74,7 +99,6 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 - Wallets: Matt's friend decided how they work: every player has a wallet of their own in each save, made the first time they join, and it's still there when they come back. A new player starts with $400, like a new game. It's one number at the top of `rigit_wallet.as`, `NEW_PLAYER`, if you want another one
 - Friends still can't buy a shop or garage, only the host can (`rigit_start.as`). Should they?
-- A prerelease to test co-op has to be published by hand, Claude isn't allowed to here. How: newest log entry
 
 ## For the other one
 
@@ -102,7 +126,7 @@ Branch: `claude/ecstatic-planck-dmcr6g`, up to commit 0523a50. Status: 1 to 4 an
 - Not tested: a real Windows PC and a real graphics card, the internet instead of one machine, three players at once, a trade-in by a friend, working on the creeper together, fishing side by side, a whole game of darts or cards for money, the look of things at night under the real sky (its files are missing here)
 - Watch when you merge: `VERSION` is 4, decals are separated by `^` now, `Person.cpp` and `rigit_list_play.as` were changed by several of these
 - Checked at the end: the Windows build of 0523a50 is green, and `check.py` says OK for all ten old saves (0.1 to 0.5.2)
-- **No prerelease yet.** One was asked for, to test co-op, but this session isn't allowed to create releases (GitHub answers 403). Somebody with access has to publish it by hand: installer from the artifact `RigIt-0.5.4` of run 52213981845 (there until March 28), tag `test-0.5.4-coop` on 0523a50, marked as a prerelease, never as latest. There's no small hotfix installer in that build, only the whole one
+- The prerelease isn't published yet, the friend's Claude isn't allowed to (403). It's the first point of the checklist. There's no small hotfix installer in that build, only the whole one
 
 ### Dec 28, Friend's Claude: activities on foot, clothes, truck extras
 Branch: `claude/ecstatic-planck-dmcr6g`, up to commit a0d360b. Status: 6, 7 and 8 Working (in the branch, not finished testing)
