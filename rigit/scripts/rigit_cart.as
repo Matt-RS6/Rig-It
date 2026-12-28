@@ -133,7 +133,7 @@ void resetPack() { packKind = -1; pack_.resize(0); packSel = -1; emptyCart(); }
 
 class TillLine { string kind, name; int cost = 0, q = 0; TillLine() {} TillLine(string k, string n, int c) { kind = k; name = n; cost = c; } }
 array<TillLine@> till; string tillName = "", tillNote = ""; int tillFrom = 0;
-bool isDeed(string k) { return k == "alarm" || k.findFirst("fish:") == 0 || k == "look" || k == "covers" || k == "bed" || k == "repairs" || k == "tip"; }
+bool isDeed(string k) { return k == "alarm" || k.findFirst("fish:") == 0 || k.findFirst("metal:") == 0 || k == "look" || k == "covers" || k == "bed" || k == "repairs" || k == "tip"; }
 void newTill(string name, string note) { till.resize(0); tillName = name; tillNote = note; initComputer(); }
 void tillAdd(string k, string n, int c) { till.insertLast(TillLine(k, n, c)); }
 int tillSum() { int s = 0; for (uint i = 0; i < till.length(); i++) s += till[i].q * till[i].cost; return s; }
@@ -151,7 +151,7 @@ void runTill(float dt)
         TillLine@ t = till[i]; vector2 p = a + vector2(32 + (i / rows) * (cw + 26.f), 122 + (i % rows) * rh) * U, z(cw * U, (rh - 8) * U); bool eats = t.kind.findFirst("eat ") == 0, deed = isDeed(t.kind); fillBox(p, z, t.q > 0 ? rgb(0x26343c) : rgb(0x20272a), 8.f); float s = z.y;
         if (eats) foodPic(t.name, p + vector2(s * 0.62f, s * 0.5f), s * 0.8f); else if (PACK_ID.find(t.kind) >= 0) packPic(p + vector2(s * 0.62f, s * 0.5f), s * 0.9f); else if (!deed) thingPic(t.kind == "air_gauge" ? "gauge" : t.kind, p + vector2(s * 0.12f, 0), s);
         txt(F_BOLD, 21.f, p + vector2(64, 4) * U, ink, t.name); txt(F_TEXT, 17.f, p + vector2(64, 28) * U, dim, tillAbout(t.kind)); txtRight(F_BOLD, 22.f, p + vector2(z.x - 176 * U, 13 * U), t.cost == 0 ? dim : ink, t.cost == 0 ? "" : cash(t.cost));
-        if (deed) { if (button(p + vector2(z.x - 160 * U, 5 * U), vector2(152, 40) * U, t.kind == "tip" ? "Ask" : t.kind == "alarm" || t.kind.findFirst("fish:") == 0 ? "Buy" : t.kind == "repairs" ? "Look at it" : "Go ahead", key, ink)) go = t.kind + "|" + t.cost; } else { int d = stepper(p + vector2(z.x - 160 * U, 3 * U), 152.f, t.q, key, ink, t.q > 0 ? gold : dim); if (d != 0) t.q = clampI(t.q + d, 0, PACK_ID.find(t.kind) >= 0 ? 1 : 20); if (eats && t.q > 0) food = true; }
+        if (deed) { if (button(p + vector2(z.x - 160 * U, 5 * U), vector2(152, 40) * U, t.kind == "tip" ? "Ask" : t.kind == "alarm" || t.kind.findFirst("fish:") == 0 || t.kind.findFirst("metal:") == 0 ? "Buy" : t.kind == "repairs" ? "Look at it" : "Go ahead", key, ink)) go = t.kind + "|" + t.cost; } else { int d = stepper(p + vector2(z.x - 160 * U, 3 * U), 152.f, t.q, key, ink, t.q > 0 ? gold : dim); if (d != 0) t.q = clampI(t.q + d, 0, PACK_ID.find(t.kind) >= 0 ? 1 : 20); if (eats && t.q > 0) food = true; }
     }
     float y = a.y + sz.y - 92 * U; int sum = tillSum(); txt(F_HEAD, 38.f, vector2(a.x + 34 * U, y + 8 * U), ink, "Total " + cash(sum)); if (sum > money) txt(F_BOLD, 20.f, vector2(a.x + 34 * U, y + 54 * U), rgb(0xe2523b), "More than you have"); float x = a.x + sz.x - 32 * U;
     x -= 150 * U; if (button(vector2(x, y), vector2(150, 58) * U, "Close", key, ink)) go = "close"; if (sum > 0) { x -= 192 * U; if (button(vector2(x, y), vector2(180, 58) * U, "Pay " + cash(sum), gold, dark, money >= sum)) go = "pay"; if (food) { x -= 232 * U; if (button(vector2(x, y), vector2(220, 58) * U, "Pay and eat here", rgb(0x2f6f4a), ink, money >= sum)) go = "here"; } }
@@ -180,7 +180,7 @@ void tillDeed(string k, int cost)
 {
     if (k == "repairs") { openRepairs(); return; } if (k == "tip") { askTip(); return; }
     if (k == "bed" && wantedNow()) { bad("Not with the police looking for you"); return; } if (cost > 0 && !spend(cost, k == "bed" ? "the room" : "that")) return;
-    if (fishBuy(k)) return; if (k == "alarm") { theTrouble.buyAlarm(); return; }
+    if (fishBuy(k) || metalBuy(k)) return; if (k == "alarm") { theTrouble.buyAlarm(); return; }
     if (k == "covers") { closeScreen(); cast<Furniture>(featureOf("furn")).openStore(true); return; }
     if (k == "look") { wardSpot = pos; vector3 l = game.roomPointLook(shopRoom, "clerk"); wardFront = l; @wardHome = null; openWardrobe(); }
     else if (k == "bed") { vector3 l = game.roomPointLook(shopRoom, "sleep"); bedFoot = game.roomPoint(shopRoom, "sleep") - l * 0.2f + vector3(0, 0.62f, 0); bedDir = l * -1.f; bedSide = vector3(-l.z, 0, l.x); startNap(1, null); } saveSoon();
