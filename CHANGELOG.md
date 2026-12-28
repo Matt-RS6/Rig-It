@@ -33,6 +33,9 @@
 ### The people around you
 - They do more than walk: they stop and talk, lean on walls, make calls, wait, and sit in diners and taverns. They greet you, look after a loud truck, jump at horns and crashes, and say so
 
+### Dust and dirt
+- Dust, mud, spray and tire smoke are new. The color comes from the ground you drive on, how much depends on what it is and how hard the wheels spin
+
 ### Changed
 - What a dealer has stays the same for the whole day, also when you drive away and come back. So do the wrecks in a junk yard
 
