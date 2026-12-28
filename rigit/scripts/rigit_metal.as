@@ -44,7 +44,7 @@ class Detecting : Feature
     /// 0 a shore, 1 a camp ground, -1 nothing worth a look
     int groundKind(vector3 p)
     {
-        float g = game.getGroundHeight(p); p.y = g; if (game.isPaved(p) || game.getSurfaceHeight(p + vector3(0, 12.f, 0)) > g + 0.35f) return -1; vector3 l, d; float o = game.nearestLane(p, l, d); if (o >= 0.f && o < 5.f) return -1; for (uint i = 0; i < camps.length(); i++) if (flat(p, camps[i]) < 40.f) return 1;
+        float g = game.getGroundHeight(p); p.y = g; if (game.isPaved(p) || game.getSurfaceHeight(p + vector3(0, 12.f, 0)) > g + 0.35f) return -1; vector3 l, d; float o = game.nearestLane(p, l, d); if (o >= 0.f && o < 5.f) return -1; if (theShoes.at >= 0 && (flat(p, theShoes.pit[0]) < 1.8f || flat(p, theShoes.pit[1]) < 1.8f)) return -1; for (uint i = 0; i < camps.length(); i++) if (flat(p, camps[i]) < 40.f) return 1;
         for (int i = 0; i < 16; i++) { float a = i * 0.7854f, r = i < 8 ? 15.f : 34.f; vector3 q = p + vector3(cos(a) * r, 0, sin(a) * r); int k; float y; if (kindOfWater(q, k, y) && g - y < 3.4f && g - y > -0.4f) return 0; } return -1;
     }
     /// The same place has something else in it every few days, and nothing for a while once you were there
