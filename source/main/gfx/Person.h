@@ -71,7 +71,7 @@ private:
 
     std::string                m_name, m_look, m_tool_name;
     Ogre::SceneNode*           m_node = nullptr;
-    int m_far = 0; std::vector<Ogre::Entity*> m_pieces; bool m_indoors = false;
+    int m_far = 0; std::vector<Ogre::Entity*> m_pieces, m_back; bool m_indoors = false;
     std::vector<Paint>         m_paint;
     Ogre::Entity*              m_tool = nullptr;
     Ogre::SkeletonInstance*    m_skel = nullptr;
