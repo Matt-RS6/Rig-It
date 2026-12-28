@@ -123,6 +123,7 @@ bool People::Settle(Vector3 const& me, Vector3 const& eye, Vector3 const& look, 
         Spot const& p1 = m_spots[this->Pick((int)m_spots.size())], & p2 = m_spots[this->Pick((int)m_spots.size())]; Spot const& p = Flat(p1.at, me) < Flat(p2.at, me) ? p1 : p2; if ((evening && tries < 11 && !p.tavern) || (p.window && evening) || !this->Unseen(p.at, me, eye, look) || !this->Free(p.at, 1.f, 0)) continue;
         Walker& k = this->Add(p.at, p.walk, p.s, p.yaw); this->Stop(k, p.window ? WINDOW : LEAN, p.at, p.yaw, p.window ? this->Rnd(8.f, 25.f) : this->Rnd(35.f, 110.f), true); return true;
     }
+    if (r < wall) return false;
     if (r > wall + 0.28f || !this->Somewhere(me, eye, look, walk, s) || !this->MayStand(walk, s)) return false;
     if (r < wall + 0.15f && room_for > 1)
     {
@@ -175,7 +176,7 @@ void People::Mingle(Walker& k)
     const Vector3 f = Ahead(k.yaw); for (Walker& o : m_people)
     {
         if (o.number == k.number || o.doing == SEAT) continue; const Vector3 to = o.pos - k.pos; if (std::abs(to.x) > 2.6f || std::abs(to.z) > 2.6f || std::abs(to.y) > 1.5f) continue; const float along = to.x * f.x + to.z * f.z, across = -to.x * f.z + to.z * f.x; if (along < 0.f || along > 2.5f || std::abs(across) > 0.62f) continue;
-        if (o.doing == WALK && o.walk == k.walk && o.dir == -k.dir && k.fear <= 0.f && o.fear <= 0.f && k.duck <= 0.f && o.duck <= 0.f && !k.crossing && !o.crossing && this->Pick(9) == 0 && this->Pair(k, o, this->Rnd(14.f, 45.f), false)) return; // they know each other
+        if (o.doing == WALK && o.walk == k.walk && o.dir == -k.dir && k.fear <= 0.f && o.fear <= 0.f && k.duck <= 0.f && o.duck <= 0.f && !k.crossing && !o.crossing && this->Pick(24) == 0 && this->Pair(k, o, this->Rnd(14.f, 45.f), false)) return; // they know each other
         if (k.aside <= 0.f) { k.side_to = k.side + (across > 0.f ? -0.85f : 0.85f); if (std::abs(k.side_to) > 1.05f) k.side_to = k.side + (across > 0.f ? 0.85f : -0.85f); k.side_to = Math::Clamp(k.side_to, -1.05f, 1.05f); k.aside = 2.2f; } return;
     }
 }
@@ -252,7 +253,7 @@ void People::Listen(Vector3 const& me, float dt)
 {
     m_noises.clear(); m_movers.clear(); m_parked.clear(); for (ActorPtr const& t : App::GetGameContext()->GetActorManager()->GetActors())
     {
-        if (t->ar_num_nodes < 8 || t->ar_state == ActorState::NETWORKED_HIDDEN || t->ar_state == ActorState::DISPOSED) continue; const Vector3 at = t->getPosition(); if (!(Flat(at, me) < 170.f)) continue; Vector3 v = t->ar_state == ActorState::LOCAL_SLEEPING ? Vector3::ZERO : t->getVelocity(); v.y = 0.f; const float speed = v.length(); if (!std::isfinite(speed)) continue;
+        if (t->ar_num_nodes < 8 || t->ar_state == ActorState::NETWORKED_HIDDEN || t->ar_state == ActorState::DISPOSED) continue; const Vector3 at = t->getPosition(); if (!(Flat(at, me) < 170.f)) continue; Vector3 v = t->ar_state == ActorState::LOCAL_SLEEPING ? Vector3::ZERO : t->getVelocity(); v.y = 0.f; const float speed = v.length(); if (!std::isfinite(speed)) continue; if (speed > 75.f) { m_heard[t->ar_instance_id] = std::array<float, 3>{ { 0.f, 0.f, 1.5f } }; continue; } // nobody drives like that: it was put somewhere else
         if (speed > 1.6f) m_movers.push_back({ at, v / speed, speed }); else m_parked.push_back(at); auto got = m_heard.find(t->ar_instance_id); if (got == m_heard.end()) got = m_heard.emplace((int)t->ar_instance_id, std::array<float, 3>{ { 0.f, speed, 1.5f } }).first; std::array<float, 3>& was = got->second; was[2] -= dt;
         const bool horn = App::GetSoundScriptManager() && SOUND_GET_STATE(t, SS_TRIG_HORN); Vector3 f = t->getDirection(); f.y = 0.f; f.normalise(); if (horn && was[0] == 0.f) m_noises.push_back({ at + Vector3(0.f, 1.2f, 0.f), f, 27.f, false }); was[0] = horn ? 1.f : 0.f;
         if (was[1] - speed > 3.2f && was[1] > 4.5f && was[2] <= 0.f) { m_noises.push_back({ at + Vector3(0.f, 1.f, 0.f), f, 26.f + 2.f * was[1], true }); was[2] = 3.f; } was[1] += (speed - was[1]) * (1.f - std::exp(-dt / 0.12f)); // no brakes stop a truck that fast
