@@ -180,8 +180,8 @@ int csDots(float wd, string title, float price, const array<string> &in N, const
 void csPage(vector2 p, float wd)
 {
     csPen = p; int got = csRow(wd, "Window tint", CS_TINTP[csNow.tint], CS_TINT, csNow.tint, 5); if (got >= 0) { csNow.tint = got; lvDirty = true; }
-    int same = csNow.rim[0]; for (int i = 1; i < 4; i++) if (csNow.rim[i] != same) same = -1;
-    got = csDots(wd, "Rims", 4 * CS_RIMP, CS_RIM, CS_RIMC, same); if (got >= 0) { for (int i = 0; i < 4; i++) csNow.rim[i] = got; lvDirty = true; }
+    int same = -2, on = 0; for (int i = 0; i < 4; i++) if (lvRig.has(S_WHEEL[i])) { on++; same = same == -2 || same == csNow.rim[i] ? csNow.rim[i] : -1; }                  // a wheel that is off gets nothing and costs nothing
+    if (on > 0) got = csDots(wd, "Rims", on * CS_RIMP, CS_RIM, CS_RIMC, same); else got = -1; if (got >= 0) { for (int i = 0; i < 4; i++) if (lvRig.has(S_WHEEL[i])) csNow.rim[i] = got; lvDirty = true; }
     got = csDots(wd, "Underglow", CS_GLOWP, CS_GLOWN, CS_GLOWC, csNow.glow); if (got >= 0) { csNow.glow = got; lvDirty = true; }
     got = csRow(wd, "Roof lights", CS_BARP[csNow.bar], CS_BAR, csNow.bar, 2); if (got >= 0) { csNow.bar = got; lvDirty = true; }
     got = csRow(wd, "Horn", CS_HORNP[csNow.horn], CS_HORN, csNow.horn, 2); if (got >= 0) { csNow.horn = got; lvDirty = true; play("tryhorn" + (got == 0 ? "_stock" : CS_HORNS[got]), lvFrom(vector3(-0.4f, 0.8f, 0)), 0.8f); }
