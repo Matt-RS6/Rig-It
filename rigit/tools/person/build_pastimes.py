@@ -51,6 +51,6 @@ def pit():
     p.loft(ME, [oval(V(0, y, 0), V(0, 0, 1), V(1, 0, 0), .0135, .0135, 10, 2.) for y in (0., .30)], N, True, True, auto=True); p.loft(RD, [oval(V(0, y, 0), V(0, 0, 1), V(1, 0, 0), .0140, .0140, 10, 2.) for y in (.30, .381)], N, True, True, auto=True); static(p, 'rigit_pit.mesh')
 def dughole():
     p = Piece(); r = np.random.default_rng(4); K = 11; k1 = r.uniform(.85, 1.2, K); k2 = r.uniform(.7, 1.3, K); ring = lambda R, y, k, h=None: [V(R*k[i]*math.sin(2*math.pi*i/K), y*(h[i] if h is not None else 1.), R*k[i]*math.cos(2*math.pi*i/K)) for i in range(K)]
-    p.loft(SOIL, [ring(.235, -.05, k1), ring(.175, .040, k1, k2), ring(.115, .050, k1, k2)], N, True, False, auto=True); p.loft(DK, [ring(.118, .046, k1, k2), ring(.080, .012, k1), ring(.02, .008, k1)], N, False, True, auto=True); static(p, 'rigit_dughole.mesh')
+    p.loft(SOIL, [ring(.235, -.05, k1), ring(.175, .040, k1, k2), ring(.115, .050, k1, k2)], N, True, False, auto=True); p.loft(DK, [ring(.02, .008, k1), ring(.080, .012, k1), ring(.118, .046, k1, k2)][::-1], N, False, True); p.q = [(m, P[::-1], w[::-1]) if m == DK else (m, P, w) for m, P, w in p.q]; static(p, 'rigit_dughole.mesh')
 if __name__ == '__main__':
     materials(); detector(); spade(); pit(); dughole(); shoe('rigit_shoe1.mesh', S1, lambda x, y, z: V(x, y, z)); shoe('rigit_shoe2.mesh', S2, lambda x, y, z: V(x, y, z)); shoe('rigit_tool_shoe1.mesh', S1, lambda x, y, z: V(x+.02, .070+z*1., y))

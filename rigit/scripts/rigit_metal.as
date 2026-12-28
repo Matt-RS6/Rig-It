@@ -68,7 +68,7 @@ class Detecting : Feature
     {
         if (@me != null || carryId >= 0) return; if (state_ == 1) { if (near_ > 0.f && speed < 1.2f && on(coil, 0.5f)) offer("metal:dig", "Dig here", 0.05f); return; } if (state_ != 0) return;
         if (roomNow >= 0) { if (pouch.length() == 0 || game.roomName(roomNow) != "PAWN" || clerkRoom != roomNow || flat(pos, game.roomPoint(roomNow, "till")) > 2.1f || !clerkEyed()) return; offer("metal:sell", "Sell what you dug up, " + cash(value()), 0.1f, 0.8f); if (offId == "metal:sell") offerTap("room:talk", "See what they have"); return; }
-        if (kit == 0 || tool != T_NONE || game.getCameraDirection().y > -0.2f) return; vector3 e = game.getCameraPosition(), d = game.getCameraDirection(), q = e + d * ((e.y - pos.y) / -d.y); if (flat(q, pos) > 3.2f) return; q.y = pos.y; if (tryAt.distance(q) > 1.5f || now > tryT) { tryAt = q; tryT = now + 3.f; tryOk = groundKind(q) >= 0; } if (tryOk) offer("metal:start", "Search the ground with the " + lower(DET_NAME[kit]), 7.f);
+        if (kit == 0 || tool != T_NONE || theShoes.game_ != 0 || game.getCameraDirection().y > -0.2f) return; vector3 e = game.getCameraPosition(), d = game.getCameraDirection(), q = e + d * ((e.y - pos.y) / -d.y); if (flat(q, pos) > 3.2f) return; q.y = pos.y; if (tryAt.distance(q) > 1.5f || now > tryT) { tryAt = q; tryT = now + 3.f; tryOk = groundKind(q) >= 0; } if (tryOk) offer("metal:start", "Search the ground with the " + lower(DET_NAME[kit]), 7.f);
     }
     vector3 tryAt; float tryT = 0.f; bool tryOk = false;
     void action(string what, BeamClass@ t) override

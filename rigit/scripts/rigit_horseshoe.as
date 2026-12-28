@@ -107,7 +107,8 @@ class Horseshoes : Feature
     float fits(vector3 hand) { return (needs(flat(hand, pit[1 - from_]), hand.y - pit[1 - from_].y) - 6.5f) / 8.f; }
     void hold(float dt)
     {
-        bool e = inputs.isKeyDown(KC_E), q = inputs.isKeyDown(KC_Q), ok = behind(); if (q && !qWas) { qWas = q; putBack(); return; } qWas = q; handMesh = "rigit_tool_shoe1.mesh"; vector3 h = arm(power > 0.f ? 0.7f - 1.5f * power : 0.7f); game.personReach(0, h, h, 2);
+        bool e = inputs.isKeyDown(KC_E), q = inputs.isKeyDown(KC_Q), ok = behind(); if (q && !qWas) { qWas = q; putBack(); return; } qWas = q; handMesh = "rigit_tool_shoe1.mesh"; vector3 h = arm(1.5f - 2.3f * power);      // held up in front, back behind the hip, and through
+        game.personReach(0, h, h, 2);
         vector3 d = game.getCameraDirection(); d.y = 0; d.normalise(); if (d.dotProduct(fwd) < 0.94f && (power > 0.f || d.dotProduct(fwd) < 0.4f)) game.setPersonRotation(radian(atan2(d.z, d.x)));
         objText = !ok ? "You're over the line. Stand beside or behind this stake, the front board of the pit is the line." : "Put the dot on the far stake, hold E for the swing, let go at the mark. Q puts the shoes down."; if (!e) eWas = false; if (e && !eWas && ok) { power = min(1.f, power + dt * 0.55f); return; } if (power <= 0.f) return; if (!ok) { power = 0.f; return; }
         vector3 hand = arm(0.8f), stake = pit[1 - from_], cam = game.getCameraPosition(), r(-d.z, 0, d.x), to = stake - cam; float off = to.x * r.x + to.z * r.z, need = needs(flat(hand, stake), hand.y - stake.y), v = 6.5f + 8.f * power; vector3 goal = to.x * d.x + to.z * d.z > 0.f && abs(off) < 3.f ? stake - r * (abs(off) < 0.22f ? off * 0.4f : off) : hand + d * 12.f; if (abs(v - need) < 0.5f) v = need + (v - need) * 0.35f;      // the last of it is in the wrist
@@ -156,7 +157,7 @@ class Horseshoes : Feature
 
     void offers(BeamClass@ t) override
     {
-        if (at < 0 || shoes.length() < 4 || @me != null || carryId >= 0 || tool != T_NONE || phase == 1) return; if ((phase == 0) && eyed()) { if (game_ == 0) offer("horseshoe:solo", "Pitch 20 shoes" + (best > 0 ? ", your best is " + best + " points" : ""), 0.1f); else if (!shoes[0].held) offer("horseshoe:take", "Pick up your shoes", 0.1f); }
+        if (at < 0 || shoes.length() < 4 || @me != null || carryId >= 0 || tool != T_NONE || phase == 1 || theMetal.busy()) return; if ((phase == 0) && eyed()) { if (game_ == 0) offer("horseshoe:solo", "Pitch 20 shoes" + (best > 0 ? ", your best is " + best + " points" : ""), 0.1f); else if (!shoes[0].held) offer("horseshoe:take", "Pick up your shoes", 0.1f); }
         for (uint i = 0; i < men.length(); i++) { vector3 p = game.personAt(men[i]); if (flat(p, pos) > 2.7f || (aimOff(p + vector3(0, 1.45f, 0)) > 0.32f && aimOff(p + vector3(0, 0.95f, 0)) > 0.32f)) continue; if (game_ == 0) offer("horseshoe:ask" + i, "Play " + CAMPER[name_[i]] + ", first to 21", 0.15f); else if (game_ == 2 && int(i) == foe) offer("horseshoe:quit", "Call it off" + (bet > 0 ? ", " + who() + " keeps the " + cash(bet) : ""), 0.15f, 0.8f); }
     }
     bool eyed() { for (int i = 0; i < 2; i++) if (!shoes[i].held && !shoes[i].flying && flat(shoes[i].p, pos) < 2.7f && on(shoes[i].p, 0.30f)) return true; return false; }
