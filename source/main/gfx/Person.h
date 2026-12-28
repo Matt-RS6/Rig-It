@@ -23,7 +23,8 @@ class Person
 public:
     enum Side { L = 0, R = 1 };
     enum Grip { GRIP_REACH = 0, GRIP_CARRY = 1, GRIP_WRENCH = 2, GRIP_SPRAY = 3, GRIP_SCRUB = 4, GRIP_TORCH = 5, GRIP_POUR = 6,
-                GRIP_AIM = 7, GRIP_LONG = 8, GRIP_HANDSUP = 9, GRIP_CUFFED = 10, GRIP_SWING = 11, GRIP_COWER = 12, GRIP_WAVE = 13, GRIP_ROD = 14 }; //!< Aiming: the goal is what is aimed at; hands up, cuffed and cowering need none
+                GRIP_AIM = 7, GRIP_LONG = 8, GRIP_HANDSUP = 9, GRIP_CUFFED = 10, GRIP_SWING = 11, GRIP_COWER = 12, GRIP_WAVE = 13, GRIP_ROD = 14, //!< Aiming: the goal is what is aimed at; hands up, cuffed and cowering need none
+                GRIP_PHONE = 15, GRIP_CALL = 16, GRIP_TALK = 17, GRIP_FOLD = 18, GRIP_HIPS = 19, GRIP_POCKET = 20, GRIP_SIT = 21, GRIP_STOOL = 22 }; //!< For Pose(): what people do with their hands while they stand or sit around. Goes over the wire in co-op, below 39
 
     /// What there is to know about the moment
     struct Moment
@@ -32,6 +33,8 @@ public:
         bool  seated = false, inside_view = false, lying = false;
         float crouch = 0.f;
         float air = 0.f, look = 0.f;                        //!< Seconds off the ground; how far up the eyes point (radians)
+        bool  eyes = false; Ogre::Vector3 eyes_at = Ogre::Vector3::ZERO; //!< Looks at something (world), as far as the neck goes
+        float against = 0.f, chair = 0.f;                   //!< 0..1 leans back against a wall; how high the hips of somebody seated are above the floor, 0 = the seat of a truck
         bool  wheel = false; Ogre::Vector3 wheel_pos, wheel_face, wheel_up; float wheel_radius = 0.2f, wheel_turn = 0.f, gas = 0.f, brake = 0.f;
     };
 
@@ -90,6 +93,7 @@ private:
     float m_phase = 0.f, m_time = 0.f, m_air = 0.f, m_dip = 0.f, m_dip_v = 0.f, m_was_air = 0.f, m_crouch = 0.f, m_kneel = 0.f, m_lean = 0.f, m_look_up = 0.f, m_work = 0.f, m_step = 0.f;
     int   m_grip = 0; V3 m_goal[2]; float m_goal_time[2] = {0.f, 0.f}, m_goal_w[2] = {0.f, 0.f}; bool m_goal_used[2] = {false, false};
     V3    m_touch = V3::ZERO; float m_touch_t = 0.f, m_touch_len = 0.f;
+    float m_eyes = 0.f, m_eyes_yaw = 0.f, m_eyes_up = 0.f, m_against = 0.f; bool m_foot_up = false; //!< See Moment::eyes, against
     float m_hand_at[2] = {0.f, 0.f};                        //!< Where on the steering wheel each hand has hold
 };
 
