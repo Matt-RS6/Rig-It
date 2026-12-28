@@ -115,7 +115,7 @@ void marketHear(array<string>@ f, string line, int from)
         else if (k == "au" && f.length() >= 7) { auAt = n; auBid = parseFloat(f[3]); auLead = parseInt(f[4]); auT = parseFloat(f[5]); auSays = f[6] == "-" ? "" : auLead == auMine() ? "You: " + cash(auBid) : f[6]; }
         else if (k == "gone") offerGone(n, true);
         else if (k == "no") { if (@wants != null && wants.no == n) @wants = null; bad("Somebody else took it"); }
-        else if (k == "yours") { Ride@ q = wants; @wants = null; if (@q == null || q.no != n) { @q = offerOf(n); if (@q == null) return; closeDeal(q, "", f.length() > 3 ? parseFloat(f[3]) : q.ask); return; } closeDeal(q, wantsHow, wantsPay); }
+        else if (k == "yours") { Ride@ q = wants; @wants = null; if (@q == null || q.no != n) { @q = offerOf(n); if (@q == null) return; closeDeal(q, "", f.length() > 3 ? float(parseFloat(f[3])) : q.ask); return; } closeDeal(q, wantsHow, wantsPay); }
         return;
     }
     if (k == "ask" && f.length() >= 5 && n >= 0 && n < int(DEAL_AT.length())) { DealDay@ d = dealDay(n, rowFrom(f[4]), parseFloat(f[3]), from); game.coopSendTo(from, "T" + TB + "lot" + TB + n + TB + d.day + TB + num(d.yaw) + TB + rowText(d.row) + offersText(d.has)); }

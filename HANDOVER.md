@@ -99,7 +99,7 @@ Ubuntu 24.04, 8 GB of memory, about 5 GB of disk, no graphics card needed. The f
    |---|---|---|
    | OGRE, with the Cg plugin on | OGRECave/ogre | v1.11.6 |
    | MyGUI | MyGUI/mygui | MyGUI3.4.0 |
-   | AngelScript (`sdk/angelscript/projects/cmake`) | anjo76/angelscript | v2.38.0 |
+   | AngelScript (`sdk/angelscript/projects/cmake`) | any mirror of AngelScript | **2.35.1**, the version in `conanfile.py`. Not a newer one: 2.38 accepts scripts the real game refuses |
    | Caelum | RigsOfRods/ogre-caelum | 70fcf62 |
    | PagedGeometry | AnotherFoxGuy/ogre-pagedgeometry | v1.2.0 |
    | SocketW | AnotherFoxGuy/SocketW | a437a35 |

@@ -58,7 +58,7 @@ class Wallet : Feature
     }
     void menu(int n) override
     {
-        if (n < 0 || n >= int(menuItems.length())) { closeMenu(); return; } string l = menuItems[n]; closeMenu(); if (l == "Never mind") return; float sum = l == "All of it" ? floor(money) : parseFloat(join(l.substr(1).split(","), "")); int i = friendAt(whom);
+        if (n < 0 || n >= int(menuItems.length())) { closeMenu(); return; } string l = menuItems[n]; closeMenu(); if (l == "Never mind") return; float sum = l == "All of it" ? floor(money) : float(parseFloat(join(l.substr(1).split(","), ""))); int i = friendAt(whom);
         if (i < 0 || !beside(i)) { bad("Too far away"); return; } if (sum < 1.f || money < sum) return;
         money -= sum; play("cash"); say("-" + cash(sum) + "  for " + game.coopName(whom), 4.f); saveSoon(); string s = "$" + TB + whom + TB + num(sum) + TB + game.coopMe(); if (coopGuest) game.coopSend(s); else { inBook(whom, sum); game.coopSendTo(whom, s); }
     }
