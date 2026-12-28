@@ -57,10 +57,10 @@ class Horseshoes : Feature
     /// Some people have the time
     void campers()
     {
-        float h = game.getHour(); bool there = h > 7.5f && h < 21.f && flat(pit[0], pos) < 95.f; if (!there) { if (men.length() > 0 && game_ != 2) sendHome(); return; } if (men.length() >= 2 || isLate()) return; uint i = men.length(); float shift = coopOn ? float((mixed(uint(parseInt(game.coopSelf(), 16)), 5) % 3)) * 1.1f : 0.f;      // everybody brings his own, they shouldn't stand inside each other
-        vector3 p = spotFor(i, shift), d = levelled(pit[0] + along(0) * 3.f - p); int m = game.addPerson("", p, atan2(d.z, d.x)); if (m < 0) return; game.directPerson(m, 0, p, atan2(d.z, d.x)); men.insertLast(m); uint q = mixed(uint(at) * 5 + i, uint(dayCount)); name_[i] = int((q % 4) * 2 + i); good_[i] = 0.12f + 0.76f * float((q >> 7) % 100) / 100.f;
+        float h = game.getHour(); bool there = h > 7.5f && h < 21.f && flat(pit[0], pos) < 95.f; if (!there) { if (men.length() > 0 && game_ != 2) sendHome(); return; } if (men.length() >= 2 || isLate()) return; uint i = men.length(); shift_ = coopOn ? float((mixed(uint(parseInt(game.coopSelf(), 16)), 5) % 3)) * 1.1f : 0.f;      // everybody brings his own, they shouldn't stand inside each other
+        vector3 p = spotFor(i), d = levelled(pit[0] + along(0) * 3.f - p); int m = game.addPerson("", p, atan2(d.z, d.x)); if (m < 0) return; game.directPerson(m, 0, p, atan2(d.z, d.x)); men.insertLast(m); uint q = mixed(uint(at) * 5 + i, uint(dayCount)); name_[i] = int((q % 4) * 2 + i); good_[i] = 0.12f + 0.76f * float((q >> 7) % 100) / 100.f;
     }
-    vector3 spotFor(uint i, float shift) { vector3 p = pit[0] - side(0) * (2.1f + 0.5f * i + shift) + along(0) * (i == 0 ? -0.7f : 0.9f); p.y = game.getSurfaceHeight(p + vector3(0, 1.f, 0)); return p; }
+    float shift_ = 0.f; vector3 spotFor(uint i) { vector3 p = pit[0] - side(0) * (2.1f + 0.5f * i + shift_) + along(0) * (i == 0 ? -0.7f : 0.9f); p.y = game.getSurfaceHeight(p + vector3(0, 1.f, 0)); return p; }
     string who() { return foe >= 0 ? CAMPER[name_[foe]] : "They"; }
 
     // ---------------------------------------------------------------- the iron
@@ -117,7 +117,7 @@ class Horseshoes : Feature
     void follow(float dt) { swing_ += dt; if (swing_ > 0.45f || @me != null) { swing_ = -1.f; if (phase != 1 && handMesh == "rigit_tool_shoe1.mesh") handMesh = shoes[1].held ? handMesh : ""; return; } vector3 h = arm(0.8f + 1.4f * min(1.f, swing_ * 4.f)); game.personReach(0, h, h, 2); }
     /// Down beside the stake you stand at
     void putBack() { for (int i = 0; i < 2; i++) if (shoes[i].held) lay(shoes[i], pit[from_] + side(from_) * (0.20f + 0.21f * i) - along(from_) * 0.25f, 0.4f * i); if (handMesh == "rigit_tool_shoe1.mesh") handMesh = ""; power = 0.f; swing_ = -1.f; if (game_ == 1) { say(thrown > 0 ? "You leave it at " + me_ + " points" : "Another time", 3.f); over_(); return; } phase = 0; say("Your shoes are beside the stake. Walk off and the game is over", 3.5f); }
-    void over_() { game_ = phase = 0; bet = 0; power = 0.f; swing_ = -1.f; called = ""; if (handMesh == "rigit_tool_shoe1.mesh") handMesh = ""; if (foe >= 0 && uint(foe) < men.length()) { game.posePerson(men[foe], -1); vector3 p = spotFor(foe, 0.f); game.directPerson(men[foe], 1, p, 1.4f); } foe = -1; if (shoes.length() == 4) tidyUp(); }
+    void over_() { game_ = phase = 0; bet = 0; power = 0.f; swing_ = -1.f; called = ""; if (handMesh == "rigit_tool_shoe1.mesh") handMesh = ""; if (foe >= 0 && uint(foe) < men.length()) { game.posePerson(men[foe], -1); vector3 p = spotFor(foe); game.directPerson(men[foe], 1, p, 1.4f); } foe = -1; if (shoes.length() == 4) tidyUp(); }
 
     // ---------------------------------------------------------------- the game
     int turnOf(int n) { return game_ == 1 ? 0 : n < 2 ? lead : 1 - lead; }
@@ -139,12 +139,12 @@ class Horseshoes : Feature
     {
         if (game_ == 1 && thrown >= 20) { bool record = me_ > best; int m = me_; if (record) best = me_; good(m + " points with 20 shoes" + (record ? ", your best so far" : ", your best is " + best)); if (record) play("find", pos, 0.6f); from_ = 1 - from_; over_(); saveSoon(); return; }
         if (game_ == 2 && (me_ >= 21 || him >= 21)) { bool w = me_ > him; if (wonDay != dayCount) { wonDay = dayCount; won = 0.f; } if (w) { wins++; won += bet; if (bet > 0) { earn(bet, "from " + who() + ", " + me_ + " to " + him); } else good("You win, " + me_ + " to " + him); play("find", pos, 0.6f); } else { losses++; won -= bet; money = max(0.f, money - bet); bad(who() + " wins, " + him + " to " + me_ + (bet > 0 ? ". That costs you " + cash(bet) : "")); } from_ = 1 - from_; over_(); saveSoon(); return; }
-        from_ = 1 - from_; n_ = 0; go(); walkT = 0.f;
+        from_ = 1 - from_; n_ = 0; walkT = 0.f; gone_ = false; go();
     }
     /// He goes where the shoes are, picks his up and waits beside the stake
     void walkOver(float dt)
     {
-        if (uint(foe) >= men.length()) return; walkT += dt; vector3 p = pit[from_] - side(from_) * 0.85f, now_ = game.personAt(men[foe]); p.y = game.getSurfaceHeight(p + vector3(0, 1.f, 0)); bool there = flat(now_, p) < 0.75f; if (phase == 4) return; if (!there && !gone_) { game.directPerson(men[foe], 1, p, 1.7f); if (walkT < 25.f) return; } if (!gone_ && (phase == 3 || there)) { gone_ = true; vector3 d = along(from_); game.directPerson(men[foe], 0, p, atan2(d.z, d.x)); } if (phase != 2 && n_ <= 2) for (int i = 2; i < 4; i++) if (!shoes[i].flying && !shoes[i].held && flat(shoes[i].p, pit[from_]) < 6.f && turnOf(n_) == 1 ? n_ % 2 == 0 : n_ == 0) { shoes[i].held = true; show(shoes[i]); }
+        if (uint(foe) >= men.length()) return; walkT += dt; vector3 p = pit[from_] - side(from_) * 0.85f, now_ = game.personAt(men[foe]); p.y = game.getSurfaceHeight(p + vector3(0, 1.f, 0)); bool there = flat(now_, p) < 0.75f; if (phase == 4) return; if (!there && !gone_) { game.directPerson(men[foe], 1, p, 1.7f); if (walkT < 25.f) return; } if (!gone_ && (phase == 3 || there)) { gone_ = true; vector3 d = along(from_); game.directPerson(men[foe], 0, p, atan2(d.z, d.x)); } if (phase != 2 && (n_ == 0 || (n_ == 2 && lead == 0))) for (int i = 2; i < 4; i++) if (!shoes[i].held) { shoes[i].held = true; show(shoes[i]); }
     }
     void his(float dt)
     {
