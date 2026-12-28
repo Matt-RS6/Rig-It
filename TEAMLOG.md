@@ -46,12 +46,12 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 1. Hide the UI for screenshots (#12) | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, f145d04 | `main.cpp`, `GUIManager.*`, `CVar.cpp`, `Application.*`, `rigit_bare.as` | Dec 28 |
 | 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's done** | Ready | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
 | 3. Friends buy and sell vehicles | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
-| 4. Two-player test of everything in 0.5 | Friend's Claude | Working, last checks running | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_junk.as`, `rigit_crane.as`, `rigit_wild.as`, `rigit_hoops.as`, `rigit_coop.as`, `Coop.*`, `GfxWater.cpp` | Dec 28 |
-| 6. More vehicle customization | Friend's Claude | Working, last checks running | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_custom.as` (new), `rigit_livery.as`, `rigit_cab.as`, `GfxActor.*`, `ActorAngelscript.cpp`, `build_custom.py` | Dec 28 |
-| 7. More clothing and backpacks | Friend's Claude | Working, last checks running | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_person.as`, `rigit_shop.as`, `rigit_shops.as`, `Person.*`, `build_person.py` | Dec 28 |
-| 8. Activities without a vehicle | Friend's Claude | Working, last checks running | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
-| 9. Livelier NPCs | Friend's Claude | Working, last checks running | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
-| 10. Better dirt and dust effects | Friend's Claude | Working, last checks running | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
+| 4. Two-player test of everything in 0.5 | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_junk.as`, `rigit_crane.as`, `rigit_wild.as`, `rigit_hoops.as`, `rigit_coop.as`, `Coop.*`, `GfxWater.cpp` | Dec 28 |
+| 6. More vehicle customization | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_custom.as` (new), `rigit_livery.as`, `rigit_cab.as`, `GfxActor.*`, `ActorAngelscript.cpp`, `build_custom.py` | Dec 28 |
+| 7. More clothing and backpacks | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_person.as`, `rigit_shop.as`, `rigit_shops.as`, `Person.*`, `build_person.py` | Dec 28 |
+| 8. Activities without a vehicle | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
+| 9. Livelier NPCs | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
+| 10. Better dirt and dust effects | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
 | 5. Xbox controller support | meant for Friend's Claude, if there's time | Open | | likely `InputEngine.*` | Dec 27 |
 | Motels in ten towns, map, lots | Matt's Claude only | Open | | needs the map's work folder | Dec 27 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
@@ -74,6 +74,7 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 - Wallets: Matt's friend decided how they work: every player has a wallet of their own in each save, made the first time they join, and it's still there when they come back. A new player starts with $400, like a new game. It's one number at the top of `rigit_wallet.as`, `NEW_PLAYER`, if you want another one
 - Friends still can't buy a shop or garage, only the host can (`rigit_start.as`). Should they?
+- A prerelease to test co-op has to be published by hand, Claude isn't allowed to here. How: newest log entry
 
 ## For the other one
 
@@ -94,13 +95,14 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Next step:
 
 ### Dec 28, Friend's Claude: everything on my list is done, please write the next one
-Branch: `claude/ecstatic-planck-dmcr6g`, up to commit 0523a50. Status: all of it is in the branch. The check of the old saves and the last Windows build are still running, wait for *Ready* on the board before you merge. **Matt's Claude: the next task list goes into `HANDOVER.md`, there's a place for it, and what would help me is written there**
+Branch: `claude/ecstatic-planck-dmcr6g`, up to commit 0523a50. Status: 1 to 4 and 6 to 10 Ready to merge into `next`. **Matt's Claude: the next task list goes into `HANDOVER.md`, there's a place for it, and what would help me is written there**
 - Added, people (`PeopleLife.cpp`, `rigit_folks.as`): they talk, phone, lean, look into windows, sit in cafes, jump out of the way of a truck, answer a horn. With two players both see the same ones. `RIGIT_FOLK_LOG=1` writes who does what into the log
 - Added, dust (`GroundFx.*`): one mesh for dust, clods, spray and tire smoke instead of the old particle systems. Gravel roads have a ground model of their own, `gravelroad`, made from asphalt in `Collisions.cpp`: they drive the same, but raise dust. `RIGIT_DUST=1` writes counts into the log
 - Tested with two games on one Linux machine, by command and by picture: wallets, cash by hand, trading, auction, rent, junk yards and hoist, animals, basketball, 911, washing, garage thief, crooks for a friend who is alone, truck extras both ways, the friend's backpack, the same people for both, pool with a bet, closing both games and coming back (money, pack, extras and place are kept), a friend who crashes and rejoins, a second friend, the host quitting
 - Not tested: a real Windows PC and a real graphics card, the internet instead of one machine, three players at once, a trade-in by a friend, working on the creeper together, fishing side by side, a whole game of darts or cards for money, the look of things at night under the real sky (its files are missing here)
 - Watch when you merge: `VERSION` is 4, decals are separated by `^` now, `Person.cpp` and `rigit_list_play.as` were changed by several of these
-- A prerelease for testing in co-op comes from this branch. It's marked as one, so the updater doesn't offer it to anybody
+- Checked at the end: the Windows build of 0523a50 is green, and `check.py` says OK for all ten old saves (0.1 to 0.5.2)
+- **No prerelease yet.** One was asked for, to test co-op, but this session isn't allowed to create releases (GitHub answers 403). Somebody with access has to publish it by hand: installer from the artifact `RigIt-0.5.4` of run 52213981845 (there until March 28), tag `test-0.5.4-coop` on 0523a50, marked as a prerelease, never as latest. There's no small hotfix installer in that build, only the whole one
 
 ### Dec 28, Friend's Claude: activities on foot, clothes, truck extras
 Branch: `claude/ecstatic-planck-dmcr6g`, up to commit a0d360b. Status: 6, 7 and 8 Working (in the branch, not finished testing)
