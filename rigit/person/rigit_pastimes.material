@@ -1,0 +1,56 @@
+// tools/person/build_pastimes.py
+material rigit_pt_sand
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.740 0.650 0.470
+      diffuse 0.740 0.650 0.470
+    }
+  }
+}
+material rigit_pt_soil
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.270 0.190 0.120
+      diffuse 0.270 0.190 0.120
+    }
+  }
+}
+material rigit_pt_plank
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.450 0.350 0.240
+      diffuse 0.450 0.350 0.240
+    }
+  }
+}
+material rigit_pt_shoe1
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.300 0.370 0.460
+      diffuse 0.300 0.370 0.460
+    }
+  }
+}
+material rigit_pt_shoe2
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.660 0.330 0.150
+      diffuse 0.660 0.330 0.150
+    }
+  }
+}
