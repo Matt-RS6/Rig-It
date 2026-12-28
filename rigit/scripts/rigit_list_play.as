@@ -7,6 +7,7 @@
 #include "rigit_trouble.as"
 #include "rigit_hoops.as"
 #include "rigit_paths.as"
+#include "rigit_folks.as"     // what people in the street say
 
 void listPlay()
 {
@@ -18,4 +19,5 @@ void listPlay()
     plug(Trouble());
     plug(Hoops());
     plug(Paths());
+    plug(Folks());
 }
