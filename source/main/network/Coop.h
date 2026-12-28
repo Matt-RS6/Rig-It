@@ -37,7 +37,7 @@ public:
     /// Somebody else in the game
     struct Body
     {
-        std::string name, look, look_set; bool known = false; Pose now = {}, before = {}; float since = 0.f, face = 0.f;
+        std::string name, look, look_set, tool; bool known = false; Pose now = {}, before = {}; float since = 0.f, face = 0.f;
         Ogre::Vector3 there = Ogre::Vector3::ZERO, speed = Ogre::Vector3::ZERO; std::unique_ptr<Person> person;
     };
 
@@ -72,6 +72,7 @@ public:
     std::vector<int> Others() const;
     Body const* BodyAt(int i) const;                                    //!< i: as in Others()
     void        SetLook(int id, std::string const& look) { m_bodies[id].look = look; }
+    void        SetTool(int id, std::string const& mesh) { m_bodies[id].tool = mesh; }        //!< What he has in his hand
     void        Share(int key, int actor);                              //!< a vehicle all of you have
     bool        IsMine(int key) const;                                  //!< this side works out how that vehicle moves
     void        Claim(int key);                                         //!< from now on this side does

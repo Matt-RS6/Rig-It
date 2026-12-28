@@ -704,6 +704,7 @@ void GameScript::coopSendTo(int id, std::string const& t) { App::GetCoop()->Send
 void GameScript::coopPassOn(int from, std::string const& t) { App::GetCoop()->SendText(t, -1, from); }
 Ogre::Vector3 GameScript::coopFriendAt(int i) { Coop::Body const* b = App::GetCoop()->BodyAt(i); return b ? b->there : Ogre::Vector3::ZERO; }
 void GameScript::coopFriendLook(int id, std::string const& l) { App::GetCoop()->SetLook(id, l); }
+void GameScript::coopFriendTool(int id, std::string const& mesh) { App::GetCoop()->SetTool(id, mesh); }
 void GameScript::coopSit(bool on, const Ogre::Vector3& h, float f) { Coop& c = *App::GetCoop(); c.SetSeat(on ? 3 : 0, h, f); }
 std::string GameScript::coopCode() { Coop& c = *App::GetCoop(); return c.GetCode(); }
 std::string GameScript::coopNote() { Coop& c = *App::GetCoop(); return c.GetNote(); }

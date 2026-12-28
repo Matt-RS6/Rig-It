@@ -444,6 +444,7 @@ public:
     void coopPassOn(int from, std::string const& t);
     Ogre::Vector3 coopFriendAt(int i);
     void coopFriendLook(int id, std::string const& l);
+    void coopFriendTool(int id, std::string const& mesh);
     void coopSit(bool on, const Ogre::Vector3& h, float f);
     std::string coopCode();
     std::string coopNote();

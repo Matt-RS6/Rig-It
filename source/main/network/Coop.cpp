@@ -362,7 +362,7 @@ void Coop::DrawFriend(float dt)
     }
     for (auto& e : m_bodies)
     {
-        Body& b = e.second; if (!b.known) { b.person.reset(); continue; } if (!b.person) { b.person.reset(new Person("rigit_partner" + TOSTRING(e.first))); b.look_set.clear(); } if (b.look_set != b.look && !b.look.empty()) { b.look_set = b.look; b.person->SetLook(b.look); } if (b.look_set.empty()) { b.person->SetLook(me->getLook()); b.look_set = "?"; }
+        Body& b = e.second; if (!b.known) { b.person.reset(); continue; } if (!b.person) { b.person.reset(new Person("rigit_partner" + TOSTRING(e.first))); b.look_set.clear(); } if (b.look_set != b.look && !b.look.empty()) { b.look_set = b.look; b.person->SetLook(b.look); } if (b.look_set.empty()) { b.person->SetLook(me->getLook()); b.look_set = "?"; } b.person->SetTool(b.tool);
         Person::Moment w; bool show = true; const int mode = b.now.mode; ActorPtr shared = mode == 1 || mode == 2 || mode == 4 ? this->CarOf(b.now.car) : ActorPtr(); g = shared ? this->Bench(b.now.car) : nullptr; if (g) g->CalculateDriverPos(seat, turn);
         if ((mode == 1 || mode == 2 || mode == 4) && g)
         {

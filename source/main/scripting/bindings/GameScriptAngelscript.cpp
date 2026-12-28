@@ -238,6 +238,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "void coopPassOn(int, const string &in)", asMETHOD(GameScript, coopPassOn), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 coopFriendAt(int)", asMETHOD(GameScript, coopFriendAt), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coopFriendLook(int, const string &in)", asMETHOD(GameScript, coopFriendLook), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void coopFriendTool(int, const string &in)", asMETHOD(GameScript, coopFriendTool), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coopSit(bool, vector3 &in, float)", asMETHOD(GameScript, coopSit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string coopCode()", asMETHOD(GameScript, coopCode), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string coopNote()", asMETHOD(GameScript, coopNote), asCALL_THISCALL); ROR_ASSERT(result >= 0);
