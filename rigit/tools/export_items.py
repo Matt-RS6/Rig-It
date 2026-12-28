@@ -4,7 +4,7 @@ scripts/rigit_item_defs.as with each one's shape, size and weight (see source/ma
 Also writes scripts/rigit_parts_data.as: where each part sits on the truck."""
 import os, sys, shutil, subprocess, math, xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__)); C = os.path.join(HERE, '..', 'content')
-PK = os.path.join(C, 'pickup'); IT = os.path.join(HERE, '..', 'items'); os.makedirs(IT, exist_ok=True); [os.remove(os.path.join(IT, f)) for f in os.listdir(IT) if not f.startswith('rigit_car')]      # the cars come from tools/traffic
+PK = os.path.join(C, 'pickup'); IT = os.path.join(HERE, '..', 'items'); os.makedirs(IT, exist_ok=True); [os.remove(os.path.join(IT, f)) for f in os.listdir(IT) if not f.startswith(('rigit_car', 'rigit_custom'))]      # the cars come from tools/traffic, rigit_custom from build_custom.py
 
 def load_mesh(name, folder=None):
     p = '/tmp/_m.xml'; subprocess.run(['OgreXMLConverter', '-q', '-log', '/tmp/ogx.log', os.path.join(folder or PK, name), p], check=True)

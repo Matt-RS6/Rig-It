@@ -1,0 +1,849 @@
+// Written by rigit/tools/build_custom.py
+material rigit_custom_black
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.05 0.05 0.055
+      diffuse 0.05 0.05 0.055
+      specular 0.25 0.25 0.25 30
+    }
+  }
+}
+material rigit_custom_steel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.55 0.56 0.58
+      diffuse 0.55 0.56 0.58
+      specular 0.5 0.5 0.5 30
+    }
+  }
+}
+material rigit_custom_grip
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.13 0.13 0.14
+      diffuse 0.13 0.13 0.14
+      specular 0.2 0.2 0.2 30
+    }
+  }
+}
+material rigit_custom_lens
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.42 0.45 0.48
+      diffuse 0.42 0.45 0.48
+      specular 0.9 0.9 0.9 60
+    }
+  }
+}
+material rigit_custom_amber
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.52 0.24 0.03
+      diffuse 0.52 0.24 0.03
+      specular 0.6 0.6 0.6 40
+    }
+  }
+}
+material rigit_custom_white
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 1 1
+    }
+  }
+}
+material rigit_custom_warm
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.95 0.80
+    }
+  }
+}
+material rigit_custom_orange
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 0.56 0.10
+    }
+  }
+}
+material rigit_custom_tube
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1 1 1
+    }
+  }
+}
+material rigit_custom_rim_1
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.8 0.8 0.8 48
+      texture_unit
+      {
+        texture rigit_custom_rim_1.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_2
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.6 0.6 0.6 48
+      texture_unit
+      {
+        texture rigit_custom_rim_2.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_3
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.4 0.4 0.4 48
+      texture_unit
+      {
+        texture rigit_custom_rim_3.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_4
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.6 0.6 0.6 48
+      texture_unit
+      {
+        texture rigit_custom_rim_4.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_5
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.8 0.8 0.8 48
+      texture_unit
+      {
+        texture rigit_custom_rim_5.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_6
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.5 0.5 0.5 48
+      texture_unit
+      {
+        texture rigit_custom_rim_6.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_7
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.5 0.5 0.5 48
+      texture_unit
+      {
+        texture rigit_custom_rim_7.png
+      }
+    }
+  }
+}
+material rigit_custom_rim_8
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 1.0 1.0 1.0 48
+      texture_unit
+      {
+        texture rigit_custom_rim_8.png
+      }
+    }
+  }
+}
+material rigit_custom_glass_1
+{
+  technique
+  {
+    pass
+    {
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_custom_tint_1.png
+      }
+    }
+  }
+}
+material rigit_custom_glass_2
+{
+  technique
+  {
+    pass
+    {
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_custom_tint_2.png
+      }
+    }
+  }
+}
+material rigit_custom_glass_3
+{
+  technique
+  {
+    pass
+    {
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_custom_tint_3.png
+      }
+    }
+  }
+}
+material rigit_custom_glass_4
+{
+  technique
+  {
+    pass
+    {
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+      texture_unit
+      {
+        texture rigit_custom_tint_4.png
+      }
+    }
+  }
+}
+material rigit_custom_tube_1
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.957 0.968 1.000
+    }
+  }
+}
+material rigit_custom_pool_1
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_1.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_1.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_1.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_2
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1.000 0.502 0.489
+    }
+  }
+}
+material rigit_custom_pool_2
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_2.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_2.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_2.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_3
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1.000 0.692 0.472
+    }
+  }
+}
+material rigit_custom_pool_3
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_3.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_3.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_3.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_4
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.515 1.000 0.579
+    }
+  }
+}
+material rigit_custom_pool_4
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_4.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_4.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_4.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_5
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.450 0.957 0.914
+    }
+  }
+}
+material rigit_custom_pool_5
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_5.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_5.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_5.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_6
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.493 0.601 1.000
+    }
+  }
+}
+material rigit_custom_pool_6
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_6.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_6.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_6.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_7
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0.774 0.515 1.000
+    }
+  }
+}
+material rigit_custom_pool_7
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_7.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_7.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_7.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+material rigit_custom_tube_8
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 1.000 0.536 0.817
+    }
+  }
+}
+material rigit_custom_pool_8
+{
+  receive_shadows off
+  technique
+  {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_8.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_8.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend src_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_custom_glow_8.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
