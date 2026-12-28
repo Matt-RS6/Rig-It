@@ -120,9 +120,8 @@ GfxWater::~GfxWater()
         m_waterplane_vert_buf_local = nullptr;
     }
 
-    Ogre::MeshManager::getSingleton().remove("ReflectPlane");
-    Ogre::MeshManager::getSingleton().remove("BottomPlane");
-    Ogre::MeshManager::getSingleton().remove("WaterPlane");
+    for (const char* name : { "ReflectPlane", "BottomPlane", "WaterPlane" })      // not every kind of water makes all of them, and a strict OGRE minds
+        if (Ogre::MeshPtr mesh = Ogre::MeshManager::getSingleton().getByName(name)) Ogre::MeshManager::getSingleton().remove(mesh);
 }
 
 void GfxWater::PrepareWater()
