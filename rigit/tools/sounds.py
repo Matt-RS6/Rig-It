@@ -347,6 +347,26 @@ def hallway():
     n = int(1.1*SR); q = np.arange(n)/SR; e = np.minimum(1, q/.12)*np.minimum(1, (1.1-q)/.2); x = filt(r.normal(0, 1, n), bp(220, 1600, 1)); y = np.sin(2*np.pi*96*q)*.5; a = e*(x/np.std(x)+y); at(a, click(r, 3.4, .3, ((130,.05,1),(410,.03,.6)), .5), int(.0)); at(a, click(r, 4., .3, ((110,.06,1),(350,.03,.6)), .5), .93); save('rigit_lift_door', a, .4)
     a = np.zeros(int(.9*SR)); [at(a, click(r, g, .4, ((190,.03,1),(420,.02,.8),(900,.01,.35)), .5, (200, 2500), .008), w) for g, w in ((1.,0),(.85,.17),(1.,.35))]; save('rigit_knock', a, .6)
 
+def horns():
+    """The other horns the shop fits, see scripts/rigit_custom.as. All of them go round for as long as the button is held"""
+    pipe = lambda f, t, bright=1.: sum(k**-.55*np.exp(-(f*k/(2600*bright))**1.3)*np.sin(2*np.pi*f*k*t+.7*k*k) for k in range(1, int(7000/f)))       # a trumpet: a long row of overtones
+    def chord(name, F, sec, bright, rms):
+        r = seed(name); N = int(sec*SR); t = np.arange(N)/SR; a = np.zeros(N)
+        for f in F: f = round(f*sec)/sec; x = pipe(f, t, bright); a += x/np.std(x)*(1+.05*np.sin(2*np.pi*round(5*sec)/sec*t+f))
+        air = filt(r.normal(0, 1, N), bp(900, 6000, 1)); a = np.tanh(a/np.std(a)*.9+air/np.std(air)*.10); save(name, filt(a, bp(120, 6500, 1)), rms=rms)
+    chord('rigit_horn_air', (370, 466.2), 1., 1.15, .23); chord('rigit_horn_rig', (138.6, 174.6, 220, 277.2), 2., .8, .24)
+    N = int(1.45*SR); t = np.arange(N)/SR; f = np.interp(t, (0,.10,.24,.42,.62,.80,.98,1.10,1.45), (150,250,285,430,560,470,330,250,190)); g = np.interp(t, (0,.05,.30,.36,.60,.95,1.12,1.20,1.45), (0,.8,.75,.95,1.,.8,.55,0,0)); ph = 2*np.pi*np.cumsum(f)/SR           # ahooga: a toothed wheel rattling a plate, wound up by hand
+    a = np.zeros(N)
+    for k in range(1, 16): a += k**-.35*np.exp(-(f*k/3400)**2)*np.sin(ph*k+k*k*.9)
+    a = np.tanh(a*.8)*(1+.30*np.sign(np.sin(ph/8))); a = filt(a*g, lambda q: peak(1150, 3, 2.2)(q)*bp(260, 4200, 1)(q)); save('rigit_horn_ahooga', a, rms=.17)
+    beat = .125; C, D, E_, F_, A_ = 523.25, 587.33, 659.26, 698.46, 880.; tune = [(C,1),(C,1),(C,1),(F_,2),(A_,2)]*2+[(0,1),(F_,1),(F_,1),(E_,1),(E_,1),(D,1),(D,1),(C,3),(0,3)]        # La Cucaracha, an old song that belongs to nobody
+    a = np.zeros(int(sum(n for _, n in tune)*beat*SR)+1); at_ = 0
+    for q, n in tune:
+        m = int(n*beat*SR)
+        if q: t = np.arange(int(m-.018*SR))/SR; x = pipe(q, t-.00024*(1-np.exp(-t/.02)), 1.1)+.55*pipe(q*1.004, t, .9); a[at_:at_+len(t)] += x/np.std(x)*np.minimum(1, t/.008)*np.minimum(1, (t[-1]-t)/.012)
+        at_ += m
+    save('rigit_horn_cucaracha', filt(np.tanh(a*.8), bp(260, 6500, 1)), rms=.17)
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'horns'): g[f]()

@@ -24,6 +24,8 @@ t('rigit/wind', 'trigger_source always_on', 'pitch_source air_speed_knots', 'pit
 t('rigit/skid', 'trigger_source screetch', 'gain_source screetch', 'gain_factors 0 0.55', 'sound unpitched rigit_skid.wav')
 t('rigit/crash', 'trigger_source break', 'gain_source break', 'gain_factors 0.35 0.002', 'start_sound unpitched rigit_crash.wav')
 t('rigit/horn', 'trigger_source horn', 'sound unpitched rigit_horn.wav')
+for n in 'air rig ahooga cucaracha'.split(): t(f'rigit/horn_{n}', 'trigger_source horn', f'sound unpitched rigit_horn_{n}.wav')        # from the shop, one takes the place of rigit/horn; heard while choosing: tryhorn_
+for n in 'stock air rig ahooga cucaracha'.split(): t(f'rigit/tryhorn_{n}', 'trigger_source repair', 'near 8', f'start_sound unpitched rigit_horn{"" if n == "stock" else "_"+n}.wav')
 t('rigit/shift', 'trigger_source shift', 'gain_source none', 'start_sound unpitched rigit_shift.wav')
 t('rigit/grind', 'trigger_source gear_slide', 'gain_source none', 'start_sound unpitched rigit_grind.wav')
 one = [f'step_{g}_{v}' for g in ('hard','dirt','grass','metal') for v in range(4)]+'phone_buzz splash_small bear coyotes phone_shutter phone_ring jack fw_launch fw_crackle beep_low beep_high jump land pick drop_light drop_can drop_metal drop_heavy drop_tyre part_off part_on hiss tire_pop can_shake door_open door_shut hood_open hood_shut gate_open gate_shut hatch_open hatch_shut bed_down bed_up slide_open slide_shut cash click switch keys_up lift_on lift_off gun shotgun gun_click gun_pump gun_load cuffs swing thump clang lift_bell lift_door knock'.split()

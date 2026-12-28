@@ -839,6 +839,65 @@ rigit/horn
 	sound unpitched rigit_horn.wav
 }
 
+rigit/horn_air
+{
+	trigger_source horn
+	sound unpitched rigit_horn_air.wav
+}
+
+rigit/horn_rig
+{
+	trigger_source horn
+	sound unpitched rigit_horn_rig.wav
+}
+
+rigit/horn_ahooga
+{
+	trigger_source horn
+	sound unpitched rigit_horn_ahooga.wav
+}
+
+rigit/horn_cucaracha
+{
+	trigger_source horn
+	sound unpitched rigit_horn_cucaracha.wav
+}
+
+rigit/tryhorn_stock
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_horn.wav
+}
+
+rigit/tryhorn_air
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_horn_air.wav
+}
+
+rigit/tryhorn_rig
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_horn_rig.wav
+}
+
+rigit/tryhorn_ahooga
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_horn_ahooga.wav
+}
+
+rigit/tryhorn_cucaracha
+{
+	trigger_source repair
+	near 8
+	start_sound unpitched rigit_horn_cucaracha.wav
+}
+
 rigit/shift
 {
 	trigger_source shift
