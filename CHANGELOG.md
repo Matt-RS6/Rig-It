@@ -12,12 +12,18 @@
 - **On a test drive** the others see you drive
 - **Whoever signs a lease pays the rent,** and only he can move out or sell. The door is open to all of you. While a friend isn't there, his landlord waits
 - Friends from before this version keep their name in the trades and start with $400
+- **Junk yards:** the same wrecks for all of you, what one takes off is gone for everybody, and each pays for his own at the gate. The hoist is there for a friend who comes alone too
+- **Animals** are the same for all of you: what your friend scares runs, and what he hits lies there
+- **One basketball** for everybody at the hoop
+- You see what a friend has in his hand: the rod, a wrench, a bat
 
 ### Changed
-- What a dealer has stays the same for the whole day, also when you drive away and come back
+- What a dealer has stays the same for the whole day, also when you drive away and come back. So do the wrecks in a junk yard
 
 ### Fixed
 - The main menu no longer gives up when a picture is missing
+- Going back to the menu from a game could end in a crash
+- A lease a friend signed could vanish in a save that was begun on an older map
 
 All of you need this version to play together.
 
