@@ -12,6 +12,7 @@ int kindCost(string k) { int i = PACK_ID.find(k); if (i >= 0) return PACK_COST[i
 bool pocketThing(string k) { return k == "air_gauge" || k == "patch" || GEAR.find(k) >= 0; }
 bool toPocket(string k)
 {
+    if (loopsLeft() > 0 && barFree() < 0) { string h = k == "air_gauge" ? "gauge" : k, s = k == "patch" ? "patch|5" : isGun(k) ? k + "|" + gunHolds(k) + "|" + gunHolds(k) : h; bool has = k.findFirst("ammo_") == 0 || barFind(h) >= 0; for (uint i = 0; i < pack_.length() && !has; i++) has = barHead(pack_[i]) == h; if (!has) { pack_.insertLast(s); return true; } }      // pockets full: into a loop of the tool backpack
     if (GEAR.find(k) >= 0) return gearToPocket(k);
     int b = k == "patch" ? barFind("patch") : -1; if (b >= 0) { bar_[b] = "patch|" + (parseInt(barPart(bar_[b], 1)) + 5); return true; }
     if (k == "air_gauge" && barFind("gauge") >= 0) { bad("You have one already"); return false; } b = barFree(); if (b < 0) { bad("Your pockets are full"); return false; } bar_[b] = k == "patch" ? "patch|5" : "gauge"; return true;
