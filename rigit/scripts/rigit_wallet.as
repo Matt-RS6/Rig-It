@@ -8,7 +8,7 @@
 // he can end it. A friend who stands beside you can be handed cash.
 
 const float NEW_PLAYER = 400.f;                          // what somebody has on him who comes to a save for the first time: as much as after the tour
-const array<string> OWN = {"paths", "fish", "wild", "tavern", "hoops", "bench", "junk", "phone"};      // features that are about the player. Their save keys begin with their names
+const array<string> OWN = {"paths", "fish", "wild", "tavern", "hoops", "bench", "junk", "phone", "metal", "horseshoe"};      // features that are about the player. Their save keys begin with their names
 dictionary selfOf;                                       // host: a player's number in this session -> the one that stays the same
 
 /// Who a lease or a vehicle belongs to is written down like this: the friend's number, nothing for the host
