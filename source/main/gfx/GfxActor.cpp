@@ -67,11 +67,8 @@ RoR::GfxActor::GfxActor(ActorPtr actor, ActorSpawner* spawner, std::string ogre_
 {
     // Setup particles
     m_particles_drip   = App::GetGfxScene()->GetDustPool("drip");
-    m_particles_dust   = App::GetGfxScene()->GetDustPool("dust"); // Dust, water vapour, tyre smoke
-    m_particles_splash = App::GetGfxScene()->GetDustPool("splash");
     m_particles_ripple = App::GetGfxScene()->GetDustPool("ripple");
     m_particles_sparks = App::GetGfxScene()->GetDustPool("sparks");
-    m_particles_clump  = App::GetGfxScene()->GetDustPool("clump");
 }
 
 std::string WhereFrom(GfxActor* gfx_actor, const std::string& doing_what)
@@ -597,8 +594,10 @@ void RoR::GfxActor::UpdateParticles(float dt)
         water_height = App::GetGameContext()->GetTerrain()->getWater()->GetStaticWaterHeight();
     }
 
+    GroundFx& ground_fx = App::GetGfxScene()->GetGroundFx(); ground_fx.Vehicle(m_actor.GetRef(), m_gfx_nodes, dt); // Rig It: dust, clods, spray, tire smoke, chips
+
     // Rig It: steam from under the hood of an engine that's boiling
-    if (m_actor->ar_engine && m_actor->ar_engine->getCoolantTemp() > 116.f && m_actor->ar_engine->getCoolant() > 0.05f && m_particles_dust != nullptr)
+    if (m_actor->ar_engine && m_actor->ar_engine->getCoolantTemp() > 116.f && m_actor->ar_engine->getCoolant() > 0.05f)
     {
         const int at = m_actor->getNodeByName("en_T");
         m_steam_clock += dt * std::min(1.f, (m_actor->ar_engine->getCoolantTemp() - 116.f) / 8.f);
@@ -607,7 +606,7 @@ void RoR::GfxActor::UpdateParticles(float dt)
             m_steam_clock = 0.f;
             const node_t& n = m_actor->ar_nodes[at];
             const Ogre::Vector3 off(frand_11() * 0.35f, 0.15f, frand_11() * 0.35f);
-            m_particles_dust->allocVapour(n.AbsPosition + off, n.Velocity * 0.6f + Ogre::Vector3(0.f, 1.8f, 0.f), -5.f); // thicker and longer-lived than drying water
+            ground_fx.Steam(n.AbsPosition + off, n.Velocity * 0.6f + Ogre::Vector3(0.f, 1.8f, 0.f), 1.f); // thicker and longer-lived than drying water
         }
     }
 
@@ -638,9 +637,9 @@ void RoR::GfxActor::UpdateParticles(float dt)
                     {
                         m_particles_drip->allocDrip(n.AbsPosition, n.Velocity, nfx.nx_wet_time_sec); // Dripping water particles
                     }
-                    if (nfx.nx_is_hot && m_particles_dust != nullptr)
+                    if (nfx.nx_is_hot && frand() < dt * 12.f)
                     {
-                        m_particles_dust->allocVapour(n.AbsPosition, n.Velocity, nfx.nx_wet_time_sec); // Water vapour particles
+                        ground_fx.Steam(n.AbsPosition, n.Velocity * 0.5f, 0.6f - nfx.nx_wet_time_sec * 0.1f); // Water vapour particles
                     }
                 }
             }
@@ -651,10 +650,6 @@ void RoR::GfxActor::UpdateParticles(float dt)
         {
             if ((water_height - n.AbsPosition.y < 0.2f) && (n.Velocity.squaredLength() > 4.f))
             {
-                if (m_particles_splash)
-                {
-                    m_particles_splash->allocSplash(n.AbsPosition, n.Velocity);
-                }
                 if (m_particles_ripple)
                 {
                     m_particles_ripple->allocRipple(n.AbsPosition, n.Velocity);     
@@ -662,29 +657,14 @@ void RoR::GfxActor::UpdateParticles(float dt)
             }
         }
 
-        // Ground collision (dust, sparks, tyre smoke, clumps...)
+        // Ground collision (sparks and the screech of the tires. Rig It: the rest is in GroundFx)
         if (!nfx.nx_no_particles && n.nd_has_ground_contact && n.nd_last_collision_gm != nullptr)
         {
             switch (n.nd_last_collision_gm->fx_type)
             {
-            case Collisions::FX_DUSTY:
-                if (m_particles_dust != nullptr)
-                {
-                    m_particles_dust->malloc(n.AbsPosition, n.Velocity / 2.0, n.nd_last_collision_gm->fx_colour);
-                }
-                break;
-
-            case Collisions::FX_CLUMPY:
-                if (m_particles_clump != nullptr && n.Velocity.squaredLength() > 1.f)
-                {
-                    m_particles_clump->allocClump(n.AbsPosition, n.Velocity / 2.0, n.nd_last_collision_gm->fx_colour);
-                }
-                break;
-
             case Collisions::FX_HARD:
-                if (n.nd_tyre_node) // skidmarks and tyre smoke
+                if (n.nd_tyre_node)
                 {
-                    const float SMOKE_THRESHOLD = 8.f;
                     const float SCREECH_THRESHOLD = 5.f;
                     const float slipv = n.nd_last_collision_slip.length();
                     const float screech = std::min(slipv, n.nd_avg_collision_slip) - SCREECH_THRESHOLD;
@@ -692,10 +672,6 @@ void RoR::GfxActor::UpdateParticles(float dt)
                     {
                         SOUND_MODULATE(m_actor, SS_MOD_SCREETCH, screech / SCREECH_THRESHOLD);
                         SOUND_PLAY_ONCE(m_actor, SS_TRIG_SCREETCH);
-                    }
-                    if (m_particles_dust != nullptr && n.nd_avg_collision_slip > SMOKE_THRESHOLD)
-                    {
-                        m_particles_dust->allocSmoke(n.AbsPosition, n.Velocity);
                     }
                 }
                 else if (!nfx.nx_no_sparks) // Not a wheel => sparks

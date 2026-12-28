@@ -27,6 +27,7 @@
 #include "GfxScene.h"
 #include "Terrain.h"
 #include "GfxWater.h"
+#include "GroundFx.h"
 
 using namespace Ogre;
 using namespace RoR;
@@ -194,6 +195,7 @@ void DustPool::allocRipple(Vector3 pos, Vector3 vel)
 
 void DustPool::update()
 {
+    const ColourValue light = GroundFx::Daylight(); // Rig It: water doesn't shine at night
     for (int i = 0; i < allocated; i++)
     {
         if (!pss[i]->isAttached()) sns[i]->attachObject(pss[i]);
@@ -290,6 +292,8 @@ void DustPool::update()
             emit->setTimeToLive(vel * 0.04 / 0.1);
         }
 
+        if (types[i] == DUST_DRIP) col = ColourValue(0.8f, 0.85f, 0.9f);
+        if (types[i] != DUST_SPARKS) { const float a = col.a; col = col * light; col.saturate(); col.a = a; }
         emit->setColour(col);
     }
     for (int i = allocated; i < size; i++)

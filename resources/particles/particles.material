@@ -1,3 +1,27 @@
+// Rig It: everything of source/main/gfx/GroundFx, one picture and one draw call. Picture: rigit/tools/dust_sheet.py
+material rigit/GroundFx
+{
+	receive_shadows off
+	technique
+	{
+		pass
+		{
+			lighting off
+			scene_blend alpha_blend
+			alpha_rejection greater 1
+			depth_write off
+			cull_hardware none
+			cull_software none
+
+			texture_unit
+			{
+				texture rigit_dust.png
+				tex_address_mode clamp
+			}
+		}
+	}
+}
+
 material tracks/DustMat
 {
 	receive_shadows off

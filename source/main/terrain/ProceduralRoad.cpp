@@ -554,7 +554,7 @@ void ProceduralRoad::addQuad(Vector3 p1, Vector3 p2, Vector3 p3, Vector3 p4, Tex
     {
         ground_model_t* gm = App::GetGameContext()->GetTerrain()->GetCollisions()->getGroundModelByString("concrete");
         if (texfit == TextureFit::TEXFIT_ROAD || texfit == TextureFit::TEXFIT_ROADS1 || texfit == TextureFit::TEXFIT_ROADS2 || texfit == TextureFit::TEXFIT_ROADS3 || texfit == TextureFit::TEXFIT_ROADS4)
-            gm = App::GetGameContext()->GetTerrain()->GetCollisions()->getGroundModelByString("asphalt");
+            gm = App::GetGameContext()->GetTerrain()->GetCollisions()->getGroundModelByString((paint & 15) == 8 ? "gravelroad" : "asphalt"); // Rig It: the one that raises dust
         addCollisionQuad(p1, p2, p3, p4, gm, flip);
     }
     tricount += 2;
