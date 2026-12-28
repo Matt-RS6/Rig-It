@@ -600,8 +600,7 @@ void GameMainMenu::DrawNoticeBox()
         ImGuiWindowFlags_NoInputs;
     if (ImGui::Begin(_LC("MainMenu", "Notice box"), nullptr, flags))
     {
-        ImGui::Image(reinterpret_cast<ImTextureID>(tex->getHandle()), ImVec2(16, 16));
-        ImGui::SameLine();
+        if (tex) { ImGui::Image(reinterpret_cast<ImTextureID>(tex->getHandle()), ImVec2(16, 16)); ImGui::SameLine(); }
         ImGui::Text("%s", cache_ntc.c_str());
         ImGui::End();
     }

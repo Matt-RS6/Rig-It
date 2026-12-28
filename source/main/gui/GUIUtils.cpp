@@ -373,8 +373,10 @@ Ogre::TexturePtr RoR::FetchIcon(const char* name)
 {
     try
     {
+        // Rig It: most of them are in the other group, and not every OGRE looks there by itself
+        const char* group = Ogre::ResourceGroupManager::getSingleton().resourceExists("FlagsRG", name) ? "FlagsRG" : "IconsRG";
         Ogre::TexturePtr tex = Ogre::static_pointer_cast<Ogre::Texture>(
-            Ogre::TextureManager::getSingleton().createOrRetrieve(name, "FlagsRG").first);
+            Ogre::TextureManager::getSingleton().createOrRetrieve(name, group).first);
         
         // Load the texture now to catch FileNotFoundException early. This is more efficient than
         // lazy loading because: (1) the texture will be loaded on first use anyway, and
