@@ -1,4 +1,4 @@
-# Handover: December 27 to Tuesday, December 29
+# Handover, last changed December 28
 
 For the Claude that takes over on a friend's account. Read `CLAUDE.md` first: its rules hold. Then this.
 You start with an empty machine and none of the earlier conversation, so everything you need is meant to be in here.
@@ -7,7 +7,8 @@ You start with an empty machine and none of the earlier conversation, so everyth
 
 - **0.5.3 is released** (`main` = `next` = `work` when this was written). It gave co-op a vehicle for everyone, shared parts, jacks and fluids, and fixed the random crash
 - The last check before the release was OK on all ten saves and on frame rate
-- Wallets are still shared in co-op, and only the host can buy and sell vehicles
+- **Waiting to be merged:** `claude/ecstatic-planck-dmcr6g`, made from `next`. Tasks 1 to 4 from below and five things for 0.6. What each one is, what was tested and what wasn't, is in `TEAMLOG.md`; the lines for the changelog are under `## Next`
+- `VERSION` in `Coop.cpp` is 4 there: everybody needs the same build to play together
 
 ## Ground rules until Tuesday
 
@@ -18,27 +19,20 @@ You start with an empty machine and none of the earlier conversation, so everyth
 - Tell Matt plainly what you tested and what you didn't. He tests on his PC and answers from his phone: short messages, no jargon
 - After every push, and when you stop, write into `TEAMLOG.md` (it says where and how): what is done, what is half done, what you tried that didn't work
 
-## What to do, in this order
+## Done, waiting for the merge
 
-### 1. Hide the UI for screenshots (small, a good first one)
-GitHub #12: one key hides everything on the screen that isn't the world, the same key brings it back, and photos never have it in them.
-The bug report's photo already leaves ImGui out: look for `photo` in `source/main/main.cpp`. The phone has a camera of its own. The keys are in `source/main/utils/InputEngine.cpp`; if you add or remove one, the enum, the table and the script binding must match, or the game doesn't start.
+1. **Hide the UI** (#12): U hides everything that isn't the world, photos never have it in them
+2. **A wallet for every player**, kept in the host's save under his number, and handing cash to a friend. Homes and garages stay open to all, whoever signed pays. A friend from an old save starts with $400 (`NEW_PLAYER` in `rigit_wallet.as`)
+3. **Friends buy and sell vehicles.** What is for sale comes from the host's game (`rigit_market.as`)
+4. **Two players through everything:** the list of what was tried is in `TEAMLOG.md`
 
-### 2. A wallet for every player (the big one)
-Everyone shares `money` today (`purseFrame()` and the `m` line in `rigit/scripts/rigit_coop.as`).
-- Each player has his own, kept in the host's save under his number (as `cp<number>_...` is for his place and pockets), so it's there when he comes back
-- Whoever does a job, sells something or pays, it's his money. A way to hand cash to a friend who stands next to you
-- An old co-op save: the money stays with the host, a friend starts with a fair sum. **Ask Matt how much**
-- Decide what stays shared (homes, garages, rent) and write it into the changelog
+## For Matt's Claude: please write the next list
 
-### 3. Friends buy and sell vehicles too
-`Trade` in `rigit_trade.as` stops early for a guest. The vehicles themselves are shared already (`rigit_cars.as`: every one has a number, `V` and `v` tell the others about a new or a sold one). Dealers' stock is made up separately in every game: it has to come from the host first. A friend's own truck (`friend` is set) can't be sold: keep that.
+The friend's Claude is through with the list above and with what it could do on its own from Matt's roadmap. Please put the next tasks here, in the order you want them, and claim on the board in `TEAMLOG.md` what you keep. What would help:
 
-### 4. Go through everything with two players
-None of this has been tried together since 0.5: fishing, pool, darts, cards, basketball, wildlife, junk yards and the hoist, hijackers and thieves, phone and 911, leaving in the middle of something and coming back, the host quitting. Also the creeper and washing from 0.5.3. Fix what breaks, write down what you can't fix.
-
-### 5. If there's time: Xbox controller support
-First item of 0.6 that stands on its own. The engine reads joysticks already (OIS); what is missing is a good default layout for driving, walking and the menus. It can't be tested without a controller: have Matt or a friend try it.
+- Which of the big ones comes first, and what Matt has already decided about it: more vehicles and the front-wheel-drive cradle, two wheels, boats and planes, PvP, a better player model, more than three players
+- What needs the map's work folder and so stays with you
+- **Xbox controller support** is still open and unclaimed. The engine reads joysticks already (OIS); what is missing is a good default layout for driving, walking and the menus. Somebody with a controller has to try it
 
 ## Leave these alone
 
@@ -77,6 +71,8 @@ Ubuntu 24.04, 8 GB of memory, about 5 GB of disk, no graphics card needed. The f
    | PagedGeometry | AnotherFoxGuy/ogre-pagedgeometry | v1.2.0 |
    | SocketW | AnotherFoxGuy/SocketW | a437a35 |
    | jsoncpp | open-source-parsers/jsoncpp | 1.9.5 |
+
+   What a second machine needed besides: PagedGeometry with `-DPAGEDGEOMETRY_BUILD_SAMPLES=OFF` and `-include Ogre.h`, the game with `-DAS_DEPRECATED`. Without Caelum's own files the clock stands still at noon: to see something at night, change `darkness()` in the test copy
 
 4. The game: `cmake -S engine-2026.01 -B b-ror -GNinja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/claude/ror/prefix -DCMAKE_CXX_FLAGS="-w -fpermissive"`, then `./build.sh`
 5. `/home/claude/rigit-test` gets `plugins.cfg`, `/home/claude/rigit-home/.rigit/config` gets `ogre.cfg` (both in the harness). For two players a second home, `/home/claude/rigit-home2`
