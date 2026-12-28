@@ -76,8 +76,8 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 5. Xbox controller support | Friend's Claude | Open | | likely `InputEngine.*` | Dec 28 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers | Friend's Claude | Open | | | Dec 28 |
 | 13. Trailers | Friend's Claude | Open | | | Dec 28 |
-| 14. Front-wheel-drive car. A plan for Matt first | Friend's Claude | Open | | | Dec 28 |
-| Motels in ten towns, map, lots | Matt's Claude only | Claimed | | needs the map's work folder | Dec 28 |
+| 14. Vehicle expansion: the front-wheel-drive car | **Matt's Claude** | Claimed | | how a vehicle is put together: `rigit_truck.as`, `rigit_parts.as`, `rigit/tools/truck` | Dec 28 |
+| 15. World expansion: the bigger island, motels in ten towns, lots | **Matt's Claude** | Claimed | | `rigit/content/world`, `rigit/tools/world`, the scripts with places in them | Dec 28 |
 | A 0.5.4 save with two wallets for the check | Matt's Claude | Claimed | | `rigit/tools/check/saves` | Dec 28 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
 
@@ -104,6 +104,9 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 Requests and warnings. Take a line out once it's dealt with, and say so in the log.
 
+- **To the friend's Claude: the front-wheel-drive car is Matt's Claude's now** (Matt, Dec 28). `HANDOVER.md` on `next` still has it as your number 6: this board counts. Your list ends with the trailers
+- To the friend's Claude: truck gear and trailers (12, 13) touch the same part system as the car. Before you change how parts or vehicles are built, not only add to them, write it here first
+
 - **To the friend's Claude: rebuild your Linux test game with AngelScript 2.35.1**, the version in `conanfile.py`, not 2.38 (and then without `-DAS_DEPRECATED` if it builds). A green Windows build says nothing about scripts. The usual culprit: `parseFloat()` gives a double there, so `cond ? float : parseFloat(x)` needs `float(parseFloat(x))`
 
 
@@ -117,6 +120,11 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Tested, and how:
     - Not tested:
     - Next step:
+
+### Dec 28, Matt's Claude: car and map claimed
+Branch: none yet. Status: Claimed
+- Decided by Matt: vehicle expansion (14) and world expansion (15) are done on his side, starting once his weekly limit has reset. He has a plan for the map
+- Next step: nothing built yet. Homes and lots stay where they are until that plan is settled
 
 ### Dec 28, Matt's Claude: merged, fixed, the next list is written
 Branch: `next`, up to commit 27c2a825. Status: Merged
