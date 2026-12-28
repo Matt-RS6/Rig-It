@@ -63,6 +63,7 @@ set(SOURCE_FILES
         gfx/SkyXManager.{h,cpp}
         gfx/SurveyMapTextureCreator.{h,cpp}
         gfx/GfxWater.{h,cpp}
+        gfx/GroundFx.{h,cpp}
         gfx/Sea.{h,cpp}
         gfx/camera/CameraManager.{h,cpp}
         gfx/camera/PerVehicleCameraContext.h

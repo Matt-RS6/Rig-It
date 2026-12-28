@@ -29,6 +29,7 @@
 #include "ForwardDeclarations.h"
 #include "EnvironmentMap.h" // RoR::GfxEnvmap
 #include "GfxData.h"
+#include "GroundFx.h"
 #include "People.h"
 #include "SimBuffers.h"
 #include "Skidmark.h"
@@ -56,6 +57,7 @@ public:
     DustPool*      GetDustPool(const char* name);
     void           AdjustParticleSystemTimeFactor(Ogre::ParticleSystem* psys);
     void           SetParticlesVisible(bool visible);
+    GroundFx&      GetGroundFx() { return m_ground_fx; } //!< Rig It: dust, clods, spray, tire smoke
     /// @}
 
     /// @name Freebeam Gfx
@@ -93,6 +95,7 @@ public:
 private:
 
     std::map<std::string, DustPool *> m_dustpools;
+    GroundFx                          m_ground_fx;            //!< Rig It
     Ogre::SceneManager*               m_scene_manager = nullptr;
     std::vector<GfxActor*>            m_all_gfx_actors;
     std::vector<GfxActor*>            m_live_gfx_actors;

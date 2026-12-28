@@ -52,12 +52,11 @@ using namespace RoR;
 void GfxScene::CreateDustPools()
 {
     ROR_ASSERT(m_dustpools.size() == 0);
-    m_dustpools["dust"]   = new DustPool(m_scene_manager, "tracks/Dust",   20);
-    m_dustpools["clump"]  = new DustPool(m_scene_manager, "tracks/Clump",  20);
     m_dustpools["sparks"] = new DustPool(m_scene_manager, "tracks/Sparks", 10);
     m_dustpools["drip"]   = new DustPool(m_scene_manager, "tracks/Drip",   50);
     m_dustpools["splash"] = new DustPool(m_scene_manager, "tracks/Splash", 20);
     m_dustpools["ripple"] = new DustPool(m_scene_manager, "tracks/Ripple", 20);
+    m_ground_fx.Load(m_scene_manager); // Rig It: dust, clods, spray and tire smoke come from there, not out of 60 particle systems
 }
 
 void GfxScene::ClearScene()
@@ -69,6 +68,7 @@ void GfxScene::ClearScene()
         delete itor.second;
     }
     m_dustpools.clear();
+    m_ground_fx.Clear();
 
     // Delete game elements
     m_all_gfx_actors.clear();
@@ -126,6 +126,7 @@ void GfxScene::UpdateScene(float dt)
     }
 
     // Particles
+    m_ground_fx.Hide(); // Rig It: not in the reflections on the paint
     if (App::gfx_particles_mode->getInt() == 1)
     {
         // Generate particles as needed
@@ -140,6 +141,7 @@ void GfxScene::UpdateScene(float dt)
         {
             itor.second->update();
         }
+        m_ground_fx.Update(dt);
     }
 
     // Realtime reflections on player vehicle
@@ -248,6 +250,7 @@ void GfxScene::UpdateScene(float dt)
         a->UpdateCharacterInScene(dt);
     }
     m_people.Update(dt);
+    if (App::gfx_particles_mode->getInt() == 1 && !covered) m_ground_fx.Draw();
 
     if (player_gfx_actor != nullptr)
     {
@@ -285,6 +288,7 @@ void GfxScene::SetParticlesVisible(bool visible)
     {
         itor.second->setVisible(visible);
     }
+    if (!visible) m_ground_fx.Hide();
 }
 
 DustPool* GfxScene::GetDustPool(const char* name)

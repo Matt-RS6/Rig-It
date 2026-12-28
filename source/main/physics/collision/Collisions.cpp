@@ -134,6 +134,8 @@ Collisions::Collisions(Ogre::Vector3 terrn_size):
     loadDefaultModels();
     defaultgm = getGroundModelByString("concrete");
     defaultgroundgm = getGroundModelByString("gravel");
+    // Rig It: a gravel road drives like any road, but dust comes off it. From here and not from ground_models.cfg: a player has a copy of his own of that
+    if (ground_model_t* asphalt = getGroundModelByString("asphalt")) { ground_model_t& g = ground_models["gravelroad"]; g = *asphalt; strcpy(g.name, "gravelroad"); g.fx_type = FX_DUSTY; }
 
     hashtable_height.fill(std::numeric_limits<float>::min());
 }
