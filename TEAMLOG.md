@@ -44,14 +44,14 @@ From the top. Done: `[x]`, with the date and the link or commit behind it, and p
 
 **Round 1, from Dec 28**
 
-- [ ] **Publish the prerelease** `test-0.5.4-coop`. **Open, waits for Matt:** this session can't. GitHub answers 403 to creating a release, also as a draft, and the installer can't be downloaded here (Dec 28). Matt has a link that opens the page filled in, and does it in the browser. **The build has changed:**
+- [x] (Dec 28: not needed any more, Matt had 0.5.4 released to everybody instead) **Publish the prerelease** `test-0.5.4-coop`. How it went: this session can't. GitHub answers 403 to creating a release, also as a draft, and the installer can't be downloaded here (Dec 28). Matt has a link that opens the page filled in, and does it in the browser. **The build has changed:**
   - Not build 52213981845 (0523a50): its story doesn't start on Windows. Two script lines don't compile with the game's own AngelScript 2.35.1. My mistake, `HANDOVER.md` named 2.38, so the Linux tests ran on the wrong one
   - Use build **52303637321** of `next`, commit `27c2a825`: the same plus the fix, $800 for a new player, and the task list. Artifact `RigIt-0.5.4`, sha256 of the zip `da1fcc6f010d204318499294308fe7ad01d3c053f527ea7e90c7b862184fad21`
   - Afterwards `gh api repos/Matt-RS6/Rig-It/releases/latest --jq .tag_name` must still say `v0.5.3`
-- [ ] **Give Matt the link** to it. Open until it is published. Everybody who plays together needs this same build, and saves should be copied first
+- [x] (Dec 28, https://github.com/Matt-RS6/Rig-It/releases/tag/v0.5.4) **Give Matt the link** to it. Everybody who plays together needs this same build, and saves should be copied first
 - [x] (Dec 28, 211b5e92, `next` is now 27c2a825. Matt has read the new part of `CLAUDE.md` and is fine with it) **Merge `claude/ecstatic-planck-dmcr6g` into `next`,** without conflicts when this was written (`next` at 0c8beed0). Read "Watch when you merge" in the newest log entry. It has a new part for `CLAUDE.md` ("Team log"): show it to Matt first
 - [x] (Dec 28, 27c2a825, build 52303637321. `check.py` on AngelScript 2.35.1: OK for all ten saves and the frame rate) **Windows build of `next` green,** then set the rows on the board to *Merged*
-- [ ] **Not into `main`** before Matt has played it and says yes. Tick this when it's released, with the version
+- [x] (Dec 28, **released as 0.5.4**, f48101c4, on Matt's word and before a playtest) **Not into `main`** before Matt has played it and says yes. Tick this when it's released, with the version
 - [x] (Dec 28. **$800** for a new player, it's in `next`. **Friends may buy shops and garages too**, that is task 11) **Ask Matt** and write his answers here: Is $400 right for a new player's wallet? Should friends be able to buy shops and garages, or only the host?
 - [ ] **What broke in the test** goes under "For the other one", with what they did, who hosted, and the lines from `RoR.log` or `crash.txt`. The friend's Claude fixes it
 - [x] (Dec 28, tasks 11 to 14 and 5 on the board) **Write the next tasks** into `HANDOVER.md` on `next` (there's a place for them), and a row for each on the board here: *Open* for the friend's Claude, *Claimed* for what stays with Matt's
@@ -62,15 +62,15 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 
 | Task | Who | Status | Branch | Files | Updated |
 |---|---|---|---|---|---|
-| 1. Hide the UI for screenshots (#12) | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, f145d04 | `main.cpp`, `GUIManager.*`, `CVar.cpp`, `Application.*`, `rigit_bare.as` | Dec 28 |
-| 2. A wallet for every player, handing over cash | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
-| 3. Friends buy and sell vehicles | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
-| 4. Two-player test of everything in 0.5 | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_junk.as`, `rigit_crane.as`, `rigit_wild.as`, `rigit_hoops.as`, `rigit_coop.as`, `Coop.*`, `GfxWater.cpp` | Dec 28 |
-| 6. More vehicle customization | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_custom.as` (new), `rigit_livery.as`, `rigit_cab.as`, `GfxActor.*`, `ActorAngelscript.cpp`, `build_custom.py` | Dec 28 |
-| 7. More clothing and backpacks | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_person.as`, `rigit_shop.as`, `rigit_shops.as`, `Person.*`, `build_person.py` | Dec 28 |
-| 8. Activities without a vehicle | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
-| 9. Livelier NPCs | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
-| 10. Better dirt and dust effects | Friend's Claude | Merged | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
+| 1. Hide the UI for screenshots (#12) | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, f145d04 | `main.cpp`, `GUIManager.*`, `CVar.cpp`, `Application.*`, `rigit_bare.as` | Dec 28 |
+| 2. A wallet for every player, handing over cash | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
+| 3. Friends buy and sell vehicles | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
+| 4. Two-player test of everything in 0.5 | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_junk.as`, `rigit_crane.as`, `rigit_wild.as`, `rigit_hoops.as`, `rigit_coop.as`, `Coop.*`, `GfxWater.cpp` | Dec 28 |
+| 6. More vehicle customization | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_custom.as` (new), `rigit_livery.as`, `rigit_cab.as`, `GfxActor.*`, `ActorAngelscript.cpp`, `build_custom.py` | Dec 28 |
+| 7. More clothing and backpacks | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_person.as`, `rigit_shop.as`, `rigit_shops.as`, `Person.*`, `build_person.py` | Dec 28 |
+| 8. Activities without a vehicle | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
+| 9. Livelier NPCs | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
+| 10. Better dirt and dust effects | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
 | **What breaks in the playtest** (always first) | Friend's Claude | Open | | see "For the other one" | Dec 28 |
 | 11. Friends buy shops and garages | Friend's Claude | Open | | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 28 |
 | 5. Xbox controller support | Friend's Claude | Open | | likely `InputEngine.*` | Dec 28 |
@@ -97,8 +97,7 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 ## Waiting for Matt
 
-- Publish the prerelease in the browser (see the checklist), play it, and say what broke
-- Then: yes or no to 0.5.4 for everybody
+- Play 0.5.4 with friends and say what broke
 
 ## For the other one
 
@@ -120,6 +119,12 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Tested, and how:
     - Not tested:
     - Next step:
+
+### Dec 28, Matt's Claude: 0.5.4 is released
+Branch: `main` = `next` = `work` at f48101c4. Status: Released
+- Every player gets it now, so what the playtest finds is a hotfix: small, on a branch of its own from `next`, and it goes first
+- `VERSION` in `Coop.cpp` is 4 for everybody. The next change to what is sent makes it 5: reserve it under "Shared spots"
+- Not tested: still never run on a real Windows PC by either of us, three players, the internet
 
 ### Dec 28, Matt's Claude: car and map claimed
 Branch: none yet. Status: Claimed
