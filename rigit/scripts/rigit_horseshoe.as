@@ -5,7 +5,7 @@
 const array<float> SHOE_X = {0.095f, 0.030f, -0.035f, -0.080f, -0.094f, -0.080f, -0.035f, 0.030f, 0.095f}, SHOE_Z = {0.052f, 0.078f, 0.068f, 0.036f, 0.f, -0.036f, -0.068f, -0.078f, -0.052f};
 const float COURT = 12.19f, SHOE_TOUCH = 0.025f, STAKE_UP = 0.38f, SHOE_K = 0.0058f, SHOE_RISE = 0.62f, INCHES6 = 0.1524f;      // 40 ft; half the iron and half the stake; its weight's reach, squared; how steep it leaves the hand
 const array<string> CAMPER = {"Sam", "Pat", "Robin", "Casey", "Lee", "Dana", "Frankie", "Jo"};
-class Shoe { Ogre::SceneNode@ node = null; vector3 p, v; float yaw = 0.f, w = 0.f, off = 9.f, wob = 0.f; bool flying = false, down = false, ring = false, lean = false, held = false; int hits = 0; }
+class Shoe { Ogre::SceneNode@ node = null; vector3 p, v, o; float yaw = 0.f, w = 0.f, off = 9.f, wob = 0.f; bool flying = false, down = false, ring = false, lean = false, held = false; int hits = 0; }
 
 Horseshoes@ theShoes = null;
 class Horseshoes : Feature
@@ -66,31 +66,32 @@ class Horseshoes : Feature
     // ---------------------------------------------------------------- the iron
     vector3 bit(Shoe@ s, int k) { float c = cos(s.yaw), n = sin(s.yaw); return vector3(SHOE_X[k] * c + SHOE_Z[k] * n, 0, -SHOE_X[k] * n + SHOE_Z[k] * c); }
     /// How near the iron is to the stake, and where
-    float gap(Shoe@ s, vector3 stake, vector3 &out arm)
+    float gap(Shoe@ s, vector3 &out arm)
     {
-        float b = 9.f; vector3 o = s.p; o.y = 0.f; vector3 t(stake.x, 0, stake.z), was = bit(s, 0); for (int k = 1; k < 9; k++) { vector3 is_ = bit(s, k), e = is_ - was; float u = clamp((t - o - was).dotProduct(e) / e.dotProduct(e), 0.f, 1.f); vector3 r = was + e * u; float d = (o + r - t).length(); if (d < b) { b = d; arm = r; } was = is_; } return b;
+        float b = 9.f; vector3 o(s.o.x, 0, s.o.z), was = bit(s, 0); for (int k = 1; k < 9; k++) { vector3 is_ = bit(s, k), e = is_ - was; float u = clamp((o * -1.f - was).dotProduct(e) / e.dotProduct(e), 0.f, 1.f); vector3 r = was + e * u; float d = (o + r).length(); if (d < b) { b = d; arm = r; } was = is_; } return b;
     }
     /// The stake between its arms, behind the line from heel to heel
-    bool around(Shoe@ s, vector3 stake) { vector3 q = stake - s.p; float c = cos(s.yaw), n = sin(s.yaw), x = q.x * c - q.z * n, z = q.x * n + q.z * c; if (x > 0.099f) return false; bool in_ = false; for (int i = 0, j = 8; i < 9; j = i++) if ((SHOE_Z[i] > z) != (SHOE_Z[j] > z) && x < (SHOE_X[j] - SHOE_X[i]) * (z - SHOE_Z[i]) / (SHOE_Z[j] - SHOE_Z[i]) + SHOE_X[i]) in_ = !in_; return in_; }
+    bool around(Shoe@ s) { vector3 q = s.o * -1.f; float c = cos(s.yaw), n = sin(s.yaw), x = q.x * c - q.z * n, z = q.x * n + q.z * c; if (x > 0.099f) return false; bool in_ = false; for (int i = 0, j = 8; i < 9; j = i++) if ((SHOE_Z[i] > z) != (SHOE_Z[j] > z) && x < (SHOE_X[j] - SHOE_X[i]) * (z - SHOE_Z[i]) / (SHOE_Z[j] - SHOE_Z[i]) + SHOE_X[i]) in_ = !in_; return in_; }
     void fly(Shoe@ s, float dt)
     {
-        vector3 stake = pit[1 - from_], ahead = along(from_); int steps = int(dt / 0.002f) + 1; float h = dt / steps, y = floorAt(s.p) + 0.011f, top = stake.y + STAKE_UP; bool sand = inSand(s.p); s.wob += dt * 11.f;
+        vector3 stake = pit[1 - from_], ahead = along(from_); int steps = int(dt / 0.002f) + 1; float h = dt / steps, y = floorAt(s.p) + 0.011f - stake.y;      // reckoned from the stake: out here a float knows 1/12 inch, and a step is not much more
+        bool sand = inSand(s.p); s.wob += dt * 11.f;
         for (int i = 0; i < steps && s.flying; i++)
         {
-            float was = s.p.y; if (i % 8 == 7) { y = floorAt(s.p) + 0.011f; sand = inSand(s.p); }
-            if (!s.down) { s.v.y -= 9.81f * h; s.p += s.v * h; if (s.p.y <= y) { s.p.y = y; float fall = -s.v.y, keep = s.hits == 0 ? (sand ? 0.36f : 0.60f) : 0.7f; s.hits++; s.v.x *= keep; s.v.z *= keep; s.w *= sand ? 0.22f : 0.5f; s.v.y = fall * (sand ? 0.10f : 0.26f); if (fall > 1.f) play(sand ? "shoe_land" : "thump", s.p, clamp(fall * 0.09f, 0.1f, 0.7f)); if (s.v.y < 0.7f) { s.v.y = 0.f; s.down = true; } } }
-            else { float v = s.v.length(), less = (sand ? 0.90f : 0.55f) * 9.81f * h; s.w -= clamp(s.w, -26.f * h, 26.f * h); if (v <= less) { s.v = vector3(0, 0, 0); if (abs(s.w) < 0.05f) { rest(s, stake); break; } } else { s.v *= (v - less) / v; s.p += s.v * h; } s.p.y = y; }
-            s.yaw += s.w * h; vector3 q = s.p - stake; float past = q.x * ahead.x + q.z * ahead.z; if (past > 1.10f && past < 1.35f && s.p.y < stake.y + 0.30f && abs(q.x * -ahead.z + q.z * ahead.x) < 0.65f && s.v.dotProduct(ahead) > 0.f) { s.v -= ahead * (s.v.dotProduct(ahead) * 1.2f); s.p -= ahead * (past - 1.10f); play("drop_light", s.p, 0.5f); }
-            q.y = 0.f; if (s.p.y > top || q.length() > 0.17f) continue; vector3 r; float d = gap(s, stake, r); if (d >= SHOE_TOUCH) continue;
-            if (was > top) { s.p.y = top + 0.004f; s.v.y = abs(s.v.y) * 0.28f; s.v.x *= 0.6f; s.v.z *= 0.6f; s.w += roll(-9.f, 9.f); clink(s, 3.f); continue; }      // right on top of it
-            vector3 n = s.p + r - stake; n.y = 0.f; if (n.length() < 0.0005f) n = s.v * -1.f; n.y = 0.f; n.normalise(); float vn = (s.v.x + s.w * r.z) * n.x + (s.v.z - s.w * r.x) * n.z, rn = r.z * n.x - r.x * n.z; if (vn < 0.f) { float j = -1.32f * vn / (1.f + rn * rn / SHOE_K); s.v += n * j; s.w = clamp(s.w + rn * j / SHOE_K, -28.f, 28.f); clink(s, -vn); } s.p += n * (SHOE_TOUCH - d + 0.0002f);
+            float was = s.o.y; if (i % 8 == 7) { s.p = stake + s.o; y = floorAt(s.p) + 0.011f - stake.y; sand = inSand(s.p); }
+            if (!s.down) { s.v.y -= 9.81f * h; s.o += s.v * h; if (s.o.y <= y) { s.o.y = y; float fall = -s.v.y, keep = s.hits == 0 ? (sand ? 0.36f : 0.60f) : 0.7f; s.hits++; s.v.x *= keep; s.v.z *= keep; s.w *= sand ? 0.22f : 0.5f; s.v.y = fall * (sand ? 0.10f : 0.26f); if (fall > 1.f) play(sand ? "shoe_land" : "thump", s.p, clamp(fall * 0.09f, 0.1f, 0.7f)); if (s.v.y < 0.7f) { s.v.y = 0.f; s.down = true; } } }
+            else { float v = s.v.length(), less = (sand ? 0.90f : 0.55f) * 9.81f * h; s.w -= clamp(s.w, -26.f * h, 26.f * h); if (v <= less) { s.v = vector3(0, 0, 0); if (abs(s.w) < 0.05f) { s.p = stake + s.o; rest(s); break; } } else { s.v *= (v - less) / v; s.o += s.v * h; } s.o.y = y; }
+            s.yaw += s.w * h; vector3 q = s.o; float past = q.x * ahead.x + q.z * ahead.z; if (past > 1.10f && past < 1.35f && q.y < 0.30f && abs(q.x * -ahead.z + q.z * ahead.x) < 0.65f && s.v.dotProduct(ahead) > 0.f) { s.v -= ahead * (s.v.dotProduct(ahead) * 1.2f); s.o -= ahead * (past - 1.10f); play("drop_light", s.p, 0.5f); }
+            q.y = 0.f; if (s.o.y > STAKE_UP || q.length() > 0.17f) continue; vector3 r; float d = gap(s, r); if (d >= SHOE_TOUCH) continue;
+            if (was > STAKE_UP) { s.o.y = STAKE_UP + 0.004f; s.v.y = abs(s.v.y) * 0.28f; s.v.x *= 0.6f; s.v.z *= 0.6f; s.w += roll(-9.f, 9.f); clink(s, 3.f); continue; }      // right on top of it
+            vector3 n = s.o + r; n.y = 0.f; if (n.length() < 0.0005f) n = s.v * -1.f; n.y = 0.f; n.normalise(); float vn = (s.v.x + s.w * r.z) * n.x + (s.v.z - s.w * r.x) * n.z, rn = r.z * n.x - r.x * n.z; if (vn < 0.f) { float j = -1.32f * vn / (1.f + rn * rn / SHOE_K); s.v += n * j; s.w = clamp(s.w + rn * j / SHOE_K, -28.f, 28.f); clink(s, -vn); } s.o += n * (SHOE_TOUCH - d + 0.0002f);
         }
-        if (flat(s.p, stake) > 26.f) { s.v = vector3(0, 0, 0); rest(s, stake); } show(s);
+        if (s.flying) s.p = stake + s.o; if (flat(s.p, stake) > 26.f) { s.v = vector3(0, 0, 0); rest(s); } show(s);
     }
     void clink(Shoe@ s, float hard) { if (clinkT > 0.f || hard < 0.15f) return; clinkT = 0.07f; play("shoe_ring", s.p, clamp(0.10f + hard * 0.16f, 0.1f, 0.9f)); }
-    void rest(Shoe@ s, vector3 stake)
+    void rest(Shoe@ s)
     {
-        s.flying = false; vector3 r; s.off = max(0.f, gap(s, stake, r) - SHOE_TOUCH); s.ring = around(s, stake); s.lean = !s.ring && s.off < 0.006f && roll(0.f, 1.f) < 0.4f; int under = 0; for (int i = 0; i < 4; i++) if (shoes[i] !is s && !shoes[i].held && !shoes[i].flying && flat(shoes[i].p, s.p) < 0.15f) under++; s.p.y += 0.019f * under;
+        s.flying = false; vector3 r; s.off = max(0.f, gap(s, r) - SHOE_TOUCH); s.ring = around(s); s.lean = !s.ring && s.off < 0.006f && roll(0.f, 1.f) < 0.4f; int under = 0; for (int i = 0; i < 4; i++) if (shoes[i] !is s && !shoes[i].held && !shoes[i].flying && flat(shoes[i].p, s.p) < 0.15f) under++; s.p.y += 0.019f * under;
     }
 
     // ---------------------------------------------------------------- the throw
@@ -100,7 +101,7 @@ class Horseshoes : Feature
     float bell() { float s = 0.f; for (int i = 0; i < 6; i++) s += roll(-1.f, 1.f); return s * 0.7f; }
     void toss(Shoe@ s, vector3 hand, vector3 dir, float v, float turned)
     {
-        float up = hand.y - pit[1 - from_].y, t = airTime(needs(flat(hand, pit[1 - from_]), up), up); s.held = false; s.p = hand; s.v = dir * (v * cos(SHOE_RISE)) + vector3(0, v * sin(SHOE_RISE), 0); s.w = 7.854f / t; s.yaw = atan2(-dir.z, dir.x) - 7.854f + turned; s.wob = 0.f; s.flying = true; s.down = s.ring = s.lean = false; s.hits = 0; s.off = 9.f; play("swing", hand, 0.3f);      // once and a quarter, so it comes in with the open end first
+        float up = hand.y - pit[1 - from_].y, t = airTime(needs(flat(hand, pit[1 - from_]), up), up); s.held = false; s.p = hand; s.o = hand - pit[1 - from_]; s.v = dir * (v * cos(SHOE_RISE)) + vector3(0, v * sin(SHOE_RISE), 0); s.w = 7.854f / t; s.yaw = atan2(-dir.z, dir.x) - 7.854f + turned; s.wob = 0.f; s.flying = true; s.down = s.ring = s.lean = false; s.hits = 0; s.off = 9.f; play("swing", hand, 0.3f);      // once and a quarter, so it comes in with the open end first
     }
     vector3 arm(float a) { vector3 r(-fwd.z, 0, fwd.x); return pos + r * 0.25f + vector3(0, 1.40f - 0.60f * cos(a), 0) + fwd * (0.60f * sin(a)); }
     bool behind() { vector3 d = along(from_), q = pit[1 - from_] - pos; float x = q.x * d.x + q.z * d.z, z = q.x * -d.z + q.z * d.x; return x > COURT - 1.02f && x < COURT + 3.5f && abs(z) < 2.6f; }
