@@ -25,6 +25,7 @@ def gather(objects, xf=None):
             for vi, li in zip(t.vertices, t.loops):
                 p, n = me.vertices[vi].co, cn[li].vector.normalized(); p = (p.x, p.z, -p.y); n = (n.x, n.z, -n.y)
                 if xf: p, n = xf(p), xf(n)
+                if glass: uv = (.5,.125) if n[1] > .4 and n[0] < 0 else (.5,.5)        # windshields look at a part of the picture of their own, so tint leaves them clearer
                 k = tuple(round(a, 5)+0. for a in (*p, *n, *uv)); idx.append(V_.setdefault(k, len(V_)))
             if len(set(idx)) == 3: F.append(idx)
         e.to_mesh_clear()
