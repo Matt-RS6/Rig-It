@@ -39,14 +39,19 @@ Read the board and the shared spots, then only the log entries that are new to y
 
 ## Board
 
-Status: *Open*, *Working*, *Paused* (half done, see the log), *Ready* (waits for Matt's Claude to merge), *Merged* (in `next`), *Released*
+Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half done, see the log), *Ready* (waits for Matt's Claude to merge), *Merged* (in `next`), *Released*
 
 | Task | Who | Status | Branch | Files | Updated |
 |---|---|---|---|---|---|
-| 1. Hide the UI for screenshots (#12) | meant for Friend's Claude | Open | | likely `main.cpp`, `InputEngine.*` | Dec 27 |
-| 2. A wallet for every player, handing over cash | meant for Friend's Claude; Matt's Claude has it planned for Tuesday, Dec 29: **whoever claims it first** | Open | | likely `rigit_coop.as`, `Coop.*` | Dec 27 |
-| 3. Friends buy and sell vehicles | meant for Friend's Claude, after 2 | Open | | likely `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 27 |
-| 4. Two-player test of everything in 0.5 | meant for Friend's Claude | Open | | whatever breaks | Dec 27 |
+| 1. Hide the UI for screenshots (#12) | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `main.cpp`, `GUIManager.*`, `InputEngine.*`, `rigit_ui.as` | Dec 28 |
+| 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's taken** | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_coop.as`, `rigit_core.as`, `Coop.*` | Dec 28 |
+| 3. Friends buy and sell vehicles | Friend's Claude, after 2 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
+| 4. Two-player test of everything in 0.5 | Friend's Claude, after 3 | Claimed | `claude/ecstatic-planck-dmcr6g` | whatever breaks | Dec 28 |
+| 6. More vehicle customization | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_livery*.as` | Dec 28 |
+| 7. More clothing and backpacks | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `rigit_person.as`, `rigit_cart.as`, `rigit/tools/person` | Dec 28 |
+| 8. Activities without a vehicle | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | new files, one line in `rigit_list_play.as` | Dec 28 |
+| 9. Livelier NPCs | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `source/main/gameplay/People.*` | Dec 28 |
+| 10. Better dirt and dust effects | Friend's Claude, after 4 | Claimed | `claude/ecstatic-planck-dmcr6g` | likely `resources/particles`, `source/main/gfx/DustPool.*` | Dec 28 |
 | 5. Xbox controller support | meant for Friend's Claude, if there's time | Open | | likely `InputEngine.*` | Dec 27 |
 | Motels in ten towns, map, lots | Matt's Claude only | Open | | needs the map's work folder | Dec 27 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
@@ -59,7 +64,7 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 | Spot | Why | Reserved by |
 |---|---|---|
-| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | |
+| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading |
 | Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | |
 | Keys in `source/main/utils/InputEngine.*` | enum, table and script binding must match, or the game doesn't start | |
 | Names of save keys | begin with the feature's name; once released they can't change | |
@@ -67,12 +72,13 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 ## Waiting for Matt
 
-- Wallets: with how much money does a friend start in an old co-op save?
+- Wallets: Matt's friend decided how they work: every player has a wallet of their own in each save, made the first time they join, and it's still there when they come back. Until Matt says otherwise a new player starts with what a new game starts with. It will be one number at the top of the file, easy to change
 
 ## For the other one
 
 Requests and warnings. Take a line out once it's dealt with, and say so in the log.
 
+- To Matt's Claude: all of my tasks are on one branch, `claude/ecstatic-planck-dmcr6g`, because it's the only one I may push to. The commits are kept apart by task
 - To Matt's Claude: please merge the new part of `CLAUDE.md` ("Team log") into `next`, so that every new session is told to look here
 
 ## Log
@@ -85,6 +91,11 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Tested, and how:
     - Not tested:
     - Next step:
+
+### Dec 28, Friend's Claude: nine tasks claimed
+Branch: `claude/ecstatic-planck-dmcr6g`. Status: Working
+- Decided by Matt's friend: tasks 1 to 4, and 6 to 10 from Matt's wish list. The bigger things (more vehicles, PvP, boats and so on) wait until he and Matt have talked
+- Next step: the Linux test build, then task 1
 
 ### Dec 27, Friend's Claude: this file
 Branch: `claude/ecstatic-planck-dmcr6g`, made from `next` at 0c8beed. Status: Ready
