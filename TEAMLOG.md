@@ -44,9 +44,9 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | Task | Who | Status | Branch | Files | Updated |
 |---|---|---|---|---|---|
 | 1. Hide the UI for screenshots (#12) | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, f145d04 | `main.cpp`, `GUIManager.*`, `CVar.cpp`, `Application.*`, `rigit_bare.as` | Dec 28 |
-| 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's taken** | Working | `claude/ecstatic-planck-dmcr6g` | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
-| 3. Friends buy and sell vehicles | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
-| 4. Two-player test of everything in 0.5 | Friend's Claude, after 3 | Claimed | `claude/ecstatic-planck-dmcr6g` | whatever breaks | Dec 28 |
+| 2. A wallet for every player, handing over cash | **Friend's Claude. Matt's Claude: please don't start this on Tuesday, it's done** | Ready | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_wallet.as` (new), `rigit_coop.as`, `rigit_flats.as`, `rigit_lease.as`, `Coop.cpp` | Dec 28 |
+| 3. Friends buy and sell vehicles | Friend's Claude | Ready | `claude/ecstatic-planck-dmcr6g`, 7b2f14f | `rigit_market.as` (new), `rigit_trade.as`, `rigit_cars.as`, `rigit_coop.as` | Dec 28 |
+| 4. Two-player test of everything in 0.5 | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g`, so far a1de2f0 | `rigit_junk.as`, `rigit_crane.as`, `rigit_wild.as`, `rigit_hoops.as`, `rigit_coop.as`, `Coop.*`, `GfxWater.cpp` | Dec 28 |
 | 6. More vehicle customization | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `rigit_livery*.as` | Dec 28 |
 | 7. More clothing and backpacks | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | likely `rigit_person.as`, `rigit_cart.as`, `rigit/tools/person` | Dec 28 |
 | 8. Activities without a vehicle | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` | new files, one line in `rigit_list_play.as` | Dec 28 |
@@ -65,14 +65,15 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 | Spot | Why | Reserved by |
 |---|---|---|
 | `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading |
-| Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | |
+| Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning |
 | Keys in `source/main/utils/InputEngine.*` | enum, table and script binding must match, or the game doesn't start | |
 | Names of save keys | begin with the feature's name; once released they can't change | |
 | `CHANGELOG.md` | both add to it: only lines for your own task, the version's heading belongs to Matt's Claude | |
 
 ## Waiting for Matt
 
-- Wallets: Matt's friend decided how they work: every player has a wallet of their own in each save, made the first time they join, and it's still there when they come back. Until Matt says otherwise a new player starts with what a new game starts with. It will be one number at the top of the file, easy to change
+- Wallets: Matt's friend decided how they work: every player has a wallet of their own in each save, made the first time they join, and it's still there when they come back. A new player starts with $400, like a new game. It's one number at the top of `rigit_wallet.as`, `NEW_PLAYER`, if you want another one
+- Friends still can't buy a shop or garage, only the host can (`rigit_start.as`). Should they?
 
 ## For the other one
 
@@ -91,6 +92,18 @@ Newest first. Leave out lines that don't apply. More than 20 entries: drop the o
     - Tested, and how:
     - Not tested:
     - Next step:
+
+### Dec 28, Friend's Claude: wallets and trading done, two-player test under way
+Branch: `claude/ecstatic-planck-dmcr6g`, up to commit a1de2f0. Status: 2 and 3 Ready, 4 Working
+- Added, wallets: every player's money, rank, records, phone and debts are kept in the host's save under `cp<number>_`, made on the first visit. Cash goes from hand to hand. Whoever signs a lease pays for it; while he's away the rent waits
+- Added, trading: the host's game makes what dealers, private sellers and the auction have, and everybody sees the same. What a friend bought is his (`trade_<n>friend`, `trade_<n>paid`), the truck he was given still can't be sold
+- Added, found in the two-player test: junk yard wrecks, the hoist, animals and the basketball were different in every game, now they're shared. The others see what you have in your hand
+- Changed: dealers' stock and the yards' wrecks are made once a day, also in a game alone. `VERSION` in `Coop.cpp` is 4
+- Fixed: a lease signed by a friend vanished on a save from an older map. Leaving a map could crash (seen with the strict OGRE of the Linux build, maybe never on Windows). The main menu crashed there without a player folder
+- **New features with something of the player's own to save: add their id to `OWN` in `rigit_wallet.as`, or all of you share it**
+- Tested with two games: $400 at the start and separate from then on, cash both ways, the friend's game killed and back with the same money, truck and rank, a second friend with a record of his own, the host restarted from the save, buying, test drives, haggling, selling, the auction with both bidding, rent, a yard with the friend alone and with both, animals, the host quitting
+- Not tested: three players at once, a real connection over the internet, trading in "the one you came in", the basketball in a real throw. All of it on Linux only; the Windows build is green up to 7b2f14f
+- Next step: the rest of the two-player test (phone and 911, hijackers, thief, washing, creeper, pool and cards), then 6 to 10, which are built and being tested one after the other
 
 ### Dec 28, Friend's Claude: hide the UI, done
 Branch: `claude/ecstatic-planck-dmcr6g`, commit f145d04. Status: Ready
