@@ -4,7 +4,7 @@
 //   hi                      the friend is in the world
 //   $  whom dollars giver    cash from hand to hand, by way of the host. Everybody has a wallet of his own, see rigit_wallet.as
 //   k  key                 which vehicle he uses now. V  key ...  another one is ours, and whose. v  key  it is sold
-//   T  ...                  vehicles for sale, see rigit_market.as
+//   T  ...                  vehicles for sale, see rigit_market.as. Y  ...  the wrecks in the junk yards, see rigit_junk.as. A  ...  animals, see rigit_wild.as. H  ...  the ball, see rigit_hoops.as
 //   r  key n  text          the parts of a vehicle     | n: how often the host has spoken about it. The host is the referee: a change made
 //   w  n  text              homes, closets, furniture  | without knowing his last word doesn't count, and his own goes out again. Of r, only the slots that were changed go in
 //   b  key  text            wear, fluids, fuel, air, where it stands: from whoever works out how it moves
@@ -261,15 +261,16 @@ class CoOp : Feature
     LocalStorageClass@ emptyBox() { if (@box == null) @box = LocalStorageClass("coop_share", "game", "Savegames"); box.deleteAll(); return box; }
     string worldText() { LocalStorageClass@ d = emptyBox(); saveHouse(d); saveFlats(d); Feature@ f = featureOf("furn"); if (@f != null) f.save(d); return d.pack(""); }
     bool handsFull() { return held != "" || cover != ""; }
+    /// What the others say is from this map, whatever map the save was from
     void readWorld(string s)
     {
-        LocalStorageClass@ d = emptyBox(); d.unpack(s, ""); if (screen != SCR_NONE && screen != SCR_MAP) closeScreen(); loadHouse(d); int n = d.exists("homes") ? d.getInt("homes") : 0;
+        LocalStorageClass@ d = emptyBox(); d.unpack(s, ""); bool old = otherWorld; otherWorld = false; if (screen != SCR_NONE && screen != SCR_MAP) closeScreen(); loadHouse(d); int n = d.exists("homes") ? d.getInt("homes") : 0;
         for (int i = 0; i < n; i++)
         {
             string k = "home" + i, id_ = d.getString(k + "id"); Place@ a = null; for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id_) @a = homes[j]; if (@a == null) continue; bool fresh = !a.mine; a.mine = true; a.light = d.getBool(k + "light"); for (int j = 0; j < 2; j++) a.upTo[j] = d.getBool(k + "up" + j) ? 1.f : 0.f;
             a.store.resize(0); int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j)); if (fresh) { buildHome(a); furnish(a); showHome(a); plP.resize(0); }
         }
-        loadFlats(d); Feature@ f = featureOf("furn"); if (@f != null) { f.load(d); f.begin(); Furniture@ u = cast<Furniture>(f); if (@u != null) u.upLev_ = -99; } worldLast = worldText();
+        loadFlats(d); Feature@ f = featureOf("furn"); if (@f != null) { f.load(d); f.begin(); Furniture@ u = cast<Furniture>(f); if (@u != null) u.upLev_ = -99; } otherWorld = old; worldLast = worldText();
     }
     string radioText() { return (radioOn ? "1" : "0") + TB + radioAt + TB + (portOn ? "1" : "0"); }
     void radioFrame_()
@@ -341,7 +342,7 @@ class CoOp : Feature
         }
         if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". The host keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
         if (!started) return;
-        if (k == "hi") { friendIn = true; lookLast = jobLast = ""; keyLast = 0; for (uint i = 0; i < cars.length(); i++) cars[i].state = ""; if (!coopGuest) radioLast = listLast = ""; tClock = 0.f; good(who + " is here"); if (!coopGuest) { marketHello(); string n = "N" + TB + worldNo_; for (uint i = 0; i < cars.length(); i++) n += TB + cars[i].key + " " + cars[i].no; game.coopSendTo(from, n); game.coopPassOn(from, s); } return; } if (f.length() < 2) return;
+        if (k == "hi") { friendIn = true; lookLast = jobLast = ""; keyLast = 0; for (uint i = 0; i < cars.length(); i++) cars[i].state = ""; if (!coopGuest) radioLast = listLast = ""; tClock = 0.f; good(who + " is here"); if (!coopGuest) { marketHello(); string n = "N" + TB + worldNo_; for (uint i = 0; i < cars.length(); i++) n += TB + cars[i].key + " " + cars[i].no; game.coopSendTo(from, n); for (uint i = 0; i < its.length(); i++) { ItemClass@ a = itemById(its[i].id); if (@a != null && a.getKind() == CRANE) game.coopSendTo(from, "n" + TB + its[i].uid + TB + where(its[i]) + TB + its[i].txt); } game.coopPassOn(from, s); } return; } if (f.length() < 2) return;
         if (k == "N") { worldNo_ = parseInt(f[1]); for (uint i = 2; i < f.length(); i++) { array<string>@ a = f[i].split(" "); CoCar@ q = car(parseInt(a[0])); if (@q != null && a.length() > 1) q.no = parseInt(a[1]); } return; }
         if (k == "t") { CoItem@ c; if (byUid.get(f[1], @c) && carryId == c.id) { carryId = -1; hideChain(); c.ours = false; say("Somebody else has that already", 2.f); } return; }
         CoItem@ c = null; if (k == "p" || k == "d" || k == "x" || k == "n") byUid.get(f[1], @c);
@@ -352,6 +353,9 @@ class CoOp : Feature
         }
         if (k == "$" && f.length() >= 4) walletHear(f, from);
         else if (k == "T") marketHear(f, s, from);
+        else if (k == "Y") yardHear(f, s, from);
+        else if (k == "A") wildHear(f, s, from);
+        else if (k == "H") hoopHear(f, s, from);
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
         else if (k == "d") { if (@c == null) return; for (uint i = 0; i < its.length(); i++) if (its[i] is c) { if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); lose(i); break; } }
         else if ((k == "n" || k == "x") && f.length() >= 12)

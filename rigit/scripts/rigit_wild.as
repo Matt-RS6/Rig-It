@@ -1,5 +1,8 @@
 // Rig It: animals. They live where nobody else does, keep their distance, and now and then cross the road at the worst moment. Photograph them for the
 // field guide on the phone. Included by rigit_list_play.as.
+//
+// In co-op the one who leads a group has the animals, and the others see the same ones:
+//   A at list | A down number yaw | A noise place far      where his are | somebody has run over one of his | something loud
 #include "rigit_animals_at.as"
 
 const array<string> WILD_NAME = {"Whitetail doe", "Whitetail buck", "Moose", "Red fox", "Coyote", "Raccoon", "Black bear", "Cottontail rabbit", "Wild turkey"};
@@ -8,7 +11,7 @@ const array<string> WILD_WHERE = {"Woods and fields, mornings and evenings", "Wo
 
 class Beast
 {
-    int kind = 0, mode = 0; vector3 p, goal; float yaw = 0.f, speed = 0.f, step = 0.f, t = 0.f, headA = 0.f, bodyA = 0.f, roll_ = 0.f, dead = -1.f; array<Ogre::SceneNode@> n; bool crossing = false, angry = false;      // mode: 0 grazing, 1 walking, 2 looking up, 3 running, 4 down
+    int kind = 0, mode = 0; vector3 p, goal; float yaw = 0.f, speed = 0.f, step = 0.f, t = 0.f, headA = 0.f, bodyA = 0.f, roll_ = 0.f, dead = -1.f; array<Ogre::SceneNode@> n; bool crossing = false, angry = false; int no = 0, from = -1; vector3 to_; float toYaw = 0.f, heard = 0.f;      // mode: 0 grazing, 1 walking, 2 looking up, 3 running, 4 down
     void show()
     {
         string m = "rigit_an_" + AN_MESH[kind]; n.insertLast(spawnProp(m + ".mesh", p, yaw)); n.insertLast(spawnProp(m + "_h.mesh", p, yaw)); n.insertLast(spawnProp(m + "_f.mesh", p, yaw)); n.insertLast(spawnProp(m + "_f.mesh", p, yaw)); if (AN_HIND[kind].y > 0.f) { n.insertLast(spawnProp(m + "_b.mesh", p, yaw)); n.insertLast(spawnProp(m + "_b.mesh", p, yaw)); }
@@ -22,13 +25,14 @@ class Beast
     }
 }
 
-Wild@ theWild = null;
+Wild@ theWild = null; float noiseAt_ = -9.f;
+void wildHear(array<string>@ f, string line, int from) { if (!coopGuest) game.coopPassOn(from, line); if (@theWild != null) theWild.hear(f, from); }
 /// Something loud happened
-void wildNoise(vector3 at, float far_) { if (@theWild != null) for (uint i = 0; i < theWild.pack.length(); i++) if (flat(theWild.pack[i].p, at) < far_) { theWild.pack[i].angry = false; theWild.flee(theWild.pack[i], at); } }
+void wildNoise(vector3 at, float far_, bool tell = true) { if (tell && coopOn && now - noiseAt_ > 0.5f) { noiseAt_ = now; game.coopSend("A" + TB + "noise" + TB + spot(at) + TB + num(far_)); } if (@theWild != null) for (uint i = 0; i < theWild.pack.length(); i++) if (flat(theWild.pack[i].p, at) < far_) { theWild.pack[i].angry = false; theWild.flee(theWild.pack[i], at); } }
 
 class Wild : Feature
 {
-    array<Beast@> pack; float next = 12.f, crossIn = 90.f, howl = 60.f, biteT = 0.f; array<int> shots; bool met = false;
+    array<Beast@> pack; float next = 12.f, crossIn = 90.f, howl = 60.f, biteT = 0.f; array<int> shots; bool met = false; int made = 0; float tTell = 0.f; bool told = false;
     Wild() { id = "wild"; @theWild = this; shots.resize(WILD_NAME.length()); }
     void begin() override { phoneAdd("wild", "Field guide", 0x5d7d3a); }
     void leave() override { pack.resize(0); next = 12.f; crossIn = 90.f; for (uint i = 0; i < shots.length(); i++) shots[i] = 0; met = false; }
@@ -43,7 +47,7 @@ class Wild : Feature
     {
         p.y = game.getGroundHeight(p); if (p.y < 51.2f || p.y > 1500.f || game.getSurfaceHeight(p + vector3(0, 8, 0)) > p.y + 0.5f) return false; for (int k = 0; k < 4; k++) { vector3 q = p + vector3(k == 0 ? 3.f : k == 1 ? -3.f : 0.f, 0, k == 2 ? 3.f : k == 3 ? -3.f : 0.f); if (abs(game.getGroundHeight(q) - p.y) > 2.2f) return false; } vector3 w, u; float o = game.nearestLane(p, w, u); return o < 0.f || o > road;
     }
-    void add(int kind, vector3 p, float yaw) { Beast b; b.kind = kind; b.p = b.goal = p; b.yaw = yaw; b.t = roll(1.f, 5.f); b.step = roll(0.f, 6.f); b.show(); pack.insertLast(@b); }
+    void add(int kind, vector3 p, float yaw) { Beast b; b.kind = kind; b.p = b.goal = p; b.yaw = yaw; b.t = roll(1.f, 5.f); b.step = roll(0.f, 6.f); b.no = ++made; b.show(); pack.insertLast(@b); }
     void settle()
     {
         for (int k = 0; k < 6; k++)
@@ -60,10 +64,37 @@ class Wild : Feature
     }
     void frame(float dt) override
     {
-        if (dt <= 0.f || dt > 0.3f || tutStep >= 0) return; bool out_ = !indoors() && !inGarage(pos) && hoodAt(pos) < 0; next -= dt; if (next <= 0.f) { next = roll(18.f, 48.f); if (out_ && pack.length() < 7) settle(); }
+        if (dt <= 0.f || dt > 0.3f || tutStep >= 0) return; bool out_ = !indoors() && !inGarage(pos) && hoodAt(pos) < 0 && (!coopOn || game.coopLeads()); if (coopOn) tellPack(dt); next -= dt; if (next <= 0.f) { next = roll(18.f, 48.f); if (out_ && pack.length() < 7) settle(); }
         float v = @me != null ? me.getNodeVelocity(0).length() : 0.f; if (out_ && v > 13.f) { float h = game.getHour(); crossIn -= dt * (h < 7.f || h > 17.5f ? 1.f : 0.3f); if (crossIn <= 0.f) { crossIn = roll(110.f, 300.f); if (pack.length() < 9) crossRoad(); } }
         howl -= dt; if (howl <= 0.f) { howl = roll(120.f, 380.f); float h = game.getHour(); if (out_ && @me == null && (h > 21.f || h < 4.5f)) { float a = roll(0.f, 6.28f); play("coyotes", ear() + vector3(cos(a) * 30.f, 4.f, sin(a) * 30.f), 0.35f); } } biteT -= dt;
-        for (int i = int(pack.length()) - 1; i >= 0; i--) { Beast@ b = pack[i]; float d = flat(b.p, pos); if (d > 260.f || (b.dead > 0.f && d > 90.f && now > 0.f && (b.t -= dt) < -60.f)) { b.hide(); pack.removeAt(i); continue; } live(b, d, v, dt); }
+        for (int i = int(pack.length()) - 1; i >= 0; i--) { Beast@ b = pack[i]; float d = flat(b.p, pos); if (d > 260.f || (b.dead > 0.f && d > 90.f && now > 0.f && (b.t -= dt) < -60.f)) { b.hide(); pack.removeAt(i); continue; } if (b.from >= 0) { b.heard += dt; if (b.heard > 3.f) { b.hide(); pack.removeAt(i); continue; } follow(b, d, v, dt); } else live(b, d, v, dt); }
+    }
+    // ---- with friends
+    void tellPack(float dt)
+    {
+        tTell -= dt; if (tTell > 0.f) return; tTell = 0.25f; string s = ""; for (uint i = 0; i < pack.length(); i++) { Beast@ b = pack[i]; if (b.from >= 0 || coopNearest(b.p) > 260.f) continue; s += TB + b.no + " " + b.kind + " " + b.mode + " " + spot(b.p) + " " + formatFloat(b.yaw, "", 0, 0) + " " + formatFloat(b.speed, "", 0, 1) + " " + formatFloat(b.headA, "", 0, 2) + " " + formatFloat(b.roll_, "", 0, 1); }
+        if (s != "" || told) game.coopSend("A" + TB + "at" + s); told = s != "";
+    }
+    void hear(array<string>@ f, int from)
+    {
+        if (f.length() < 2) return;
+        if (f[1] == "noise" && f.length() > 3) wildNoise(unSpot(f[2]), parseFloat(f[3]), false);
+        else if (f[1] == "down" && f.length() > 4) { if (parseInt(f[2]) != game.coopMe()) return; for (uint i = 0; i < pack.length(); i++) if (pack[i].from < 0 && pack[i].no == parseInt(f[3])) { Beast@ b = pack[i]; b.mode = 4; b.dead = 1.f; b.t = 0.f; b.angry = false; b.yaw = parseFloat(f[4]); b.speed = 6.f; } }
+        else if (f[1] == "at")
+        {
+            array<string> has; for (uint i = 2; i < f.length(); i++)
+            {
+                array<string>@ a = f[i].split(" "); if (a.length() < 10) continue; int no = parseInt(a[0]), kind = parseInt(a[1]); if (kind < 0 || kind >= int(WILD_NAME.length())) continue; Beast@ b = null; for (uint k = 0; k < pack.length(); k++) if (pack[k].from == from && pack[k].no == no) @b = pack[k]; vector3 p(parseFloat(a[3]), parseFloat(a[4]), parseFloat(a[5])); has.insertLast(a[0]);
+                if (@b == null) { if (flat(p, pos) > 250.f) continue; add(kind, p, parseFloat(a[6])); @b = pack[pack.length() - 1]; b.no = no; b.from = from; } b.heard = 0.f; b.to_ = p; b.toYaw = parseFloat(a[6]); b.goal = p; if (b.mode != 4) b.mode = parseInt(a[2]); b.speed = parseFloat(a[7]); b.headA = parseFloat(a[8]); if (b.mode == 4) b.dead = 1.f;
+            }
+            for (int k = int(pack.length()) - 1; k >= 0; k--) if (pack[k].from == from && has.find("" + pack[k].no) < 0) { pack[k].hide(); pack.removeAt(k); }
+        }
+    }
+    /// One of a friend's: where he says it is
+    void follow(Beast@ b, float d, float v, float dt)
+    {
+        if (b.mode == 4) b.roll_ = min(1.57f, b.roll_ + dt * 5.f); b.to_ += yawV(b.toYaw, 1.f, 0.f) * b.speed * dt; vector3 g = b.to_ - b.p; float k = min(1.f, dt * 6.f); if (g.length() > 12.f) b.p = b.to_; else b.p += g * k; if (b.speed > 0.05f) b.p.y = game.getSurfaceHeight(b.p + vector3(0, 1.2f, 0));
+        float e = b.toYaw - b.yaw; while (e > 180.f) e -= 360.f; while (e < -180.f) e += 360.f; b.yaw += e * k; b.step += b.speed * dt * 2.2f; b.place(); if (b.mode != 4) struck(b, d, v);
     }
     void live(Beast@ b, float d, float v, float dt)
     {
@@ -80,8 +111,13 @@ class Wild : Feature
         b.speed += clamp(want - b.speed, -14.f * dt, 11.f * dt); if (want > 0.f && far_ > 0.3f) { float y = yawOf(to * (1.f / max(0.01f, far_))), e = y - b.yaw; while (e > 180.f) e -= 360.f; while (e < -180.f) e += 360.f; b.yaw += clamp(e, -turn * dt, turn * dt); }
         if (b.speed > 0.02f) { vector3 a = b.ahead(); vector3 q = b.p + a * b.speed * dt; float g = game.getSurfaceHeight(q + vector3(0, 1.2f, 0)); if (g < 50.4f || g > b.p.y + 0.9f) { b.speed = 0.f; b.goal = b.p - a * 60.f; if (b.mode == 1) b.mode = 0; } else { float s = (g - b.p.y) / max(0.001f, b.speed * dt); b.bodyA += (clamp(atan(s), -0.6f, 0.6f) - b.bodyA) * min(1.f, dt * 7.f); q.y = b.p.y + (g - b.p.y) * min(1.f, dt * 18.f); b.p = q; b.step += dt * (b.speed > 4.f ? 7.f + 5.f / (0.4f + AN_TALL[k]) : 2.2f * b.speed / max(0.12f, AN_FORE[k].y * 0.55f)); } }
         float h = b.mode == 0 ? (k == 8 ? -0.9f : -1.05f) + 0.08f * sin(now * 1.7f + b.step) : b.mode == 2 ? 0.18f : b.mode == 3 ? -0.12f : -0.15f + 0.05f * sin(b.step * 2.f); if (b.mode == 0 && sin(now * 0.13f + b.step * 3.f) > 0.6f) h = 0.05f; b.headA += (h - b.headA) * min(1.f, dt * 4.f); b.place();
-        // the one thing nobody wants to happen
-        if (@me == null || d > 14.f || v < 4.f || !hasFrame(me)) return; vector3 l = toTruck(me, b.p); Rig@ r = rigOf(me); if (l.x < -3.1f || l.x > r.tail() || abs(l.z) > 1.15f || l.y > 2.f) return; b.mode = 4; b.dead = 1.f; b.t = 0.f; b.speed = v * 0.75f; vector3 vel = me.getNodeVelocity(0); vel.y = 0; vel.normalise(); b.yaw = yawOf(vector3(-vel.z, 0, vel.x)); b.p += vel * 1.2f; play("drop_heavy", b.p, min(1.f, 0.3f + WILD_LB[k] / 200.f)); float mph = v * 2.237f, dmg = clamp(WILD_LB[k] / 180.f, 0.f, 2.2f) * mph / 60.f; if (dmg < 0.03f) return;
+        if (coopOn && !b.angry && b.mode != 3 && b.mode != 4) { int n_ = game.coopFriends(); for (int i = 0; i < n_; i++) if (flat(game.coopFriendAt(i), b.p) < WILD_SHY[k] * 0.75f) { flee(b, game.coopFriendAt(i)); break; } }
+        struck(b, d, v);
+    }
+    /// The one thing nobody wants to happen
+    void struck(Beast@ b, float d, float v)
+    {
+        int k = b.kind; if (@me == null || d > 14.f || v < 4.f || !hasFrame(me)) return; vector3 l = toTruck(me, b.p); Rig@ r = rigOf(me); if (l.x < -3.1f || l.x > r.tail() || abs(l.z) > 1.15f || l.y > 2.f) return; b.mode = 4; b.dead = 1.f; b.t = 0.f; b.speed = v * 0.75f; vector3 vel = me.getNodeVelocity(0); vel.y = 0; vel.normalise(); b.yaw = yawOf(vector3(-vel.z, 0, vel.x)); b.p += vel * 1.2f; if (b.from >= 0) game.coopSend("A" + TB + "down" + TB + b.from + TB + b.no + TB + num(b.yaw)); play("drop_heavy", b.p, min(1.f, 0.3f + WILD_LB[k] / 200.f)); float mph = v * 2.237f, dmg = clamp(WILD_LB[k] / 180.f, 0.f, 2.2f) * mph / 60.f; if (dmg < 0.03f) return;
         array<string> s = {"bumper_front", "nose", "hood", "radiator", "fender_L", "fender_R"}; array<float> f = {0.35f, 0.45f, 0.20f, 0.30f, 0.12f, 0.12f}; string worst = ""; for (uint i = 0; i < s.length(); i++) { int n = SL_ID.find(s[i]); if (n < 0 || !r.has(n)) continue; r.cond[n] = max(0.05f, r.cond[n] - f[i] * dmg * roll(0.6f, 1.2f)); if (worst == "" && r.cond[n] < 0.4f) worst = lower(SL_TITLE[n]); } bad("You hit " + (k == 5 || k == 7 || k == 8 ? "a " : "a ") + lower(WILD_NAME[k]) + (worst != "" ? ". Look at the " + worst : ". Check the front end")); hurt(0.06f * dmg, "The impact"); saveSoon();
     }
 

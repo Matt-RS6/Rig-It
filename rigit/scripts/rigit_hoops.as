@@ -1,17 +1,30 @@
 // Rig It: basketball. A hoop beside every second town's depot: take the ball, hold E for the power, let go. A game against somebody from the town, or
 // just shooting around. Included by rigit_list_play.as.
 
+Hoops@ theHoops = null;
+/// Co-op, one ball for all of you:  H place state at   state 1: he has it, 2: he threw it, 0: it lies there
+void hoopHear(array<string>@ f, string line, int from) { if (!coopGuest) game.coopPassOn(from, line); if (@theHoops != null && f.length() > 3) theHoops.hear(parseInt(f[1]), parseInt(f[2]), unSpot(f[3]), from); }
 class Hoops : Feature
 {
+    int whose = -1; float heard = 0.f, tTell = 0.f; bool told = false; vector3 there;
     int at = -1, score = 0, streak = 0, best = 0, shotsLeft = 0, foeScore = 0, bet = 0; bool has_ = false, flying = false, rim = false, eWas = false, counted = false; vector3 hoop, face, ball, vel, foot; float yaw = 0.f, power = 0.f, spin = 0.f, tryT = 0.f; Ogre::SceneNode@ post = null, sphere = null; vector3 from;
-    Hoops() { id = "hoops"; }
-    void leave() override { at = -1; has_ = flying = false; @post = null; @sphere = null; shotsLeft = 0; best = 0; }
+    Hoops() { id = "hoops"; @theHoops = this; }
+    void tell(float dt)
+    {
+        if (!coopOn) return; bool on_ = has_ || flying; if (!on_ && !told) return; tTell -= dt; if (tTell > 0.f && on_ == told) return; tTell = 0.08f; told = on_; if (whose < 0) game.coopSend("H" + TB + at + TB + (has_ ? 1 : flying ? 2 : 0) + TB + spot(ball));
+    }
+    void hear(int n, int st, vector3 p, int from)
+    {
+        if (n != at || @sphere == null || (has_ && st != 1)) return; if (has_) { if (from > game.coopMe()) return; has_ = false; say("Your friend has the ball", 2.f); } flying = false; heard = 0.f; there = p; whose = st == 0 ? -1 : from; if (st == 0) { ball = p; sphere.setPosition(ball); }
+    }
+    void leave() override { whose = -1; told = false; at = -1; has_ = flying = false; @post = null; @sphere = null; shotsLeft = 0; best = 0; }
     bool busy() override { return has_ && @me == null; }
     void shut() { if (@post != null) hideNode(post); if (@sphere != null) hideNode(sphere); @post = null; @sphere = null; at = -1; has_ = flying = false; shotsLeft = 0; }
     void open(int i) { array<vector3> r = rowNear(DEPOT_PARK[i] + vector3(0, 0, 0), 3, yaw); at = i; if (r.length() < 3) return; foot = r[1]; @post = spawnProp("rigit_hoop.mesh", foot, yaw); face = yawV(yaw, -1.f, 0.f); hoop = foot + face * 1.15f + vector3(0, 3.05f, 0); ball = foot + face * 3.4f + vector3(0, 0.12f, 0); ball.y = game.getSurfaceHeight(ball + vector3(0, 1.f, 0)) + 0.12f; @sphere = spawnProp("rigit_ball.mesh", ball, 0.f); }
     void frame(float dt) override
     {
         if (tutStep >= 0) return; tryT -= dt; if (tryT <= 0.f) { tryT = 1.5f; int n = -1; for (uint i = 1; i < DEPOT_PARK.length(); i += 2) if (YARD_AT.find(i) < 0 && DEAL_AT.find(i) < 0 && flat(DEPOT_PARK[i], pos) < 150.f) n = i; if (n >= 0 && at < 0) open(n); else if (at >= 0 && flat(DEPOT_PARK[at], pos) > 220.f) shut(); } if (at < 0 || @sphere == null || dt <= 0.f || dt > 0.2f) return;
+        tell(dt); if (whose >= 0) { heard += dt; if (heard > 1.5f) { whose = -1; flying = true; vel = vector3(0, 0, 0); counted = true; } else { vector3 g = there - ball; ball = g.length() > 4.f ? there : ball + g * min(1.f, dt * 14.f); spin += dt * 6.f; sphere.setPosition(ball); return; } }
         if (has_) { if (@me != null || flat(pos, hoop) > 22.f || carryId >= 0 || tool != T_NONE) { has_ = false; flying = true; vel = vector3(0, 0, 0); } else { hold(dt); return; } } if (!flying) return;
         for (int s = 0; s < 4; s++)
         {
@@ -38,7 +51,7 @@ class Hoops : Feature
         if (shotsLeft <= 0) return; shotsLeft--; float x = roll(0.f, 1.f); int p = x < 0.16f ? 3 : x < 0.52f ? 2 : 0; foeScore += p; say(p > 0 ? "They answer with " + p + ".   " + score + " : " + foeScore : "They miss.   " + score + " : " + foeScore, 3.f); if (shotsLeft > 0) return;
         if (score == foeScore) say("A draw. Nobody pays", 4.f); else if (score > foeScore) { money += bet; good("You win " + score + " to " + foeScore + (bet > 0 ? ", +" + cash(bet) : "")); } else { money = max(0.f, money - bet); bad("You lose " + score + " to " + foeScore + (bet > 0 ? ", -" + cash(bet) : "")); } bet = 0; score = foeScore = 0; saveSoon();
     }
-    void offers(BeamClass@ t) override { if (has_ || at < 0 || @sphere == null || @me != null || carryId >= 0 || tool != T_NONE) return; if (pos.distance(ball) < 2.2f && on(ball, 0.55f)) offer("hoops:take", "Pick up the ball", 0.1f); else if (flat(pos, foot) < 2.6f && shotsLeft == 0 && on(foot + vector3(0, 1.4f, 0), 0.7f)) offer("hoops:game", "Play somebody, ten shots each", 0.2f); }
+    void offers(BeamClass@ t) override { if (has_ || whose >= 0 || at < 0 || @sphere == null || @me != null || carryId >= 0 || tool != T_NONE) return; if (pos.distance(ball) < 2.2f && on(ball, 0.55f)) offer("hoops:take", "Pick up the ball", 0.1f); else if (flat(pos, foot) < 2.6f && shotsLeft == 0 && on(foot + vector3(0, 1.4f, 0), 0.7f)) offer("hoops:game", "Play somebody, ten shots each", 0.2f); }
     void action(string what, BeamClass@ t) override { if (what == "take") { has_ = true; flying = false; power = 0.f; eWas = true; play("pick", pos); } else { openMenu("hoops", "TEN SHOTS EACH"); menuNote = "Two points, three from beyond 22 feet."; menuLine("For fun"); if (money >= 20) menuLine("For $20"); if (money >= 100) menuLine("For $100"); menuLine("Not now"); } }
     void menu(int n) override { string l = n < 0 ? "Not now" : menuItems[n]; closeMenu(); if (l == "Not now") return; bet = l == "For $20" ? 20 : l == "For $100" ? 100 : 0; shotsLeft = 10; score = foeScore = streak = 0; good("You start. Get the ball"); }
     void draw(float dt) override

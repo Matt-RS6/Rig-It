@@ -81,12 +81,22 @@ class YardHoist : Feature
         }
         from_ = a.getPosition(); turnFrom = a.getRotation(); letting = a.getId(); let = 0.f; hung = -1; carryId = -1; pushing = false; playFor("ratchet", 1.3f, from_, 0.5f);
     }
+    float here_ = 0.f, tTidy = 3.f;
+    /// The host's: a hoist that nobody is with any more goes, whoever has put it there. A second one in the same yard too
+    void tidy(float dt)
+    {
+        if (coopGuest) return; tTidy -= dt; if (tTidy > 0.f) return; tTidy = 2.f; array<vector3> has; for (int i = int(things.length()) - 1; i >= 0; i--) { ItemClass@ a = things[i]; if (a.getKind() != CRANE) continue; vector3 p = a.getPosition(); bool twice = false; for (uint k = 0; k < has.length(); k++) if (flat(has[k], p) < 60.f && a.getId() != id_ && a.getId() != carryId) twice = true; if (twice || (flat(p, pos) > 250.f && (!coopOn || coopFlat(p) > 250.f))) { if (id_ == a.getId()) { id_ = -1; hide(); } dropItem(a.getId()); } else has.insertLast(p); }
+    }
     // ---- every frame
     void frame(float dt) override
     {
         ItemClass@ c = it(); bool yard = @theYard != null && theYard.at >= 0;
-        if (@c == null) { if (hung >= 0) hung = -1; if (!yard || coopGuest) { if (yard && coopGuest) for (uint i = 0; i < things.length(); i++) if (things[i].getKind() == CRANE) id_ = things[i].getId(); if (id_ < 0) { hide(); return; } @c = it(); if (@c == null) return; } else { vector3 p = theYard.lot(23.0f, -0.6f); yaw_ = theYard.yaw + 180.f; @c = spawnItem(CRANE, p + vector3(0, 0.02f, 0), yaw_); if (@c == null) return; id_ = c.getId(); up = 0.f; } }
-        if (!yard && !coopGuest) { if (carryId == id_ || holds(carried())) carryId = -1; dropItem(id_); id_ = hung = letting = -1; hide(); return; }
+        tidy(dt); here_ = yard ? here_ + dt : 0.f; if (!yard) { if (id_ >= 0) { if (carryId == id_ || holds(carried())) carryId = -1; id_ = hung = letting = -1; hide(); } return; }
+        if (@c == null)
+        {
+            hung = -1; vector3 p = theYard.lot(23.0f, -0.6f); for (uint i = 0; i < things.length() && id_ < 0; i++) if (things[i].getKind() == CRANE && flat(things[i].getPosition(), p) < 60.f) id_ = things[i].getId(); @c = it();
+            if (@c == null) { hide(); if (coopGuest && here_ < 4.f) return; yaw_ = theYard.yaw + 180.f; @c = spawnItem(CRANE, p + vector3(0, 0.02f, 0), yaw_); if (@c == null) return; id_ = c.getId(); up = 0.f; }
+        }
         if (letting >= 0)
         {
             ItemClass@ a = itemById(letting); let += dt / 1.5f; if (@a == null || let >= 1.f) { if (@a != null) { a.carryTo(to_, turnTo); play(dropSound(info(a).kind), to_, 0.8f); if (toWhat != "") { play("step_metal_1", to_, 0.6f); good(toWhat); } } letting = -1; saveSoon(); }
