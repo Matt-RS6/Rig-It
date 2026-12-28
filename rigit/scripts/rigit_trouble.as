@@ -18,7 +18,7 @@ class Trouble : Feature
     void runs(Crook@ c, float mps = 4.6f) { if (c.gone) return; c.gone = true; game.posePerson(c.id, -1); game.directPerson(c.id, 3, vector3(0, 0, 0), mps); }
     bool gotHit(int id, bool shot) { for (uint i = 0; i < men.length(); i++) if (men[i].id == id) { Crook@ c = men[i]; if (c.gone) return true; c.nerve -= shot ? 3 : 1; step = 3; asked = true; if (menuId == "trouble") closeMenu(); if (c.nerve <= 0) { runs(c); if (standing() == 0) won(); else say("\"Forget this!\"", 2.f); } return true; } return false; }
     void won() { int r = kind == 3 ? 150 : 80 + 40 * int(men.length()); money += r; good("They've had enough. The sheriff's office sends " + cash(r) + " for the description"); play("cash", pos, 0.5f); saveSoon(); end(); }
-    bool quiet() { return story && tutStep < 0 && kind == 0 && !wantedNow() && !coopGuest && napAt == 0; }
+    bool quiet() { return story && tutStep < 0 && kind == 0 && !wantedNow() && napAt == 0 && (!coopOn || game.coopLeads()); }
     bool night() { float h = game.getHour(); return h > 20.f || h < 5.f; }
 
     void frame(float dt) override
@@ -27,7 +27,7 @@ class Trouble : Feature
         // the cargo: decided once for each load, a while after it left
         int p = job.type == J_NONE ? -1 : pathOf(job.type); if (job.type != J_NONE && stage == 2 && !job.first && (p == 0 || p == 3) && cargoIds.length() > 0 && job.pay > 220.f && v > 12.f && jobsDone() >= 6) { int mark_ = int(job.pay) * 31 + jobsDone(); if (rolled != mark_) { t += dt; if (t > 50.f) { t = 0.f; rolled = mark_; float c = (night() ? 0.26f : 0.10f) + (job.type == J_BLAST || job.type == J_HEAVY || job.type == J_TRAILER ? 0.10f : 0.f); if (roll(0.f, 1.f) < c) hijack(); return; } } }
         if (v > 11.f && hoodAt(pos) < 0) { nextRoad -= dt * (night() ? 1.f : 0.25f); if (nextRoad <= 0.f) nextRoad = byTheRoad(roll(0.f, 1.f) < 0.55f) ? roll(420.f, 900.f) : 15.f; }
-        if (!alarm_ && night() && dayCount - thiefDay > 4 && jobsDone() >= 8 && shopMine() && flat(pos, gLift) > 900.f && flat(pos, gLift) < 9000.f) { tick -= dt; if (tick <= 0.f) { tick = 60.f; if (roll(0.f, 1.f) < 0.05f) thief(); } }
+        if (!alarm_ && !coopGuest && night() && dayCount - thiefDay > 4 && jobsDone() >= 8 && shopMine() && flat(pos, gLift) > 900.f && flat(pos, gLift) < 9000.f) { tick -= dt; if (tick <= 0.f) { tick = 60.f; if (roll(0.f, 1.f) < 0.05f) thief(); } }
     }
     float tick = 60.f;
     bool hijack() { vector3 a, u; if (!roadside(150.f, 0.f, a, u, 180.f)) return false; vector3 to = pos - a; to.y = 0; if (u.dotProduct(to) < 0.f) u = u * -1.f; car = game.addUnit(night() ? "van" : "suv", a, yawOf(u)); if (car < 0) return false; game.orderUnit(car, 2, pos, 74.f); game.pressUnit(car, 1); kind = 1; step = 1; t = still = far_ = 0.f; asked = false; game.log("[RigIt] trouble: after the cargo"); return true; }
