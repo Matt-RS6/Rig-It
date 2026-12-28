@@ -97,6 +97,7 @@ void cabFrame(BeamClass@ t, float dt)
     k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = radioText(); }
     int door = -1; Rig@ rg = rigOf(t); for (int p = PN_DOOR; p < PN_DOOR + 2; p++) { if (!rg.has(PN_SLOT[p])) continue; k = aimOff(fromTruck(t, leverOf(rg, p))) * 0.8f; if (k < best) { best = k; cabAim = "door"; door = p; text = panelText(rg, p); } }
     k = aimOff(fromTruck(t, domePlace(rigOf(t)))); if (k < best) { best = k; cabAim = "dome"; text = "Dome light: " + DOME[domeMode]; }
+    k = csEyed(rg, t); if (k < best) { best = k; cabAim = "extras"; text = csWord(rg); }
     for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); if (@a == null) continue; k = aimOff(a.getPosition()) * 0.45f; if (k < best) { best = k; cabAim = "seat"; take = onSeat_[i].id; text = onSeat_[i].id == cabTake ? "You'll take it along" : "Take the " + itemTitle(info(a).kind); } }
     bool down = cabMouse || eDown, edge = (cabMouse && !cabMouseWas) || eEdge;
     // the dot, and a word beside it
@@ -112,6 +113,7 @@ void cabFrame(BeamClass@ t, float dt)
     }
     else if (cabAim != "radio") cabHeld = 0.f;
     if (cabAim == "door" && edge) { if (rg.gapTo[door] < 0.5f && abs(t.getSpeed()) > 1.5f) say("Not while you're moving", 1.5f); else movePanel(rg, t, door, rg.gapTo[door] < 0.5f); }
+    if (cabAim == "extras" && edge) csFlip(rg, t, csOver);
     if (cabAim == "dome" && edge) { domeMode = (domeMode + 1) % 3; if (domeMode == 2) domeStay = 12.f; play("click", fromTruck(t, domePlace(rigOf(t))), 0.6f); saveSoon(); }
     if (cabAim == "radio")
     {

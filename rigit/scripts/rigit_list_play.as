@@ -9,6 +9,7 @@
 #include "rigit_paths.as"
 #include "rigit_metal.as"
 #include "rigit_horseshoe.as"
+#include "rigit_custom.as"
 
 void listPlay()
 {
@@ -22,4 +23,5 @@ void listPlay()
     plug(Paths());
     plug(Detecting());
     plug(Horseshoes());
+    plug(Custom());
 }

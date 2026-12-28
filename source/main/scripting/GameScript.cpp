@@ -321,7 +321,8 @@ void GameScript::lightPool(const std::string& name, const std::string& material,
         mo->estimateVertexCount((ROWS + 1) * (COLS + 1));
         mo->estimateIndexCount(ROWS * COLS * 6);
         sm->getRootSceneNode()->attachObject(mo);
-        mo->begin(material, Ogre::RenderOperation::OT_TRIANGLE_LIST);
+        const Ogre::MaterialPtr found = Ogre::MaterialManager::getSingleton().getByName(material);        // the item pack is a group of its own
+        mo->begin(material, Ogre::RenderOperation::OT_TRIANGLE_LIST, found ? found->getGroup() : Ogre::ResourceGroupManager::DEFAULT_RESOURCE_GROUP_NAME);
     }
     else
     {

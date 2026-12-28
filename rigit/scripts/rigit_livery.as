@@ -2,7 +2,9 @@
 //
 // A livery is a list of decals in the truck's own coordinates, saved as one line of text. Every part carries the text of
 // the livery it was given (Rig.deco by slot, Item.deco for loose ones), so a door keeps its half of a logo wherever it
-// goes. The engine cuts the pictures to the panels, see source/main/gfx/DecalSkin.h. The decals themselves come from
+// goes. What else the shop sells stands behind the livery in the same text, see rigit_custom.as; only lvOnly() of it is ours.
+// Between the decals: ^, which used to be ; (both are read). Vehicles go through saves and to friends as text that is cut at ; ! and #,
+// so none of these may be in it. The engine cuts the pictures to the panels, see source/main/gfx/DecalSkin.h. The decals themselves come from
 // tools/decals.py (DK_, DL_ and GL_ lists), the building from tools/build_livery.py, its places from tools/world/livery_site.py.
 
 #include "rigit_decal_defs.as"       // (generated)
@@ -37,23 +39,25 @@ string lvPack(array<Decal@>@ L, int frame)
     for (uint i = 0; i < L.length(); i++)
     {
         Decal@ d = L[i]; int flags = (d.mirror ? 1 : 0) + (d.flip ? 2 : 0) + (d.slant ? 4 : 0) + d.edge * 8;
-        s += ";" + (d.kind == LV_TEXT ? "text" : DK_ID[d.kind]) + "," + d.face + "," + lvMm(d.a) + "," + lvMm(d.b) + "," + lvMm(d.d) + "," + int(floor(d.turn * 10.f + 0.5f)) + "," + lvMm(d.h) + "," + int(d.wide * 100.f + 0.5f) + "," + flags;
+        s += "^" + (d.kind == LV_TEXT ? "text" : DK_ID[d.kind]) + "," + d.face + "," + lvMm(d.a) + "," + lvMm(d.b) + "," + lvMm(d.d) + "," + int(floor(d.turn * 10.f + 0.5f)) + "," + lvMm(d.h) + "," + int(d.wide * 100.f + 0.5f) + "," + flags;
         for (int k = 0; k < d.colors(); k++) s += "," + lvHex(d.col[k]);
-        if (d.kind == LV_TEXT) s += "," + d.font + "," + d.text;
+        if (d.kind == LV_TEXT) s += "," + d.font + "," + join(join(d.text.split("!"), "{").split("#"), "}");
     }
     return s;
 }
-int lvFrame(string s) { array<string>@ f = s.substr(0, 8).split(";")[0].split(","); return f.length() > 1 ? int(parseInt(f[1])) : 1; }
+/// A livery as it is written today
+string lvToday(string s) { string e = csOnly(s); return csJoin(join(join(join(lvOnly(s).split(";"), "^").split("!"), "{").split("#"), "}"), e); }
+int lvFrame(string s) { array<string>@ f = lvToday(lvOnly(s).substr(0, 8)).split("^")[0].split(","); return f.length() > 1 ? int(parseInt(f[1])) : 1; }
 array<Decal@> lvUnpack(string s)
 {
-    array<Decal@> L; if (s == "") return L; array<string>@ p = s.split(";"); if (p[0].findFirst("1,") != 0) return L;
+    array<Decal@> L; s = lvToday(lvOnly(s)); if (s == "") return L; array<string>@ p = s.split("^"); if (p[0].findFirst("1,") != 0) return L;
     for (uint i = 1; i < p.length() && L.length() < uint(LV_MAX); i++)
     {
         array<string>@ f = p[i].split(","); if (f.length() < 10) continue; Decal d; d.kind = f[0] == "text" ? LV_TEXT : DK_ID.find(f[0]); if (d.kind < 0 && f[0] != "text") continue;
         d.face = int(clamp(float(parseInt(f[1])), 0, 4)); d.a = parseInt(f[2]) * 0.001f; d.b = parseInt(f[3]) * 0.001f; d.d = parseInt(f[4]) * 0.001f; d.turn = parseInt(f[5]) * 0.1f; d.h = clamp(parseInt(f[6]) * 0.001f, 0.005f, 4.f); d.wide = clamp(parseInt(f[7]) * 0.01f, 0.05f, 40.f);
         int g = int(parseInt(f[8])); d.mirror = (g & 1) != 0; d.flip = (g & 2) != 0; d.slant = (g & 4) != 0; d.edge = (g >> 3) & 3; int n = d.colors(); if (int(f.length()) < 9 + n) continue;
         for (int k = 0; k < n; k++) d.col[k] = lvUnhex(f[9 + k]);
-        if (d.kind == LV_TEXT) { if (int(f.length()) < 11 + n) continue; d.font = int(clamp(float(parseInt(f[9 + n])), 0, 2)); d.text = f[10 + n]; if (d.text == "") continue; }
+        if (d.kind == LV_TEXT) { if (int(f.length()) < 11 + n) continue; d.font = int(clamp(float(parseInt(f[9 + n])), 0, 2)); d.text = join(join(f[10 + n].split("{"), "!").split("}"), "#"); if (d.text == "") continue; }
         L.insertLast(@d);
     }
     return L;
@@ -108,7 +112,7 @@ array<float>@ lvNumbers(array<Decal@>@ L)
 array<string> lvSeen; array<array<float>@> lvSeenN;                          // the last few liveries, worked out
 array<float>@ lvNumbersOf(string s)
 {
-    int i = lvSeen.find(s); if (i >= 0) return lvSeenN[i]; if (lvSeen.length() > 15) { lvSeen.removeAt(0); lvSeenN.removeAt(0); }
+    s = lvOnly(s); int i = lvSeen.find(s); if (i >= 0) return lvSeenN[i]; if (lvSeen.length() > 15) { lvSeen.removeAt(0); lvSeenN.removeAt(0); }
     array<float>@ n = lvNumbers(lvUnpack(s)); lvSeen.insertLast(s); lvSeenN.insertLast(n); return n;
 }
 
@@ -122,10 +126,10 @@ void lvStickTo(Rig@ r, BeamClass@ t, int s, array<float>@ n, int frame)
     for (uint i = 0; i < m.length(); i++) t.setPartDecals(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame) + ".mesh", n, off, r.dirt[s]);
 }
 /// Decals from the list of parts onto the vehicle (after building it)
-void lvDress(Rig@ r, BeamClass@ t) { for (uint s = 0; s < NS; s++) if (r.has(s) && lvPanel(s) && r.deco[s] != "") lvStickTo(r, t, s, lvNumbersOf(r.deco[s]), lvFrame(r.deco[s])); }
+void lvDress(Rig@ r, BeamClass@ t) { for (uint s = 0; s < NS; s++) if (r.has(s) && lvPanel(s) && lvOnly(r.deco[s]) != "") lvStickTo(r, t, s, lvNumbersOf(r.deco[s]), lvFrame(r.deco[s])); csDress(r, t); }
 void lvDressItem(ItemClass@ a, string deco)
 {
-    Item@ it = info(a); it.deco = deco; int k = kindOf(it.kind), c = KC_ID.find(it.kind); if (deco == "" || k < 0 || c < 0) return;
+    deco = lvToday(deco); Item@ it = info(a); it.deco = deco; csDressItem(a, it.kind, deco); int k = kindOf(it.kind), c = KC_ID.find(it.kind); if (lvOnly(deco) == "" || k < 0 || c < 0) return;
     a.setDecals(lvNumbersOf(deco), KC_LO[c] + vector3(SL_TAIL[KD_FIT[k][0]] ? lvTail(lvFrame(deco)) : 0.f, 0, 0), it.dirt);
 }
 
@@ -139,7 +143,7 @@ void lvSave(LocalStorageClass@ o)                                            // 
 }
 void lvLoad(LocalStorageClass@ o)
 {
-    lvPool.resize(0); if (!o.exists("decoN")) return; int n = o.getInt("decoN"); for (int i = 0; i < n; i++) lvPool.insertLast(o.getString("deco" + i));
+    lvPool.resize(0); if (!o.exists("decoN")) return; int n = o.getInt("decoN"); for (int i = 0; i < n; i++) lvPool.insertLast(lvToday(o.getString("deco" + i)));
     array<string>@ on = o.getString("decoOn").split(" ");
     for (uint i = 0; i < on.length(); i++) { array<string>@ f = on[i].split(":"); if (f.length() < 2) continue; int s = slotOf(f[0]), k = int(parseInt(f[1])); if (s >= 0 && k >= 0 && k < n) rig.deco[s] = lvPool[k]; }
 }
@@ -182,11 +186,11 @@ void lvOffer()
     if (@me != null)
     {
         if (@coupled(me) != null) { if (flat(pos, lvShop[i]) < 26.f && offId == "") sideHint = "Drop the trailer first, the bay is for the truck alone"; return; }
-        if (@t == null || t.getInstanceId() != me.getInstanceId()) { if (isKind(me, "rigit_pickup") && flat(pos, lvShop[i]) < 32.f && me.getSpeed() < 9.f && offId == "") sideHint = "Calder Graphics: drive into the bay for decals and paint"; return; }
-        if (me.getSpeed() > 0.6f) sideHint = "Stop here"; else offer("livery", "Decals and paint", 0.1f); return;
+        if (@t == null || t.getInstanceId() != me.getInstanceId()) { if (isKind(me, "rigit_pickup") && flat(pos, lvShop[i]) < 32.f && me.getSpeed() < 9.f && offId == "") sideHint = "Calder Graphics: drive into the bay for decals, paint and extras"; return; }
+        if (me.getSpeed() > 0.6f) sideHint = "Stop here"; else offer("livery", "Decals, paint and extras", 0.1f); return;
     }
     vector3 l = lvLocal(i, pos); if (abs(l.x) > 8.f || abs(l.z) > 7.f || carryId >= 0 || tool != T_NONE) return;
-    if (@t != null) { if (hasFrame(t) && truckEyed(t)) offer("livery", "Decals and paint for the truck", 0.6f); } else if (offId == "") sideHint = "Bring your truck in for decals and paint";
+    if (@t != null) { if (hasFrame(t) && truckEyed(t)) offer("livery", "Decals, paint and extras for the truck", 0.6f); } else if (offId == "") sideHint = "Bring your truck in for decals, paint and extras";
 }
 bool lvAction(string id) { if (id != "livery") return false; int i = lvNear(pos, 45.f); if (i >= 0) { BeamClass@ t = lvInBay(i); if (@t != null) lvOpen(i, t); } return true; }
 
@@ -203,10 +207,11 @@ const array<color> LV_SWATCH = {rgb(0xf2efe6), rgb(0xc9ccce), rgb(0x8b9094), rgb
     rgb(0x1f5a36), rgb(0x173a2a), rgb(0x1f8f8a), rgb(0x7fc9bf), rgb(0x62b0c8), rgb(0x2458a6), rgb(0x14284e), rgb(0x3b3f8f), rgb(0x7a3f98), rgb(0x4a1f4f), rgb(0xc2407c), rgb(0xf0a3b4)};
 const float LV_FEE = 30.f, LV_EACH = 10.f, LV_RESPRAY = 80.f, LV_PATCH = 12.f;
 
-string lvState() { return lvPack(lv, lvRig.frame) + "|" + (lvPaint ? lvHex(lvC1) + "," + lvHex(lvC2) : "-"); }
+string lvState() { return lvPack(lv, lvRig.frame) + "|" + (lvPaint ? lvHex(lvC1) + "," + lvHex(lvC2) : "-") + "/" + csNow.text(); }
+string lvLooks(string state) { return state.substr(0, state.findLast("/")); }                      // decals and paint of it, without the extras
 void lvSetState(string s)
 {
-    int e = s.findLast("|"); lv = lvUnpack(s.substr(0, e)); string p = s.substr(e + 1); lvPaint = p != "-";
+    int e = s.findLast("|"); lv = lvUnpack(s.substr(0, e)); string p = s.substr(e + 1); int x = p.findFirst("/"); csNow.take(p.substr(x + 1)); p = p.substr(0, x); lvPaint = p != "-";
     if (lvPaint) { array<string>@ f = p.split(","); lvC1 = lvUnhex(f[0]); lvC2 = lvUnhex(f[1]); } else { lvC1 = lvWas1[S_CAB]; lvC2 = lvWas2[S_CAB]; } if (lvSel >= int(lv.length())) lvSel = -1; lvHeld = false; lvDirty = true;
 }
 /// Fit an old livery to another length of frame: what sat on the bed goes with the bed
@@ -219,14 +224,14 @@ array<Decal@> lvRefit(string s, int frame)
 /// What most of the truck wears
 string lvMain(Rig@ r)
 {
-    string best = ""; int most = 0; for (uint i = 0; i < NS; i++) { if (!r.has(i) || !lvPanel(i) || r.deco[i] == "") continue; int n = 0; for (uint k = 0; k < NS; k++) if (r.has(k) && r.deco[k] == r.deco[i]) n++; if (n > most) { most = n; best = r.deco[i]; } } return best;
+    string best = ""; int most = 0; for (uint i = 0; i < NS; i++) { string d = lvOnly(r.deco[i]); if (!r.has(i) || !lvPanel(i) || d == "") continue; int n = 0; for (uint k = 0; k < NS; k++) if (r.has(k) && lvOnly(r.deco[k]) == d) n++; if (n > most) { most = n; best = d; } } return best;
 }
 int lvMissing = 0;                                                            // painted panels that don't wear it: bought or swapped since
 int lvBare() { return lvMissing; }
-void lvCountBare() { lvMissing = 0; string m = lvMain(lvRig); if (m != "") for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s) && s != uint(S_SEAT) && lvRig.deco[s] != m && SL_ID[s].findFirst("bumper") != 0) lvMissing++; }
+void lvCountBare() { lvMissing = 0; string m = lvMain(lvRig); if (m != "") for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s) && s != uint(S_SEAT) && lvOnly(lvRig.deco[s]) != m && SL_ID[s].findFirst("bumper") != 0) lvMissing++; }
 void lvOpen(int i, BeamClass@ t)
 {
-    lvAt = i; lvTruck = t.getInstanceId(); @lvRig = rigOf(t); lvTex = loadTex("rigit_decals.dds"); lvWasDeco = lvRig.deco; lvWas1 = lvRig.c1; lvWas2 = lvRig.c2; lvC1 = lvRig.c1[S_CAB]; lvC2 = lvRig.c2[S_CAB]; lvPaint = false;
+    lvAt = i; lvTruck = t.getInstanceId(); @lvRig = rigOf(t); lvTex = loadTex("rigit_decals.dds"); lvWasDeco = lvRig.deco; lvWas1 = lvRig.c1; lvWas2 = lvRig.c2; lvC1 = lvRig.c1[S_CAB]; lvC2 = lvRig.c2[S_CAB]; lvPaint = false; csOpen(lvRig);
     lv = lvRefit(lvMain(lvRig), lvRig.frame); lvUndo.resize(0); lvSel = -1; lvHeld = false; lvGrip = lvAsk = lvTyping = 0; lvScroll = lvScrollTo = 0.f; lvLast = lvFirst = lvState(); lvLoadDesigns(); lvCountBare();
     lvTurnTo = 0.55f; lvTurn = 1.0f; lvTilt = lvTiltTo = 0.20f; lvDist = 7.f; lvDistTo = 5.7f; lvAim = 0.f; lvFocus = lvMiddle();
     for (int p = 0; p < PN_N; p++) if (p != PN_BED) movePanel(lvRig, t, p, false);                 // they shut the hood and the doors for you
@@ -236,16 +241,16 @@ void lvOpen(int i, BeamClass@ t)
 void lvClose(bool keep)
 {
     BeamClass@ t = actorById(lvTruck); if (lvHeld) { lvHeld = false; if (lvSel >= 0) lv.removeAt(lvSel); }
-    if (keep) { string s = lvPack(lv, lvRig.frame); for (uint i = 0; i < NS; i++) lvRig.deco[i] = lvRig.has(i) && lvPanel(i) ? s : ""; if (lvPaint) lvRig.paintAll(lvC1, lvC2); }
+    if (keep) { string s = lvPack(lv, lvRig.frame); for (uint i = 0; i < NS; i++) lvRig.deco[i] = csKeep(lvRig, i, lvPanel(i) ? s : ""); if (lvPaint) lvRig.paintAll(lvC1, lvC2); }
     else { lvRig.deco = lvWasDeco; lvRig.c1 = lvWas1; lvRig.c2 = lvWas2; }
     if (@t != null) { array<float> none; for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s)) lvStickTo(lvRig, t, s, none, lvRig.frame); paintRig(lvRig, t); lvDress(lvRig, t); }
     closeScreen(); lvGrip = lvAsk = lvTyping = 0; saveSoon();
 }
 float lvPrice()
 {
-    if (lvState() == lvFirst) return 0.f; array<string>@ a = lvFirst.substr(0, lvFirst.findLast("|")).split(";"), b = lvPack(lv, lvRig.frame).split(";"); int fresh = 0;
+    if (lvLooks(lvState()) == lvLooks(lvFirst)) return csPrice(); array<string>@ a = lvFirst.substr(0, lvFirst.findLast("|")).split("^"), b = lvPack(lv, lvRig.frame).split("^"); int fresh = 0;
     for (uint i = 1; i < b.length(); i++) { int k = a.find(b[i]); if (k > 0) a.removeAt(k); else fresh++; }
-    return (b.length() != a.length() || fresh > 0 || a.length() > 1 ? LV_FEE : 0.f) + fresh * LV_EACH + (lvPaint ? LV_RESPRAY : 0.f);
+    return (b.length() != a.length() || fresh > 0 || a.length() > 1 ? LV_FEE : 0.f) + fresh * LV_EACH + (lvPaint ? LV_RESPRAY : 0.f) + csPrice();
 }
 
 // ---- where things are ----
@@ -392,7 +397,7 @@ void runLivery(float dt)
     if (ask) { MP = mouse; clicked = wasClicked; released = wasReleased; dl.AddRectFilled(vector2(0, 0), DS, color(0, 0, 0, 0.55f)); lvQuestion(); }
     if (screen != SCR_LIVERY) { endScreen(); return; }
 
-    if (lvDirty) { lvDirty = false; array<float>@ n = lvNumbers(lv); for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s)) lvStickTo(lvRig, t, s, n, lvRig.frame); lvRecolor(t); }
+    if (lvDirty) { lvDirty = false; array<float>@ n = lvNumbers(lv); for (uint s = 0; s < NS; s++) if (lvRig.has(s) && lvPanel(s)) lvStickTo(lvRig, t, s, n, lvRig.frame); lvRecolor(t); csFit(csNow, t); }
     if (!pressing && lvGrip == LG_NONE && !lvHeld && !lvFine) { string s = lvState(); if (s != lvLast) { lvUndo.insertLast(lvLast); if (lvUndo.length() > 60) lvUndo.removeAt(0); lvLast = s; } }
     endScreen();
 }
@@ -501,11 +506,11 @@ void lvTips()
 // ---- left: what there is ----
 void lvGallery(vector2 a, vector2 s)
 {
-    color w(1,1,1,1); fillBox(a, s, LV_INK); fillBox(a, vector2(s.x, 72 * U), LV_TEAL); txt(F_HEAD, 42, a + vector2(20, 5) * U, w, "Calder Graphics"); txt(F_TEXT, 18, a + vector2(22, 47) * U, rgb(0xcfeae8), "Decals, lettering and paint"); int n = DK_GROUPS.length() + 2; vector2 p = a + vector2(14, 84) * U;
+    color w(1,1,1,1); fillBox(a, s, LV_INK); fillBox(a, vector2(s.x, 72 * U), LV_TEAL); txt(F_HEAD, 42, a + vector2(20, 5) * U, w, "Calder Graphics"); txt(F_TEXT, 18, a + vector2(22, 47) * U, rgb(0xcfeae8), "Decals, lettering, paint and extras"); int n = DK_GROUPS.length() + 2, m = story ? n + 1 : n; vector2 p = a + vector2(14, 84) * U;
     float cw = (s.x - 28 * U - 2 * 6 * U) / 3.f, ch = 38 * U;
-    for (int i = 0; i < n; i++) { string g = i < n - 2 ? DK_GROUPS[i] : i == n - 2 ? "Lettering" : "Body paint"; if (button(p + vector2((i % 3) * (cw + 6 * U), (i / 3) * (ch + 6 * U)), vector2(cw, ch), g, lvGroup == i ? LV_GOLD : LV_BTN, lvGroup == i ? LV_INK : w, true, 5, 19)) { lvGroup = i; lvScroll = lvScrollTo = 0.f; lvTyping = 0; } }
-    p.y += ((n + 2) / 3) * (ch + 6 * U) + 8 * U; vector2 z(s.x, s.y - p.y);
-    if (lvGroup == n - 2) { lvLettering(p, s.x - 28 * U); return; } if (lvGroup == n - 1) { lvBody(p, s.x - 28 * U); return; }
+    for (int i = 0; i < m; i++) { string g = i < n - 2 ? DK_GROUPS[i] : i == n - 2 ? "Lettering" : i == n ? "Extras" : "Body paint"; if (button(p + vector2((i % 3) * (cw + 6 * U), (i / 3) * (ch + 6 * U)), vector2(cw, ch), g, lvGroup == i ? LV_GOLD : LV_BTN, lvGroup == i ? LV_INK : w, true, 5, 19)) { lvGroup = i; lvScroll = lvScrollTo = 0.f; lvTyping = 0; } }
+    p.y += ((m + 2) / 3) * (ch + 6 * U) + 8 * U; vector2 z(s.x, s.y - p.y);
+    if (lvGroup == n - 2) { lvLettering(p, s.x - 28 * U); return; } if (lvGroup == n - 1) { lvBody(p, s.x - 28 * U); return; } if (lvGroup == n) { csPage(p, s.x - 28 * U); return; }
     dl.PushClipRect(vector2(0, p.y), vector2(s.x, s.y), true); float wh = ImGui::GetMouseWheel(); if (wh != 0.f && over(vector2(0, p.y), z)) lvScrollTo -= wh * 130.f * U; float most = lvRows - z.y + 14 * U; lvScrollTo = clamp(lvScrollTo, 0.f, most > 0.f ? most : 0.f); lvScroll += (lvScrollTo - lvScroll) * clamp(frameTime * 16.f, 0.f, 1.f);
     float tw = (s.x - 28 * U - 8 * U) / 2.f, th = 118 * U; int at = 0;
     for (uint i = 0; i < DK_ID.length(); i++)
@@ -576,11 +581,11 @@ void lvBottom(vector2 a, vector2 s)
 {
     color w(1,1,1,1); fillBox(a, s, rgb(0x12171b, 0.92f)); vector2 p = a + vector2(14, 14) * U; float h = 46 * U; array<string> V = {"Left", "Right", "Top", "Front", "Rear"}; for (int i = 0; i < 5; i++) { if (button(p, vector2(70 * U, h), V[i], LV_BTN, w, true, 5, 19)) lvLook(i); p.x += 75 * U; }
     p.x += 14 * U; if (button(p, vector2(78 * U, h), "Undo", LV_BTN, w, lvUndo.length() > 0, 5, 19)) lvBack(); p.x += 84 * U; if (button(p, vector2(98 * U, h), "Clear all", LV_BTN, w, lv.length() > 0 && !lvHeld, 5, 19)) lvAsk = LA_CLEAR; p.x += 104 * U; if (button(p, vector2(98 * U, h), "Designs", LV_TEAL, w, !lvHeld, 5, 19)) lvAsk = LA_DESIGNS;
-    vector2 e = a + vector2(s.x - 14 * U, 14 * U); float c = lvPrice() + lvPatch(); string t = lvChanged() ? "Keep it, " + cash(c) : "Done"; float k = wide(F_BOLD, 21, t) + 44 * U; if (button(e - vector2(k, 0), vector2(k, h), t, LV_GOLD, LV_INK, !lvHeld)) { if (lvChanged()) lvAsk = LA_KEEP; else lvClose(false); }
+    vector2 e = a + vector2(s.x - 14 * U, 14 * U); float c = lvPrice() + lvPatch(); string t = lvChanged() ? c > 0.f ? "Keep it, " + cash(c) : "Keep it" : "Done"; float k = wide(F_BOLD, 21, t) + 44 * U; if (button(e - vector2(k, 0), vector2(k, h), t, LV_GOLD, LV_INK, !lvHeld)) { if (lvChanged() && c > 0.f) lvAsk = LA_KEEP; else lvClose(lvChanged()); }
     if (lvChanged() && button(e - vector2(k + 100 * U, 0), vector2(92 * U, h), "Leave", LV_BTN, w)) lvLeave();
 }
 bool lvChanged() { return lvState() != lvFirst || lvBare() > 0; }
-float lvPatch() { return lv.length() > 0 ? lvBare() * LV_PATCH + (lvState() == lvFirst && lvBare() > 0 ? LV_FEE : 0.f) : 0.f; }
+float lvPatch() { return lv.length() > 0 ? lvBare() * LV_PATCH + (lvLooks(lvState()) == lvLooks(lvFirst) && lvBare() > 0 ? LV_FEE : 0.f) : 0.f; }
 void lvLeave() { if (lvState() != lvFirst) lvAsk = LA_LEAVE; else lvClose(false); }
 
 // ---- questions on top of it all ----
@@ -589,14 +594,14 @@ void lvLoadDesigns() { @lvDb = LocalStorageClass("rigit_designs", "designs", "Sa
 void lvStoreDesign(int i, string name, string look) { lvDesignName[i] = name; lvDesign[i] = look; lvDb.setString("name" + i, name == "" ? "-" : name); lvDb.setString("look" + i, look == "" ? "-" : look); lvDb.save(); }
 void lvQuestion()
 {
-    color w(1,1,1,1), ink = rgb(0x1f272c); bool esc = ImGui::IsKeyPressed(KC_ESCAPE, false) && lvTyping == 0; vector2 s(lvAsk == LA_DESIGNS ? 820 * U : 560 * U, lvAsk == LA_DESIGNS ? 640 * U : lvAsk == LA_KEEP ? 380 * U : 216 * U), a = (DS - s) * 0.5f; fillBox(a, s, rgb(0xf4f2ec), 10); vector2 p = a + vector2(28, 20) * U, b = a + s - vector2(28, 68) * U; vector2 z(170 * U, 48 * U);
+    color w(1,1,1,1), ink = rgb(0x1f272c); bool esc = ImGui::IsKeyPressed(KC_ESCAPE, false) && lvTyping == 0; vector2 s(lvAsk == LA_DESIGNS ? 820 * U : 560 * U, lvAsk == LA_DESIGNS ? 640 * U : lvAsk == LA_KEEP ? (380 + 34 * csLines()) * U : 216 * U), a = (DS - s) * 0.5f; fillBox(a, s, rgb(0xf4f2ec), 10); vector2 p = a + vector2(28, 20) * U, b = a + s - vector2(28, 68) * U; vector2 z(170 * U, 48 * U);
     if (lvAsk == LA_DESIGNS) { lvDesigns(a, s, esc); return; }
     if (lvAsk == LA_KEEP)
     {
-        txt(F_HEAD, 38, p, ink, "Print it and stick it on?"); p.y += 62 * U; float c = lvPrice(), pc = lvPatch(); string st = lvState(); array<string>@ o = lvFirst.substr(0, lvFirst.findLast("|")).split(";"), q = lvPack(lv, lvRig.frame).split(";"); int fresh = 0; for (uint i = 1; i < q.length(); i++) { int k = o.find(q[i]); if (k > 0) o.removeAt(k); else fresh++; }
-        array<string> L; array<float> C; float rest = c - (lvPaint ? LV_RESPRAY : 0.f) - fresh * LV_EACH; if (rest > 0.f || pc > 0.f) { L.insertLast("Setting up"); C.insertLast(LV_FEE); } if (fresh > 0) { L.insertLast(fresh + " new or changed decal" + (fresh > 1 ? "s" : "")); C.insertLast(fresh * LV_EACH); } if (lvPaint) { L.insertLast("New paint"); C.insertLast(LV_RESPRAY); } if (pc > 0.f) { L.insertLast(lvBare() + " panel" + (lvBare() > 1 ? "s" : "") + " without the decals"); C.insertLast(lvBare() * LV_PATCH); }
+        bool only = lvLooks(lvState()) == lvLooks(lvFirst) && lvBare() == 0; txt(F_HEAD, 38, p, ink, only ? "Put it on the truck?" : "Print it and stick it on?"); p.y += 62 * U; float c = lvPrice(), pc = lvPatch(); array<string>@ o = lvFirst.substr(0, lvFirst.findLast("|")).split("^"), q = lvPack(lv, lvRig.frame).split("^"); int fresh = 0; for (uint i = 1; i < q.length(); i++) { int k = o.find(q[i]); if (k > 0) o.removeAt(k); else fresh++; }
+        array<string> L; array<float> C; float rest = c - csPrice() - (lvPaint ? LV_RESPRAY : 0.f) - fresh * LV_EACH; if (rest > 0.f || pc > 0.f) { L.insertLast("Setting up"); C.insertLast(LV_FEE); } if (fresh > 0) { L.insertLast(fresh + " new or changed decal" + (fresh > 1 ? "s" : "")); C.insertLast(fresh * LV_EACH); } if (lvPaint) { L.insertLast("New paint"); C.insertLast(LV_RESPRAY); } if (pc > 0.f) { L.insertLast(lvBare() + " panel" + (lvBare() > 1 ? "s" : "") + " without the decals"); C.insertLast(lvBare() * LV_PATCH); } csBill(L, C);
         for (uint i = 0; i < L.length(); i++) { txt(F_TEXT, 22, p, ink, L[i]); txtRight(F_TEXT, 22, vector2(a.x + s.x - 28 * U, p.y), ink, cash(C[i])); p.y += 34 * U; } dl.AddLine(p, vector2(a.x + s.x - 28 * U, p.y), rgb(0xb9b5a8), 1.5f * U); p.y += 8 * U; txt(F_BOLD, 24, p, ink, "Total"); txtRight(F_BOLD, 24, vector2(a.x + s.x - 28 * U, p.y), ink, cash(c + pc)); txt(F_TEXT, 19, vector2(p.x, b.y + 13 * U), rgb(0x5c666e), "You have " + cash(money));
-        if (button(b - vector2(z.x, 0), z, "Pay " + cash(c + pc), LV_GOLD, ink)) { if (money + 0.01f < c + pc) { tell("You need " + cash(c + pc) + ", you have " + cash(money), true); lvAsk = LA_NONE; return; } money -= c + pc; play("cash"); lvClose(true); good("Fresh from the plotter. Looking sharp"); return; }
+        if (button(b - vector2(z.x, 0), z, "Pay " + cash(c + pc), LV_GOLD, ink)) { if (money + 0.01f < c + pc) { tell("You need " + cash(c + pc) + ", you have " + cash(money), true); lvAsk = LA_NONE; return; } money -= c + pc; play("cash"); lvClose(true); good(only ? "All fitted. Looking sharp" : "Fresh from the plotter. Looking sharp"); string how = csTold(); if (csNow.bar != csWas.bar || csNow.glow != csWas.glow) if (how != "") tell(how); return; }
         if (button(b - vector2(z.x * 2 - 40 * U, 0), vector2(120 * U, z.y), "Back", rgb(0xd5d1c5), ink) || esc) lvAsk = LA_NONE; return;
     }
     bool clear = lvAsk == LA_CLEAR; txt(F_HEAD, 38, p, ink, clear ? "Take every decal off?" : "Leave without the changes?"); txt(F_TEXT, 21, p + vector2(0, 52 * U), rgb(0x5c666e), clear ? "Undo brings them back." : "The truck goes back to how it came in.");

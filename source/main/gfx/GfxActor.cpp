@@ -3524,3 +3524,11 @@ void RoR::GfxActor::RemoveBeam(int beam_index)
         itor++;
     }
 }
+
+Ogre::Entity* RoR::GfxActor::getWheelRim(WheelID_t wheel_id)
+{
+    if (wheel_id < 0 || (size_t)wheel_id >= m_wheels.size())
+        return nullptr;
+    FlexMeshWheel* w = dynamic_cast<FlexMeshWheel*>(m_wheels[wheel_id].wx_flex_mesh);
+    return w ? w->GetRimEntity() : nullptr;
+}
