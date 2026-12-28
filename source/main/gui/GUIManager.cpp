@@ -295,6 +295,14 @@ void GUIManager::SetGuiHidden(bool hidden)
     }
 }
 
+bool GUIManager::IsBare()
+{
+    return App::ui_hide_gui->getBool() && App::rigit_story->getBool() && App::app_state->getEnum<AppState>() == AppState::SIMULATION
+        && App::sim_state->getEnum<SimState>() == SimState::RUNNING && !App::rigit_screen->getBool() && !App::rigit_menu->getBool()
+        && !GameMainMenu.IsVisible() && !RigItSettings.IsVisible() && !GameSettings.IsVisible() && !GameControls.IsVisible()
+        && !MessageBoxDialog.IsVisible() && !BugReport.IsVisible() && !LoadingWindow.IsVisible() && !ConsoleWindow.IsVisible();
+}
+
 void GUIManager::SetMouseCursorVisibility(MouseCursorVisibility visi)
 {
     switch (visi)

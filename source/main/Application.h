@@ -642,6 +642,8 @@ extern CVar* app_custom_scripts;
 extern CVar* rigit_fuel_rate; // Rig It: fuel use multiplier
 extern CVar* rigit_story;     // Rig It: single-player story running: sandbox tools and panels are off
 extern CVar* rigit_hands;     // Rig It: something in the hands, the wheel moves it instead of the camera
+extern CVar* rigit_screen;    // Rig It: a full screen of the scripts is open (map, computer, asleep)
+extern CVar* rigit_menu;      // Rig It: a menu of the scripts is open
 extern CVar* rigit_slot;      // Rig It: file name of the save being played
 extern CVar* rigit_start;     // Rig It: the town a new game begins in
 extern CVar* rigit_new_game;  // Rig It: set by the menu, the game script starts over and clears it

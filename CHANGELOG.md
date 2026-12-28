@@ -1,3 +1,9 @@
+## Next
+
+### New
+- **Hide everything but the world** with U, for screenshots: no money, clock, hints or name tags. U again brings it back. Maps, menus and the phone still show when you open them
+- Pictures taken with the screenshot key never have any of it on them
+
 ## 0.5.3 (hotfix)
 
 ### Co-op: a vehicle for everyone

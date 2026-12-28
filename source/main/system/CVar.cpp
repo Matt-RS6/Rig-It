@@ -45,6 +45,8 @@ void Console::cVarSetupBuiltins()
     App::rigit_fuel_rate         = this->cVarCreate("rigit_fuel_rate",         "Fuel use multiplier",        CVAR_ARCHIVE | CVAR_TYPE_FLOAT,   "4.0");
     App::rigit_story             = this->cVarCreate("rigit_story",             "",                           CVAR_TYPE_BOOL,                    "false");
     App::rigit_hands             = this->cVarCreate("rigit_hands",             "",                           CVAR_TYPE_BOOL,                    "false");
+    App::rigit_screen            = this->cVarCreate("rigit_screen",            "",                           CVAR_TYPE_BOOL | CVAR_NO_LOG,      "false");
+    App::rigit_menu              = this->cVarCreate("rigit_menu",              "",                           CVAR_TYPE_BOOL | CVAR_NO_LOG,      "false");
     App::rigit_slot              = this->cVarCreate("rigit_slot",              "Last save played",           CVAR_ARCHIVE,                      "rigit_story");
     App::rigit_new_game          = this->cVarCreate("rigit_new_game",          "",                           CVAR_TYPE_BOOL,                    "false");
     App::rigit_start             = this->cVarCreate("rigit_start",             "",                           0,                                 "Redfield");

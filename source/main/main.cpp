@@ -385,6 +385,7 @@ int main(int argc, char *argv[])
 
                 case MSG_APP_SCREENSHOT_REQUESTED:
                 {
+                    if (App::rigit_story->getBool()) { App::GetAppContext()->TakePhoto(); break; } // Rig It: a picture of the world, with nothing written on it
                     try
                     {
                         App::GetGuiManager()->SetMouseCursorVisibility(GUIManager::MouseCursorVisibility::HIDDEN);
@@ -2193,9 +2194,11 @@ int main(int argc, char *argv[])
             {
                 GUI::BugReport::Lap(GUI::BugReport::SCENE);
                 const bool photo = App::GetAppContext()->m_photo; App::GetAppContext()->m_photo = false; // Rig It: taken with the phone, nothing in front of it
-                if (photo) { App::GetGfxScene()->GetSceneManager()->removeRenderQueueListener(&App::GetGuiManager()->GetImGui()); ImGui::Render(); }
+                const bool bare = photo || App::GetGuiManager()->IsBare(); // U hides everything that isn't the world
+                if (bare) { App::GetGfxScene()->GetSceneManager()->removeRenderQueueListener(&App::GetGuiManager()->GetImGui()); ImGui::Render(); }
                 App::GetAppContext()->GetOgreRoot()->renderOneFrame();
-                if (photo) { try { App::GetAppContext()->CaptureScreenshot(); } catch (std::exception& e) { LOG(std::string("[RigIt] no photo: ") + e.what()); } App::GetGfxScene()->GetSceneManager()->addRenderQueueListener(&App::GetGuiManager()->GetImGui()); }
+                if (photo) { try { App::GetAppContext()->CaptureScreenshot(); } catch (std::exception& e) { LOG(std::string("[RigIt] no photo: ") + e.what()); } }
+                if (bare) App::GetGfxScene()->GetSceneManager()->addRenderQueueListener(&App::GetGuiManager()->GetImGui());
                 GUI::BugReport::Lap(GUI::BugReport::FLIP);
                 if (!render_window->isActive() && render_window->isVisible())
                 {

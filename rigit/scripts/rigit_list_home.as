@@ -6,6 +6,7 @@
 #include "rigit_phone.as"
 #include "rigit_trade.as"
 #include "rigit_crane.as"
+#include "rigit_bare.as"
 
 void listHome()
 {
@@ -16,4 +17,5 @@ void listHome()
     plug(Trade());
     plug(Shops());
     plug(YardHoist());
+    plug(BareView());
 }
