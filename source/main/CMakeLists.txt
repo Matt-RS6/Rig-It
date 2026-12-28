@@ -40,6 +40,7 @@ set(SOURCE_FILES
         gameplay/TrafficCar.{h,cpp}
         gameplay/Interiors.{h,cpp}
         gameplay/People.{h,cpp}
+        gameplay/PeopleLife.cpp
         gfx/AdvancedScreen.h
         gfx/ColoredTextAreaOverlayElement.{h,cpp}
         gfx/ColoredTextAreaOverlayElementFactory.h

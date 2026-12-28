@@ -188,6 +188,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "int personState(int)", asMETHOD(GameScript, personState), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 findSidewalk(vector3 &in, float, float)", asMETHOD(GameScript, findSidewalk), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void scarePeople(vector3 &in, float)", asMETHOD(GameScript, scarePeople), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int peopleTalk(int, vector3 &out, int &out, float &out)", asMETHOD(GameScript, peopleTalk), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int shoot(vector3 &in, vector3 &in, float, bool, vector3 &out, int &out, int &out)", asMETHOD(GameScript, shoot), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void personKick(float)", asMETHOD(GameScript, personKick), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setClerk(bool, vector3 &in, float, const string &in look = \"\")", asMETHOD(GameScript, setClerk), asCALL_THISCALL); ROR_ASSERT(result >= 0);

@@ -733,7 +733,7 @@ static Vector3 s_seat_look = Vector3::UNIT_X, s_wall_out = Vector3::UNIT_X;
 std::string GameScript::seenRoomPiece(int r, const Vector3& person, const Vector3& eye, const Vector3& dir, float reach) { return Rooms().SeenPiece(r, person, eye, dir, reach); }
 Vector3 GameScript::wallAhead(int r, const Vector3& eye, const Vector3& dir, float reach) { return Rooms().WallAhead(r, eye, dir, reach, s_wall_out); }
 Vector3 GameScript::wallAheadOut() { return s_wall_out; }
-Vector3 GameScript::seenSeat(const Vector3& person, const Vector3& eye, const Vector3& dir, float reach) { return Rooms().SeatAt(person, eye, dir, reach, s_seat_look); }
+Vector3 GameScript::seenSeat(const Vector3& person, const Vector3& eye, const Vector3& dir, float reach) { const Vector3 at = Rooms().SeatAt(person, eye, dir, reach, s_seat_look); return at != Vector3::ZERO && App::GetGfxScene()->GetPeople().SeatTaken(at) ? Vector3(Vector3::ZERO) : at; }
 Vector3 GameScript::seenSeatLook() { return s_seat_look; }
 void GameScript::setPersonSitting(bool on, const Vector3& hips, float facing) { if (Character* c = App::GetGameContext()->GetPlayerCharacter()) c->setSitting(on, hips, facing); }
 float GameScript::surfaceBelow(const Vector3& at) { Terrain* t = App::GetGameContext()->GetTerrain().GetRef(); return t ? t->GetCollisions()->getSurfaceHeightBelow(at.x, at.z, at.y) : at.y; }
@@ -791,6 +791,7 @@ Vector3 GameScript::personAt(int id) { return App::GetGfxScene()->GetPeople().Wh
 int GameScript::personState(int id) { return App::GetGfxScene()->GetPeople().State(id); }
 Vector3 GameScript::findSidewalk(const Vector3& near_, float least, float most) { return App::GetGfxScene()->GetPeople().Sidewalk(near_, least, most); }
 void GameScript::scarePeople(const Vector3& at, float radius) { App::GetGfxScene()->GetPeople().Scare(at, radius); }
+int GameScript::peopleTalk(int n, Vector3& head, int& kind, float& left) { return App::GetGfxScene()->GetPeople().Talking(n, head, kind, left); }
 void GameScript::personKick(float k) { if (Person* p = ThePerson()) p->Kick(k); }
 
 int GameScript::shoot(const Vector3& from, const Vector3& dir_, float range, bool strike, Vector3& at, int& id, int& part)

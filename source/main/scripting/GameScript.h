@@ -495,6 +495,7 @@ public:
     int  personState(int id);                      //!< 0 standing, 1 on the way, 2 there, 3 nowhere left to run
     Ogre::Vector3 findSidewalk(const Ogre::Vector3& near_, float least, float most); //!< y < -900: none
     void scarePeople(const Ogre::Vector3& at, float radius);
+    int  peopleTalk(int n, Ogre::Vector3& head, int& kind, float& left);
     /// Where a shot goes: 0 nothing, 1 ground or wall, 2 truck (id), 3 its wheel (id, part), 4 loose item (id), 5 a person of ours (id), 6 a passer-by
     int  shoot(const Ogre::Vector3& from, const Ogre::Vector3& dir, float range, bool strike, Ogre::Vector3& at, int& id, int& part);
     void personKick(float k);

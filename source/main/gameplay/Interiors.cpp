@@ -545,6 +545,43 @@ int Interiors::NearRoom(Vector3 const& at, float within, std::string const& what
     int got = -1; float best = within; for (auto& l : m_live) for (LiveUnit const& u : l->units) { const Vector3 p = this->PointOf(u.unit, what); if (p == Vector3::ZERO) continue; const float d = p.distance(at); if (d < best) { best = d; got = u.unit; } } return got;
 }
 
+// ---------------------------------------------------------------- for the people of the town
+
+void Interiors::Entrances(Vector3 const& at, float within, std::vector<Entrance>& out) const
+{
+    const int R = (int)std::ceil(within / CELL); for (int i = -R; i <= R; i++) for (int j = -R; j <= R; j++)
+    {
+        auto c = m_grid.find(CellOf(at.x + i * CELL, at.z + j * CELL)); if (c == m_grid.end()) continue;
+        for (uint32 k : c->second)
+        {
+            Building const& b = m_buildings[k]; for (int n = 0; n < b.count; n++)
+            {
+                Unit const& u = m_units[b.first + n]; for (Opening const& o : m_plans[u.plan].open)
+                {
+                    if (o.kind == WINDOW || o.kind == STAINED || o.kind == PORCH || o.side != 0) continue; const float w = o.w * .01f, x = u.x + o.c * .01f, z = u.z + o.plane * .01f, y = u.y + o.y0 * .01f, m = o.kind == SHOPFRONT ? w * .5f - (o.var % 2 ? .842f : .5025f) * w : 0.f;
+                    Entrance e; e.mid = this->World(b, x, y, z); const float dx = e.mid.x - at.x, dz = e.mid.z - at.z; if (dx * dx + dz * dz > within * within) continue; e.at = this->World(b, x + m, y, z); e.out = Vector3(b.ex.y, 0.f, -b.ex.x); e.half = w * .5f; e.kind = o.kind; e.unit = (int)b.first + n; e.tavern = m_names[u.name] == "TAVERN"; out.push_back(e);
+                }
+            }
+        }
+    }
+}
+
+void Interiors::GuestSeats(std::vector<GuestSeat>& out) const
+{
+    static const char* const OPEN_TO_ALL[] = { "TAVERN", "DINER", "CAFE", "PIZZA", "BAKERY", "DONUTS" };
+    for (auto& l : m_live) if (!m_homes.count(l->building) && l->building != m_up) for (LiveUnit const& lu : l->units)
+    {
+        Unit const& u = m_units[lu.unit]; if (m_own.count(lu.unit)) continue; std::string const& name = m_names[u.name]; bool yes = m_kinds[m_plans[u.plan].kind] == "diner"; for (const char* k : OPEN_TO_ALL) yes = yes || name == k; if (!yes) continue;
+        for (Prop const& r : m_plans[u.plan].props) for (Seat const& s : m_pieces[r.piece].seats)
+        {
+            const float yaw = r.turn * Math::HALF_PI; const Vector3 at = Vector3(r.x, r.y, r.z) * .01f + Spun(yaw, s.at); const Vector2 t = Turned(s.turn, 0.f, 1.f); GuestSeat g; g.at = this->FromRoom(lu.unit, at); const Vector3 look = this->FromRoom(lu.unit, at + Spun(yaw, Vector3(t.x, 0.f, t.y))) - g.at;
+            g.yaw = std::atan2(look.z, look.x); g.unit = lu.unit; g.high = s.at.y > .6f; g.tavern = name == "TAVERN"; out.push_back(g);
+        }
+    }
+}
+
+bool Interiors::IsShown(int room) const { for (auto& l : m_live) for (LiveUnit const& u : l->units) if (u.unit == room) return u.shown; return false; }
+
 // ---------------------------------------------------------------- furniture of the player's own
 
 int Interiors::PieceOf(std::string const& name) const { for (size_t i = 0; i < m_pieces.size(); i++) if (m_pieces[i].name == name) return (int)i; return -1; }

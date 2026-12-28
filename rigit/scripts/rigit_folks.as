@@ -1,0 +1,76 @@
+// Rig It: what the people in the streets say. The engine decides who says something and when (PeopleLife.cpp), here are the words, over their heads.
+// Included by rigit_list_play.as. Nothing of it is saved, and in co-op everybody hears his own.
+
+// kinds, the same numbers as People::Kind
+const int TK_CHAT = 1, TK_REPLY = 2, TK_HELLO = 3, TK_EXCUSE = 4, TK_WHOA = 5, TK_HORN = 6, TK_CRASH = 7, TK_CALL = 8, TK_WAIT = 9, TK_TRUCK = 10, TK_STARE = 11, TK_SCARED = 12, TK_GUEST = 13, TK_MORNING = 14, TK_EVENING = 15, TK_WRECK = 16, TK_N = 17;
+
+// two people talking: what one says | what the other one answers
+const array<string> TALK_CHAT = {
+    "You see the game last night?|Don't remind me.", "They raised the price of pie again.|That's how it starts.", "My truck won't start when it's damp.|Distributor cap. It's always that.", "So I told him, that's not my cow.|And whose cow was it?", "You coming to the fair?|If my back lets me.",
+    "Supposed to rain on the weekend.|They always say that.", "I haven't slept since Tuesday.|You look it, too.", "Somebody parked on my lawn.|Again?", "My cousin bought a boat.|He can't even swim.", "The coffee at the diner is getting better.|You must be coming down with something.",
+    "They're paving Main Street next spring.|They said that last spring.", "I put the ladder right there.|And now it's gone?", "Did you fix that fence?|It's more of a suggestion now.", "Forty dollars for a haircut!|And that's what they did to you?", "My kid wants to be a trucker.|Good. We need somebody who can back up.",
+    "I found a raccoon in the kitchen.|Did he do the dishes?", "She sold the house in two days.|To whom? The ghost?", "You still have my drill.|What drill?", "I'm on a diet.|Since lunch?", "Gas went up four cents.|I'm walking from now on.",
+    "The new neighbor plays the tuba.|At night?", "I hit a pothole the size of Ohio.|The one by the bank? It has a name now.", "He says it only needs a gasket.|It never only needs a gasket.", "My sister is in town all week.|I'm sorry to hear that.", "Best chili in the county, he says.|There were two people in that contest.",
+    "Saw a moose by the river.|How big?", "You owe me five bucks.|I was hoping you forgot.", "I bought it for the parts.|You bought four of them.", "The dog ate my hearing aid.|Come again?", "They want to put in a parking meter.|One? For the whole town?",
+    "I'm taking up fishing.|You mean sitting.", "The mayor waved at me.|He waves at mailboxes.", "I washed the truck, so it's going to rain.|Thanks for that.", "Is that a new hat?|It's my brother's. He doesn't know.", "I had it running for a whole minute.|That's a record.",
+    "They found his car in the lake.|Was he looking for it?", "Wedding's in June.|Whose?", "I quit. Second time this month.|See you there Monday.", "The church roof leaks.|Pray it stops.", "It's not the heat, it's my mother-in-law.|Oh, it's the heat, too." };
+const array<string> TALK_HELLO = { "Hey there.", "How's it going?", "Afternoon.", "Hi.", "Howdy.", "Nice day, isn't it?", "Hey, neighbor.", "What's up?", "Doing all right?", "Good to see you.", "How are you?", "Take care now.", "Hey, how's the road?", "You're new around here.", "Hello there.", "Mind the step.", "Yep.", "Hmm.", "Not today, pal.", "Don't let me keep you.", "Keep it between the lines.", "Hey, I like the boots." };
+const array<string> TALK_MORNING = { "Morning!", "Good morning.", "Up early, huh?", "Don't talk to me before coffee.", "Morning. Looks like a good one.", "Is it Friday yet?", "Off to work?" };
+const array<string> TALK_EVENING = { "Evening.", "Good evening.", "Long day?", "Calling it a night?", "Get home safe.", "Nice night.", "Tavern's that way, if you're looking." };
+const array<string> TALK_EXCUSE = { "Excuse me.", "Coming through.", "Pardon me.", "You going to stand there all day?", "Mind if I get by?", "Sidewalk's for walking.", "Some of us have places to be.", "Sorry, just squeezing by." };
+const array<string> TALK_WHOA = { "Whoa!", "Hey! Watch it!", "Are you blind?", "This is a sidewalk!", "Slow down!", "Learn to drive!", "Holy smokes!", "Are you nuts?", "I'm walking here!", "Easy! Easy!", "Look where you're going!", "That was close!", "I saw my whole life. It was short on vacations." };
+const array<string> TALK_HORN = { "All right, all right!", "I heard you!", "What?", "Hey, some folks are sleeping.", "Yeah, it works.", "Is that for me?", "Keep your shirt on.", "Do I know you?", "Hold your horses!", "My ears!", "Honk at somebody else.", "Nice horn. Now stop." };
+const array<string> TALK_CRASH = { "Did you see that?", "Oh boy.", "That'll cost you.", "Ouch.", "Is everybody okay?", "There goes the bumper.", "Somebody call a tow truck.", "I felt that one.", "Good thing I walk.", "That sounded expensive.", "Well, that's one way to park.", "And that's why I sold mine." };
+const array<string> TALK_CALL = { "No, I'm downtown.", "Tell him I called.", "Yeah. Yeah. Uh-huh.", "I said the blue one.", "You're breaking up.", "What do you mean, gone?", "I'll be home by six.", "No, you hang up.", "Can you hear me now?", "Did you feed the dog?", "Put your mother on.", "It was in the garage yesterday.", "I'm five minutes away. Ten, tops.", "Eggs, milk, and a fan belt." };
+const array<string> TALK_WAIT = { "Come on already.", "She said ten minutes.", "Any day now.", "Where is he?", "I should have walked.", "Everybody's in a hurry today.", "Late again. Every time.", "Go ahead, take your time.", "Look at that traffic.", "I'll give him five more minutes." };
+const array<string> TALK_TRUCK = { "Nice truck.", "What are you hauling?", "They don't make them like that anymore.", "My dad had one of those.", "What's she got under the hood?", "You want to sell it?", "How many miles on that?", "Lost, are you?", "Can it pull my brother-in-law out of a ditch?", "Good color on it.", "You can't park there. Kidding.", "Bet that drinks gas." };
+const array<string> TALK_WRECK = { "Does that thing still run?", "You're missing a few parts there.", "Is that legal?", "I've seen better ones in the junk yard.", "Bless your heart. And your truck.", "Did you win, at least?", "Duct tape would help." };
+const array<string> TALK_STARE = { "Can I help you?", "Do I have something on my face?", "Take a picture, it lasts longer.", "You're a quiet one.", "Something wrong?", "You need directions or something?", "We're good here, thanks.", "Personal space, friend." };
+const array<string> TALK_SCARED = { "Get down!", "Run!", "Somebody call the sheriff!", "Oh no, oh no.", "Let me out of here!", "What was that?" };
+const array<string> TALK_GUEST = { "Another one, please.", "Quiet in here today.", "I could sit here all day.", "Same as always.", "Who picked this song?", "Best seat in town.", "I'm just waiting for the rush to be over.", "Don't get old, kid.", "They know my order here.", "One more, then I'm going." };
+
+/// The lines of one kind, in a new order every time round: none comes twice before all of them had their turn
+class TalkDeck
+{
+    array<string> lines; array<int> order; uint next = 0; int last = -1;
+    TalkDeck() {} TalkDeck(const array<string> &in l) { lines = l; }
+    string draw()
+    {
+        if (lines.length() == 0) return ""; if (next >= order.length())
+        {
+            order.resize(lines.length()); for (uint i = 0; i < order.length(); i++) order[i] = i; for (uint i = order.length() - 1; i > 0; i--) { uint k = uint(game.rangeRandom(0.f, float(i) + 0.99f)); int t = order[i]; order[i] = order[k]; order[k] = t; }
+            if (order[0] == last && order.length() > 1) { order[0] = order[1]; order[1] = last; } next = 0;
+        }
+        last = order[next++]; return lines[last];
+    }
+}
+class TalkLine { int no = 0; float age = 0.f; string a, b; }
+
+class Folks : Feature
+{
+    array<TalkDeck> decks(TK_N); array<TalkLine> lines(8); int at_ = 0;
+    Folks()
+    {
+        id = "folks"; decks[TK_CHAT] = TalkDeck(TALK_CHAT); decks[TK_HELLO] = TalkDeck(TALK_HELLO); decks[TK_EXCUSE] = TalkDeck(TALK_EXCUSE); decks[TK_WHOA] = TalkDeck(TALK_WHOA); decks[TK_HORN] = TalkDeck(TALK_HORN); decks[TK_CRASH] = TalkDeck(TALK_CRASH); decks[TK_CALL] = TalkDeck(TALK_CALL); decks[TK_WAIT] = TalkDeck(TALK_WAIT);
+        decks[TK_TRUCK] = TalkDeck(TALK_TRUCK); decks[TK_STARE] = TalkDeck(TALK_STARE); decks[TK_SCARED] = TalkDeck(TALK_SCARED); decks[TK_GUEST] = TalkDeck(TALK_GUEST); decks[TK_MORNING] = TalkDeck(TALK_MORNING); decks[TK_EVENING] = TalkDeck(TALK_EVENING); decks[TK_WRECK] = TalkDeck(TALK_WRECK);
+    }
+    /// The truck he sits in looks like it: parts gone or worn out
+    bool wreck() { float sum = 0.f; int n = 0; for (uint i = 0; i < NS; i++) if (rig.kind[i] != "") { sum += rig.cond[i]; n++; } return n > 0 && sum / n < 0.35f; }
+    string words(int no, int kind, float &out age)
+    {
+        for (uint i = 0; i < lines.length(); i++) if (lines[i].no == no) { if (kind == TK_REPLY && lines[i].a != "") { lines[i].a = ""; lines[i].age = 0.f; } age = lines[i].age; return kind == TK_REPLY ? lines[i].b : lines[i].a; }
+        age = 0.f; int d = kind; float h = game.getHour(); if (kind == TK_REPLY) d = TK_CHAT; if (kind == TK_HELLO && game.rangeRandom(0.f, 1.f) < 0.45f) d = h > 4.f && h < 10.5f ? TK_MORNING : h > 18.f || h < 4.f ? TK_EVENING : TK_HELLO; if (kind == TK_TRUCK && wreck()) d = TK_WRECK; if (d < 1 || d >= TK_N) return "";
+        string s; for (int i = 0; i < 4; i++) { s = decks[d].draw(); if (s != "Afternoon." || (h > 12.f && h < 18.f)) break; } TalkLine l; l.no = no; int cut = s.findFirst("|"); l.a = cut < 0 ? s : s.substr(0, cut); l.b = cut < 0 ? s : s.substr(cut + 1); lines[at_] = l; at_ = (at_ + 1) % int(lines.length()); return kind == TK_REPLY ? l.b : l.a;
+    }
+    void draw(float dt) override
+    {
+        for (uint i = 0; i < lines.length(); i++) lines[i].age += dt; vector3 head; int kind = 0; float left = 0.f; if (tutStep >= 0 || game.peopleTalk(0, head, kind, left) == 0) return; thePhone.layer("rigit_folks"); vector3 eye = game.getCameraPosition(), dir = game.getCameraDirection();
+        for (int n = 2; n >= 0; n--)
+        {
+            int no = game.peopleTalk(n, head, kind, left); if (no == 0) continue; float age = 0.f; string s = words(no, kind, age); vector2 p; float d = (head - eye).length(); if (s == "" || (head - eye).dotProduct(dir) < 0.3f || !game.getScreenPosFromWorldPos(head + vector3(0, 0.22f, 0), p)) continue;
+            float a = clamp(min(age * 6.f, left * 4.f), 0.f, 1.f), size = clamp(27.f - d * 0.55f, 17.f, 25.f), w = 300 * U; vector2 t = ImGui::TextSize(F_BOLD, size * U, s, w); p.x = clamp(p.x, t.x * 0.5f + 20 * U, DS.x - t.x * 0.5f - 20 * U); p.y = max(p.y, t.y + 90 * U); vector2 b = p - vector2(t.x * 0.5f, t.y + 12 * U), pad = vector2(11, 6) * U;
+            fillBox(b - pad, t + pad * 2.f, color(0.06f, 0.07f, 0.08f, 0.62f * a), 8); dl.AddTriangleFilled(p + vector2(-7, -6) * U, p + vector2(7, -6) * U, p + vector2(0, 3) * U, color(0.06f, 0.07f, 0.08f, 0.62f * a)); dl.AddTextSized(F_BOLD, size * U, b, color(1, 1, 1, a), s, w);
+        }
+        thePhone.endLayer();
+    }
+}

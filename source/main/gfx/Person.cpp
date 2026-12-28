@@ -38,6 +38,7 @@ const char* LEG[2][4] = {{"thig_L", "shin_L", "foot_L", "toes_L"}, {"thig_R", "s
 Person::Person(std::string const& name): m_name(name)
 {
     m_node = App::GetGfxScene()->GetSceneManager()->getRootSceneNode()->createChildSceneNode(name);
+    const size_t h = std::hash<std::string>()(name); m_time = (float)(h % 977) * 0.37f; m_foot_up = h / 977 % 3 != 0; // or a whole street breathes in step
 }
 
 Person::~Person()
@@ -159,10 +160,14 @@ void Person::Reach(int grip, V3 const& left, V3 const& right, bool use_left, boo
 
 void Person::Pose(int grip)
 {
-    m_grip = grip; for (int s = 0; s < 2; s++)
+    if (grip >= GRIP_PHONE && grip != m_grip && std::max(m_goal_w[L], m_goal_w[R]) > 0.12f) return; // hands come down before they go somewhere else
+    m_grip = grip; const float t = m_time; for (int s = 0; s < 2; s++)
     {
-        if (grip == GRIP_WAVE && s != R) continue;
-        const float g = s == R ? 1.f : -1.f; const V3 at = grip == GRIP_WAVE ? V3(0.12f, 1.92f, 0.30f + 0.17f * std::sin(m_work * 8.f)) : grip == GRIP_HANDSUP ? V3(0.10f, 1.72f, 0.34f * g) : grip == GRIP_COWER ? V3(0.10f, 1.40f, 0.12f * g) : m_seated ? m_hip + V3(0.34f, 0.10f, 0.05f * g) : V3(-0.17f, 0.92f, 0.05f * g);
+        const bool lap = m_seated && s != R && (grip == GRIP_PHONE || grip == GRIP_CALL); if ((grip == GRIP_WAVE || grip == GRIP_PHONE || grip == GRIP_CALL || (grip == GRIP_TALK && !m_seated && std::sin(t * 0.7f) < -0.1f)) && s != R && !lap) continue;
+        const float g = s == R ? 1.f : -1.f; const V3 rest = m_seated ? m_hip + V3(0.f, -0.93f, 0.f) : V3::ZERO; const V3 at = lap ? m_hip + V3(0.37f, 0.23f, 0.13f * g) : grip == GRIP_PHONE ? rest + V3(0.29f, 1.25f, 0.07f) : grip == GRIP_CALL ? rest + V3(0.07f, 1.60f, 0.135f)
+            : grip == GRIP_TALK ? rest + V3(0.29f + 0.05f * std::sin(t * 2.3f + g), 1.13f + 0.07f * std::sin(t * 3.1f + 1.7f * g) + 0.05f * std::sin(t * 1.3f), (0.17f + 0.06f * std::sin(t * 1.9f + 0.6f * g)) * g) : grip == GRIP_FOLD ? V3(s == R ? 0.20f : 0.235f, s == R ? 1.20f : 1.16f, -0.155f * g)
+            : grip == GRIP_HIPS ? V3(0.01f, 1.00f, 0.205f * g) : grip == GRIP_POCKET ? V3(0.09f, 0.90f, 0.175f * g) : grip == GRIP_SIT || grip == GRIP_STOOL ? m_hip + V3(0.37f, 0.23f, 0.13f * g)
+            : grip == GRIP_WAVE ? V3(0.12f, 1.92f, 0.30f + 0.17f * std::sin(m_work * 8.f)) : grip == GRIP_HANDSUP ? V3(0.10f, 1.72f, 0.34f * g) : grip == GRIP_COWER ? V3(0.10f, 1.40f, 0.12f * g) : m_seated ? m_hip + V3(0.34f, 0.10f, 0.05f * g) : V3(-0.17f, 0.92f, 0.05f * g);
         m_goal[s] = m_goal_time[s] > 0.f ? Mix(m_goal[s], at, 0.25f) : at; m_goal_time[s] = 0.18f;
     }
 }
@@ -216,7 +221,7 @@ void Person::Update(Moment const& now, float dt)
 
     // ------------------------------------------------------------ what the hands are after
     V3 goal[2] = {m_goal[0], m_goal[1]}; float gw[2]; int grip = m_grip; float busy = 0.f, low = 9.f, dist = 0.f;
-    for (int s = 0; s < 2; s++) { m_goal_time[s] = std::max(0.f, m_goal_time[s] - dt); m_goal_w[s] = Near(m_goal_w[s], m_goal_time[s] > 0.f ? 1.f : 0.f, dt, 0.07f); gw[s] = Soft(0.02f, 0.98f, m_goal_w[s]); }
+    for (int s = 0; s < 2; s++) { m_goal_time[s] = std::max(0.f, m_goal_time[s] - dt); m_goal_w[s] = Near(m_goal_w[s], m_goal_time[s] > 0.f ? 1.f : 0.f, dt, m_grip >= GRIP_PHONE ? 0.13f : 0.07f); gw[s] = Soft(0.02f, 0.98f, m_goal_w[s]); }
     if (m_touch_t > 0.f) { m_touch_t -= dt; const float k = std::sin(Clip(m_touch_t / m_touch_len) * Math::PI); goal[R] = m_touch; gw[R] = std::max(gw[R], Soft(0.f, 0.8f, k)); grip = GRIP_REACH; }
     for (int s = 0; s < 2; s++) if (gw[s] > 0.01f) { busy = std::max(busy, gw[s]); low = std::min(low, goal[s].y); dist = std::max(dist, V3(goal[s].x, 0, goal[s].z).length()); }
     m_work += dt * busy;
@@ -226,12 +231,16 @@ void Person::Update(Moment const& now, float dt)
     m_look_up = Near(m_look_up, busy > 0.3f && grip != GRIP_CARRY && grip != GRIP_TORCH && grip < GRIP_AIM ? Clip((low - 1.55f) / std::max(0.3f, dist), -0.9f, 0.7f) : now.look, dt, 0.10f);
 
     // ------------------------------------------------------------ hips and back
-    const float ph[2] = {m_phase < 0.5f ? m_phase + 0.5f : m_phase - 0.5f, m_phase}, wave = TAU * ph[R], idle = (1.f - going) * (1.f - m_step) * (1.f - busy);
+    const float ph[2] = {m_phase < 0.5f ? m_phase + 0.5f : m_phase - 0.5f, m_phase}, wave = TAU * ph[R], idle = (1.f - going) * (1.f - m_step) * (1.f - busy * (grip >= GRIP_PHONE ? 0.4f : 1.f));
+    // something to look at
+    float eye_yaw = 0.f, eye_up = 0.f; if (now.eyes) { const V3 l = now.rot.Inverse() * (now.eyes_at - now.pos) - V3(0.f, now.seated ? 0.72f : 1.60f, 0.f); eye_yaw = std::atan2(l.z, l.x); if (std::abs(eye_yaw) > 2.5f) eye_yaw = m_eyes_yaw < 0.f ? -1.2f : 1.2f; eye_yaw = Clip(eye_yaw, -1.2f, 1.2f); eye_up = Clip(std::atan2(l.y, std::max(0.3f, std::hypot(l.x, l.z))), -0.7f, 0.6f); }
+    m_eyes = Near(m_eyes, now.eyes ? 1.f : 0.f, dt, 0.16f); m_eyes_yaw = Near(m_eyes_yaw, eye_yaw, dt, 0.16f); m_eyes_up = Near(m_eyes_up, eye_up, dt, 0.16f); m_against = Near(m_against, now.seated ? 0.f : now.against, dt, 0.22f);
     V3 hip = m_bind[0]; Q4 pelvis, spine, chest, neck, head; const float breath = std::sin(m_time * 1.55f), drift = std::sin(m_time * 0.41f) + 0.5f * std::sin(m_time * 0.67f + 1.f);
     if (now.seated)
     {
         pelvis = Pitch(-0.24f); spine = Pitch(-0.22f + breath * 0.006f); chest = Pitch(-0.13f + breath * 0.012f) * Roll(now.wheel ? Clip(now.wheel_turn, -3.f, 3.f) * 0.02f : 0.f); neck = Pitch(0.02f);
         head = Yaw(Clip(-now.wheel_turn * 0.4f, -1.f, 1.f) * 0.35f + 0.10f * drift * (1.f - std::min(1.f, std::abs(now.wheel_turn) * 2.f))) * Pitch(0.03f);
+        if (now.chair > 0.f) { pelvis = Pitch(-0.05f); spine = Pitch(0.04f + breath * 0.006f); chest = Pitch(0.07f + breath * 0.012f) * Yaw(0.03f * drift); neck = Pitch(0.02f - m_look_up * 0.35f); head = Yaw(0.16f * drift * (1.f - m_eyes)) * Pitch(-0.04f - m_look_up * 0.7f); }
     }
     else
     {
@@ -240,9 +249,11 @@ void Person::Update(Moment const& now, float dt)
         const float back = m_lean * (1.f - 0.35f * m_kneel) + m_crouch * 0.10f + now.crouch * 0.30f;
         pelvis = Yaw(swing * std::cos(wave)) * Pitch(tilt * 0.6f + back * 0.45f + m_crouch * 0.12f) * Roll(0.035f * going * std::sin(wave) + 0.012f * idle * drift);
         spine = Yaw(-swing * 0.2f * std::cos(wave)) * Pitch(tilt * 0.9f + back * 0.85f - m_dip * 0.8f); chest = Yaw(-swing * 0.95f * std::cos(wave)) * Pitch(tilt + back * 1.25f + breath * 0.010f * (1.f - going) - m_dip * 1.1f) * Roll(way.z * going * 0.05f - 0.008f * idle * drift);
-        const float up = Clip(m_look_up, -1.0f, 0.9f), glance = idle * 0.30f * Soft(0.55f, 0.95f, std::sin(m_time * 0.23f + 2.f)) * std::sin(m_time * 0.6f);
+        const float up = Clip(m_look_up, -1.0f, 0.9f), glance = idle * (1.f - m_eyes) * 0.30f * Soft(0.55f, 0.95f, std::sin(m_time * 0.23f + 2.f)) * std::sin(m_time * 0.6f);
         neck = Pitch(tilt * 0.5f + back * 0.6f - up * 0.35f) * Yaw(glance * 0.4f); head = Pitch(tilt * 0.15f + back * 0.25f - up * 0.80f + 0.02f) * Yaw(glance);
+        if (m_against > 0.002f) { const float b = m_against; hip.x -= 0.03f * b; hip.y -= 0.025f * b; pelvis = Pitch(-0.13f * b) * pelvis; spine = Pitch(-0.10f * b) * spine; chest = Pitch(-0.02f * b) * chest; neck = Pitch(0.05f * b) * neck; }
     }
+    if (std::abs(m_eyes_yaw) + std::abs(m_eyes_up) > 0.002f) { chest = Yaw(-0.18f * m_eyes_yaw) * chest; neck = Yaw(-0.50f * m_eyes_yaw) * Pitch(-0.35f * m_eyes_up) * neck; head = Yaw(-m_eyes_yaw) * Pitch(-m_eyes_up) * head; }
     const int iR = 0, iS = this->B("spine"), iC = this->B("chest"), iN = this->B("neck"), iH = this->B("head"); auto from = [&](int b, int p) { return m_pos[p] + m_rot[p] * (m_bind[b] - m_bind[p]); };
     this->Place(iR, hip, pelvis); this->Place(iS, from(iS, iR), spine); this->Place(iC, from(iC, iS), chest); this->Place(iN, from(iN, iC), neck); this->Place(iH, from(iH, iN), head);
 
@@ -253,6 +264,7 @@ void Person::Update(Moment const& now, float dt)
         if (now.seated)
         {
             const float press = s == R ? std::max(now.gas, now.brake) : 0.f; foot = hip + V3(0.665f + 0.02f * press + (s == L ? -0.05f : 0.f), -0.302f, s == R ? (now.brake > now.gas ? -0.01f : 0.09f) : -0.17f); toe = 0.62f - 0.22f * press; if (s == L) toe = 0.42f; knee = V3(0.75f, 0.9f, 0.16f * g); out = 0.05f * g;
+            if (now.chair > 0.f) { foot = hip + V3(0.37f + (s == L ? 0.05f : -0.04f), m_bind[f].y - std::min(now.chair, 0.60f), 0.105f * g); toe = 0.f; knee = V3(0.9f, 0.9f, 0.14f * g); out = 0.12f * g; }
         }
         else
         {
@@ -267,6 +279,10 @@ void Person::Update(Moment const& now, float dt)
             foot = Mix(foot, hip + (s == L ? V3(0.20f, -0.60f, 0.105f * g) : V3(-0.13f, -0.72f, 0.105f * g)), m_air); toe = Mix(toe, s == L ? -0.10f : -0.55f, m_air); bend *= 1.f - m_air;
             foot = Mix(foot, V3(s == L ? 0.10f : -0.10f, m_bind[f].y + (s == L ? 0.f : 0.05f), 0.14f * g), m_crouch * (1.f - going)); if (s == R) { toe = Mix(toe, -0.42f, m_crouch * (1.f - going)); bend = Mix(bend, 0.42f, m_crouch * (1.f - going)); }
             if (m_kneel > 0.001f) { foot = Mix(foot, s == L ? V3(0.27f, m_bind[f].y, 0.13f * g) : V3(-0.37f, 0.105f, 0.12f * g), m_kneel); toe = Mix(toe, s == L ? 0.f : -1.25f, m_kneel); bend = Mix(bend, s == L ? 0.f : 1.15f, m_kneel); knee = Mix(knee, s == L ? V3(1.f, 0.6f, 0.15f * g) : V3(1.f, -0.7f, 0.1f * g), m_kneel); }
+        }
+        if (m_against > 0.002f && !now.seated) // the feet stand a little out, one of them maybe against the wall
+        {
+            const float b = m_against * (1.f - going); if (m_foot_up && s == L) { foot = Mix(foot, V3(-0.15f, 0.40f, 0.10f * g), b); toe = Mix(toe, -1.15f, b); knee = Mix(knee, V3(1.f, 0.25f, 0.05f * g), b); } else foot.x += (s == L ? 0.17f : 0.21f) * b;
         }
         const float l1 = (m_bind[k] - m_bind[t]).length(), l2 = (m_bind[f] - m_bind[k]).length(); V3 mid, end; this->Limb(a, foot, l1, l2, knee, mid, end);
         this->Place(t, a, Turn(m_bind[k] - m_bind[t], V3::UNIT_X, mid - a, knee)); this->Place(k, mid, Turn(m_bind[f] - m_bind[k], V3::UNIT_X, end - mid, knee));
@@ -297,7 +313,7 @@ void Person::Update(Moment const& now, float dt)
         else if (gw[s] > 0.01f)
         {
             set = true; w = gw[s]; want.at = goal[s]; const V3 to = (goal[s] - (m_pos[iC] + chest * (m_bind[b[1]] - m_bind[iC]))).normalisedCopy(); const V3 flat = V3(to.x, 0, to.z).normalisedCopy(); const V3 side(-flat.z, 0, flat.x);
-            switch (grip)
+            switch (now.seated && s == L && (grip == GRIP_PHONE || grip == GRIP_CALL) ? (int)GRIP_SIT : grip) // the other hand lies on the table
             {
             case GRIP_CARRY: want.dir = V3(0.92f, -0.28f, -0.12f * g); want.thumb = V3(0.25f, 0.9f, 0.05f * g); want.curl = 0.45f; pole = V3(-0.6f, -0.8f, 0.7f * g); break;
             case GRIP_WRENCH:
@@ -329,6 +345,13 @@ void Person::Update(Moment const& now, float dt)
             {
                 const V3 hold(0.33f, 1.04f, 0.09f); V3 rod = goal[R] - hold; if (rod.length() < 0.2f || gw[R] < 0.01f) rod = V3(0.6f, 0.8f, 0.f); rod.normalise(); want.at = s == R ? hold : hold - rod * 0.17f - V3(0.f, 0.f, 0.02f); want.thumb = rod; want.dir = V3(0.85f, -0.1f, -0.5f * g); want.dir = want.dir - rod * want.dir.dotProduct(rod); want.curl = 1.35f; pole = V3(-0.5f, -0.9f, 0.35f * g); break;
             }
+            case GRIP_PHONE: want.dir = V3(0.15f, 0.10f, -1.f); want.thumb = V3(0.62f, 0.78f, 0.f); want.curl = 0.75f; pole = V3(-0.5f, -1.f, 0.35f); break;
+            case GRIP_CALL: want.dir = V3(0.80f, 0.55f, -0.15f); want.thumb = V3(-0.45f, 0.85f, 0.f); want.curl = 0.80f; pole = V3(0.35f, -1.f, 0.7f); break;
+            case GRIP_TALK: { const float r = m_time * 2.3f; want.dir = V3(0.90f, 0.25f + 0.25f * std::sin(r + g), -0.15f * g); want.thumb = V3(0.f, 0.75f, 0.65f * g * std::sin(r * 0.7f)); want.curl = 0.25f + 0.10f * std::sin(r * 1.4f); pole = V3(-0.6f, -0.9f, 0.45f * g); break; }
+            case GRIP_FOLD: want.dir = V3(-0.10f, s == R ? 0.30f : -0.05f, -g); want.thumb = V3(0.25f, 0.95f, 0.f); want.curl = 0.45f; pole = V3(-0.15f, -1.f, 0.75f * g); break;
+            case GRIP_HIPS: want.dir = V3(0.55f, -0.70f, -0.35f * g); want.thumb = V3(-0.75f, -0.10f, -0.35f * g); want.curl = 0.5f; pole = V3(-0.45f, 0.f, 1.2f * g); break;
+            case GRIP_POCKET: want.dir = V3(0.22f, -0.95f, -0.10f * g); want.thumb = V3(0.95f, 0.20f, 0.f); want.curl = 0.9f; pole = V3(-1.f, 0.f, 0.45f * g); break;
+            case GRIP_SIT: case GRIP_STOOL: want.dir = V3(0.85f, -0.05f, -0.55f * g); want.thumb = V3(0.15f, 0.9f, -0.3f * g); want.curl = 0.4f; pole = V3(-0.6f, -0.7f, 0.7f * g); break;
             case GRIP_POUR: want.dir = V3(0.35f, -0.9f, -0.1f * g); want.thumb = V3(0.9f, 0.35f, 0); want.curl = 1.3f; break;
             default: want.dir = (to + V3(0, 0.1f, 0)).normalisedCopy(); want.thumb = (V3(0.3f, 1.f, -0.2f * g)); want.curl = 0.45f; break;
             }
