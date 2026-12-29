@@ -5,10 +5,10 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 
 ## Decided
 - Everything that is wanted stands here, there is no second document
-- Engine codes are per make: Solide has its own (62PS), the new car's make writes 224P = 2.2 l, 4 cylinders, petrol
+- Engine codes are per make: Solide has its own (62PS), Morizaki writes 224P = 2.2 l, 4 cylinders, petrol
 - Target: two days from Dec 29, 7 pm Central. A stage that isn't ready doesn't hold up the ones behind it
-- The car (Matt drops Fuji Akuma for a name of its own; proposed: Morizaki Kumo): sedan, coupe, wagon, ute, and two better equipped versions. The body belongs to the car like a VIN: no body swaps, you have to find the one you want
-- About 50 parts come off, plus steering rack and two tie rod ends. Whatever comes off or can be changed on the new car works on the U1500 too
+- The car is the **Morizaki Kumo** (the name is settled): sedan, coupe, wagon, ute, and two better equipped versions. The body belongs to the car like a VIN: no body swaps, you have to find the one you want
+- About 50 parts come off, plus steering rack and two tie rod ends. Whatever comes off or can be changed on the Kumo works on the U1500 too
 - Everything modelled by us, clean low poly, no gaps. No real makes. Matt (a Lexus tech) corrects the repair steps before they are built
 - Nobody behind a parts counter
 
@@ -33,7 +33,7 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 - Both vehicles: rack, steering shaft, tie rod ends; belts and pulleys that turn (drawn only with the hood open); screw-on oil filters; air filters that clog; camshafts, headers, intakes
 - Fuel injection: manifold, rail, intake, ECU, all needed to run. ECU tunes itself; adjustable one with redline and two-step
 - Diesel injection pumps and turbos, superchargers for petrol
-- AWD for the new car (coupler, rear differential), 4WD for the U1500 (transfer case, front differential)
+- AWD for the Kumo (coupler, rear differential), 4WD for the U1500 (transfer case, front differential)
 - Suspension: standard, comfort, sport, coilovers, towing springs, camber
 - Repair manuals written from the same table that decides what blocks what
 
