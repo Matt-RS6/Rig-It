@@ -6,13 +6,11 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 ## Decided
 - Everything that is wanted stands here, there is no second document
 - Engine codes are per make: Solide has its own (62PS), the new car's make writes 224P = 2.2 l, 4 cylinders, petrol
-- Target: two days from Dec 29, 7 pm Central
-- The car (called Fuji new car until Matt picks the new name): sedan, coupe, wagon, ute, and two better equipped versions. The body belongs to the car like a VIN: no body swaps, you have to find the one you want
+- Target: two days from Dec 29, 7 pm Central. A stage that isn't ready doesn't hold up the ones behind it
+- The car (Matt drops Fuji Akuma for a name of its own; proposed: Morizaki Kumo): sedan, coupe, wagon, ute, and two better equipped versions. The body belongs to the car like a VIN: no body swaps, you have to find the one you want
 - About 50 parts come off, plus steering rack and two tie rod ends. Whatever comes off or can be changed on the new car works on the U1500 too
 - Everything modelled by us, clean low poly, no gaps. No real makes. Matt (a Lexus tech) corrects the repair steps before they are built
-- Engine codes go by manufacturer: each make has its own way of writing them. This one: 224P = 2.2 l, 4 cylinders, petrol; D = diesel
 - Nobody behind a parts counter
-- Goal: about two days. Order stays; a stage that isn't ready doesn't hold up the ones behind it
 
 ## Stage 0: bugs (0.5.5)
 - Lift kits and everything else under the truck work on jack stands
