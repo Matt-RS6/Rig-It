@@ -1,6 +1,6 @@
 # 0.6: vehicle expansion, part 1
 
-Matt's plan of Dec 29, sorted into the order it gets built. **F** = already on the friend's Claude's list (tasks 5, 11, 12), everything else is Matt's Claude.
+Matt's plan of Dec 29, sorted into the order it gets built. **F** = already on the friend's Claude's list (tasks 5, 12), everything else is Matt's Claude.
 Every stage ends playable: green Windows build, scripts compiled on AngelScript 2.35.1, old saves load. Into `main` only on Matt's word.
 
 ## Decided
@@ -17,6 +17,9 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 - Redfield garage: the lift goes wild in co-op; the door sound keeps running after buying it
 - Traffic stops for no reason (also issue #7)
 - Trucks of two players collide; sleeping is shared; other players on the big map; the other one's radio is heard for miles
+- Lift kits: too stiff, the truck tips over in ordinary turns (springs get 1+1.6*lift stiffer in `build_truck.py`, no sway bars in the physics)
+- 2-post lift: working on a truck turns it bit by bit until it falls off the pads
+- Co-op: everybody can buy buildings and whatever else the host can, one owner per building (was task 11 on the board)
 - Police: calmer, 1 minute to get away (`HIDE_FOR` in `rigit_police.as` is 300 s)
 
 ## Stage 1: the body and the first interior (pictures first)
@@ -44,7 +47,7 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 ## Stage 5: co-op
 - Four players (`GUESTS` in `Coop.cpp`), seen from up to half a mile, a newcomer picks where to start
 - Voice by distance, CB and PA through the same path. Needs real microphones to test
-- F: Xbox and Steam controller with the right buttons in the prompts; friends buy shops and garages
+- F: Xbox and Steam controller with the right buttons in the prompts
 
 ## Stage 6: places and tools
 - A showroom for each make, new cars, used car lots with pushy salesmen, auctions all day
