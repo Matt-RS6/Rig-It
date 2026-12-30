@@ -122,7 +122,8 @@ Branch: `next`, up to commit 3c09b678. Status: 14 Working. Decided by Matt: 0.5.
 - Things of your own that are saved as items: define them in `workItems()` (called by `defineItems()`), not in `begin()`, or they are gone after loading
 - Tested: all ten old saves, a fresh game, save and reload with the drivetrain on the cradle, two games with an own lift, crashes on both vehicles
 - Not tested: voice with real microphones, three or four players, a real Windows PC
-- Next step: test build for Matt, then the rest of `PLAN-0.6.md`
+- Test build: Windows run 52785241455 on `next` (e6452a75), green
+- Next step: Matt plays it, then the rest of `PLAN-0.6.md`
 
 ### Dec 30, Matt's Claude: 0.6 so far, on `next`
 
