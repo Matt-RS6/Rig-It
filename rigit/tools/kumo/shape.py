@@ -8,7 +8,7 @@ from bisect import bisect_left
 
 WB, R, AR = 2.70, .322, .362                 # wheelbase, tyre radius (205/65 R15), wheel arch
 NOSE, TAIL_, W = -.925, 3.88, .872           # ends of the body, half its width
-SILL, DOOR_LO, BUMP_F, BUMP_R = .205, .300, .575, .640
+SILL, DOOR_LO, BUMP_F, BUMP_R = .205, .300, .602, .640
 COWL, DECK0 = .58, 3.10                      # where the hood ends and the trunk begins, at the sides
 D0, D1, D2 = .455, 1.560, 2.50                # the lines between fender, front door, rear door and quarter
 def lerp(a, b, t): return a+(b-a)*t
@@ -80,3 +80,5 @@ def back_x(y): return 3.135-.130*(abs(y)/.66)**2                          # and 
 def side_y(x, z):
     a, b = plan(x)-.052-.012, .588-.03*max(0, (x-2.18)/.5)**2-.02*max(0, (1.62-x)/.5)**2; t = (z-belt(x))/(rail(x)-belt(x)); return a+(b-a)*t+.018*math.sin(math.pi*max(0, min(1, t)))
 C_LO, C_HI = 2.945, 2.585                      # the C pillar behind the little window
+
+def bump_r(x): return lerp(.655, .630, max(0, min(1, (x-2.86)/.96)))      # the top of the rear bumper falls an inch from the wheel to the tail, and the strip on it follows

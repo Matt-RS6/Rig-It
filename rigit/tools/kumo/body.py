@@ -6,7 +6,7 @@ from model import Soup, V, PA, PB, CH, BK, ST, FR, RB, LM, RD, AM, IN as INT, AL
 from shape import *
 
 parts = T.parts; SIDES = ((-1, 'L'), (1, 'R')); SKIN = .010
-T.MATS.update(shine=(.80,.81,.83), lens=(.92,.94,.96), seam=(.008,.008,.009)); LN, SM = 'lens', 'seam'; GAP = .0022            # clear plastic over the lamps, and the dark line between two panels
+TRIM = 'lamp_ring'; T.MATS.update(lamp_ring=(.30,.31,.32), shine=(.50,.52,.54), lens=(.92,.94,.96), seam=(.008,.008,.009)); LN, SM = 'lens', 'seam'; GAP = .0022            # clear plastic over the lamps, and the dark line between two panels
 T.GLYPH.update({'K': [(0,1),(0,0)], 'M': [(0,0),(0,1),(.38,.35),(.76,1),(.76,0)], 'O': [(.14,0),(0,.16),(0,.84),(.14,1),(.52,1),(.66,.84),(.66,.16),(.52,0),(.14,0)]})
 _to = Soup.to
 def to(s, part, solid=0, face_dir=None, smooth=False):
@@ -95,10 +95,10 @@ def nose():
     for sd, n in SIDES:
         ys = [.335, .37, .42, .47, .52, .57, .62, .66, .70, .73]; C = [Col(y=y) for y in ys]; C += [Col(x=x) for x in (-.70, -.655, -.61, -.555, XL) if plan(x) > .735]; C.sort(key=lambda c: (c.X, c.Y)); z0, z1 = BUMP_F+.004, lambda c: c.h-.003
         bulge = lambda t: -.004*math.sin(math.pi*t); s = Soup(); grid(s, mir(band(C, z0, z1, 8, bulge), sd), LN); s.to('nose', smooth=True, face_dir=(-1,sd*.5,0))
-        deep = lambda t: .012+.050*math.sin(math.pi*min(1, max(0, t)))**.5; s = Soup(); rows = band(C, z0, z1, 6, deep); k = len(C)-1; side_ = [i for i, c in enumerate(C) if c.X > -.70]; first = side_[0] if side_ else k-3
+        deep = lambda t: .012+.040*math.sin(math.pi*min(1, max(0, t)))**.5; s = Soup(); rows = band(C, z0, z1, 6, deep); k = len(C)-1; side_ = [i for i, c in enumerate(C) if c.X > -.70]; first = max(k-2, side_[0]) if side_ else k-2
         grid(s, mir(rows, sd), lambda i, j: AM if i >= first else 'shine'); s.to('nose', smooth=True, face_dir=(-1,sd*.5,0))
         s = Soup(); [grid(s, mir([[c.at(lerp(z0, z1(c), t), d) for d in (0, .030, .064)] for t in frange(0, 1, 4)], sd), 'shine') for c in (C[0],)]; grid(s, mir([[c.at(z0, d) for d in (-.001, .02)] for c in C], sd), SM); grid(s, mir([[c.at(z1(c), d) for d in (.0, .02)] for c in C], sd), SM); s.to('nose')
-        for y, r_ in ((.445, .042), (.565, .037)): c = Col(y=y); p = V(c.at((BUMP_F+c.h)/2, .060)); q = p+V((-.038, 0, 0)); s = Soup(); s.tube([(p.x, sd*p.y, p.z), (q.x, sd*q.y, q.z)], [r_*.40, r_], 20, 'shine', cap=False); s.tube([(p.x-.002, sd*p.y, p.z), (p.x-.018, sd*p.y, p.z)], [r_*.42, r_*.30], 14, LM); s.to('nose', smooth=True)
+        for y, r_ in ((.430, .030), (.535, .030)): c = Col(y=y); p = V(c.at((BUMP_F+c.h)/2, .046)); s = Soup(); s.tube([(p.x, sd*p.y, p.z), (p.x-.012, sd*p.y, p.z)], [r_, r_*.96], 24, TRIM); s.tube([(p.x-.0125, sd*p.y, p.z), (p.x-.018, sd*p.y, p.z)], [r_*.84, r_*.55], 24, LM); s.to('nose', smooth=True)
 def around(front, x0, step=.085):
     if not front: return around_back(x0, step)
     """The upright lines of a bumper, from one wheel arch round to the other"""
@@ -112,17 +112,17 @@ def around_back(x0, step):
     for c in reversed(half[1:]): d = Col(x=c.X); d.__dict__.update(c.__dict__); d.sd = -1; L.append(d)
     return L+half
 def bumper(front):
-    part = 'bumper_front' if front else 'bumper_rear'; zt = BUMP_F if front else BUMP_R; cx = 0 if front else WB; f = arch(cx); dx = math.sqrt(AR*AR-(zt-R)**2); C = around(front, cx-dx if front else cx+dx)
+    part = 'bumper_front' if front else 'bumper_rear'; zt = BUMP_F if front else BUMP_R; cx = 0 if front else WB; f = arch(cx); dx = math.sqrt(AR*AR-((zt if front else bump_r(2.87))-R)**2); C = around(front, cx-dx if front else cx+dx)
     more = near(cx); X = [x for x in more if (x < cx-dx if front else x > cx+dx)]
-    Z = [SILL, .235, .275, .345, .375, .43, .475, .53, zt-.018, zt]; rows = []
+    top = (lambda c: zt) if front else (lambda c: bump_r(c.X)); Z = lambda c: [SILL, .235, .275, .345, .375, .43, .475, .53, top(c)-.018, top(c)]; rows = []; line = (lambda c: .452) if front else (lambda c: .452+top(c)-.630)
     def puff(z): return -.016*math.sin(math.pi*max(0, min(1, (z-.36)/(zt-.36))))-.004        # it stands out a little, like a bumper
     def fade(c): return min(1, max(0, (abs(c.X-cx)-dx)/.10))
-    H = lambda c: [max(z, f(c.X)) for z in Z]
+    H = lambda c: [max(z, f(c.X)) for z in Z(c)]
     hole = (lambda i, j: abs((C[i].sd*C[i].Y+C[i+1].sd*C[i+1].Y)/2) < .44 and j in (2,) ) if front else (lambda i, j: False)
     s = Soup(); rows = [[c.at(z, puff(z)*fade(c)) for z in H(c)] for c in C]; grid(s, rows, lambda i, j: None if hole(i, j) else BK if j == 0 else PA); s.to(part, solid=.012, face_dir=(-1 if front else 1,0,0), smooth=True)
-    s = Soup(); P = [c.at(.452, puff(.45)*fade(c)-.004) for c in C if f(c.X) < .43]                # the rubbing strip
+    s = Soup(); P = [c.at(line(c), puff(.45)*fade(c)-.004) for c in C if f(c.X) < .43]                # the rubbing strip
     n = [(0,0,1)]; grid(s, [[(p[0], p[1], p[2]-.016), (p[0], p[1], p[2]+.016)] for p in P], BK); s.to(part, solid=.006, face_dir=(-1 if front else 1,0,0))
-    s = Soup(); grid(s, [[c.at(zt, d) for d in (puff(zt)*fade(c), .07)] for c in C], BK)
+    s = Soup(); grid(s, [[c.at(top(c), d) for d in (puff(zt)*fade(c), .07)] for c in C], BK)
     if front:
         D = [c for c in C if c.Y < .47 and c.X < -.7]; grid(s, [[c.at(z, .05) for z in (.265, .355)] for c in D], BK); [s.beam(a.at(z, .02), b.at(z, .02), .02, .008, m=BK) for z in (.31,) for a, b in zip(D, D[1:])]
         for sd in (-1, 1): c = Col(y=sd*.555); p = V(c.at(.31, -.024)); s.tube([p, p+V((.05, 0, 0))], .034, 12, LM); s.tube([p+V((.006,0,0)), p+V((.06, 0, 0))], .044, 12, BK)
@@ -181,7 +181,7 @@ def trunk():
         for f in F: b = top_rear(Col(y=f*YD, front=False)); x = lerp(back_x(f*.62)+.035, b[0], i/7); y = f*deck_edge(x)[1]; r.append((x, y, deck_z(x, y)+(.008*(i/7)**3 if abs(f) < 1 else 0)))
         rows.append(r)
     C = [Col(y=f*YD, front=False) for f in F]
-    for t in (.90, .76, .55, .30, 0): rows.append([c.at(lerp(BUMP_R+.006, c.h, t)) for c in C])
+    for t in (.90, .76, .55, .30, 0): rows.append([c.at(lerp(bump_r(c.X)+.006, c.h, t)) for c in C])
     grid(s, rows, PA); s.to('trunk', solid=SKIN, face_dir=(.6,0,1), smooth=True)
     for sd in (-1, 1):                       # the inner half of the lamps, and the recess for the plate between them
         s = Soup(); D = [Col(y=sd*y, front=False) for y in (.325, .42, .52, YD-.004)]; L = [[c.at(z, -.004) for z in (LZ0, LZ0+.062, LZ0+.114, LZ1)] for c in D]; grid(s, L, lambda i, j: (LM if i < 2 else AM) if j == 1 else RD); s.to('trunk', solid=.014, face_dir=(1,0,0), smooth=True)
@@ -205,11 +205,11 @@ def emblem(s, at, n, r):
     for cx, cz, q in P: c = at+u*(cx*r*1.15)+w*(cz*r); s.tube([c-n*.002, c+n*.004], [q*r, q*r*.86], 12, CH)
     s.beam(at+u*(-r*.75)-w*(r*.42), at+u*(r*.78)-w*(r*.42), .006, r*.36, up=tuple(w), m=CH)
 def quarter(s, sd):
-    f = arch(WB); hi = lambda x: ring(x) if x < D2-1e-6 else 9; X = xs(WB-RL-.0001, XR_, .09, D2, 3.04, 3.62, 3.67, *near(WB), *[WB-t for t in RING]); lo = lambda x: max(f(x), BUMP_R) if x > WB+math.sqrt(AR*AR-(BUMP_R-R)**2) else f(x)
+    f = arch(WB); hi = lambda x: ring(x) if x < D2-1e-6 else 9; X = xs(WB-RL-.0001, XR_, .09, D2, 3.04, 3.62, 3.67, *near(WB), *[WB-t for t in RING]); lo = lambda x: max(f(x), bump_r(x)) if x > WB+math.sqrt(AR*AR-(bump_r(2.87)-R)**2) else f(x)
     grid(s, mir(wall([x for x in X if x <= D2+1e-6], lo, hi), sd), PA); B = wall([x for x in X if x >= D2-1e-6], lo); grid(s, mir(B, sd), PA); lipped(s, near(WB), f, sd, .03, PA)
     # the corner: over, under and beside the lamp
     C = [Col(x=XR_)]+[Col(y=y, front=False) for y in (.815, .785, .745, .695, YD)]; C.sort(key=lambda c: c.X)
-    grid(s, mir([[c.at(z) for z in (BUMP_R, LZ0)] for c in C], sd), PA); grid(s, mir([[c.at(lerp(LZ1, c.h, t)) for t in frange(0, 1, 4)] for c in C], sd), PA); cx = C[0]
+    grid(s, mir([[c.at(z) for z in (bump_r(c.X), LZ0)] for c in C], sd), PA); grid(s, mir([[c.at(lerp(LZ1, c.h, t)) for t in frange(0, 1, 4)] for c in C], sd), PA); cx = C[0]
     # the top, from the shoulder to the trunk lid
     rows = []
     for x in xs(3.04, C[-1].X+C[-1].nx*IN, .08): 

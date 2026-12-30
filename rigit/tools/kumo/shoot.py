@@ -20,7 +20,7 @@ for n in hide:
     for o in P.get(n, []): o.hide_render = True
 for n, rough, metal in (('paint_main',.28,.0),('chrome',.12,1),('wheel_paint',.35,.6),('glass',.04,0),('rubber',.85,0),('black_trim',.6,0)):
     b = T.material(n).node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = metal
-T.material('shine').node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .9; T.material('shine').node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .22
+T.material('shine').node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .35; T.material('shine').node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .5
 q = T.material('lens').node_tree.nodes['Principled BSDF']; q.inputs['Alpha'].default_value = .12; q.inputs['Roughness'].default_value = .05
 b = T.material('paint_main').node_tree.nodes['Principled BSDF']; b.inputs['Coat Weight'].default_value = .8; b.inputs['Coat Roughness'].default_value = .05
 bpy.ops.mesh.primitive_plane_add(size=200, location=(1.4,0,0)); g = bpy.context.object; m = bpy.data.materials.new('ground'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.30,.31,.32,1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .9; g.data.materials.append(m)
