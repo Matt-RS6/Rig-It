@@ -3291,6 +3291,14 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
 
     NodeSB* nodes = this->GetSimNodeBuffer();
 
+    // Rig It: how the road lies under it, by its wheels. The lamps used to look where the nose points: up under gas, down on the brakes, as if somebody played with the high beams
+    Ogre::Vector3 lie = Ogre::Vector3::ZERO;
+    if (m_actor->ar_num_wheels >= 4)
+    {
+        auto axle = [&](int w) { const wheel_t& q = m_actor->ar_wheels[w]; return (nodes[q.wh_axis_node_0->pos].Local + nodes[q.wh_axis_node_1->pos].Local) * 0.5f; };
+        const Ogre::Vector3 a = (axle(0) + axle(1)) * 0.5f, b = (axle(2) + axle(3)) * 0.5f; if (a.squaredDistance(b) > 1.f) lie = (a - b).normalisedCopy();
+    }
+
     int num_flares = static_cast<int>(m_actor->ar_flares.size());
     for (int i=0; i<num_flares; ++i)
     {
@@ -3347,7 +3355,13 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
         {
             flare.light->setPosition(mposition - 0.2 * amplitude * normal);
             // point the real light towards the ground a bit
-            flare.light->setDirection(-normal - Ogre::Vector3(0, 0.2, 0));
+            Ogre::Vector3 beam = -normal;
+            if (lie != Ogre::Vector3::ZERO && Ogre::Math::Abs(normal.dotProduct(lie)) > 0.9f)      // looks ahead or back, not hanging off at some angle
+            {
+                const Ogre::Vector3 road = lie.dotProduct(beam) > 0.f ? lie : -lie; const float across = Ogre::Vector2(beam.x, beam.z).length(), level = Ogre::Vector2(road.x, road.z).length();
+                if (across > 0.3f && level > 0.3f) { beam.y = road.y / level * across; beam.normalise(); }
+            }
+            flare.light->setDirection(beam - Ogre::Vector3(0, 0.2, 0));
         }
         if (flare.intensity > 0)
         {

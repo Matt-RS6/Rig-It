@@ -53,6 +53,7 @@
 #include "FlexMeshWheel.h"
 #include "FlexObj.h"
 #include "GameContext.h"
+#include "GameScript.h"
 #include "GfxActor.h"
 #include "GfxScene.h"
 #include "Console.h"
@@ -2415,6 +2416,8 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
         flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
         flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
         flare.light->setCastShadows(false);
+        // Rig It: things in the world take only a few lights at once, and every tap on the brakes put two more on them. So those light what is close by and small, and only the headlights reach walls. Neither lights a road, see GameScript.h
+        const bool ahead = flare.fl_type == FlareType::HEADLIGHT || flare.fl_type == FlareType::HIGH_BEAM || flare.fl_type == FlareType::FOG_LIGHT; flare.light->setLightMask(ahead ? ~GameScript::ROAD_LIGHT_MASK : GameScript::LAMP_LIGHT_MASK);
     }
     m_actor->ar_flares.push_back(flare);
 }

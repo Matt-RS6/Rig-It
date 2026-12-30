@@ -15,6 +15,7 @@
 - **It doesn't tip over in a regular turn any more,** not even on a 6 inch lift. Sway bars hold it, and the lift springs are softer
 - **The lift holds it.** It no longer turns on the pads until it falls off
 - **On two jack stands you get at everything underneath,** from the side or on the creeper, lift kits and springs included
+- **No more flashing high beams.** Gas and brake moved the nose a little, and whole stretches of road went bright or dark. The headlights now follow the road, not the nose
 - **Every truck has its own radio,** and you hear it near that truck only
 
 ### Town

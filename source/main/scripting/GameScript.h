@@ -326,6 +326,7 @@ public:
 
     /// Rig It: lamps light people, vehicles and loose items, not the big flat buildings; those glow by themselves
     static const uint32_t LAMP_LIGHT_MASK = 2;
+    static const uint32_t ROAD_LIGHT_MASK = 4;   //!< what lights a road: sun and moon. A road is lit at its corners only, yards apart; a beam's edge would switch whole stretches on and off. Lamps paint a pool on it instead, see lightPool()
     /// Rig It: how brightly a material shines by itself, 0 = not at all, 1 = its full colour
     void glowMaterial(const std::string& name, float strength);
     void tintLamp(int id, const Ogre::ColourValue& col);

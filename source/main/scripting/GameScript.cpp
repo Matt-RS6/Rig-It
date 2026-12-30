@@ -260,7 +260,7 @@ int GameScript::addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, 
     l->setSpecularColour(col * 0.4f);
     l->setAttenuation(range, 0.75f, 0.6f / range, 3.0f / (range * range));
     l->setCastShadows(false);
-    l->setLightMask(cone_degrees > 0.f ? 0xFFFFFFFF : LAMP_LIGHT_MASK);
+    l->setLightMask(cone_degrees > 0.f ? ~ROAD_LIGHT_MASK : LAMP_LIGHT_MASK);
     Ogre::SceneNode* node = sm->getRootSceneNode()->createChildSceneNode(name, pos);
     l->setDirection(Ogre::Vector3::NEGATIVE_UNIT_Z);
     node->attachObject(l);
