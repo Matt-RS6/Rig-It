@@ -37,6 +37,7 @@ void Differential::CalcAxleTorque(DifferentialData& diff_data)
     if (m_available_diffs.empty())
         return;
 
+    diff_data.damp = di_damp;
     switch (m_available_diffs[0])
     {
     case SPLIT_DIFF:   this->CalcSeparateDiff(diff_data);  return;
@@ -103,7 +104,7 @@ void Differential::CalcViscousDiff(DifferentialData& diff_data)
      * coupling.
      */
 
-    const Ogre::Real m_torsion_damp = 10000.0f;
+    const Ogre::Real m_torsion_damp = diff_data.damp;
     const Ogre::Real delta_speed = diff_data.speed[0] - diff_data.speed[1];
 
     diff_data.out_torque[0] = diff_data.out_torque[1] = diff_data.in_torque / 2.0f;

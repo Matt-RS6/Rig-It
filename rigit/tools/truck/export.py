@@ -43,7 +43,7 @@ def write(path, sub):
 
 if __name__ == '__main__':
     for f in os.listdir(OUT):
-        if f not in KEEP: os.remove(os.path.join(OUT, f))
+        if f not in KEEP and not f.startswith(('pickup_k', 'dashboard_k', 'rigit_kumo')): os.remove(os.path.join(OUT, f))
     parts = model.build(); tris = {}
     palette(os.path.join(OUT, PFX+'palette.png'))
     # rim: the axle along local X with the outer face at +X; modelled as a right-hand wheel facing Blender +Y

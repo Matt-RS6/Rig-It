@@ -1,0 +1,4301 @@
+Morizaki Kumo
+
+fileformatversion 450
+
+globals
+0, 0, pickup_hidden
+
+minimass
+1
+
+guid 8c1f6a52-3d0e-4a7b-b1c4-5e92d7f0a364
+fileinfo RH02UID, 146, 1
+author chassis -1 Rig_It
+author texture -1 Rig_It
+
+brakes
+2100, 4200
+
+AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE
+disabledefaultsounds
+
+soundsources
+fr_A3Ru, rigit/key
+fr_A3Rd, rigit/tyres
+fr_A3Ru, rigit/wind
+fr_A3Rd, rigit/skid
+fr_A1Rd, rigit/crash
+fr_A1Ru, rigit/horn
+fr_A3Rd, rigit/shift
+fr_A3Rd, rigit/grind
+fr_A3Ru, tracks/default_creak
+fr_A3Ru, tracks/default_turn_signal
+
+cameras
+fr_A3Rd, fr_A4Rd, fr_A3Ld
+
+managedmaterials
+set_managedmaterials_options 1
+pickup_palette flexmesh_standard pickup_palette.png - -
+pickup_kpal flexmesh_standard pickup_kpal.png - -
+pickup_glass flexmesh_transparent pickup_glass.png - -
+pickup_klens flexmesh_transparent pickup_klens.png - -
+pickup_tire mesh_standard pickup_tire.png -
+
+section -1 Standard=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_rear+cab+cab_kumo_sedan+coil+coil_L+coil_R+console+console_cloth+cv+cv_L+cv_R+dash+dash_cloth+door_FL+door_FR+door_RL+door_RR+engine+engine_224p+exhaust+fender_L+fender_R+fuel_tank+head+head_224p+hood+hub+hub_L+hub_R+intake+intake_224p+manifold+manifold_224p+mirror_L+mirror_R+nose+panel_FL+panel_FL_cloth+panel_FR+panel_FR_cloth+panel_RL+panel_RL_cloth+panel_RR+panel_RR_cloth+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_cloth+seat_FR+seat_FR_cloth+seat_rear+seat_rear_cloth+starter+steering_column+steering_wheel+steering_wheel_cloth+trans+trans_a4+trunk+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+section -1 Sedan_V6=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_rear+cab+cab_kumo_sedan+coil+coil_L+coil_R+console+console_leather+cv+cv_L+cv_R+dash+dash_leather+door_FL+door_FR+door_RL+door_RR+engine+engine_256p+exhaust+fender_L+fender_R+fuel_tank+head+head_256p+hood+hub+hub_L+hub_R+intake+intake_256p+manifold+manifold_256p+mirror_L+mirror_R+nose+panel_FL+panel_FL_leather+panel_FR+panel_FR_leather+panel_RL+panel_RL_leather+panel_RR+panel_RR_leather+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_leather+seat_FR+seat_FR_leather+seat_rear+seat_rear_leather+starter+steering_column+steering_wheel+steering_wheel_leather+trans+trans_a4+trunk+wheel_FL+wheel_FL.wheel_alloy+wheel_FR+wheel_FR.wheel_alloy+wheel_RL+wheel_RL.wheel_alloy+wheel_RR+wheel_RR.wheel_alloy+wheel_alloy
+end_section
+section -1 Coupe=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_front_sport+bumper_rear+bumper_rear_sport+cab+cab_kumo_coupe+coil+coil_L+coil_R+console+console_leather+cv+cv_L+cv_R+dash+dash_leather+door_FL+door_FR+engine+engine_306p+exhaust+fender_L+fender_R+fuel_tank+head+head_306p+hood+hub+hub_L+hub_R+intake+intake_306p+manifold+manifold_306p+mirror_L+mirror_R+nose+panel_FL+panel_FL_leather+panel_FR+panel_FR_leather+panel_RL+panel_RL_leather+panel_RR+panel_RR_leather+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_leather+seat_FR+seat_FR_leather+seat_rear+seat_rear_leather+starter+steering_column+steering_wheel+steering_wheel_leather+trans+trans_m5+trunk+wheel_FL+wheel_FL.wheel_alloy+wheel_FR+wheel_FR.wheel_alloy+wheel_RL+wheel_RL.wheel_alloy+wheel_RR+wheel_RR.wheel_alloy+wheel_alloy
+end_section
+section -1 Wagon=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_rear+cab+cab_kumo_wagon+coil+coil_L+coil_R+console+console_cloth+cv+cv_L+cv_R+dash+dash_cloth+door_FL+door_FR+door_RL+door_RR+engine+engine_256p+exhaust+fender_L+fender_R+fuel_tank+head+head_256p+hood+hub+hub_L+hub_R+intake+intake_256p+manifold+manifold_256p+mirror_L+mirror_R+nose+panel_FL+panel_FL_cloth+panel_FR+panel_FR_cloth+panel_RL+panel_RL_cloth+panel_RR+panel_RR_cloth+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_cloth+seat_FR+seat_FR_cloth+seat_rear+seat_rear_cloth+starter+steering_column+steering_wheel+steering_wheel_cloth+trans+trans_a4+trunk+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+section -1 Ute=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_rear+cab+cab_kumo_ute+coil+coil_L+coil_R+console+console_cloth+cv+cv_L+cv_R+dash+dash_cloth+door_FL+door_FR+engine+engine_224p+exhaust+fender_L+fender_R+fuel_tank+head+head_224p+hood+hub+hub_L+hub_R+intake+intake_224p+manifold+manifold_224p+mirror_L+mirror_R+nose+panel_FL+panel_FL_cloth+panel_FR+panel_FR_cloth+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_cloth+seat_FR+seat_FR_cloth+starter+steering_column+steering_wheel+steering_wheel_cloth+trans+trans_m5+trunk+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+section -1 Bench=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_rear+cab+cab_kumo_sedan+coil+coil_L+coil_R+cv+cv_L+cv_R+dash+dash_bench+door_FL+door_FR+door_RL+door_RR+engine+engine_224p+exhaust+fender_L+fender_R+fuel_tank+head+head_224p+hood+hub+hub_L+hub_R+intake+intake_224p+manifold+manifold_224p+mirror_L+mirror_R+nose+panel_FL+panel_FL_bench+panel_FR+panel_FR_bench+panel_RL+panel_RL_bench+panel_RR+panel_RR_bench+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_bench+seat_FR+seat_FR_bench+seat_rear+seat_rear_bench+starter+steering_column+steering_wheel+steering_wheel_bench+trans+trans_a4+trunk+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+section -1 Diesel_wagon=f4+kumo+battery+brake+brake_FL+brake_FR+brake_RL+brake_RR+bumper_front+bumper_rear+cab+cab_kumo_wagon+coil+coil_L+coil_R+console+console_cloth+cv+cv_L+cv_R+dash+dash_cloth+door_FL+door_FR+door_RL+door_RR+engine+engine_214d+exhaust+fender_L+fender_R+fuel_tank+head+head_214d+hood+hub+hub_L+hub_R+intake+intake_214d+manifold+manifold_214d+mirror_L+mirror_R+nose+panel_FL+panel_FL_cloth+panel_FR+panel_FR_cloth+panel_RL+panel_RL_cloth+panel_RR+panel_RR_cloth+rack+radiator+rhub+rhub_L+rhub_R+rstrut+rstrut_L+rstrut_R+seat_FL+seat_FL_cloth+seat_FR+seat_FR_cloth+seat_rear+seat_rear_cloth+starter+steering_column+steering_wheel+steering_wheel_cloth+trans+trans_m5+trunk+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+end_section
+
+section -1 kumo
+nodes2
+fr_A0Rd, -0.700, 0.400, -0.500, l, 9.0
+fr_A0Ru, -0.700, 0.680, -0.560, lc, 7.0
+fr_A0Ld, -0.700, 0.400, 0.500, l, 9.0
+fr_A0Lu, -0.700, 0.680, 0.560, lc, 7.0
+fr_A1Rd, -0.220, 0.400, -0.460, l, 10.4
+fr_A1Ru, -0.220, 0.800, -0.580, lc, 7.6
+fr_A1Ld, -0.220, 0.400, 0.460, l, 10.4
+fr_A1Lu, -0.220, 0.800, 0.580, lc, 7.4
+fr_A2Rd, 0.300, 0.340, -0.440, l, 9.2
+fr_A2Ru, 0.300, 0.860, -0.620, lc, 7.1
+fr_A2Ld, 0.300, 0.340, 0.440, l, 9.2
+fr_A2Lu, 0.300, 0.860, 0.620, lc, 7.0
+fr_A3Rd, 0.900, 0.305, -0.440, l, 9.0
+fr_A3Ru, 0.900, 0.700, -0.700, lc, 7.0
+fr_A3Ld, 0.900, 0.305, 0.440, l, 9.0
+fr_A3Lu, 0.900, 0.700, 0.700, lc, 7.0
+fr_A4Rd, 1.450, 0.305, -0.440, l, 9.0
+fr_A4Ru, 1.450, 0.700, -0.700, lc, 7.0
+fr_A4Ld, 1.450, 0.305, 0.440, l, 9.0
+fr_A4Lu, 1.450, 0.700, 0.700, lc, 7.0
+fr_A5Rd, 2.100, 0.305, -0.440, l, 9.0
+fr_A5Ru, 2.100, 0.720, -0.680, lc, 7.0
+fr_A5Ld, 2.100, 0.305, 0.440, l, 9.0
+fr_A5Lu, 2.100, 0.720, 0.680, lc, 7.0
+fr_B0Rd, 2.470, 0.380, -0.440, l, 9.0
+fr_B0Ru, 2.470, 0.860, -0.640, lc, 7.0
+fr_B0Ld, 2.470, 0.380, 0.440, l, 9.0
+fr_B0Lu, 2.470, 0.860, 0.640, lc, 7.0
+fr_B1Rd, 2.720, 0.420, -0.460, l, 9.0
+fr_B1Ru, 2.720, 0.900, -0.600, lc, 7.0
+fr_B1Ld, 2.720, 0.420, 0.460, l, 9.0
+fr_B1Lu, 2.720, 0.900, 0.600, lc, 7.0
+fr_B2Rd, 3.100, 0.400, -0.480, l, 9.0
+fr_B2Ru, 3.100, 0.880, -0.620, lc, 7.0
+fr_B2Ld, 3.100, 0.400, 0.480, l, 9.0
+fr_B2Lu, 3.100, 0.880, 0.620, lc, 7.0
+fr_B3Rd, 3.550, 0.400, -0.500, l, 9.0
+fr_B3Ru, 3.550, 0.860, -0.620, lc, 7.0
+fr_B3Ld, 3.550, 0.400, 0.500, l, 9.0
+fr_B3Lu, 3.550, 0.860, 0.620, lc, 7.0
+fr_LFR, -0.200, 0.215, -0.360, lc, 6.0
+fr_LRR, 0.200, 0.215, -0.360, lc, 6.0
+fr_RKR, 0.185, 0.317, -0.300, lc, 6.0
+fr_UFR, -0.170, 0.560, -0.300, lc, 6.0
+fr_URR, 0.170, 0.560, -0.300, lc, 6.0
+fr_STR, 0.030, 0.810, -0.540, lc, 6.0
+fr_RTR, 2.690, 0.850, -0.550, lc, 6.0
+fr_RSR, 2.540, 0.265, -0.200, lc, 6.0
+fr_RQR, 2.770, 0.265, -0.200, lc, 6.0
+fr_RVR, 2.670, 0.520, -0.240, lc, 6.0
+fr_TPR, 2.120, 0.300, -0.600, lc, 6.0
+fr_TUR, 2.120, 0.520, -0.620, lc, 6.0
+fr_LFL, -0.200, 0.215, 0.360, lc, 6.0
+fr_LRL, 0.200, 0.215, 0.360, lc, 6.0
+fr_RKL, 0.185, 0.317, 0.300, lc, 6.0
+fr_UFL, -0.170, 0.560, 0.300, lc, 6.0
+fr_URL, 0.170, 0.560, 0.300, lc, 6.0
+fr_STL, 0.030, 0.810, 0.540, lc, 6.0
+fr_RTL, 2.690, 0.850, 0.550, lc, 6.0
+fr_RSL, 2.540, 0.265, 0.200, lc, 6.0
+fr_RQL, 2.770, 0.265, 0.200, lc, 6.0
+fr_RVL, 2.670, 0.520, 0.240, lc, 6.0
+fr_TPL, 2.120, 0.300, 0.600, lc, 6.0
+fr_TUL, 2.120, 0.520, 0.620, lc, 6.0
+ax_DB, 2.650, 0.275, 0.000, l, 8.0
+ax_DT, 2.670, 0.420, 0.000, l, 6.0
+fr_HT, 3.800, 0.420, 0.000, l, 6.0
+fr_HF, -0.820, 0.360, 0.000, l, 6.0
+beams
+set_beam_defaults 4000000, 700, 140000, 2000000, 0.02
+fr_A0Rd, fr_A1Rd, i
+fr_A0Ru, fr_A1Ru, i
+fr_A0Ld, fr_A1Ld, i
+fr_A0Lu, fr_A1Lu, i
+fr_A1Rd, fr_A2Rd, i
+fr_A1Ru, fr_A2Ru, i
+fr_A1Ld, fr_A2Ld, i
+fr_A1Lu, fr_A2Lu, i
+fr_A2Rd, fr_A3Rd, i
+fr_A2Ru, fr_A3Ru, i
+fr_A2Ld, fr_A3Ld, i
+fr_A2Lu, fr_A3Lu, i
+fr_A3Rd, fr_A4Rd, i
+fr_A3Ru, fr_A4Ru, i
+fr_A3Ld, fr_A4Ld, i
+fr_A3Lu, fr_A4Lu, i
+fr_A4Rd, fr_A5Rd, i
+fr_A4Ru, fr_A5Ru, i
+fr_A4Ld, fr_A5Ld, i
+fr_A4Lu, fr_A5Lu, i
+fr_A5Rd, fr_B0Rd, i
+fr_A5Ru, fr_B0Ru, i
+fr_A5Ld, fr_B0Ld, i
+fr_A5Lu, fr_B0Lu, i
+fr_B0Rd, fr_B1Rd, i
+fr_B0Ru, fr_B1Ru, i
+fr_B0Ld, fr_B1Ld, i
+fr_B0Lu, fr_B1Lu, i
+fr_B1Rd, fr_B2Rd, i
+fr_B1Ru, fr_B2Ru, i
+fr_B1Ld, fr_B2Ld, i
+fr_B1Lu, fr_B2Lu, i
+fr_B2Rd, fr_B3Rd, i
+fr_B2Ru, fr_B3Ru, i
+fr_B2Ld, fr_B3Ld, i
+fr_B2Lu, fr_B3Lu, i
+set_beam_defaults 1700000, 450, 90000, 1400000, 0.02
+fr_A0Rd, fr_A0Ld, i
+fr_A0Ru, fr_A0Lu, i
+fr_A0Ru, fr_A0Ld, i
+fr_A0Rd, fr_A0Lu, i
+fr_A0Ru, fr_A0Rd, i
+fr_A0Lu, fr_A0Ld, i
+fr_A0Rd, fr_A1Ru, i
+fr_A0Ru, fr_A1Rd, i
+fr_A0Rd, fr_A1Ld, i
+fr_A0Ru, fr_A1Lu, i
+fr_A0Ld, fr_A1Lu, i
+fr_A0Lu, fr_A1Ld, i
+fr_A0Ld, fr_A1Rd, i
+fr_A0Lu, fr_A1Ru, i
+fr_A0Ru, fr_A2Ru, i
+fr_A0Rd, fr_A2Rd, i
+fr_A0Lu, fr_A2Lu, i
+fr_A0Ld, fr_A2Ld, i
+fr_A1Rd, fr_A1Ld, i
+fr_A1Ru, fr_A1Lu, i
+fr_A1Ru, fr_A1Ld, i
+fr_A1Rd, fr_A1Lu, i
+fr_A1Ru, fr_A1Rd, i
+fr_A1Lu, fr_A1Ld, i
+fr_A1Rd, fr_A2Ru, i
+fr_A1Ru, fr_A2Rd, i
+fr_A1Rd, fr_A2Ld, i
+fr_A1Ru, fr_A2Lu, i
+fr_A1Ld, fr_A2Lu, i
+fr_A1Lu, fr_A2Ld, i
+fr_A1Ld, fr_A2Rd, i
+fr_A1Lu, fr_A2Ru, i
+fr_A1Ru, fr_A3Ru, i
+fr_A1Rd, fr_A3Rd, i
+fr_A1Lu, fr_A3Lu, i
+fr_A1Ld, fr_A3Ld, i
+fr_A2Rd, fr_A2Ld, i
+fr_A2Ru, fr_A2Lu, i
+fr_A2Ru, fr_A2Ld, i
+fr_A2Rd, fr_A2Lu, i
+fr_A2Ru, fr_A2Rd, i
+fr_A2Lu, fr_A2Ld, i
+fr_A2Rd, fr_A3Ru, i
+fr_A2Ru, fr_A3Rd, i
+fr_A2Rd, fr_A3Ld, i
+fr_A2Ru, fr_A3Lu, i
+fr_A2Ld, fr_A3Lu, i
+fr_A2Lu, fr_A3Ld, i
+fr_A2Ld, fr_A3Rd, i
+fr_A2Lu, fr_A3Ru, i
+fr_A2Ru, fr_A4Ru, i
+fr_A2Rd, fr_A4Rd, i
+fr_A2Lu, fr_A4Lu, i
+fr_A2Ld, fr_A4Ld, i
+fr_A3Rd, fr_A3Ld, i
+fr_A3Ru, fr_A3Lu, i
+fr_A3Ru, fr_A3Ld, i
+fr_A3Rd, fr_A3Lu, i
+fr_A3Ru, fr_A3Rd, i
+fr_A3Lu, fr_A3Ld, i
+fr_A3Rd, fr_A4Ru, i
+fr_A3Ru, fr_A4Rd, i
+fr_A3Rd, fr_A4Ld, i
+fr_A3Ru, fr_A4Lu, i
+fr_A3Ld, fr_A4Lu, i
+fr_A3Lu, fr_A4Ld, i
+fr_A3Ld, fr_A4Rd, i
+fr_A3Lu, fr_A4Ru, i
+fr_A3Ru, fr_A5Ru, i
+fr_A3Rd, fr_A5Rd, i
+fr_A3Lu, fr_A5Lu, i
+fr_A3Ld, fr_A5Ld, i
+fr_A4Rd, fr_A4Ld, i
+fr_A4Ru, fr_A4Lu, i
+fr_A4Ru, fr_A4Ld, i
+fr_A4Rd, fr_A4Lu, i
+fr_A4Ru, fr_A4Rd, i
+fr_A4Lu, fr_A4Ld, i
+fr_A4Rd, fr_A5Ru, i
+fr_A4Ru, fr_A5Rd, i
+fr_A4Rd, fr_A5Ld, i
+fr_A4Ru, fr_A5Lu, i
+fr_A4Ld, fr_A5Lu, i
+fr_A4Lu, fr_A5Ld, i
+fr_A4Ld, fr_A5Rd, i
+fr_A4Lu, fr_A5Ru, i
+fr_A4Ru, fr_B0Ru, i
+fr_A4Rd, fr_B0Rd, i
+fr_A4Lu, fr_B0Lu, i
+fr_A4Ld, fr_B0Ld, i
+fr_A5Rd, fr_A5Ld, i
+fr_A5Ru, fr_A5Lu, i
+fr_A5Ru, fr_A5Ld, i
+fr_A5Rd, fr_A5Lu, i
+fr_A5Ru, fr_A5Rd, i
+fr_A5Lu, fr_A5Ld, i
+fr_A5Rd, fr_B0Ru, i
+fr_A5Ru, fr_B0Rd, i
+fr_A5Rd, fr_B0Ld, i
+fr_A5Ru, fr_B0Lu, i
+fr_A5Ld, fr_B0Lu, i
+fr_A5Lu, fr_B0Ld, i
+fr_A5Ld, fr_B0Rd, i
+fr_A5Lu, fr_B0Ru, i
+fr_A5Ru, fr_B1Ru, i
+fr_A5Rd, fr_B1Rd, i
+fr_A5Lu, fr_B1Lu, i
+fr_A5Ld, fr_B1Ld, i
+fr_B0Rd, fr_B0Ld, i
+fr_B0Ru, fr_B0Lu, i
+fr_B0Ru, fr_B0Ld, i
+fr_B0Rd, fr_B0Lu, i
+fr_B0Ru, fr_B0Rd, i
+fr_B0Lu, fr_B0Ld, i
+fr_B0Rd, fr_B1Ru, i
+fr_B0Ru, fr_B1Rd, i
+fr_B0Rd, fr_B1Ld, i
+fr_B0Ru, fr_B1Lu, i
+fr_B0Ld, fr_B1Lu, i
+fr_B0Lu, fr_B1Ld, i
+fr_B0Ld, fr_B1Rd, i
+fr_B0Lu, fr_B1Ru, i
+fr_B0Ru, fr_B2Ru, i
+fr_B0Rd, fr_B2Rd, i
+fr_B0Lu, fr_B2Lu, i
+fr_B0Ld, fr_B2Ld, i
+fr_B1Rd, fr_B1Ld, i
+fr_B1Ru, fr_B1Lu, i
+fr_B1Ru, fr_B1Ld, i
+fr_B1Rd, fr_B1Lu, i
+fr_B1Ru, fr_B1Rd, i
+fr_B1Lu, fr_B1Ld, i
+fr_B1Rd, fr_B2Ru, i
+fr_B1Ru, fr_B2Rd, i
+fr_B1Rd, fr_B2Ld, i
+fr_B1Ru, fr_B2Lu, i
+fr_B1Ld, fr_B2Lu, i
+fr_B1Lu, fr_B2Ld, i
+fr_B1Ld, fr_B2Rd, i
+fr_B1Lu, fr_B2Ru, i
+fr_B1Ru, fr_B3Ru, i
+fr_B1Rd, fr_B3Rd, i
+fr_B1Lu, fr_B3Lu, i
+fr_B1Ld, fr_B3Ld, i
+fr_B2Rd, fr_B2Ld, i
+fr_B2Ru, fr_B2Lu, i
+fr_B2Ru, fr_B2Ld, i
+fr_B2Rd, fr_B2Lu, i
+fr_B2Ru, fr_B2Rd, i
+fr_B2Lu, fr_B2Ld, i
+fr_B2Rd, fr_B3Ru, i
+fr_B2Ru, fr_B3Rd, i
+fr_B2Rd, fr_B3Ld, i
+fr_B2Ru, fr_B3Lu, i
+fr_B2Ld, fr_B3Lu, i
+fr_B2Lu, fr_B3Ld, i
+fr_B2Ld, fr_B3Rd, i
+fr_B2Lu, fr_B3Ru, i
+fr_B3Rd, fr_B3Ld, i
+fr_B3Ru, fr_B3Lu, i
+fr_B3Ru, fr_B3Ld, i
+fr_B3Rd, fr_B3Lu, i
+fr_B3Ru, fr_B3Rd, i
+fr_B3Lu, fr_B3Ld, i
+fr_LFR, fr_A1Ru, i
+fr_LFR, fr_A1Rd, i
+fr_LFR, fr_A1Ld, i
+fr_LFR, fr_A0Ru, i
+fr_LFR, fr_A0Rd, i
+fr_LFR, fr_A0Ld, i
+fr_LRR, fr_A2Ru, i
+fr_LRR, fr_A2Rd, i
+fr_LRR, fr_A2Ld, i
+fr_LRR, fr_A1Ru, i
+fr_LRR, fr_A1Rd, i
+fr_LRR, fr_A1Ld, i
+fr_UFR, fr_A1Ru, i
+fr_UFR, fr_A1Rd, i
+fr_UFR, fr_A1Ld, i
+fr_UFR, fr_A2Ru, i
+fr_UFR, fr_A2Rd, i
+fr_UFR, fr_A2Ld, i
+fr_URR, fr_A2Ru, i
+fr_URR, fr_A2Rd, i
+fr_URR, fr_A2Ld, i
+fr_URR, fr_A1Ru, i
+fr_URR, fr_A1Rd, i
+fr_URR, fr_A1Ld, i
+fr_STR, fr_A1Ru, i
+fr_STR, fr_A1Rd, i
+fr_STR, fr_A1Ld, i
+fr_STR, fr_A2Ru, i
+fr_STR, fr_A2Rd, i
+fr_STR, fr_A2Ld, i
+fr_RKR, fr_A2Ru, i
+fr_RKR, fr_A2Rd, i
+fr_RKR, fr_A2Ld, i
+fr_RKR, fr_A1Ru, i
+fr_RKR, fr_A1Rd, i
+fr_RKR, fr_A1Ld, i
+fr_RTR, fr_B1Ru, i
+fr_RTR, fr_B1Rd, i
+fr_RTR, fr_B1Ld, i
+fr_RTR, fr_B0Ru, i
+fr_RTR, fr_B0Rd, i
+fr_RTR, fr_B0Ld, i
+fr_RSR, fr_B0Ru, i
+fr_RSR, fr_B0Rd, i
+fr_RSR, fr_B0Ld, i
+fr_RSR, fr_B1Ru, i
+fr_RSR, fr_B1Rd, i
+fr_RSR, fr_B1Ld, i
+fr_RQR, fr_B1Ru, i
+fr_RQR, fr_B1Rd, i
+fr_RQR, fr_B1Ld, i
+fr_RQR, fr_B0Ru, i
+fr_RQR, fr_B0Rd, i
+fr_RQR, fr_B0Ld, i
+fr_RVR, fr_B1Ru, i
+fr_RVR, fr_B1Rd, i
+fr_RVR, fr_B1Ld, i
+fr_RVR, fr_B0Ru, i
+fr_RVR, fr_B0Rd, i
+fr_RVR, fr_B0Ld, i
+fr_TPR, fr_A5Ru, i
+fr_TPR, fr_A5Rd, i
+fr_TPR, fr_A5Ld, i
+fr_TPR, fr_B0Ru, i
+fr_TPR, fr_B0Rd, i
+fr_TPR, fr_B0Ld, i
+fr_TUR, fr_A5Ru, i
+fr_TUR, fr_A5Rd, i
+fr_TUR, fr_A5Ld, i
+fr_TUR, fr_B0Ru, i
+fr_TUR, fr_B0Rd, i
+fr_TUR, fr_B0Ld, i
+fr_LFL, fr_A1Lu, i
+fr_LFL, fr_A1Ld, i
+fr_LFL, fr_A1Rd, i
+fr_LFL, fr_A0Lu, i
+fr_LFL, fr_A0Ld, i
+fr_LFL, fr_A0Rd, i
+fr_LRL, fr_A2Lu, i
+fr_LRL, fr_A2Ld, i
+fr_LRL, fr_A2Rd, i
+fr_LRL, fr_A1Lu, i
+fr_LRL, fr_A1Ld, i
+fr_LRL, fr_A1Rd, i
+fr_UFL, fr_A1Lu, i
+fr_UFL, fr_A1Ld, i
+fr_UFL, fr_A1Rd, i
+fr_UFL, fr_A2Lu, i
+fr_UFL, fr_A2Ld, i
+fr_UFL, fr_A2Rd, i
+fr_URL, fr_A2Lu, i
+fr_URL, fr_A2Ld, i
+fr_URL, fr_A2Rd, i
+fr_URL, fr_A1Lu, i
+fr_URL, fr_A1Ld, i
+fr_URL, fr_A1Rd, i
+fr_STL, fr_A1Lu, i
+fr_STL, fr_A1Ld, i
+fr_STL, fr_A1Rd, i
+fr_STL, fr_A2Lu, i
+fr_STL, fr_A2Ld, i
+fr_STL, fr_A2Rd, i
+fr_RKL, fr_A2Lu, i
+fr_RKL, fr_A2Ld, i
+fr_RKL, fr_A2Rd, i
+fr_RKL, fr_A1Lu, i
+fr_RKL, fr_A1Ld, i
+fr_RKL, fr_A1Rd, i
+fr_RTL, fr_B1Lu, i
+fr_RTL, fr_B1Ld, i
+fr_RTL, fr_B1Rd, i
+fr_RTL, fr_B0Lu, i
+fr_RTL, fr_B0Ld, i
+fr_RTL, fr_B0Rd, i
+fr_RSL, fr_B0Lu, i
+fr_RSL, fr_B0Ld, i
+fr_RSL, fr_B0Rd, i
+fr_RSL, fr_B1Lu, i
+fr_RSL, fr_B1Ld, i
+fr_RSL, fr_B1Rd, i
+fr_RQL, fr_B1Lu, i
+fr_RQL, fr_B1Ld, i
+fr_RQL, fr_B1Rd, i
+fr_RQL, fr_B0Lu, i
+fr_RQL, fr_B0Ld, i
+fr_RQL, fr_B0Rd, i
+fr_RVL, fr_B1Lu, i
+fr_RVL, fr_B1Ld, i
+fr_RVL, fr_B1Rd, i
+fr_RVL, fr_B0Lu, i
+fr_RVL, fr_B0Ld, i
+fr_RVL, fr_B0Rd, i
+fr_TPL, fr_A5Lu, i
+fr_TPL, fr_A5Ld, i
+fr_TPL, fr_A5Rd, i
+fr_TPL, fr_B0Lu, i
+fr_TPL, fr_B0Ld, i
+fr_TPL, fr_B0Rd, i
+fr_TUL, fr_A5Lu, i
+fr_TUL, fr_A5Ld, i
+fr_TUL, fr_A5Rd, i
+fr_TUL, fr_B0Lu, i
+fr_TUL, fr_B0Ld, i
+fr_TUL, fr_B0Rd, i
+fr_LFR, fr_LFL, i
+fr_LRR, fr_LRL, i
+fr_UFR, fr_UFL, i
+fr_URR, fr_URL, i
+fr_STR, fr_STL, i
+fr_RKR, fr_RKL, i
+fr_RTR, fr_RTL, i
+fr_RSR, fr_RSL, i
+fr_RQR, fr_RQL, i
+fr_RVR, fr_RVL, i
+fr_LFR, fr_LRR, i
+fr_LFL, fr_LRL, i
+fr_LFR, fr_LRL, i
+fr_LFL, fr_LRR, i
+fr_LRR, fr_RKR, i
+fr_LRL, fr_RKL, i
+ax_DB, fr_RSR, i
+ax_DB, fr_RSL, i
+ax_DB, fr_RQR, i
+ax_DB, fr_RQL, i
+ax_DB, fr_RVR, i
+ax_DB, fr_RVL, i
+ax_DT, fr_RSR, i
+ax_DT, fr_RSL, i
+ax_DT, fr_RQR, i
+ax_DT, fr_RQL, i
+ax_DT, fr_RVR, i
+ax_DT, fr_RVL, i
+ax_DB, ax_DT, i
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+fr_HT, fr_B2Ru, i
+fr_HT, fr_B2Rd, i
+fr_HT, fr_B2Lu, i
+fr_HT, fr_B2Ld, i
+fr_HT, fr_B3Ru, i
+fr_HT, fr_B3Rd, i
+fr_HT, fr_B3Lu, i
+fr_HT, fr_B3Ld, i
+fr_HF, fr_A0Ru, i
+fr_HF, fr_A0Rd, i
+fr_HF, fr_A0Lu, i
+fr_HF, fr_A0Ld, i
+fr_HF, fr_A1Ru, i
+fr_HF, fr_A1Rd, i
+fr_HF, fr_A1Lu, i
+fr_HF, fr_A1Ld, i
+contacters
+fr_A0Rd
+fr_A0Ld
+fr_A1Rd
+fr_A1Ld
+fr_A2Rd
+fr_A2Ld
+fr_A3Rd
+fr_A3Ld
+fr_A4Rd
+fr_A4Ld
+fr_A5Rd
+fr_A5Ld
+fr_B0Rd
+fr_B0Ld
+fr_B1Rd
+fr_B1Ld
+fr_B2Rd
+fr_B2Ld
+fr_B3Rd
+fr_B3Ld
+fr_HT
+fr_HF
+lockgroups
+8, fr_HF, fr_HT
+7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_subframe.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_subframe_rear.mesh
+forset names fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld ax_DB fr_RSR fr_RSL fr_RQR fr_RQL
+end_section
+
+section -1 hub_R
+nodes2
+hR_BL, 0.005, 0.195, -0.655, l, 6.0
+hR_BU, 0.000, 0.545, -0.625, l, 6.0
+hR_AI, 0.000, 0.317, -0.652, l, 9.0
+hR_AO, 0.000, 0.317, -0.858, l, 9.0
+hR_SA, 0.165, 0.300, -0.600, l, 6.0
+hR_SF, -0.150, 0.300, -0.600, l, 6.0
+beams
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+fr_LFR, hR_BL, i
+fr_LRR, hR_BL, i
+fr_UFR, hR_BU, i
+fr_URR, hR_BU, i
+set_beam_defaults 4600000, 700, 1200000, 5000000, 0.02
+hR_BL, hR_BU, i
+hR_BL, hR_AI, i
+hR_BL, hR_AO, i
+hR_BL, hR_SA, i
+hR_BL, hR_SF, i
+hR_BU, hR_AI, i
+hR_BU, hR_AO, i
+hR_BU, hR_SA, i
+hR_BU, hR_SF, i
+hR_AI, hR_AO, i
+hR_AI, hR_SA, i
+hR_AI, hR_SF, i
+hR_AO, hR_SA, i
+hR_AO, hR_SF, i
+hR_SA, hR_SF, i
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+hydros
+hR_SA, fr_RKR, 0.290, i
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
+shocks
+hR_BL, fr_STR, 100, 20, 0.136, 0.128, 1.0, i
+contacters
+hR_AO
+hR_BL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_arm_R.mesh
+forset names fr_LFR fr_LRR hR_BL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_knuckle_R.mesh
+forset names hR_BL hR_BU hR_AI hR_AO hR_SA hR_SF
+end_section
+
+section -1 hub_R&rack
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_tierod_R.mesh
+forset names fr_RKR hR_SA hR_BL fr_LRR
+end_section
+
+section -1 coil_R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_strut_R.mesh
+forset names fr_STR hR_BL hR_BU hR_AI hR_SA
+end_section
+
+section -1 brake_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_brake_FR.mesh
+forset names hR_BL hR_BU hR_AI hR_AO hR_SA hR_SF
+end_section
+
+section -1 cv_R&trans
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_cv_R.mesh
+forset names hR_BL hR_BU hR_AI hR_AO hR_SA hR_SF tr_L tr_R tr_T tr_K
+end_section
+
+section -1 wheel_FR
+end_section
+
+section -1 wheel_FR&!wheel_FR.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 22.0, 150000, 55, r, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20.0, 150000, 55, r, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 rhub_R
+nodes2
+ax_RI, 2.670, 0.317, -0.652, l, 9.0
+ax_RO, 2.670, 0.317, -0.858, l, 9.0
+ax_RU, 2.670, 0.520, -0.615, l, 6.0
+ax_RP, 2.540, 0.255, -0.610, l, 6.0
+ax_RQ, 2.770, 0.255, -0.610, l, 6.0
+beams
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+ax_RI, ax_RO, i
+ax_RI, ax_RU, i
+ax_RI, ax_RP, i
+ax_RI, ax_RQ, i
+ax_RO, ax_RU, i
+ax_RO, ax_RP, i
+ax_RO, ax_RQ, i
+ax_RU, ax_RP, i
+ax_RU, ax_RQ, i
+ax_RP, ax_RQ, i
+fr_RSR, ax_RP, i
+fr_RQR, ax_RQ, i
+fr_RVR, ax_RU, i
+fr_TPR, ax_RP, i
+fr_TUR, ax_RU, i
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
+shocks
+ax_RI, fr_RTR, 100, 20, 0.166, 0.147, 1.0, i
+contacters
+ax_RO
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_links_R.mesh
+forset names fr_RSR fr_RQR fr_TPR ax_RP ax_RQ
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_rhub_R.mesh
+forset names ax_RI ax_RO ax_RU ax_RP ax_RQ
+end_section
+
+section -1 rstrut_R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_rstrut_R.mesh
+forset names fr_RTR ax_RI ax_RO ax_RU ax_RP ax_RQ
+end_section
+
+section -1 brake_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_brake_RR.mesh
+forset names ax_RI ax_RO ax_RU ax_RP ax_RQ
+end_section
+
+section -1 wheel_RR
+end_section
+
+section -1 wheel_RR&!wheel_RR.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 22.0, 150000, 55, r, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 hub_L
+nodes2
+hL_BL, 0.005, 0.195, 0.655, l, 6.0
+hL_BU, 0.000, 0.545, 0.625, l, 6.0
+hL_AI, 0.000, 0.317, 0.652, l, 9.0
+hL_AO, 0.000, 0.317, 0.858, l, 9.0
+hL_SA, 0.165, 0.300, 0.600, l, 6.0
+hL_SF, -0.150, 0.300, 0.600, l, 6.0
+beams
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+fr_LFL, hL_BL, i
+fr_LRL, hL_BL, i
+fr_UFL, hL_BU, i
+fr_URL, hL_BU, i
+set_beam_defaults 4600000, 700, 1200000, 5000000, 0.02
+hL_BL, hL_BU, i
+hL_BL, hL_AI, i
+hL_BL, hL_AO, i
+hL_BL, hL_SA, i
+hL_BL, hL_SF, i
+hL_BU, hL_AI, i
+hL_BU, hL_AO, i
+hL_BU, hL_SA, i
+hL_BU, hL_SF, i
+hL_AI, hL_AO, i
+hL_AI, hL_SA, i
+hL_AI, hL_SF, i
+hL_AO, hL_SA, i
+hL_AO, hL_SF, i
+hL_SA, hL_SF, i
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+hydros
+hL_SA, fr_RKL, -0.290, i
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
+shocks
+hL_BL, fr_STL, 100, 20, 0.136, 0.128, 1.0, i
+contacters
+hL_AO
+hL_BL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_arm_L.mesh
+forset names fr_LFL fr_LRL hL_BL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_knuckle_L.mesh
+forset names hL_BL hL_BU hL_AI hL_AO hL_SA hL_SF
+end_section
+
+section -1 hub_L&rack
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_tierod_L.mesh
+forset names fr_RKL hL_SA hL_BL fr_LRL
+end_section
+
+section -1 coil_L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_strut_L.mesh
+forset names fr_STL hL_BL hL_BU hL_AI hL_SA
+end_section
+
+section -1 brake_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_brake_FL.mesh
+forset names hL_BL hL_BU hL_AI hL_AO hL_SA hL_SF
+end_section
+
+section -1 cv_L&trans
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_cv_L.mesh
+forset names hL_BL hL_BU hL_AI hL_AO hL_SA hL_SF tr_L tr_R tr_T tr_K
+end_section
+
+section -1 wheel_FL
+end_section
+
+section -1 wheel_FL&!wheel_FL.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 22.0, 150000, 55, l, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20.0, 150000, 55, l, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 rhub_L
+nodes2
+ax_LI, 2.670, 0.317, 0.652, l, 9.0
+ax_LO, 2.670, 0.317, 0.858, l, 9.0
+ax_LU, 2.670, 0.520, 0.615, l, 6.0
+ax_LP, 2.540, 0.255, 0.610, l, 6.0
+ax_LQ, 2.770, 0.255, 0.610, l, 6.0
+beams
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+ax_LI, ax_LO, i
+ax_LI, ax_LU, i
+ax_LI, ax_LP, i
+ax_LI, ax_LQ, i
+ax_LO, ax_LU, i
+ax_LO, ax_LP, i
+ax_LO, ax_LQ, i
+ax_LU, ax_LP, i
+ax_LU, ax_LQ, i
+ax_LP, ax_LQ, i
+fr_RSL, ax_LP, i
+fr_RQL, ax_LQ, i
+fr_RVL, ax_LU, i
+fr_TPL, ax_LP, i
+fr_TUL, ax_LU, i
+set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
+shocks
+ax_LI, fr_RTL, 100, 20, 0.166, 0.147, 1.0, i
+contacters
+ax_LO
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_links_L.mesh
+forset names fr_RSL fr_RQL fr_TPL ax_LP ax_LQ
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_rhub_L.mesh
+forset names ax_LI ax_LO ax_LU ax_LP ax_LQ
+end_section
+
+section -1 rstrut_L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_rstrut_L.mesh
+forset names fr_RTL ax_LI ax_LO ax_LU ax_LP ax_LQ
+end_section
+
+section -1 brake_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_brake_RL.mesh
+forset names ax_LI ax_LO ax_LU ax_LP ax_LQ
+end_section
+
+section -1 wheel_RL
+end_section
+
+section -1 wheel_RL&!wheel_RL.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 22.0, 150000, 55, l, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_alloy
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 rack
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_rack.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 engine_224p
+nodes2
+en_FL, -0.150, 0.400, -0.030, lc, 25.2
+en_FR, -0.150, 0.400, -0.400, lc, 25.2
+en_RL, 0.130, 0.400, -0.030, lc, 25.2
+en_RR, 0.130, 0.400, -0.400, lc, 25.2
+en_T, 0.000, 0.740, -0.220, lc, 25.2
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Ru, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Ru, i
+en_FL, fr_A2Rd, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Ru, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Ru, i
+en_RL, fr_A1Rd, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A1Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_engine_224p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_224p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_head_224p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_224p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_intake_224p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_224p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_224p.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 engine_256p
+nodes2
+en_FL, -0.150, 0.400, -0.030, lc, 29.6
+en_FR, -0.150, 0.400, -0.400, lc, 29.6
+en_RL, 0.130, 0.400, -0.030, lc, 29.6
+en_RR, 0.130, 0.400, -0.400, lc, 29.6
+en_T, 0.000, 0.740, -0.220, lc, 29.6
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Ru, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Ru, i
+en_FL, fr_A2Rd, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Ru, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Ru, i
+en_RL, fr_A1Rd, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A1Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_engine_256p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_256p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_head_256p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_256p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_intake_256p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_256p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_256p.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 engine_306p
+nodes2
+en_FL, -0.150, 0.400, -0.030, lc, 31.6
+en_FR, -0.150, 0.400, -0.400, lc, 31.6
+en_RL, 0.130, 0.400, -0.030, lc, 31.6
+en_RR, 0.130, 0.400, -0.400, lc, 31.6
+en_T, 0.000, 0.740, -0.220, lc, 31.6
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Ru, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Ru, i
+en_FL, fr_A2Rd, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Ru, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Ru, i
+en_RL, fr_A1Rd, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A1Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_engine_306p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_306p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_head_306p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_306p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_intake_306p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_306p&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_306p.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 engine_214d
+nodes2
+en_FL, -0.150, 0.400, -0.030, lc, 32.4
+en_FR, -0.150, 0.400, -0.400, lc, 32.4
+en_RL, 0.130, 0.400, -0.030, lc, 32.4
+en_RR, 0.130, 0.400, -0.400, lc, 32.4
+en_T, 0.000, 0.740, -0.220, lc, 32.4
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+en_FL, en_FR, i
+en_FL, en_RL, i
+en_FL, en_RR, i
+en_FL, en_T, i
+en_FR, en_RL, i
+en_FR, en_RR, i
+en_FR, en_T, i
+en_RL, en_RR, i
+en_RL, en_T, i
+en_RR, en_T, i
+en_FL, fr_A1Ru, i
+en_FL, fr_A1Rd, i
+en_FL, fr_A1Lu, i
+en_FL, fr_A1Ld, i
+en_FL, fr_A2Ru, i
+en_FL, fr_A2Rd, i
+en_FL, fr_A2Lu, i
+en_FL, fr_A2Ld, i
+en_FR, fr_A1Ru, i
+en_FR, fr_A1Rd, i
+en_FR, fr_A1Ld, i
+en_FR, fr_A2Ru, i
+en_FR, fr_A2Rd, i
+en_FR, fr_A2Ld, i
+en_RL, fr_A2Ru, i
+en_RL, fr_A2Rd, i
+en_RL, fr_A2Lu, i
+en_RL, fr_A2Ld, i
+en_RL, fr_A1Ru, i
+en_RL, fr_A1Rd, i
+en_RL, fr_A1Lu, i
+en_RL, fr_A1Ld, i
+en_RR, fr_A2Ru, i
+en_RR, fr_A2Rd, i
+en_RR, fr_A2Ld, i
+en_RR, fr_A1Ru, i
+en_RR, fr_A1Rd, i
+en_RR, fr_A1Ld, i
+en_T, fr_A1Ru, i
+en_T, fr_A1Rd, i
+en_T, fr_A1Ld, i
+en_T, fr_A2Ru, i
+en_T, fr_A2Rd, i
+en_T, fr_A2Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_engine_214d.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 head_214d&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_head_214d.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_214d&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_intake_214d.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold_214d&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_214d.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 starter&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_starter.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 trans
+nodes2
+tr_L, -0.050, 0.400, 0.340, lc, 14.5
+tr_K, 0.140, 0.320, 0.140, lc, 14.5
+tr_T, 0.000, 0.500, 0.100, lc, 14.5
+tr_R, 0.140, 0.320, 0.020, lc, 14.5
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+tr_L, tr_K, i
+tr_L, tr_T, i
+tr_L, tr_R, i
+tr_K, tr_T, i
+tr_K, tr_R, i
+tr_T, tr_R, i
+tr_L, fr_A1Lu, i
+tr_L, fr_A1Ld, i
+tr_L, fr_A1Rd, i
+tr_L, fr_A2Lu, i
+tr_L, fr_A2Ld, i
+tr_L, fr_A2Rd, i
+tr_K, fr_A2Ru, i
+tr_K, fr_A2Rd, i
+tr_K, fr_A2Lu, i
+tr_K, fr_A2Ld, i
+tr_K, fr_A1Ru, i
+tr_K, fr_A1Rd, i
+tr_K, fr_A1Lu, i
+tr_K, fr_A1Ld, i
+tr_T, fr_A1Ru, i
+tr_T, fr_A1Rd, i
+tr_T, fr_A1Lu, i
+tr_T, fr_A1Ld, i
+tr_T, fr_A2Ru, i
+tr_T, fr_A2Rd, i
+tr_T, fr_A2Lu, i
+tr_T, fr_A2Ld, i
+tr_R, fr_A2Ru, i
+tr_R, fr_A2Rd, i
+tr_R, fr_A2Lu, i
+tr_R, fr_A2Ld, i
+tr_R, fr_A1Ru, i
+tr_R, fr_A1Rd, i
+tr_R, fr_A1Lu, i
+tr_R, fr_A1Ld, i
+end_section
+
+section -1 trans&trans_a4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trans_a4.mesh
+forset names tr_L tr_K tr_T tr_R
+end_section
+
+section -1 trans&trans_m5
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trans_m5.mesh
+forset names tr_L tr_K tr_T tr_R
+end_section
+
+section -1 radiator
+nodes2
+ra_BR, -0.620, 0.270, -0.360, lc, 2.8
+ra_BL, -0.620, 0.270, 0.360, lc, 2.8
+ra_TR, -0.620, 0.640, -0.360, lc, 2.8
+ra_TL, -0.620, 0.640, 0.360, lc, 2.8
+beams
+set_beam_defaults 500000, 150, 35000, 600000, 0.02
+ra_BR, ra_BL, i
+ra_BR, ra_TR, i
+ra_BR, ra_TL, i
+ra_BL, ra_TR, i
+ra_BL, ra_TL, i
+ra_TR, ra_TL, i
+ra_BR, fr_A0Ru, i
+ra_BR, fr_A0Rd, i
+ra_BR, fr_A0Ld, i
+ra_BR, fr_A1Ru, i
+ra_BR, fr_A1Rd, i
+ra_BR, fr_A1Ld, i
+ra_BL, fr_A0Lu, i
+ra_BL, fr_A0Ld, i
+ra_BL, fr_A0Rd, i
+ra_BL, fr_A1Lu, i
+ra_BL, fr_A1Ld, i
+ra_BL, fr_A1Rd, i
+ra_TR, fr_A0Ru, i
+ra_TR, fr_A0Rd, i
+ra_TR, fr_A0Ld, i
+ra_TR, fr_A1Ru, i
+ra_TR, fr_A1Rd, i
+ra_TR, fr_A1Ld, i
+ra_TL, fr_A0Lu, i
+ra_TL, fr_A0Ld, i
+ra_TL, fr_A0Rd, i
+ra_TL, fr_A1Lu, i
+ra_TL, fr_A1Ld, i
+ra_TL, fr_A1Rd, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_radiator.mesh
+forset names ra_BR ra_BL ra_TR ra_TL
+end_section
+
+section -1 battery
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_battery.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
+end_section
+
+section -1 exhaust
+nodes2
+ex_T, 3.780, 0.262, -0.460, l, 3.0
+ex_D, 3.400, 0.300, -0.440, l, 3.0
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+ex_T, ex_D, i
+set_beam_defaults 500000, 150, 35000, 600000, 0.02
+ex_T, fr_B3Ru, i
+ex_T, fr_B3Rd, i
+ex_T, fr_B3Ld, i
+ex_T, fr_B2Ru, i
+ex_T, fr_B2Rd, i
+ex_T, fr_B2Ld, i
+ex_D, fr_B3Ru, i
+ex_D, fr_B3Rd, i
+ex_D, fr_B3Ld, i
+ex_D, fr_B2Ru, i
+ex_D, fr_B2Rd, i
+ex_D, fr_B2Ld, i
+exhausts
+ex_T, ex_D, 1, default
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_exhaust.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 fuel_tank
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_fuel_tank.mesh
+forset names fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld
+end_section
+
+section -1 nose
+nodes2
+ns_0R, -0.800, 0.420, -0.620, lc, 3.2
+ns_0L, -0.800, 0.420, 0.620, lc, 3.2
+ns_1R, -0.800, 0.740, -0.620, lc, 3.2
+ns_1L, -0.800, 0.740, 0.620, lc, 3.2
+beams
+set_beam_defaults 300000, 90, 18000, 400000, 0.02
+ns_0R, ns_0L, i
+ns_0R, ns_1R, i
+ns_0R, ns_1L, i
+ns_0L, ns_1R, i
+ns_0L, ns_1L, i
+ns_1R, ns_1L, i
+set_beam_defaults 500000, 150, 35000, 600000, 0.02
+ns_0R, fr_A0Ru, i
+ns_0R, fr_A0Rd, i
+ns_0R, fr_A0Ld, i
+ns_0R, fr_A1Ru, i
+ns_0R, fr_A1Rd, i
+ns_0R, fr_A1Ld, i
+ns_0L, fr_A0Lu, i
+ns_0L, fr_A0Ld, i
+ns_0L, fr_A0Rd, i
+ns_0L, fr_A1Lu, i
+ns_0L, fr_A1Ld, i
+ns_0L, fr_A1Rd, i
+ns_1R, fr_A0Ru, i
+ns_1R, fr_A0Rd, i
+ns_1R, fr_A0Ld, i
+ns_1R, fr_A1Ru, i
+ns_1R, fr_A1Rd, i
+ns_1R, fr_A1Ld, i
+ns_1L, fr_A0Lu, i
+ns_1L, fr_A0Ld, i
+ns_1L, fr_A0Rd, i
+ns_1L, fr_A1Lu, i
+ns_1L, fr_A1Ld, i
+ns_1L, fr_A1Rd, i
+flares
+ns_0R, ns_0L, ns_1R, 0.1532, 0.6875, f
+ns_0R, ns_0L, ns_1R, 0.0685, 0.6875, f
+ns_0R, ns_0L, ns_1R, -0.0484, 0.6875, r
+ns_0L, ns_1L, ns_0R, 0.6875, 0.1532, f
+ns_0L, ns_1L, ns_0R, 0.6875, 0.0685, f
+ns_0L, ns_1L, ns_0R, 0.6875, -0.0484, l
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_nose.mesh
+forset names ns_0R ns_0L ns_1R ns_1L
+submesh
+texcoords
+ns_0L, 0, 0
+ns_0R, 0, 0
+ns_1L, 0, 0
+ns_1R, 0, 0
+cab
+ns_0R, ns_0L, ns_1L, c
+ns_0R, ns_1L, ns_1R, c
+end_section
+
+section -1 fender_R
+nodes2
+fR_F0, -0.620, 0.500, -0.760, lc, 2.2
+fR_F1, -0.620, 0.720, -0.760, lc, 2.2
+fR_R0, 0.500, 0.320, -0.820, lc, 2.2
+fR_R1, 0.500, 0.860, -0.800, lc, 2.2
+fR_T, 0.000, 0.800, -0.840, lc, 2.2
+beams
+set_beam_defaults 300000, 90, 18000, 400000, 0.02
+fR_F0, fR_F1, i
+fR_F0, fR_R0, i
+fR_F0, fR_R1, i
+fR_F0, fR_T, i
+fR_F1, fR_R0, i
+fR_F1, fR_R1, i
+fR_F1, fR_T, i
+fR_R0, fR_R1, i
+fR_R0, fR_T, i
+fR_R1, fR_T, i
+fR_F0, fr_A0Ru, i
+fR_F0, fr_A0Rd, i
+fR_F0, fr_A0Ld, i
+fR_F0, fr_A1Ru, i
+fR_F0, fr_A1Rd, i
+fR_F0, fr_A1Ld, i
+fR_F1, fr_A0Ru, i
+fR_F1, fr_A0Rd, i
+fR_F1, fr_A0Ld, i
+fR_F1, fr_A1Ru, i
+fR_F1, fr_A1Rd, i
+fR_F1, fr_A1Ld, i
+fR_R0, fr_A2Ru, i
+fR_R0, fr_A2Rd, i
+fR_R0, fr_A2Ld, i
+fR_R0, fr_A3Ru, i
+fR_R0, fr_A3Rd, i
+fR_R0, fr_A3Ld, i
+fR_R1, fr_A2Ru, i
+fR_R1, fr_A2Rd, i
+fR_R1, fr_A2Ld, i
+fR_R1, fr_A3Ru, i
+fR_R1, fr_A3Rd, i
+fR_R1, fr_A3Ld, i
+fR_T, fr_A1Ru, i
+fR_T, fr_A1Rd, i
+fR_T, fr_A1Ld, i
+fR_T, fr_A2Ru, i
+fR_T, fr_A2Rd, i
+fR_T, fr_A2Ld, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_fender_R.mesh
+forset names fR_F0 fR_F1 fR_R0 fR_R1 fR_T
+submesh
+texcoords
+fR_F0, 0, 0
+fR_F1, 0, 0
+fR_R0, 0, 0
+fR_R1, 0, 0
+fR_T, 0, 0
+cab
+fR_F0, fR_T, fR_F1, c
+fR_T, fR_R0, fR_R1, c
+end_section
+
+section -1 fender_L
+nodes2
+fL_F0, -0.620, 0.500, 0.760, lc, 2.2
+fL_F1, -0.620, 0.720, 0.760, lc, 2.2
+fL_R0, 0.500, 0.320, 0.820, lc, 2.2
+fL_R1, 0.500, 0.860, 0.800, lc, 2.2
+fL_T, 0.000, 0.800, 0.840, lc, 2.2
+beams
+set_beam_defaults 300000, 90, 18000, 400000, 0.02
+fL_F0, fL_F1, i
+fL_F0, fL_R0, i
+fL_F0, fL_R1, i
+fL_F0, fL_T, i
+fL_F1, fL_R0, i
+fL_F1, fL_R1, i
+fL_F1, fL_T, i
+fL_R0, fL_R1, i
+fL_R0, fL_T, i
+fL_R1, fL_T, i
+fL_F0, fr_A0Lu, i
+fL_F0, fr_A0Ld, i
+fL_F0, fr_A0Rd, i
+fL_F0, fr_A1Lu, i
+fL_F0, fr_A1Ld, i
+fL_F0, fr_A1Rd, i
+fL_F1, fr_A0Lu, i
+fL_F1, fr_A0Ld, i
+fL_F1, fr_A0Rd, i
+fL_F1, fr_A1Lu, i
+fL_F1, fr_A1Ld, i
+fL_F1, fr_A1Rd, i
+fL_R0, fr_A2Lu, i
+fL_R0, fr_A2Ld, i
+fL_R0, fr_A2Rd, i
+fL_R0, fr_A3Lu, i
+fL_R0, fr_A3Ld, i
+fL_R0, fr_A3Rd, i
+fL_R1, fr_A2Lu, i
+fL_R1, fr_A2Ld, i
+fL_R1, fr_A2Rd, i
+fL_R1, fr_A3Lu, i
+fL_R1, fr_A3Ld, i
+fL_R1, fr_A3Rd, i
+fL_T, fr_A1Lu, i
+fL_T, fr_A1Ld, i
+fL_T, fr_A1Rd, i
+fL_T, fr_A2Lu, i
+fL_T, fr_A2Ld, i
+fL_T, fr_A2Rd, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_fender_L.mesh
+forset names fL_F0 fL_F1 fL_R0 fL_R1 fL_T
+submesh
+texcoords
+fL_F0, 0, 0
+fL_F1, 0, 0
+fL_R0, 0, 0
+fL_R1, 0, 0
+fL_T, 0, 0
+cab
+fL_F0, fL_T, fL_F1, c
+fL_T, fL_R0, fL_R1, c
+end_section
+
+section -1 hood
+nodes2
+hd_FR, -0.700, 0.800, -0.580, lc, 4.0
+hd_FL, -0.700, 0.800, 0.580, lc, 4.0
+hd_RR, 0.420, 0.950, -0.580, lc, 4.0
+hd_RL, 0.420, 0.950, 0.580, lc, 4.0
+beams
+set_beam_defaults 300000, 90, 18000, 400000, 0.02
+hd_FR, hd_FL, i
+hd_FR, hd_RR, i
+hd_FR, hd_RL, i
+hd_FL, hd_RR, i
+hd_FL, hd_RL, i
+hd_RR, hd_RL, i
+hd_FR, fr_A0Ru, i
+hd_FR, fr_A0Rd, i
+hd_FR, fr_A0Ld, i
+hd_FR, fr_A1Ru, i
+hd_FR, fr_A1Rd, i
+hd_FR, fr_A1Ld, i
+hd_FL, fr_A0Lu, i
+hd_FL, fr_A0Ld, i
+hd_FL, fr_A0Rd, i
+hd_FL, fr_A1Lu, i
+hd_FL, fr_A1Ld, i
+hd_FL, fr_A1Rd, i
+hd_RR, fr_A2Ru, i
+hd_RR, fr_A2Rd, i
+hd_RR, fr_A2Ld, i
+hd_RR, fr_A3Ru, i
+hd_RR, fr_A3Rd, i
+hd_RR, fr_A3Ld, i
+hd_RL, fr_A2Lu, i
+hd_RL, fr_A2Ld, i
+hd_RL, fr_A2Rd, i
+hd_RL, fr_A3Lu, i
+hd_RL, fr_A3Ld, i
+hd_RL, fr_A3Rd, i
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_hood.mesh
+forset names hd_FR hd_FL hd_RR hd_RL
+submesh
+texcoords
+hd_FL, 0, 0
+hd_FR, 0, 0
+hd_RL, 0, 0
+hd_RR, 0, 0
+cab
+hd_FR, hd_FL, hd_RL, c
+hd_FR, hd_RL, hd_RR, c
+end_section
+
+section -1 bumper_front
+nodes2
+bf_oR, -0.810, 0.360, -0.720, lc, 2.3
+bf_oL, -0.810, 0.360, 0.720, lc, 2.3
+bf_pR, -0.930, 0.440, -0.450, lc, 2.3
+bf_pL, -0.930, 0.440, 0.450, lc, 2.3
+bf_iR, -0.810, 0.540, -0.600, lc, 2.3
+bf_iL, -0.810, 0.540, 0.600, lc, 2.3
+beams
+set_beam_defaults 500000, 150, 35000, 600000, 0.02
+bf_oR, bf_oL, i
+bf_oR, bf_pR, i
+bf_oR, bf_pL, i
+bf_oR, bf_iR, i
+bf_oR, bf_iL, i
+bf_oL, bf_pR, i
+bf_oL, bf_pL, i
+bf_oL, bf_iR, i
+bf_oL, bf_iL, i
+bf_pR, bf_pL, i
+bf_pR, bf_iR, i
+bf_pR, bf_iL, i
+bf_pL, bf_iR, i
+bf_pL, bf_iL, i
+bf_iR, bf_iL, i
+bf_oR, fr_A0Ru, i
+bf_oR, fr_A0Rd, i
+bf_oR, fr_A0Ld, i
+bf_oR, fr_A1Ru, i
+bf_oR, fr_A1Rd, i
+bf_oR, fr_A1Ld, i
+bf_oL, fr_A0Lu, i
+bf_oL, fr_A0Ld, i
+bf_oL, fr_A0Rd, i
+bf_oL, fr_A1Lu, i
+bf_oL, fr_A1Ld, i
+bf_oL, fr_A1Rd, i
+bf_pR, fr_A0Ru, i
+bf_pR, fr_A0Rd, i
+bf_pR, fr_A0Ld, i
+bf_pR, fr_A1Ru, i
+bf_pR, fr_A1Rd, i
+bf_pR, fr_A1Ld, i
+bf_pL, fr_A0Lu, i
+bf_pL, fr_A0Ld, i
+bf_pL, fr_A0Rd, i
+bf_pL, fr_A1Lu, i
+bf_pL, fr_A1Ld, i
+bf_pL, fr_A1Rd, i
+bf_iR, fr_A0Ru, i
+bf_iR, fr_A0Rd, i
+bf_iR, fr_A0Ld, i
+bf_iR, fr_A1Ru, i
+bf_iR, fr_A1Rd, i
+bf_iR, fr_A1Ld, i
+bf_iL, fr_A0Lu, i
+bf_iL, fr_A0Ld, i
+bf_iL, fr_A0Rd, i
+bf_iL, fr_A1Lu, i
+bf_iL, fr_A1Ld, i
+bf_iL, fr_A1Rd, i
+contacters
+bf_oR
+bf_oL
+bf_pR
+bf_pL
+bf_iR
+bf_iL
+end_section
+
+section -1 bumper_front&!bumper_front_sport
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_bumper_front.mesh
+forset names bf_oR bf_oL bf_pR bf_pL bf_iR bf_iL fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld
+end_section
+
+section -1 bumper_front_sport
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_bumper_front_sport.mesh
+forset names bf_oR bf_oL bf_pR bf_pL bf_iR bf_iL fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld
+end_section
+
+section -1 bumper_rear
+nodes2
+br_oR, 3.740, 0.360, -0.720, lc, 2.3
+br_oL, 3.740, 0.360, 0.720, lc, 2.3
+br_pR, 3.860, 0.440, -0.450, lc, 2.3
+br_pL, 3.860, 0.440, 0.450, lc, 2.3
+br_iR, 3.740, 0.540, -0.600, lc, 2.3
+br_iL, 3.740, 0.540, 0.600, lc, 2.3
+beams
+set_beam_defaults 500000, 150, 35000, 600000, 0.02
+br_oR, br_oL, i
+br_oR, br_pR, i
+br_oR, br_pL, i
+br_oR, br_iR, i
+br_oR, br_iL, i
+br_oL, br_pR, i
+br_oL, br_pL, i
+br_oL, br_iR, i
+br_oL, br_iL, i
+br_pR, br_pL, i
+br_pR, br_iR, i
+br_pR, br_iL, i
+br_pL, br_iR, i
+br_pL, br_iL, i
+br_iR, br_iL, i
+br_oR, fr_B3Ru, i
+br_oR, fr_B3Rd, i
+br_oR, fr_B3Ld, i
+br_oR, fr_B2Ru, i
+br_oR, fr_B2Rd, i
+br_oR, fr_B2Ld, i
+br_oL, fr_B3Lu, i
+br_oL, fr_B3Ld, i
+br_oL, fr_B3Rd, i
+br_oL, fr_B2Lu, i
+br_oL, fr_B2Ld, i
+br_oL, fr_B2Rd, i
+br_pR, fr_B3Ru, i
+br_pR, fr_B3Rd, i
+br_pR, fr_B3Ld, i
+br_pR, fr_B2Ru, i
+br_pR, fr_B2Rd, i
+br_pR, fr_B2Ld, i
+br_pL, fr_B3Lu, i
+br_pL, fr_B3Ld, i
+br_pL, fr_B3Rd, i
+br_pL, fr_B2Lu, i
+br_pL, fr_B2Ld, i
+br_pL, fr_B2Rd, i
+br_iR, fr_B3Ru, i
+br_iR, fr_B3Rd, i
+br_iR, fr_B3Ld, i
+br_iR, fr_B2Ru, i
+br_iR, fr_B2Rd, i
+br_iR, fr_B2Ld, i
+br_iL, fr_B3Lu, i
+br_iL, fr_B3Ld, i
+br_iL, fr_B3Rd, i
+br_iL, fr_B2Lu, i
+br_iL, fr_B2Ld, i
+br_iL, fr_B2Rd, i
+contacters
+br_oR
+br_oL
+br_pR
+br_pL
+br_iR
+br_iL
+end_section
+
+section -1 bumper_rear&!bumper_rear_sport
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_bumper_rear.mesh
+forset names br_oR br_oL br_pR br_pL br_iR br_iL fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 bumper_rear_sport
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_bumper_rear_sport.mesh
+forset names br_oR br_oL br_pR br_pL br_iR br_iL fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
+end_section
+
+section -1 cab_kumo_sedan
+nodes2
+cb_F0R, 0.600, 0.300, -0.760, lc, 15.0
+cb_F1R, 0.600, 0.900, -0.760, lc, 15.0
+cb_M0R, 1.600, 0.300, -0.780, lc, 15.0
+cb_M1R, 1.600, 0.920, -0.780, lc, 15.0
+cb_R0R, 2.450, 0.300, -0.760, lc, 15.0
+cb_R1R, 2.450, 0.950, -0.760, lc, 15.0
+cb_E0R, 3.690, 0.360, -0.720, lc, 15.0
+cb_E1R, 3.690, 0.940, -0.700, lc, 15.0
+cb_TFR, 1.020, 1.330, -0.550, lc, 15.0
+cb_TMR, 1.690, 1.390, -0.560, lc, 15.0
+cb_TRR, 2.360, 1.330, -0.520, lc, 15.0
+cb_F0L, 0.600, 0.300, 0.760, lc, 15.0
+cb_F1L, 0.600, 0.900, 0.760, lc, 15.0
+cb_M0L, 1.600, 0.300, 0.780, lc, 15.0
+cb_M1L, 1.600, 0.920, 0.780, lc, 15.0
+cb_R0L, 2.450, 0.300, 0.760, lc, 15.0
+cb_R1L, 2.450, 0.950, 0.760, lc, 15.0
+cb_E0L, 3.690, 0.360, 0.720, lc, 15.0
+cb_E1L, 3.690, 0.940, 0.700, lc, 15.0
+cb_TFL, 1.020, 1.330, 0.550, lc, 15.0
+cb_TML, 1.690, 1.390, 0.560, lc, 15.0
+cb_TRL, 2.360, 1.330, 0.520, lc, 15.0
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A2Ld, i
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A3Ld, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A4Ld, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A5Ld, i
+cb_R0R, fr_B0Ru, i
+cb_R0R, fr_B0Rd, i
+cb_R0R, fr_B0Ld, i
+cb_R0R, fr_B1Ru, i
+cb_R0R, fr_B1Rd, i
+cb_R0R, fr_B1Ld, i
+cb_R1R, fr_B0Ru, i
+cb_R1R, fr_B0Rd, i
+cb_R1R, fr_B0Ld, i
+cb_R1R, fr_B1Ru, i
+cb_R1R, fr_B1Rd, i
+cb_R1R, fr_B1Ld, i
+cb_E0R, fr_B3Ru, i
+cb_E0R, fr_B3Rd, i
+cb_E0R, fr_B3Ld, i
+cb_E0R, fr_B2Ru, i
+cb_E0R, fr_B2Rd, i
+cb_E0R, fr_B2Ld, i
+cb_E1R, fr_B3Ru, i
+cb_E1R, fr_B3Rd, i
+cb_E1R, fr_B3Ld, i
+cb_E1R, fr_B2Ru, i
+cb_E1R, fr_B2Rd, i
+cb_E1R, fr_B2Ld, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A3Ld, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A4Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TRR, fr_B0Ru, i
+cb_TRR, fr_B0Rd, i
+cb_TRR, fr_B0Ld, i
+cb_TRR, fr_A5Ru, i
+cb_TRR, fr_A5Rd, i
+cb_TRR, fr_A5Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A2Rd, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A3Rd, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A4Rd, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A5Rd, i
+cb_R0L, fr_B0Lu, i
+cb_R0L, fr_B0Ld, i
+cb_R0L, fr_B0Rd, i
+cb_R0L, fr_B1Lu, i
+cb_R0L, fr_B1Ld, i
+cb_R0L, fr_B1Rd, i
+cb_R1L, fr_B0Lu, i
+cb_R1L, fr_B0Ld, i
+cb_R1L, fr_B0Rd, i
+cb_R1L, fr_B1Lu, i
+cb_R1L, fr_B1Ld, i
+cb_R1L, fr_B1Rd, i
+cb_E0L, fr_B3Lu, i
+cb_E0L, fr_B3Ld, i
+cb_E0L, fr_B3Rd, i
+cb_E0L, fr_B2Lu, i
+cb_E0L, fr_B2Ld, i
+cb_E0L, fr_B2Rd, i
+cb_E1L, fr_B3Lu, i
+cb_E1L, fr_B3Ld, i
+cb_E1L, fr_B3Rd, i
+cb_E1L, fr_B2Lu, i
+cb_E1L, fr_B2Ld, i
+cb_E1L, fr_B2Rd, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A3Rd, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A4Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A5Rd, i
+cb_TRL, fr_B0Lu, i
+cb_TRL, fr_B0Ld, i
+cb_TRL, fr_B0Rd, i
+cb_TRL, fr_A5Lu, i
+cb_TRL, fr_A5Ld, i
+cb_TRL, fr_A5Rd, i
+set_beam_defaults 800000, 280, 50000, 800000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_R0R, i
+cb_F0R, cb_R1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_TRR, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0L, i
+cb_F0R, cb_M1L, i
+cb_F0R, cb_TFL, i
+cb_F0R, cb_TML, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_R0R, i
+cb_F1R, cb_R1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TRR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0L, i
+cb_F1R, cb_M1L, i
+cb_F1R, cb_TFL, i
+cb_F1R, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_R0R, i
+cb_M0R, cb_R1R, i
+cb_M0R, cb_E0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TRR, i
+cb_M0R, cb_F0L, i
+cb_M0R, cb_F1L, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_R0L, i
+cb_M0R, cb_R1L, i
+cb_M0R, cb_TFL, i
+cb_M0R, cb_TML, i
+cb_M0R, cb_TRL, i
+cb_M1R, cb_R0R, i
+cb_M1R, cb_R1R, i
+cb_M1R, cb_E1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TRR, i
+cb_M1R, cb_F0L, i
+cb_M1R, cb_F1L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_R0L, i
+cb_M1R, cb_R1L, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_TRL, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_E0R, i
+cb_R0R, cb_E1R, i
+cb_R0R, cb_TFR, i
+cb_R0R, cb_TMR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_M0L, i
+cb_R0R, cb_M1L, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_E0L, i
+cb_R0R, cb_E1L, i
+cb_R0R, cb_TML, i
+cb_R0R, cb_TRL, i
+cb_R1R, cb_E0R, i
+cb_R1R, cb_E1R, i
+cb_R1R, cb_TFR, i
+cb_R1R, cb_TMR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_M0L, i
+cb_R1R, cb_M1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_E0L, i
+cb_R1R, cb_E1L, i
+cb_R1R, cb_TFL, i
+cb_R1R, cb_TML, i
+cb_R1R, cb_TRL, i
+cb_E0R, cb_E1R, i
+cb_E0R, cb_TRR, i
+cb_E0R, cb_R0L, i
+cb_E0R, cb_R1L, i
+cb_E0R, cb_E0L, i
+cb_E0R, cb_E1L, i
+cb_E0R, cb_TRL, i
+cb_E1R, cb_TMR, i
+cb_E1R, cb_TRR, i
+cb_E1R, cb_R0L, i
+cb_E1R, cb_R1L, i
+cb_E1R, cb_E0L, i
+cb_E1R, cb_E1L, i
+cb_E1R, cb_TRL, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TRR, i
+cb_TFR, cb_F0L, i
+cb_TFR, cb_F1L, i
+cb_TFR, cb_M0L, i
+cb_TFR, cb_M1L, i
+cb_TFR, cb_R1L, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TFR, cb_TRL, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_F0L, i
+cb_TMR, cb_F1L, i
+cb_TMR, cb_M0L, i
+cb_TMR, cb_M1L, i
+cb_TMR, cb_R0L, i
+cb_TMR, cb_R1L, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TRL, i
+cb_TRR, cb_M0L, i
+cb_TRR, cb_M1L, i
+cb_TRR, cb_R0L, i
+cb_TRR, cb_R1L, i
+cb_TRR, cb_E0L, i
+cb_TRR, cb_E1L, i
+cb_TRR, cb_TFL, i
+cb_TRR, cb_TML, i
+cb_TRR, cb_TRL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_R0L, i
+cb_F0L, cb_R1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_TRL, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_R0L, i
+cb_F1L, cb_R1L, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_TRL, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_R0L, i
+cb_M0L, cb_R1L, i
+cb_M0L, cb_E0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TRL, i
+cb_M1L, cb_R0L, i
+cb_M1L, cb_R1L, i
+cb_M1L, cb_E1L, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TRL, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_E0L, i
+cb_R0L, cb_E1L, i
+cb_R0L, cb_TFL, i
+cb_R0L, cb_TML, i
+cb_R0L, cb_TRL, i
+cb_R1L, cb_E0L, i
+cb_R1L, cb_E1L, i
+cb_R1L, cb_TFL, i
+cb_R1L, cb_TML, i
+cb_R1L, cb_TRL, i
+cb_E0L, cb_E1L, i
+cb_E0L, cb_TRL, i
+cb_E1L, cb_TML, i
+cb_E1L, cb_TRL, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TRL, i
+cb_TML, cb_TRL, i
+cinecam
+1.52, 1.13, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52162, 0.73684, 0.4350, 0, 0, 0, seat2_rigit.mesh
+flares
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, b
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, t
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, r
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.2222, R
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, b
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, t
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, l
+cb_E0L, cb_E0R, cb_E1L, 0.2222, 0.6466, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_shell.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_E0R cb_E1R cb_TFR cb_TMR cb_TRR cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_E0L cb_E1L cb_TFL cb_TML cb_TRL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_headliner_cloth.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_carpet_cloth.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F0L cb_M0R cb_M0L cb_R0R cb_R0L
+submesh
+texcoords
+cb_E0L, 0, 0
+cb_E0R, 0, 0
+cb_E1L, 0, 0
+cb_E1R, 0, 0
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_M0R, cb_R0R, cb_R1R, c
+cb_M0R, cb_R1R, cb_M1R, c
+cb_R1R, cb_E0R, cb_E1R, c
+cb_F1R, cb_M1R, cb_TMR, c
+cb_F1R, cb_TMR, cb_TFR, c
+cb_M1R, cb_R1R, cb_TRR, c
+cb_M1R, cb_TRR, cb_TMR, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0L, cb_R0L, cb_R1L, c
+cb_M0L, cb_R1L, cb_M1L, c
+cb_R1L, cb_E0L, cb_E1L, c
+cb_F1L, cb_M1L, cb_TML, c
+cb_F1L, cb_TML, cb_TFL, c
+cb_M1L, cb_R1L, cb_TRL, c
+cb_M1L, cb_TRL, cb_TML, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TRL, c
+cb_TMR, cb_TRL, cb_TRR, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R1R, cb_R1L, cb_E1L, c
+cb_R1R, cb_E1L, cb_E1R, c
+cb_E0R, cb_E0L, cb_E1L, c
+cb_E0R, cb_E1L, cb_E1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_kumo_sedan&dash&steering_wheel
+end_section
+
+section -1 cab_kumo_sedan&dash&steering_wheel&steering_wheel_cloth
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_sedan&dash&steering_wheel&steering_wheel_leather
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_sedan&dash&steering_wheel&steering_wheel_bench
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_sedan&dash
+props
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+end_section
+
+section -1 trunk&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_trunk.mesh
+forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 door_FR&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_door_FR.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 door_RR&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_door_RR.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 mirror_R&door_FR&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_R.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_cloth&cab_kumo_sedan&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_FR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_cloth&cab_kumo_sedan&door_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_RR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_leather&cab_kumo_sedan&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_FR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_leather&cab_kumo_sedan&door_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_RR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_bench&cab_kumo_sedan&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_FR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_bench&cab_kumo_sedan&door_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_RR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 door_FL&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_door_FL.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 door_RL&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_door_RL.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 mirror_L&door_FL&cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_L.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_cloth&cab_kumo_sedan&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_FL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_cloth&cab_kumo_sedan&door_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_RL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_leather&cab_kumo_sedan&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_FL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_leather&cab_kumo_sedan&door_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_RL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_bench&cab_kumo_sedan&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_FL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_bench&cab_kumo_sedan&door_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_sedan_panel_RL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 cab_kumo_coupe
+nodes2
+cb_F0R, 0.600, 0.300, -0.760, lc, 14.1
+cb_F1R, 0.600, 0.900, -0.760, lc, 14.1
+cb_M0R, 1.600, 0.300, -0.780, lc, 14.1
+cb_M1R, 1.600, 0.920, -0.780, lc, 14.1
+cb_R0R, 2.450, 0.300, -0.760, lc, 14.1
+cb_R1R, 2.450, 0.950, -0.760, lc, 14.1
+cb_E0R, 3.500, 0.360, -0.720, lc, 14.1
+cb_E1R, 3.500, 0.940, -0.700, lc, 14.1
+cb_TFR, 1.020, 1.330, -0.550, lc, 14.1
+cb_TMR, 1.570, 1.390, -0.560, lc, 14.1
+cb_TRR, 2.120, 1.330, -0.520, lc, 14.1
+cb_F0L, 0.600, 0.300, 0.760, lc, 14.1
+cb_F1L, 0.600, 0.900, 0.760, lc, 14.1
+cb_M0L, 1.600, 0.300, 0.780, lc, 14.1
+cb_M1L, 1.600, 0.920, 0.780, lc, 14.1
+cb_R0L, 2.450, 0.300, 0.760, lc, 14.1
+cb_R1L, 2.450, 0.950, 0.760, lc, 14.1
+cb_E0L, 3.500, 0.360, 0.720, lc, 14.1
+cb_E1L, 3.500, 0.940, 0.700, lc, 14.1
+cb_TFL, 1.020, 1.330, 0.550, lc, 14.1
+cb_TML, 1.570, 1.390, 0.560, lc, 14.1
+cb_TRL, 2.120, 1.330, 0.520, lc, 14.1
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A2Ld, i
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A3Ld, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A4Ld, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A5Ld, i
+cb_R0R, fr_B0Ru, i
+cb_R0R, fr_B0Rd, i
+cb_R0R, fr_B0Ld, i
+cb_R0R, fr_B1Ru, i
+cb_R0R, fr_B1Rd, i
+cb_R0R, fr_B1Ld, i
+cb_R1R, fr_B0Ru, i
+cb_R1R, fr_B0Rd, i
+cb_R1R, fr_B0Ld, i
+cb_R1R, fr_B1Ru, i
+cb_R1R, fr_B1Rd, i
+cb_R1R, fr_B1Ld, i
+cb_E0R, fr_B3Ru, i
+cb_E0R, fr_B3Rd, i
+cb_E0R, fr_B3Ld, i
+cb_E0R, fr_B2Ru, i
+cb_E0R, fr_B2Rd, i
+cb_E0R, fr_B2Ld, i
+cb_E1R, fr_B3Ru, i
+cb_E1R, fr_B3Rd, i
+cb_E1R, fr_B3Ld, i
+cb_E1R, fr_B2Ru, i
+cb_E1R, fr_B2Rd, i
+cb_E1R, fr_B2Ld, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A3Ld, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A4Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TRR, fr_A5Ru, i
+cb_TRR, fr_A5Rd, i
+cb_TRR, fr_A5Ld, i
+cb_TRR, fr_B0Ru, i
+cb_TRR, fr_B0Rd, i
+cb_TRR, fr_B0Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A2Rd, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A3Rd, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A4Rd, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A5Rd, i
+cb_R0L, fr_B0Lu, i
+cb_R0L, fr_B0Ld, i
+cb_R0L, fr_B0Rd, i
+cb_R0L, fr_B1Lu, i
+cb_R0L, fr_B1Ld, i
+cb_R0L, fr_B1Rd, i
+cb_R1L, fr_B0Lu, i
+cb_R1L, fr_B0Ld, i
+cb_R1L, fr_B0Rd, i
+cb_R1L, fr_B1Lu, i
+cb_R1L, fr_B1Ld, i
+cb_R1L, fr_B1Rd, i
+cb_E0L, fr_B3Lu, i
+cb_E0L, fr_B3Ld, i
+cb_E0L, fr_B3Rd, i
+cb_E0L, fr_B2Lu, i
+cb_E0L, fr_B2Ld, i
+cb_E0L, fr_B2Rd, i
+cb_E1L, fr_B3Lu, i
+cb_E1L, fr_B3Ld, i
+cb_E1L, fr_B3Rd, i
+cb_E1L, fr_B2Lu, i
+cb_E1L, fr_B2Ld, i
+cb_E1L, fr_B2Rd, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A3Rd, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A4Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A5Rd, i
+cb_TRL, fr_A5Lu, i
+cb_TRL, fr_A5Ld, i
+cb_TRL, fr_A5Rd, i
+cb_TRL, fr_B0Lu, i
+cb_TRL, fr_B0Ld, i
+cb_TRL, fr_B0Rd, i
+set_beam_defaults 800000, 280, 50000, 800000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_R0R, i
+cb_F0R, cb_R1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_TRR, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0L, i
+cb_F0R, cb_M1L, i
+cb_F0R, cb_TFL, i
+cb_F0R, cb_TML, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_R0R, i
+cb_F1R, cb_R1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TRR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0L, i
+cb_F1R, cb_M1L, i
+cb_F1R, cb_TFL, i
+cb_F1R, cb_TML, i
+cb_F1R, cb_TRL, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_R0R, i
+cb_M0R, cb_R1R, i
+cb_M0R, cb_E0R, i
+cb_M0R, cb_E1R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TRR, i
+cb_M0R, cb_F0L, i
+cb_M0R, cb_F1L, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_R0L, i
+cb_M0R, cb_R1L, i
+cb_M0R, cb_TFL, i
+cb_M0R, cb_TML, i
+cb_M0R, cb_TRL, i
+cb_M1R, cb_R0R, i
+cb_M1R, cb_R1R, i
+cb_M1R, cb_E0R, i
+cb_M1R, cb_E1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TRR, i
+cb_M1R, cb_F0L, i
+cb_M1R, cb_F1L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_R0L, i
+cb_M1R, cb_R1L, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_TRL, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_E0R, i
+cb_R0R, cb_E1R, i
+cb_R0R, cb_TFR, i
+cb_R0R, cb_TMR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_M0L, i
+cb_R0R, cb_M1L, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_E0L, i
+cb_R0R, cb_E1L, i
+cb_R0R, cb_TML, i
+cb_R0R, cb_TRL, i
+cb_R1R, cb_E0R, i
+cb_R1R, cb_E1R, i
+cb_R1R, cb_TFR, i
+cb_R1R, cb_TMR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_M0L, i
+cb_R1R, cb_M1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_E0L, i
+cb_R1R, cb_E1L, i
+cb_R1R, cb_TFL, i
+cb_R1R, cb_TML, i
+cb_R1R, cb_TRL, i
+cb_E0R, cb_E1R, i
+cb_E0R, cb_TRR, i
+cb_E0R, cb_R0L, i
+cb_E0R, cb_R1L, i
+cb_E0R, cb_E0L, i
+cb_E0R, cb_E1L, i
+cb_E0R, cb_TRL, i
+cb_E1R, cb_TMR, i
+cb_E1R, cb_TRR, i
+cb_E1R, cb_R0L, i
+cb_E1R, cb_R1L, i
+cb_E1R, cb_E0L, i
+cb_E1R, cb_E1L, i
+cb_E1R, cb_TRL, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TRR, i
+cb_TFR, cb_F0L, i
+cb_TFR, cb_F1L, i
+cb_TFR, cb_M0L, i
+cb_TFR, cb_M1L, i
+cb_TFR, cb_R1L, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TFR, cb_TRL, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_F0L, i
+cb_TMR, cb_F1L, i
+cb_TMR, cb_M0L, i
+cb_TMR, cb_M1L, i
+cb_TMR, cb_R0L, i
+cb_TMR, cb_R1L, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TRL, i
+cb_TRR, cb_F1L, i
+cb_TRR, cb_M0L, i
+cb_TRR, cb_M1L, i
+cb_TRR, cb_R0L, i
+cb_TRR, cb_R1L, i
+cb_TRR, cb_E0L, i
+cb_TRR, cb_E1L, i
+cb_TRR, cb_TFL, i
+cb_TRR, cb_TML, i
+cb_TRR, cb_TRL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_R0L, i
+cb_F0L, cb_R1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_TRL, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_R0L, i
+cb_F1L, cb_R1L, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_TRL, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_R0L, i
+cb_M0L, cb_R1L, i
+cb_M0L, cb_E0L, i
+cb_M0L, cb_E1L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TRL, i
+cb_M1L, cb_R0L, i
+cb_M1L, cb_R1L, i
+cb_M1L, cb_E0L, i
+cb_M1L, cb_E1L, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TRL, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_E0L, i
+cb_R0L, cb_E1L, i
+cb_R0L, cb_TFL, i
+cb_R0L, cb_TML, i
+cb_R0L, cb_TRL, i
+cb_R1L, cb_E0L, i
+cb_R1L, cb_E1L, i
+cb_R1L, cb_TFL, i
+cb_R1L, cb_TML, i
+cb_R1L, cb_TRL, i
+cb_E0L, cb_E1L, i
+cb_E0L, cb_TRL, i
+cb_E1L, cb_TML, i
+cb_E1L, cb_TRL, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TRL, i
+cb_TML, cb_TRL, i
+cinecam
+1.52, 1.13, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52162, 0.73684, 0.4350, 0, 0, 0, seat2_rigit.mesh
+flares
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, b
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, t
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, r
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.2222, R
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, b
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, t
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, l
+cb_E0L, cb_E0R, cb_E1L, 0.2222, 0.6466, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_shell.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_E0R cb_E1R cb_TFR cb_TMR cb_TRR cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_E0L cb_E1L cb_TFL cb_TML cb_TRL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_headliner_cloth.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_carpet_cloth.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F0L cb_M0R cb_M0L cb_R0R cb_R0L
+submesh
+texcoords
+cb_E0L, 0, 0
+cb_E0R, 0, 0
+cb_E1L, 0, 0
+cb_E1R, 0, 0
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_M0R, cb_R0R, cb_R1R, c
+cb_M0R, cb_R1R, cb_M1R, c
+cb_R1R, cb_E0R, cb_E1R, c
+cb_F1R, cb_M1R, cb_TMR, c
+cb_F1R, cb_TMR, cb_TFR, c
+cb_M1R, cb_R1R, cb_TRR, c
+cb_M1R, cb_TRR, cb_TMR, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0L, cb_R0L, cb_R1L, c
+cb_M0L, cb_R1L, cb_M1L, c
+cb_R1L, cb_E0L, cb_E1L, c
+cb_F1L, cb_M1L, cb_TML, c
+cb_F1L, cb_TML, cb_TFL, c
+cb_M1L, cb_R1L, cb_TRL, c
+cb_M1L, cb_TRL, cb_TML, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TRL, c
+cb_TMR, cb_TRL, cb_TRR, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R1R, cb_R1L, cb_E1L, c
+cb_R1R, cb_E1L, cb_E1R, c
+cb_E0R, cb_E0L, cb_E1L, c
+cb_E0R, cb_E1L, cb_E1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_kumo_coupe&dash&steering_wheel
+end_section
+
+section -1 cab_kumo_coupe&dash&steering_wheel&steering_wheel_cloth
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_coupe&dash&steering_wheel&steering_wheel_leather
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_coupe&dash&steering_wheel&steering_wheel_bench
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_coupe&dash
+props
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+end_section
+
+section -1 trunk&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_trunk.mesh
+forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 door_FR&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_door_FR.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 mirror_R&door_FR&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_R.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_cloth&cab_kumo_coupe&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_FR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_cloth&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_RR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_leather&cab_kumo_coupe&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_FR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_leather&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_RR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_bench&cab_kumo_coupe&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_FR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_bench&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_RR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 door_FL&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_door_FL.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 mirror_L&door_FL&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_L.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_cloth&cab_kumo_coupe&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_FL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_cloth&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_RL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_leather&cab_kumo_coupe&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_FL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_leather&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_RL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_bench&cab_kumo_coupe&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_FL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_bench&cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_coupe_panel_RL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 cab_kumo_wagon
+nodes2
+cb_F0R, 0.600, 0.300, -0.760, lc, 16.6
+cb_F1R, 0.600, 0.900, -0.760, lc, 16.6
+cb_M0R, 1.600, 0.300, -0.780, lc, 16.6
+cb_M1R, 1.600, 0.920, -0.780, lc, 16.6
+cb_R0R, 2.450, 0.300, -0.760, lc, 16.6
+cb_R1R, 2.450, 0.950, -0.760, lc, 16.6
+cb_E0R, 3.690, 0.360, -0.720, lc, 16.6
+cb_E1R, 3.690, 0.940, -0.700, lc, 16.6
+cb_TFR, 1.020, 1.330, -0.550, lc, 16.6
+cb_TMR, 2.210, 1.390, -0.560, lc, 16.6
+cb_TRR, 3.400, 1.330, -0.520, lc, 16.6
+cb_F0L, 0.600, 0.300, 0.760, lc, 16.6
+cb_F1L, 0.600, 0.900, 0.760, lc, 16.6
+cb_M0L, 1.600, 0.300, 0.780, lc, 16.6
+cb_M1L, 1.600, 0.920, 0.780, lc, 16.6
+cb_R0L, 2.450, 0.300, 0.760, lc, 16.6
+cb_R1L, 2.450, 0.950, 0.760, lc, 16.6
+cb_E0L, 3.690, 0.360, 0.720, lc, 16.6
+cb_E1L, 3.690, 0.940, 0.700, lc, 16.6
+cb_TFL, 1.020, 1.330, 0.550, lc, 16.6
+cb_TML, 2.210, 1.390, 0.560, lc, 16.6
+cb_TRL, 3.400, 1.330, 0.520, lc, 16.6
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A2Ld, i
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A3Ld, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A4Ld, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A5Ld, i
+cb_R0R, fr_B0Ru, i
+cb_R0R, fr_B0Rd, i
+cb_R0R, fr_B0Ld, i
+cb_R0R, fr_B1Ru, i
+cb_R0R, fr_B1Rd, i
+cb_R0R, fr_B1Ld, i
+cb_R1R, fr_B0Ru, i
+cb_R1R, fr_B0Rd, i
+cb_R1R, fr_B0Ld, i
+cb_R1R, fr_B1Ru, i
+cb_R1R, fr_B1Rd, i
+cb_R1R, fr_B1Ld, i
+cb_E0R, fr_B3Ru, i
+cb_E0R, fr_B3Rd, i
+cb_E0R, fr_B3Ld, i
+cb_E0R, fr_B2Ru, i
+cb_E0R, fr_B2Rd, i
+cb_E0R, fr_B2Ld, i
+cb_E1R, fr_B3Ru, i
+cb_E1R, fr_B3Rd, i
+cb_E1R, fr_B3Ld, i
+cb_E1R, fr_B2Ru, i
+cb_E1R, fr_B2Rd, i
+cb_E1R, fr_B2Ld, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A3Ld, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TMR, fr_A5Ru, i
+cb_TMR, fr_A5Rd, i
+cb_TMR, fr_A5Ld, i
+cb_TMR, fr_B0Ru, i
+cb_TMR, fr_B0Rd, i
+cb_TMR, fr_B0Ld, i
+cb_TRR, fr_B3Ru, i
+cb_TRR, fr_B3Rd, i
+cb_TRR, fr_B3Ld, i
+cb_TRR, fr_B2Ru, i
+cb_TRR, fr_B2Rd, i
+cb_TRR, fr_B2Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A2Rd, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A3Rd, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A4Rd, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A5Rd, i
+cb_R0L, fr_B0Lu, i
+cb_R0L, fr_B0Ld, i
+cb_R0L, fr_B0Rd, i
+cb_R0L, fr_B1Lu, i
+cb_R0L, fr_B1Ld, i
+cb_R0L, fr_B1Rd, i
+cb_R1L, fr_B0Lu, i
+cb_R1L, fr_B0Ld, i
+cb_R1L, fr_B0Rd, i
+cb_R1L, fr_B1Lu, i
+cb_R1L, fr_B1Ld, i
+cb_R1L, fr_B1Rd, i
+cb_E0L, fr_B3Lu, i
+cb_E0L, fr_B3Ld, i
+cb_E0L, fr_B3Rd, i
+cb_E0L, fr_B2Lu, i
+cb_E0L, fr_B2Ld, i
+cb_E0L, fr_B2Rd, i
+cb_E1L, fr_B3Lu, i
+cb_E1L, fr_B3Ld, i
+cb_E1L, fr_B3Rd, i
+cb_E1L, fr_B2Lu, i
+cb_E1L, fr_B2Ld, i
+cb_E1L, fr_B2Rd, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A3Rd, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TML, fr_A5Lu, i
+cb_TML, fr_A5Ld, i
+cb_TML, fr_A5Rd, i
+cb_TML, fr_B0Lu, i
+cb_TML, fr_B0Ld, i
+cb_TML, fr_B0Rd, i
+cb_TRL, fr_B3Lu, i
+cb_TRL, fr_B3Ld, i
+cb_TRL, fr_B3Rd, i
+cb_TRL, fr_B2Lu, i
+cb_TRL, fr_B2Ld, i
+cb_TRL, fr_B2Rd, i
+set_beam_defaults 800000, 280, 50000, 800000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_R0R, i
+cb_F0R, cb_R1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0L, i
+cb_F0R, cb_M1L, i
+cb_F0R, cb_TFL, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_R0R, i
+cb_F1R, cb_R1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0L, i
+cb_F1R, cb_M1L, i
+cb_F1R, cb_TFL, i
+cb_F1R, cb_TML, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_R0R, i
+cb_M0R, cb_R1R, i
+cb_M0R, cb_E0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TRR, i
+cb_M0R, cb_F0L, i
+cb_M0R, cb_F1L, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_R0L, i
+cb_M0R, cb_R1L, i
+cb_M0R, cb_TFL, i
+cb_M0R, cb_TML, i
+cb_M1R, cb_R0R, i
+cb_M1R, cb_R1R, i
+cb_M1R, cb_E1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TRR, i
+cb_M1R, cb_F0L, i
+cb_M1R, cb_F1L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_R0L, i
+cb_M1R, cb_R1L, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_E0R, i
+cb_R0R, cb_E1R, i
+cb_R0R, cb_TFR, i
+cb_R0R, cb_TMR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_M0L, i
+cb_R0R, cb_M1L, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_E0L, i
+cb_R0R, cb_E1L, i
+cb_R0R, cb_TML, i
+cb_R0R, cb_TRL, i
+cb_R1R, cb_E0R, i
+cb_R1R, cb_E1R, i
+cb_R1R, cb_TFR, i
+cb_R1R, cb_TMR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_M0L, i
+cb_R1R, cb_M1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_E0L, i
+cb_R1R, cb_E1L, i
+cb_R1R, cb_TFL, i
+cb_R1R, cb_TML, i
+cb_R1R, cb_TRL, i
+cb_E0R, cb_E1R, i
+cb_E0R, cb_TMR, i
+cb_E0R, cb_TRR, i
+cb_E0R, cb_R0L, i
+cb_E0R, cb_R1L, i
+cb_E0R, cb_E0L, i
+cb_E0R, cb_E1L, i
+cb_E0R, cb_TRL, i
+cb_E1R, cb_TMR, i
+cb_E1R, cb_TRR, i
+cb_E1R, cb_R0L, i
+cb_E1R, cb_R1L, i
+cb_E1R, cb_E0L, i
+cb_E1R, cb_E1L, i
+cb_E1R, cb_TML, i
+cb_E1R, cb_TRL, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_F0L, i
+cb_TFR, cb_F1L, i
+cb_TFR, cb_M0L, i
+cb_TFR, cb_M1L, i
+cb_TFR, cb_R1L, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_F1L, i
+cb_TMR, cb_M0L, i
+cb_TMR, cb_M1L, i
+cb_TMR, cb_R0L, i
+cb_TMR, cb_R1L, i
+cb_TMR, cb_E1L, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TRL, i
+cb_TRR, cb_R0L, i
+cb_TRR, cb_R1L, i
+cb_TRR, cb_E0L, i
+cb_TRR, cb_E1L, i
+cb_TRR, cb_TML, i
+cb_TRR, cb_TRL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_R0L, i
+cb_F0L, cb_R1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_R0L, i
+cb_F1L, cb_R1L, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_R0L, i
+cb_M0L, cb_R1L, i
+cb_M0L, cb_E0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TRL, i
+cb_M1L, cb_R0L, i
+cb_M1L, cb_R1L, i
+cb_M1L, cb_E1L, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TRL, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_E0L, i
+cb_R0L, cb_E1L, i
+cb_R0L, cb_TFL, i
+cb_R0L, cb_TML, i
+cb_R0L, cb_TRL, i
+cb_R1L, cb_E0L, i
+cb_R1L, cb_E1L, i
+cb_R1L, cb_TFL, i
+cb_R1L, cb_TML, i
+cb_R1L, cb_TRL, i
+cb_E0L, cb_E1L, i
+cb_E0L, cb_TML, i
+cb_E0L, cb_TRL, i
+cb_E1L, cb_TML, i
+cb_E1L, cb_TRL, i
+cb_TFL, cb_TML, i
+cb_TML, cb_TRL, i
+cinecam
+1.52, 1.13, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52162, 0.73684, 0.4350, 0, 0, 0, seat2_rigit.mesh
+flares
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, b
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, t
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, r
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.2222, R
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, b
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, t
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, l
+cb_E0L, cb_E0R, cb_E1L, 0.2222, 0.6466, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_shell.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_E0R cb_E1R cb_TFR cb_TMR cb_TRR cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_E0L cb_E1L cb_TFL cb_TML cb_TRL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_headliner_cloth.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_carpet_cloth.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F0L cb_M0R cb_M0L cb_R0R cb_R0L
+submesh
+texcoords
+cb_E0L, 0, 0
+cb_E0R, 0, 0
+cb_E1L, 0, 0
+cb_E1R, 0, 0
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_M0R, cb_R0R, cb_R1R, c
+cb_M0R, cb_R1R, cb_M1R, c
+cb_R1R, cb_E0R, cb_E1R, c
+cb_F1R, cb_M1R, cb_TMR, c
+cb_F1R, cb_TMR, cb_TFR, c
+cb_M1R, cb_R1R, cb_TRR, c
+cb_M1R, cb_TRR, cb_TMR, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0L, cb_R0L, cb_R1L, c
+cb_M0L, cb_R1L, cb_M1L, c
+cb_R1L, cb_E0L, cb_E1L, c
+cb_F1L, cb_M1L, cb_TML, c
+cb_F1L, cb_TML, cb_TFL, c
+cb_M1L, cb_R1L, cb_TRL, c
+cb_M1L, cb_TRL, cb_TML, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TRL, c
+cb_TMR, cb_TRL, cb_TRR, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R1R, cb_R1L, cb_E1L, c
+cb_R1R, cb_E1L, cb_E1R, c
+cb_E0R, cb_E0L, cb_E1L, c
+cb_E0R, cb_E1L, cb_E1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_kumo_wagon&dash&steering_wheel
+end_section
+
+section -1 cab_kumo_wagon&dash&steering_wheel&steering_wheel_cloth
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_wagon&dash&steering_wheel&steering_wheel_leather
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_wagon&dash&steering_wheel&steering_wheel_bench
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_wagon&dash
+props
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+end_section
+
+section -1 trunk&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_trunk.mesh
+forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 door_FR&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_door_FR.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 door_RR&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_door_RR.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 mirror_R&door_FR&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_R.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_cloth&cab_kumo_wagon&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_FR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_cloth&cab_kumo_wagon&door_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_RR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_leather&cab_kumo_wagon&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_FR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_leather&cab_kumo_wagon&door_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_RR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_bench&cab_kumo_wagon&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_FR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_RR_bench&cab_kumo_wagon&door_RR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_RR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 door_FL&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_door_FL.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 door_RL&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_door_RL.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 mirror_L&door_FL&cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_L.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_cloth&cab_kumo_wagon&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_FL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_cloth&cab_kumo_wagon&door_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_RL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_leather&cab_kumo_wagon&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_FL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_leather&cab_kumo_wagon&door_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_RL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_bench&cab_kumo_wagon&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_FL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_RL_bench&cab_kumo_wagon&door_RL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wagon_panel_RL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 cab_kumo_ute
+nodes2
+cb_F0R, 0.600, 0.300, -0.760, lc, 13.6
+cb_F1R, 0.600, 0.900, -0.760, lc, 13.6
+cb_M0R, 1.600, 0.300, -0.780, lc, 13.6
+cb_M1R, 1.600, 0.920, -0.780, lc, 13.6
+cb_R0R, 2.450, 0.300, -0.760, lc, 13.6
+cb_R1R, 2.450, 0.950, -0.760, lc, 13.6
+cb_E0R, 3.690, 0.360, -0.720, lc, 13.6
+cb_E1R, 3.690, 0.940, -0.700, lc, 13.6
+cb_TFR, 1.020, 1.330, -0.550, lc, 13.6
+cb_TMR, 1.440, 1.390, -0.560, lc, 13.6
+cb_TRR, 1.860, 1.330, -0.520, lc, 13.6
+cb_F0L, 0.600, 0.300, 0.760, lc, 13.6
+cb_F1L, 0.600, 0.900, 0.760, lc, 13.6
+cb_M0L, 1.600, 0.300, 0.780, lc, 13.6
+cb_M1L, 1.600, 0.920, 0.780, lc, 13.6
+cb_R0L, 2.450, 0.300, 0.760, lc, 13.6
+cb_R1L, 2.450, 0.950, 0.760, lc, 13.6
+cb_E0L, 3.690, 0.360, 0.720, lc, 13.6
+cb_E1L, 3.690, 0.940, 0.700, lc, 13.6
+cb_TFL, 1.020, 1.330, 0.550, lc, 13.6
+cb_TML, 1.440, 1.390, 0.560, lc, 13.6
+cb_TRL, 1.860, 1.330, 0.520, lc, 13.6
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+cb_F0R, fr_A2Ru, i
+cb_F0R, fr_A2Rd, i
+cb_F0R, fr_A2Ld, i
+cb_F0R, fr_A3Ru, i
+cb_F0R, fr_A3Rd, i
+cb_F0R, fr_A3Ld, i
+cb_F1R, fr_A2Ru, i
+cb_F1R, fr_A2Rd, i
+cb_F1R, fr_A2Ld, i
+cb_F1R, fr_A3Ru, i
+cb_F1R, fr_A3Rd, i
+cb_F1R, fr_A3Ld, i
+cb_M0R, fr_A4Ru, i
+cb_M0R, fr_A4Rd, i
+cb_M0R, fr_A4Ld, i
+cb_M0R, fr_A5Ru, i
+cb_M0R, fr_A5Rd, i
+cb_M0R, fr_A5Ld, i
+cb_M1R, fr_A4Ru, i
+cb_M1R, fr_A4Rd, i
+cb_M1R, fr_A4Ld, i
+cb_M1R, fr_A5Ru, i
+cb_M1R, fr_A5Rd, i
+cb_M1R, fr_A5Ld, i
+cb_R0R, fr_B0Ru, i
+cb_R0R, fr_B0Rd, i
+cb_R0R, fr_B0Ld, i
+cb_R0R, fr_B1Ru, i
+cb_R0R, fr_B1Rd, i
+cb_R0R, fr_B1Ld, i
+cb_R1R, fr_B0Ru, i
+cb_R1R, fr_B0Rd, i
+cb_R1R, fr_B0Ld, i
+cb_R1R, fr_B1Ru, i
+cb_R1R, fr_B1Rd, i
+cb_R1R, fr_B1Ld, i
+cb_E0R, fr_B3Ru, i
+cb_E0R, fr_B3Rd, i
+cb_E0R, fr_B3Ld, i
+cb_E0R, fr_B2Ru, i
+cb_E0R, fr_B2Rd, i
+cb_E0R, fr_B2Ld, i
+cb_E1R, fr_B3Ru, i
+cb_E1R, fr_B3Rd, i
+cb_E1R, fr_B3Ld, i
+cb_E1R, fr_B2Ru, i
+cb_E1R, fr_B2Rd, i
+cb_E1R, fr_B2Ld, i
+cb_TFR, fr_A3Ru, i
+cb_TFR, fr_A3Rd, i
+cb_TFR, fr_A3Ld, i
+cb_TFR, fr_A4Ru, i
+cb_TFR, fr_A4Rd, i
+cb_TFR, fr_A4Ld, i
+cb_TMR, fr_A4Ru, i
+cb_TMR, fr_A4Rd, i
+cb_TMR, fr_A4Ld, i
+cb_TMR, fr_A3Ru, i
+cb_TMR, fr_A3Rd, i
+cb_TMR, fr_A3Ld, i
+cb_TRR, fr_A5Ru, i
+cb_TRR, fr_A5Rd, i
+cb_TRR, fr_A5Ld, i
+cb_TRR, fr_A4Ru, i
+cb_TRR, fr_A4Rd, i
+cb_TRR, fr_A4Ld, i
+cb_F0L, fr_A2Lu, i
+cb_F0L, fr_A2Ld, i
+cb_F0L, fr_A2Rd, i
+cb_F0L, fr_A3Lu, i
+cb_F0L, fr_A3Ld, i
+cb_F0L, fr_A3Rd, i
+cb_F1L, fr_A2Lu, i
+cb_F1L, fr_A2Ld, i
+cb_F1L, fr_A2Rd, i
+cb_F1L, fr_A3Lu, i
+cb_F1L, fr_A3Ld, i
+cb_F1L, fr_A3Rd, i
+cb_M0L, fr_A4Lu, i
+cb_M0L, fr_A4Ld, i
+cb_M0L, fr_A4Rd, i
+cb_M0L, fr_A5Lu, i
+cb_M0L, fr_A5Ld, i
+cb_M0L, fr_A5Rd, i
+cb_M1L, fr_A4Lu, i
+cb_M1L, fr_A4Ld, i
+cb_M1L, fr_A4Rd, i
+cb_M1L, fr_A5Lu, i
+cb_M1L, fr_A5Ld, i
+cb_M1L, fr_A5Rd, i
+cb_R0L, fr_B0Lu, i
+cb_R0L, fr_B0Ld, i
+cb_R0L, fr_B0Rd, i
+cb_R0L, fr_B1Lu, i
+cb_R0L, fr_B1Ld, i
+cb_R0L, fr_B1Rd, i
+cb_R1L, fr_B0Lu, i
+cb_R1L, fr_B0Ld, i
+cb_R1L, fr_B0Rd, i
+cb_R1L, fr_B1Lu, i
+cb_R1L, fr_B1Ld, i
+cb_R1L, fr_B1Rd, i
+cb_E0L, fr_B3Lu, i
+cb_E0L, fr_B3Ld, i
+cb_E0L, fr_B3Rd, i
+cb_E0L, fr_B2Lu, i
+cb_E0L, fr_B2Ld, i
+cb_E0L, fr_B2Rd, i
+cb_E1L, fr_B3Lu, i
+cb_E1L, fr_B3Ld, i
+cb_E1L, fr_B3Rd, i
+cb_E1L, fr_B2Lu, i
+cb_E1L, fr_B2Ld, i
+cb_E1L, fr_B2Rd, i
+cb_TFL, fr_A3Lu, i
+cb_TFL, fr_A3Ld, i
+cb_TFL, fr_A3Rd, i
+cb_TFL, fr_A4Lu, i
+cb_TFL, fr_A4Ld, i
+cb_TFL, fr_A4Rd, i
+cb_TML, fr_A4Lu, i
+cb_TML, fr_A4Ld, i
+cb_TML, fr_A4Rd, i
+cb_TML, fr_A3Lu, i
+cb_TML, fr_A3Ld, i
+cb_TML, fr_A3Rd, i
+cb_TRL, fr_A5Lu, i
+cb_TRL, fr_A5Ld, i
+cb_TRL, fr_A5Rd, i
+cb_TRL, fr_A4Lu, i
+cb_TRL, fr_A4Ld, i
+cb_TRL, fr_A4Rd, i
+set_beam_defaults 800000, 280, 50000, 800000, 0.02
+cb_F0R, cb_F1R, i
+cb_F0R, cb_M0R, i
+cb_F0R, cb_M1R, i
+cb_F0R, cb_R0R, i
+cb_F0R, cb_R1R, i
+cb_F0R, cb_TFR, i
+cb_F0R, cb_TMR, i
+cb_F0R, cb_TRR, i
+cb_F0R, cb_F0L, i
+cb_F0R, cb_F1L, i
+cb_F0R, cb_M0L, i
+cb_F0R, cb_M1L, i
+cb_F0R, cb_TFL, i
+cb_F0R, cb_TML, i
+cb_F0R, cb_TRL, i
+cb_F1R, cb_M0R, i
+cb_F1R, cb_M1R, i
+cb_F1R, cb_R0R, i
+cb_F1R, cb_R1R, i
+cb_F1R, cb_TFR, i
+cb_F1R, cb_TMR, i
+cb_F1R, cb_TRR, i
+cb_F1R, cb_F0L, i
+cb_F1R, cb_F1L, i
+cb_F1R, cb_M0L, i
+cb_F1R, cb_M1L, i
+cb_F1R, cb_TFL, i
+cb_F1R, cb_TML, i
+cb_F1R, cb_TRL, i
+cb_M0R, cb_M1R, i
+cb_M0R, cb_R0R, i
+cb_M0R, cb_R1R, i
+cb_M0R, cb_E0R, i
+cb_M0R, cb_TFR, i
+cb_M0R, cb_TMR, i
+cb_M0R, cb_TRR, i
+cb_M0R, cb_F0L, i
+cb_M0R, cb_F1L, i
+cb_M0R, cb_M0L, i
+cb_M0R, cb_M1L, i
+cb_M0R, cb_R0L, i
+cb_M0R, cb_R1L, i
+cb_M0R, cb_TFL, i
+cb_M0R, cb_TML, i
+cb_M0R, cb_TRL, i
+cb_M1R, cb_R0R, i
+cb_M1R, cb_R1R, i
+cb_M1R, cb_E1R, i
+cb_M1R, cb_TFR, i
+cb_M1R, cb_TMR, i
+cb_M1R, cb_TRR, i
+cb_M1R, cb_F0L, i
+cb_M1R, cb_F1L, i
+cb_M1R, cb_M0L, i
+cb_M1R, cb_M1L, i
+cb_M1R, cb_R0L, i
+cb_M1R, cb_R1L, i
+cb_M1R, cb_TFL, i
+cb_M1R, cb_TML, i
+cb_M1R, cb_TRL, i
+cb_R0R, cb_R1R, i
+cb_R0R, cb_E0R, i
+cb_R0R, cb_E1R, i
+cb_R0R, cb_TFR, i
+cb_R0R, cb_TMR, i
+cb_R0R, cb_TRR, i
+cb_R0R, cb_M0L, i
+cb_R0R, cb_M1L, i
+cb_R0R, cb_R0L, i
+cb_R0R, cb_R1L, i
+cb_R0R, cb_E0L, i
+cb_R0R, cb_E1L, i
+cb_R0R, cb_TML, i
+cb_R0R, cb_TRL, i
+cb_R1R, cb_E0R, i
+cb_R1R, cb_E1R, i
+cb_R1R, cb_TFR, i
+cb_R1R, cb_TMR, i
+cb_R1R, cb_TRR, i
+cb_R1R, cb_M0L, i
+cb_R1R, cb_M1L, i
+cb_R1R, cb_R0L, i
+cb_R1R, cb_R1L, i
+cb_R1R, cb_E0L, i
+cb_R1R, cb_E1L, i
+cb_R1R, cb_TFL, i
+cb_R1R, cb_TML, i
+cb_R1R, cb_TRL, i
+cb_E0R, cb_E1R, i
+cb_E0R, cb_TRR, i
+cb_E0R, cb_R0L, i
+cb_E0R, cb_R1L, i
+cb_E0R, cb_E0L, i
+cb_E0R, cb_E1L, i
+cb_E1R, cb_TRR, i
+cb_E1R, cb_R0L, i
+cb_E1R, cb_R1L, i
+cb_E1R, cb_E0L, i
+cb_E1R, cb_E1L, i
+cb_TFR, cb_TMR, i
+cb_TFR, cb_TRR, i
+cb_TFR, cb_F0L, i
+cb_TFR, cb_F1L, i
+cb_TFR, cb_M0L, i
+cb_TFR, cb_M1L, i
+cb_TFR, cb_R1L, i
+cb_TFR, cb_TFL, i
+cb_TFR, cb_TML, i
+cb_TFR, cb_TRL, i
+cb_TMR, cb_TRR, i
+cb_TMR, cb_F0L, i
+cb_TMR, cb_F1L, i
+cb_TMR, cb_M0L, i
+cb_TMR, cb_M1L, i
+cb_TMR, cb_R0L, i
+cb_TMR, cb_R1L, i
+cb_TMR, cb_TFL, i
+cb_TMR, cb_TML, i
+cb_TMR, cb_TRL, i
+cb_TRR, cb_F0L, i
+cb_TRR, cb_F1L, i
+cb_TRR, cb_M0L, i
+cb_TRR, cb_M1L, i
+cb_TRR, cb_R0L, i
+cb_TRR, cb_R1L, i
+cb_TRR, cb_TFL, i
+cb_TRR, cb_TML, i
+cb_TRR, cb_TRL, i
+cb_F0L, cb_F1L, i
+cb_F0L, cb_M0L, i
+cb_F0L, cb_M1L, i
+cb_F0L, cb_R0L, i
+cb_F0L, cb_R1L, i
+cb_F0L, cb_TFL, i
+cb_F0L, cb_TML, i
+cb_F0L, cb_TRL, i
+cb_F1L, cb_M0L, i
+cb_F1L, cb_M1L, i
+cb_F1L, cb_R0L, i
+cb_F1L, cb_R1L, i
+cb_F1L, cb_TFL, i
+cb_F1L, cb_TML, i
+cb_F1L, cb_TRL, i
+cb_M0L, cb_M1L, i
+cb_M0L, cb_R0L, i
+cb_M0L, cb_R1L, i
+cb_M0L, cb_E0L, i
+cb_M0L, cb_TFL, i
+cb_M0L, cb_TML, i
+cb_M0L, cb_TRL, i
+cb_M1L, cb_R0L, i
+cb_M1L, cb_R1L, i
+cb_M1L, cb_E1L, i
+cb_M1L, cb_TFL, i
+cb_M1L, cb_TML, i
+cb_M1L, cb_TRL, i
+cb_R0L, cb_R1L, i
+cb_R0L, cb_E0L, i
+cb_R0L, cb_E1L, i
+cb_R0L, cb_TFL, i
+cb_R0L, cb_TML, i
+cb_R0L, cb_TRL, i
+cb_R1L, cb_E0L, i
+cb_R1L, cb_E1L, i
+cb_R1L, cb_TFL, i
+cb_R1L, cb_TML, i
+cb_R1L, cb_TRL, i
+cb_E0L, cb_E1L, i
+cb_E0L, cb_TRL, i
+cb_E1L, cb_TRL, i
+cb_TFL, cb_TML, i
+cb_TFL, cb_TRL, i
+cb_TML, cb_TRL, i
+cinecam
+1.52, 1.13, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+props
+cb_F0R, cb_R0R, cb_F0L, 0.52162, 0.73684, 0.4350, 0, 0, 0, seat2_rigit.mesh
+flares
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, b
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, t
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.0833, r
+cb_E0R, cb_E1R, cb_E0L, 0.6466, 0.2222, R
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, b
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, t
+cb_E0L, cb_E0R, cb_E1L, 0.0833, 0.6466, l
+cb_E0L, cb_E0R, cb_E1L, 0.2222, 0.6466, R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_shell.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_E0R cb_E1R cb_TFR cb_TMR cb_TRR cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_E0L cb_E1L cb_TFL cb_TML cb_TRL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_headliner_cloth.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_carpet_cloth.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld cb_F0R cb_F0L cb_M0R cb_M0L cb_R0R cb_R0L
+submesh
+texcoords
+cb_E0L, 0, 0
+cb_E0R, 0, 0
+cb_E1L, 0, 0
+cb_E1R, 0, 0
+cb_F0L, 0, 0
+cb_F0R, 0, 0
+cb_F1L, 0, 0
+cb_F1R, 0, 0
+cb_M0L, 0, 0
+cb_M0R, 0, 0
+cb_M1L, 0, 0
+cb_M1R, 0, 0
+cb_R0L, 0, 0
+cb_R0R, 0, 0
+cb_R1L, 0, 0
+cb_R1R, 0, 0
+cb_TFL, 0, 0
+cb_TFR, 0, 0
+cb_TML, 0, 0
+cb_TMR, 0, 0
+cb_TRL, 0, 0
+cb_TRR, 0, 0
+cab
+cb_F0R, cb_M0R, cb_M1R, c
+cb_F0R, cb_M1R, cb_F1R, c
+cb_M0R, cb_R0R, cb_R1R, c
+cb_M0R, cb_R1R, cb_M1R, c
+cb_R1R, cb_E0R, cb_E1R, c
+cb_F1R, cb_M1R, cb_TMR, c
+cb_F1R, cb_TMR, cb_TFR, c
+cb_M1R, cb_R1R, cb_TRR, c
+cb_M1R, cb_TRR, cb_TMR, c
+cb_F0L, cb_M0L, cb_M1L, c
+cb_F0L, cb_M1L, cb_F1L, c
+cb_M0L, cb_R0L, cb_R1L, c
+cb_M0L, cb_R1L, cb_M1L, c
+cb_R1L, cb_E0L, cb_E1L, c
+cb_F1L, cb_M1L, cb_TML, c
+cb_F1L, cb_TML, cb_TFL, c
+cb_M1L, cb_R1L, cb_TRL, c
+cb_M1L, cb_TRL, cb_TML, c
+cb_TFR, cb_TFL, cb_TML, c
+cb_TFR, cb_TML, cb_TMR, c
+cb_TMR, cb_TML, cb_TRL, c
+cb_TMR, cb_TRL, cb_TRR, c
+cb_F1R, cb_F1L, cb_TFL, c
+cb_F1R, cb_TFL, cb_TFR, c
+cb_R1R, cb_R1L, cb_TRL, c
+cb_R1R, cb_TRL, cb_TRR, c
+cb_R1R, cb_R1L, cb_E1L, c
+cb_R1R, cb_E1L, cb_E1R, c
+cb_E0R, cb_E0L, cb_E1L, c
+cb_E0R, cb_E1L, cb_E1R, c
+cb_F0R, cb_F0L, cb_F1L, c
+cb_F0R, cb_F1L, cb_F1R, c
+end_section
+
+section -1 cab_kumo_ute&dash&steering_wheel
+end_section
+
+section -1 cab_kumo_ute&dash&steering_wheel&steering_wheel_cloth
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_ute&dash&steering_wheel&steering_wheel_leather
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_ute&dash&steering_wheel&steering_wheel_bench
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab_kumo_ute&dash
+props
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+end_section
+
+section -1 trunk&cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_trunk.mesh
+forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 door_FR&cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_door_FR.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 mirror_R&door_FR&cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_R.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_cloth&cab_kumo_ute&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_panel_FR_cloth.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_leather&cab_kumo_ute&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_panel_FR_leather.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 panel_FR_bench&cab_kumo_ute&door_FR
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_panel_FR_bench.mesh
+forset names cb_F0R cb_F1R cb_M0R cb_M1R cb_R0R cb_R1R cb_TFR cb_TMR cb_TRR
+end_section
+
+section -1 door_FL&cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_door_FL.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 mirror_L&door_FL&cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_mirror_L.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_cloth&cab_kumo_ute&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_panel_FL_cloth.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_leather&cab_kumo_ute&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_panel_FL_leather.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 panel_FL_bench&cab_kumo_ute&door_FL
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ute_panel_FL_bench.mesh
+forset names cb_F0L cb_F1L cb_M0L cb_M1L cb_R0L cb_R1L cb_TFL cb_TML cb_TRL
+end_section
+
+section -1 dash&dash_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_dash_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 dash&dash_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_dash_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 dash&dash_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_dash_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 console&console_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_console_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 console&console_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_console_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_FL&seat_FL_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_FL_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_FL&seat_FL_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_FL_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_FL&seat_FL_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_FL_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_FR&seat_FR_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_FR_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_FR&seat_FR_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_FR_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_FR&seat_FR_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_FR_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_rear&seat_rear_cloth
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_rear_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_rear&seat_rear_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_rear_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 seat_rear&seat_rear_bench
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_seat_rear_bench.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 steering_column
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_column_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 coil_R
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+shocks
+hR_BL, fr_STR, 27000, 2300, 0.60, 0.60, 1.173, i
+end_section
+
+section -1 rstrut_R
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+shocks
+ax_RI, fr_RTR, 24000, 2000, 0.60, 0.60, 1.214, i
+end_section
+
+section -1 coil_L
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+shocks
+hL_BL, fr_STL, 27000, 2300, 0.60, 0.60, 1.173, i
+end_section
+
+section -1 rstrut_L
+set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
+shocks
+ax_LI, fr_RTL, 24000, 2000, 0.60, 0.60, 1.214, i
+end_section
+
+section -1 engine_224p&!trans_m5
+engine
+1500, 6200, 197.0, 3.94, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.14, a, 2300, 2.0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+end_section
+
+section -1 engine_224p&trans_m5
+engine
+1500, 6200, 197.0, 4.1, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.16, m, 0, 0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+end_section
+
+section -1 engine_224p
+torquecurve
+0, 0.50
+500, 0.62
+1000, 0.74
+1500, 0.83
+2000, 0.90
+2500, 0.95
+3000, 0.98
+3500, 1.00
+4000, 1.00
+4500, 0.97
+5000, 0.91
+5500, 0.82
+6000, 0.70
+soundsources
+en_T, rigit/starter_i4
+en_T, rigit/i4_turn
+en_T, rigit/i4_mech
+end_section
+
+section -1 engine_224p&exhaust&manifold
+soundsources
+ex_T, rigit/i4_on
+end_section
+
+section -1 engine_224p&exhaust&manifold
+soundsources
+ex_T, rigit/i4_off
+end_section
+
+section -1 engine_224p&intake
+soundsources
+en_T, rigit/i4_in
+end_section
+
+section -1 engine_224p&!exhaust
+soundsources
+en_T, rigit/i4_open
+end_section
+
+section -1 engine_224p&!exhaust
+soundsources
+en_T, rigit/i4_off
+end_section
+
+section -1 engine_224p&exhaust&!manifold
+soundsources
+en_T, rigit/i4_open
+end_section
+
+section -1 engine_224p&exhaust&!manifold
+soundsources
+en_T, rigit/i4_off
+end_section
+
+section -1 engine_256p&!trans_m5
+engine
+1480, 6500, 232.0, 3.62, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.16, a, 2350, 1.9, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+end_section
+
+section -1 engine_256p&trans_m5
+engine
+1480, 6500, 232.0, 3.94, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.18, m, 0, 0, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+end_section
+
+section -1 engine_256p
+torquecurve
+0, 0.48
+500, 0.60
+1000, 0.71
+1500, 0.81
+2000, 0.88
+2500, 0.93
+3000, 0.97
+3500, 0.99
+4000, 1.00
+4500, 0.99
+5000, 0.96
+5500, 0.90
+6000, 0.81
+6500, 0.68
+soundsources
+en_T, rigit/starter_v6
+en_T, rigit/v6_turn
+en_T, rigit/v6_mech
+end_section
+
+section -1 engine_256p&exhaust&manifold
+soundsources
+ex_T, rigit/v6_on
+end_section
+
+section -1 engine_256p&exhaust&manifold
+soundsources
+ex_T, rigit/v6_off
+end_section
+
+section -1 engine_256p&intake
+soundsources
+en_T, rigit/v6_in
+end_section
+
+section -1 engine_256p&!exhaust
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_256p&!exhaust
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_256p&exhaust&!manifold
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_256p&exhaust&!manifold
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_306p&!trans_m5
+engine
+1420, 6300, 290.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.18, a, 2250, 1.9, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+end_section
+
+section -1 engine_306p&trans_m5
+engine
+1420, 6300, 290.0, 3.62, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.20, m, 0, 0, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+end_section
+
+section -1 engine_306p
+torquecurve
+0, 0.52
+500, 0.65
+1000, 0.77
+1500, 0.86
+2000, 0.92
+2500, 0.97
+3000, 1.00
+3500, 1.00
+4000, 0.99
+4500, 0.96
+5000, 0.91
+5500, 0.83
+6000, 0.71
+soundsources
+en_T, rigit/starter_v6
+en_T, rigit/v6_turn
+en_T, rigit/v6_mech
+end_section
+
+section -1 engine_306p&exhaust&manifold
+soundsources
+ex_T, rigit/v6_on
+end_section
+
+section -1 engine_306p&exhaust&manifold
+soundsources
+ex_T, rigit/v6_off
+end_section
+
+section -1 engine_306p&intake
+soundsources
+en_T, rigit/v6_in
+end_section
+
+section -1 engine_306p&!exhaust
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_306p&!exhaust
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_306p&exhaust&!manifold
+soundsources
+en_T, rigit/v6_open
+end_section
+
+section -1 engine_306p&exhaust&!manifold
+soundsources
+en_T, rigit/v6_off
+end_section
+
+section -1 engine_214d&!trans_m5
+engine
+1150, 4600, 214.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.22, a, 1900, 2.1, 5.0, 8.0, 420, 820, 0.12, 0.06, 42, 1, 1450
+end_section
+
+section -1 engine_214d&trans_m5
+engine
+1150, 4600, 214.0, 3.42, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.24, m, 0, 0, 5.0, 8.0, 420, 820, 0.12, 0.06, 42, 1, 1450
+end_section
+
+section -1 engine_214d
+torquecurve
+0, 0.50
+500, 0.70
+1000, 0.88
+1500, 0.98
+2000, 1.00
+2500, 0.98
+3000, 0.93
+3500, 0.86
+4000, 0.76
+4500, 0.55
+5000, 0.20
+soundsources
+en_T, rigit/starter_d4
+en_T, rigit/d4_turn
+en_T, rigit/d4_clatter
+end_section
+
+section -1 engine_214d&exhaust&manifold
+soundsources
+ex_T, rigit/d4_on
+end_section
+
+section -1 engine_214d&exhaust&manifold
+soundsources
+ex_T, rigit/d4_off
+end_section
+
+section -1 engine_214d&intake
+soundsources
+en_T, rigit/d4_in
+end_section
+
+section -1 engine_214d&!exhaust
+soundsources
+en_T, rigit/d4_open
+end_section
+
+section -1 engine_214d&!exhaust
+soundsources
+en_T, rigit/d4_off
+end_section
+
+section -1 engine_214d&exhaust&!manifold
+soundsources
+en_T, rigit/d4_open
+end_section
+
+section -1 engine_214d&exhaust&!manifold
+soundsources
+en_T, rigit/d4_off
+end_section
+
+section -1 !engine
+engine
+1500, 6000, 50.0, 3.94, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+end_section
+
+end

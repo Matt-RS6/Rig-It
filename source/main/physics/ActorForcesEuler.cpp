@@ -428,7 +428,7 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
         // to a wheel that is rolling along with the road.
         if (curspeed > 4.f && wheel_slip < 0.12f && ar_wheels[i].wh_num_nodes > 0)
         {
-            const float give = 0.225f * curspeed * curspeed * ar_wheels[i].wh_radius;
+            const float give = (ar_wheels[i].wh_radius < 0.35f ? 0.52f : 0.225f) * curspeed * curspeed * ar_wheels[i].wh_radius;      // a car's small wheels slap more often, and it weighs less: 1550 N at 58 mph where 550 is right
             ar_wheels[i].wh_torque += relspeed > 0.f ? give : -give;
         }
 

@@ -506,6 +506,7 @@ void ActorSpawner::FinalizeRig()
                 diff->di_idx_2 = m_actor->m_proped_wheel_pairs[i - 0];
 
                 diff->AddDifferentialType(VISCOUS_DIFF);
+                const std::string& hub = m_actor->ar_nodes_name[m_actor->ar_wheels[diff->di_idx_1].wh_axis_node_0->pos]; if (hub.compare(0, 3, "hR_") == 0 || hub.compare(0, 3, "hL_") == 0) diff->di_damp = 140.f; // Rig It: it steers
 
                 m_actor->m_wheel_diffs[m_actor->m_num_wheel_diffs] = diff;
                 m_actor->m_num_wheel_diffs++;
