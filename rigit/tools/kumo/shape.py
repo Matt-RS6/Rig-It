@@ -3,14 +3,17 @@ same edge, so there is nothing to gap. Our own design: a late 90s Japanese famil
 
 Coordinates as for the truck: x to the back with the front axle at 0, y to the right, z up (Blender). In the game: x, z, -y.
 """
-import math
+import math, os
 from bisect import bisect_left
 
+BODY = os.environ.get('KUMO_BODY', 'sedan')     # sedan, coupe, wagon, ute: the same car up to the front door
+FOUR = BODY in ('sedan', 'wagon')             # doors
 WB, R, AR = 2.67, .317, .378                 # wheelbase, tyre radius (205/65 R15), wheel arch
-NOSE, TAIL_, W = -.885, 3.775, .872          # ends of the body, half its width. The bumpers stand out in front of that
+NOSE, TAIL_, W = -.885, dict(coupe=3.590).get(BODY, 3.775), .872          # ends of the body, half its width. The bumpers stand out in front of that
 SILL, DOOR_LO, BUMP_F, BUMP_R = .225, .315, .575, .565
-D0, D1, D2 = .535, 1.600, 2.575              # the lines between fender, front door, rear door and quarter
+D0, D1, D2 = .535, dict(coupe=1.860, ute=1.655).get(BODY, 1.600), 2.575              # the lines between fender, front door, rear door and quarter
 COWL, DECK0 = .55, 3.02
+FOOT0, FOOT1 = dict(sedan=(2.500, 3.02), coupe=(2.460, 3.04), wagon=(3.475, 3.60), ute=(1.655, 2.08))[BODY]        # where the last pillar stands on the body
 def lerp(a, b, t): return a+(b-a)*t
 def frange(a, b, n): return [lerp(a, b, i/n) for i in range(n+1)]
 def smooth(a, b, x): t = max(0, min(1, (x-a)/(b-a))); return t*t*(3-2*t)
@@ -26,10 +29,14 @@ def curve(pts):
     return f
 # ---- the middle of the car, seen from the side
 hood = curve([(-.885,.726),(-.82,.768),(-.68,.822),(-.48,.873),(-.22,.917),(.05,.948),(.30,.972),(.60,.990)])
-deck = curve([(2.85,1.020),(3.05,1.008),(3.25,.998),(3.50,.992),(3.68,.993),(3.80,.993)])
+DT = TAIL_-3.775                             # the coupe is shorter at the back
+deck = curve([(2.85,1.016),(3.02,1.003),(3.18,.988),(3.34,.972),(3.48,.958),(3.62,.946)] if BODY == 'coupe' else [(2.85,1.020),(3.05,1.008),(3.25,.998),(3.50,.992),(3.68,.993),(3.80,.993)])
 belt = curve([(.40,.888),(.60,.895),(1.10,.909),(1.60,.923),(2.10,.938),(2.55,.955),(2.90,.970),(3.30,.975)])
-roof = curve([(.94,1.342),(1.08,1.374),(1.30,1.393),(1.62,1.403),(1.95,1.396),(2.22,1.372),(2.44,1.334)])
-EF, ER, PF, PR = .54, .30, 2.9, 3.2          # how far back the corners reach, and how square they are
+if BODY == 'ute': deck = lambda x: belt(x)+.014       # the rail of the bed
+roof = curve(dict(sedan=[(.94,1.342),(1.08,1.374),(1.30,1.393),(1.62,1.403),(1.95,1.396),(2.22,1.372),(2.44,1.334)],
+    coupe=[(.94,1.318),(1.08,1.346),(1.30,1.362),(1.50,1.364),(1.75,1.352),(1.98,1.324),(2.20,1.280)], wagon=[(.94,1.342),(1.08,1.374),(1.30,1.393),(1.62,1.405),(2.10,1.410),(2.70,1.405),(3.15,1.390),(3.45,1.368)],
+    ute=[(.94,1.342),(1.08,1.374),(1.30,1.393),(1.55,1.398),(1.75,1.392),(1.90,1.378)])[BODY])
+EF, ER, PF, PR = .54, *((.46, 2.9, 2.65) if BODY == 'coupe' else (.30, 2.9, 3.2))          # how far back the corners reach, and how square they are
 def plan(x):
     """Half the width at x, where it is widest"""
     w = W-.020*max(0, (.9-x)/1.8)**2-.026*max(0, (x-1.9)/1.9)**2
@@ -72,16 +79,23 @@ def arch(cx, r=AR):
     def f(x): d = abs(x-cx); return SILL if d >= r else max(SILL, R+math.sqrt(r*r-d*d))
     return f
 # ---- hood and trunk lid: where they meet the fenders
-hood_y = curve([(-.80,.520),(-.5,.580),(-.1,.630),(.25,.662),(.60,.680)]); deck_y = curve([(2.86,.590),(3.05,.630),(3.40,.655),(3.72,.655)])
+hood_y = curve([(-.80,.520),(-.5,.580),(-.1,.630),(.25,.662),(.60,.680)]); deck_y = curve([(2.86,.590),(3.05,.630),(3.40,.655),(3.72,.655)] if BODY != 'ute' else [(2.00,.655),(3.72,.655)])
 # ---- glass and roof
 def cowl_x(y): return .335+.262*(abs(y)/.755)**2.2                          # the windshield begins here: it comes far out over the hood in the middle
-def back_x(y): return 3.085-.125*(abs(y)/.62)**2.2
-YB, YT, YR, YD_ = .757, .592, .548, .640      # half its width at the bottom and the top; the rear glass, top and bottom
+BX, BK_ = dict(sedan=(3.085,.125), coupe=(3.130,.150), wagon=(3.700,.085), ute=(2.075,.030))[BODY]
+def back_x(y): return BX-BK_*(abs(y)/.62)**2.2
+YB, YT, YR, YD_ = .757, .592, dict(sedan=.548, coupe=.520, wagon=.560, ute=.585)[BODY], dict(wagon=.672, ute=.690).get(BODY, .640)      # half its width at the bottom and the top; the rear glass, top and bottom
 def bump_r(x): return BUMP_R                 # the top of the rear bumper: level
-def foot_r(x): return lerp(.262, .332, max(0, min(1, (x-3.02)/.80)))        # its bottom climbs towards the back
+def foot_r(x): return lerp(.262, .332, max(0, min(1, (x-3.02)/(TAIL_-2.975))))        # its bottom climbs towards the back
 def foot_f(x): return .232
 # the window line: one arch from the mirror to the rear pillar. Heights by x
-TOP = curve([(.560,.899),(.700,1.031),(.850,1.155),(1.000,1.225),(1.150,1.262),(1.300,1.284),(1.460,1.296),(1.665,1.298),(1.880,1.288),(2.060,1.266),(2.200,1.226),(2.330,1.158),(2.430,1.078),(2.520,.962)])
+_A = [(.560,.899),(.700,1.031),(.850,1.155),(1.000,1.225),(1.150,1.262),(1.300,1.284),(1.460,1.296)]
+TOP = curve(dict(sedan=_A+[(1.665,1.298),(1.880,1.288),(2.060,1.266),(2.200,1.226),(2.330,1.158),(2.430,1.078),(2.520,.962)],
+    coupe=[(.560,.899),(.700,1.027),(.850,1.143),(1.000,1.206),(1.150,1.236),(1.300,1.251),(1.460,1.256),(1.640,1.249),(1.800,1.230),(1.960,1.195),(2.100,1.146),(2.240,1.080),(2.370,1.010),(2.475,.953)],
+    wagon=_A+[(1.700,1.304),(2.200,1.305),(2.700,1.298),(3.000,1.286),(3.180,1.262),(3.300,1.210),(3.390,1.120),(3.490,.978)],
+    ute=_A[:-1]+[(1.420,1.291),(1.510,1.283),(1.565,1.255),(1.600,1.190),(1.625,1.080),(1.645,.925)])[BODY]); W0, W1 = .560, dict(sedan=2.520, coupe=2.475, wagon=3.490, ute=1.645)[BODY]
+HX, TX, TK = 2.115, 2.430, .080               # where the roof ends above the windows, and in the middle
+HX, TX, TK = dict(sedan=(2.115,2.430,.080), coupe=(1.900,2.190,.110), wagon=(3.205,3.440,.050), ute=(1.500,1.900,.025))[BODY]
 def side_y(x, z):
     """The side of the cabin above the belt line, leaning in"""
     t = (z-belt(x))/(1.30-belt(x)); return lerp(plan(x)-.058, .628, t)+.022*math.sin(math.pi*max(0, min(1, t)))

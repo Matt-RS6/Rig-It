@@ -1,10 +1,12 @@
-"""The Kumo's interior. build('cloth' | 'leather' | 'bench') adds the parts to body.parts. This is the cloth one: gray, plain, honest."""
+"""The Kumo's interior. build('cloth' | 'leather' | 'bench') adds the parts to body.parts. cloth: gray, plain, honest. leather: warm beige, real wood, gauges that glow, for the better equipped one. bench: velour, three
+across in front, and the selector on the steering column."""
 import math
 import body as B, model as T
 from body import Soup, V, grid, mir, frange, lerp, Col, BK, CH, ST, LM, RD, AM, belt, side_y, D0, D1, D2
 from shape import curve
-T.MATS.update(cloth=(.235,.225,.205), cloth_dark=(.130,.128,.122), trim=(.165,.160,.150), trim_dark=(.045,.046,.048), carpet=(.075,.074,.072), headliner=(.42,.41,.385), dial=(.012,.012,.014), needle=(.75,.16,.03), white=(.75,.75,.72), lcd=(.10,.20,.16), wood_trim=(.20,.085,.030))
-CL, CD, TR, TD, CA, HL, DI, NE, WT, LC = 'cloth', 'cloth_dark', 'trim', 'trim_dark', 'carpet', 'headliner', 'dial', 'needle', 'white', 'lcd'
+T.MATS.update(cloth=(.235,.225,.205), cloth_dark=(.130,.128,.122), trim=(.165,.160,.150), trim_dark=(.045,.046,.048), carpet=(.075,.074,.072), headliner=(.42,.41,.385), dial=(.012,.012,.014), needle=(.75,.16,.03), white=(.75,.75,.72), lcd=(.10,.20,.16), wood_trim=(.17,.062,.018), leather=(.46,.375,.265), leather_dark=(.36,.285,.195), beige=(.36,.305,.235), brown=(.075,.062,.052), carpet_beige=(.185,.155,.120), glow=(.80,.88,.95), velour=(.27,.30,.345), velour_dark=(.195,.22,.26), slate=(.25,.265,.29), navy=(.060,.068,.082), carpet_blue=(.10,.112,.132))
+CL, CD, TR, TD, CA, HL, DI, NE, WT, LC = 'cloth', 'cloth_dark', 'trim', 'trim_dark', 'carpet', 'headliner', 'dial', 'needle', 'white', 'lcd'; WD = 'wood_trim'; KIND = 'cloth'
+LOOK = dict(cloth={}, leather=dict(CL='leather', CD='leather_dark', TR='beige', TD='brown', CA='carpet_beige', NE='glow', WT='glow'), bench=dict(CL='velour', CD='velour_dark', TR='slate', TD='navy', CA='carpet_blue'))
 YD_ = -.36                                    # the driver's middle
 SW = V((1.165, YD_, .800)); SWN = V((math.cos(math.radians(24)), 0, math.sin(math.radians(24))))      # steering wheel: middle, and the way it faces
 def rbox(s, c, h, m, p=.45, n=16, axis=0, taper=1., face=None):
@@ -37,9 +39,11 @@ def dash():
     for y, r, turn, lim in ((-.422, .036, 215, 9), (-.330, .036, 230, 13), (-.500, .019, 150, 5), (-.250, .019, 160, 5)):          # tach, speedometer, temperature, fuel
         c = mid(y); u = V((0,1,0)); w = u.cross(n).normalized(); w = w if w.z > 0 else -w; at = lambda ang, q: c+u*(math.cos(math.radians(ang))*q)+w*(math.sin(math.radians(ang))*q)
         T.quad                                                                                                    # (ring, ticks, needle)
-        ring = [at(i*18, r) for i in range(20)]; s.tube(ring+ring[:2], .0012, 4, ST, cap=False)
+        ring = [at(i*18, r) for i in range(20)]; s.tube(ring+ring[:2], .0012, 4, ST, cap=False) if KIND != 'leather' else None
         for i in range(lim): g = lerp(215, -35, i/(lim-1)); s.beam(at(g, r*.94)+n*.0006, at(g, r*(.74 if i % 2 == 0 else .84))+n*.0006, .0022, .0006, up=tuple(n), m=WT)
         s.beam(c+n*.002, at(turn, r*.80)+n*.002, .0026, .001, up=tuple(n), m=NE); disc(s, c+n*.0028, n, .0055, BK, 10)
+    if KIND == 'bench':                      # which gear: a row of letters under the speedometer
+        for i in range(6): c = mid(-.375+i*.013, .93); s.beam(c-V((0,.0022,0)), c+V((0,.0022,0)), .0010, .008, up=tuple(n), m=NE if i == 0 else WT)
     s.to('dash')
     s = Soup(); grid(s, [[p(y, t, -.006) for t in (.04, .96)] for y in Q], T.GL); s.to('dash')
     # vents, and what is in the middle
@@ -55,14 +59,23 @@ def dash():
     for y, sd in ((-.645, -1), (.645, 1)): vent(s, y, .888, .045, .026, V(dash_p(y, 5)).x+.001)
     P = [(.24, .645), (.24, .775), (.60, .775), (.60, .645)]; g = Soup(); xg = lambda z: lerp(.975, 1.000, (z-.66)/.14)+.004; g.add([(xg(z), y, z) for y, z in P], [(0,1,2,3)], TR); g.to('dash', solid=.010, face_dir=(1,0,0)); s.box((xg(.76), .39, .752), (xg(.76)+.010, .45, .766), BK)
     s.to('dash')
+    if KIND == 'leather':
+        s = Soup(); X = lambda z: STACK(z)+.0035
+        for y0, y1, z0, z1 in ((-.128, -.114, .580, .925), (.114, .128, .580, .925), (-.128, .128, .764, .773), (-.128, .128, .852, .860), (-.128, .128, .657, .670)): grid(s, [[(X(z), y, z) for z in frange(z0, z1, 4)] for y in (y0, y1)], WD)
+        grid(s, [[(V(dash_p(y, 7)).x+.004+(.0045 if 0 < k < 3 else 0), y, lerp(.796, .832, k/3)) for k in range(4)] for y in frange(.165, .690, 8)], WD); s.to('dash', solid=.004, face_dir=(1,0,0), smooth=True)
 def STACK(z): return lerp(1.010, 1.056, max(0, min(1, (z-.50)/.36)))
 def vent(s, y, z, w, h, x):
     s.box((x-.02, y-w, z-h), (x+.0008, y+w, z+h), TD); [s.box((x, y-w*.9, z+k*h), (x+.004, y+w*.9, z+k*h+.004), BK) for k in (-.62, -.24, .14, .52)]; s.box((x+.003, y-.005, z-.008), (x+.008, y+.005, z+.010), TR)
 def column():
     s = Soup(); b = SW-SWN*.075; a = SW-SWN*.27; s.tube([a, a+(b-a)*.5, b, b+SWN*.012], [.036, .050, .046, .030], 12, TD); u = V((0,1,0)); w = SWN.cross(u).normalized(); w = w if w.z > 0 else -w
     for sd, m in ((-1, BK), (1, BK)): p = b-SWN*.018; s.tube([p+u*sd*.03, p+u*sd*.11+w*.012, p+u*sd*.165+w*.020], [.006, .0065, .009], 8, m)
-    s.tube([b-SWN*.05+u*.045-w*.01, b-SWN*.05+u*.062-w*.01], .014, 12, ST); s.to('column', smooth=True)
-    s = Soup(); R_ = .184; k = 30; ring = [SW+u*math.cos(t)*R_+w*math.sin(t)*R_ for t in (2*math.pi*i/k for i in range(k))]; s.tube(ring+ring[:2], .0155, 8, TD, cap=False); s.to('steering_wheel', smooth=True)
+    s.tube([b-SWN*.05+u*.045-w*.01, b-SWN*.05+u*.062-w*.01], .014, 12, ST)
+    if KIND == 'bench': p = b-SWN*.075; s.tube([p+u*.03+w*.035, p+u*.12+w*.075+SWN*.012, p+u*.215+w*.085+SWN*.020], [.0085, .0080, .0075], 10, CH); q = p+u*.215+w*.085+SWN*.020; d = (u+SWN*.3).normalized(); s.tube([q-d*.004, q+d*.006, q+d*.040, q+d*.050], [.008, .0125, .0140, .008], 12, TD)
+    s.to('column', smooth=True)
+    s = Soup(); R_ = .184; k = 30; ring = [SW+u*math.cos(t)*R_+w*math.sin(t)*R_ for t in (2*math.pi*i/k for i in range(k))]; s.tube(ring+ring[:2], .0155, 8, TD, cap=False)
+    if KIND == 'leather':
+        for g0, g1 in ((50, 130), (230, 310)): s.tube([SW+u*math.cos(t)*R_+w*math.sin(t)*R_ for t in (math.radians(g) for g in frange(g0, g1, 8))], .0163, 10, WD)
+    s.to('steering_wheel', smooth=True)
     s = Soup(); q = Soup(); hub = SW-SWN*.012; n = 20; f = lambda t, r, d: hub+u*(r*1.12*math.copysign(abs(math.cos(t))**.7, math.cos(t)))+w*(r*.80*math.copysign(abs(math.sin(t))**.7, math.sin(t))-.006)+SWN*d
     rows = [[f(2*math.pi*i/n, r, d) for i in range(n+1)] for r, d in ((.070, -.035), (.080, .000), (.066, .020), (.035, .028), (.001, .029))]; grid(s, rows, TD)
     for y, z in ((-1, -.05), (1, -.05), (-.42, -.95), (.42, -.95)): d = u*y+w*z; d.normalize(); s.beam(hub+d*.055, SW+d*R_*.98, .030, .014, up=tuple(SWN), m=TD)
@@ -70,33 +83,42 @@ def column():
     s = Soup()                               # pedals: gas, brake
     for y, w_, z, x in ((-.215, .028, .335, .74), (-.355, .052, .395, .755)): s.beam((x, y, z-.045 if w_ < .04 else z-.028), (x-.035, y, z+.055 if w_ < .04 else z+.030), w_*2, .012, up=(1,0,0), m=BK); s.beam((x-.02, y, z+.02), (.655, y, .60), .010, .016, m=ST)
     s.beam((.74, -.60, .30), (.66, -.60, .42), .07, .02, up=(1,0,0), m=BK); s.to('column')
+def wood(s): s.box((1.10, -.088, .440), (1.345, -.053, .4705), WD); s.box((1.10, .053, .440), (1.345, .088, .4705), WD)
 def console():
+    if KIND == 'bench': return
     s = Soup(); P = [(1.00,.555), (1.10,.485), (1.22,.455), (1.40,.440), (1.44,.450), (1.47,.560), (1.80,.560), (1.86,.52), (1.88,.40)]
     grid(s, [[(x, y*k, z-(0 if k < 1 else .012)) for x, z in P] for y, k in ((-.105, 1), (-.105, .88), (.105, .88), (.105, 1))], TR); [grid(s, [[(x, y, z-.012) for x, z in P], [(x, y*1.06, .262) for x, z in P]], TR) for y in (-.105, .105)]; s.to('console', solid=.004, face_dir=(0,0,1), smooth=True)
-    s = Soup(); s.box((1.12, -.052, .440), (1.33, .052, .466), TD); s.beam((1.145, .0, .475), (1.31, .0, .458), .012, .006, m=BK); a = V((1.20, 0, .465)); b = V((1.215, 0, .565)); s.tube([a, b], .006, 8, CH); s.tube([b-V((0,0,.004)), b+V((0,0,.012)), b+V((-.004,0,.040)), b+V((-.006,0,.050))], [.015,.022,.024,.012], 12, TD)       # the selector
+    s = Soup(); s.box((1.12, -.052, .440), (1.33, .052, .466), TD); wood(s) if KIND == 'leather' else None; s.beam((1.145, .0, .475), (1.31, .0, .458), .012, .006, m=BK); a = V((1.20, 0, .465)); b = V((1.215, 0, .565)); s.tube([a, b], .006, 8, CH); s.tube([b-V((0,0,.004)), b+V((0,0,.012)), b+V((-.004,0,.040)), b+V((-.006,0,.050))], [.015,.022,.024,.012], 12, TD)       # the selector
     for y in (-.046, .046): s.tube([(1.385, y, .43), (1.385, y, .452)], .038, 16, BK); s.tube([(1.385, y, .4525), (1.385, y, .453)], .034, 16, DI)
     rbox(s, (1.655, 0, .578), (.175, .088, .024), CD, axis=0); s.tube([(1.50, -.075, .50), (1.34, -.082, .56)], [.012, .013], 10, TD); s.to('console', smooth=True)
 
 # ---------------------------------------------------------------- seats
 F7 = [-1, -.93, -.74, -.60, -.30, 0, .30, .60, .74, .93, 1]
+F9 = [-1, -.93, -.76, -.62, *[f+d for f in (-.42, -.14, .14, .42) for d in (-.025, 0, .025)], .62, .76, .93, 1]           # leather, sewn in pleats
+def pleat(f): return -.007 if min(abs(abs(f)-g) for g in (.14, .42)) < 1e-6 else .003
 def pad(path, w, bol, m, side_m, th=.075, split=None):
+    F = F9 if KIND == 'leather' else F7; k_ = len(F)-1
     """A cushion along a line of (x, z, half width factor), with bolsters on its sides"""
     s = Soup(); rows = []
     for i, (x, z, k) in enumerate(path):
-        a, b = path[max(0, i-1)], path[min(len(path)-1, i+1)]; dx, dz = b[0]-a[0], b[1]-a[1]; n = math.hypot(dx, dz); nx, nz = -dz/n, dx/n; e = min(1, i/1., (len(path)-1-i)/1.)
-        rows.append([(x+nx*h, f*w*k, z+nz*h) for f in F7 for h in [bol*(.0 if abs(f) > .95 else 1 if abs(f) > .85 else .72 if abs(f) > .7 else .05 if abs(f) > .5 else .0)*(.35+.65*e)+(.012*math.cos(f*2.2) if abs(f) < .65 else 0)-(.030 if abs(f) > .95 else 0)]])
-    grid(s, rows, lambda i, j: side_m if j in (0, 1, 2, 7, 8, 9) else m); return s, rows
+        a, b = path[max(0, i-1)], path[min(len(path)-1, i+1)]; dx, dz = b[0]-a[0], b[1]-a[1]; n = math.hypot(dx, dz); nx, nz = -dz/n, dx/n; e = min(1, i/1., (len(path)-1-i)/1.); sew = (lambda f: pleat(f)*e) if KIND == 'leather' else (lambda f: 0)
+        rows.append([(x+nx*h, f*w*k, z+nz*h) for f in F for h in [(sew(f) if abs(f) < .6 else 0)+bol*(.0 if abs(f) > .95 else 1 if abs(f) > .85 else .72 if abs(f) > .7 else .05 if abs(f) > .5 else .0)*(.35+.65*e)+(.012*math.cos(f*2.2) if abs(f) < .65 else 0)-(.030 if abs(f) > .95 else 0)]])
+    grid(s, rows, lambda i, j: side_m if j in (0, 1, 2, k_-3, k_-2, k_-1) else m); return s, rows
 def flip(p): return p
-def seat(part, y0, w=.255, m=CL, side_m=CD, bol=.040):
-    s = Soup(); C = [(1.335,.385,.94), (1.325,.430,.97), (1.360,.468,1), (1.48,.470,1), (1.62,.448,1), (1.74,.430,1), (1.80,.440,.96)]; K = [(1.735,.420,.94), (1.765,.470,1), (1.800,.60,1.0), (1.838,.75,1.0), (1.875,.88,.92), (1.900,.965,.80), (1.935,.985,.70)]
+def seat(part, y0, w=.255, bol=.040, head=None):
+    m, side_m = CL, CD; head = y0 if head is None else head; s = Soup(); C = [(1.335,.385,.94), (1.325,.430,.97), (1.360,.468,1), (1.48,.470,1), (1.62,.448,1), (1.74,.430,1), (1.80,.440,.96)]; K = [(1.735,.420,.94), (1.765,.470,1), (1.800,.60,1.0), (1.838,.75,1.0), (1.875,.88,.92), (1.900,.965,.80), (1.935,.985,.70)]
     for path, d in ((C, (0,0,1)), (K, (-1,0,.2))):
         q, rows = pad(path if d[2] == 1 else path, w, bol if d[2] == 1 else -bol*0+bol, m, side_m)
         for o in (q,): o.v = [V((v.x, v.y+y0, v.z)) for v in o.v]
         q.to(part, solid=.085, face_dir=d, smooth=True)
-    s = Soup(); rbox(s, (1.945, y0, 1.075), (.040, .125, .072), side_m, axis=0); [s.tube([(1.930, y0+k, .97), (1.940, y0+k, 1.03)], .006, 8, CH) for k in (-.055, .055)]
+    s = Soup(); rbox(s, (1.945, head, 1.075), (.040, .125, .072), side_m, axis=0); [s.tube([(1.930, head+k, .97), (1.940, head+k, 1.03)], .006, 8, CH) for k in (-.055, .055)]
     s.to(part, smooth=True); s = Soup(); s.box((1.36, y0-.21, .262), (1.80, y0-.17, .30), ST); s.box((1.36, y0+.17, .262), (1.80, y0+.21, .30), ST); s.box((1.38, y0-.215, .30), (1.80, y0+.215, .37), BK); s.to(part)
-def rear_seat(part='seat_rear', m=CL, side_m=CD):
-    w = .665; C = [(2.150,.36,.99), (2.135,.415,1), (2.17,.458,1), (2.30,.462,1), (2.45,.440,1), (2.55,.425,1), (2.60,.44,1)]; K = [(2.505,.415,1), (2.525,.47,1), (2.560,.60,1), (2.600,.75,.985), (2.635,.86,.965), (2.665,.905,.95), (2.72,.910,.93)]; F = [-1, -.95, -.70, -.40, -.25, -.22, 0, .22, .25, .40, .70, .95, 1]
+def bench():
+    """Two halves that meet in the middle, each with an armrest to fold down"""
+    for part, sd in (('seat_FL', -1), ('seat_FR', 1)):
+        seat(part, sd*.312, .306, .016, sd*.36); s = Soup(); rbox(s, (1.640, sd*.062, .640), (.190, .056, .034), CD, axis=0); s.tube([(1.815, sd*.010, .640), (1.815, sd*.114, .640)], .012, 10, TD); s.to(part, smooth=True)
+def rear_seat(part='seat_rear'):
+    m, side_m = CL, CD; w = .665; C = [(2.150,.36,.99), (2.135,.415,1), (2.17,.458,1), (2.30,.462,1), (2.45,.440,1), (2.55,.425,1), (2.60,.44,1)]; K = [(2.505,.415,1), (2.525,.47,1), (2.560,.60,1), (2.600,.75,.985), (2.635,.86,.965), (2.665,.905,.95), (2.72,.910,.93)]; F = [-1, -.95, -.70, -.40, -.25, -.22, 0, .22, .25, .40, .70, .95, 1]
     for path, d in ((C, (0,0,1)), (K, (-1,0,.2))):
         s = Soup(); rows = []
         for i, (x, z, k) in enumerate(path):
@@ -107,20 +129,22 @@ def rear_seat(part='seat_rear', m=CL, side_m=CD):
 
 # ---------------------------------------------------------------- doors from inside, roof, floor
 def panel(row, sd, n):
-    part = f'panel_{row}{n}'; F = row == 'F'; a, b = (D0+.05, D1-.05) if F else (D1+.05, 2.40); zl = (lambda x: .325) if F else (lambda x: max(.325, B.ring(x)+.02)); X = B.xs(a, b, .14); off = .064
+    part = f'panel_{row}{n}'; F = row == 'F'; plain = not F and not B.FOUR; a, b = (D0+.05, D1-.05) if F else (D1+.05, 2.40); zl = (lambda x: .325) if F else (lambda x: max(.325, B.ring(x)+.02)); X = B.xs(a, b, .14); off = .064
     lay = lambda x, z, d=0.: (x, sd*(Col(x=x).at(min(z, .70))[1]-off-d-(.0 if z < .72 else .012*(z-.72)/.2)), z)
     s = Soup(); grid(s, [[lay(x, max(z, zl(x))) for z in (.325, .44, .56, .68, .80, .90, belt(x)+.004)] for x in X], lambda i, j: TR if j != 3 else CL); s.to(part, solid=.006, face_dir=(0,-sd,0), smooth=True)
-    s = Soup(); ax, bx = (1.02, 1.48) if F else (1.74, 2.20); P = [(ax,.640), (ax+.05,.668), (bx-.10,.690), (bx,.690), (bx,.640), (ax+.08,.600)]; y0, y1 = lay(1.4, .65)[1], lay(1.4, .65, .062)[1]; s.prism(P, y0, y1, TR); s.box((ax+.09, y1-sd*.0, .686), (bx-.12, y0, .6905), TD)
+    if plain: return
+    s = Soup(); ax, bx = (1.02, 1.48) if F else (1.74, 2.20); P = [(ax,.640), (ax+.05,.668), (bx-.10,.690), (bx,.690), (bx,.640), (ax+.08,.600)]; y0, y1 = lay(1.4, .65)[1], lay(1.4, .65, .062)[1]; s.prism(P, y0, y1, TR); s.box((ax+.09, y1-sd*.0, .686), (bx-.12, y0, .6905), WD if KIND == 'leather' else TD)
     if F:
         for i in range(2): s.box((ax+.12+i*.055, y1+sd*.012, .690), (ax+.155+i*.055, y1+sd*.034, .697), BK)
         c = V(lay(.68, .43, .004)); s.tube([c, c+V((0,-sd*.006,0))], .078, 20, TD)                  # speaker
+    if KIND == 'leather': q = Soup(); grid(q, [[lay(x, z, .003) for z in (.722, .734, .746)] for x in frange(ax+.16, bx+(.03 if F else .10), 6)], WD); q.to(part, solid=.004, face_dir=(0,-sd,0), smooth=True)
     hx = ax+.02; s.box((hx, lay(hx, .77)[1], .745), (hx+.11, lay(hx, .77, .006)[1], .795), TD); s.beam((hx+.02, lay(hx, .77, .014)[1], .772), (hx+.09, lay(hx, .77, .014)[1], .772), .012, .022, m=CH); s.to(part)
 def ceiling():
     s = Soup(); f = [-1, -.6, -.3, 0, .3, .6, 1]; grid(s, [[tuple(V(B.roof_p(lerp(B.head_x(k)+.02, B.tail_x(k)-.02, t), k*.985))-V((0,0,.026))) for k in f] for t in frange(0, 1, 6)], HL); s.to('headliner', solid=.006, face_dir=(0,0,-1), smooth=True)
-    s = Soup()
-    for sd in (-1, 1): p = V(B.roof_p(1.40, sd*.55)); s.beam((1.135, sd*.17, 1.318), (1.135, sd*.45, 1.300), .135, .012, up=(-.30,0,1), m=HL)            # visors, mirror, light
-    s.box((1.50, -.07, 1.352), (1.62, .07, 1.366), WT); c = V((1.015, -.0, 1.250)); rbox(s, c, (.014, .115, .032), BK, axis=0); s.add([(c.x+.0145, y, z+c.z) for y, z in ((-.10,-.024),(.10,-.024),(.10,.024),(-.10,.024))], [(0,1,2,3)], CH); s.tube([c+V((-.012,0,.02)), c+V((-.03,0,.062))], .008, 8, BK); s.to('headliner')
-    s = Soup(); s.box((.495, -.695, .258), (2.05, .695, .266), CA); grid(s, [[(x, y, z+.006) for y, z in ((-.17,.262), (-.13,.395), (.13,.395), (.17,.262))] for x in (.50, 2.05)], CA); s.box((.492, -.70, .262), (.500, .70, .62), CA); s.add([(.50,-.70,.34), (.50,.70,.34), (.68,.70,.267), (.68,-.70,.267)], [(0,1,2,3)], CA)
+    s = Soup(); low = B.roof(1.30)-1.393
+    for sd in (-1, 1): p = V(B.roof_p(1.40, sd*.55)); s.beam((1.135, sd*.17, 1.318+low), (1.135, sd*.45, 1.300+low), .135, .012, up=(-.30,0,1), m=HL)            # visors, mirror, light
+    s.box((1.50, -.07, B.roof(1.56)-.049), (1.62, .07, B.roof(1.56)-.032), WT); c = V((1.015, -.0, 1.250+low)); rbox(s, c, (.014, .115, .032), BK, axis=0); s.add([(c.x+.0145, y, z+c.z) for y, z in ((-.10,-.024),(.10,-.024),(.10,.024),(-.10,.024))], [(0,1,2,3)], CH); s.tube([c+V((-.012,0,.02)), c+V((-.03,0,.062))], .008, 8, BK); s.to('headliner')
+    s = Soup(); s.box((.495, -.695, .258), (2.03, .695, .266), CA); s.box((2.018, -.69, .262), (2.034, .69, .99), CA) if B.BODY == 'ute' else None; grid(s, [[(x, y, z+.006) for y, z in ((-.185,.262), (-.158,.402), (.158,.402), (.185,.262))] for x in (.50, 2.03)], CA); s.box((.492, -.70, .262), (.500, .70, .62), CA); s.add([(.50,-.70,.34), (.50,.70,.34), (.68,.70,.267), (.68,-.70,.267)], [(0,1,2,3)], CA)
     for sd in (-1, 1): s.box((.52, sd*.695, .262), (2.04, sd*.71, .345), TR)
     s.to('carpet')
 def shift(names, d):
@@ -128,4 +152,8 @@ def shift(names, d):
         for o in B.parts[n]:
             for v in o.data.vertices: v.co.x += d
 def build(kind='cloth'):
-    dash(); column(); console(); [seat(p, y) for p, y in (('seat_FL', YD_), ('seat_FR', -YD_))]; rear_seat(); ceiling(); [panel(r, sd, n) for r in 'FR' for sd, n in B.SIDES]; shift(('dash', 'column', 'steering_wheel', 'console', 'seat_FL', 'seat_FR'), -.105); shift(('seat_rear',), -.085); return B.parts
+    global KIND; KIND = kind; globals().update(LOOK[kind]); dash(); column(); console()
+    if kind == 'bench': bench()
+    else: [seat(p, y) for p, y in (('seat_FL', YD_), ('seat_FR', -YD_))]
+    if B.BODY != 'ute': rear_seat()
+    ceiling(); [panel(r, sd, n) for r in ('F' if B.BODY == 'ute' else 'FR') for sd, n in B.SIDES]; shift([n for n in ('dash', 'column', 'steering_wheel', 'console', 'seat_FL', 'seat_FR') if n in B.parts], -.105); shift([n for n in ('seat_rear',) if n in B.parts], -.085); return B.parts

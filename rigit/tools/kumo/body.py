@@ -108,7 +108,7 @@ def around(front, x0, step=.045):
     for c in reversed(half[1:]): d = Col(x=c.X); d.X, d.Y, d.nx, d.ny, d.h, d.k, d.sd = c.X, c.Y, c.nx, c.ny, c.h, c.k, -1; L.append(d)
     return L+half
 def around_back(x0, step):
-    A = [Col(y=y, front=False) for y in (0, .10, .20, .30, .40, .49, .57, .63, .68, .72, .755, .785, .81)]; B = [Col(x=x) for x in xs(x0, 3.62, step)][::-1]; half = A+B; L = []
+    A = [Col(y=y, front=False) for y in (0, .10, .20, .30, .40, .49, .57, .63, .68, .72, .755, .785, .81)]; B = [Col(x=x) for x in xs(x0, XR_-.015, step)][::-1]; half = A+B; L = []
     for c in reversed(half[1:]): d = Col(x=c.X); d.__dict__.update(c.__dict__); d.sd = -1; L.append(d)
     return L+half
 def bumper(front):
@@ -127,6 +127,11 @@ def bumper(front):
         D = [c for c in C if c.Y < .48 and c.X < -.6]; grid(s, [[c.at(z, -.02) for z in (.275, .355)] for c in D], BK); [s.beam(a.at(z, -.05), b.at(z, -.05), .02, .008, m=BK) for z in (.315,) for a, b in zip(D, D[1:])]
         for sd in (-1, 1): c = Col(y=sd*.555); p = V(c.at(.315, -.092)); s.tube([p, p+V((.05, 0, 0))], .034, 12, LM); s.tube([p+V((.006,0,0)), p+V((.06, 0, 0))], .044, 12, BK)
         c = Col(y=0); p = c.at(.47, -.100); s.box((p[0]-.004, -.155, .405), (p[0]+.02, .155, .485), BK)
+    if BODY == 'coupe':
+        if front: s.to(part); s = Soup(); D = [c for c in C if c.X < -.42]; grid(s, [[c.at(z, puff(.36)+out(c)*.86-d) for z, d in ((foot_f(c.X)+.012, .002), (foot_f(c.X)-.014, .020), (foot_f(c.X)-.020, -.004), (foot_f(c.X)+.004, -.034))] for c in D], BK)
+        else:
+            c = Col(y=.50, front=False); x = c.at(.34, out(c))[0]-.045
+            for y in (.455, .535): s.tube([(x-.20, y, .262), (x-.004, y, .262)], .034, 18, CH); s.tube([(x-.0038, y, .262), (x-.0036, y, .262)], .029, 18, BK)
     s.to(part)
 
 # ---------------------------------------------------------------- doors
@@ -135,13 +140,13 @@ def seams(sd):
     """The dark behind the lines between the panels"""
     s = Soup(); D = .011
     for x in (D0, D1): grid(s, mir([[(p[0], p[1]-D, p[2]) for p in (Col(x=q).at(z) for z in heights(Col(x=q), DOOR_LO, 9))] for q in (x-.02, x+.02)], sd), SM)
-    X = xs(D0, D2, .10, *[WB-t for t in RING]); grid(s, mir([[(p[0], p[1]-D, p[2]) for p in (Col(x=x).at(min(max(ring(x)+d*(1 if abs(x-(WB-RL)) > .07 else .30), .2), Col(x=x).h)) for d in (-.02, .02))] for x in X], sd), SM)
-    grid(s, mir([[(D2+d, Col(x=D2+d).at(z)[1]-D, z) for z in (.66, .75, .85, .93, belt(D2))] for d in (-.02, .02)], sd), SM); s.to('shell')
+    X = xs(D0, D2, .10, *[WB-t for t in RING]) if FOUR else xs(D0, D1, .10); grid(s, mir([[(p[0], p[1]-D, p[2]) for p in (Col(x=x).at(min(max(ring(x)+d*(1 if abs(x-(WB-RL)) > .07 else .30), .2), Col(x=x).h)) for d in (-.02, .02))] for x in X], sd), SM)
+    if FOUR: grid(s, mir([[(D2+d, Col(x=D2+d).at(z)[1]-D, z) for z in (.66, .75, .85, .93, belt(D2))] for d in (-.02, .02)], sd), SM); s.to('shell')
 def ring(x): d = abs(x-WB); return DOOR_LO if d >= RL else max(DOOR_LO, R+math.sqrt(RL*RL-d*d))
 def G(x, z, sd, out=0.): return (x, sd*(side_y(x, z)+out), z)
 ARC = []                                     # the window line by its own length: (x, z)
 def _arc():
-    P = [(.560+(2.520-.560)*i/600, 0) for i in range(601)]; P = [(x, max(TOP(x), belt(x)+.004)) for x, _ in P]; L = [0]
+    P = [(W0+(W1-W0)*i/600, 0) for i in range(601)]; P = [(x, max(TOP(x), belt(x)+.004)) for x, _ in P]; L = [0]
     for a, b in zip(P, P[1:]): L.append(L[-1]+math.dist(a, b))
     n = 72; k = 0
     for i in range(n+1):
@@ -157,14 +162,25 @@ def in_z(x):
         if a <= x <= c: return lerp(b, d, (x-a)/max(1e-9, c-a))
     return belt(x)+.012
 def g3(x, z, out=0.): return (x, side_y(x, z)+out, z)
-def window(part, F, sd):
+def window(part, F, sd, a=None, b=None):
     """Glass, the black line round it and the pillar between the doors"""
-    a, b = (0, D1-GAP) if F else (D1+GAP, 9); I = [i for i in range(NA+1) if a <= ARC[i][0] <= b]; bar = .042; s = Soup()
+    if F and W1 < D1: return whole_window(part, sd)
+    if not F and BODY == 'wagon' and a is None: return mid_window(part, sd)
+    a, b = (0, D1-GAP) if F else (D1+GAP if a is None else a, 9); I = [i for i in range(NA+1) if a <= ARC[i][0] <= b]; bar = .042; s = Soup()
     P = [ARC[i] for i in I]; Q = [INN[i] for i in I]; edge = b if F else a; P = P+[(edge, TOP(edge))] if F else [(edge, TOP(edge))]+P; Q = Q+[(edge, in_z(edge))] if F else [(edge, in_z(edge))]+Q
     grid(s, mir([[g3(*p, .002), g3(*q, .002)] for p, q in zip(P, Q)], sd), BK); x0, x1 = (edge-bar, edge) if F else (edge, edge+bar)
     grid(s, mir([[g3(x, lerp(belt(x)+.004, TOP(x)-.004, t), .003) for t in frange(0, 1, 5)] for x in (x0, x1)], sd), BK)
     X = [x for x in frange(ARC[0][0]-.01, edge, 18)] if F else [x for x in frange(edge, ARC[-1][0]+.004, 16)]; grid(s, mir([[g3(x, belt(x)+h, .004) for h in (-.004, .016)] for x in X], sd), BK); s.to(part, solid=.018, face_dir=(0,sd,0), smooth=True)
     s = Soup(); X = [x for x in frange(INN[0][0]+.002, x0+.004, 16)] if F else [x for x in frange(x1-.004, INN[-1][0]-.002, 14)]; grid(s, mir([[g3(x, lerp(belt(x)+.012, max(belt(x)+.0125, in_z(x)), t), -.004) for t in frange(0, 1, 4)] for x in X], sd), GL); s.to(part, face_dir=(0,sd,0), smooth=True)
+def whole_window(part, sd):
+    """The arch begins and ends in the same door"""
+    s = Soup(); grid(s, mir([[g3(*p, .002), g3(*q, .002)] for p, q in zip(ARC, INN)], sd), BK); grid(s, mir([[g3(x, belt(x)+h, .004) for h in (-.004, .016)] for x in frange(W0-.01, W1+.004, 18)], sd), BK); s.to(part, solid=.018, face_dir=(0,sd,0), smooth=True)
+    s = Soup(); grid(s, mir([[g3(x, lerp(belt(x)+.012, max(belt(x)+.0125, in_z(x)), t), -.004) for t in frange(0, 1, 4)] for x in frange(INN[0][0]+.002, INN[-1][0]-.002, 18)], sd), GL); s.to(part, face_dir=(0,sd,0), smooth=True)
+def mid_window(part, sd):
+    """Between two pillars"""
+    a, b = D1+GAP, D2-GAP; bar = .042; s = Soup(); X = frange(a, b, 14); grid(s, mir([[g3(x, TOP(x), .002), g3(x, TOP(x)-TRIM_W, .002)] for x in X], sd), BK); grid(s, mir([[g3(x, belt(x)+h, .004) for h in (-.004, .016)] for x in X], sd), BK)
+    for x0 in (a, b-bar): grid(s, mir([[g3(x, lerp(belt(x)+.004, TOP(x)-.004, t), .003) for t in frange(0, 1, 5)] for x in (x0, x0+bar)], sd), BK)
+    s.to(part, solid=.018, face_dir=(0,sd,0), smooth=True); s = Soup(); grid(s, mir([[g3(x, lerp(belt(x)+.012, TOP(x)-TRIM_W, t), -.004) for t in frange(0, 1, 4)] for x in frange(a+bar-.004, b-bar+.004, 12)], sd), GL); s.to(part, face_dir=(0,sd,0), smooth=True)
 def door(row, sd, n):
     part = f'door_{row}{n}'; F = row == 'F'; lo = (lambda x: DOOR_LO+GAP*1.5) if F else (lambda x: ring(x)+GAP*1.5); X = xs(D0+GAP, D1-GAP, .07) if F else xs(D1+GAP, D2-GAP, .07, *[WB-t for t in RING])
     s = Soup(); W = wall(X, lo); grid(s, mir(W, sd), PA); s.to(part, solid=.008, face_dir=(0,sd,0), smooth=True)
@@ -174,7 +190,7 @@ def door(row, sd, n):
     window(part, F, sd)
     s = Soup(); hx = (X[-1]-.175, X[-1]-.055) if F else (X[-1]-.235, X[-1]-.115); P = [skin(x, .80, sd) for x in hx]; o = sd*.020                                          # handle, moulding along the side, chrome along the glass
     s.box((hx[0]-.008, P[0][1]-sd*.012, .776), (hx[1]+.008, P[0][1]+sd*.002, .824), BK); s.beam((hx[0], P[0][1]+o*.6, .806), (hx[1], P[1][1]+o*.6, .806), .016, .022, m=PA)
-    Q = [skin(x, .505, sd) for x in X if lo(x) < .475]; grid(s, [[(x, y+sd*k, z+h) for k, h in ((0, -.013), (.006, -.011), (.006, .011), (0, .013))] for x, y, z in Q], BK)
+    Q = [skin(x, .505, sd) for x in X if lo(x) < .475]; grid(s, [[(x, y+sd*k, z+h) for k, h in ((0, -.013), (.006, -.011), (.006, .011), (0, .013))] for x, y, z in Q], PA if BODY == 'coupe' else BK)
     s.to(part)
     if F:
         s = Soup(); p = V(skin(.72, belt(.72), sd)); q = p+V((.02, sd*.075, .055)); s.beam(p+V((0,-sd*.02,.02)), q, .05, .03, m=BK); c = q+V((.0, sd*.055, .025))
@@ -184,17 +200,31 @@ def door(row, sd, n):
         s.add([(x, c.y+(y-c.y)*.93, c.z+(z-c.z)*.9) for x, y, z in o[2]], [tuple(range(n_))], CH); s.add(o[2]+[(x, c.y+(y-c.y)*.93, c.z+(z-c.z)*.9) for x, y, z in o[2]], [(i, (i+1)%n_, n_+(i+1)%n_, n_+i) for i in range(n_)], BK); s.to('mirror_'+n, smooth=True)
 
 # ---------------------------------------------------------------- the back: trunk lid, lamps, and what never comes off
-XR_ = 3.635                                   # the rear lamps begin here on the side
+XR_ = 3.635 if BODY != 'coupe' else TAIL_-.262                                   # the rear lamps begin here on the side
 YD = .645                                    # half the trunk lid
 LZ0, LZ1 = .665, .835                        # lamps
 def top_rear(c): I = c.inn; return (c.X+c.nx*I, c.sd*(c.Y+c.ny*I), deck_z(c.X+c.nx*I, c.Y+c.ny*I))
 def deck_edge(x):
-    a = top_rear(Col(y=YD, front=False)); t = max(0, min(1, (a[0]-x)/.30)); y = lerp(a[1], deck_y(min(x, 3.55)), t); return (x, y, deck_z(x, y))
+    a = top_rear(Col(y=YD, front=False)); t = max(0, min(1, (a[0]-x)/.30)); y = lerp(a[1], deck_y(min(x, 3.55+DT)), t); return (x, y, deck_z(x, y))
+def tailgate():
+    """The ute's: the back of the bed, hinged at the bottom"""
+    F = [-1, -.8, -.6, -.4, -.2, 0, .2, .4, .6, .8, 1]; C = [Col(y=f*(YD-GAP), front=False) for f in F]; s = Soup(); lo = lambda c: bump_r(c.X)+.006
+    grid(s, [[c.at(lerp(lo(c), c.h, t)) for t in (0, .20, .40, .60, .76, .88, .95, 1)] for c in C], PA); s.to('trunk', smooth=True, face_dir=(1,0,0)); s = Soup(); x1 = min(c.at(.8)[0] for c in C)-.045
+    grid(s, [[c.at(c.h), (x1, c.at(c.h)[1], c.h-.004), (x1, c.at(.8)[1], lo(c))] for c in C], PA); [s.box((x1-.006, y-.02, .60), (x1, y+.02, .95), PA) for y in (-.45, 0, .45)]; s.to('trunk')
+    s = Soup(); c = Col(y=0, front=False); p = c.at(.86, -.004); s.box((p[0]-.01, -.09, .835), (p[0]+.010, .09, .885), BK); s.to('trunk'); 
+    s = Soup(); p = V(Col(y=0, front=False).at(.70, -.006)); s.box((p.x-.012, -.17, .625), (p.x+.004, .17, .755), BK); s.to('trunk')
+def bed():
+    s = Soup(); a, b = 2.095, 3.690; w = .650; f = .500; X = xs(a, b, .20)
+    s.box((a, -w, f-.02), (b, w, f), PB); [s.box((a+.02, y-.022, f), (b, y+.022, f+.010), PB) for y in (-.52, -.39, -.26, -.13, 0, .13, .26, .39, .52)]                             # ribs
+    s.box((a-.02, -w-.03, f-.02), (a, w+.03, belt(a)-.002), PA); s.box((a-.055, -.763, belt(a)-.05), (a+.012, .763, belt(a)+.007), PA)
+    for sd in (-1, 1): grid(s, mir([[(x, deck_edge(x)[1], deck_edge(x)[2]), (x, w, .93), (x, w, f)] for x in X], sd), PB); s.box((2.30, min(sd*.47, sd*w), f), (3.04, max(sd*.47, sd*w), .745), PB)       # and room for the wheels
+    s.box((b, -.66, f-.06), (b+.03, .66, f), PB); s.to('shell', solid=0)
 def trunk():
+    if BODY == 'ute': return tailgate()
     F = [-1, -.92, -.8, -.63, -.45, -.22, 0, .22, .45, .63, .8, .92, 1]; s = Soup(); rows = []
     for i in range(13):
         r = []
-        for f in F: b = top_rear(Col(y=f*YD, front=False)); x = lerp(back_x(f*YD_)+.040, b[0], i/12); y = f*deck_edge(x)[1]; r.append((x, y, deck_z(x, y)+(.010*(i/12)**3 if abs(f) < 1 else 0)))
+        for f in F: b = top_rear(Col(y=f*YD, front=False)); x = lerp(back_x(f*YD_)+.040, b[0], i/12); y = f*deck_edge(x)[1]; r.append((x, y, deck_z(x, y)+((.038*(i/12)**4*(1-abs(f)**6) if BODY == 'coupe' else .010*(i/12)**3) if abs(f) < 1 else 0)))
         rows.append(r)
     C = [Col(y=f*YD, front=False) for f in F]
     for t in (.95, .88, .76, .60, .40, .20, 0): rows.append([c.at(lerp(bump_r(c.X)+.006, c.h, t)) for c in C])
@@ -221,13 +251,17 @@ def emblem(s, at, n, r):
     for cx, cz, q in P: c = at+u*(cx*r*1.15)+w*(cz*r); s.tube([c-n*.002, c+n*.004], [q*r, q*r*.86], 12, CH)
     s.beam(at+u*(-r*.75)-w*(r*.42), at+u*(r*.78)-w*(r*.42), .006, r*.36, up=tuple(w), m=CH)
 def quarter(s, sd):
-    f = arch(WB); hi = lambda x: ring(x) if x < D2-1e-6 else 9; X = xs(WB-RL-.0001, XR_, .06, D2, 3.02, 3.56, 3.60, *near(WB), *[WB-t for t in RING]); lo = lambda x: max(f(x), bump_r(x)) if x > WB+math.sqrt(AR*AR-(bump_r(2.87)-R)**2) else f(x)
-    grid(s, mir(wall([x for x in X if x <= D2+1e-6], lo, hi), sd), PA); B = wall([x for x in X if x >= D2-1e-6], lo); grid(s, mir(B, sd), PA); lipped(s, near(WB), f, sd, .03, PA)
+    if not FOUR:
+        lo_ = lambda x: DOOR_LO if x < WB-RL else arch(WB)(x); grid(s, mir(wall(xs(D1+GAP, D2, .07, WB-RL, *[WB-t for t in RING], *[x for x in near(WB) if x < D2]), lo_), sd), PA)
+        q = Soup(); grid(q, [[(x, y+sd*k, z+h) for k, h in ((0, -.013), (.006, -.011), (.006, .011), (0, .013))] for x, y, z in (skin(x, .505, sd) for x in xs(D1+GAP, WB-math.sqrt(RL*RL-(.475-R)**2)+.012, .08))], PA if BODY == 'coupe' else BK); q.to('shell')
+    f = arch(WB); hi = lambda x: ring(x) if x < D2-1e-6 else 9; X = xs(WB-RL-.0001, XR_, .06, D2, FOOT1, 3.02, XR_-.075, XR_-.035, *near(WB), *[WB-t for t in RING]); lo = lambda x: max(f(x), bump_r(x)) if x > WB+math.sqrt(AR*AR-(bump_r(2.87)-R)**2) else f(x)
+    if FOUR: grid(s, mir(wall([x for x in X if x <= D2+1e-6], lo, hi), sd), PA)
+    B = wall([x for x in X if x >= D2-1e-6], lo); grid(s, mir(B, sd), PA); lipped(s, near(WB), f, sd, .03, PA)
     # the corner: over, under and beside the lamp
     C = [Col(x=XR_)]+[Col(y=y, front=False) for y in (.812, .796, .775, .75, .72, .685, YD)]; C.sort(key=lambda c: c.X)
     grid(s, mir([[c.at(z) for z in (bump_r(c.X), LZ0)] for c in C], sd), PA); grid(s, mir([[c.at(lerp(LZ1, c.h, t)) for t in frange(0, 1, 6)] for c in C], sd), PA)
     # the top, from the shoulder to the trunk lid
-    side = [top_rear(Col(x=x)) for x in X if x >= 3.02-1e-6]+[top_rear(c) for c in C[1:]]; e1 = side[-1][0]; x0 = side[0][0]; rows = []
+    side = [top_rear(Col(x=x)) for x in (X if BODY != 'ute' else xs(FOOT1, WB-RL, .06)+[x for x in X if x > WB-RL+.004]) if x >= FOOT1-1e-6]+[top_rear(c) for c in C[1:]]; e1 = side[-1][0]; x0 = side[0][0]; rows = []
     for a in side: b = deck_edge(lerp(x0, e1, (a[0]-x0)/(e1-x0))) if a is not side[0] else screen(1, 0, True); rows.append([a, tuple((a[k]+b[k])/2+(.003 if k == 2 else 0) for k in range(3)), b])
     grid(s, mir(rows, sd), PA); return C
 def lamp_rear(sd):
@@ -237,8 +271,8 @@ def lamp_rear(sd):
 # ---------------------------------------------------------------- glass and roof
 FR_ = [-1, -.96, -.88, -.76, -.62, -.47, -.31, -.15, 0, .15, .31, .47, .62, .76, .88, .96, 1]
 def head_x(f): return .985+.095*abs(f)**2.2
-def tail_x(f): return 2.430-.080*abs(f)**2.2
-def ry(x): t = max(0, min(1, (x-1.08)/1.27)); return lerp(YT, YR, t)+.022*math.sin(math.pi*t)
+def tail_x(f): return TX-TK*abs(f)**2.2
+def ry(x): t = max(0, min(1, (x-1.08)/(TX-TK-1.08))); return lerp(YT, YR, t)+.022*math.sin(math.pi*t)
 def roof_p(x, f): return (x, f*ry(x), roof(x)-.050*abs(f)**2.4)
 def screen(f, v, back=False):
     if back: a = (back_x(f*YD_), f*YD_, deck_z(back_x(f*YD_), f*YD_)+.004); b = roof_p(tail_x(f), f)
@@ -246,7 +280,7 @@ def screen(f, v, back=False):
     k = (.030 if back else .042)*4*v*(1-v)*(1-.55*f*f); return tuple(lerp(a[i], b[i], v)+k*((.45 if back else -.52), 0, .85)[i] for i in range(3))
 W_ = [0, .035, .12, .24, .36, .48, .60, .72, .84, .965, 1]; U_ = [-1, -.968, -.88, -.76, -.62, -.47, -.31, -.15, 0, .15, .31, .47, .62, .76, .88, .968, 1]
 def at_x(x): return min(range(NA+1), key=lambda i: abs(ARC[i][0]-x))
-IA, IC = at_x(1.02), at_x(2.115)             # where the roof begins and ends above the windows
+IA, IC = at_x(1.02), at_x(HX)             # where the roof begins and ends above the windows
 def upper(i):
     """The edge of windshield, roof and rear glass that belongs to a point of the window line"""
     if i <= IA: return screen(1, i/IA)
@@ -259,15 +293,16 @@ def over(i, n=6):
 def shell():
     s = Soup(); rows = [[roof_p(lerp(head_x(f), tail_x(f), t), f) for f in FR_] for t in frange(0, 1, 14)]; grid(s, rows, PA); s.to('shell', solid=.012, face_dir=(0,0,1), smooth=True)
     for back in (0, 1):
-        s = Soup(); rows = [[screen(f, v, back) for f in U_] for v in W_]; n = len(U_)-2; grid(s, rows, lambda i, j: BK if i in (0, len(W_)-2) or j in (0, n) else GL); s.to('shell', face_dir=(1 if back else -1,0,.6), smooth=True)
+        s = Soup(); rows = [[screen(f, v, back) for f in U_] for v in W_]; n = len(U_)-2; grid(s, rows, lambda i, j: BK if i in (0, len(W_)-2) or j in (0, n) else GL); s.to('trunk' if back and BODY == 'wagon' else 'shell', face_dir=(1 if back else -1,0,.6), smooth=True)
     for sd, n in SIDES:
         s = Soup(); X = xs(D0, WB-RL-.0001, .10); grid(s, mir([[Col(x=x).at(z) for z in (SILL, .27, DOOR_LO)] for x in X], sd), PA); quarter(s, sd)
         grid(s, mir([over(i) for i in range(NA+1)], sd), PA)                                                                            # both pillars and the edge of the roof
-        t0 = over(NA); low = [Col(x=x) for x in frange(2.500, 3.02, len(t0)-1)]; low = [c.at(c.h) for c in low]; grid(s, mir([[a, tuple((a[k]+b[k])/2+(0, .004, .002)[k] for k in range(3)), b] for a, b in zip(low, t0)], sd), PA)      # its foot, down to the shoulder
+        t0 = over(NA); low = [Col(x=x) for x in frange(FOOT0, FOOT1, len(t0)-1)]; low = [c.at(c.h) for c in low]; grid(s, mir([[a, tuple((a[k]+b[k])/2+(0, .004, .002)[k] for k in range(3)), b] for a, b in zip(low, t0)], sd), PA)      # its foot, down to the shoulder
         P = [Col(x=x) for x in xs(D0-GAP, .60, .03)]; e0 = screen(1, 0); grid(s, mir([[c.at(c.h), tuple(lerp(edge_at(c.X)[k], e0[k], smooth(D0, .60, c.X)) for k in range(3))] for c in P], sd), PA)              # beside the hood, up to the pillar
         P = [Col(x=x) for x in frange(.560, .75, 5)]
         s.to('shell', solid=.005, face_dir=(0,sd,.2), smooth=True); lamp_rear(sd); seams(sd)
-        s = Soup(); grid(s, mir([[(D1+x, side_y(D1, lerp(belt(D1), 1.29, v))-.030, lerp(belt(D1), 1.29, v)) for x in (-.045, .045)] for v in (0, .33, .66, 1)], sd), BK); grid(s, mir([[(D1+x, Col(x=D1).at(z)[1]-.062, z) for x in (-.06, .06)] for z in (DOOR_LO, .5, .7, belt(D1))], sd), PB); s.to('shell', solid=.02, face_dir=(0,sd,0))
+        if BODY in ('coupe', 'wagon'): window('shell', False, sd, D1+GAP if BODY == 'coupe' else D2+GAP)
+        s = Soup(); grid(s, mir([[(D1+x, side_y(D1, lerp(belt(D1), min(1.29, TOP(D1)-.012), v))-.030, lerp(belt(D1), min(1.29, TOP(D1)-.012), v)) for x in (-.045, .045)] for v in (0, .33, .66, 1)], sd), BK); grid(s, mir([[(D1+x, Col(x=D1).at(z)[1]-.062, z) for x in (-.06, .06)] for z in (DOOR_LO, .5, .7, belt(D1))], sd), PB); s.to('shell', solid=.02, face_dir=(0,sd,0))
     s = Soup(); grid(s, [[(cowl_x(f*YB)-.045+d, f*YB, hood_z(cowl_x(f*YB)-.045+d, f*.69)-(.010 if d < .03 else .001)) for f in FR_] for d in (0, .025, .046)], BK)
     grid(s, [[(back_x(f*YD_)+d, f*YD_*(1+.02*d/.04), deck_z(back_x(f*YD_)+d, f*YD_)-(.008 if d > .01 else -.003)) for f in FR_] for d in (-.002, .022, .044)], BK)
     for y0, y1 in ((-.02, -.60), (.52, -.04)):                                                                                             # wipers, lying along the foot of the glass
@@ -276,22 +311,37 @@ def shell():
 def structure():
     """What the panels hang on: floor, aprons, firewall, trunk"""
     s = Soup(); f = .24; w = .70
-    s.box((.44,-w,f), (2.02,w,f+.02), PB); s.box((2.02,-w,f), (2.08,w,.42), PB); s.box((2.02,-w,.40), (2.47,w,.42), PB); s.box((2.47,-.62,.40), (2.52,.62,.90), PB); s.box((2.52,-.50,.36), (3.68,.50,.38), PB); s.box((.47,-.15,f), (2.04,.15,.40), PB)                    # floor, seat pan, trunk
-    s.box((.40,-.72,f), (.46,.72,.86), PB); s.box((3.65,-.60,.36), (3.69,.60,.60), PB); s.box((2.47,-.60,.90), (2.95,.60,.925), INT); s.box((-.70,-.56,.62), (-.62,.56,.665), PB); s.box((-.70,-.52,.24), (-.63,.52,.30), PB)
+    if BODY == 'ute': return structure_ute(s, f, w)
+    s.box((.44,-w,f), (2.02,w,f+.02), PB); s.box((2.02,-w,f), (2.08,w,.42), PB); s.box((2.02,-w,.40), (2.47,w,.42), PB); (s.box((2.47,-.62,.40), (2.52,.62,.90), PB) if BODY != 'wagon' else None); s.box((2.52,-.50,.36), (3.68+DT,.50,.38), PB); s.box((.47,-.15,f), (2.04,.15,.40), PB)                    # floor, seat pan, trunk
+    s.box((.40,-.72,f), (.46,.72,.86), PB); s.box((3.65+DT,-.60,.36), (3.69+DT,.60,.60), PB); (s.box((2.47,-.60,.90), (2.95,.60,.925), INT) if BODY != 'wagon' else s.box((2.47,-.62,.38), (3.68,.62,.52), INT)); s.box((-.70,-.56,.62), (-.62,.56,.665), PB); s.box((-.70,-.52,.24), (-.63,.52,.30), PB)
+    sides(s)
+def structure_ute(s, f, w):
+    s.box((.44,-w,f), (2.04,w,f+.02), PB); s.box((2.04,-w,f), (2.07,w,1.0), PB); s.box((.47,-.15,f), (2.04,.15,.40), PB); s.box((.40,-.72,f), (.46,.72,.86), PB); s.box((-.70,-.56,.62), (-.62,.56,.665), PB); s.box((-.70,-.52,.24), (-.63,.52,.30), PB); [s.box((2.07, sd*.36, .30), (3.68, sd*.44, .42), PB) for sd in (-1, 1)]; sides(s); bed()
+def sides(s):
     for sd in (-1, 1):
         s.box((-.70, sd*.52, .24), (-.62, sd*.60, .645), PB); s.box((-.62, sd*.56, .58), (.42, sd*.60, .72), PB); s.box((-.62, sd*.42, .26), (.47, sd*.50, .36), PB); s.box((.48, sd*.70, .22), (2.30, sd*.77, .34), PB)
         P = [(-.392,.25), (-.385,.45), (-.27,.66), (0,.755), (.27,.66), (.385,.45), (.392,.25)]; s.add([(x, sd*y, z) for y in (.60, .845) for x, z in P], [(i, i+1, 7+i+1, 7+i) for i in range(6)]+[(0,1,2,4,5,6)], BK)
         s.tube([(0, sd*.60, .55), (0, sd*.56, .80)], [.13, .11], 16, PB); P = [(WB+x, z) for x, z in P]; s.add([(x, sd*y, z) for y in (.52, .845) for x, z in P], [(i, i+1, 7+i+1, 7+i) for i in range(6)]+[tuple(range(7))], BK)
-        s.box((2.52, sd*.50, .36), (3.68, sd*.54, .88), PB)
+        (s.box((2.52, sd*.50, .36), (3.68+DT, sd*.54, .88), PB) if BODY != 'ute' and BODY != 'wagon' else grid(s, mir([[(x, Col(x=x).at(z)[1]-.075, z) for z in (lerp(max(.50, ring(x)+.03), belt(x)-.005, t) for t in (0, .5, 1))] for x in xs(2.47, 3.62, .06)], sd), INT) if BODY == 'wagon' else None)
     s.to('shell')
 
 # ---------------------------------------------------------------- wheels
+def spokes5(s):
+    """An alloy wheel: five split spokes that swell towards the rim"""
+    for k in range(5):
+        a = 2*math.pi*(k+.25)/5
+        for side in (-1, 1):
+            q = []
+            for r, off, w, y in ((.040, .030, .022, .078), (.105, .034, .015, .086), (.160, .046, .015, .094), (.196, .062, .019, .088)):
+                c, d = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a))); p = c*r+d*(off*side); q += [p-d*w+V((0,y-.034,0)), p-d*w*.62+V((0,y,0)), p+d*w*.62+V((0,y,0)), p+d*w+V((0,y-.034,0))]
+            s.add(q, [(i*4+j, i*4+j+1, i*4+j+5, i*4+j+4) for i in range(3) for j in range(3)], WH)
 def wheel(sd=1):
     """205/65 R15 with a cover, seven spokes. Outside towards +y"""
     s = Soup(); prof = [(-.095,.205), (-.103,.235), (-.100,.290), (-.080,.316), (-.040,R), (.040,R), (.080,.316), (.100,.290), (.103,.235), (.095,.205)]; n = 28
     v = [(r*math.cos(t), y, r*math.sin(t)) for y, r in prof for t in (2*math.pi*i/n for i in range(n))]; s.add(v, [(k*n+i, k*n+(i+1)%n, (k+1)*n+(i+1)%n, (k+1)*n+i) for k in range(len(prof)-1) for i in range(n)], RB); s.to('wheel', smooth=True)
     s = Soup(); prof = [(.098,.206), (.090,.196), (.060,.188), (-.095,.195)]; v = [(r*math.cos(t), y, r*math.sin(t)) for y, r in prof for t in (2*math.pi*i/n for i in range(n))]; s.add(v, [(k*n+i, k*n+(i+1)%n, (k+1)*n+(i+1)%n, (k+1)*n+i) for k in range(3) for i in range(n)], WH); s.tube([(0,.045,0),(0,.050,0)], .19, n, BK)
-    for k in range(7):
+    if BODY == 'coupe': spokes5(s)
+    for k in range(7 if BODY != 'coupe' else 0):
         a = 2*math.pi*k/7; c, d = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a))); P = [(.045, .034, .088), (.11, .030, .092), (.190, .048, .084)]; q = []
         for r, w, y in P: q += [c*r-d*w+V((0,y-.022,0)), c*r-d*w*.72+V((0,y,0)), c*r+d*w*.72+V((0,y,0)), c*r+d*w+V((0,y-.022,0))]
         s.add(q, [(i*4+j, i*4+j+1, i*4+j+5, i*4+j+4) for i in range(2) for j in range(3)], WH)
@@ -319,5 +369,5 @@ def one_shine(reach=.008):
         me.normals_split_custom_set([tuple(v) for v in new])
 def build():
     hood_part(); nose(); bumper(True); bumper(False); trunk(); shell(); wheel()
-    for sd, n in SIDES: fender(sd, n); door('F', sd, n); door('R', sd, n)
+    for sd, n in SIDES: fender(sd, n); door('F', sd, n); FOUR and door('R', sd, n)
     one_shine(); return parts
