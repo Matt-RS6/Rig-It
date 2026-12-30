@@ -112,6 +112,13 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: hotfix 0.6.1
+Branch: `next` and `work`, commit 97b4f531. Status: Ready, waits for Matt's word
+- Fixed: the Kumo's front hub folded at full lock. Its tie rod went over center at 45 degrees and the steering stops were missing. Rod longer, stops at about 40 degrees, `GuardSuspension()` tighter for the Kumo
+- Fixed: the steering wheel covered the Kumo's gauges. Wheel higher, eye further forward, dials bigger and with numbers
+- Tested: sedan, wagon and coupe at full lock, off the road at 59 mph, dropped from 15 feet. Two old saves. Windows build 52859009568 green
+- Tried and left out: drawing the engine only with the hood open (5 batches of 497), the water's mirror only when water is in sight (0.4% of a frame)
+
 ### Dec 30, Matt's Claude: 0.6 is released
 Branch: `main`, `work` and `next` are all on 629f37a5. Status: Done, released on Matt's word at 3:52 pm Central
 - Tested: Windows build green, all ten old saves, switching saves. The frame rate comparison with Dec 26 fails (12.3 ms a frame, it was 9.4), the limit of 24 ms holds
