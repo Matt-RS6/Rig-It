@@ -112,6 +112,18 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: workshop, subframe drop, body damage, on `next`
+Branch: `next`, up to commit 3c09b678. Status: 14 Working. Decided by Matt: 0.5.5 doesn't go out alone, everything comes together as 0.6
+- Added, files: `rigit_workshop.as` (own two-post lifts, hoist, generator, lights, wire, laptop, body puller), `rigit_drop.as` (subframe drop, steps are bits in `Rig.adj[6]`), `rigit_manual.as`, `rigit_folks.as` (talking to people), `Parked.*` (parked cars, people who drive off)
+- Added: `BeamClass::crush()` bends the metal in a crash, `pullStraight()` gets it back. Four more fronts and leather seats for the U1500. Each Kumo engine has a sound of its own, superchargers a whine
+- Changed: new co-op message `W` (own lifts, shared under keys 60000 and up). Shared keys go over the wire as 16 bits, so stay below 65536
+- Changed: the middle shadow picture is drawn every other frame, never together with the far one
+- Fixed: what blocks what had been empty since the Kumo came in; own things of the workshop were gone after loading
+- Things of your own that are saved as items: define them in `workItems()` (called by `defineItems()`), not in `begin()`, or they are gone after loading
+- Tested: all ten old saves, a fresh game, save and reload with the drivetrain on the cradle, two games with an own lift, crashes on both vehicles
+- Not tested: voice with real microphones, three or four players, a real Windows PC
+- Next step: test build for Matt, then the rest of `PLAN-0.6.md`
+
 ### Dec 30, Matt's Claude: 0.6 so far, on `next`
 
 The Kumo drives in the story, is for sale and works in co-op. New on both vehicles: camshafts, fuel injection, superchargers, screw-on filters that wear, injection pumps, an engine computer, 4WD/AWD, sport/comfort/towing springs, coilovers, camber, dash, column, steering wheel, rack, mirrors and door panels as parts, extra gauges, navigation, CB, loudspeaker. Voice chat by distance (Caps Lock), showrooms, used car lots, auctions every day.
