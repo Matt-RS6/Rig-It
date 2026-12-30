@@ -32,7 +32,7 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const char* const GROUP = "RigItItemsRG";
+static const char* const PARK_GROUP = "RigItItemsRG";
 static const float SEEN = 210.f, GONE = 250.f, TOUCH = 42.f, LEAVE = 60.f, HIGH = 26.f;
 static const size_t SOLID_MAX = 26;
 struct ParkedModel { const char* name; float l, h, w, share; };
@@ -106,7 +106,7 @@ void Parked::Pose(Place const& p, Vector3& centre, Quaternion& q) const
 /// The mesh of the traffic, as it is seen from afar: its corners, to be put down many times over
 bool Parked::LoadShape(int model)
 {
-    Shape& s = m_shapes[model]; if (s.ok) return true; MeshPtr m = MeshManager::getSingleton().load(std::string("rigit_car_") + CARS[model].name + ".mesh", GROUP); s.mid = m->getBounds().getCenter();
+    Shape& s = m_shapes[model]; if (s.ok) return true; MeshPtr m = MeshManager::getSingleton().load(std::string("rigit_car_") + CARS[model].name + ".mesh", PARK_GROUP); s.mid = m->getBounds().getCenter();
     for (unsigned short k = 0; k < m->getNumSubMeshes(); k++)
     {
         SubMesh* sm = m->getSubMesh(k); if (sm->useSharedVertices) continue; const bool paint = sm->getMaterialName().find("paint") != std::string::npos; VertexData* vd = sm->vertexData; const unsigned base = (unsigned)(s.v.size() / 8);
@@ -148,7 +148,7 @@ void Parked::Build(Cell& c)
 {
     c.stale = false; SceneManager* sm = App::GetGfxScene()->GetSceneManager(); if (c.ent) { c.node->detachAllObjects(); sm->destroyEntity(c.ent); c.ent = nullptr; } if (c.mesh) { MeshManager::getSingleton().remove(c.mesh->getHandle()); c.mesh.reset(); }
     size_t nv = 0, ni = 0; for (unsigned k : c.places) if (m_places[k].full && this->LoadShape(m_places[k].model)) { nv += m_shapes[m_places[k].model].v.size() / 8; ni += m_shapes[m_places[k].model].i.size(); } if (nv == 0) return;
-    const std::string name = "rigit_parked_" + TOSTRING(m_serial++); c.mesh = MeshManager::getSingleton().createManual(name, GROUP); SubMesh* sub = c.mesh->createSubMesh(); sub->useSharedVertices = false; sub->vertexData = new VertexData(); sub->vertexData->vertexCount = nv;
+    const std::string name = "rigit_parked_" + TOSTRING(m_serial++); c.mesh = MeshManager::getSingleton().createManual(name, PARK_GROUP); SubMesh* sub = c.mesh->createSubMesh(); sub->useSharedVertices = false; sub->vertexData = new VertexData(); sub->vertexData->vertexCount = nv;
     VertexDeclaration* decl = sub->vertexData->vertexDeclaration; decl->addElement(0, 0, VET_FLOAT3, VES_POSITION); decl->addElement(0, 12, VET_FLOAT3, VES_NORMAL); decl->addElement(0, 24, VET_FLOAT2, VES_TEXTURE_COORDINATES, 0);
     std::vector<float> v; v.reserve(nv * 8); std::vector<unsigned> idx; idx.reserve(ni); AxisAlignedBox box;
     for (unsigned k : c.places)
@@ -160,8 +160,8 @@ void Parked::Build(Cell& c)
     HardwareVertexBufferSharedPtr vb = HardwareBufferManager::getSingleton().createVertexBuffer(32, nv, HardwareBuffer::HBU_STATIC_WRITE_ONLY); vb->writeData(0, nv * 32, v.data(), true); sub->vertexData->vertexBufferBinding->setBinding(0, vb);
     const bool wide = nv > 65535; HardwareIndexBufferSharedPtr ib = HardwareBufferManager::getSingleton().createIndexBuffer(wide ? HardwareIndexBuffer::IT_32BIT : HardwareIndexBuffer::IT_16BIT, idx.size(), HardwareBuffer::HBU_STATIC_WRITE_ONLY);
     if (wide) ib->writeData(0, idx.size() * 4, idx.data(), true); else { std::vector<unsigned short> small_(idx.begin(), idx.end()); ib->writeData(0, small_.size() * 2, small_.data(), true); }
-    sub->indexData->indexBuffer = ib; sub->indexData->indexCount = idx.size(); sub->setMaterialName("rigit_parked", GROUP); c.mesh->_setBounds(box); c.mesh->_setBoundingSphereRadius(box.getHalfSize().length() + box.getCenter().length()); c.mesh->load();
-    c.ent = sm->createEntity(name, name, GROUP); c.ent->setRenderingDistance(GONE + 60.f); c.ent->setVisibilityFlags(NEAR_SHADOW); if (!c.node) c.node = sm->getRootSceneNode()->createChildSceneNode(c.mid); c.node->attachObject(c.ent);
+    sub->indexData->indexBuffer = ib; sub->indexData->indexCount = idx.size(); sub->setMaterialName("rigit_parked", PARK_GROUP); c.mesh->_setBounds(box); c.mesh->_setBoundingSphereRadius(box.getHalfSize().length() + box.getCenter().length()); c.mesh->load();
+    c.ent = sm->createEntity(name, name, PARK_GROUP); c.ent->setRenderingDistance(GONE + 60.f); c.ent->setVisibilityFlags(NEAR_SHADOW); if (!c.node) c.node = sm->getRootSceneNode()->createChildSceneNode(c.mid); c.node->attachObject(c.ent);
 }
 
 /// It is not parked there any more
@@ -202,7 +202,7 @@ void Parked::Update(ActorPtrVec& actors, float dt)
             // somebody else is there already: a vehicle that was put down, or the car a friend saw driving off
             bool taken = traffic.CarAt(p.at, 2.4f); for (ActorPtr& a : actors) if (!taken && a->ar_num_nodes > 0 && a->ar_state != ActorState::DISPOSED) { const Vector3 q = a->getPosition(); taken = Flat(q, p.at) < (p.body ? 1.6f : 3.4f) && std::abs(q.y - p.at.y) < 3.f; }
             if (taken) { if (p.body && !p.body->isRemoved()) items.Remove(p.body->getId()); this->Vacate(n.second); continue; }
-            if (p.body) continue; Vector3 at; Quaternion q; this->Pose(p, at, q); LooseItemPtr it = items.Spawn(std::string("car_") + CARS[p.model].name, p.at, 0.f); if (!it) continue; it->carryTo(at, q); it->setMaterial(0, "rigit_car_paint_" + TOSTRING((int)p.col), GROUP); it->rest(); it->setVisible(false); p.body = it; p.body_at = it->getPosition(); m_solid.push_back(n.second);
+            if (p.body) continue; Vector3 at; Quaternion q; this->Pose(p, at, q); LooseItemPtr it = items.Spawn(std::string("car_") + CARS[p.model].name, p.at, 0.f); if (!it) continue; it->carryTo(at, q); it->setMaterial(0, "rigit_car_paint_" + TOSTRING((int)p.col), PARK_GROUP); it->rest(); it->setVisible(false); p.body = it; p.body_at = it->getPosition(); m_solid.push_back(n.second);
         }
     }
     int built = 0; m_shown = 0; for (int key : m_open) { Cell& c = m_cells[key]; if (c.stale && built < 1) { try { this->Build(c); } catch (Exception& e) { LOG("[RigIt|Parked] " + e.getDescription()); } built++; } if (c.ent) m_shown++; }
