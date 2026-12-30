@@ -28,7 +28,7 @@ def curve(pts):
 hood = curve([(-.885,.726),(-.82,.768),(-.68,.822),(-.48,.873),(-.22,.917),(.05,.948),(.30,.972),(.60,.990)])
 deck = curve([(2.85,1.020),(3.05,1.008),(3.25,.998),(3.50,.992),(3.68,.993),(3.80,.993)])
 belt = curve([(.40,.888),(.60,.895),(1.10,.909),(1.60,.923),(2.10,.938),(2.55,.955),(2.90,.970),(3.30,.975)])
-roof = curve([(1.08,1.372),(1.30,1.392),(1.62,1.403),(1.95,1.396),(2.22,1.372),(2.44,1.334)])
+roof = curve([(.94,1.342),(1.08,1.374),(1.30,1.393),(1.62,1.403),(1.95,1.396),(2.22,1.372),(2.44,1.334)])
 EF, ER, PF, PR = .54, .30, 2.9, 3.2          # how far back the corners reach, and how square they are
 def plan(x):
     """Half the width at x, where it is widest"""
@@ -74,9 +74,9 @@ def arch(cx, r=AR):
 # ---- hood and trunk lid: where they meet the fenders
 hood_y = curve([(-.80,.520),(-.5,.580),(-.1,.630),(.25,.662),(.60,.680)]); deck_y = curve([(2.86,.590),(3.05,.630),(3.40,.655),(3.72,.655)])
 # ---- glass and roof
-def cowl_x(y): return .335+.255*(abs(y)/.70)**2.2                          # the windshield begins here: it comes far out over the hood in the middle
+def cowl_x(y): return .335+.262*(abs(y)/.755)**2.2                          # the windshield begins here: it comes far out over the hood in the middle
 def back_x(y): return 3.085-.125*(abs(y)/.62)**2.2
-YB, YT, YR, YD_ = .705, .548, .528, .622      # half its width at the bottom and the top; the rear glass, top and bottom
+YB, YT, YR, YD_ = .757, .592, .548, .640      # half its width at the bottom and the top; the rear glass, top and bottom
 def bump_r(x): return BUMP_R                 # the top of the rear bumper: level
 def foot_r(x): return lerp(.262, .332, max(0, min(1, (x-3.02)/.80)))        # its bottom climbs towards the back
 def foot_f(x): return .232
@@ -85,3 +85,5 @@ TOP = curve([(.560,.899),(.700,1.031),(.850,1.155),(1.000,1.225),(1.150,1.262),(
 def side_y(x, z):
     """The side of the cabin above the belt line, leaning in"""
     t = (z-belt(x))/(1.30-belt(x)); return lerp(plan(x)-.058, .628, t)+.022*math.sin(math.pi*max(0, min(1, t)))
+LAMP0 = BUMP_F+.008                          # lamps and grille: one band, the same line along the bottom and along the top
+def lamp_top(x): return BUMP_F+.114-.012*smooth(-.75, -.50, x)

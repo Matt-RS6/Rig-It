@@ -82,19 +82,17 @@ def band(C, za, zb, n, more=lambda t: 0.):
     return [[c.at(lerp(za, zb(c) if callable(zb) else zb, t), more(t)) for t in frange(0, 1, n)] for c in C]
 def top_z(c): return c.h
 def nose():
-    # what is between the lamps: the frame of the grille, painted
-    s = Soup(); Y = [-.335, -.30, -.15, 0, .15, .30, .335]; C = [Col(y=y) for y in Y]; rows = band(C, BUMP_F, top_z, 5); g = lambda i, j: PA if i in (0, 5) or j in (0, 4) else None; grid(s, rows, g); s.to('nose', solid=.012, face_dir=(-1,0,.3))
-    s = Soup(); C = [Col(y=y) for y in (-.30, -.15, 0, .15, .30)]; grid(s, band(C, BUMP_F+.005, lambda c: c.h-.008, 2, lambda t: .035), BK)
-    for k in (.30, .50, .70):                # three bars, and a chrome frame
-        P = [c.at(lerp(BUMP_F, c.h, k), .012) for c in C]; [s.beam(a, b, .020, .007, m=BK if k != .5 else BK) for a, b in zip(P, P[1:])]
-    s.to('nose')
-    s = Soup()
-    for k in (.20, .80):
-        P = [c.at(lerp(BUMP_F, c.h, k), -.003) for c in [Col(y=y) for y in (-.305, -.15, 0, .15, .305)]]; s.tube(P, .0065, 6, CH)
-    for y in (-.305, .305): c = Col(y=y); s.tube([c.at(lerp(BUMP_F, c.h, k), -.003) for k in (.20, .50, .80)], .0065, 6, CH)
-    emblem(s, Col(y=0).at(lerp(BUMP_F, Col(y=0).h, .50), -.004), (-1,0,.25), .030); s.to('nose', smooth=True)
+    # the grille, in line with the lamps; round it the sheet metal goes on
+    Y = [-.335, -.318, -.300, -.225, -.15, -.075, 0, .075, .15, .225, .300, .318, .335]; C = [Col(y=y) for y in Y]; ztop = lambda c: lamp_top(c.X)
+    s = Soup(); rows = [[c.at(z) for z in (BUMP_F, LAMP0, lerp(LAMP0, ztop(c), .5), ztop(c), *[lerp(ztop(c)+.002, c.h, t) for t in frange(0, 1, 4)])] for c in C]; grid(s, rows, lambda i, j: PA if j in (0, 3, 4, 5, 6, 7) or i in (0, 1, 10, 11) else None); s.to('nose', solid=.010, face_dir=(-1,0,.3), smooth=True)
+    C = [Col(y=y) for y in Y[2:-2]]; at = lambda c, k, d: c.at(lerp(LAMP0, ztop(c), k), d); s = Soup(); grid(s, [[at(c, k, .035) for k in (-.02, .5, 1.02)] for c in C], BK)
+    for k in (.27, .50, .73): P = [at(c, k, .010) for c in C]; [s.beam(a, b, .022, .006, m=BK) for a, b in zip(P, P[1:])]
+    s.to('nose'); s = Soup()
+    for k in (.035, .965): s.tube([at(c, k, -.002) for c in C], .0055, 6, CH)
+    for c in (C[0], C[-1]): s.tube([at(c, k, -.002) for k in (.035, .35, .65, .965)], .0055, 6, CH)
+    emblem(s, at(Col(y=0), .50, -.004), (-1,0,.25), .028); s.to('nose', smooth=True)
     for sd, n in SIDES:
-        ys = [.335, .37, .42, .47, .52, .57, .62, .66, .70, .73]; C = [Col(y=y) for y in ys]; C += [Col(x=x) for x in (-.70, -.675, -.65, -.625, -.60, -.575, -.55, -.525, XL) if plan(x) > .735]; C.sort(key=lambda c: (c.X, c.Y)); z0, z1 = BUMP_F+.008, lambda c: BUMP_F+.112-.012*smooth(-.75, -.50, c.X)
+        ys = [.335, .37, .42, .47, .52, .57, .62, .66, .70, .73]; C = [Col(y=y) for y in ys]; C += [Col(x=x) for x in (-.70, -.675, -.65, -.625, -.60, -.575, -.55, -.525, XL) if plan(x) > .735]; C.sort(key=lambda c: (c.X, c.Y)); z0, z1 = LAMP0, lambda c: lamp_top(c.X)
         bulge = lambda t: -.004*math.sin(math.pi*t); s = Soup(); grid(s, mir(band(C, z0, z1, 8, bulge), sd), LN); s.to('nose', smooth=True, face_dir=(-1,sd*.5,0))
         deep = lambda t: .012+.040*math.sin(math.pi*min(1, max(0, t)))**.5; s = Soup(); rows = band(C, z0, z1, 6, deep); k = len(C)-1; side_ = [i for i, c in enumerate(C) if c.X > -.70]; first = k-4
         grid(s, mir(rows, sd), lambda i, j: AM if i >= first else 'shine'); s.to('nose', smooth=True, face_dir=(-1,sd*.5,0))
@@ -238,9 +236,9 @@ def lamp_rear(sd):
 
 # ---------------------------------------------------------------- glass and roof
 FR_ = [-1, -.96, -.88, -.76, -.62, -.47, -.31, -.15, 0, .15, .31, .47, .62, .76, .88, .96, 1]
-def head_x(f): return 1.085+.085*abs(f)**2.2
+def head_x(f): return .985+.095*abs(f)**2.2
 def tail_x(f): return 2.430-.080*abs(f)**2.2
-def ry(x): t = max(0, min(1, (x-1.17)/1.18)); return lerp(YT, YR, t)+.022*math.sin(math.pi*t)
+def ry(x): t = max(0, min(1, (x-1.08)/1.27)); return lerp(YT, YR, t)+.022*math.sin(math.pi*t)
 def roof_p(x, f): return (x, f*ry(x), roof(x)-.050*abs(f)**2.4)
 def screen(f, v, back=False):
     if back: a = (back_x(f*YD_), f*YD_, deck_z(back_x(f*YD_), f*YD_)+.004); b = roof_p(tail_x(f), f)
@@ -248,7 +246,7 @@ def screen(f, v, back=False):
     k = (.030 if back else .042)*4*v*(1-v)*(1-.55*f*f); return tuple(lerp(a[i], b[i], v)+k*((.45 if back else -.52), 0, .85)[i] for i in range(3))
 W_ = [0, .035, .12, .24, .36, .48, .60, .72, .84, .965, 1]; U_ = [-1, -.968, -.88, -.76, -.62, -.47, -.31, -.15, 0, .15, .31, .47, .62, .76, .88, .968, 1]
 def at_x(x): return min(range(NA+1), key=lambda i: abs(ARC[i][0]-x))
-IA, IC = at_x(1.095), at_x(2.115)             # where the roof begins and ends above the windows
+IA, IC = at_x(1.02), at_x(2.115)             # where the roof begins and ends above the windows
 def upper(i):
     """The edge of windshield, roof and rear glass that belongs to a point of the window line"""
     if i <= IA: return screen(1, i/IA)
@@ -270,7 +268,7 @@ def shell():
         P = [Col(x=x) for x in frange(.560, .75, 5)]
         s.to('shell', solid=.005, face_dir=(0,sd,.2), smooth=True); lamp_rear(sd); seams(sd)
         s = Soup(); grid(s, mir([[(D1+x, side_y(D1, lerp(belt(D1), 1.29, v))-.030, lerp(belt(D1), 1.29, v)) for x in (-.045, .045)] for v in (0, .33, .66, 1)], sd), BK); grid(s, mir([[(D1+x, Col(x=D1).at(z)[1]-.062, z) for x in (-.06, .06)] for z in (DOOR_LO, .5, .7, belt(D1))], sd), PB); s.to('shell', solid=.02, face_dir=(0,sd,0))
-    s = Soup(); grid(s, [[(cowl_x(f*.70)-.045+d, f*.70, hood_z(cowl_x(f*.70)-.045+d, f*.70)-(.010 if d < .03 else .001)) for f in FR_] for d in (0, .025, .046)], BK)
+    s = Soup(); grid(s, [[(cowl_x(f*YB)-.045+d, f*YB, hood_z(cowl_x(f*YB)-.045+d, f*.69)-(.010 if d < .03 else .001)) for f in FR_] for d in (0, .025, .046)], BK)
     grid(s, [[(back_x(f*YD_)+d, f*YD_*(1+.02*d/.04), deck_z(back_x(f*YD_)+d, f*YD_)-(.008 if d > .01 else -.003)) for f in FR_] for d in (-.002, .022, .044)], BK)
     for y0, y1 in ((-.02, -.60), (.52, -.04)):                                                                                             # wipers, lying along the foot of the glass
         P = [V(screen(lerp(y0, y1, t)/YB, .030+.045*t))+V((-.012, 0, .010)) for t in frange(0, 1, 8)]; [s.beam(p, q, .008, .010, m=BK) for p, q in zip(P, P[1:])]; a = V(screen(y0/YB, 0))+V((-.02, 0, .010)); s.beam(a, P[4]+V((-.004,0,.008)), .012, .008, m=BK)
