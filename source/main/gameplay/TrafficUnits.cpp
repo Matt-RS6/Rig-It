@@ -59,7 +59,7 @@ bool Traffic::UnitSees(int id, Vector3 const& at) const
 float Traffic::LimitAt(Vector3 const& at) const { Vector3 p, d; unsigned l; float s; const float far_ = this->NearestLane(at, p, d, l, s); return far_ < 0.f || far_ > 12.f ? 0.f : (float)m_lanes[l].speed; }
 
 /// The quickest way over the lanes. Who drives in the wrong one of two may still turn from it: he makes room for himself
-bool Traffic::Plan(unsigned from, unsigned to, std::deque<unsigned>& way) const
+bool Traffic::Plan(unsigned from, unsigned to, std::deque<unsigned>& way, bool over) const
 {
     std::vector<float> best(m_lanes.size(), 1e9f); std::vector<int> back(m_lanes.size(), -1); std::priority_queue<std::pair<float, unsigned>, std::vector<std::pair<float, unsigned>>, std::greater<std::pair<float, unsigned>>> q;
     best[from] = 0.f; q.push({ 0.f, from }); int seen = 0;
@@ -68,7 +68,7 @@ bool Traffic::Plan(unsigned from, unsigned to, std::deque<unsigned>& way) const
         const std::pair<float, unsigned> e = q.top(); q.pop(); if (e.first > best[e.second]) continue; if (e.second == to) break; if (++seen > 40000) return false; const Lane& l = m_lanes[e.second];
         for (int side = -1; side < 2; side++)
         {
-            const int k = side < 0 ? (int)e.second : l.side[side]; if (k < 0) continue; const float extra = side < 0 ? 0.f : 1.5f;
+            const int k = side < 0 ? (int)e.second : over ? l.side[side] : -1; if (k < 0) continue; const float extra = side < 0 ? 0.f : 1.5f;
             for (unsigned n : m_lanes[k].next) { const float t = e.first + extra + m_lanes[n].length / std::max(8.f, m_lanes[n].speed * MPH) + (m_lanes[n].control ? 2.f : 0.f); if (t < best[n]) { best[n] = t; back[n] = (int)e.second; q.push({ t, n }); } }
         }
     }
@@ -271,6 +271,62 @@ void Traffic::PullOut(Car& c, int index, float dt)
     const float v = c.v; c.roam = false; c.order = 0; c.path.clear(); c.path_at = 0; c.stood = c.wait = 0.f; this->GetOver(c, w); m_told[0]--; c.v = v; if (std::getenv("RIGIT_ERRANDS")) LOG("[RigIt|Parked] on the road");
 }
 
+// ---------------------------------------------------------------- and the other way round: somebody comes home
+
+bool Traffic::LanePoint(unsigned lane, float s, Vector3& p, Vector3& dir) const
+{
+    if (lane >= m_lanes.size() || s < 0.f) return false; Lane const& l = m_lanes[lane];
+    for (size_t i = 0; i + 1 < l.p.size(); i++) { const Vector3 u = l.p[i + 1] - l.p[i]; const float n = u.length(); if (n < .01f) continue; if (s <= n) { dir = u / n; p = l.p[i] + dir * s; return true; } s -= n; } return false;
+}
+
+int Traffic::Visitor(unsigned lane, float s, std::string& model, int& colour) const
+{
+    Car const* best = nullptr; float cost = 1e9f; Vector3 goal, dir; if (!this->LanePoint(lane, s, goal, dir)) return 0;
+    for (Car const& c : m_cars)
+    {
+        if (c.role || c.net >= 0 || c.gone || c.crashed >= 0.f || c.roam || c.order || c.visit || c.passing || c.changing || !c.body || c.at >= (int)c.way.size() || !Common(c.shape)) continue;
+        Piece const& on = c.way[c.at]; if (on.lane >= 0 && m_lanes[on.lane].ends) continue; if (on.lane < 0 || on.length - c.s < 25.f) { if (on.lane != (int)lane) continue; } const float d = Flat(c.pos, goal); if (d < 45.f || d > 260.f) continue;
+        float trip; if (on.lane == (int)lane && s > c.s) { trip = s - c.s; if (trip < 45.f) continue; } else { std::deque<unsigned> way; if (on.lane == (int)lane || on.length - c.s < 25.f || !this->Plan((unsigned)on.lane, lane, way, false) || way.size() > 9) continue; trip = on.length - c.s + s; for (unsigned k : way) if (k != lane) trip += m_lanes[k].length; }
+        if (trip > 420.f) continue; if (trip < cost) { cost = trip; best = &c; }
+    }
+    if (!best) return 0; model = NameOf(best->shape); colour = best->col; return best->body->getId();
+}
+
+bool Traffic::Visit(int id, unsigned lane, float s, std::vector<Stand_> const& in)
+{
+    for (Car& c : m_cars)
+    {
+        if (!c.body || c.gone || c.net >= 0 || c.role || c.roam || c.crashed >= 0.f || c.body->getId() != id || in.size() < 4) continue; const int on = c.way[c.at].lane; if (on < 0) return false;
+        std::deque<unsigned> way; const bool here = on == (int)lane && s > c.s; if (!here && !this->Plan((unsigned)on, lane, way, false)) return false; while ((int)c.way.size() > c.at + 1) c.way.pop_back();
+        c.route = way; c.goal_lane = (int)lane; c.goal_s = s; c.in = in; c.visit = true; c.there = false; c.want = 0; this->Extend(c); return c.visit;
+    }
+    return false;
+}
+
+int Traffic::VisitState(int id) const { for (Car const& c : m_cars) if (c.body && !c.gone && c.net < 0 && c.body->getId() == id) return c.crashed >= 0.f || !c.visit ? -1 : c.order != 8 ? 1 : c.there ? 3 : 2; return -1; }
+void Traffic::EndVisit(int id, bool gone)
+{
+    for (Car& c : m_cars) if (c.body && !c.gone && c.net < 0 && !c.role && c.body->getId() == id)
+    {
+        if (gone) { this->Quiet(c); if (!c.body->isRemoved()) App::GetGameContext()->GetActorManager()->GetLooseItems().Remove(id); c.body = nullptr; c.gone = true; } else if (c.order != 8) { c.visit = false; c.goal_lane = -1; c.route.clear(); } return;
+    }
+}
+
+/// Off the road and into the parking place, the way Parked::WayIn() found. Whoever stands in it is waited for
+void Traffic::PullIn(Car& c, int index, float dt)
+{
+    const float all = (c.in.size() - 1) * STEP_IN; const Vector3 d(std::cos(c.yaw), 0.f, -std::sin(c.yaw)); bool clear = true;
+    auto pose = [&](float s, Vector3& p, float& yaw) { const float f = Math::Clamp(s, 0.f, all) / STEP_IN; const size_t i = std::min((size_t)f, c.in.size() - 2); const float t = f - i; p = c.in[i].at + (c.in[i + 1].at - c.in[i].at) * t; yaw = c.in[i].yaw + std::remainder(c.in[i + 1].yaw - c.in[i].yaw, Math::TWO_PI) * t; };
+    for (float a = 0.f; a < 4.5f && clear; a += 1.f)
+    {
+        Vector3 p; float yaw; pose(c.in_s + a, p, yaw); const Vector3 n(std::cos(yaw), 0.f, -std::sin(yaw));
+        for (Obstacle const& o : m_obstacles) { if (o.car == index) continue; const Vector3 e = o.at - p; if (std::abs(e.y) > 3.f) continue; const float along = e.dotProduct(n), side = std::abs(e.x * n.z - e.z * n.x); if (along > 0.f && along < c.len + std::max(.5f, o.half_length) + .6f && side < c.wid + std::max(o.half_width, .4f) + .2f) { clear = false; break; } }
+    }
+    const float left = all - c.in_s, want = c.there || !clear ? 0.f : std::min(3.3f, std::sqrt(std::max(.02f, 2.f * 1.1f * left))), a = Math::Clamp((want - c.v) * 3.f, -4.5f, 1.4f); c.v = std::max(0.f, c.v + a * dt); if (want == 0.f && c.v < .06f) c.v = 0.f; c.brake = want == 0.f ? -1.f : a;
+    c.in_s = std::min(all, c.in_s + c.v * dt); if (all - c.in_s < .03f) { c.there = true; c.v = 0.f; c.brake = -1.f; } c.stood = clear || c.there ? 0.f : c.stood + dt;
+    Vector3 p; float yaw; pose(c.in_s, p, yaw); const float k = std::max(0.f, 1.f - c.in_s / 4.f), e = k * k * (3.f - 2.f * k); c.pos.x = p.x + c.in_x * e; c.pos.z = p.z + c.in_z * e; c.pos.y += Math::Clamp(p.y - c.pos.y, -.6f, .6f); c.yaw = std::remainder(yaw + c.in_yaw * e, Math::TWO_PI); this->Stand(c, dt); (void)d;
+}
+
 /// Somebody hit it, and for a moment it was a loose thing. On its wheels and not finished yet? Then on it goes
 bool Traffic::CarryOn(Car& c)
 {
@@ -285,7 +341,7 @@ bool Traffic::CarryOn(Car& c)
         const Vector3 a = n.p[e.second]; if (std::abs(a.y - at.y) > 12.f) continue; const float cost = std::abs(off) + 3.f * (1.f - u.dotProduct(d)); if (cost < best) { best = cost; w.lane = (int)e.first; w.s = s; w.off = off; way = u; }
     } }
     if (w.lane < 0) return false;
-    this->GetOver(c, w); m_told[0]--; c.changing = false; c.askew = std::remainder(std::atan2(-d.z, d.x) - std::atan2(-way.z, way.x), Math::TWO_PI); c.v = 0.f; c.crashed = -1.f; c.stood = c.wait = c.knock = 0.f; c.passing = 0; c.cleared_node = -1; c.firm_t = 2.5f; c.body->setFirm(3.f);
+    if (c.order == 8) { c.order = 0; c.roam = false; } c.visit = false; c.goal_lane = -1; c.there = false; this->GetOver(c, w); m_told[0]--; c.changing = false; c.askew = std::remainder(std::atan2(-d.z, d.x) - std::atan2(-way.z, way.x), Math::TWO_PI); c.v = 0.f; c.crashed = -1.f; c.stood = c.wait = c.knock = 0.f; c.passing = 0; c.cleared_node = -1; c.firm_t = 2.5f; c.body->setFirm(3.f);
     if (std::getenv("RIGIT_TRAFFIC_LOG")) LOG("[RigIt|Traffic] carries on: " + TOSTRING(c.body->getId()) + " off " + TOSTRING(w.off) + " askew " + TOSTRING(c.askew));
     return true;
 }

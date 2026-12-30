@@ -283,7 +283,7 @@ std::string Coop::PackTruck(ActorPtr const& a) const
 {
     std::string o; auto put = [&](void const* p, size_t n) { o.append((const char*)p, n); }; const double t = m_stamp; put(&t, 8); const uint16_t n = (uint16_t)a->ar_num_nodes; put(&n, 2); Engine* e = a->ar_engine.GetRef();
     const float f[8] = { e ? e->getRPM() : 0.f, e ? e->getAcc() : 0.f, e ? e->getClutch() : 0.f, a->ar_hydro_dir_state, a->ar_brake, a->ar_wheel_speed, e ? (float)e->getGear() : 0.f, e ? (float)(int)e->getAutoMode() : 0.f }; put(f, sizeof f);
-    const uint32_t lights = (uint32_t)a->getLightStateMask(); put(&lights, 4); const unsigned char flags = (e && e->hasContact() ? 1 : 0) | (e && e->isRunning() ? 2 : 0) | (a->ar_parking_brake ? 4 : 0) | (e && e->isStarterOn() ? 8 : 0); put(&flags, 1);
+    const uint32_t lights = (uint32_t)a->getLightStateMask(); put(&lights, 4); const unsigned char flags = (e && e->hasContact() ? 1 : 0) | (e && e->isRunning() ? 2 : 0) | (a->ar_parking_brake ? 4 : 0) | (e && e->isStarterOn() ? 8 : 0) | ((a->ar_wipers & 3) << 4); put(&flags, 1);
     const Vector3 c = a->ar_nodes[0].AbsPosition; const float cc[3] = { c.x, c.y, c.z }; put(cc, 12); for (int i = 1; i < n; i++) { const Vector3 d = a->ar_nodes[i].AbsPosition - c; const int16_t q[3] = { (int16_t)Math::Clamp(d.x * 1000.f, -32767.f, 32767.f), (int16_t)Math::Clamp(d.y * 1000.f, -32767.f, 32767.f), (int16_t)Math::Clamp(d.z * 1000.f, -32767.f, 32767.f) }; put(q, 6); }
     return o;
 }
@@ -300,7 +300,7 @@ void Coop::ReadTruck(std::string const& b)
     if (!s.beats.empty() && m_time - s.beats.back().second > 1.) { const Shot last = std::move(s.shots.back()); s.Fresh(); s.shots.push_back(last); }
     s.beats.push_back({ t, m_time }); if (s.beats.size() > 50) s.beats.pop_front(); const double span = m_time - s.beats.front().second; if (span > .8) { const double r = Math::Clamp((float)((t - s.beats.front().first) / span), .02f, 1.1f); s.rate += ((std::abs(r - 1.) < .04 ? 1. : r) - s.rate) * .1; }
     double says = s.his + (m_time - s.ours) * s.rate; if (s.beats.size() == 1 || t > says) says = t; else says += (t - says) * .01; s.his = says; s.ours = m_time; s.late = std::max(s.late * .985, says - t);
-    a->ar_hydro_dir_wheel_display = f[3]; a->ar_brake = f[4]; a->ar_wheel_speed = f[5]; a->ar_parking_brake = (flags & 4) != 0; if (a->ar_engine) a->ar_engine->hearKey((flags & 1) != 0, (flags & 8) != 0); if (a->ar_engine) a->ar_engine->pushNetworkState(f[0], f[1], f[2], (int)f[6], (flags & 2) != 0, (flags & 1) != 0, Math::Clamp((int)f[7], 0, 4)); if ((uint32_t)a->getLightStateMask() != lights) a->setLightStateMask((BitMask_t)lights);
+    a->ar_hydro_dir_wheel_display = f[3]; a->ar_brake = f[4]; a->ar_wheel_speed = f[5]; a->ar_parking_brake = (flags & 4) != 0; a->ar_wipers = flags >> 4 & 3; if (a->ar_engine) a->ar_engine->hearKey((flags & 1) != 0, (flags & 8) != 0); if (a->ar_engine) a->ar_engine->pushNetworkState(f[0], f[1], f[2], (int)f[6], (flags & 2) != 0, (flags & 1) != 0, Math::Clamp((int)f[7], 0, 4)); if ((uint32_t)a->getLightStateMask() != lights) a->setLightStateMask((BitMask_t)lights);
 }
 
 /// A tenth of a second behind, so there is always a next picture to move towards

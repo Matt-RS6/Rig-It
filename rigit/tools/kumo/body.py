@@ -305,8 +305,6 @@ def shell():
         s = Soup(); grid(s, mir([[(D1+x, side_y(D1, lerp(belt(D1), min(1.29, TOP(D1)-.012), v))-.030, lerp(belt(D1), min(1.29, TOP(D1)-.012), v)) for x in (-.045, .045)] for v in (0, .33, .66, 1)], sd), BK); grid(s, mir([[(D1+x, Col(x=D1).at(z)[1]-.062, z) for x in (-.06, .06)] for z in (DOOR_LO, .5, .7, belt(D1))], sd), PB); s.to('shell', solid=.02, face_dir=(0,sd,0))
     s = Soup(); grid(s, [[(cowl_x(f*YB)-.045+d, f*YB, hood_z(cowl_x(f*YB)-.045+d, f*.69)-(.010 if d < .03 else .001)) for f in FR_] for d in (0, .025, .046)], BK)
     grid(s, [[(back_x(f*YD_)+d, f*YD_*(1+.02*d/.04), deck_z(back_x(f*YD_)+d, f*YD_)-(.008 if d > .01 else -.003)) for f in FR_] for d in (-.002, .022, .044)], BK)
-    for y0, y1 in ((-.02, -.60), (.52, -.04)):                                                                                             # wipers, lying along the foot of the glass
-        P = [V(screen(lerp(y0, y1, t)/YB, .030+.045*t))+V((-.012, 0, .010)) for t in frange(0, 1, 8)]; [s.beam(p, q, .008, .010, m=BK) for p, q in zip(P, P[1:])]; a = V(screen(y0/YB, 0))+V((-.02, 0, .010)); s.beam(a, P[4]+V((-.004,0,.008)), .012, .008, m=BK)
     s.to('shell'); structure()
 def structure():
     """What the panels hang on: floor, aprons, firewall, trunk"""

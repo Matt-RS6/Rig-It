@@ -26,7 +26,7 @@
 - **For the bed:** a camper shell, a ladder rack, a roll bar with lamps, or **a whole camper you can sleep in**
 - Roof rack, chrome side steps and running boards
 - **Exhausts you can tell apart:** single, sport, dual, side exit and stacks
-- **Windshield wipers** with three speeds, B switches them. They wear, and you'll hear when
+- **Windshield wipers** with three speeds, on both cars. B switches them. They wear, and you'll hear when
 - **Leather seats for the U1500**
 - Skirts, spoilers, wheels, roof rack and roof box for the Kumo, and a shell for the ute's bed
 - **Dashboard, steering wheel, door panels, trim, headliner and gauges** come out and can be swapped. Add a nav screen, stickers, or a CB with antenna and loudspeaker
@@ -43,6 +43,7 @@
 
 ### Town
 - **Parked cars** along the streets and at the stores
+- **People come home.** Cars turn out of traffic and into driveways and parking lots, the driver gets out and walks to the door
 - **People run errands.** They come out of a store, get in their car, start it and drive off
 - **Talk to people.** Ask for gas, parts, food or the news, and they mark it on your map
 - **Traffic drives on after a bump.** Only a real crash keeps a driver there. Shorter waits at stop signs

@@ -48,6 +48,13 @@ public:
     // parked cars, see Parked.cpp
     void  DriveOff(std::string const& model, int colour, Ogre::Vector3 const& at, float yaw, std::vector<Ogre::Vector3> const& way, float back); //!< Out of its parking place, `back` metres backwards first, then along `way`, the end of which lies on a lane; from there on it is traffic
     void  Adopt(LooseItemPtr const& body, std::string const& model, int colour);     //!< Somebody ran into a parked one: a wreck like any other
+    struct Stand_ { Ogre::Vector3 at; float yaw; };                     //!< one step of the way into a parking place
+    int   Visitor(unsigned lane, float s, std::string& model, int& colour) const;  //!< Somebody who could come by there and turn off the road, 0 = nobody
+    bool  Visit(int id, unsigned lane, float s, std::vector<Stand_> const& in);     //!< He does: by road to `s` on that lane, then these steps, STEP_IN apart
+    int   VisitState(int id) const;                                     //!< -1 changed his mind or hit something, 1 on the road, 2 turns in, 3 stands there
+    void  EndVisit(int id, bool gone);                                  //!< gone: a parked car now, not one of the traffic any more. Else he just drives on
+    bool  LanePoint(unsigned lane, float s, Ogre::Vector3& p, Ogre::Vector3& dir) const;
+    static constexpr float STEP_IN = .4f;
     int   Leaving() const;                                              //!< how many are on their way out of a parking place
     bool  CarAt(Ogre::Vector3 const& at, float r) const;
     float RoadTrip(Ogre::Vector3 const& from, Ogre::Vector3 const& to, float& metres) const; //!< Seconds by road at the speed limits, below zero if no road leads there
@@ -78,6 +85,7 @@ private:
         int                passing = 0; float pass_t = 0.f, stuck_t = 0.f; int pass_who = -1;                                             //!< overtaking on the other side of the road
         int                role = 0, order = 0, lights = 0, siren_mode = 0, goal_lane = -1; bool roam = false, there = false, gone = false, yield = false, wide = false, gave = false; int press = 2; float push_t = 0.f; float look_t = 0.f, yield_t = 0.f, yaw = 0.f, top = 20.f, goal_s = 0.f, hunt_t = 0.f; long crumb = -1; std::deque<unsigned> route; SoundScriptInstancePtr siren;   //!< role 1: sent by a script
         std::vector<Ogre::Vector3> path; int path_at = 0; float pull = 3.f, hp = 0.f, reverse = 0.f, arena = 0.f, pick_t = 0.f; Ogre::Vector3 middle = Ogre::Vector3::ZERO; int foe = -1; bool racing = false; //!< see PathUnit(), ArenaUnit()
+        bool               visit = false; std::vector<Stand_> in; float in_s = 0.f, in_x = 0.f, in_z = 0.f, in_yaw = 0.f; //!< see Visit()
         float              asked = 0.f, asked_in = 0.f, test_brake = 0.f, horn = 0.f, horn_wait = 4.f, late = 0.f; int fed_up = 0;          //!< what others do to it: lights flashed, horns blown
         CarLooks::Pose     pose; float heave_v = 0.f, pitch_v = 0.f, roll_v = 0.f, climb = 0.f, slope = 0.f, tip = 0.f, went = 0.f, stop_t = 0.f; int shape = 0; //!< on its springs: see Ride()
         Ogre::Vector3      pos, dir; float brake = 0.f; std::vector<Ogre::Vector3> look; bool committed = false, seen = true;       //!< look: where it will be, every 2 m, when a junction is near
@@ -100,16 +108,17 @@ private:
     float        Overtake(Car& c, int index, float dt, float free, float gap, float lead, Obstacle const* who);
     void         Tempers(Car& c, int index, float dt, float gap, Obstacle const* who);
     // TrafficUnits.cpp
-    static int   ModelOf(std::string const& name);
+    static int   ModelOf(std::string const& name); static const char* NameOf(int model); static bool Common(int model);   //!< common: one that is parked, too
     void         Dress(Car& c, int model, Ogre::Vector3 const& at, int colour = -1);
     void         Shown(Car& c, float dt);                               //!< one of somebody else's     //!< Its body, wheels and paint
     Car*         Unit(int id); Car const* Unit(int id) const;
-    bool         Plan(unsigned from, unsigned to, std::deque<unsigned>& way) const;
+    bool         Plan(unsigned from, unsigned to, std::deque<unsigned>& way, bool over = true) const;    //!< over: also out of the lane beside
     void         Stand(Car& c, float dt);
     void         Hunt(Car& c, int index, float dt);
     void         Follow(Car& c, float dt);
     void         Brawl(Car& c, int index, float dt);
     void         PullOut(Car& c, int index, float dt);                  //!< see DriveOff()
+    void         PullIn(Car& c, int index, float dt);                   //!< see Visit()
     bool         BackUp(Car& c);                                        //!< in the arena: hit, but not done
     bool         CarryOn(Car& c);                                       //!< Somebody bumped it: a shock, a look, and it drives on. After a real crash it doesn't
     void         Steer(Car& c, Ogre::Vector3 const& to, float want, float pull, float dt);

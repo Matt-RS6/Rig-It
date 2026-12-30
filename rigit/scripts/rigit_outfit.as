@@ -16,13 +16,14 @@ class Outfit : Feature
     {
         BeamClass@ t = @me != null && hasFrame(me) ? me : null; bool b = inputs.isKeyDown(KC_B), edge = b && !bWas; bWas = b; if (@t == null) { strokes = -1; of = -1; return; }
         Rig@ r = rigOf(t); if (!r.has(S_WIPE) || !r.has(S_CAB)) { if (t.getWipers() != 0) t.setWipers(0); return; }
-        if (edge && screen == SCR_NONE && menuId == "")
+        bool mine = !coopOn || game.coopIsMine(keyOf(r));                 // in a friend's truck the switch and the wear are his, the sound is for both
+        if (edge && mine && screen == SCR_NONE && menuId == "")
         {
             EngineClass@ e = t.getEngine(); if (@e == null || !e.hasContact()) say("Turn the key first", 1.5f);
             else { t.setWipers((t.getWipers() + 1) % 4); say(WIPE[t.getWipers()], 1.5f); play("click", t.getVehiclePosition(), 0.4f); saveSoon(); }
         }
         int n = t.getWiperStrokes(); if (of != t.getInstanceId()) { of = t.getInstanceId(); strokes = n; }
-        if (n > strokes) { float c = r.cond[S_WIPE]; r.cond[S_WIPE] = clamp(c - float(n - strokes) / WIPER_LIFE, 0.f, 1.f); play(c < 0.25f ? "wiper_worn" : "wiper", fromTruck(t, vector3(0.85f, 1.2f, 0)), ownEyes(t) ? 0.30f : 0.10f); }
+        if (n > strokes) { float c = r.cond[S_WIPE]; if (mine) r.cond[S_WIPE] = clamp(c - float(n - strokes) / WIPER_LIFE, 0.f, 1.f); play(c < 0.25f ? "wiper_worn" : "wiper", fromTruck(t, vector3(0.85f, 1.2f, 0)), ownEyes(t) ? 0.30f : 0.10f); }
         strokes = n;
     }
     /// The door of the camper is over the tailgate

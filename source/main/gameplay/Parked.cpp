@@ -74,7 +74,7 @@ void Parked::Load(std::string const& group)
             const float side = ((h & 255) / 255.f - .5f) * .34f, deep = ((h >> 8 & 255) / 255.f - .5f) * .5f; const Vector3 d(std::sin(a), 0.f, std::cos(a)); p.at += Vector3(d.z, 0.f, -d.x) * side + d * deep;
             p.yaw = std::atan2(-d.z, d.x) + ((h >> 16 & 255) / 255.f - .5f) * .09f; if (p.kind == DRIVE && h % 5 == 0) p.yaw += Math::PI; if (p.kind != DRIVE && h % 7 == 0) p.yaw += Math::PI;
             const unsigned g = Mix(h + 5u); float x = (g % 10007) / 10007.f * sum; int m = 0; while (m + 1 < CAR_N && x > CARS[m].share) { x -= CARS[m].share; m++; } p.model = (unsigned char)m; p.col = (unsigned char)(g / 10007 % 14); p.luck = (Mix(g) % 9973) / 9973.f;
-            Cell& c = m_cells[Key(p.at.x, p.at.z)]; c.places.push_back(k);
+            p.cell = Key(p.at.x, p.at.z); m_cells[p.cell].places.push_back(k);
         }
         for (auto& c : m_cells) { Vector3 q = Vector3::ZERO; for (unsigned k : c.second.places) q += m_places[k].at; c.second.mid = q / (float)c.second.places.size(); }
         LOG("[RigIt|Parked] " + TOSTRING(n) + " places");
@@ -123,14 +123,18 @@ bool Parked::LoadShape(int model)
     return s.ok = true;
 }
 
+bool Parked::Taken(Place const& p) const
+{
+    for (ActorPtr& a : App::GetGameContext()->GetActorManager()->GetActors()) if (a->ar_num_nodes > 0 && a->ar_state != ActorState::DISPOSED && Flat(a->getPosition(), p.at) < 4.2f && std::abs(a->getPosition().y - p.at.y) < 3.f) return true;
+    for (LooseItemPtr& it : App::GetGameContext()->GetActorManager()->GetLooseItems().GetItems()) if (Flat(it->getPosition(), p.at) < 1.6f + it->getHalfSize().x && std::abs(it->getPosition().y - p.at.y) < 2.5f) return true; return false;
+}
+
 void Parked::Open(Cell& c, float hour)
 {
-    std::vector<LooseItemPtr>& items = App::GetGameContext()->GetActorManager()->GetLooseItems().GetItems();
     for (unsigned k : c.places)
     {
         Place& p = m_places[k]; p.moved = false; p.full = this->Wanted(p, hour); if (!p.full) continue;
-        for (ActorPtr& a : App::GetGameContext()->GetActorManager()->GetActors()) if (a->ar_num_nodes > 0 && a->ar_state != ActorState::DISPOSED && Flat(a->getPosition(), p.at) < 4.2f && std::abs(a->getPosition().y - p.at.y) < 3.f) p.full = false;
-        for (LooseItemPtr& it : items) if (p.full && Flat(it->getPosition(), p.at) < 1.6f + it->getHalfSize().x && std::abs(it->getPosition().y - p.at.y) < 2.5f) p.full = false;
+        if (this->Taken(p)) p.full = false;
     }
     c.open = true; c.stale = true;
 }
@@ -167,7 +171,7 @@ void Parked::Build(Cell& c)
 /// It is not parked there any more
 void Parked::Vacate(unsigned k)
 {
-    Place& p = m_places[k]; if (p.full) { p.full = false; auto c = m_cells.find(Key(p.at.x, p.at.z)); if (c != m_cells.end() && c->second.open) c->second.stale = true; } p.body = nullptr;
+    Place& p = m_places[k]; if (p.full) { p.full = false; auto c = m_cells.find(p.cell); if (c != m_cells.end() && c->second.open) c->second.stale = true; } p.body = nullptr;
 }
 
 bool Parked::Solid(Vector3 const& at, float r) const { for (unsigned k : m_solid) if (m_places[k].full && Flat(m_places[k].at, at) < r && std::abs(m_places[k].at.y - at.y) < 3.f) return true; return false; }
@@ -237,12 +241,91 @@ bool Parked::WayOut(unsigned k, std::vector<Vector3>& way, float& back) const
     const Vector3 on = q + dir * std::max(4.f, Flat(q, from) * .35f); if (!free_(from + (on - from).normalisedCopy() * 3.f, on)) return no("across"); way = { on, on + dir * 9.f, on + dir * 18.f }; return true;
 }
 
+Vector3 Parked::Door(Place const& p, Vector3 const& me) const
+{
+    std::vector<Interiors::Entrance> doors; App::GetGameContext()->GetActorManager()->GetInteriors().Entrances(p.at, 40.f, doors); Vector3 from(0.f, -1000.f, 0.f); float near_ = 1e9f;
+    for (Interiors::Entrance const& o : doors) { const Vector3 q = o.at + o.out * .7f; const float a = Flat(q, p.at); if (std::abs(o.at.y - p.at.y) < 3.2f && a > 3.f && a < near_ && Flat(q, me) > 4.f) { near_ = a; from = q; } }
+    if (from.y > -900.f) from.y = App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(from.x, from.z, from.y + 1.f); return from;
+}
+
+/// From the lane into the place, nose first, in one sweep to the right. Tried out in the mind from several spots on the lane; the best one is taken
+bool Parked::WayIn(unsigned k, int model, unsigned lane, float s, std::vector<Traffic::Stand_>& in, float& from) const
+{
+    Place const& p = m_places[k]; Traffic& traffic = App::GetGameContext()->GetActorManager()->GetTraffic(); Collisions* col = App::GetGameContext()->GetTerrain()->GetCollisions(); const float len = CARS[model].l * .5f, STEP = Traffic::STEP_IN; Vector3 q, dir; if (!traffic.LanePoint(lane, s, q, dir)) return false;
+    Vector3 out = q - p.at; out.y = 0.f; if (out.normalise() < 3.f) return false; float yaw_in = p.yaw; if (Nose(yaw_in).dotProduct(out) > 0.f) yaw_in += Math::PI; const Vector3 nose = Nose(yaw_in), side(-nose.z, 0.f, nose.x); if (nose.dotProduct(dir) < -.35f) return false;
+    std::vector<unsigned> others; for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) { auto c = m_cells.find(Key(p.at.x + x * 64.f, p.at.z + z * 64.f)); if (c != m_cells.end()) for (unsigned o : c->second.places) if (o != k && m_places[o].full && std::abs(m_places[o].at.y - p.at.y) < 3.f && Flat(m_places[o].at, p.at) < 60.f) others.push_back(o); }
+    auto hits = [&](Vector3 const& at, float yaw) { const Vector3 n = Nose(yaw); for (unsigned o : others) { Place const& b = m_places[o]; if (Flat(b.at, at) > 7.f) continue; const Vector3 m = Nose(b.yaw); const float l = CARS[b.model].l * .5f; for (float u : { -1.f, 0.f, 1.f }) for (float w : { -1.f, 0.f, 1.f }) if (Flat(at + n * (u * (len - .9f)), b.at + m * (w * (l - .9f))) < 1.86f) return true; } return false; };
+    float best = 1e9f; std::vector<Traffic::Stand_> way;
+    for (float before = 3.f; before < 27.f; before += 1.5f)
+    {
+        Vector3 at, d; if (!traffic.LanePoint(lane, s - before, at, d)) break; float yaw = std::atan2(-d.z, d.x); way.assign(1, { at, yaw }); bool good = true; const float all = Flat(at, p.at);
+        for (int n = 0; n < 190; n++)
+        {
+            const float a = (at - p.at).dotProduct(nose); if (a > -.05f) break; const Vector3 to = p.at + nose * (a + 4.4f); const float aim = std::remainder(std::atan2(-(to.z - at.z), to.x - at.x) - yaw, Math::TWO_PI), far_ = std::max(4.f, Flat(to, at));
+            yaw += Math::Clamp(2.f * std::sin(Math::Clamp(aim, -1.35f, 1.35f)) / far_, -.195f, .195f) * STEP; at += Nose(yaw) * STEP; const float left = std::max(STEP, Flat(at, p.at)); at.y += (p.at.y - at.y) * std::min(1.f, STEP / left); way.push_back({ at, yaw }); if (hits(at, yaw) || way.size() > 185 || left > all + 12.f) { good = false; break; }
+        }
+        const float off = std::abs((at - p.at).dotProduct(side)), turned = std::abs(std::remainder(yaw - yaw_in, Math::TWO_PI)); if (!good || way.size() < 6 || off > .45f || turned > .14f || (at - p.at).dotProduct(nose) < -.5f) continue; const float cost = off + turned * 3.f + way.size() * .01f; if (cost >= best) continue;
+        // walls, fences, trees
+        for (size_t i = 0; i + 1 < way.size() && good; i += 4) { const Traffic::Stand_ &a = way[i], &b = way[std::min(i + 4, way.size() - 1)]; const Vector3 up(0.f, .95f, 0.f), n = Nose(b.yaw), z(n.z * .85f, 0.f, -n.x * .85f), t = b.at + n * (len + .25f) + up; if (col->nearestTri(a.at + up, t) < 1.f || col->nearestTri(t + z, t - z) < 1.f || col->nearestTri(t + z, b.at + z + up) < 1.f || col->nearestTri(t - z, b.at - z + up) < 1.f) good = false; }
+        if (good) { best = cost; in = way; from = s - before; }
+    }
+    return best < 1e8f;
+}
+
+bool Parked::Arrival(Vector3 const& me, float hour)
+{
+    static unsigned seed = 77; static const bool often = std::getenv("RIGIT_ERRANDS") != nullptr; Traffic& traffic = App::GetGameContext()->GetActorManager()->GetTraffic(); std::vector<unsigned> free_;
+    for (int key : m_open) { Cell& c = m_cells[key]; if (Flat(c.mid, me) > 130.f) continue; for (unsigned k : c.places) { Place const& p = m_places[k]; const float d = Flat(p.at, me); if (p.full || p.kind == GARAGE || d < 9.f || d > 85.f || std::abs(p.at.y - me.y) > 6.f) continue; free_.push_back(k); } }
+    int tries = 0; for (int n = 0; n < 24 && !free_.empty() && tries < 4; n++)
+    {
+        seed = Mix(seed + 1); const unsigned k = free_[seed % free_.size()]; Place const& p = m_places[k]; const bool store = p.kind == STORE, time_ = store ? hour > 8.f && hour < 20.f : hour > 14.5f && hour < 23.f; if (!time_ && (seed >> 12) % 4) continue; bool busy = false; for (Errand const& e : m_errands) busy = busy || e.place == (int)k || Flat(m_places[e.place].at, p.at) < 7.f; if (busy) continue;
+        Vector3 q, dir; unsigned lane; float s; if (traffic.NearestLane(p.at, q, dir, lane, s) < 0.f || Flat(q, p.at) > 48.f || std::abs(q.y - p.at.y) > 3.f || (p.at - q).dotProduct(Vector3(-dir.z, 0.f, dir.x)) < 1.f) continue; tries++;
+        Errand e; std::string model; int id = traffic.Visitor(lane, std::max(0.f, s - 12.f), model, e.col); if (!id) { if (often) LOG("[RigIt|Parked] nobody comes by there"); continue; } e.model = -1; for (int m = 0; m < CAR_N; m++) if (model == CARS[m].name) e.model = m; if (e.model < 0) continue;
+        std::vector<Traffic::Stand_> in; float from; if (this->Taken(p) || !this->WayIn(k, e.model, lane, s, in, from)) { if (often) LOG("[RigIt|Parked] no way in, kind " + TOSTRING((int)p.kind) + " road " + TOSTRING(Flat(q, p.at))); continue; } if (!traffic.Visit(id, lane, from, in)) continue;
+        e.place = (int)k; e.stage = 10; e.car = id; e.at = in.back().at; e.yaw = in.back().yaw; m_errands.push_back(e); if (often) LOG("[RigIt|Parked] somebody comes, " + model + " to " + TOSTRING(p.at) + " kind " + TOSTRING((int)p.kind) + " steps " + TOSTRING(in.size())); return true;
+    }
+    return false;
+}
+
+void Parked::Settle(unsigned k, int model, int colour, Vector3 const& at, float yaw)
+{
+    Place& p = m_places[k]; p.model = (unsigned char)model; p.col = (unsigned char)colour; p.at = at; p.yaw = yaw; p.full = true; p.body = nullptr; m_look_t = 0.f; auto c = m_cells.find(p.cell); if (c == m_cells.end() || !c->second.open) return;
+    try { this->Build(c->second); } catch (Exception& e) { LOG("[RigIt|Parked] " + e.getDescription()); }
+}
+
+void Parked::Settled(std::string const& model, int colour, Vector3 const& at, float yaw)
+{
+    for (int key : m_open) for (unsigned k : m_cells[key].places) { Place const& p = m_places[k]; if (p.full || Flat(p.at, at) > 1.9f || std::abs(p.at.y - at.y) > 2.f) continue; for (int m = 0; m < CAR_N; m++) if (model == CARS[m].name) { this->Settle(k, m, colour, at, yaw); if (std::getenv("RIGIT_ERRANDS")) LOG("[RigIt|Parked] is here, a friend's " + model); return; } }
+}
+
 void Parked::Errands(Vector3 const& me, float hour, float dt)
 {
     People& folk = App::GetGfxScene()->GetPeople(); Traffic& traffic = App::GetGameContext()->GetActorManager()->GetTraffic(); static const char* often = std::getenv("RIGIT_ERRANDS");
     for (size_t i = 0; i < m_errands.size();)
     {
-        Errand& e = m_errands[i]; e.t += dt; Place& p = m_places[e.place]; bool over = !p.full || e.t > 80.f;
+        Errand& e = m_errands[i]; e.t += dt; Place& p = m_places[e.place];
+        if (e.car || e.stage > 9)                                       // somebody who comes here
+        {
+            bool done = false; const int state = e.car ? traffic.VisitState(e.car) : 0;
+            if (e.stage == 10)
+            {
+                if (state < 0 || (state == 1 && (e.t > 90.f || p.full))) { traffic.EndVisit(e.car, false); done = true; if (often) LOG("[RigIt|Parked] doesn't come after all, " + TOSTRING(state) + " t " + TOSTRING(e.t)); }
+                else if (state == 3) { e.stage = 11; e.t = 0.f; }
+            }
+            else if (e.stage == 11)
+            {
+                if (state != 3 || p.full) done = true;
+                else if (e.t > 1.7f)
+                {
+                    traffic.EndVisit(e.car, true); e.car = 0; this->Settle(e.place, e.model, e.col, e.at, e.yaw); DoorSound(p.at); const Vector3 n = Nose(p.yaw), left(n.z, 0.f, -n.x), out = p.at + left * (CARS[p.model].w * .5f + .55f) + n * .2f;
+                    e.door = this->Door(p, me); if (e.door.y < -900.f) e.door = folk.Sidewalk(p.at, 14.f, 55.f); if (often) LOG("[RigIt|Parked] is here, kind " + TOSTRING((int)p.kind) + " walks " + TOSTRING(e.door.y < -900.f ? -1.f : Flat(e.door, p.at)));
+                    if (e.door.y < -900.f || Flat(out, me) < 1.f) done = true; else { e.person = folk.Enter("", out, 0.f); folk.Direct(e.person, People::GO, e.door, 1.45f); e.stage = 12; e.t = 0.f; }
+                }
+            }
+            else if (folk.State(e.person) == 2 || Flat(folk.Where(e.person), e.door) < 1.1f || e.t > 70.f) done = true;
+            if (done) { if (e.person) folk.Leave(e.person); m_errands.erase(m_errands.begin() + i); } else i++; continue;
+        }
+        bool over = !p.full || e.t > 80.f;
         if (!over && e.stage == 0 && (folk.State(e.person) == 2 || Flat(folk.Where(e.person), e.door) < 1.1f)) { e.stage = 1; e.t = 0.f; folk.Leave(e.person); e.person = 0; DoorSound(p.at); }
         else if (!over && e.stage == 1 && e.t > 2.5f)
         {
@@ -251,15 +334,16 @@ void Parked::Errands(Vector3 const& me, float hour, float dt)
         }
         if (over) { if (e.person) folk.Leave(e.person); m_errands.erase(m_errands.begin() + i); } else i++;
     }
-    m_errand_t -= dt; if (m_errand_t > 0.f || m_errands.size() > 1 || m_solid.empty() || !App::GetCoop()->Leads(me) || App::rigit_people->getFloat() <= 0.f) return;
+    m_errand_t -= dt; if (m_errand_t > 0.f || m_errands.size() > 2 || m_solid.empty() || !App::GetCoop()->Leads(me) || App::rigit_people->getFloat() <= 0.f) return;
     m_errand_t = often ? 3.f : hour > 6.f && hour < 22.f ? 14.f : 55.f;
+    // one goes, one comes
+    static bool comes = true; const bool only = often && std::string(often) == "in"; if (comes || only) { if (this->Arrival(me, hour)) { comes = false; return; } if (only) return; }
     // one of the cars near you, at random; who it belongs to comes from the sidewalk
     static unsigned seed = 7; seed = Mix(seed + 1); const unsigned k = m_solid[seed % m_solid.size()]; Place const& p = m_places[k]; const float d = Flat(p.at, me); if (d < 7.f || std::abs(p.at.y - me.y) > 6.f || p.kind == GARAGE) { m_errand_t = 1.f; return; }
     Errand e; e.place = (int)k; if (traffic.Leaving() > 1) { m_errand_t = 4.f; return; } if (!this->WayOut(k, e.way, e.back) || this->Scrapes(k, e.way, e.back)) { m_errand_t = .6f; return; } const Vector3 n = Nose(p.yaw), left(n.z, 0.f, -n.x); e.door = p.at + left * (CARS[p.model].w * .5f + .55f) + n * .2f;
     // out of the nearest door of a store or a house, else from the sidewalk
-    std::vector<Interiors::Entrance> doors; App::GetGameContext()->GetActorManager()->GetInteriors().Entrances(p.at, 40.f, doors); Vector3 from(0.f, -1000.f, 0.f); float near_ = 1e9f; for (Interiors::Entrance const& o : doors) { const Vector3 q = o.at + o.out * .7f; const float a = Flat(q, p.at); if (std::abs(o.at.y - p.at.y) < 3.2f && a > 3.f && a < near_ && Flat(q, me) > 4.f) { near_ = a; from = q; } }
-    if (from.y > -900.f) from.y = App::GetGameContext()->GetTerrain()->GetCollisions()->getSurfaceHeightBelow(from.x, from.z, from.y + 1.f); else from = folk.Sidewalk(p.at, 9.f, 42.f);
-    if (from.y < -900.f || Flat(from, me) < 4.f) { if (often) LOG("[RigIt|Parked] nobody around"); m_errand_t = .6f; return; } e.person = folk.Enter("", from, 0.f); folk.Direct(e.person, People::GO, e.door, 1.45f); m_errands.push_back(e); if (often) LOG("[RigIt|Parked] somebody goes to his car, " + TOSTRING(Flat(from, p.at)) + " m");
+    Vector3 from = this->Door(p, me); if (from.y < -900.f) from = folk.Sidewalk(p.at, 9.f, 42.f);
+    if (from.y < -900.f || Flat(from, me) < 4.f) { if (often) LOG("[RigIt|Parked] nobody around"); m_errand_t = .6f; return; } e.person = folk.Enter("", from, 0.f); folk.Direct(e.person, People::GO, e.door, 1.45f); m_errands.push_back(e); comes = true; if (often) LOG("[RigIt|Parked] somebody goes to his car, " + TOSTRING(Flat(from, p.at)) + " m");
 }
 
 std::string Parked::Report() const { size_t full = 0; for (int key : m_open) for (unsigned k : m_cells.at(key).places) full += m_places[k].full; return "parked " + TOSTRING(full) + " in " + TOSTRING(m_shown) + " meshes, solid " + TOSTRING(m_solid.size()) + ", errands " + TOSTRING(m_errands.size()); }

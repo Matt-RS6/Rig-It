@@ -109,7 +109,7 @@ section('starter&engine').body('starter', list(EN)); section('inj_pump&engine').
 section('coupler&trans').body('coupler', list(TR)+UNDER); section('driveshaft').body('driveshaft', TUB+['ax_DB']); section('diff').body('diff', BACK+['ax_DB','ax_DT']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
 bay('trans', TR, 58, 'mount', 'mount', ('A0','A1','A2')); section('trans.k_a4').body('trans_a4', list(TR)); section('trans.k_m5').body('trans_m5', list(TR))
 bay('radiator', {f'ra_{v}{sd}': (-.62, y, .36*g) for v, y in (('B',.27),('T',.64)) for sd, g in SIDE}, 11, 'light', 'light', ('A0','A1'), ('radiator',)); section('battery').body('battery', FRONT)
-s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); s.body('exhaust', TUB); section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
+s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); section('exhaust&!cab.cab_kumo_coupe').body('exhaust', TUB); section('exhaust&cab.cab_kumo_coupe').body('coupe_exhaust', TUB); section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
 
 # ---------------------------------------------------------------- sheet metal in front
 N_ = {f'ns_{v}{sd}': (-.80, y, .62*g) for v, y in (('0',.42),('1',.74)) for sd, g in SIDE}; s = bay('nose', N_, 13, 'panel', 'light', ('A0','A1'), ()); [section('nose.k_nose'+q).body('nose'+q, list(N_)) for q in ('', '_x', '_s')]; s.quad('ns_0R','ns_0L','ns_1L','ns_1R')
@@ -124,9 +124,10 @@ for tok, x, dx, ks in (('bumper_front',-.93,.12,('A0','A1')),('bumper_rear',3.86
     section(f'{tok}.k_{tok}').body(tok, list(b)+[q for q in TUB if q[3:5] in ks]); section(f'{tok}.k_{tok}_x').body(tok+'_x', list(b)+[q for q in TUB if q[3:5] in ks]); section(f'{tok}.k_{tok}_s').body(tok+'_sport', list(b)+[q for q in TUB if q[3:5] in ks])
 
 # ---------------------------------------------------------------- the four bodies: a cage each, for what you run into, for the eyes inside and the lamps at the back
-def cockpit(s):
+def cockpit(s, low=0.):
+    """low: how much deeper he sits"""
     fx, fz = lambda x: (x-.60)/(2.45-.60), lambda z: (z+.76)/1.52; at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {fx(x):.5f}, {fz(z):.5f}, {y-.30:.4f}'
-    s.line('props', at(1.500, .515, .36)+', 0, 0, 0, seat2_rigit.mesh')
+    s.line('props', at(1.500+low*.6, .515-low, .36)+', 0, 0, 0, seat2_rigit.mesh')
     q = section(s.cond+'&dash&steering_wheel')
     for t in ('cloth','leather','bench'): section(f'{s.cond}&dash&steering_wheel.k_swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, {PFX}steering_wheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
     for t in ('sport','wood'): section(f'{s.cond}&dash&steering_wheel.swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, pickup_swheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
@@ -146,7 +147,7 @@ for b, q in BODY.items():
         s.tris.append((f'cb_R1{sd}', f'cb_E0{sd}', f'cb_E1{sd}'))
         s.quad(f'cb_F1{sd}', f'cb_M1{sd}', f'cb_TM{sd}', f'cb_TF{sd}'); s.quad(f'cb_M1{sd}', f'cb_R1{sd}', f'cb_TR{sd}', f'cb_TM{sd}')
     for a_, b_ in (('TF','TM'),('TM','TR'),('F1','TF'),('R1','TR'),*((('R1','E1'),) if b != 'ute' else (('R0','R1'),)),('E0','E1'),('F0','F1')): s.quad(f'cb_{a_}R', f'cb_{a_}L', f'cb_{b_}L', f'cb_{b_}R')
-    s.line('cinecam', '1.52, 1.13, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700'); cockpit(s)
+    low = .050 if b == 'coupe' else 0.; s.line('cinecam', f'{1.52+low*.6:.3f}, {1.13-low*.8:.3f}, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700'); cockpit(s, low)      # the coupe's roof is an inch and a half lower
     for sd, o in (('R','L'),('L','R')):
         for fy, t in ((.735,'b'),(.735,'t'),(.735,'r' if sd == 'R' else 'l'),(.735,'R')): z = .60 if t != 'R' else .40; lamp(s, 'flares', 'cb_E0'+sd, 'cb_E0'+o, 'cb_E1'+sd, sd == 'L', (.72-z)/1.44, (fy-.36)/.58, t)
     ALL = TUB+list(C); s.body(f'{b}_shell', ALL); s.body(f'{b}_headliner_cloth', [k for k in C if k[3] == 'T']+[f'cb_{a}1{sd}' for a in 'FMR' for sd in 'RL']); s.body(f'{b}_carpet_cloth', TUB+[f'cb_{a}0{sd}' for a in 'FMR' for sd in 'RL'])
@@ -176,6 +177,11 @@ for p in ('dash','console','seat_FL','seat_FR','seat_rear'):
 section('steering_column').body('column_cloth', CB)
 for m in ('gauges','nav','cb','stickers'): section(f'{m}&dash').body(m, CB)
 for m in ('wood','silver','black'): section(f'trim.trim_{m}&dash').body('trim_'+m, CB)
+import wipers as WI                                         # they turn on their spindles as far as the engine says (Actor::ar_wipers): 102 degrees there, a bit less on this glass
+for b in BODY:
+    for sd, q in WI.data()[b].items():
+        t = section(f'wipers&cab.cab_kumo_{b}'); x, y, z = q['at']; a = q['axis']; x, y, z = x+a[0]*.002, y+a[1]*.002, z+a[2]*.002; ry, rz = WI.turn(a)
+        t.line('props', f"cb_F0R, cb_R0R, cb_F0L, {(x-.60)/1.85:.5f}, {(-y+.76)/1.52:.5f}, {z-.30:.4f}, {WI.FIRST}, {ry:.3f}, {rz:.3f}, {PFX}{'coupe_' if b == 'coupe' else ''}wiper_{sd}.mesh"); t.line('props', f'add_animation {WI.SWEEP/102:.4f}, 0, 0, source: dashboard, link: wipers, mode: x-rotation')
 section('antenna&fender_R').body('antenna', FRONT+['cb_F1R','cb_F0R']); section('pa').body('pa_horn', FRONT)
 
 # ---------------------------------------------------------------- weight, springs

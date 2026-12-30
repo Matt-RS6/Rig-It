@@ -64,5 +64,6 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 ## Where it stands (Dec 30, morning)
 - Done: stages 0 to 4, own lifts, hoist, generator, lights, laptop, body puller, showrooms, used lots, auctions, parked cars, errands, talking, manuals, voice, four players
 - Done as well: controller, truck gear (tasks 5 and 12, taken over on Matt's word), two lifts in every warehouse
-- Open: cars that come home and park, moving wipers for the Kumo (its glass is curved), tests with a real controller, real microphones and more than two players
+- Done since: controller, truck gear, cars that come home and park, wipers on the Kumo
+- Open: tests with a real controller, real microphones and more than two players
 - 0.5.5 comes out as part of 0.6

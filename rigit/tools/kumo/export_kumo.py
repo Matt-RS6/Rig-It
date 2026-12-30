@@ -57,6 +57,11 @@ def main(body_name):
     P.clear(); extras.build()
     for p, obs in P.items(): out(p, obs)
     P.clear()
+    if body_name in ('sedan', 'coupe'):
+        import wipers; wipers.build(body_name)
+        if body_name == 'coupe': power.exhaust('exhaust', .175)
+        for p, obs in P.items(): out(p if body_name == 'sedan' else 'coupe_'+p, obs)
+        P.clear()
     if body_name == 'sedan':
         for p, obs in power.build().items(): out(p, obs)
         P.clear()

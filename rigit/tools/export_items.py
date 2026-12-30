@@ -395,7 +395,7 @@ def kumo_tables():
         if i == 'topper': return ['topper_ute'] if b == 'ute' else []
         if i == 'chrome': return [f'chrome_FL_{b}']
         if i == 'oil_filter': return ['oilfilter_4']
-        if i == 'air_filter': return []
+        if i in ('air_filter', 'wipers'): return []
         return [i]
     for b in KU.BODIES:
         for s in SLOTS:
@@ -403,6 +403,7 @@ def kumo_tables():
             if i == 'steering_wheel': lo, hi = (.90, .63, .165), (1.09, .97, .555)
             elif i[:6] == 'wheel_': c = (0. if i[6] == 'F' else 2.67, .317, .755*(1 if i[-1] == 'L' else -1)); lo, hi = tuple(a-d for a, d in zip(c, (.317, .317, .10))), tuple(a+d for a, d in zip(c, (.317, .317, .10)))
             elif i == 'air_filter': lo, hi = (.14, .80, -.44), (.34, .90, -.24)
+            elif i == 'wipers': lo, hi = (.32, .97, -.54), (.58, 1.05, .60)               # they lie along the foot of the windshield
             elif n: lo, hi = bounds(kumo(n))
             else: lo, hi = (0., 0., 0.), (0., 0., 0.)
             box.append((lo, tuple(d-a for a, d in zip(lo, hi)))); n = [i, i+'_sport', i+'_x'] if i[:6] == 'bumper' else [i, i+'_x', i+'_s'] if i == 'nose' else n if i in PAINTED else []; mesh.append(' '.join('pickup_k_'+m for m in n))
