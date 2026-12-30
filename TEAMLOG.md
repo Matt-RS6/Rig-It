@@ -112,6 +112,14 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: people come home, wipers on the Kumo, on `next`
+Branch: `next`, up to "Fewer tries at once for somebody who comes home". Status: Ready
+- Added: cars out of the traffic turn into driveways and lots, park, the driver walks to the door (`Parked::Arrival/WayIn/Settle`, `Traffic::Visitor/Visit/PullIn`). In co-op the car is parked for everybody
+- Added: wipers on the Kumo (`rigit/tools/kumo/wipers.py`), wipers shared in co-op
+- Fixed: the driver's head stuck out of the coupe's roof, the coupe's exhaust stuck out of its bumper
+- Tested: two players with the new truck gear, wipers and arriving cars. Subframe drop, every step reachable, out and in again: 256P automatic, 214D and 306P with the 5-speed, all-wheel drive. Windows build 52827275298 green
+- Not tested: a real controller, real microphones, more than two players
+
 ### Dec 30, Matt's Claude: controller and truck gear, on `next`
 Branch: `next`, up to commit a690a8de. Status: 5 and 12 Ready
 - Added, controller: `source/main/utils/Gamepad.*`. It presses keys and moves the mouse, so new features work with it as they are. Texts name the button by themselves: write hints like "E: do this" or "hold E" and they turn into "A: do this"
