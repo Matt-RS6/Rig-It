@@ -13,6 +13,7 @@
 #include "InputEngine.h"
 
 #include <Ogre.h>
+#include <imgui.h>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -106,6 +107,20 @@ Gamepad::Mode Gamepad::FindMode()
     return App::rigit_hands->getBool() ? HANDS : FOOT;
 }
 
+void Gamepad::PutPointer(float x, float y)
+{
+    OIS::Mouse* mouse = App::GetInputEngine()->GetOisMouse(); if (!mouse) return; OIS::MouseState& s = const_cast<OIS::MouseState&>(mouse->getMouseState()); s.X.abs = (int)x; s.Y.abs = (int)y; s.X.rel = s.Y.rel = s.Z.rel = 0;
+    OIS::MouseListener* to = App::GetAppContext(); m_sending = true; to->mouseMoved(OIS::MouseEvent(mouse, s)); m_sending = false;
+}
+
+/// The engine's own menus: the D-pad hops from one button to the next and takes the pointer along, so A clicks on it
+void Gamepad::Hop(bool on, State const& s)
+{
+    ImGuiIO& io = ImGui::GetIO(); if (on && io.WantSetMousePos) this->PutPointer(io.MousePos.x, io.MousePos.y);
+    const int flags = ImGuiConfigFlags_NavEnableGamepad | ImGuiConfigFlags_NavEnableSetMousePos; if (on) { io.ConfigFlags |= flags; io.BackendFlags |= ImGuiBackendFlags_HasGamepad | ImGuiBackendFlags_HasSetMousePos; } else io.ConfigFlags &= ~flags;
+    auto is = [&](unsigned b) { return on && (s.b & b) ? 1.f : 0.f; }; io.NavInputs[ImGuiNavInput_DpadUp] = is(UP); io.NavInputs[ImGuiNavInput_DpadDown] = is(DOWN); io.NavInputs[ImGuiNavInput_DpadLeft] = is(LEFT); io.NavInputs[ImGuiNavInput_DpadRight] = is(RIGHT);
+}
+
 void Gamepad::SendMouse(float dx, float dy, int wheel)
 {
     OIS::Mouse* mouse = App::GetInputEngine()->GetOisMouse(); if (!mouse) return;
@@ -143,7 +158,7 @@ static const RoR::events ANALOG[] = { EV_TRUCK_STEER_LEFT, EV_TRUCK_STEER_RIGHT,
 
 void Gamepad::SwitchOff()
 {
-    if (!m_on) return; m_on = false; m_run = false;
+    if (!m_on) return; m_on = false; m_run = false; this->Hop(false, State());
     for (RoR::events e : ANALOG) App::GetInputEngine()->setEventSimulatedValue(e, 0.f);
     std::memset(m_want, 0, sizeof m_want); std::memset(m_tap, 0, sizeof m_tap); this->SendKeys(0.f); this->SendButton(OIS::MB_Left, false); this->SendButton(OIS::MB_Right, false);
 }
@@ -172,13 +187,13 @@ void Gamepad::Update(float dt)
     State s; if (!App::io_gamepad->getBool() || !this->Read(s)) { if (m_connected) { m_connected = false; this->SwitchOff(); m_now = m_was = State(); } return; }
     m_was = m_connected ? m_now : s; m_now = s; m_connected = true;
     for (int i = 0; i < 14; i++) { if (s.b & ALL[i]) m_since[i] += dt; else { m_let[i] = m_since[i]; m_since[i] = 0.f; } }
+    const Mode mode = this->FindMode(); if (mode != m_mode) { if (mode == CURSOR && m_on) { Ogre::RenderWindow* w = App::GetAppContext()->GetRenderWindow(); this->PutPointer(w->getWidth() * 0.5f, w->getHeight() * 0.5f); } m_mode = mode; m_fresh = m_on; }         // also while it lies on the desk, so its first press counts
     if (!m_on)
     {
         if (!(s.b != 0 || s.lt > 0.2f || s.rt > 0.2f || std::fabs(s.lx) + std::fabs(s.ly) + std::fabs(s.rx) + std::fabs(s.ry) > 0.3f)) return;
         m_on = true;
     }
 
-    const Mode mode = this->FindMode(); if (mode != m_mode) { m_mode = mode; m_fresh = true; }
     if (m_fresh && s.b == 0 && s.lt < 0.3f && s.rt < 0.3f) m_fresh = false;         // what closed a menu isn't meant for what comes after it
     const State none; State u = s; if (m_fresh) { u.b = 0; u.lt = u.rt = 0.f; m_now.b = 0; m_was.b = 0; }
     ActorPtr car = App::GetGameContext()->GetPlayerActor(); const float height = (float)App::GetAppContext()->GetRenderWindow()->getHeight() / 1080.f; bool left = false, right = false;
@@ -191,6 +206,7 @@ void Gamepad::Update(float dt)
         if (this->Short(VIEW)) this->Tap(OIS::KC_M); this->Press(OIS::KC_CAPITAL, this->Held(VIEW) && this->Since(VIEW) > 0.35f);
     }
 
+    const bool menu = mode == CURSOR && (App::app_state->getEnum<AppState>() != AppState::SIMULATION || App::GetGuiManager()->IsPointerNeeded()); this->Hop(menu, u);
     switch (mode)
     {
     case FOOT: case HANDS:

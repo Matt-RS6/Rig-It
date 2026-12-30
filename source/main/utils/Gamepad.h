@@ -41,6 +41,8 @@ private:
     void Tap(OIS::KeyCode k) { m_tap[k] = 0.09f; }
     void SendKeys(float dt);
     void SendMouse(float dx, float dy, int wheel);
+    void PutPointer(float x, float y);
+    void Hop(bool on, State const& s);
     void SendButton(OIS::MouseButtonID id, bool down);
     void Pedals(State const& s);
     void Feet(State const& s);

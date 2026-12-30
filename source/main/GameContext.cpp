@@ -1026,6 +1026,10 @@ void GameContext::UpdateGlobalInputEvents()
             {
                 App::GetGuiManager()->GameControls.SetVisible(false);
             }
+            else if (App::GetGuiManager()->RigItSettings.IsVisible()) // Rig It: back to the pause menu, not into the game with the settings still up
+            {
+                App::GetGuiManager()->RigItSettings.Close();
+            }
             else if (App::sim_state->getEnum<SimState>() == SimState::RUNNING)
             {
                 this->PushMessage(Message(MSG_GUI_OPEN_MENU_REQUESTED));
