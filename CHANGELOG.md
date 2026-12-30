@@ -1,27 +1,65 @@
-## 0.5.5 (hotfix)
+## 0.6 - Morizaki Kumo
+
+### A new car: the Morizaki Kumo
+- **A front-wheel drive car you can take apart to the last bolt.** Sedan, coupe, wagon and ute, and two better equipped versions with a front of their own
+- **Four engines, each with its own sound:** the 224P four-cylinder, the 256P and 306P V6 and the 214D diesel, with a 4-speed automatic or a 5-speed manual
+- **Three interiors:** gray cloth, beige leather with real wood, or a front bench with the shifter on the column
+- **The body is the car.** You can't swap it, so look for the one you want. Everything else comes off
+- Struts, steering rack and tie rod ends that move with the wheel, and all-wheel drive as an upgrade
+- **Drop the subframe.** Undo what holds it, lower the car onto the cradle, take out the bolts and raise the car: engine, gearbox, rack and arms stay on the cradle, and the struts stay in the car. Pulling the engine out of the top with the hoist works too
+
+### Under the hood, on both
+- **Camshafts, headers and intakes.** They change how it pulls and how it sounds
+- **Superchargers** that whine, turbo kits for the diesels
+- **Fuel injection:** manifold, rail and engine computer. The plain computer tunes itself, the programmable one lets you set the redline and a two-step
+- **Diesels have an injection pump,** and there's a bigger one
+- **Oil filters and air filters.** Air filters clog, and faster on a dirty truck
+- **Belts and pulleys turn** while the engine runs. Open the hood and look
+- **4WD for the U1500,** with a transfer case and a front differential
+- **Springs for every job:** comfort, sport, coilovers, towing springs, and you can set the camber
+- What sits in the way has to come off first. The wrench tells you what
+- **Repair manuals** on your phone: every part of your vehicle, what has to come off first, which tools, and what fits
+
+### Looks
+- **Four new fronts for the U1500:** chrome, blackout, round headlights and quad headlights. The Kumo gets chrome and blackout
+- **Leather seats for the U1500**
+- Skirts, spoilers, wheels, roof rack and roof box for the Kumo, and a shell for the ute's bed
+- **Dashboard, steering wheel, door panels, trim, headliner and gauges** come out and can be swapped. Add a nav screen, stickers, or a CB with antenna and loudspeaker
+
+### Your shop
+- **Two-post lifts of your own.** Bolt them down on any level floor, as many as fit
+- **Your own engine hoist,** and a cradle on wheels
+- **Generator, work lights and a wire tool** to hook them up, anywhere
+- **A laptop** to tune the engine or order parts in the field
+- **Real body damage, real repairs.** Crashes fold the metal where you hit. The body puller pulls it straight again
+
+### Buying and selling
+- **Showrooms** with new cars, **used car lots** with salesmen who don't let go easily, and auctions every day
+
+### Town
+- **Parked cars** along the streets and at the stores
+- **People run errands.** They come out of a store, get in their car, start it and drive off
+- **Talk to people.** Ask for gas, parts, food or the news, and they mark it on your map
+- **Traffic drives on after a bump.** Only a real crash keeps a driver there. Shorter waits at stop signs
+- **Calmer police.** They lose you after a minute out of sight, let a little speeding go, and send more cars later
 
 ### Co-op
-- **Four of you.** One hosts, three join. Everybody needs 0.5.5
+- **Four of you.** One hosts, three join. Everybody needs 0.6
+- **Voice chat.** Hold Caps Lock. The closer you are, the louder you hear each other, and on the CB you reach each other across town
 - **Trucks are solid.** Run into a friend and you both feel it, a parked truck of his gets shoved too
 - **Pick your start.** Joining a friend, you choose: next to him, or in one of the towns. Your truck comes along
 - **Friends buy buildings.** Homes and garages belong to whoever buys them. If two of you go for the same one, the first gets it and the other keeps his money
 - **Sleep together.** Whoever goes to bed waits for the others. They press Y or lie down too, and the night passes for everybody
-- **Friends on the big map** and on the compass, by name
-- You see a friend's truck from half a mile away
+- **Friends on the big map** and on the compass, by name. You see their truck from half a mile away
 - Friends can take taxi duty and get jobs on their phone
 - On a lift, a truck stays with whoever runs the lift. That was the shaking in the Redfield garage
 
-### Your truck
-- **It doesn't tip over in a regular turn any more,** not even on a 6 inch lift. Sway bars hold it, and the lift springs are softer
+### Fixed
+- **The truck doesn't tip over in a regular turn any more,** not even on a 6 inch lift. Sway bars hold it, and the lift springs are softer
 - **The lift holds it.** It no longer turns on the pads until it falls off
 - **On two jack stands you get at everything underneath,** from the side or on the creeper, lift kits and springs included
-- **No more flashing high beams.** Gas and brake moved the nose a little, and whole stretches of road went bright or dark. The headlights now follow the road, not the nose
+- **No more flashing high beams.** The headlights now follow the road, not the nose
 - **Every truck has its own radio,** and you hear it near that truck only
-
-### Town
-- **Traffic drives on after a bump.** One nudge left a car standing in the road for good. Now the driver takes a moment and carries on. Only a real crash keeps him there
-- Shorter waits at stop signs
-- **Calmer police.** They lose you after a minute out of sight, let a little speeding go, and send more cars later
 - The garage door sound ends when the door does, after you buy a garage
 
 ## 0.5.4 (hotfix)
