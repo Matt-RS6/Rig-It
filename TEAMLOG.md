@@ -112,6 +112,15 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: controller and truck gear, on `next`
+Branch: `next`, up to commit a690a8de. Status: 5 and 12 Ready
+- Added, controller: `source/main/utils/Gamepad.*`. It presses keys and moves the mouse, so new features work with it as they are. Texts name the button by themselves: write hints like "E: do this" or "hold E" and they turn into "A: do this"
+- Added, truck gear: `rigit/tools/truck/gear.py` (models), new places `roof`, `topper`, `skirts`, `wipers` on the U1500, `rigit_outfit.as` (wipers on B, sleeping in the camper). `B` and Caps Lock are taken
+- Fixed: the new fronts of the U1500 were never drawn. In the truck file a kind stands by itself (`nose_x`), only the Kumo's file has `nose.k_nose`
+- Tested: a simulated controller on Linux, every new part on a truck, saving and loading, Windows build 52802648748 green
+- Not tested: a real controller, the new parts with two players
+- Next step: cars that come home and park, moving wipers for the Kumo
+
 ### Dec 30, Matt's Claude: workshop, subframe drop, body damage, on `next`
 Branch: `next`, up to commit 3c09b678. Status: 14 Working. Decided by Matt: 0.5.5 doesn't go out alone, everything comes together as 0.6
 - Added, files: `rigit_workshop.as` (own two-post lifts, hoist, generator, lights, wire, laptop, body puller), `rigit_drop.as` (subframe drop, steps are bits in `Rig.adj[6]`), `rigit_manual.as`, `rigit_folks.as` (talking to people), `Parked.*` (parked cars, people who drive off)
