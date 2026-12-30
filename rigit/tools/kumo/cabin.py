@@ -105,21 +105,25 @@ def rear_seat(part='seat_rear', m=CL, side_m=CD):
 
 # ---------------------------------------------------------------- doors from inside, roof, floor
 def panel(row, sd, n):
-    part = f'panel_{row}{n}'; F = row == 'F'; a, b = (D0+.05, D1-.05) if F else (D1+.05, 2.42); zl = (lambda x: .325) if F else (lambda x: max(.325, B.ring(x)+.02)); X = B.xs(a, b, .14); off = .064
+    part = f'panel_{row}{n}'; F = row == 'F'; a, b = (D0+.05, D1-.05) if F else (D1+.05, 2.40); zl = (lambda x: .325) if F else (lambda x: max(.325, B.ring(x)+.02)); X = B.xs(a, b, .14); off = .064
     lay = lambda x, z, d=0.: (x, sd*(Col(x=x).at(min(z, .70))[1]-off-d-(.0 if z < .72 else .012*(z-.72)/.2)), z)
     s = Soup(); grid(s, [[lay(x, max(z, zl(x))) for z in (.325, .44, .56, .68, .80, .90, belt(x)+.004)] for x in X], lambda i, j: TR if j != 3 else CL); s.to(part, solid=.006, face_dir=(0,-sd,0), smooth=True)
-    s = Soup(); ax, bx = (1.10, 1.56) if F else (1.80, 2.26); P = [(ax,.640), (ax+.05,.668), (bx-.10,.690), (bx,.690), (bx,.640), (ax+.08,.600)]; y0, y1 = lay(1.4, .65)[1], lay(1.4, .65, .062)[1]; s.prism(P, y0, y1, TR); s.box((ax+.09, y1-sd*.0, .686), (bx-.12, y0, .6905), TD)
+    s = Soup(); ax, bx = (1.02, 1.48) if F else (1.74, 2.20); P = [(ax,.640), (ax+.05,.668), (bx-.10,.690), (bx,.690), (bx,.640), (ax+.08,.600)]; y0, y1 = lay(1.4, .65)[1], lay(1.4, .65, .062)[1]; s.prism(P, y0, y1, TR); s.box((ax+.09, y1-sd*.0, .686), (bx-.12, y0, .6905), TD)
     if F:
         for i in range(2): s.box((ax+.12+i*.055, y1+sd*.012, .690), (ax+.155+i*.055, y1+sd*.034, .697), BK)
-        c = V(lay(.80, .43, .004)); s.tube([c, c+V((0,-sd*.006,0))], .078, 20, TD)                  # speaker
+        c = V(lay(.68, .43, .004)); s.tube([c, c+V((0,-sd*.006,0))], .078, 20, TD)                  # speaker
     hx = ax+.02; s.box((hx, lay(hx, .77)[1], .745), (hx+.11, lay(hx, .77, .006)[1], .795), TD); s.beam((hx+.02, lay(hx, .77, .014)[1], .772), (hx+.09, lay(hx, .77, .014)[1], .772), .012, .022, m=CH); s.to(part)
 def ceiling():
     s = Soup(); f = [-1, -.6, -.3, 0, .3, .6, 1]; grid(s, [[tuple(V(B.roof_p(lerp(B.head_x(k)+.02, B.tail_x(k)-.02, t), k*.985))-V((0,0,.026))) for k in f] for t in frange(0, 1, 6)], HL); s.to('headliner', solid=.006, face_dir=(0,0,-1), smooth=True)
     s = Soup()
-    for sd in (-1, 1): p = V(B.roof_p(1.40, sd*.55)); s.beam((1.395, sd*.17, 1.318), (1.395, sd*.45, 1.300), .135, .012, up=(-.30,0,1), m=HL)            # visors, mirror, light
-    s.box((1.60, -.07, 1.372), (1.72, .07, 1.386), WT); c = V((1.265, -.0, 1.262)); rbox(s, c, (.014, .115, .032), BK, axis=0); s.add([(c.x+.0145, y, z+c.z) for y, z in ((-.10,-.024),(.10,-.024),(.10,.024),(-.10,.024))], [(0,1,2,3)], CH); s.tube([c+V((-.012,0,.02)), c+V((-.03,0,.062))], .008, 8, BK); s.to('headliner')
-    s = Soup(); s.box((.625, -.695, .258), (2.13, .695, .266), CA); grid(s, [[(x, y, z+.006) for y, z in ((-.17,.262), (-.13,.395), (.13,.395), (.17,.262))] for x in (.63, 2.13)], CA); s.box((.622, -.70, .262), (.630, .70, .62), CA); s.add([(.63,-.70,.34), (.63,.70,.34), (.80,.70,.267), (.80,-.70,.267)], [(0,1,2,3)], CA)
-    for sd in (-1, 1): s.box((.65, sd*.695, .262), (2.12, sd*.71, .345), TR)
+    for sd in (-1, 1): p = V(B.roof_p(1.40, sd*.55)); s.beam((1.320, sd*.17, 1.318), (1.320, sd*.45, 1.300), .135, .012, up=(-.30,0,1), m=HL)            # visors, mirror, light
+    s.box((1.55, -.07, 1.372), (1.67, .07, 1.386), WT); c = V((1.190, -.0, 1.262)); rbox(s, c, (.014, .115, .032), BK, axis=0); s.add([(c.x+.0145, y, z+c.z) for y, z in ((-.10,-.024),(.10,-.024),(.10,.024),(-.10,.024))], [(0,1,2,3)], CH); s.tube([c+V((-.012,0,.02)), c+V((-.03,0,.062))], .008, 8, BK); s.to('headliner')
+    s = Soup(); s.box((.495, -.695, .258), (2.05, .695, .266), CA); grid(s, [[(x, y, z+.006) for y, z in ((-.17,.262), (-.13,.395), (.13,.395), (.17,.262))] for x in (.50, 2.05)], CA); s.box((.492, -.70, .262), (.500, .70, .62), CA); s.add([(.50,-.70,.34), (.50,.70,.34), (.68,.70,.267), (.68,-.70,.267)], [(0,1,2,3)], CA)
+    for sd in (-1, 1): s.box((.52, sd*.695, .262), (2.04, sd*.71, .345), TR)
     s.to('carpet')
+def shift(names, d):
+    for n in names:
+        for o in B.parts[n]:
+            for v in o.data.vertices: v.co.x += d
 def build(kind='cloth'):
-    dash(); column(); console(); [seat(p, y) for p, y in (('seat_FL', YD_), ('seat_FR', -YD_))]; rear_seat(); ceiling(); [panel(r, sd, n) for r in 'FR' for sd, n in B.SIDES]; return B.parts
+    dash(); column(); console(); [seat(p, y) for p, y in (('seat_FL', YD_), ('seat_FR', -YD_))]; rear_seat(); ceiling(); [panel(r, sd, n) for r in 'FR' for sd, n in B.SIDES]; shift(('dash', 'column', 'steering_wheel', 'console', 'seat_FL', 'seat_FR'), -.105); shift(('seat_rear',), -.085); return B.parts

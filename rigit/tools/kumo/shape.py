@@ -7,10 +7,10 @@ import math
 from bisect import bisect_left
 
 WB, R, AR = 2.70, .322, .362                 # wheelbase, tyre radius (205/65 R15), wheel arch
-NOSE, TAIL_, W = -.925, 3.80, .872           # ends of the body, half its width
+NOSE, TAIL_, W = -.925, 3.88, .872           # ends of the body, half its width
 SILL, DOOR_LO, BUMP_F, BUMP_R = .205, .300, .575, .640
-COWL, DECK0 = .74, 3.27                      # where the hood ends and the trunk begins, at the sides
-D0, D1, D2 = .60, 1.635, 2.50                # the lines between fender, front door, rear door and quarter
+COWL, DECK0 = .58, 3.10                      # where the hood ends and the trunk begins, at the sides
+D0, D1, D2 = .455, 1.560, 2.50                # the lines between fender, front door, rear door and quarter
 def lerp(a, b, t): return a+(b-a)*t
 def frange(a, b, n): return [lerp(a, b, i/n) for i in range(n+1)]
 def curve(pts):
@@ -23,12 +23,12 @@ def curve(pts):
         i = max(0, bisect_left(X, x)-1); h = X[i+1]-X[i]; t = (x-X[i])/h
         return (2*t**3-3*t*t+1)*Y[i]+(t**3-2*t*t+t)*h*m[i]+(-2*t**3+3*t*t)*Y[i+1]+(t**3-t*t)*h*m[i+1]
     return f
-hood = curve([(-.92,.695),(-.80,.750),(-.55,.803),(-.20,.858),(.20,.912),(.55,.958),(.80,.985)])        # its middle, seen from the side
-deck = curve([(3.10,1.062),(3.30,1.058),(3.55,1.045),(3.70,1.020),(3.80,.985)])
+hood = curve([(-.92,.700),(-.80,.757),(-.55,.815),(-.20,.878),(.15,.930),(.42,.964),(.66,.986)])        # its middle, seen from the side
+deck = curve([(2.90,1.062),(3.12,1.062),(3.45,1.057),(3.72,1.048),(3.88,1.036)])
 belt = curve([(.40,.905),(.80,.925),(1.60,.950),(2.40,.975),(3.0,1.000),(3.4,1.010)])
-rail = curve([(1.30,1.262),(1.45,1.312),(1.75,1.346),(2.10,1.352),(2.45,1.332),(2.75,1.285)])          # the edge of the roof
-roof = curve([(1.30,1.325),(1.45,1.368),(1.75,1.412),(2.10,1.425),(2.45,1.405),(2.75,1.345)])          # and its middle
-EF, ER, PF, PR = .52, .62, 3.1, 3.5          # how far back the corners reach, and how square they are
+rail = curve([(1.22,1.262),(1.38,1.312),(1.66,1.346),(2.00,1.352),(2.33,1.332),(2.62,1.285)])          # the edge of the roof
+roof = curve([(1.22,1.325),(1.38,1.368),(1.66,1.412),(2.00,1.425),(2.33,1.405),(2.62,1.345)])          # and its middle
+EF, ER, PF, PR = .52, .30, 3.1, 3.3          # how far back the corners reach, and how square they are
 def plan(x):
     """Half the width at x, where it is widest"""
     w = W-.018*max(0, (.9-x)/1.8)**2-.022*max(0, (x-1.9)/1.9)**2
@@ -55,16 +55,17 @@ def smooth(a, b, x): t = max(0, min(1, (x-a)/(b-a))); return t*t*(3-2*t)
 def hood_z(x, y): return hood(x)-.042*(abs(y)/.70)**2.2
 def deck_z(x, y): return deck(x)-.036*(abs(y)/.66)**2.2
 IN = .078                                    # the shoulder of hood and trunk lies this far in from the side
+def lies(x, nx): return .078-(.040*max(0, -nx) if x > 3 else 0)
 def shoulder(x, Y=None, nx=0., ny=-1.):
     """The height where the side becomes the top"""
-    Y = plan(x) if Y is None else Y; a, b = smooth(.35, .72, x), smooth(2.90, 3.25, x)
+    Y = plan(x) if Y is None else Y; IN = lies(x, nx); a, b = smooth(.22, .58, x), smooth(2.72, 3.06, x)
     f = hood_z(x+nx*IN, Y+ny*IN) if a < 1 else 0; r = deck_z(x+nx*IN, Y+ny*IN) if b > 0 else 0
     return lerp(lerp(f, belt(x), a), r, b) if a < 1 else lerp(belt(x), r, b)
 class Col:
     """One upright line on the skin: at x on the side, or at y on the nose or the tail"""
     def __init__(s, x=None, y=None, front=True):
         s.X, s.Y, s.nx, s.ny = spot(x, None if y is None else abs(y), front); s.sd = -1 if y is not None and y < 0 else 1; s.h = shoulder(s.X, s.Y, s.nx, s.ny)
-        s.k = lerp(IN, lerp(.052, IN, smooth(2.90, 3.25, s.X)), smooth(.35, .72, s.X)); s.end = y is not None
+        s.inn = IN = lies(s.X, s.nx); s.k = lerp(IN, lerp(.052, IN, smooth(2.72, 3.06, s.X)), smooth(.22, .58, s.X)); s.end = y is not None
     def at(s, z, more=0.):
         lo = LOW(min(z, .72)); lo = lo if z < .60 else 0.; t = max(0, min(1, (z-(s.h-.17))/.17)); i = lo+s.k*t**2.4+more; return (s.X+s.nx*i, s.sd*(s.Y+s.ny*i), z)
 def skin(x, z, sd=1): c = Col(x=x); c.sd = sd; return c.at(z)
@@ -72,11 +73,10 @@ def arch(cx, r=AR):
     def f(x): d = abs(x-cx); return SILL if d >= r else max(SILL, R+math.sqrt(r*r-d*d))
     return f
 # ---- hood and trunk lid: where they meet the fenders
-hood_y = curve([(-.80,.500),(-.5,.560),(0,.625),(.45,.668),(.80,.690)]); deck_y = curve([(3.05,.600),(3.30,.640),(3.55,.640),(3.75,.610)])
-def cowl_x(y): return .675+.115*(abs(y)/.72)**2                          # the glass begins here
-def back_x(y): return 3.315-.135*(abs(y)/.66)**2                          # and here the rear one ends
+hood_y = curve([(-.80,.500),(-.5,.560),(0,.630),(.35,.668),(.66,.690)]); deck_y = curve([(2.86,.600),(3.12,.645),(3.55,.665),(3.84,.660)])
+def cowl_x(y): return .505+.120*(abs(y)/.72)**2                          # the glass begins here
+def back_x(y): return 3.135-.130*(abs(y)/.66)**2                          # and here the rear one ends
 # ---- the greenhouse
 def side_y(x, z):
-    a, b = plan(x)-.052-.012, .588-.03*max(0, (x-2.3)/.5)**2-.02*max(0, (1.7-x)/.5)**2; t = (z-belt(x))/(rail(x)-belt(x)); return a+(b-a)*t+.018*math.sin(math.pi*max(0, min(1, t)))
-A_LO, A_HI = (.785, None), (1.385, None)      # the A pillar on the belt line and at the roof
-C_LO, C_HI = 3.115, 2.705                      # the C pillar behind the little window
+    a, b = plan(x)-.052-.012, .588-.03*max(0, (x-2.18)/.5)**2-.02*max(0, (1.62-x)/.5)**2; t = (z-belt(x))/(rail(x)-belt(x)); return a+(b-a)*t+.018*math.sin(math.pi*max(0, min(1, t)))
+C_LO, C_HI = 2.945, 2.585                      # the C pillar behind the little window
