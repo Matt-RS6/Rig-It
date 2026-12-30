@@ -60,3 +60,8 @@ Every stage ends playable: green Windows build, scripts compiled on AngelScript 
 
 ## Stage 8: test and release
 - All old saves, frame rate, two- and four-game co-op runs, then Matt and friends play a test build, then 0.6
+
+## Where it stands (Dec 30, morning)
+- Done: stages 0 to 4, own lifts, hoist, generator, lights, laptop, body puller, showrooms, used lots, auctions, parked cars, errands, talking, manuals, voice, four players
+- Open: controller (F, 5), bumpers, racks and shells for the U1500 (F, 12), storage in warehouses, cars that come home and park, tests with real microphones and more than two players
+- 0.5.5 comes out as part of 0.6
