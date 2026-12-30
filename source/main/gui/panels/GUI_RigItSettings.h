@@ -28,6 +28,7 @@ private:
     void DrawDisplay();
     void DrawSound();
     void DrawControls();
+    void DrawController();
     void DrawRadio();
     void Row(const char* name, const char* note = nullptr);
     void Choice(const char* id, CVar* var, std::vector<std::pair<int, const char*>> const& options, bool restart = false, bool new_map = false);

@@ -25,6 +25,7 @@
 /// @author Petr Ohlidal (enums, ImDrawList, tabs...)
 
 #include "Application.h"
+#include "InputEngine.h"
 #include "GUIManager.h"
 #include "OgreImGui.h"
 #include "scriptarray/scriptarray.h"
@@ -57,6 +58,8 @@ float ImGuiPlotLinesScriptValueGetterFunc(void* data, int index)
 
 // Rig It helpers
 /// The baked font closest to a size; the size becomes the font's own unless that is far off (window resized since the start)
+/// Rig It: names buttons instead of keys while a controller is in use. alone: a text that is nothing but "E" is the key too (and not east on the compass)
+static const char* RigItSay(std::string const& t, bool alone = false) { return RoR::App::GetInputEngine()->GetGamepad().Say(t, alone).c_str(); }
 static ImFont* RigItFont(int family, float& size)
 {
     ImFont* f = RoR::App::GetGuiManager()->GetImGui().FindFont(family, size);
@@ -235,10 +238,10 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
     engine->RegisterObjectMethod("ImDrawList", "void AddRectFilled(const vector2&in p_min, const vector2&in p_max, const color&in col, float rounding = 0.0f, int rounding_corners = 15)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& p1, Ogre::Vector2 const& p2, Ogre::ColourValue const& col, float rounding, int rounding_corners) { drawlist->AddRectFilled(ImVec2(p1.x, p1.y), ImVec2(p2.x, p2.y), ImColor(col.r, col.g, col.b, col.a), rounding, rounding_corners); }, (ImDrawList * drawlist, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::ColourValue const&, float, int), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddCircle(const vector2&in center, float radius, const color&in col, int num_segments = 12, float thickness = 1.f)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& center, float radius, Ogre::ColourValue const& col, int num_segments, float thickness) { drawlist->AddCircle(ImVec2(center.x, center.y), radius, ImColor(col.r, col.g, col.b, col.a), num_segments, thickness); }, (ImDrawList*, Ogre::Vector2 const&, float, Ogre::ColourValue const&, int, float), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddCircleFilled(const vector2&in center, float radius, const color&in col, int num_segments = 12)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& center, float radius, Ogre::ColourValue const& col, int num_segments) { drawlist->AddCircleFilled(ImVec2(center.x, center.y), radius, ImColor(col.r, col.g, col.b, col.a), num_segments); }, (ImDrawList*, Ogre::Vector2 const&, float, Ogre::ColourValue const&, int), void), asCALL_CDECL_OBJFIRST);
-    engine->RegisterObjectMethod("ImDrawList", "void AddText(const vector2&in pos, const color&in col, const string&in text)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text) { drawlist->AddText(ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), text.c_str()); }, (ImDrawList * drawlist, Ogre::Vector2 const&, Ogre::ColourValue const&, std::string const&), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void AddText(const vector2&in pos, const color&in col, const string&in text)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::Vector2 const& pos, Ogre::ColourValue const& col, std::string const& text) { drawlist->AddText(ImVec2(pos.x, pos.y), ImColor(col.r, col.g, col.b, col.a), RigItSay(text)); }, (ImDrawList * drawlist, Ogre::Vector2 const&, Ogre::ColourValue const&, std::string const&), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddImage(const Ogre::TexturePtr&in tex, const vector2&in p_min, const vector2&in p_max, const vector2&in uv_min, const vector2&in uv_max, const color&in col)", asFUNCTIONPR([](ImDrawList* drawlist, Ogre::TexturePtr const& tex, Ogre::Vector2 const& p_min, Ogre::Vector2 const& p_max, Ogre::Vector2 const& uv_min, Ogre::Vector2 const& uv_max, Ogre::ColourValue const& col) { drawlist->AddImage((ImTextureID)tex->getHandle(), ImVec2(p_min.x, p_min.y), ImVec2(p_max.x, p_max.y), ImVec2(uv_min.x, uv_min.y), ImVec2(uv_max.x, uv_max.y), ImColor(col.r, col.g, col.b, col.a)); }, (ImDrawList*, Ogre::TexturePtr const&, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::Vector2 const&, Ogre::ColourValue const&), void), asCALL_CDECL_OBJFIRST);
     // Rig It: what the map and the shop computer are drawn with. Fonts: 0 = engine default, 1 = text, 2 = bold, 3 = condensed headings.
-    engine->RegisterObjectMethod("ImDrawList", "void AddTextSized(int font, float size, const vector2&in pos, const color&in col, const string&in text, float wrap_width = 0.f)", asFUNCTIONPR([](ImDrawList* dl, int font, float size, Vector2 const& pos, ColourValue const& col, std::string const& text, float wrap) { ImFont* f = RigItFont(font, size); dl->AddText(f, size, ImVec2(pos.x, pos.y), RigItColor(col), text.c_str(), nullptr, wrap); }, (ImDrawList*, int, float, Vector2 const&, ColourValue const&, std::string const&, float), void), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void AddTextSized(int font, float size, const vector2&in pos, const color&in col, const string&in text, float wrap_width = 0.f)", asFUNCTIONPR([](ImDrawList* dl, int font, float size, Vector2 const& pos, ColourValue const& col, std::string const& text, float wrap) { ImFont* f = RigItFont(font, size); dl->AddText(f, size, ImVec2(pos.x, pos.y), RigItColor(col), RigItSay(text), nullptr, wrap); }, (ImDrawList*, int, float, Vector2 const&, ColourValue const&, std::string const&, float), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddPolyline(const array<vector2>&in points, const color&in col, bool closed, float thickness)", asFUNCTIONPR([](ImDrawList* dl, CScriptArray const& pts, ColourValue const& col, bool closed, float thickness) { const std::vector<ImVec2> buf = RigItPoints(pts); if (buf.size() > 1) dl->AddPolyline(buf.data(), (int)buf.size(), RigItColor(col), closed, thickness); }, (ImDrawList*, CScriptArray const&, ColourValue const&, bool, float), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddConvexPolyFilled(const array<vector2>&in points, const color&in col)", asFUNCTIONPR([](ImDrawList* dl, CScriptArray const& pts, ColourValue const& col) { const std::vector<ImVec2> buf = RigItPoints(pts); if (buf.size() > 2) dl->AddConvexPolyFilled(buf.data(), (int)buf.size(), RigItColor(col)); }, (ImDrawList*, CScriptArray const&, ColourValue const&), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddRectGradient(const vector2&in p_min, const vector2&in p_max, const color&in top_left, const color&in top_right, const color&in bottom_right, const color&in bottom_left)", asFUNCTIONPR([](ImDrawList* dl, Vector2 const& a, Vector2 const& b, ColourValue const& c0, ColourValue const& c1, ColourValue const& c2, ColourValue const& c3)
@@ -254,7 +257,7 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
     engine->SetDefaultNamespace("ImGui");
     engine->RegisterGlobalFunction("void PushFont(int font, float size)", asFUNCTIONPR([](int f, float size) { ImGui::PushFont(RigItFont(f, size)); }, (int, float), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void PopFont()", asFUNCTIONPR([]() { ImGui::PopFont(); }, (), void), asCALL_CDECL);
-    engine->RegisterGlobalFunction("vector2 TextSize(int font, float size, const string&in text, float wrap_width = 0.f)", asFUNCTIONPR([](int f, float size, std::string const& t, float wrap) { ImFont* fo = RigItFont(f, size); ImVec2 v = fo->CalcTextSizeA(size, FLT_MAX, wrap, t.c_str()); return Vector2(v.x, v.y); }, (int, float, std::string const&, float), Vector2), asCALL_CDECL);
+    engine->RegisterGlobalFunction("vector2 TextSize(int font, float size, const string&in text, float wrap_width = 0.f)", asFUNCTIONPR([](int f, float size, std::string const& t, float wrap) { ImFont* fo = RigItFont(f, size); ImVec2 v = fo->CalcTextSizeA(size, FLT_MAX, wrap, RigItSay(t)); return Vector2(v.x, v.y); }, (int, float, std::string const&, float), Vector2), asCALL_CDECL);
     engine->RegisterGlobalFunction("float GetMouseWheel()", asFUNCTIONPR([]() { return ImGui::GetIO().MouseWheel; }, (), float), asCALL_CDECL);
     
     // > Windows
@@ -387,16 +390,16 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
 
     // Widgets: Text
     engine->RegisterGlobalFunction("void Text(const string&in)", asFUNCTIONPR([](const string& n) {
-        ImGui::TextUnformatted(n.c_str());
+        ImGui::TextUnformatted(RigItSay(n, true));
     }, (const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void TextDisabled(const string&in)", asFUNCTIONPR([](const string& n) {
-        ImGui::TextDisabled("%s", n.c_str());
+        ImGui::TextDisabled("%s", RigItSay(n, true));
     }, (const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void TextColored(color col, const string&in)", asFUNCTIONPR([](ColourValue c, const string& n) {
-        ImGui::TextColored(ImVec4(c.r, c.g, c.b, c.a), "%s", n.c_str());
+        ImGui::TextColored(ImVec4(c.r, c.g, c.b, c.a), "%s", RigItSay(n, true));
     }, (ColourValue, const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void TextWrapped(const string&in)", asFUNCTIONPR([](const string& n) {
-        ImGui::TextWrapped("%s", n.c_str()); }, (const string&), void), asCALL_CDECL);
+        ImGui::TextWrapped("%s", RigItSay(n, true)); }, (const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void LabelText(const string&in, const string&in)", asFUNCTIONPR([](const string& l, const string& n) { 
         ImGui::LabelText(l.c_str(), "%s", n.c_str()); }, (const string&, const string&), void), asCALL_CDECL);
     engine->RegisterGlobalFunction("void Bullet()", asFUNCTIONPR(ImGui::Bullet, (), void), asCALL_CDECL);

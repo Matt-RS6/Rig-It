@@ -632,6 +632,7 @@ public:
     AngelScript::CScriptArray* lanesNear(Ogre::Vector3 const& at, float r); //!< Rig It: pairs of points
     void coverWorld();                                              //!< Rig It: for one picture, a full screen drawing hides the world, so it needn't be drawn
     void setCloseView(bool on);                                     //!< Rig It: in the city the land far out isn't drawn
+    bool padOn(); int padPocket(); void padRumble(float strength, float seconds);   //!< Rig It: the controller is in use; the pocket its D-pad points at, -1 = no controller; shake it
     std::string getPace();                                          //!< Rig It: frames per second and where the time goes, parts with | between
     int addUnit(const std::string& model, Ogre::Vector3 const& at, float yaw); //!< Rig It: police, ambulance, firetruck or any car of the traffic, standing there; see gameplay/Traffic.h
     void removeUnit(int id);

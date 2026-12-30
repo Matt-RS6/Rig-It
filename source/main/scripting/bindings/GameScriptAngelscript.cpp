@@ -328,6 +328,9 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "array<vector3> @lanesNear(const vector3 &in, float)", asMETHOD(GameScript, lanesNear), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coverWorld()", asMETHOD(GameScript, coverWorld), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setCloseView(bool)", asMETHOD(GameScript, setCloseView), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool padOn()", asMETHOD(GameScript, padOn), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int padPocket()", asMETHOD(GameScript, padPocket), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void padRumble(float, float)", asMETHOD(GameScript, padRumble), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string getPace()", asMETHOD(GameScript, getPace), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int addUnit(const string &in, const vector3 &in, float)", asMETHOD(GameScript, addUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void removeUnit(int)", asMETHOD(GameScript, removeUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);

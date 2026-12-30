@@ -95,6 +95,7 @@ CVar* app_custom_scripts;
 CVar* rigit_fuel_rate;
 CVar* rigit_story;
 CVar* rigit_hands;
+CVar* io_gamepad;
 CVar* rigit_screen;
 CVar* rigit_menu;
 CVar* rigit_new_game;

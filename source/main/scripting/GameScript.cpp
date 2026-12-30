@@ -47,6 +47,7 @@
 #include "CurlHelpers.h"
 #include "Engine.h"
 #include "GameContext.h"
+#include "InputEngine.h"
 #include "GUI_BugReport.h"
 #include "GfxScene.h"
 #include "GUIManager.h"
@@ -1628,6 +1629,9 @@ AngelScript::CScriptArray* GameScript::lanesNear(Vector3 const& at, float r)
 
 void GameScript::coverWorld() { App::GetGfxScene()->CoverWorld(); }
 void GameScript::setCloseView(bool on) { if (App::GetGameContext()->GetTerrain()) App::GetGameContext()->GetTerrain()->SetCloseView(on); }
+bool GameScript::padOn() { return App::GetInputEngine()->GetGamepad().IsOn(); }
+int GameScript::padPocket() { return App::GetInputEngine()->GetGamepad().Pocket(); }
+void GameScript::padRumble(float strength, float seconds) { App::GetInputEngine()->GetGamepad().Rumble(strength, seconds); }
 std::string GameScript::getPace() { return GUI::BugReport::LiveText(); }
 
 int GameScript::addUnit(const std::string& model, Vector3 const& at, float yaw) { return App::GetGameContext()->GetActorManager()->GetTraffic().AddUnit(model, at, yaw); }

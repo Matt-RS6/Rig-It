@@ -247,6 +247,7 @@ set(SOURCE_FILES
         utils/ForceFeedback.{h,cpp}
         utils/GenericFileFormat.{h,cpp}
         utils/ImprovedConfigFile.h
+        utils/Gamepad.{h,cpp}
         utils/InputEngine.{h,cpp}
         utils/InterThreadStoreVector.h
         utils/Language.{h,cpp}

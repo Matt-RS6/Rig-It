@@ -10,6 +10,7 @@
 #include "GameContext.h"
 #include "GfxScene.h"
 #include "GUIManager.h"
+#include "InputEngine.h"
 #include "GUIUtils.h"
 #include "Radio.h"
 #include "Terrain.h"
@@ -165,6 +166,21 @@ void RigItSettings::DrawControls()
     if (ImGui::Button("Change keys...", ImVec2(ImGui::GetTextLineHeight() * 9.f, 0.f))) { m_is_visible = false; App::GetGuiManager()->GameControls.SetVisible(true); }
 }
 
+void RigItSettings::DrawController()
+{
+    Gamepad& pad = App::GetInputEngine()->GetGamepad(); const float line = ImGui::GetTextLineHeight(), all = ImGui::GetContentRegionAvail().x;
+    this->Row("Use a controller");                                           this->Toggle("##pad", App::io_gamepad);
+    ImGui::Spacing(); ImGui::PushTextWrapPos(all);
+    if (pad.IsConnected()) ImGui::TextColored(ImVec4(0.45f, 0.85f, 0.45f, 1.f), "Connected. Take it in hand and the hints name its buttons.");
+    else ImGui::TextColored(DIM, "None found. Xbox controllers work right away. For a Steam or PlayStation controller, add the game to Steam and start it from there.");
+    ImGui::TextColored(DIM, "How fast the right stick looks around, and which way is up: under Mouse and keys."); ImGui::PopTextWrapPos(); ImGui::Spacing();
+    static const char* const L[][3] = { {"Left stick", "Walk, click to run", "Steer, hold for the clutch"}, {"Right stick", "Look, click to jump", "Look, click for the next view, hold for the phone"}, {"RT / LT", "Use / aim", "Gas / brake"}, {"A", "Do what the hint says", "Do what the hint says"}, {"B", "Put down, lower, go back", "Parking brake, hold to keep the speed"},
+        {"X", "Wrench, reload, put away", "Horn"}, {"Y", "Get in", "Get out"}, {"RB", "Use the pocket, hold for the phone", "Next gear"}, {"LB", "Push, hook up", "Gear before"}, {"D-pad left, right", "Choose a pocket, turn what you hold", "Turn signals"}, {"D-pad up", "Flashlight, farther away", "Headlights, hold for roof lights"}, {"D-pad down", "Backpack, closer", "Key, then hold to start"}, {"View", "Map, hold to talk", "Map, hold to talk"}, {"Menu", "Pause", "Pause"} };
+    ImGui::Columns(3, "##padkeys", false); ImGui::SetColumnWidth(0, line * 8.f); ImGui::SetColumnWidth(1, line * 15.f); ImGui::TextColored(GOLD, "Button"); ImGui::NextColumn(); ImGui::TextColored(GOLD, "On foot"); ImGui::NextColumn(); ImGui::TextColored(GOLD, "Driving"); ImGui::NextColumn();
+    for (auto const& r : L) for (int i = 0; i < 3; i++) { ImGui::TextWrapped("%s", r[i]); ImGui::NextColumn(); }
+    ImGui::Columns(1); ImGui::Spacing(); ImGui::PushTextWrapPos(all); ImGui::TextColored(DIM, "On screens with a pointer the left stick moves it, A clicks, B goes back and the right stick scrolls."); ImGui::PopTextWrapPos();
+}
+
 /// The stations of the radio in the truck. A link stays only if music comes out of it
 void RigItSettings::DrawRadio()
 {
@@ -195,16 +211,16 @@ void RigItSettings::Draw()
     ImGui::SetNextWindowPos(screen * 0.5f, ImGuiCond_Always, ImVec2(0.5f, 0.5f)); ImGui::SetNextWindowSize(ImVec2(std::min(screen.x * 0.94f, line * 43.f), std::min(screen.y * 0.92f, line * 42.f)));
     ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.082f, 0.098f, 0.106f, 0.97f)); ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(line, line)); ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 8.f);
     ImGui::Begin("Settings##rigit", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse);
-    ImGui::TextColored(GOLD, "SETTINGS"); ImGui::SameLine(line * 9.f);
-    const char* tabs[] = {"Display", "Sound", "Mouse and keys", "Radio"};
-    for (int i = 0; i < 4; i++)
+    ImGui::TextColored(GOLD, "SETTINGS"); ImGui::SameLine(line * 6.f);
+    const char* tabs[] = {"Display", "Sound", "Mouse and keys", "Controller", "Radio"};
+    for (int i = 0; i < 5; i++)
     {
         ImGui::SameLine(); ImGui::PushStyleColor(ImGuiCol_Button, i == m_tab ? ImVec4(0.94f, 0.73f, 0.24f, 0.9f) : ImVec4(0.17f, 0.20f, 0.22f, 1.f)); ImGui::PushStyleColor(ImGuiCol_Text, i == m_tab ? ImVec4(0.1f, 0.08f, 0.02f, 1.f) : ImVec4(0.9f, 0.9f, 0.88f, 1.f));
-        if (ImGui::Button(tabs[i], ImVec2(line * 8.f, 0.f))) m_tab = i;
+        if (ImGui::Button(tabs[i], ImVec2(line * 6.6f, 0.f))) m_tab = i;
         ImGui::PopStyleColor(2);
     }
     ImGui::Separator();
-    ImGui::BeginChild("rows", ImVec2(0.f, -line * 4.6f)); if (m_tab == 0) this->DrawDisplay(); else if (m_tab == 1) this->DrawSound(); else if (m_tab == 2) this->DrawControls(); else this->DrawRadio(); ImGui::EndChild();
+    ImGui::BeginChild("rows", ImVec2(0.f, -line * 4.6f)); if (m_tab == 0) this->DrawDisplay(); else if (m_tab == 1) this->DrawSound(); else if (m_tab == 2) this->DrawControls(); else if (m_tab == 3) this->DrawController(); else this->DrawRadio(); ImGui::EndChild();
     ImGui::Separator();
     if (m_restart) ImGui::TextColored(GOLD, "Some of this takes effect after you restart the game."); else if (m_new_map) ImGui::TextColored(GOLD, "Some of this takes effect the next time a game is loaded."); else ImGui::TextColored(DIM, "Changes are saved by themselves.");
     if (ImGui::Button("Back", ImVec2(line * 8.f, 0.f))) this->Close();

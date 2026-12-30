@@ -225,7 +225,7 @@ void hitParts(Rig@ r, string parts, float much) { array<string>@ a = parts.split
 void bumps(BeamClass@ t, Rig@ r, float dt)
 {
     hitSay -= dt; hitT += min(dt, 0.05f); vector3 v = frameVel(t); if (hitOf != t.getInstanceId() || !lastPosOk) { hitOf = t.getInstanceId(); hitV = v; hitT = 0.f; return; }
-    if (hitT < 0.08f) return; vector3 d = v - hitV; float hard = d.length(); hitV = v; hitT = 0.f; if (hard < 3.4f || hard > 70.f) return;      // 8 mph gone in the blink of an eye
+    if (hitT < 0.08f) return; vector3 d = v - hitV; float hard = d.length(); hitV = v; hitT = 0.f; if (hard > 1.6f && hard < 70.f) game.padRumble(clamp(hard / 9.f, 0.15f, 1.f), clamp(hard / 18.f, 0.12f, 0.6f)); if (hard < 3.4f || hard > 70.f) return;      // 8 mph gone in the blink of an eye
     vector3 o, x, y, z; frameOf(t, o, x, y, z); float lx = d.dotProduct(x), ly = d.dotProduct(y), lz = d.dotProduct(z), m = clamp((hard - 3.4f) / 16.f, 0.02f, 0.7f);
     if (abs(ly) > abs(lx) && abs(ly) > abs(lz)) { if (hard < 5.5f) return; hitParts(r, "shock_L shock_R coil_L coil_R leaf_L leaf_R hub_L hub_R rhub_L rhub_R rstrut_L rstrut_R", m * 0.7f); }
     else if (abs(lx) >= abs(lz)) { if (lx > 0.f) { hitParts(r, "bumper_front nose", m * 1.3f); hitParts(r, "hood fender_L fender_R", m * 0.8f); hitParts(r, "radiator", m * 0.35f); if (hard > 11.f) hitParts(r, "engine", m * 0.15f); } else { hitParts(r, "bumper_rear tailgate trunk", m * 1.2f); hitParts(r, "bed", m * 0.5f); } }
