@@ -742,6 +742,548 @@ rigit/d6t_turn
 	stop_sound unpitched rigit_d6t_stop.wav
 }
 
+rigit/k224_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.120 0.880
+	near 3.2
+	sound 800.0 rigit_k224_on_800.wav
+	sound 1600.0 rigit_k224_on_1600.wav
+	sound 2700.0 rigit_k224_on_2700.wav
+	sound 3900.0 rigit_k224_on_3900.wav
+	sound 5300.0 rigit_k224_on_5300.wav
+}
+
+rigit/k224_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.550 -0.380
+	near 3.2
+	sound 800.0 rigit_k224_off_800.wav
+	sound 1600.0 rigit_k224_off_1600.wav
+	sound 2700.0 rigit_k224_off_2700.wav
+	sound 3900.0 rigit_k224_off_3900.wav
+	sound 5300.0 rigit_k224_off_5300.wav
+}
+
+rigit/k224_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.750 0.600
+	near 4
+	sound 800.0 rigit_k224_open_800.wav
+	sound 1600.0 rigit_k224_open_1600.wav
+	sound 2700.0 rigit_k224_open_2700.wav
+	sound 3900.0 rigit_k224_open_3900.wav
+	sound 5300.0 rigit_k224_open_5300.wav
+}
+
+rigit/k224_in
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.06 0.80
+	near 1.4
+	sound 800.0 rigit_k224_in_800.wav
+	sound 1600.0 rigit_k224_in_1600.wav
+	sound 2700.0 rigit_k224_in_2700.wav
+	sound 3900.0 rigit_k224_in_3900.wav
+	sound 5300.0 rigit_k224_in_5300.wav
+}
+
+rigit/k224_sport
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.300 0.420
+	near 3.6
+	sound 800.0 rigit_k224_open_800.wav
+	sound 1600.0 rigit_k224_open_1600.wav
+	sound 2700.0 rigit_k224_open_2700.wav
+	sound 3900.0 rigit_k224_open_3900.wav
+	sound 5300.0 rigit_k224_open_5300.wav
+}
+
+rigit/k224_in2
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.05 0.62
+	near 1.6
+	sound 800.0 rigit_k224_in_800.wav
+	sound 1600.0 rigit_k224_in_1600.wav
+	sound 2700.0 rigit_k224_in_2700.wav
+	sound 3900.0 rigit_k224_in_3900.wav
+	sound 5300.0 rigit_k224_in_5300.wav
+}
+
+rigit/k224_mech
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.34 0.10
+	near 1.2
+	sound 800.0 rigit_k224_mech_800.wav
+	sound 1600.0 rigit_k224_mech_1600.wav
+	sound 2700.0 rigit_k224_mech_2700.wav
+	sound 3900.0 rigit_k224_mech_3900.wav
+	sound 5300.0 rigit_k224_mech_5300.wav
+}
+
+rigit/starter_k224
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_i4_in.wav
+	sound unpitched rigit_starter_i4.wav
+	stop_sound unpitched rigit_starter_i4_out.wav
+}
+
+rigit/k224_turn
+{
+	trigger_source engine
+	gain_source none
+	start_sound unpitched rigit_k224_catch.wav
+	stop_sound unpitched rigit_k224_stop.wav
+}
+
+rigit/k256_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.120 0.880
+	near 3.2
+	sound 750.0 rigit_k256_on_750.wav
+	sound 1500.0 rigit_k256_on_1500.wav
+	sound 2600.0 rigit_k256_on_2600.wav
+	sound 3900.0 rigit_k256_on_3900.wav
+	sound 5400.0 rigit_k256_on_5400.wav
+}
+
+rigit/k256_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.550 -0.380
+	near 3.2
+	sound 750.0 rigit_k256_off_750.wav
+	sound 1500.0 rigit_k256_off_1500.wav
+	sound 2600.0 rigit_k256_off_2600.wav
+	sound 3900.0 rigit_k256_off_3900.wav
+	sound 5400.0 rigit_k256_off_5400.wav
+}
+
+rigit/k256_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.750 0.600
+	near 4
+	sound 750.0 rigit_k256_open_750.wav
+	sound 1500.0 rigit_k256_open_1500.wav
+	sound 2600.0 rigit_k256_open_2600.wav
+	sound 3900.0 rigit_k256_open_3900.wav
+	sound 5400.0 rigit_k256_open_5400.wav
+}
+
+rigit/k256_in
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.06 0.80
+	near 1.4
+	sound 750.0 rigit_k256_in_750.wav
+	sound 1500.0 rigit_k256_in_1500.wav
+	sound 2600.0 rigit_k256_in_2600.wav
+	sound 3900.0 rigit_k256_in_3900.wav
+	sound 5400.0 rigit_k256_in_5400.wav
+}
+
+rigit/k256_sport
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.300 0.420
+	near 3.6
+	sound 750.0 rigit_k256_open_750.wav
+	sound 1500.0 rigit_k256_open_1500.wav
+	sound 2600.0 rigit_k256_open_2600.wav
+	sound 3900.0 rigit_k256_open_3900.wav
+	sound 5400.0 rigit_k256_open_5400.wav
+}
+
+rigit/k256_in2
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.05 0.62
+	near 1.6
+	sound 750.0 rigit_k256_in_750.wav
+	sound 1500.0 rigit_k256_in_1500.wav
+	sound 2600.0 rigit_k256_in_2600.wav
+	sound 3900.0 rigit_k256_in_3900.wav
+	sound 5400.0 rigit_k256_in_5400.wav
+}
+
+rigit/k256_mech
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.34 0.10
+	near 1.2
+	sound 750.0 rigit_k256_mech_750.wav
+	sound 1500.0 rigit_k256_mech_1500.wav
+	sound 2600.0 rigit_k256_mech_2600.wav
+	sound 3900.0 rigit_k256_mech_3900.wav
+	sound 5400.0 rigit_k256_mech_5400.wav
+}
+
+rigit/starter_k256
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_v6_in.wav
+	sound unpitched rigit_starter_v6.wav
+	stop_sound unpitched rigit_starter_v6_out.wav
+}
+
+rigit/k256_turn
+{
+	trigger_source engine
+	gain_source none
+	start_sound unpitched rigit_k256_catch.wav
+	stop_sound unpitched rigit_k256_stop.wav
+}
+
+rigit/k306_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.120 0.880
+	near 3.2
+	sound 700.0 rigit_k306_on_700.wav
+	sound 1400.0 rigit_k306_on_1400.wav
+	sound 2500.0 rigit_k306_on_2500.wav
+	sound 3700.0 rigit_k306_on_3700.wav
+	sound 5200.0 rigit_k306_on_5200.wav
+}
+
+rigit/k306_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.550 -0.380
+	near 3.2
+	sound 700.0 rigit_k306_off_700.wav
+	sound 1400.0 rigit_k306_off_1400.wav
+	sound 2500.0 rigit_k306_off_2500.wav
+	sound 3700.0 rigit_k306_off_3700.wav
+	sound 5200.0 rigit_k306_off_5200.wav
+}
+
+rigit/k306_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.750 0.600
+	near 4
+	sound 700.0 rigit_k306_open_700.wav
+	sound 1400.0 rigit_k306_open_1400.wav
+	sound 2500.0 rigit_k306_open_2500.wav
+	sound 3700.0 rigit_k306_open_3700.wav
+	sound 5200.0 rigit_k306_open_5200.wav
+}
+
+rigit/k306_in
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.06 0.80
+	near 1.4
+	sound 700.0 rigit_k306_in_700.wav
+	sound 1400.0 rigit_k306_in_1400.wav
+	sound 2500.0 rigit_k306_in_2500.wav
+	sound 3700.0 rigit_k306_in_3700.wav
+	sound 5200.0 rigit_k306_in_5200.wav
+}
+
+rigit/k306_sport
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.300 0.420
+	near 3.6
+	sound 700.0 rigit_k306_open_700.wav
+	sound 1400.0 rigit_k306_open_1400.wav
+	sound 2500.0 rigit_k306_open_2500.wav
+	sound 3700.0 rigit_k306_open_3700.wav
+	sound 5200.0 rigit_k306_open_5200.wav
+}
+
+rigit/k306_in2
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.05 0.62
+	near 1.6
+	sound 700.0 rigit_k306_in_700.wav
+	sound 1400.0 rigit_k306_in_1400.wav
+	sound 2500.0 rigit_k306_in_2500.wav
+	sound 3700.0 rigit_k306_in_3700.wav
+	sound 5200.0 rigit_k306_in_5200.wav
+}
+
+rigit/k306_mech
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.34 0.10
+	near 1.2
+	sound 700.0 rigit_k306_mech_700.wav
+	sound 1400.0 rigit_k306_mech_1400.wav
+	sound 2500.0 rigit_k306_mech_2500.wav
+	sound 3700.0 rigit_k306_mech_3700.wav
+	sound 5200.0 rigit_k306_mech_5200.wav
+}
+
+rigit/starter_k306
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_v6_in.wav
+	sound unpitched rigit_starter_v6.wav
+	stop_sound unpitched rigit_starter_v6_out.wav
+}
+
+rigit/k306_turn
+{
+	trigger_source engine
+	gain_source none
+	start_sound unpitched rigit_k306_catch.wav
+	stop_sound unpitched rigit_k306_stop.wav
+}
+
+rigit/k214_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.070 0.510
+	near 3.2
+	sound 820.0 rigit_k214_on_820.wav
+	sound 1500.0 rigit_k214_on_1500.wav
+	sound 2300.0 rigit_k214_on_2300.wav
+	sound 3200.0 rigit_k214_on_3200.wav
+	sound 4200.0 rigit_k214_on_4200.wav
+}
+
+rigit/k214_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.319 -0.220
+	near 3.2
+	sound 820.0 rigit_k214_off_820.wav
+	sound 1500.0 rigit_k214_off_1500.wav
+	sound 2300.0 rigit_k214_off_2300.wav
+	sound 3200.0 rigit_k214_off_3200.wav
+	sound 4200.0 rigit_k214_off_4200.wav
+}
+
+rigit/k214_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.435 0.348
+	near 4
+	sound 820.0 rigit_k214_open_820.wav
+	sound 1500.0 rigit_k214_open_1500.wav
+	sound 2300.0 rigit_k214_open_2300.wav
+	sound 3200.0 rigit_k214_open_3200.wav
+	sound 4200.0 rigit_k214_open_4200.wav
+}
+
+rigit/k214_in
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.07 0.34
+	near 1.4
+	sound 820.0 rigit_k214_in_820.wav
+	sound 1500.0 rigit_k214_in_1500.wav
+	sound 2300.0 rigit_k214_in_2300.wav
+	sound 3200.0 rigit_k214_in_3200.wav
+	sound 4200.0 rigit_k214_in_4200.wav
+}
+
+rigit/k214_sport
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.174 0.244
+	near 3.6
+	sound 820.0 rigit_k214_open_820.wav
+	sound 1500.0 rigit_k214_open_1500.wav
+	sound 2300.0 rigit_k214_open_2300.wav
+	sound 3200.0 rigit_k214_open_3200.wav
+	sound 4200.0 rigit_k214_open_4200.wav
+}
+
+rigit/k214_in2
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.05 0.30
+	near 1.6
+	sound 820.0 rigit_k214_in_820.wav
+	sound 1500.0 rigit_k214_in_1500.wav
+	sound 2300.0 rigit_k214_in_2300.wav
+	sound 3200.0 rigit_k214_in_3200.wav
+	sound 4200.0 rigit_k214_in_4200.wav
+}
+
+rigit/starter_k214
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_d4_in.wav
+	sound unpitched rigit_starter_d4.wav
+	stop_sound unpitched rigit_starter_d4_out.wav
+}
+
+rigit/k214_turn
+{
+	trigger_source engine
+	gain_source none
+	start_sound unpitched rigit_k214_catch.wav
+	stop_sound unpitched rigit_k214_stop.wav
+}
+
+rigit/k214t_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.070 0.510
+	near 3.2
+	sound 820.0 rigit_k214t_on_820.wav
+	sound 1500.0 rigit_k214t_on_1500.wav
+	sound 2300.0 rigit_k214t_on_2300.wav
+	sound 3200.0 rigit_k214t_on_3200.wav
+	sound 4200.0 rigit_k214t_on_4200.wav
+}
+
+rigit/k214t_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.319 -0.220
+	near 3.2
+	sound 820.0 rigit_k214_off_820.wav
+	sound 1500.0 rigit_k214_off_1500.wav
+	sound 2300.0 rigit_k214_off_2300.wav
+	sound 3200.0 rigit_k214_off_3200.wav
+	sound 4200.0 rigit_k214_off_4200.wav
+}
+
+rigit/k214t_open
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.435 0.348
+	near 4
+	sound 820.0 rigit_k214_open_820.wav
+	sound 1500.0 rigit_k214_open_1500.wav
+	sound 2300.0 rigit_k214_open_2300.wav
+	sound 3200.0 rigit_k214_open_3200.wav
+	sound 4200.0 rigit_k214_open_4200.wav
+}
+
+rigit/k214t_in
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.07 0.34
+	near 1.4
+	sound 820.0 rigit_k214t_in_820.wav
+	sound 1500.0 rigit_k214t_in_1500.wav
+	sound 2300.0 rigit_k214t_in_2300.wav
+	sound 3200.0 rigit_k214t_in_3200.wav
+	sound 4200.0 rigit_k214t_in_4200.wav
+}
+
+rigit/k214t_sport
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.174 0.244
+	near 3.6
+	sound 820.0 rigit_k214_open_820.wav
+	sound 1500.0 rigit_k214_open_1500.wav
+	sound 2300.0 rigit_k214_open_2300.wav
+	sound 3200.0 rigit_k214_open_3200.wav
+	sound 4200.0 rigit_k214_open_4200.wav
+}
+
+rigit/k214t_in2
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.05 0.30
+	near 1.6
+	sound 820.0 rigit_k214t_in_820.wav
+	sound 1500.0 rigit_k214t_in_1500.wav
+	sound 2300.0 rigit_k214t_in_2300.wav
+	sound 3200.0 rigit_k214t_in_3200.wav
+	sound 4200.0 rigit_k214t_in_4200.wav
+}
+
+rigit/starter_k214t
+{
+	trigger_source starter
+	start_sound unpitched rigit_starter_d4_in.wav
+	sound unpitched rigit_starter_d4.wav
+	stop_sound unpitched rigit_starter_d4_out.wav
+}
+
+rigit/k214t_turn
+{
+	trigger_source engine
+	gain_source none
+	start_sound unpitched rigit_k214t_catch.wav
+	stop_sound unpitched rigit_k214t_stop.wav
+}
+
 rigit/d4_clatter
 {
 	trigger_source engine
@@ -768,6 +1310,19 @@ rigit/d6_clatter
 	sound 3800.0 rigit_d6_clatter_3800.wav
 }
 
+rigit/k214_clatter
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.19 0.13
+	near 1.8
+	sound 700.0 rigit_k214_clatter_700.wav
+	sound 1500.0 rigit_k214_clatter_1500.wav
+	sound 2500.0 rigit_k214_clatter_2500.wav
+	sound 3800.0 rigit_k214_clatter_3800.wav
+}
+
 rigit/d4t_whistle
 {
 	trigger_source engine
@@ -788,6 +1343,29 @@ rigit/d6t_whistle
 	near 1.8
 	sound 45.0 rigit_d6t_whistle_45.wav
 	sound 90.0 rigit_d6t_whistle_90.wav
+}
+
+rigit/k214t_whistle
+{
+	trigger_source engine
+	pitch_source turbo_rpm
+	gain_source turbo_rpm
+	gain_factors 0 0 0.000042
+	near 1.8
+	sound 45.0 rigit_k214t_whistle_45.wav
+	sound 90.0 rigit_k214t_whistle_90.wav
+}
+
+rigit/blower
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.05 0.46
+	near 1.8
+	sound 1200.0 rigit_blower_1200.wav
+	sound 2600.0 rigit_blower_2600.wav
+	sound 4800.0 rigit_blower_4800.wav
 }
 
 rigit/key

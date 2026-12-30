@@ -195,7 +195,7 @@ for f in ('d4','d6'):
 for k in ENGINES:
     section(f'oil_filter&{k}').body('oilfilter_'+k[7:], list(E))
     if k[7] == 'd': section(f'inj_pump&{k}').body('inj_'+k[7:], list(E))
-    elif k != 'engine_v6s': f_ = FAM(k[7:]); section(f'intake_{f_}c&engine').line('soundsources', 'en_T, rigit/d4t_whistle')
+    elif k != 'engine_v6s': f_ = FAM(k[7:]); section(f'intake_{f_}c&engine').line('soundsources', 'en_T, rigit/blower')
 section('ecu').body('ecu', ['fr_A2Rd','fr_A2Ld','fr_A2Ru','fr_A2Lu','fr_A3Rd','fr_A3Ld','fr_A3Ru','fr_A3Lu']); section('fuel_pump').body('fuel_pump', ['fr_A4Rd','fr_A4Ld','fr_A5Rd','fr_A5Ld','fr_A4Ru','fr_A4Lu','fr_A5Ru','fr_A5Lu'])
 T = {'tr_L':(.52,.56,.15),'tr_K':(.52,.56,-.15),'tr_T':(1.0,.62,0),'tr_R':(1.27,.47,0)}
 TX = 'fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld'

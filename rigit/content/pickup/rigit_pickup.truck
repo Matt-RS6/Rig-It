@@ -10445,7 +10445,7 @@ end_section
 
 section -1 intake_i4c&engine
 soundsources
-en_T, rigit/d4t_whistle
+en_T, rigit/blower
 end_section
 
 section -1 oil_filter&engine_v6s
@@ -10462,7 +10462,7 @@ end_section
 
 section -1 intake_v6c&engine
 soundsources
-en_T, rigit/d4t_whistle
+en_T, rigit/blower
 end_section
 
 section -1 oil_filter&engine_v8
@@ -10473,7 +10473,7 @@ end_section
 
 section -1 intake_v8c&engine
 soundsources
-en_T, rigit/d4t_whistle
+en_T, rigit/blower
 end_section
 
 section -1 oil_filter&engine_d4

@@ -195,11 +195,11 @@ for sd, g in SIDE:
 
 # ---------------------------------------------------------------- engines. DOHC, so they breathe up top: other numbers than the truck's
 A4, M5 = '2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0', '3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0'
-ENG = {'engine_214d&turbo': (bt.eng(1150, 4500, 372, 46, .24, 2000, 2.0, 5.4, 9.0, 420, (.38,.55,.82,.98,1.,.97,.91,.82,.66,.42,.12), 1, (1.0, .46, 1600)), 'd4t', 3.42, 3.42)}; ENG.update(
-    engine_224p = (bt.eng(1500, 6200, 197, 38, .14, 2300, 2.0, 3.9, 7.0, 400, (.50,.62,.74,.83,.90,.95,.98,1.,1.,.97,.91,.82,.70)), 'i4', 3.94, 4.10),
-    engine_256p = (bt.eng(1480, 6500, 232, 44, .16, 2350, 1.9, 4.7, 8.5, 380, (.48,.60,.71,.81,.88,.93,.97,.99,1.,.99,.96,.90,.81,.68)), 'v6', 3.62, 3.94),
-    engine_306p = (bt.eng(1420, 6300, 290, 50, .18, 2250, 1.9, 4.7, 9.0, 380, (.52,.65,.77,.86,.92,.97,1.,1.,.99,.96,.91,.83,.71)), 'v6', 3.42, 3.62),
-    engine_214d = (bt.eng(1150, 4600, 214, 42, .22, 1900, 2.1, 5.0, 8.0, 420, (.50,.70,.88,.98,1.,.98,.93,.86,.76,.55,.20)  , 1), 'd4', 3.42, 3.42))
+ENG = {'engine_214d&turbo': (bt.eng(1150, 4500, 372, 46, .24, 2000, 2.0, 5.4, 9.0, 420, (.38,.55,.82,.98,1.,.97,.91,.82,.66,.42,.12), 1, (1.0, .46, 1600)), 'k214t', 3.42, 3.42)}; ENG.update(
+    engine_224p = (bt.eng(1500, 6200, 197, 38, .14, 2300, 2.0, 3.9, 7.0, 400, (.50,.62,.74,.83,.90,.95,.98,1.,1.,.97,.91,.82,.70)), 'k224', 3.94, 4.10),
+    engine_256p = (bt.eng(1480, 6500, 232, 44, .16, 2350, 1.9, 4.7, 8.5, 380, (.48,.60,.71,.81,.88,.93,.97,.99,1.,.99,.96,.90,.81,.68)), 'k256', 3.62, 3.94),
+    engine_306p = (bt.eng(1420, 6300, 290, 50, .18, 2250, 1.9, 4.7, 9.0, 380, (.52,.65,.77,.86,.92,.97,1.,1.,.99,.96,.91,.83,.71)), 'k306', 3.42, 3.62),
+    engine_214d = (bt.eng(1150, 4600, 214, 42, .22, 1900, 2.1, 5.0, 8.0, 420, (.50,.70,.88,.98,1.,.98,.93,.86,.76,.55,.20)  , 1), 'k214', 3.42, 3.42))
 ENG['engine_214d&!turbo'] = ENG.pop('engine_214d')
 for k, l in __import__('json').load(open(os.path.join(HERE, 'spin.json'))).items():      # pulleys turn with the crank
     for q, x, y, z, r in l: t = section(IS('engine', 'engine_'+k)); t.line('props', f'en_FR, en_RR, en_FL, {(x+.15)/.28:.4f}, {(.40-y)/.37:.4f}, {z-.40:.4f}, 0, 0, 0, {PFX}spin_{q}.mesh'); t.line('props', f'add_animation {360*l[0][4]/r:.1f}, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation')
@@ -207,8 +207,9 @@ for e, (q, snd, fa, fm) in ENG.items():
     line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {750 if not q['diesel'] else 820}, 0.12, 0.06, {q['drag']}, {q['diesel']}, 1450"
     for t, gears, final, opt in (('!trans.k_m5', A4, fa, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans.k_m5', M5, fm, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")): s = section(IS('engine', e)+f'&{t}'); s.line('engine', f'{line}, {final}, {gears}'); s.line('engoption', opt)
     s = section(IS('engine', e)); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]; s.line('soundsources', f'en_T, rigit/starter_{snd}'); s.line('soundsources', f'en_T, rigit/{snd}_turn'); s.line('soundsources', f"en_T, rigit/{snd.rstrip('t')}_{'clatter' if q['diesel'] else 'mech'}")
-    if q['turbo']: t = section(IS('engine', e)+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', 'en_T, rigit/d4t_whistle')
-    if not q['diesel']: section(IS('engine', e)+f'&intake.intake_{e[7:]}c').line('soundsources', 'en_T, rigit/d4t_whistle')
+    if q['turbo']: t = section(IS('engine', e)+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', 'en_T, rigit/k214t_whistle')
+    if not q['diesel']: section(IS('engine', e)+f'&intake.intake_{e[7:]}c').line('soundsources', 'en_T, rigit/blower')
+    section(IS('engine', e)+f"&intake.intake_{e[7:11]}_s").line('soundsources', f'en_T, rigit/{snd}_in2')
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')): section(IS('engine', e)+c).line('soundsources', f'{at}, rigit/{snd}_{w}')
 section('!engine').line('engine', f'1500, 6000, 50.0, 3.94, {A4}')
 
