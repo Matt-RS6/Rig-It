@@ -202,7 +202,7 @@ void offerHomes()
         }
     }
 }
-string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, a cot, bench, shelf, cabinet, parts computer" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors, racks for a hundred parts, parts computer" : "A hall right behind the garage, with its own driveway"; }
+string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, a cot, bench, shelf, cabinet, parts computer" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors with a lift behind each, racks for a hundred parts, parts computer" : "A hall right behind the garage, with its own driveway and a lift"; }
 bool homeAction(string id)
 {
     if (id.findFirst("home:") != 0) return false; array<string>@ f = id.split(":"); Place@ a = homes[parseInt(f[1])]; string w = f[2];

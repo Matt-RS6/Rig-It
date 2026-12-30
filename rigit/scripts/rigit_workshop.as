@@ -55,7 +55,7 @@ class Lead { array<Ogre::SceneNode@> n; vector3 a, b; int lamp = -1, item = -1, 
 void workItems() { for (uint i = 0; i < WORK_ID.length(); i++) game.defineItem(WORK_ID[i], WORK_MESH[i], WORK_SIZE[i], 0, WORK_KG[i]); }
 class Workshop : Feature
 {
-    array<Lead@> leads; Lead@ mine = null; array<int> lamps; int endOf = -1; float tick = 0.f, tShare = 0.f; string told = ""; dictionary glow; bool wasE = false;
+    array<Lead@> leads; Lead@ mine = null; array<int> lamps; int endOf = -1; float tick = 0.f, tShare = 0.f; string told = "", given = ";"; dictionary glow; bool wasE = false;
     Workshop() { id = "work"; @theWork = this; }
     void begin() override
     {
@@ -75,8 +75,22 @@ class Workshop : Feature
         }
         for (uint i = 0; i < postLifts.length(); i++) { bool stay = false; for (uint j = 0; j < now_.length(); j++) stay = stay || now_[j] is postLifts[i]; if (!stay) postLifts[i].hide(); } postLifts = now_; told = text();
     }
-    void save(LocalStorageClass@ d) override { d.setString("work_lifts", postLifts.length() == 0 ? "-" : text()); }
-    void load(LocalStorageClass@ d) override { postLifts.resize(0); if (d.exists("work_lifts")) read(d.getString("work_lifts")); }
+    void save(LocalStorageClass@ d) override { d.setString("work_lifts", postLifts.length() == 0 ? "-" : text()); d.setString("work_given", given); }
+    void load(LocalStorageClass@ d) override { postLifts.resize(0); if (d.exists("work_lifts")) read(d.getString("work_lifts")); given = d.exists("work_given") ? d.getString("work_given") : ";"; }
+    /// A warehouse comes with lifts: two behind its two doors, one in the warehouse behind the garage, which has a lift next door. Sold, they stay there
+    void outfit()
+    {
+        for (uint i = 0; i < homes.length(); i++)
+        {
+            Place@ h = homes[i]; if (h.kind != HK_WAREHOUSE && h.kind != HK_ANNEX) continue; bool has = given.findFirst(";" + h.id + ";") >= 0;
+            if (has && !h.mine) { for (int j = int(postLifts.length()) - 1; j >= 0; j--) if (h.has(postLifts[j].at, -0.5f)) { postLifts[j].hide(); postLifts.removeAt(j); } given = join(given.split(";" + h.id + ";"), ";"); saveSoon(); }
+            if (has || !h.mine) continue; bool annex = h.kind == HK_ANNEX, free_ = true; array<vector3> at; if (annex) at.insertLast(h.p(-19.f, -1.5f, 0.02f)); else { at.insertLast(h.p(-9.f, -4.6f, 0.02f)); at.insertLast(h.p(-9.f, 4.6f, 0.02f)); }
+            for (uint n = 0; n < at.length(); n++) for (uint j = 0; j < actors.length(); j++) if (hasFrame(actors[j]) && flat(actors[j].getVehiclePosition(), at[n]) < 5.f) free_ = false; if (!free_) continue;          // later, when nothing stands there
+            for (uint n = 0; n < at.length(); n++) { if (@postLiftAt(at[n], 5.f) != null) continue; PostLift l; l.at = at[n]; l.yaw = annex ? h.yaw - 90.f : h.yaw; l.key = freeKey(); postLifts.insertLast(l); }
+            given += h.id + ";"; saveSoon();
+        }
+    }
+    int freeKey() { int k = 60000 + game.coopMe() % 5 * 1000; while (true) { bool used = false; for (uint i = 0; i < postLifts.length(); i++) if (postLifts[i].key == k) used = true; if (!used) return k; k++; } return k; }
     void hear(array<string>@ f) { if (f.length() > 1) read(f[1]); }
 
     // ---------------------------------------------------------------- wires
@@ -97,7 +111,7 @@ class Workshop : Feature
     // ---------------------------------------------------------------- every frame
     void frame(float dt) override
     {
-        tick -= dt; bool slow = tick <= 0.f; if (slow) tick = 0.3f;
+        tick -= dt; bool slow = tick <= 0.f; if (slow) tick = 0.3f; if (slow && !coopGuest && homes.length() > 0) outfit();
         for (uint i = 0; i < postLifts.length(); i++) { PostLift@ l = postLifts[i]; if (slow) { float d = flat(l.at, pos); if (d < 420.f) l.show(); else if (d > 520.f) l.hide(); } l.frame(dt); }
         if (coopOn)
         {

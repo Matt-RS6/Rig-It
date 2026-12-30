@@ -27,7 +27,7 @@
 - **Dashboard, steering wheel, door panels, trim, headliner and gauges** come out and can be swapped. Add a nav screen, stickers, or a CB with antenna and loudspeaker
 
 ### Your shop
-- **Two-post lifts of your own.** Bolt them down on any level floor, as many as fit
+- **Two-post lifts of your own.** Bolt them down on any level floor, as many as fit. Warehouses come with two
 - **Your own engine hoist,** and a cradle on wheels
 - **Generator, work lights and a wire tool** to hook them up, anywhere
 - **A laptop** to tune the engine or order parts in the field
