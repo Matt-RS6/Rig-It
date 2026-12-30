@@ -283,7 +283,7 @@ float Traffic::Pilot(Car& c, int index, float dt)
                     if (here.control == 1 && w.control == 1 && od < 4.f && o.wait > c.wait + 0.05f) crossing = true;                                                         // first come, first served
                 }
             }
-            if (here.control == 1) stop = c.wait < 1.1f || (busy && c.stood < 14.f) || (crossing && c.stood < 11.f);
+            if (here.control == 1) stop = c.wait < 1.1f || (busy && c.stood < 9.f) || (crossing && c.stood < 8.f);
             else if (here.control == 4) stop = crossing && c.stood < 9.f;
             else { const int l = this->Light(here.control); stop = l == 0 || (l == 1 && d > v * v / (2.f * 3.4f)) || (here.turn < 0 && crossing) || (busy && d < 3.f && c.stood < 6.f); }
             if (c.role && (c.lights >= 2 || c.racing)) { if (stop && d < 30.f) free = std::min(free, 9.f); stop = false; }           // carefully, but over it
@@ -322,7 +322,7 @@ void Traffic::Place(Car& c, float dt)
 {
     // it stands on its axles: the rear follows the front round corners
     const float half = c.len * 0.60f; Vector3 f = this->Along(c, half), r = this->Along(c, -half); if (c.shift != 0.f || c.shift_r != 0.f) { const Vector3 u = (f - r).normalisedCopy(), n(-u.z, 0.f, u.x); f += n * c.shift; r += n * c.shift_r; } Vector3 d = f - r; if (d.squaredLength() < 0.01f) return; d.normalise();
-    const Vector3 side = d.crossProduct(Vector3::UNIT_Y).normalisedCopy(), up = side.crossProduct(d); const Quaternion q(d, up, side); const Vector3 at = (f + r) * 0.5f + up * c.body->getHalfSize().y;
+    const Vector3 side = d.crossProduct(Vector3::UNIT_Y).normalisedCopy(), up = side.crossProduct(d); Quaternion q(d, up, side); if (c.askew != 0.f) { q = Quaternion(Radian(c.askew), Vector3::UNIT_Y) * q; c.askew *= std::exp(-c.v * dt / 2.6f); if (std::abs(c.askew) < 0.004f) c.askew = 0.f; } const Vector3 at = (f + r) * 0.5f + up * c.body->getHalfSize().y;
     const Vector3 before = c.dir; c.dir = d; c.pos = (f + r) * 0.5f; const float yaw = dt > 1e-4f ? std::remainder(std::atan2(before.z, before.x) - std::atan2(d.z, d.x), Math::TWO_PI) / dt : 0.f;
     c.body->Drive(at, q, d * c.v, Math::Clamp(yaw, -2.f, 2.f)); this->Ride(c, dt, Math::Clamp(yaw, -1.5f, 1.5f), (at - m_eye).length());
 }
@@ -530,7 +530,8 @@ void Traffic::Update(ActorPtrVec& actors, float dt)
     for (Car& c : m_cars) { if (c.net < 0) { if (c.crashed < 0.f && !c.roam) this->Extend(c); this->LookAhead(c); } const Vector3 to = c.pos - eye; const float d = to.length(); c.seen = d < 25.f || (d < 260.f && to.dotProduct(look) > 0.35f * d); }
     for (int i = 0; i < (int)m_cars.size(); i++)
     {
-        Car& c = m_cars[i]; if (c.net >= 0) { this->Shown(c, dt); continue; } if (c.crashed >= 0.f) { c.crashed += dt; if ((c.order != 5 && c.order != 2) || !this->BackUp(c)) continue; } if (c.roam) { if (c.order == 2) this->Hunt(c, i, dt); else if (c.order == 4) this->Follow(c, dt); else if (c.order == 5) this->Brawl(c, i, dt); else this->Stand(c, dt); continue; }
+        Car& c = m_cars[i]; if (c.net >= 0) { this->Shown(c, dt); continue; } if (c.crashed >= 0.f) { c.crashed += dt; if (c.order == 5 || c.order == 2 ? !this->BackUp(c) : !this->CarryOn(c)) continue; } if (c.roam) { if (c.order == 2) this->Hunt(c, i, dt); else if (c.order == 4) this->Follow(c, dt); else if (c.order == 5) this->Brawl(c, i, dt); else this->Stand(c, dt); continue; }
+        if (c.firm_t > 0.f && !c.role) { c.firm_t -= dt; if (c.firm_t <= 0.f) c.body->setFirm(1.f); }
         const float a = this->Pilot(c, i, dt); const float was = c.v; c.v = std::max(0.f, c.v + a * dt); if (c.v < 0.05f && a < 0.f) c.v = 0.f; c.brake = a; c.s += 0.5f * (was + c.v) * dt;
         while (c.s > c.way[c.at].length && c.at + 1 < (int)c.way.size()) { c.s -= c.way[c.at].length; c.at++; }
         if (c.s > c.way[c.at].length) { c.s = c.way[c.at].length; c.v = 0.f; }

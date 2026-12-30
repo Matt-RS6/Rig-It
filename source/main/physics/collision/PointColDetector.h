@@ -44,6 +44,7 @@ public:
     std::vector<pointid_t> hit_pointid_list;
 
     PointColDetector(ActorPtr actor): m_actor(actor), m_object_list_size(-1) {};
+    Actor* GetActor() const { return m_actor.GetRef(); } // Rig It
 
     void UpdateIntraPoint(bool contactables = false);
     void UpdateInterPoint(bool ignorestate = false);

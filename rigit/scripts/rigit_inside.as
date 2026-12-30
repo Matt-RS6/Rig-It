@@ -168,9 +168,9 @@ void dyeInside(BeamClass@ t, float dt)
 
 // ---------------------------------------------------------------- sleeping: in the house, or on the bed in the back
 
-int napAt = 0; float napT = 0.f; bool napDone = false; vector3 napStood; float napRot = 0.f; BeamClass@ napIn = null;
+int napAt = 0; float napT = 0.f; bool napDone = false, napKey = true; vector3 napStood; float napRot = 0.f; BeamClass@ napIn = null;
 /// at: 1 the house, 2 the back of a vehicle
-void startNap(int at, BeamClass@ t) { if (wantedNow()) { bad("Not with the police looking for you"); return; } napAt = at; napT = 0.f; napDone = false; @napIn = t; napStood = game.getPersonPosition(); napRot = game.getPersonRotation().valueRadians(); tool = T_NONE; if (torchOn) toggleTorch(); console.cVarSet("rigit_screen", "true"); play("bed_down", pos, 0.25f); }
+void startNap(int at, BeamClass@ t) { if (wantedNow()) { bad("Not with the police looking for you"); return; } napAt = at; napT = 0.f; napDone = false; napKey = true; @napIn = t; napStood = game.getPersonPosition(); napRot = game.getPersonRotation().valueRadians(); tool = T_NONE; if (torchOn) toggleTorch(); console.cVarSet("rigit_screen", "true"); play("bed_down", pos, 0.25f); }
 /// Why you can't sleep in the back now, "" if you can
 string napProblem(Rig@ r, BeamClass@ t)
 {
@@ -193,7 +193,7 @@ bool napAction(string id, BeamClass@ t)
 /// The night, in five seconds. True while it lasts
 bool runNap(float dt)
 {
-    if (napAt == 0) return false; napT += dt; if (napAt == 2) { if (@napIn == null) { endNap(); return false; } panelsFrame(dt); }
+    if (napAt == 0) return false; string wait = nightWaits(); napT += dt; if (wait != "" && napT > 1.35f) { napT = 1.35f; if (inputs.isKeyDown(KC_E) && !napKey) { endNap(); return false; } } napKey = inputs.isKeyDown(KC_E); if (napAt == 2) { if (@napIn == null) { endNap(); return false; } panelsFrame(dt); }
     vector3 eye, look, feet; quaternion turn;
     if (napAt == 1) { vector3 h = bedDir; h.y = 0; h = h.normalisedCopy(); feet = bedFoot; turn = quaternion(vector3(0, 1, 0), h, cross(vector3(0, 1, 0), h)); eye = feet - h * 1.13f + bedSide * 1.23f + vector3(0, 1.08f, 0); look = feet + h * 0.87f - bedSide * 0.12f - vector3(0, 0.12f, 0); }
     else if (napAt == 3) { vector3 p = CAMP_PAD[tentAt], h = levelled(CAMP_RING[tentAt] - p), s = cross(vector3(0, 1, 0), h); p.y = game.getSurfaceHeight(p + vector3(0, 1.f, 0)); feet = p + h * 0.85f + vector3(0, 0.22f, 0); h = h * -1.f; turn = quaternion(vector3(0, 1, 0), h, cross(vector3(0, 1, 0), h)); eye = p - h * 3.6f + s * 1.3f + vector3(0, 1.25f, 0); look = p + vector3(0, 0.55f, 0); }
@@ -205,7 +205,7 @@ bool runNap(float dt)
     game.setPersonLying(true, feet, turn); game.setCameraPosition(eye); game.cameraLookAt(look);
     float dark = clamp((napT - 1.4f) / 0.8f, 0.f, 1.f) * clamp((3.5f - napT) / 0.8f, 0.f, 1.f);
     if (!napDone && napT > 2.25f) { napDone = true; morning(); }
-    DS = game.getDisplaySize(); ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_nap", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.AddRectFilled(vector2(0, 0), DS, color(0, 0, 0, dark)); ImGui::End(); ImGui::CaptureKeyboardFromApp(true); ImGui::CaptureMouseFromApp(true);
+    DS = game.getDisplaySize(); ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_nap", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.AddRectFilled(vector2(0, 0), DS, color(0, 0, 0, dark)); if (wait != "" && napT > 1.f) { U = DS.y / 1080.f; halo(F_BOLD, 28, vector2(DS.x * 0.5f, DS.y * 0.86f), rgb(0xffffff), rgb(0x14191d, 0.9f), wait, 2.f); } ImGui::End(); ImGui::CaptureKeyboardFromApp(true); ImGui::CaptureMouseFromApp(true);
     if (napT > 4.6f) endNap();
     return true;
 }

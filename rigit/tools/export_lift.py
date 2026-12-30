@@ -114,9 +114,9 @@ L += ['', 'set_beam_defaults 9000000, 8000, 1000000000, 1000000000, 0.06', 'comm
 for top, hi in cmds:
     full = RAIL_TOP - CAR_HI; short = (full - LIFT)/full
     L.append(f'{top}, {hi}, 0.12, 0.12, {short:.4f}, 1.0, 1, 2, n, Lift')
-# hooks: carry the vehicle by its frame. Lock range 15 cm, only onto lockgroup 7 (frame lift points),
+# hooks: carry the vehicle by its frame. Lock range 45 cm (the arms swing: a truck that was parked crooked is pulled straight on the way up), only onto lockgroup 7 (frame lift points),
 # two-way ('norope') so the pad can push; hookgroup -5 is locked/unlocked by rigit_lift.as
-L += ['', 'hooks'] + [f'{h}, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope' for h in hooks]
+L += ['', 'hooks'] + [f'{h}, hookrange 0.45, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope' for h in hooks]
 L += ['', 'cameras', f'{anchor}, {cam_back}, {cam_left}', '',
       'submesh', 'texcoords'] + [f'{n}, {u:.3f}, {v:.3f}' for n, (u, v) in sorted(texc.items())]
 L += ['cab'] + [f'{a}, {b}, {c}, {o}' for a, b, c, o in cab_tris]

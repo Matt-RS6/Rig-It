@@ -65,7 +65,7 @@ private:
     struct View { int lane = -1; float s = 0.f, off = 0.f, room = 0.f, lead = 1e4f, lead_v = 0.f, back = 1e4f, back_v = 0.f, back_v0 = 0.f; };   //!< the lane beside: where I would be on it, who is ahead and behind
     struct Car
     {
-        LooseItemPtr       body; float firm_t = 0.f;
+        LooseItemPtr       body; float firm_t = 0.f, knock = 0.f, askew = 0.f;   //!< knock: how hard it was hit, m/s; askew: how far it still points away from its lane after that
         std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
         int side_shown = 0; float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
         int                net = -1, col = 0; Ogre::Vector3 net_pos = Ogre::Vector3::ZERO; Ogre::Quaternion net_q; float net_age = 0.f, loose_t = 0.f; bool net_wreck = false;       //!< net: from another player, his number * 65536 + its own
@@ -105,6 +105,7 @@ private:
     void         Follow(Car& c, float dt);
     void         Brawl(Car& c, int index, float dt);
     bool         BackUp(Car& c);                                        //!< in the arena: hit, but not done
+    bool         CarryOn(Car& c);                                       //!< Somebody bumped it: a shock, a look, and it drives on. After a real crash it doesn't
     void         Steer(Car& c, Ogre::Vector3 const& to, float want, float pull, float dt);
     void         Units(ActorPtr const& mine, Ogre::Vector3 const& me, float dt);
     void         Quiet(Car& c);

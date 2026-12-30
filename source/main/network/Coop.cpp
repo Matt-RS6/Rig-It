@@ -47,11 +47,11 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const unsigned VERSION = 4;                                       // goes up whenever two games of different age would not understand each other
+static const unsigned VERSION = 5;                                       // goes up whenever two games of different age would not understand each other
 static const int PORT = 27516;
 static const size_t MOST = 64u << 20, CROWDED = 200u << 10;
-static const int GUESTS = 2;                                             // three of you with the host
-enum { M_HELLO = 1, M_NO, M_SAVE, M_POSE, M_TRUCK, M_TEXT, M_PING, M_OWNER, M_WHO, M_GONE, M_CARS, M_FOLK, M_CRASH };
+static const int GUESTS = 3;                                             // four of you with the host
+enum { M_HELLO = 1, M_NO, M_SAVE, M_POSE, M_TRUCK, M_TEXT, M_PING, M_OWNER, M_WHO, M_GONE, M_CARS, M_FOLK, M_CRASH, M_BUMP };
 
 // ---------------------------------------------------------------- sockets
 
@@ -188,6 +188,12 @@ bool Coop::Handle(Peer& p, int type, std::string const& b)
         if (m_hosting) this->Tell(M_POSE, std::string((const char*)&id, 4) + b.substr(4), true, from); break;
     }
     case M_TRUCK: { if (b.size() < 60) break; uint16_t key; std::memcpy(&key, b.data(), 2); if (m_hosting && from != this->OwnerOf(key)) break; } this->ReadTruck(b); if (m_hosting) this->Tell(M_TRUCK, b, true, from); break;
+    case M_BUMP: // somebody ran into one of ours, or into one of another friend's
+    {
+        if (b.size() != 26 || !p.ready) break; uint16_t key; std::memcpy(&key, b.data(), 2); float f[6]; std::memcpy(f, b.data() + 2, 24); for (float v : f) if (!std::isfinite(v)) return true;
+        if (this->IsMine(key)) { if (ActorPtr a = this->CarOf(key)) { App::GetGameContext()->GetActorManager()->SyncWithSimThread(); a->takeHit(Vector3(f[0], f[1], f[2]), Vector3(f[3], f[4], f[5])); } }
+        else if (m_hosting) { const int to = this->OwnerOf(key); if (to != from) for (auto& q : m_peers) if (q->ready && q->id == to) this->Send(*q, M_BUMP, b); } break;
+    }
     case M_CARS: case M_FOLK:
     {
         if (b.size() < 8 || !p.ready) break; int id; float phase; std::memcpy(&id, b.data(), 4); std::memcpy(&phase, b.data() + 4, 4); if (m_hosting) id = from; else if (id == m_me) break; if (m_hosting) this->Tell(type, std::string((const char*)&id, 4) + b.substr(4), true, from);
@@ -329,8 +335,17 @@ void Coop::UpdateScene(float dt)
     for (auto& e : m_shared)
     {
         Shared& s = e.second; const uint16_t key = (uint16_t)e.first; ActorPtr a = s.actor < 0 ? ActorPtr() : am->GetActorById(s.actor); if (!a) continue; if (!together) { this->Apply(e.first, s); continue; } if (mine == a) this->Claim(e.first);
-        if (!this->IsMine(e.first)) { this->ShowTruck(s, a, dt); continue; } s.wait -= dt; if (s.wait > 0.f || this->Others().empty()) continue; s.wait = a->ar_state == ActorState::LOCAL_SIMULATED ? std::max(s.wait, -.04f) + .05f : .5f; this->Tell(M_TRUCK, std::string((const char*)&key, 2) + this->PackTruck(a), true);
+        if (!this->IsMine(e.first))
+        {
+            if (a->m_net_hit_sum > 60.f) // about half the blow: here it stood as if it were nailed down, over there it gives way
+            {
+                const Vector3 at = a->m_net_hit_at / a->m_net_hit_sum, hit = a->m_net_hit * .55f; const float f[6] = { hit.x, hit.y, hit.z, at.x, at.y, at.z }; const std::string b = std::string((const char*)&key, 2) + std::string((const char*)f, 24);
+                if (m_hosting) { const int to = this->OwnerOf(e.first); for (auto& p : m_peers) if (p->ready && p->id == to) this->Send(*p, M_BUMP, b); } else this->Tell(M_BUMP, b);
+            }
+            a->m_net_hit = a->m_net_hit_at = Vector3::ZERO; a->m_net_hit_sum = 0.f; this->ShowTruck(s, a, dt); continue;
+        } s.wait -= dt; if (s.wait > 0.f || this->Others().empty()) continue; s.wait = a->ar_state == ActorState::LOCAL_SIMULATED ? std::max(s.wait, -.04f) + .05f : .5f; this->Tell(M_TRUCK, std::string((const char*)&key, 2) + this->PackTruck(a), true);
     }
+    if (together && !App::mp_pseudo_collisions->getBool()) App::mp_pseudo_collisions->setVal(true);      // their trucks are as solid as yours
     if (!together) { for (auto& b : m_bodies) b.second.person.reset(); if (state != JOINING) m_bodies.clear(); if (m_ride) this->Ride(false); return; }
     const int car = mine ? this->KeyOf(mine->ar_instance_id) : m_ride ? m_ride_car : 0;
     if (m_ride && me) { GfxActor* g = this->Bench(m_ride_car); if (!g || mine) { me->setSitting(false, me->getPosition(), 0.f); m_ride = 0; } else { Vector3 seat; Quaternion turn; g->CalculateDriverPos(seat, turn); const Vector3 ahead = turn * Vector3::UNIT_X; const float yaw = std::atan2(ahead.z, ahead.x); me->setRotation(me->isSitting() ? me->getRotation() + Radian(std::remainder(yaw - m_ride_yaw, Math::TWO_PI)) : Radian(yaw)); m_ride_yaw = yaw; me->setSitting(true, seat + turn * Beside(m_ride) - Vector3(0.f, .09f, 0.f), yaw); } }

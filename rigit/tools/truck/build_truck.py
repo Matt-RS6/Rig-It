@@ -383,7 +383,7 @@ nominal, kg, cx = weigh(config(1, stock())); wb = AX(1); un_f = sum(v[3] for k, 
 front = kg*(1-cx/wb)-un_f+20; rear = kg*cx/wb-un_r+20                   # sprung weight on each axle, a little fuel and driver on top
 KF, KR = T_('KF', 80000), T_('KR', 54000)
 for c, L, _ in LIFT:
-    kf, kr, df, dr = KF*(1+L*1.6), KR*(1+L*1.6), T_('DF', 6000)*(1+L*1.6), 4600*(1+L*1.6)        # taller trucks lean more, so their springs are a little stiffer
+    kf, kr, df, dr = KF*(1-L*.9), KR*(1-L*.9), T_('DF', 6000)*(1+L*1.2), 4600*(1+L*1.2)        # a lift kit comes with softer springs and firmer shocks; what keeps it upright are the sway bars, see ActorRigIt.cpp
     lf, lr = math.dist((.92, .50), (.26-L, .70)), math.dist((.95, .50), (.39-L, .725))
     pf = 1+front/2*9.81*1.455*lf/(.66+L)/(kf*lf); pr = 1+rear/2*9.81*1.0015*lr/(.56+L)/(kr*lr)
     for sd in 'RL':

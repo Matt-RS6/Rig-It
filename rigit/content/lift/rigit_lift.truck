@@ -362,10 +362,10 @@ commands2
 43, 47, 0.12, 0.12, 0.3217, 1.0, 1, 2, n, Lift
 
 hooks
-25, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
-31, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
-54, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
-60, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
+25, hookrange 0.45, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
+31, hookrange 0.45, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
+54, hookrange 0.45, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
+60, hookrange 0.45, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope
 
 cameras
 0, 1, 2

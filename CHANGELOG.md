@@ -1,3 +1,28 @@
+## 0.5.5 (hotfix)
+
+### Co-op
+- **Four of you.** One hosts, three join. Everybody needs 0.5.5
+- **Trucks are solid.** Run into a friend and you both feel it, a parked truck of his gets shoved too
+- **Pick your start.** Joining a friend, you choose: next to him, or in one of the towns. Your truck comes along
+- **Friends buy buildings.** Homes and garages belong to whoever buys them. If two of you go for the same one, the first gets it and the other keeps his money
+- **Sleep together.** Whoever goes to bed waits for the others. They press Y or lie down too, and the night passes for everybody
+- **Friends on the big map** and on the compass, by name
+- You see a friend's truck from half a mile away
+- Friends can take taxi duty and get jobs on their phone
+- On a lift, a truck stays with whoever runs the lift. That was the shaking in the Redfield garage
+
+### Your truck
+- **It doesn't tip over in a regular turn any more,** not even on a 6 inch lift. Sway bars hold it, and the lift springs are softer
+- **The lift holds it.** It no longer turns on the pads until it falls off
+- **On two jack stands you get at everything underneath,** from the side or on the creeper, lift kits and springs included
+- **Every truck has its own radio,** and you hear it near that truck only
+
+### Town
+- **Traffic drives on after a bump.** One nudge left a car standing in the road for good. Now the driver takes a moment and carries on. Only a real crash keeps him there
+- Shorter waits at stop signs
+- **Calmer police.** They lose you after a minute out of sight, let a little speeding go, and send more cars later
+- The garage door sound ends when the door does, after you buy a garage
+
 ## 0.5.4 (hotfix)
 
 ### New

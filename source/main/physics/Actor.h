@@ -320,6 +320,12 @@ public:
     bool              isPropGone(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].gone; }  //!< the vehicle slid off it
     Ogre::Vector3     getPropAt(int i) const { return i >= 0 && i < RIGIT_PROPS ? Ogre::Vector3((float)m_props[i].x, (float)m_props[i].top, (float)m_props[i].z) : Ogre::Vector3::ZERO; }
     void              rigitPropForces();
+    // Rig It: sway bars. They lean the body against its own axles, and keep a tall truck from tipping over in an ordinary turn. See ActorRigIt.cpp
+    struct RigItSway { bool on = false; int l[2] = {-1, -1}, r[2] = {-1, -1}; float ground = 0.f, most = 0.f; } m_sway;
+    Ogre::Vector3     m_net_hit = Ogre::Vector3::ZERO, m_net_hit_at = Ogre::Vector3::ZERO; float m_net_hit_sum = 0.f; //!< Rig It: another PC works this one out. What it was hit with here, N s, and where: goes over to its owner, see Coop.cpp
+    void              takeHit(Ogre::Vector3 push, Ogre::Vector3 at);                         //!< and what one of ours was hit with over there
+    void              rigitLookAtLean();                  //!< once a frame: what it stands on
+    void              rigitSwayForces();                  //!< every step
     static const int  RIGIT_PROPS = 8; RigItProp m_props[8];
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
     void              rigitStir();                         //!< Rig It: awake, so what moves on it is seen

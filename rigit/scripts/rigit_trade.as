@@ -49,7 +49,8 @@ void drop(Rig@ r) { for (int i = int(rigs.length()) - 1; i >= 0; i--) if (rigs[i
 void keepPlace(Ride@ q, BeamClass@ t) { q.at = fromTruck(t, vector3(0, -q.r.rideUp(), 0)); q.yaw = truckYaw(t); q.fuel = fuelIn(t); }
 /// Those that aren't yours are locked, unless you're trying one out
 bool tradeLocks(Rig@ r) { if (@trial != null && trial.r is r) return false; for (uint i = 0; i < stock.length(); i++) if (stock[i].r is r) return true; for (uint i = 0; i < ads.length(); i++) if (ads[i].r is r) return true; for (uint i = 0; i < lots.length(); i++) if (lots[i].r is r) return true; return false; }
-void around(array<Ride@>@ a, float near_, float far_) { for (uint i = 0; i < a.length(); i++) { BeamClass@ t = a[i].id >= 0 ? actorById(a[i].id) : null; vector3 p = a[i].at; if (@t != null) p = t.getVehiclePosition(); float d = flat(p, pos); if (a[i].id < 0) { if (d < near_ && game.getGroundHeight(a[i].at) > -50.f) { wake(a[i]); return; } } else if (@t == null) { drop(a[i].r); a[i].id = -1; } else if (d > far_) doze(a[i]); else if (a[i].whose == 0) keepPlace(a[i], t); } }
+const float SEEN_FROM = 805.f;      // half a mile: a truck that a friend drives is there from this far away
+void around(array<Ride@>@ a, float near__, float far__) { for (uint i = 0; i < a.length(); i++) { bool driven = coopOn && a[i].key > 0 && game.coopDriver(a[i].key) >= 0; float near_ = driven ? SEEN_FROM : near__, far_ = driven ? SEEN_FROM + 70.f : far__; BeamClass@ t = a[i].id >= 0 ? actorById(a[i].id) : null; vector3 p = a[i].at; if (@t != null) p = t.getVehiclePosition(); float d = flat(p, pos); if (a[i].id < 0) { if (d < near_ && game.getGroundHeight(a[i].at) > -50.f) { wake(a[i]); return; } } else if (@t == null) { drop(a[i].r); a[i].id = -1; } else if (d > far_) doze(a[i]); else if (a[i].whose == 0) keepPlace(a[i], t); } }
 /// You got into another one of yours: that's the truck now
 void switchTo(Ride@ q, bool quiet = false)
 {

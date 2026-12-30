@@ -9,11 +9,14 @@
 #include "Actor.h"
 
 #include "Application.h"
+#include "Collisions.h"
 #include "DashBoardManager.h"
 #include "Engine.h"
 #include "FlexBody.h"
+#include "GameContext.h"
 #include "GfxActor.h"
 #include "LooseItem.h"
+#include "Terrain.h"
 
 #include <OgreImage.h>
 #include <OgreMaterial.h>
@@ -300,6 +303,44 @@ void Actor::rigitPropForces()
         f.y = up; p.load += (up - p.load) * 0.004f;
         if (p.na == p.nb) a.Forces += f; else { a.Forces += f * 0.5f; b.Forces += f * 0.5f; }
     }
+}
+
+// ---------------------------------------------------------------- hit by a friend's truck
+
+void Actor::takeHit(Vector3 push, Vector3 at)
+{
+    if (ar_state == ActorState::NETWORKED_OK || ar_num_nodes < 4) return; const float kg = std::max(200.f, this->getTotalMass(false)); this->wakeUp(); ar_sleep_counter = 0.f;
+    Vector3 dv = push / kg; const float most = 14.f; if (dv.length() > most) dv *= most / dv.length();
+    Vector3 mid = Vector3::ZERO; for (int i = 0; i < ar_num_nodes; i++) mid += ar_nodes[i].AbsPosition; mid /= (float)ar_num_nodes; Vector3 arm = at - mid; if (arm.length() > 4.f) arm *= 4.f / arm.length();
+    // it turns about its middle, too: flat on the road, a truck is about 1.4 m around
+    const float spin = Math::Clamp((arm.z * dv.x - arm.x * dv.z) / 1.96f, -3.f, 3.f);
+    for (int i = 0; i < ar_num_nodes; i++) { const Vector3 r = ar_nodes[i].AbsPosition - mid; ar_nodes[i].Velocity += dv + Vector3(spin * r.z, 0.f, -spin * r.x); }
+}
+
+// ---------------------------------------------------------------- sway bars
+
+/// How the ground leans under it, and whether it stands on it at all. In the air, on its side or on the roof nothing holds it: a crash is still a crash
+void Actor::rigitLookAtLean()
+{
+    RigItSway& s = m_sway; s.on = false; static const char* AT[2] = { "fr_A3", "fr_B1" };
+    if (!ar_engine || !ar_engine->hasPowertrain()) return;
+    for (int i = 0; i < 2; i++) { s.l[i] = this->getNodeByName(std::string(AT[i]) + "Ld"); s.r[i] = this->getNodeByName(std::string(AT[i]) + "Rd"); if (s.l[i] < 0 || s.r[i] < 0) return; }
+    int down = 0; for (int i = 0; i < ar_num_wheels; i++) if (!ar_wheels[i].wh_is_detached && this->isWheelOnGround(i)) down++;
+    if (down < 1) return;
+    const Vector3 l = (ar_nodes[s.l[0]].AbsPosition + ar_nodes[s.l[1]].AbsPosition) * .5f, r = (ar_nodes[s.r[0]].AbsPosition + ar_nodes[s.r[1]].AbsPosition) * .5f, mid = (l + r) * .5f; Vector3 side = l - r; side.y = 0.f; if (side.squaredLength() < .01f) return; side.normalise();
+    Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions(); const float TRACK = .85f; const Vector3 a = mid + side * TRACK, b = mid - side * TRACK; const float ya = c->getSurfaceHeightBelow(a.x, a.z, mid.y), yb = c->getSurfaceHeightBelow(b.x, b.z, mid.y);
+    s.ground = Math::Clamp(std::atan2(ya - yb, 2.f * TRACK), -.45f, .45f);      // more than that is a wall, not a slope
+    s.most = this->getTotalMass(false) * 9.81f * TRACK * .75f; s.on = true;
+}
+
+void Actor::rigitSwayForces()
+{
+    RigItSway const& s = m_sway; if (!s.on) return; float y = 0.f, v = 0.f, w = 0.f; for (int i = 0; i < 2; i++) { const Vector3 d = ar_nodes[s.l[i]].RelPosition - ar_nodes[s.r[i]].RelPosition; w += d.length() * .5f; y += d.y * .5f; v += (ar_nodes[s.l[i]].Velocity.y - ar_nodes[s.r[i]].Velocity.y) * .5f; }
+    if (w < .2f) return; const float lean = std::asin(Math::Clamp(y / w, -1.f, 1.f)) - s.ground, rate = v / w, far_ = std::abs(lean);
+    // nothing for the first two degrees, everything it has from fourteen on, and past fifty it is lost
+    float k = Math::Clamp((far_ - .035f) / .21f, 0.f, 1.f) * Math::Clamp((.96f - far_) / .2f, 0.f, 1.f); if (k <= 0.f) return;
+    const float turn = Math::Clamp(-(lean > 0.f ? k : -k) * s.most - rate * s.most * .35f * k, -s.most, s.most), f = turn / w * .5f;
+    for (int i = 0; i < 2; i++) { ar_nodes[s.l[i]].Forces.y += f; ar_nodes[s.r[i]].Forces.y -= f; }
 }
 
 void Actor::setStartBlocked(bool blocked)

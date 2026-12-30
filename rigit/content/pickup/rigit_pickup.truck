@@ -47206,109 +47206,109 @@ end_section
 section -1 coil_R&lift_2
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 86502, 6488, 0.60, 0.60, 1.097, i
+hR_BL, fr_STR, 76342, 6366, 0.60, 0.60, 1.110, i
 end_section
 
 section -1 leaf_R&lift_2
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 58389, 700, 0.80, 0.80, 1.091, i
+ax_RI, fr_RTR, 51531, 700, 0.80, 0.80, 1.103, i
 end_section
 
 section -1 shock_R&lift_2
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RU, fr_RTR, 200, 4974, 0.90, 0.90, 1.0, i
+ax_RU, fr_RTR, 200, 4880, 0.90, 0.90, 1.0, i
 end_section
 
 section -1 coil_L&lift_2
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 86502, 6488, 0.60, 0.60, 1.097, i
+hL_BL, fr_STL, 76342, 6366, 0.60, 0.60, 1.110, i
 end_section
 
 section -1 leaf_L&lift_2
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LI, fr_RTL, 58389, 700, 0.80, 0.80, 1.091, i
+ax_LI, fr_RTL, 51531, 700, 0.80, 0.80, 1.103, i
 end_section
 
 section -1 shock_L&lift_2
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LU, fr_RTL, 200, 4974, 0.90, 0.90, 1.0, i
+ax_LU, fr_RTL, 200, 4880, 0.90, 0.90, 1.0, i
 end_section
 
 section -1 coil_R&lift_4
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 93005, 6975, 0.60, 0.60, 1.084, i
+hR_BL, fr_STR, 72685, 6732, 0.60, 0.60, 1.108, i
 end_section
 
 section -1 leaf_R&lift_4
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 62778, 700, 0.80, 0.80, 1.078, i
+ax_RI, fr_RTR, 49062, 700, 0.80, 0.80, 1.100, i
 end_section
 
 section -1 shock_R&lift_4
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RU, fr_RTR, 200, 5348, 0.90, 0.90, 1.0, i
+ax_RU, fr_RTR, 200, 5161, 0.90, 0.90, 1.0, i
 end_section
 
 section -1 coil_L&lift_4
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 93005, 6975, 0.60, 0.60, 1.084, i
+hL_BL, fr_STL, 72685, 6732, 0.60, 0.60, 1.108, i
 end_section
 
 section -1 leaf_L&lift_4
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LI, fr_RTL, 62778, 700, 0.80, 0.80, 1.078, i
+ax_LI, fr_RTL, 49062, 700, 0.80, 0.80, 1.100, i
 end_section
 
 section -1 shock_L&lift_4
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LU, fr_RTL, 200, 5348, 0.90, 0.90, 1.0, i
+ax_LU, fr_RTL, 200, 5161, 0.90, 0.90, 1.0, i
 end_section
 
 section -1 coil_R&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 99507, 7463, 0.60, 0.60, 1.074, i
+hR_BL, fr_STR, 69027, 7097, 0.60, 0.60, 1.106, i
 end_section
 
 section -1 leaf_R&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RI, fr_RTR, 67167, 700, 0.80, 0.80, 1.067, i
+ax_RI, fr_RTR, 46593, 700, 0.80, 0.80, 1.097, i
 end_section
 
 section -1 shock_R&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_RU, fr_RTR, 200, 5722, 0.90, 0.90, 1.0, i
+ax_RU, fr_RTR, 200, 5441, 0.90, 0.90, 1.0, i
 end_section
 
 section -1 coil_L&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 99507, 7463, 0.60, 0.60, 1.074, i
+hL_BL, fr_STL, 69027, 7097, 0.60, 0.60, 1.106, i
 end_section
 
 section -1 leaf_L&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LI, fr_RTL, 67167, 700, 0.80, 0.80, 1.067, i
+ax_LI, fr_RTL, 46593, 700, 0.80, 0.80, 1.097, i
 end_section
 
 section -1 shock_L&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-ax_LU, fr_RTL, 200, 5722, 0.90, 0.90, 1.0, i
+ax_LU, fr_RTL, 200, 5441, 0.90, 0.90, 1.0, i
 end_section
 
 section -1 bed_tow&axle

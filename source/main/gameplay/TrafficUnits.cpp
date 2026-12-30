@@ -237,6 +237,24 @@ void Traffic::Brawl(Car& c, int index, float dt)
 }
 
 /// Somebody hit it, and for a moment it was a loose thing. On its wheels and not finished yet? Then on it goes
+bool Traffic::CarryOn(Car& c)
+{
+    if (!c.body || c.role || c.net >= 0) return false; c.knock = std::max(c.knock, c.body->takeHardestHit());
+    if (c.crashed < (c.knock < 1.2f ? 2.f : c.knock < 4.f ? 5.f : 11.f) || c.knock > 8.f || c.body->getVelocity().length() > 0.3f) return false;
+    const Quaternion q = c.body->getRotation(); const Vector3 d = q * Vector3::UNIT_X, at = c.body->getPosition(), front = at + d * 3.f; if ((q * Vector3::UNIT_Y).y < 0.94f) return false;
+    // the lane that goes his way, if one is still under him
+    float best = 5.f; View w; Vector3 way; const int cx = (int)std::floor(front.x / 128.f), cz = (int)std::floor(front.z / 128.f);
+    for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) { auto cell = m_grid.find(x * 4096 + z); if (cell == m_grid.end()) continue; for (auto const& e : cell->second)
+    {
+        Lane const& n = m_lanes[e.first]; if (n.ends || n.p[e.second].distance(at) > 140.f) continue; float off; Vector3 u; const float s = this->OnLane(n, at, off, u); if (s < 0.5f || s > n.length - 3.f || std::abs(off) > 3.6f || u.dotProduct(d) < 0.6f) continue;
+        const Vector3 a = n.p[e.second]; if (std::abs(a.y - at.y) > 12.f) continue; const float cost = std::abs(off) + 3.f * (1.f - u.dotProduct(d)); if (cost < best) { best = cost; w.lane = (int)e.first; w.s = s; w.off = off; way = u; }
+    } }
+    if (w.lane < 0) return false;
+    this->GetOver(c, w); m_told[0]--; c.changing = false; c.askew = std::remainder(std::atan2(-d.z, d.x) - std::atan2(-way.z, way.x), Math::TWO_PI); c.v = 0.f; c.crashed = -1.f; c.stood = c.wait = c.knock = 0.f; c.passing = 0; c.cleared_node = -1; c.firm_t = 2.5f; c.body->setFirm(3.f);
+    if (std::getenv("RIGIT_TRAFFIC_LOG")) LOG("[RigIt|Traffic] carries on: " + TOSTRING(c.body->getId()) + " off " + TOSTRING(w.off) + " askew " + TOSTRING(c.askew));
+    return true;
+}
+
 bool Traffic::BackUp(Car& c)
 {
     if (!c.body) return false;

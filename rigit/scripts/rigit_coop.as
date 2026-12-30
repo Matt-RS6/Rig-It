@@ -1,4 +1,4 @@
-// Rig It: co-op for up to three. The host's game is the world: a friend gets the save, loads it, and from then on everyone tells the others what changed. The host passes on what one friend says to the other. Included by rigit_list_home.as.
+// Rig It: co-op for up to four. The host's game is the world: a friend gets the save, loads it, and from then on everyone tells the others what changed. The host passes on what one friend says to the other. Included by rigit_list_home.as.
 //
 // The engine (source/main/network/Coop.h) carries the lines, draws the friend and moves the shared truck. Here is what the lines say, fields apart by tabs:
 //   hi                      the friend is in the world
@@ -12,17 +12,20 @@
 //   c  hour day   C ...     the host's clock; C: somebody slept
 //   j                       the host's job, for whoever has none. Everybody can do one of his own
 //   S  list                 the host's radio stations, a line for each
-//   s  on station portable  the radio: which station it is on, for everybody
+//   s  keys station portable  the radios: in which vehicles they are on, and the station, which is the same for everybody
 //   l  look                 what he wears. m  mesh  what he has in his hand
 //   g  text                 what is a friend's alone: his place, pockets, money and progress, kept in the host's save under cp<his number>_. Each time only some of it
 //   t  id                   somebody else has that in his hands already
 //   f  key  no value ...    he filled, drained, pumped up or washed something on one that another of you works out: 0-7 are added, the rest is how it is now
 //   P  key  text            jacks and stands under a vehicle. u  dir  he lies on the creeper
 //   D  what which open     a door: r in a building, h in a hallway, f of a home, g of a garage, p what stands open on a vehicle, after its key
+//   B  ask what which furnished who / yes / no   a friend buys a home (home, its id) or a shop (shop, its town). The host says who was first: nothing is sold twice
+//   Z  ...               the night that you all sleep through together, see rigit_night.as
+//   M  key at yaw       his vehicle goes there with him: he begins in another town
 //   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()
-bool coopGuest = false, coopOn = false; // coopGuest: this is a friend's game
+bool coopGuest = false, coopOn = false, coopFresh = false; // coopGuest: this is a friend's game
 array<string> coopStations;              // the host's radio stations
 string coopTitle = "", coopText = "", coopMark = ""; vector3 coopMarkAt;
 const string TB = "\t";
@@ -49,7 +52,7 @@ void coopAdopt(LocalStorageClass@ d)
 {
     coopGuest = game.coopState() == 2; if (!coopGuest) return; string mine = d.pack("cp" + game.coopSelf() + "_"); vector3 at = d.getVector3("playerPos") + vector3(1.0f, 0.1f, game.coopMe() % 2 == 0 ? -0.6f : 0.6f);
     if (mine != "") d.unpack(mine, ""); else { d.setVector3("playerPos", at); d.setInt("packs", 0); d.setInt("packKind", -1); for (int i = 0; i < BAR_N; i++) d.setString("bar" + i, "-"); d.setInt("look_topc", (d.getInt("look_topc") + 2 + game.coopMe() % 5) % 8); d.setFloat("health", 1.f); }
-    walletAdopt(d, mine != ""); d.setString("placed", spot(d.getVector3("playerPos")) + " " + WORLD_NO); d.setInt("jobType", J_NONE); d.setString("jobCargo", "none"); d.setInt("jobStage", 0); d.setInt("step", -1); d.setBool("duty", false); d.setBool("keys", true); d.setFloat("hide", 0.f);
+    coopFresh = mine == ""; walletAdopt(d, mine != ""); d.setString("placed", spot(d.getVector3("playerPos")) + " " + WORLD_NO); d.setInt("jobType", J_NONE); d.setString("jobCargo", "none"); d.setInt("jobStage", 0); d.setInt("step", -1); d.setBool("duty", false); d.setBool("keys", true); d.setFloat("hide", 0.f);
 }
 
 class Board { int id = -1; bool on = false; vector3 dir; Ogre::SceneNode@ node; }
@@ -63,8 +66,12 @@ class CoOp : Feature
     CoOp() { id = "coop"; }
     void begin() override
     {
-        forget(); if (!coopGuest) return; started = friendIn = true; takeOwn(); carsFrame(false); numberThings(); worldLast = worldText(); game.coopSend("hi"); say("You are in " + game.coopName(0) + "'s game. The marked truck is yours, and you have " + cash(money) + " of your own", 9.f);
+        forget(); bringT = 0.f; if (!coopGuest) return; started = friendIn = true; takeOwn(); carsFrame(false); numberThings(); worldLast = worldText(); game.coopSend("hi"); say("You are in " + game.coopName(0) + "'s game. The marked truck is yours, and you have " + cash(money) + " of your own", 9.f);
+        if (coopFresh) { coopFresh = false; towns.resize(0); openMenu("coop", "WHERE DO YOU WANT TO START?"); menuNote = "Your truck comes along. You can always drive over to the others later."; menuLine("Next to " + game.coopName(0)); for (uint i = 0; i < START_TOWN.length(); i++) { int k = DEPOT_TOWN.find(START_TOWN[i]); if (k >= 0) { towns.insertLast(k); menuLine(START_TOWN[i]); } } }
     }
+    array<int> towns;
+    /// The first time in somebody's game: next to him, or in a town of your own
+    void menu(int n) override { closeMenu(); if (n < 1 || n > int(towns.length())) return; int k = towns[n - 1]; goDark(DEPOT_TOWN[k], "town " + k, 0.f); }
     void leave() override { under.resize(0); forget(); coopGuest = coopOn = false; }
     void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); noCreeper(-1); underLast = "-"; swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
 
@@ -76,7 +83,7 @@ class CoOp : Feature
         for (int i = 0; i < 400; i++) { string s = game.coopNext(); if (s == "") break; int q = s.findFirst(TB); hear(s.substr(q + 1), parseInt(s.substr(0, q))); if (out_ >= 0.f) return; }
         if (!coopOn) return;
         carsFrame(true); if (liftId >= 0) game.coopShare(2, liftId);
-        claims(dt); holdThings();
+        claims(dt); holdThings(); bringFrame(dt);
         if (!friendIn) { tItems -= dt; if (tItems <= 0.f) { tItems = 0.25f; scan(false); } return; }
         tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); tellProps(); }
         tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; tellParts(); for (uint i = 0; i < cars.length(); i++) tellVals(cars[i], rigOfKey(cars[i].key), carOf(cars[i].key)); radioFrame_(); if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } if (toolMesh != handLast) { handLast = toolMesh; game.coopSend("m" + TB + (toolMesh == "" ? "-" : toolMesh)); } }
@@ -162,7 +169,7 @@ class CoOp : Feature
         for (uint i = 0; i < cars.length(); i++)
         {
             int key = cars[i].key; BeamClass@ t = carOf(key); if (@t == null) continue; vector3 at = t.getVehiclePosition(); bool lifted = liftId >= 0 && flat(at, gLift) < 4.f; if (game.coopIsMine(key)) { lifts = lifts || lifted; continue; }
-            if (game.coopDriver(key) >= 0 || game.coopRidesIn() == key) continue; float near = pos.distance(at), his = coopNearest(at); if ((@me == null && near < 5.f && (his > 9.f || e)) || (lifted && liftGoing != 0) || (his > 200.f && near < 200.f)) { tClaim = 0.8f; game.coopClaim(key); lifts = lifts || lifted; }
+            if (game.coopDriver(key) >= 0 || game.coopRidesIn() == key) continue; float near = pos.distance(at), his = coopNearest(at); if ((@me == null && near < 5.f && (his > 9.f || (e && !lifted))) || (lifted && liftGoing != 0) || (his > 200.f && near < 200.f)) { tClaim = 0.8f; game.coopClaim(key); lifts = lifts || lifted; }
         }
         if (liftId >= 0 && !game.coopIsMine(2) && (lifts || liftGoing != 0)) { tClaim = 0.8f; game.coopClaim(2); }       // the lift goes with what stands on it
     }
@@ -267,12 +274,12 @@ class CoOp : Feature
         LocalStorageClass@ d = emptyBox(); d.unpack(s, ""); bool old = otherWorld; otherWorld = false; if (screen != SCR_NONE && screen != SCR_MAP) closeScreen(); loadHouse(d); int n = d.exists("homes") ? d.getInt("homes") : 0;
         for (int i = 0; i < n; i++)
         {
-            string k = "home" + i, id_ = d.getString(k + "id"); Place@ a = null; for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id_) @a = homes[j]; if (@a == null) continue; bool fresh = !a.mine; a.mine = true; a.light = d.getBool(k + "light"); for (int j = 0; j < 2; j++) a.upTo[j] = d.getBool(k + "up" + j) ? 1.f : 0.f;
+            string k = "home" + i, id_ = d.getString(k + "id"); Place@ a = null; for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id_) @a = homes[j]; if (@a == null) continue; bool fresh = !a.mine; a.mine = true; a.by = d.exists(k + "by") && d.getString(k + "by") != "-" ? d.getString(k + "by") : ""; a.light = d.getBool(k + "light"); for (int j = 0; j < 2; j++) a.upTo[j] = d.getBool(k + "up" + j) ? 1.f : 0.f;
             a.store.resize(0); int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j)); if (fresh) { buildHome(a); furnish(a); showHome(a); plP.resize(0); }
         }
         loadFlats(d); Feature@ f = featureOf("furn"); if (@f != null) { f.load(d); f.begin(); Furniture@ u = cast<Furniture>(f); if (@u != null) u.upLev_ = -99; } otherWorld = old; worldLast = worldText();
     }
-    string radioText() { return (radioOn ? "1" : "0") + TB + radioAt + TB + (portOn ? "1" : "0"); }
+    string radioText() { return radioKeysText() + TB + radioAt + TB + (portOn ? "1" : "0"); }
     void radioFrame_()
     {
         if (!coopGuest) { string l = join(game.radioStations(), "\n"); if (l != listLast) { listLast = l; game.coopSend("S" + TB + l); } } string r = radioText(); if (r != radioLast) { if (radioLast != "" || !coopGuest) game.coopSend("s" + TB + r); radioLast = r; }
@@ -349,7 +356,7 @@ class CoOp : Feature
         if (!coopGuest)
         {
             if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
-            if (k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "m" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f") game.coopPassOn(from, s);
+            if (k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "m" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f" || k == "M" || (k == "Z" && f[1] != "go")) game.coopPassOn(from, s);
         }
         if (k == "$" && f.length() >= 4) walletHear(f, from);
         else if (k == "T") marketHear(f, s, from);
@@ -370,6 +377,9 @@ class CoOp : Feature
             array<string>@ b = f[3].split(";"), o = f[5].split(";"), h = partsText(r).split(";"); if (b.length() != h.length() || o.length() != h.length()) return; for (uint i = 0; i < h.length(); i++) if (b[i] != o[i]) h[i] = b[i];
             string s_ = join(h, ";"); if (s_ != partsText(r)) readParts(q, r, s_, f[4]); q.no++; q.parts = partsText(r); game.coopSend("r" + TB + key + TB + q.no + TB + q.parts + TB + conds(r) + TB + "-");
         }
+        else if (k == "Z" && f.length() >= 2) { Night@ n = theNight(); if (@n != null) n.hear(f, from); }
+        else if (k == "M" && f.length() >= 4) bringCar(parseInt(f[1]), unSpot(f[2]), parseFloat(f[3]));
+        else if (k == "B" && f.length() >= 4) buyHear(f, from);
         else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else if (w != worldText()) readWorld(w); } else { if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
         else if (k == "b") { int key = parseInt(f[1]); CoCar@ q = car(key); if (@q == null || (game.coopIsMine(key) && @carOf(key) != null)) return; f.removeAt(1); Rig@ r = rigOfKey(key); if (@r == null) return; tellVals(q, r, carOf(key)); readState(q, r, f); BeamClass@ t = carOf(key); if (@t != null) q.vals = valsOf(r, t); }
         else if (k == "k") friendCar.set("" + from, parseInt(f[1]));
@@ -379,8 +389,8 @@ class CoOp : Feature
         else if (k == "u") hearCreeper(from, f[1]);
         else if (k == "v") { int key = parseInt(f[1]); if (key == rigKey) rigSold(); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].key == key) { dropRide(i); break; } for (uint i = 0; i < cars.length(); i++) if (cars[i].key == key && key != rigKey) { cars.removeAt(i); game.coopShare(key, -1); break; } }
         else if (k == "D" && f.length() >= 4) hearDoor(f[1], f[2], f[3] == "1");
-        else if (k == "S") { coopStations = s.substr(2).split("\n"); if (radioOn || portOn) tuneRadio(0); }
-        else if (k == "s" && f.length() >= 4) { bool was = radioOn || portOn; int at = parseInt(f[2]); bool other = at != radioAt; radioOn = f[1] == "1"; portOn = f[3] == "1"; radioAt = max(0, at); if ((radioOn || portOn) && (other || !was)) tuneRadio(0); radioLast = radioText(); }
+        else if (k == "S") { coopStations = s.substr(2).split("\n"); if (radioKeys.length() > 0 || portOn) tuneRadio(0); }
+        else if (k == "s" && f.length() >= 4) { bool was = radioKeys.length() > 0 || portOn; int at = parseInt(f[2]); bool other = at != radioAt; radioKeysFrom(f[1]); portOn = f[3] == "1"; radioAt = max(0, at); if ((radioKeys.length() > 0 || portOn) && (other || !was)) tuneRadio(0); radioLast = radioText(); }
         else if (k == "l") game.coopFriendLook(from, f[1]);
         else if (k == "m") game.coopFriendTool(from, f[1] == "-" ? "" : f[1]);
         else if (k == "g" && !coopGuest) { if (f[1].findFirst("|") == 8) { selfOf.set("" + from, f[1].substr(0, 8)); db.unpack(s.substr(11), "cp" + f[1].substr(0, 8) + "_"); } }

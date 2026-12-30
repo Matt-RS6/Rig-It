@@ -30,6 +30,8 @@
 #include "PointColDetector.h"
 #include "Triangle.h"
 
+#include <mutex>
+
 using namespace Ogre;
 using namespace RoR;
 
@@ -100,15 +102,18 @@ void ResolveCollisionForces(const float penetration_depth,
         const Vector3 &normal,
         const float dt,
         const bool remote,
-        ground_model_t &submesh_ground_model)
+        ground_model_t &submesh_ground_model, const bool cab_remote = false)
 {
     const auto velocity = hitnode.Velocity - (na.Velocity * alpha + nb.Velocity * beta + no.Velocity * gamma);
     const float tr_mass = na.mass * alpha + nb.mass * beta + no.mass * gamma;
-    const float    mass = remote ? hitnode.mass : (hitnode.mass * tr_mass) / (hitnode.mass + tr_mass);
+    const float    mass = cab_remote ? hitnode.mass : remote ? tr_mass : (hitnode.mass * tr_mass) / (hitnode.mass + tr_mass);
 
     auto forcevec = primitiveCollision(&hitnode, velocity, mass, normal, dt, &submesh_ground_model, penetration_depth);
+    if ((remote || cab_remote) && velocity.dotProduct(normal) > 0.f) forcevec *= .2f; // sheet metal: it gives way and stays that way, nobody is thrown back
 
-    hitnode.Forces += forcevec;
+    // Rig It: what another PC works out takes no force here. It would lie there until the vehicle comes over, and then hit it all at once
+    if (!remote) hitnode.Forces += forcevec;
+    if (cab_remote) return;
     na.Forces      -= forcevec * alpha;
     nb.Forces      -= forcevec * beta;
     no.Forces      -= forcevec * gamma;
@@ -119,7 +124,7 @@ void RoR::ResolveInterActorCollisions(const float dt, PointColDetector &interPoi
         const int free_collcab, int collcabs[], int cabs[],
         collcab_rate_t inter_collcabrate[], node_t nodes[],
         const float collrange,
-        ground_model_t &submesh_ground_model)
+        ground_model_t &submesh_ground_model, const bool cab_remote)
 {
     for (int i=0; i<free_collcab; i++)
     {
@@ -187,9 +192,15 @@ void RoR::ResolveInterActorCollisions(const float dt, PointColDetector &interPoi
 
                         const bool remote = (hit_actor->ar_state == ActorState::NETWORKED_OK);
 
+                        const Vector3 was = remote ? na->Forces + nb->Forces + no->Forces : hitnode.Forces;
                         ResolveCollisionForces(penetration_depth, hitnode, *na, *nb, *no, coord.alpha,
-                                coord.beta, coord.gamma, normal, dt, remote, submesh_ground_model);
+                                coord.beta, coord.gamma, normal, dt, remote, submesh_ground_model, cab_remote);
 
+                        if (remote || cab_remote) // what it did to us, it felt as well
+                        {
+                            const Vector3 felt = (was - (remote ? na->Forces + nb->Forces + no->Forces : hitnode.Forces)) * dt; static std::mutex lock_; std::lock_guard<std::mutex> g(lock_);
+                            Actor* it = remote ? hit_actor.GetRef() : interPointCD.GetActor(); const float n = felt.length(); it->m_net_hit += felt; it->m_net_hit_at += hitnode.AbsPosition * n; it->m_net_hit_sum += n;
+                        }
                         hitnode.nd_last_collision_gm = &submesh_ground_model;
                         hitnode.nd_has_mesh_contact = true;
                         na->nd_has_mesh_contact = true;

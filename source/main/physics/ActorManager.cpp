@@ -1186,7 +1186,9 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
         actor->updateFlareStates(dt);
 
         if (actor->ar_state == ActorState::LOCAL_SIMULATED)
-            actor->rigitUntangleTires(dt);
+        {
+            actor->rigitUntangleTires(dt); actor->rigitLookAtLean();
+        }
 
         if (actor->ar_state != ActorState::LOCAL_SLEEPING)
         {
@@ -1316,7 +1318,7 @@ void ActorManager::UpdatePhysicsSimulation()
                                     actor->ar_inter_collcabrate,
                                     actor->ar_nodes,
                                     actor->ar_collision_range,
-                                   *actor->ar_submesh_ground_model);
+                                   *actor->ar_submesh_ground_model, actor->ar_state == ActorState::NETWORKED_OK);
                             }
                         });
                     tasks.push_back(func);

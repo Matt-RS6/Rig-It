@@ -273,7 +273,7 @@ void dropAside(BeamClass@ t)
 /// Can you get at the underside of it now? "" or what is missing
 string underProblem(Rig@ r, BeamClass@ t)
 {
-    if (!creep) return "Truck raised"; if (jackUnder(r) && standsUnder(r) < 2) return "Jack stands under it"; return "";
+    int n = standsUnder(r); if (n >= 2) return ""; return n > 0 || jackUnder(r) ? "Two jack stands under it" : "Truck raised";      // on stands you get at it from the side too, a creeper only makes it easier to reach the middle
 }
 
 // ---- in the save

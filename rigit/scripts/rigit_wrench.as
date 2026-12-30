@@ -137,7 +137,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         if (stHooked) { ok = false; if (@list == null) return false; list.insertLast(Need("Unhook it", false)); }
         if (stRuns) { ok = false; if (@list == null) return false; list.insertLast(Need("Turn the engine off", false)); }
         if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need(yardRig(r) ? "Roll the yard's hoist up to it" : "Bring it to a garage of yours, for the hoist", false)); }
-        if (SL_REACH[s] != 0) { bool up = SL_REACH[s] == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || SL_REACH[s] != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 40) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
+        if (SL_REACH[s] != 0) { bool up = SL_REACH[s] == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || SL_REACH[s] != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 100) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
     }
     if (!off) for (uint i = 0; i < SL_ONI[s].length(); i++) { int n = SL_ONI[s][i]; bool there = r.has(n); if (!there) { ok = false; if (@list == null) return false; list.insertLast(Need(SL_TITLE[n] + " on", false, n)); } }
     for (uint i = 0; i < SL_OFFI[s].length(); i++)
@@ -245,7 +245,7 @@ ItemClass@ lyingFor(Host@ h, int s)
 }
 void truckSpots(Host@ h, string k, ItemClass@ held, bool wrench)
 {
-    Rig@ r = h.r; vector3 me_ = h.local(pos), eye = h.local(game.getCameraPosition()); bool up = stUp || (creep && stLow > 0.38f), below = up && underTruck(r, me_, creep ? 1.3f : 0.6f), open = bayOpen(r, h.t);
+    Rig@ r = h.r; vector3 me_ = h.local(pos), eye = h.local(game.getCameraPosition()); bool up = stUp || (stLow > 0.38f && (creep || standsUnder(r) >= 2)), below = up && underTruck(r, me_, creep ? 1.3f : 0.6f), open = bayOpen(r, h.t);
     for (uint s = 0; s < NS; s++)
     {
         bool have = r.has(s); if (wrench ? !have && !placeHere(r, s) : have || !fitsSlot(k, s)) continue;

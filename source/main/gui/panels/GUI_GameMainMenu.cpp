@@ -259,7 +259,7 @@ void GameMainMenu::DrawFriend()
     ImGui::Begin(_LC("MainMenu", "Play with a friend (beta)"), nullptr, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove); const ImVec2 wide(line * 14.f, 0.f); bool back = false;
     if (state == Coop::OFF)
     {
-        ImGui::TextWrapped("%s", _LC("MainMenu", "Up to three people, one game: the same save, the same money, the same truck. The game belongs to whoever hosts it, and only he keeps the save.")); ImGui::Spacing();
+        ImGui::TextWrapped("%s", _LC("MainMenu", "Up to four people in one world. Everybody has money and vehicles of his own, homes and shops are for all of you. The game belongs to whoever hosts it, and the save stays with him.")); ImGui::Spacing();
         static char name[17] = {}; static bool got = false; if (!got) { got = true; std::snprintf(name, sizeof name, "%s", c.GetName().c_str()); } ImGui::TextUnformatted(_LC("MainMenu", "Your name")); ImGui::SameLine(); ImGui::PushItemWidth(line * 10.f); if (ImGui::InputText("##name", name, sizeof name)) c.SetName(name); ImGui::PopItemWidth(); ImGui::Spacing();
         if (in_game) { if (ImGui::Button(_LC("MainMenu", "Host this game"), wide)) c.StartHost(); }
         else
