@@ -25,6 +25,7 @@
 #include "Traffic.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -274,9 +275,10 @@ bool Parked::WayIn(unsigned k, int model, unsigned lane, float s, std::vector<Tr
 
 bool Parked::Arrival(Vector3 const& me, float hour)
 {
+    struct Took { std::chrono::steady_clock::time_point a = std::chrono::steady_clock::now(); ~Took() { typedef std::chrono::duration<float, std::milli> Ms; const float ms = Ms(std::chrono::steady_clock::now() - a).count(); if (std::getenv("RIGIT_ERRANDS")) LOG("[RigIt|Parked] thought for " + TOSTRING(ms) + " ms"); } } took;
     static unsigned seed = 77; static const bool often = std::getenv("RIGIT_ERRANDS") != nullptr; Traffic& traffic = App::GetGameContext()->GetActorManager()->GetTraffic(); std::vector<unsigned> free_;
     for (int key : m_open) { Cell& c = m_cells[key]; if (Flat(c.mid, me) > 130.f) continue; for (unsigned k : c.places) { Place const& p = m_places[k]; const float d = Flat(p.at, me); if (p.full || p.kind == GARAGE || d < 9.f || d > 85.f || std::abs(p.at.y - me.y) > 6.f) continue; free_.push_back(k); } }
-    int tries = 0; for (int n = 0; n < 24 && !free_.empty() && tries < 4; n++)
+    int tries = 0; for (int n = 0; n < 24 && !free_.empty() && tries < 2; n++)
     {
         seed = Mix(seed + 1); const unsigned k = free_[seed % free_.size()]; Place const& p = m_places[k]; const bool store = p.kind == STORE, time_ = store ? hour > 8.f && hour < 20.f : hour > 14.5f && hour < 23.f; if (!time_ && (seed >> 12) % 4) continue; bool busy = false; for (Errand const& e : m_errands) busy = busy || e.place == (int)k || Flat(m_places[e.place].at, p.at) < 7.f; if (busy) continue;
         Vector3 q, dir; unsigned lane; float s; if (traffic.NearestLane(p.at, q, dir, lane, s) < 0.f || Flat(q, p.at) > 48.f || std::abs(q.y - p.at.y) > 3.f || (p.at - q).dotProduct(Vector3(-dir.z, 0.f, dir.x)) < 1.f) continue; tries++;
