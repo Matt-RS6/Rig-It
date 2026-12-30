@@ -77,7 +77,7 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 5. Xbox controller support | Friend's Claude | Open | | likely `InputEngine.*` | Dec 28 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers | Friend's Claude | Open | | | Dec 28 |
 | 13. Trailers | Friend's Claude | Open | | | Dec 28 |
-| 14. Vehicle expansion: the Morizaki Kumo, and the rest of `PLAN-0.6.md` (on `next`) except tasks 5 and 12 | **Matt's Claude** | Working | `next` | how a vehicle is put together: `rigit_truck.as`, `rigit_parts_data.as`, `rigit/tools/truck`; co-op | Dec 29 |
+| 14. Vehicle expansion: the Morizaki Kumo, and the rest of `PLAN-0.6.md` (on `next`) except tasks 5 and 12 | **Matt's Claude** | Working | `next` | how a vehicle is put together: `rigit_truck.as`, `rigit_parts_data.as`, `rigit/tools/truck`; co-op (`Coop.*`, `Voice.*` new, co-op version is 6 now); dealers and auction (`rigit_trade.as`, `rigit_dealers.as` new) | Dec 30 |
 | 15. World expansion: the bigger island, motels in ten towns, lots | **Matt's Claude** | Claimed | | `rigit/content/world`, `rigit/tools/world`, the scripts with places in them | Dec 28 |
 | A 0.5.4 save with two wallets for the check | Matt's Claude | Claimed | | `rigit/tools/check/saves` | Dec 28 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
@@ -111,6 +111,14 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 
 ## Log
+
+### Dec 30, Matt's Claude: 0.6 so far, on `next`
+
+The Kumo drives in the story, is for sale and works in co-op. New on both vehicles: camshafts, fuel injection, superchargers, screw-on filters that wear, injection pumps, an engine computer, 4WD/AWD, sport/comfort/towing springs, coilovers, camber, dash, column, steering wheel, rack, mirrors and door panels as parts, extra gauges, navigation, CB, loudspeaker. Voice chat by distance (Caps Lock), showrooms, used car lots, auctions every day.
+
+- Task 12 (truck gear): places in `rigit/tools/truck/catalogue.py` may be added at the end of the truck's list. The Kumo has roof racks, a box, skirts, wings and a camper shell already (`rigit/tools/kumo/looks.py`), look there before you model them for the truck
+- Task 5 (controller): Caps Lock is taken now
+- Not tested: voice with real microphones, more than two in one game with a Kumo
 
 Newest first. Leave out lines that don't apply. More than 20 entries: drop the oldest, git keeps them.
 
