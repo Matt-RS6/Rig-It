@@ -69,7 +69,7 @@ void hangSpare(ItemClass@ a, Rig@ r, BeamClass@ t)
 /// A truck from the dealer has one, and so gets everybody's from before there were any
 void giveSpare(Rig@ r, BeamClass@ t)
 {
-    if (@t == null || !hasFrame(t) || @spareOf(r) != null) return; ItemClass@ a = spawnItem("wheel", fromTruck(t, sparePlace(r, "wheel")), 0.f, 0.92f); if (@a != null) { paintItem(a, r.c1[S_CAB], r.c2[S_CAB], 0.2f); hangSpare(a, r, t); }
+    if (@t == null || !hasFrame(t) || isKumo(r) || @spareOf(r) != null) return; ItemClass@ a = spawnItem("wheel", fromTruck(t, sparePlace(r, "wheel")), 0.f, 0.92f); if (@a != null) { paintItem(a, r.c1[S_CAB], r.c2[S_CAB], 0.2f); hangSpare(a, r, t); }
 }
 bool atTail(Rig@ r, vector3 l) { return l.x > r.tail() - 0.35f && l.x < r.tail() + 1.5f && abs(l.z) < 1.35f; }
 
@@ -79,7 +79,7 @@ void offerTies(BeamClass@ t)
     if (@t == null || !hasFrame(t) || abs(t.getSpeed()) > 0.4f) return; Rig@ r = rigOf(t); vector3 l = toTruck(t, pos); string k = carriedKind();
     bool near = l.x > r.tail() - 3.4f && l.x < r.tail() + 1.5f && abs(l.z) < 2.0f;
     if (near && k == "straps") { int n = countLoad(t, false); if (n > 0) { if (dotOnLoad(t)) offer("strap", "Strap the load down (" + n + ")", 0.3f, 0.7f); else if (l.x > r.tail() - 1.6f) sideHint = "Look at the load to strap it down"; } }
-    if (!atTail(r, l) || upOnLift(t)) return; vector3 at = fromTruck(t, sparePlace(r, "wheel")); if (aimOff(at) > 0.32f) return; ItemClass@ s = spareOf(r);
+    if (isKumo(r) || !atTail(r, l) || upOnLift(t)) return; vector3 at = fromTruck(t, sparePlace(r, "wheel")); if (aimOff(at) > 0.32f) return; ItemClass@ s = spareOf(r);
     if (@s == null && isWheel(k)) { Item@ it = info(carried()); offer("hang", "Hang it under the back as a spare", 0.5f, 1.2f); return; }
     if (@s == null || @carried() != null) return;
     if (tool == T_WRENCH) offer("spare", "Undo the spare (" + pct(info(s).cond) + " tread)", 0.25f, 1.6f); else sideHint = "The spare. Undo it with the wrench";

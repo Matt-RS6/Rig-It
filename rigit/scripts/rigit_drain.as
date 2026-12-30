@@ -13,7 +13,7 @@ vector3 PAN_HOME() { return garagePoint(-6.1f, -4.9f, 0.04f); }
 /// Where a plug sits, in the truck's own measures
 vector3 plugOf(Rig@ r, int f)
 {
-    vector3 lo, hi; int s = f == F_TRANS ? S_TRANS : f == F_OIL || !r.has(S_RADIATOR) ? S_ENGINE : S_RADIATOR; boxOf(r, s, r.kind[s], lo, hi);
+    vector3 lo, hi; int s = f == F_TRANS ? S_TRANS : f == F_OIL || !r.has(S_RADIATOR) ? S_ENGINE : S_RADIATOR; boxOf(r, s, r.kind[s], lo, hi); if (isKumo(r)) return f == F_OIL ? vector3(0.09f, lo.y + 0.02f, -0.26f) : f == F_TRANS ? vector3(0.05f, lo.y + 0.01f, 0.16f) : s == S_RADIATOR ? vector3((lo.x + hi.x) * 0.5f, lo.y + 0.04f, -0.30f) : vector3(0.10f, lo.y + 0.12f, -0.26f);
     return f == F_OIL ? vector3(0.12f, lo.y + 0.02f, 0) : f == F_TRANS ? vector3(0.76f, lo.y + 0.01f, 0.08f) : s == S_RADIATOR ? vector3((lo.x + hi.x) * 0.5f, lo.y + 0.04f, 0.26f) : vector3(-0.05f, lo.y + 0.12f, 0.16f);
 }
 vector3 plugAt(BeamClass@ t, int f) { Host h; @h.r = rigOf(t); @h.t = t; h.place(); return h.world(plugOf(h.r, f)); }

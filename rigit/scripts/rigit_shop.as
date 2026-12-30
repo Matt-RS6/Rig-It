@@ -1,13 +1,13 @@
 // Rig It: the parts computer, the paint shelf, the wash bucket. Included by rigit_game.as.
 
-array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "tire", "tire_wide", "tire_33", "tire_35", "air_gauge", "patch", "compressor", "drain_pan", "floor_jack", "jack_stand", "creeper", "straps", "radio", "engine_stand"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 85, 125, 135, 180, 12, 8, 120, 18, 135, 28, 42, 22, 35, 160};
+array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "tire", "tire_wide", "tire_33", "tire_35", "air_gauge", "patch", "compressor", "drain_pan", "floor_jack", "jack_stand", "creeper", "straps", "radio", "engine_stand", "wheel_k", "wheel_ka", "tire_k", "tire_ka"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 85, 125, 135, 180, 12, 8, 120, 18, 135, 28, 42, 22, 35, 160, 130, 230, 78, 78};
 
 array<string> PAINT_NAME = {"Barn red", "Signal orange", "Mustard", "Forest green", "Sky blue", "Midnight blue", "Plum", "Chocolate", "Bone white", "Gunmetal", "Black", "Seafoam"};
 array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), color(.84f,.62f,.10f,1), color(.09f,.30f,.15f,1), color(.30f,.55f,.78f,1), color(.07f,.12f,.32f,1),
                             color(.34f,.10f,.32f,1), color(.25f,.14f,.08f,1), color(.90f,.88f,.80f,1), color(.27f,.29f,.32f,1), color(.05f,.05f,.06f,1), color(.45f,.75f,.65f,1)};
 const float PAINT_COST = 60.f;
 
-int kindCost(string k) { int i = PACK_ID.find(k); if (i >= 0) return PACK_COST[i]; i = GEAR.find(k); if (i >= 0) return GEAR_COST[i]; i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; if (isRim(k)) return k == "rim" ? 50 : k == "rim_35" ? 130 : 95; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
+int kindCost(string k) { int i = PACK_ID.find(k); if (i >= 0) return PACK_COST[i]; i = GEAR.find(k); if (i >= 0) return GEAR_COST[i]; i = SUPPLY.find(k); if (i >= 0) return SUPPLY_COST[i]; if (isRim(k)) return k == "rim" ? 50 : k == "rim_k" ? 42 : k == "rim_ka" ? 140 : k == "rim_35" ? 130 : 95; i = kindOf(k); return i >= 0 ? KD_PRICE[i] : 0; }
 /// Goes in a pocket, there is nothing to put on a shelf
 bool pocketThing(string k) { return k == "air_gauge" || k == "patch" || GEAR.find(k) >= 0; }
 bool toPocket(string k)

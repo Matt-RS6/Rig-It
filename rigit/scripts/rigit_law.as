@@ -79,7 +79,7 @@ void repo(BeamClass@ own, float dt)
     if (!repoOpen)
     {
         objText = "There it is. Unlock it at the driver's door with the key, quietly."; if (flat(at, pos) < 45.f) tag(at, "Repo"); else mark(at, "Repo"); vector3 l = toTruck(w, pos);
-        if (@me == null && l.x > 0.5f && l.x < 2.5f && l.z > 0.6f && l.z < 2.1f && on(fromTruck(w, vector3(1.70f, 1.04f, 0.97f)), 0.20f)) offer("law_unlock", "Unlock it with the key", 0.2f, 0.7f);
+        if (@me == null && l.x > 0.5f && l.x < 2.5f && l.z > 0.6f && l.z < 2.1f && on(fromTruck(w, handleOf(rigOf(w), PN_DOOR)), 0.20f)) offer("law_unlock", "Unlock it with the key", 0.2f, 0.7f);
     }
     else if (home_ < 25.f && !inIt) { objText = "It's open. Get in and go."; tag(at, "Repo"); }
     else { objText = "Bring it to the " + DEPOT_TOWN[job.dst] + " depot, park it and get out."; mark(DEPOT_PARK[job.dst], DEPOT_TOWN[job.dst] + " depot"); }

@@ -92,7 +92,7 @@ void serviceEngine(BeamClass@ t, float dt)
         if (!e.isManual()) { sideHint = "Clutch kits are for the manual transmission"; return; }
         if (e.isRunning()) { sideHint = "Turn the engine off first"; return; }
         if (!raised(t)) { sideHint = "Clutch kit: raise the truck first"; return; }
-        if (hitTruck(t, vector3(0.35f, 0.30f, -0.32f), vector3(1.45f, 0.85f, 0.32f)) < 0.f) { sideHint = "Clutch kit: look at the transmission"; return; }
+        if (hitTruck(t, isKumo(r) ? vector3(-0.22f, 0.18f, -0.10f) : vector3(0.35f, 0.30f, -0.32f), isKumo(r) ? vector3(0.27f, 0.64f, 0.42f) : vector3(1.45f, 0.85f, 0.32f)) < 0.f) { sideHint = "Clutch kit: look at the transmission"; return; }
         offer("clutchkit", "Fit the clutch kit (clutch at " + pct(r.clutch) + ")", 0.05f, 4.f); return;
     }
     if (k != "") return;

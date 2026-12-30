@@ -56,7 +56,7 @@ void csDressItem(ItemClass@ a, string kind, string deco)
     if (tint > 0) a.setMaterial(1, "rigit_custom_glass_" + tint, rg); int c = KC_ID.find(kind); if (bar > 0 && c >= 0) { a.detachAll(); a.attach(CS_BARM[bar] + ".mesh", csRoof(kind) - KC_LO[c]); }
 }
 /// Middle of the roof's front edge, where the lights stand, and the switches under it
-vector3 csRoof(string cab) { return isVan(cab) ? vector3(1.40f, 2.03f, 0.f) : vector3(1.32f, 1.785f, 0.f); }
+vector3 csRoof(string cab) { return kumoBody(cab) ? vector3(cab == "cab_kumo_coupe" ? 1.16f : 1.18f, cab == "cab_kumo_coupe" ? 1.355f : 1.388f, 0.f) : isVan(cab) ? vector3(1.40f, 2.03f, 0.f) : vector3(1.32f, 1.785f, 0.f); }
 vector3 csPanel(Rig@ r) { return domePlace(r) + vector3(-0.15f, 0.f, 0.f); }
 
 // ---------------------------------------------------------------- the switches, by hand and by key

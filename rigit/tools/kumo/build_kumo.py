@@ -122,7 +122,7 @@ for tok, x, dx, ks in (('bumper_front',-.93,.12,('A0','A1')),('bumper_rear',3.86
 # ---------------------------------------------------------------- the four bodies: a cage each, for what you run into, for the eyes inside and the lamps at the back
 def cockpit(s):
     fx, fz = lambda x: (x-.60)/(2.45-.60), lambda z: (z+.76)/1.52; at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {fx(x):.5f}, {fz(z):.5f}, {y-.30:.4f}'
-    s.line('props', at(1.565, .735, .36)+', 0, 0, 0, seat2_rigit.mesh')
+    s.line('props', at(1.500, .515, .36)+', 0, 0, 0, seat2_rigit.mesh')
     q = section(s.cond+'&dash&steering_wheel')
     for t in ('cloth','leather','bench'): section(f'{s.cond}&dash&steering_wheel.k_swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, {PFX}steering_wheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
     q = section(s.cond+'&dash'); X, w = .9058+.0035, 240; tilt = 11

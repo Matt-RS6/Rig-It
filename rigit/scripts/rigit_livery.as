@@ -119,7 +119,7 @@ array<float>@ lvNumbersOf(string s)
 // ---------------------------------------------------------------- on the truck and on loose parts
 
 bool lvPanel(int s) { return SL_GROUP[s] <= 2 && (SL_MESH[s] != "" || KU_MESH[s] != "") && !SL_INSIDE[s]; }          // cab, beds, body
-float lvTail(int frame) { return 3.94f + 0.48f * frame; }
+float lvTail(int frame) { return frame == KUMO ? 3.79f : 3.94f + 0.48f * frame; }
 void lvStickTo(Rig@ r, BeamClass@ t, int s, array<float>@ n, int frame)
 {
     vector3 off(slTail(r, s) ? lvTail(frame) : 0.f, 0, 0); array<string>@ m = slMesh(r, s).split(" ");

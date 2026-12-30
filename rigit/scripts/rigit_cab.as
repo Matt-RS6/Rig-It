@@ -15,7 +15,7 @@ OnSeat@ seatThing(int id) { for (uint i = 0; i < onSeat_.length(); i++) if (onSe
 bool onSeat(int id) { return @seatThing(id) != null; }
 int seatFree(BeamClass@ t) { for (uint p = 0; p < CAB_SEAT.length(); p++) { bool taken = false; for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId() && onSeat_[i].place == int(p)) taken = true; if (!taken) return p; } return -1; }
 /// The free place the dot is on: the seat, or the floor in front of it
-int seatEyed(BeamClass@ t) { int b = -1; float d = 0.24f; for (uint p = 0; p < CAB_SEAT.length(); p++) { bool taken = false; for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId() && onSeat_[i].place == int(p)) taken = true; float o = aimOff(fromTruck(t, CAB_SEAT[p])); if (!taken && o < d) { d = o; b = p; } } return b; }
+int seatEyed(BeamClass@ t) { int b = -1; float d = 0.24f; for (uint p = 0; p < CAB_SEAT.length(); p++) { bool taken = false; for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId() && onSeat_[i].place == int(p)) taken = true; float o = aimOff(fromTruck(t, cabSeat(rigOf(t), p))); if (!taken && o < d) { d = o; b = p; } } return b; }
 bool seatSized(string k) { ItemClass@ c = carried(); if (@c == null) return false; vector3 h = c.getHalfSize(); return c.getMass() <= 14.f && h.x < 0.26f && h.y < 0.26f && h.z < 0.26f; }
 
 /// Things on the seat ride along; they are held there, so nothing rolls under the pedals
@@ -26,7 +26,7 @@ void seatFrame()
         OnSeat@ s = onSeat_[i]; ItemClass@ a = itemById(s.id); if (s.truck < 0) { BeamClass@ own = actorById(truckId); if (@own == null || !hasFrame(own)) continue; s.truck = own.getInstanceId(); }       // just loaded
         BeamClass@ t = actorById(s.truck);
         if (@a == null || @t == null || !hasFrame(t) || !rigOf(t).has(S_SEAT) || s.id == carryId) { onSeat_.removeAt(i); continue; }
-        vector3 h = a.getHalfSize(); a.carryTo(fromTruck(t, CAB_SEAT[s.place] + vector3(0, h.y, 0)), t.getOrientation() * quaternion(radian(s.turn), vector3(0, 1, 0)));
+        vector3 h = a.getHalfSize(); a.carryTo(fromTruck(t, cabSeat(rigOf(t), s.place) + vector3(0, h.y, 0)), t.getOrientation() * quaternion(radian(s.turn), vector3(0, 1, 0)));
     }
 }
 int seatPlace(int id) { OnSeat@ s = seatThing(id); return @s == null || (s.truck >= 0 && s.truck != truckId) ? -1 : s.place; }
@@ -97,15 +97,15 @@ void radioFrame(float dt)
     float k = clamp(dt * 5.f, 0.f, 1.f); radioK += (want - radioK) * k; radioMuf += (muf - radioMuf) * k; game.radioSound(want <= 0.f && radioK < 0.01f ? 0.f : radioK, radioMuf); if (radioK <= 0.f) radioK = 0.0001f;      // out of earshot is silent, not faint
 }
 /// Through your own eyes, not from outside
-bool ownEyes(BeamClass@ t) { return @t != null && hasFrame(t) && (toTruck(t, game.getCameraPosition()) - vector3(1.52f, 1.42f, 0.40f)).length() < 0.35f; }
+bool ownEyes(BeamClass@ t) { return @t != null && hasFrame(t) && (toTruck(t, game.getCameraPosition()) - eyeOf(rigOf(t))).length() < 0.35f; }
 void cabFrame(BeamClass@ t, float dt)
 {
     cabMouseWas = cabMouse; cabMouse = ImGui::IsMouseDown(0); cabAim = ""; EngineClass@ e = t.getEngine();
     if (!ownEyes(t) || screen != SCR_NONE || menuId != "") { cabHeld = 0.f; return; }
     // what you look at
     float best = 0.075f; int take = -1; string text = "";
-    float k = aimOff(fromTruck(t, CAB_KEY)); if (@e != null && k < best) { best = k; cabAim = "key"; text = e.isRunning() ? "Turn the engine off" : e.hasContact() ? "Hold: start the engine" : "Turn the key"; }
-    k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = radioText(); }
+    float k = aimOff(fromTruck(t, cabKey(rigOf(t)))); if (@e != null && k < best) { best = k; cabAim = "key"; text = e.isRunning() ? "Turn the engine off" : e.hasContact() ? "Hold: start the engine" : "Turn the key"; }
+    k = aimOff(fromTruck(t, cabRadio(rigOf(t)))); if (k < best) { best = k; cabAim = "radio"; text = radioText(); }
     int door = -1; Rig@ rg = rigOf(t); for (int p = PN_DOOR; p < PN_DOOR + 2; p++) { if (!rg.has(pnSlot(rg, p))) continue; k = aimOff(fromTruck(t, leverOf(rg, p))) * 0.8f; if (k < best) { best = k; cabAim = "door"; door = p; text = panelText(rg, p); } }
     k = aimOff(fromTruck(t, domePlace(rigOf(t)))); if (k < best) { best = k; cabAim = "dome"; text = "Dome light: " + DOME[domeMode]; }
     k = csEyed(rg, t); if (k < best) { best = k; cabAim = "extras"; text = csWord(rg); }
@@ -128,9 +128,9 @@ void cabFrame(BeamClass@ t, float dt)
     if (cabAim == "dome" && edge) { domeMode = (domeMode + 1) % 3; if (domeMode == 2) domeStay = 12.f; play("click", fromTruck(t, domePlace(rigOf(t))), 0.6f); saveSoon(); }
     if (cabAim == "radio")
     {
-        float wh = ImGui::GetMouseWheel(); if (wh != 0.f && radioOf(t)) { radioVol = clamp(radioVol + (wh > 0.f ? 0.1f : -0.1f), 0.f, 1.f); radioTold = now; play("click", fromTruck(t, CAB_RADIO), 0.25f); saveSoon(); }
-        if (edge) { cabHeld = 0.f; cabFresh = true; play("click", fromTruck(t, CAB_RADIO), 0.6f); if (!radioOf(t)) { setRadio(t, true); cabFresh = false; tuneRadio(0); } }
-        if (down) { cabHeld += dt; if (cabFresh && cabHeld > 0.55f) { cabFresh = false; setRadio(t, false); play("click", fromTruck(t, CAB_RADIO), 0.6f); } }       // hold it: off
+        float wh = ImGui::GetMouseWheel(); if (wh != 0.f && radioOf(t)) { radioVol = clamp(radioVol + (wh > 0.f ? 0.1f : -0.1f), 0.f, 1.f); radioTold = now; play("click", fromTruck(t, cabRadio(rigOf(t))), 0.25f); saveSoon(); }
+        if (edge) { cabHeld = 0.f; cabFresh = true; play("click", fromTruck(t, cabRadio(rigOf(t))), 0.6f); if (!radioOf(t)) { setRadio(t, true); cabFresh = false; tuneRadio(0); } }
+        if (down) { cabHeld += dt; if (cabFresh && cabHeld > 0.55f) { cabFresh = false; setRadio(t, false); play("click", fromTruck(t, cabRadio(rigOf(t))), 0.6f); } }       // hold it: off
         else if (cabFresh) { cabFresh = false; tuneRadio(1); }                                                                                          // a tap: the next station
     }
     if (cabAim == "seat" && edge && take >= 0)

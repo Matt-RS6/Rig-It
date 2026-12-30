@@ -1,3 +1,4 @@
+#include "rigit_kumo_art.as"      // (generated)
 // Rig It: the second kind of vehicle, the Morizaki Kumo. Included by rigit_truck.as.
 //
 // A Rig with frame 4 is a Kumo. Places both vehicles have share their slot; what is different about them (where it is, what blocks what, what it is
@@ -99,3 +100,31 @@ void kumoRoll(Rig@ r)
     if (roll(0.f, 1.f) < 0.5f) { string k = e[int(roll(0.f, 4.99f))]; if (k != r.kind[S_ENGINE]) { r.set(S_ENGINE, k); array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD}; for (uint i = 0; i < 3; i++) r.set(S[i], motorPart(k, S[i])); } }
     if (roll(0.f, 1.f) < 0.3f && r.kind[slotOf("console")] != "") r.set(S_TRANS, r.kind[S_TRANS] == "k_a4" ? "k_m5" : "k_a4");
 }
+
+// ---------------------------------------------------------------- the shops
+
+/// What a kind is made for: 0 anything, 1 the U1500, 2 the Kumo
+int makeOf(string k) { int i = kindOf(k); if (i >= 0) return KD_FOR[i]; if (!isTire(k) && !isRim(k)) return 0; string z = sizeOf(k); return z == "_k" || z == "_ka" ? 2 : 1; }
+/// Shops show parts for what you have: nobody scrolls past 70 parts for a car he doesn't own
+bool ownsMake(int m) { if (m == 0 || !story || (m == 2) == isKumo(rig)) return true; for (uint i = 0; i < fleet.length(); i++) if ((m == 2) == isKumo(fleet[i].r)) return true; return false; }
+void kumoPieces()
+{
+    array<string> L = {"subframe", "", "", "0", "exhaust", "exhaust", "", "0", "fuel_tank", "fuel_tank", "", "0", "rack", "rack", "", "0", "@", "trans", "", "0", "@", "engine", "", "0", "@", "head", "", "0", "@", "manifold", "", "0", "@", "intake", "", "0", "starter", "starter", "", "0", "radiator", "radiator", "", "0", "battery", "battery", "", "0",
+        "cv_L", "cv_L", "cv_R", "0", "hub", "hub_L", "hub_R", "0", "coil", "coil_L", "coil_R", "0", "rhub", "rhub_L", "rhub_R", "0", "rstrut", "rstrut_L", "rstrut_R", "0", "brake_FL", "brake_FL", "brake_FR", "0", "brake_RL", "brake_RL", "brake_RR", "0",
+        "steering_column", "steering_column", "", "1", "dash", "dash", "", "1", "console", "console", "", "1", "seat", "seat", "seat_pass", "1", "seat_rear", "seat_rear", "", "1", "%shell", "cab", "", "1", "nose", "nose", "", "1", "hood", "hood", "", "1", "%trunk", "trunk", "", "1", "fender_L", "fender_L", "fender_R", "1", "@", "bumper_front", "", "1", "@", "bumper_rear", "", "1",
+        "%door_FL", "door_FL", "door_FR", "1", "%door_RL", "door_RL", "door_RR", "1", "mirror_L", "mirror_L", "mirror_R", "1", "wheel", "wheel_FL", "wheel_FR", "0", "wheel", "wheel_RL", "wheel_RR", "0"};
+    for (uint i = 0; i < L.length(); i += 4) pieces.insertLast(Piece(L[i], L[i+1], L[i+2], L[i+3] == "1"));
+}
+/// The name of its picture on the sheet
+string kumoLay(Piece@ p, string body)
+{
+    string k = p.lay; if (k.substr(0, 1) == "%") return body + "_" + k.substr(1); if (k != "@" && k != "wheel") return k; string on_ = rig.has(p.s) ? rig.kind[p.s] : wantFor(p.s);
+    if (p.s == S_TRANS) return isManual(on_) ? "trans_m5" : "trans_a4"; if (on_ == "k_bumper_rear_s") return "bumper_rear_sport"; if (on_.findFirst("k_bumper_front") == 0) return "bumper_front"; if (on_ == "k_bumper_rear") return "bumper_rear"; return on_;
+}
+
+// ---------------------------------------------------------------- in the driver's seat (rigit_cab.as): the same things, somewhere else
+vector3 cabKey(const Rig@ r) { return isKumo(r) ? vector3(0.975f, 0.745f, 0.300f) : CAB_KEY; }
+vector3 cabRadio(const Rig@ r) { return isKumo(r) ? vector3(0.990f, 0.812f, 0.f) : CAB_RADIO; }
+vector3 eyeOf(const Rig@ r) { return isKumo(r) ? vector3(1.52f, 1.13f, 0.36f) : vector3(1.52f, 1.42f, 0.40f); }
+const array<vector3> KUMO_SEAT = {vector3(1.48f, 0.53f, -0.26f), vector3(1.48f, 0.53f, -0.46f), vector3(1.00f, 0.30f, -0.26f), vector3(1.00f, 0.30f, -0.48f)};
+vector3 cabSeat(const Rig@ r, int p) { return isKumo(r) ? KUMO_SEAT[p] : CAB_SEAT[p]; }

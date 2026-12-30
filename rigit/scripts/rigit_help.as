@@ -3,8 +3,8 @@
 
 const float LABOR = 50.f, HELP_HOLD = 0.6f; const float MILE = 1609.344f, WINDING = 1.3f;          // roads are never straight
 const vector3 BAY = vector3(14.8f, 0, 9.0f);                                                         // the middle parking space next to the shop, in the frame of the station
-const array<string> HR_WHAT = {"pads", "brake", "shock", "coil", "leaf", "hub", "wheel", "engine", "head", "intake", "manifold", "starter", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff", "axle", "hood", "nose", "fender", "flare", "bumper", "door", "hatch", "tailgate", "bed", "cab", "seat", "lift"};
-const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2.2f, 2.0f, 0.9f, 1.4f, 0.3f, 1.1f, 1.6f, 5.4f, 0.8f, 2.6f, 3.8f, 0.7f, 1.4f, 1.5f, 0.4f, 0.6f, 1.2f, 1.3f, 0.4f, 2.4f, 14.f, 0.6f, 4.5f};
+const array<string> HR_WHAT = {"pads", "brake", "shock", "coil", "leaf", "hub", "wheel", "engine", "head", "intake", "manifold", "starter", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff", "axle", "hood", "nose", "fender", "flare", "bumper", "door", "hatch", "tailgate", "bed", "cab", "seat", "lift", "rack", "cv", "rhub", "rstrut", "trunk", "mirror", "dash", "console", "steering_wheel", "steering_column", "panel"};
+const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2.2f, 2.0f, 0.9f, 1.4f, 0.3f, 1.1f, 1.6f, 5.4f, 0.8f, 2.6f, 3.8f, 0.7f, 1.4f, 1.5f, 0.4f, 0.6f, 1.2f, 1.3f, 0.4f, 2.4f, 14.f, 0.6f, 4.5f, 2.2f, 1.4f, 1.6f, 1.2f, 0.5f, 0.3f, 3.0f, 0.4f, 0.4f, 1.0f, 0.3f};
 const array<string> WHICH = {"front right", "front left", "rear right", "rear left"};
 
 vector3 standAt; float standIn = 0.f;      // where to put the player once he is out of his seat

@@ -6,7 +6,7 @@ const float PSI_GOOD = 35.f, PSI_POP = 62.f, HOLE = 100.f;
 bool isRim(string k) { return k == "rim" || k.findFirst("rim_") == 0; }
 bool isTire(string k) { return k == "tire" || k.findFirst("tire_") == 0; }
 string sizeOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i); }                  // "" "_wide" "_33" "_35"
-string sizeName(string k) { string z = sizeOf(k); return z == "_wide" ? "31x12.5" : z == "_33" ? "33x10" : z == "_35" ? "35x12.5" : z == "_k" || z == "_ka" ? "205/65R15" : "31x9"; }
+string sizeName(string k) { string z = sizeOf(k); return z == "_wide" ? "31x12.5" : z == "_33" ? "33x10" : z == "_35" ? "35x12.5" : z == "_k" || z == "_ka" ? (z == "_ka" ? "205/65R15 on alloy" : "205/65R15") : "31x9"; }
 float psiOf(float v) { return v >= HOLE ? v - HOLE : v; }
 bool holed(float v) { return v >= HOLE; }
 float withPsi(float v, float p) { return (holed(v) ? HOLE : 0.f) + clamp(p, 0.f, 99.f); }
