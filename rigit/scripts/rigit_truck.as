@@ -230,6 +230,7 @@ void bumps(BeamClass@ t, Rig@ r, float dt)
     if (abs(ly) > abs(lx) && abs(ly) > abs(lz)) { if (hard < 5.5f) return; hitParts(r, "shock_L shock_R coil_L coil_R leaf_L leaf_R hub_L hub_R rhub_L rhub_R rstrut_L rstrut_R", m * 0.7f); }
     else if (abs(lx) >= abs(lz)) { if (lx > 0.f) { hitParts(r, "bumper_front nose", m * 1.3f); hitParts(r, "hood fender_L fender_R", m * 0.8f); hitParts(r, "radiator", m * 0.35f); if (hard > 11.f) hitParts(r, "engine", m * 0.15f); } else { hitParts(r, "bumper_rear tailgate trunk", m * 1.2f); hitParts(r, "bed", m * 0.5f); } }
     else hitParts(r, lz > 0.f ? "door_FR door_RR fender_R hub_R mirror_R" : "door_FL door_RL fender_L hub_L mirror_L", m);
+    if (hard > 4.8f) { t.crush(vector3(lx, ly, lz), d); hitV = frameVel(t); }
     if (hitSay <= 0.f) { hitSay = 4.f; if (hard > 11.f) bad("That one's going to cost you"); else if (hard > 6.f) say("Something bent. A shop can look it over"); saveSoon(); }
 }
 void wearTruck(BeamClass@ t, float dt)

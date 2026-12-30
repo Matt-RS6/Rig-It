@@ -255,8 +255,30 @@ float Actor::getBent(int third)
         const float x = (ar_nodes_spawn_offsets[b.p1->pos].x + ar_nodes_spawn_offsets[b.p2->pos].x) * 0.5f; if (Math::Clamp((int)((x - lo) / std::max(0.1f, hi - lo) * 3.f), 0, 2) != third) continue;
         all++; if (b.bm_broken) bent += 1.f; else bent += Math::Clamp((std::abs(b.L / b.refL - 1.f) - 0.004f) / 0.03f, 0.f, 1.f);
     }
-    if (std::getenv("RIGIT_BENT")) { float dev = 0.f, load = 0.f; int nn = 0; for (int i = 0; i < ar_num_beams; i++) { const beam_t& b = ar_beams[i]; if (b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.bm_inter_actor || b.refL < .02f) continue; nn++; dev = std::max(dev, std::abs(b.L / b.refL - 1.f)); load = std::max(load, std::abs(b.stress) / std::max(1.f, b.default_beam_deform)); } LOG("[RigIt|Bent] third " + TOSTRING(third) + " beams " + TOSTRING(all) + " of " + TOSTRING(nn) + " worst " + TOSTRING(dev) + " load " + TOSTRING(load)); }
     return all > 0 ? bent / all : 0.f;
+}
+
+void Actor::crush(Vector3 dv, Vector3 world)
+{
+    const float hard = dv.length(); if (hard < 3.f || hard > 80.f) return; const bool side = std::abs(dv.z) > std::abs(dv.x); if (std::abs(dv.y) > std::max(std::abs(dv.x), std::abs(dv.z))) return;     // on its wheels: that is for the springs
+    AxisAlignedBox box; for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) box.merge(ar_nodes_spawn_offsets[i]);
+    const Vector3 lo = box.getMinimum(), hi = box.getMaximum(); const float deep = Math::Clamp((hard - 3.f) * 0.022f, 0.f, 0.42f), zone = side ? 0.70f : 0.85f; const float at = (std::rand() % 1000) / 1000.f;      // a corner more than the other
+    // where a place on the truck ends up
+    auto pushed = [&](Vector3 p)
+    {
+        const float d = side ? (dv.z < 0.f ? hi.z - p.z : p.z - lo.z) : (dv.x > 0.f ? p.x - lo.x : hi.x - p.x); if (d > zone) return p; float k = 1.f - std::max(0.f, d) / zone; k = k * std::sqrt(k) * deep;
+        if (side) { const float m = lo.x + (hi.x - lo.x) * (0.3f + 0.4f * at); k *= 0.7f * std::max(0.f, 1.f - std::abs(p.x - m) / 1.5f); p.z += dv.z < 0.f ? -k : k; } else { const float w = (p.z - lo.z) / std::max(0.1f, hi.z - lo.z); k *= 0.72f + 0.56f * (at < 0.5f ? 1.f - w : w); p.x += dv.x > 0.f ? k : -k; p.y -= k * 0.25f * Math::Clamp((p.y - lo.y - 0.35f) * 1.6f, 0.f, 1.f); }
+        return p;
+    };
+    auto running = [&](node_t const* n) { const std::string& s = ar_nodes_name[n->pos]; return s.size() > 2 && ((s[0] == 'h' && s[2] == '_') || s.compare(0, 3, "ax_") == 0); };       // hubs and axle: the parts of the running gear wear, they don't fold up
+    for (int i = 0; i < ar_num_beams; i++)
+    {
+        beam_t& b = ar_beams[i]; if (!b.p1 || !b.p2 || running(b.p1) || running(b.p2) || b.bm_inter_actor || b.bm_broken || b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.refL < 0.02f || b.p1->nd_tyre_node || b.p2->nd_tyre_node || b.p1->nd_rim_node || b.p2->nd_rim_node) continue;
+        const Vector3 p = ar_nodes_spawn_offsets[b.p1->pos], q = ar_nodes_spawn_offsets[b.p2->pos]; const float was = p.distance(q), now = pushed(p).distance(pushed(q)); if (was < 0.02f || std::abs(now - was) < 0.0005f) continue; b.L = std::max(b.refL * 0.45f, b.L * Math::Clamp(now / was, 0.6f, 1.25f));
+    }
+    // steel that gives doesn't throw it back
+    world.y = 0.f; if (world.normalise() < 0.1f) return; float away = 0.f, mass = 0.f; for (int i = 0; i < ar_num_nodes; i++) { away += ar_nodes[i].Velocity.dotProduct(world) * ar_nodes[i].mass; mass += ar_nodes[i].mass; }
+    if (mass > 0.f) away /= mass; if (away > 0.f) for (int i = 0; i < ar_num_nodes; i++) ar_nodes[i].Velocity -= world * (away * 0.72f); this->wakeUp();
 }
 
 /// The same beams as in getBent()
