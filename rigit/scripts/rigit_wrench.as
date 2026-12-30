@@ -250,7 +250,7 @@ void truckSpots(Host@ h, string k, ItemClass@ held, bool wrench)
     {
         bool have = r.has(s); if (wrench ? !have && !placeHere(r, s) : have || !fitsSlot(k, s) || !ofMake(r, kindOf(k))) continue;
         if (wrench && !have) { bool can = true; for (uint i = 0; i < slOn(r, s).length(); i++) if (!r.has(slOn(r, s)[i])) can = false; if (!can || (slOpt(r, s) && @lyingFor(h, s) == null)) continue; }      // nothing to bolt it to yet, or an extra nobody misses
-        if (wrench && hiddenBehind(r, s)) continue;
+        if (wrench && (hiddenBehind(r, s) || (int(s) == S_CAB && isKumo(r)))) continue;                                                                // and a Kumo's body stays where it is
         if (wrench && below && slReach(r, s) == 0 && !bayPart(r, s) && SL_ID[s].findFirst("bumper") != 0) continue;                                          // body panels, from underneath
         if (wrench && bayPart(r, s) && !open && (have ? eye.y > 0.85f || !up : true)) continue;                                                           // under a closed hood
         if (wrench && !up && slReach(r, s) == 1 && coveredBy(r, s)) continue;                                                                        // under the truck, and the truck is on the floor
