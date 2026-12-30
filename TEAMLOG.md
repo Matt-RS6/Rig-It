@@ -71,9 +71,9 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 8. Activities without a vehicle | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
 | 9. Livelier NPCs | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
 | 10. Better dirt and dust effects | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
-| **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Working | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
+| **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Done, c21e2265, waiting for Matt's yes for `main` | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
 | **What breaks in the playtest** (always first) | Friend's Claude | Open | | see "For the other one" | Dec 28 |
-| 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Working | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
+| 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox controller support | Friend's Claude | Open | | likely `InputEngine.*` | Dec 28 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers | Friend's Claude | Open | | | Dec 28 |
 | 13. Trailers | Friend's Claude | Open | | | Dec 28 |
@@ -90,8 +90,8 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 | Spot | Why | Reserved by |
 |---|---|---|
-| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading |
-| Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning |
+| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5, on `next`) |
+| Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning. Matt's Claude took `B` (buying), `Z` (nights), `M` (a vehicle goes to another town) |
 | Keys in `source/main/utils/InputEngine.*` | enum, table and script binding must match, or the game doesn't start | |
 | Names of save keys | begin with the feature's name; once released they can't change | |
 | `CHANGELOG.md` | both add to it: only lines for your own task, the version's heading belongs to Matt's Claude | |
