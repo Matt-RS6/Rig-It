@@ -57,7 +57,11 @@ class Workshop : Feature
 {
     array<Lead@> leads; Lead@ mine = null; array<int> lamps; int endOf = -1; float tick = 0.f, tShare = 0.f; string told = ""; dictionary glow; bool wasE = false;
     Workshop() { id = "work"; @theWork = this; }
-    void begin() override { told = ""; }
+    void begin() override
+    {
+        told = ""; int no = -1;                           // gas in the generator, wear of the clutch on the cradle: the save has it, but reads it back for parts only
+        for (uint i = 0; i < things.length(); i++) if (WORK_ID.find(things[i].getKind()) >= 0 && saveNo.get("" + things[i].getId(), no) && db.exists("item" + no + "look")) { array<string>@ f = db.getString("item" + no + "look").split("|"); if (f.length() > 3) info(things[i]).fuel = clamp(float(parseFloat(f[3])), 0.f, 1.f); }
+    }
     void leave() override { postLifts.resize(0); for (uint i = 0; i < leads.length(); i++) clear(leads[i]); leads.resize(0); if (@mine != null) clear(mine); @mine = null; lamps.resize(0); endOf = -1; glow.deleteAll(); told = ""; }
 
     // ---------------------------------------------------------------- the save, and the others
@@ -66,7 +70,7 @@ class Workshop : Feature
     {
         array<string>@ a = s.split(";"); array<PostLift@> now_; for (uint i = 0; i < a.length(); i++)
         {
-            array<string>@ f = a[i].split(" "); if (f.length() < 5) continue; int k = parseInt(f[0]); PostLift@ l = null; for (uint j = 0; j < postLifts.length(); j++) if (postLifts[j].key == k) @l = postLifts[j];
+            array<string>@ f = a[i].split(" "); if (f.length() < 5) continue; int k = parseInt(f[0]); if (k > 65000) k = 60000 + k % 1000; PostLift@ l = null; for (uint j = 0; j < postLifts.length(); j++) if (postLifts[j].key == k) @l = postLifts[j];
             if (@l == null) { @l = PostLift(); l.key = k; l.at = vector3(parseFloat(f[1]), parseFloat(f[2]), parseFloat(f[3])); l.yaw = parseFloat(f[4]); } now_.insertLast(l);
         }
         for (uint i = 0; i < postLifts.length(); i++) { bool stay = false; for (uint j = 0; j < now_.length(); j++) stay = stay || now_[j] is postLifts[i]; if (!stay) postLifts[i].hide(); } postLifts = now_; told = text();
@@ -97,7 +101,8 @@ class Workshop : Feature
         for (uint i = 0; i < postLifts.length(); i++) { PostLift@ l = postLifts[i]; if (slow) { float d = flat(l.at, pos); if (d < 420.f) l.show(); else if (d > 520.f) l.hide(); } l.frame(dt); }
         if (coopOn)
         {
-            for (uint i = 0; i < postLifts.length(); i++) { PostLift@ l = postLifts[i]; if (l.id < 0) continue; game.coopShare(l.key, l.id); if (!game.coopIsMine(l.key)) { if (l.going != 0 && slow) game.coopClaim(l.key); } }
+            for (uint i = 0; i < postLifts.length(); i++) { PostLift@ l = postLifts[i]; if (l.id < 0) continue; game.coopShare(l.key, l.id); if (!slow) continue; bool mine = game.coopIsMine(l.key); if (!mine && l.going != 0) { game.coopClaim(l.key); mine = true; }
+                BeamClass@ g = l.guest(); int k = @g == null ? 0 : keyOf(rigOf(g)); if (k == 0 || game.coopDriver(k) >= 0 || game.coopIsMine(k) == mine) continue; if (mine && l.going != 0) game.coopClaim(k); else if (!mine) game.coopClaim(l.key); }      // the lift and what stands on it go together
             if (slow && text() != told) { told = text(); game.coopSend("W" + TB + told); }
         }
         // generators
@@ -164,7 +169,7 @@ class Workshop : Feature
         array<string>@ f = what.split(":"); ItemClass@ a = f.length() > 1 ? itemById(parseInt(f[1])) : null;
         if (f[0] == "put")
         {
-            ItemClass@ c = carried(); if (@c == null || c.getKind() != POSTLIFT || roomFor(c) != "") return; PostLift l; l.at = placeFor(c) + vector3(0, 0.02f, 0); float y = -atan2(fwd.z, fwd.x) * 57.29578f; if (@homeIn != null) y = homeIn.yaw + floor((y - homeIn.yaw) / 90.f + 0.5f) * 90.f; else if (inGarage(pos)) y = gYaw + floor((y - gYaw) / 90.f + 0.5f) * 90.f; l.yaw = y; int k = 900000 + game.coopMe() % 60 * 1000; bool free_ = false; while (!free_) { k++; free_ = true; for (uint i = 0; i < postLifts.length(); i++) if (postLifts[i].key == k) free_ = false; } l.key = k;
+            ItemClass@ c = carried(); if (@c == null || c.getKind() != POSTLIFT || roomFor(c) != "") return; PostLift l; l.at = placeFor(c) + vector3(0, 0.02f, 0); float y = -atan2(fwd.z, fwd.x) * 57.29578f; if (@homeIn != null) y = homeIn.yaw + floor((y - homeIn.yaw) / 90.f + 0.5f) * 90.f; else if (inGarage(pos)) y = gYaw + floor((y - gYaw) / 90.f + 0.5f) * 90.f; l.yaw = y; int k = 60000 + game.coopMe() % 5 * 1000; bool free_ = false; while (!free_) { k++; free_ = true; for (uint i = 0; i < postLifts.length(); i++) if (postLifts[i].key == k) free_ = false; } l.key = k;
             dropItem(carryId); carryId = -1; postLifts.insertLast(l); l.show(); playFor("ratchet", 1.2f, l.at, 0.8f); play("clang", l.at, 0.7f); good("The lift is bolted down. Drive in between the posts, the controls are on the one with the box"); saveSoon();
         }
         else if (f[0] == "down") { PostLift@ l = postLiftAt(pos, 5.f); if (@l == null) return; vector3 at = l.at; float y = l.yaw; l.hide(); postLifts.removeAt(postLifts.findByRef(l)); spawnItem(POSTLIFT, at + vector3(0, 0.03f, 0), y + 90.f); play("clang", at, 0.7f); good("The lift is back on its dolly"); saveSoon(); }
