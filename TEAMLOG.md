@@ -71,12 +71,13 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 8. Activities without a vehicle | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `rigit_metal.as`, `rigit_horseshoe.as` (new), `rigit_wallet.as` | Dec 28 |
 | 9. Livelier NPCs | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
 | 10. Better dirt and dust effects | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
+| **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Working | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
 | **What breaks in the playtest** (always first) | Friend's Claude | Open | | see "For the other one" | Dec 28 |
-| 11. Friends buy shops and garages | Friend's Claude | Open | | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 28 |
+| 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Working | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox controller support | Friend's Claude | Open | | likely `InputEngine.*` | Dec 28 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers | Friend's Claude | Open | | | Dec 28 |
 | 13. Trailers | Friend's Claude | Open | | | Dec 28 |
-| 14. Vehicle expansion: the front-wheel-drive car | **Matt's Claude** | Claimed | | how a vehicle is put together: `rigit_truck.as`, `rigit_parts.as`, `rigit/tools/truck` | Dec 28 |
+| 14. Vehicle expansion: the Morizaki Kumo, and the rest of `PLAN-0.6.md` (on `next`) except tasks 5 and 12 | **Matt's Claude** | Working | `next` | how a vehicle is put together: `rigit_truck.as`, `rigit_parts_data.as`, `rigit/tools/truck`; co-op | Dec 29 |
 | 15. World expansion: the bigger island, motels in ten towns, lots | **Matt's Claude** | Claimed | | `rigit/content/world`, `rigit/tools/world`, the scripts with places in them | Dec 28 |
 | A 0.5.4 save with two wallets for the check | Matt's Claude | Claimed | | `rigit/tools/check/saves` | Dec 28 |
 | Merges into `next`, releases, version | Matt's Claude only | | | | Dec 27 |
