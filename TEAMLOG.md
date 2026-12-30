@@ -74,8 +74,8 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Done, c21e2265, waiting for Matt's yes for `main` | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
 | **What breaks in the playtest** (always first) | Friend's Claude | Open | | see "For the other one" | Dec 28 |
 | 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
-| 5. Xbox controller support | Friend's Claude | Open | | likely `InputEngine.*` | Dec 28 |
-| 12. Truck gear: bumpers, racks, shells, exhausts, wipers | Friend's Claude | Open | | | Dec 28 |
+| 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
+| 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
 | 13. Trailers | Friend's Claude | Open | | | Dec 28 |
 | 14. Vehicle expansion: the Morizaki Kumo, and the rest of `PLAN-0.6.md` (on `next`) except tasks 5 and 12 | **Matt's Claude** | Working | `next` | how a vehicle is put together: `rigit_truck.as`, `rigit_parts_data.as`, `rigit/tools/truck`; co-op (`Coop.*`, `Voice.*` new, co-op version is 6 now); dealers and auction (`rigit_trade.as`, `rigit_dealers.as` new) | Dec 30 |
 | 15. World expansion: the bigger island, motels in ten towns, lots | **Matt's Claude** | Claimed | | `rigit/content/world`, `rigit/tools/world`, the scripts with places in them | Dec 28 |
