@@ -225,6 +225,11 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "bool coopIsMine(int)", asMETHOD(GameScript, coopIsMine), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coopClaim(int)", asMETHOD(GameScript, coopClaim), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool coopRiding()", asMETHOD(GameScript, coopRiding), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void voiceTalk(bool)", asMETHOD(GameScript, voiceTalk), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void voiceGear(int)", asMETHOD(GameScript, voiceGear), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool voiceSends()", asMETHOD(GameScript, voiceSends), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int voiceHeard(int)", asMETHOD(GameScript, voiceHeard), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool voiceNoMic()", asMETHOD(GameScript, voiceNoMic), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriends()", asMETHOD(GameScript, coopFriends), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriendId(int)", asMETHOD(GameScript, coopFriendId), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriendMode(int)", asMETHOD(GameScript, coopFriendMode), asCALL_THISCALL); ROR_ASSERT(result >= 0);

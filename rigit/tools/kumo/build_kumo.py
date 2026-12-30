@@ -128,6 +128,9 @@ def cockpit(s):
     s.line('props', at(1.500, .515, .36)+', 0, 0, 0, seat2_rigit.mesh')
     q = section(s.cond+'&dash&steering_wheel')
     for t in ('cloth','leather','bench'): section(f'{s.cond}&dash&steering_wheel.k_swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, {PFX}steering_wheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
+    for t in ('sport','wood'): section(f'{s.cond}&dash&steering_wheel.swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, pickup_swheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
+    import cabin_mods as CM, extras_at as EX; q = section(s.cond+'&dash&gauges'); w = 240
+    for dy, link in CM.POD: q.line('props', at(EX.POD[0]+.0050, EX.POD[2], -EX.POD[1]-dy)+f", {w/2}, 0, 0, rigit_needle_small.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
     q = section(s.cond+'&dash'); X, w = .9058+.0035, 240; tilt = 11
     for z, r, link in ((.330,.036,'engine_speed'),(.422,.036,'engine_tacho'),(.500,.019,'engine_water'),(.250,.019,'engine_fuel')):
         q.line('props', at(X, .9186, z)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
@@ -152,6 +155,7 @@ for b, q in BODY.items():
     if b in ('sedan', 'coupe'): [section(f'wing.k_wing_{q}&trunk&{c}').body(f'wing_{q}_{b}', lid) for q in ('lip', 'tall')]
     if b == 'wagon': section(f'wing&trunk&{c}').body('wing_roof', lid)
     if b == 'ute': section(f'topper&{c}').body('topper_ute', lid+top)
+    for m in ('soft','quilt'): section(f'headliner.headliner_{m}&{c}').body(f'headliner_{m}_{b}', top)
     for sd in 'RL':
         side = [f'cb_{a}{v}{sd}' for a in 'FMR' for v in '01']+[f'cb_T{a}{sd}' for a in 'FMR']
         for row in 'FRQ':
@@ -169,6 +173,9 @@ for p in ('dash','console','seat_FL','seat_FR','seat_rear'):
         k = 'k_bench' if t == 'bench' and p[:6] == 'seat_F' else f"k_{ {'dash': 'dash', 'console': 'console', 'seat_rear': 'rear'}.get(p, 'seat')}_{t}"
         if p != 'console' or t != 'bench': section(IS({'seat_FL': 'seat', 'seat_FR': 'seat_pass'}.get(p, p), k)).body(f'{p}_{t}', CB)
 section('steering_column').body('column_cloth', CB)
+for m in ('gauges','nav','cb','stickers'): section(f'{m}&dash').body(m, CB)
+for m in ('wood','silver','black'): section(f'trim.trim_{m}&dash').body('trim_'+m, CB)
+section('antenna&fender_R').body('antenna', FRONT+['cb_F1R','cb_F0R']); section('pa').body('pa_horn', FRONT)
 
 # ---------------------------------------------------------------- weight, springs
 need = collections.Counter()
@@ -193,6 +200,8 @@ ENG = {'engine_214d&turbo': (bt.eng(1150, 4500, 372, 46, .24, 2000, 2.0, 5.4, 9.
     engine_306p = (bt.eng(1420, 6300, 290, 50, .18, 2250, 1.9, 4.7, 9.0, 380, (.52,.65,.77,.86,.92,.97,1.,1.,.99,.96,.91,.83,.71)), 'v6', 3.42, 3.62),
     engine_214d = (bt.eng(1150, 4600, 214, 42, .22, 1900, 2.1, 5.0, 8.0, 420, (.50,.70,.88,.98,1.,.98,.93,.86,.76,.55,.20)  , 1), 'd4', 3.42, 3.42))
 ENG['engine_214d&!turbo'] = ENG.pop('engine_214d')
+for k, l in __import__('json').load(open(os.path.join(HERE, 'spin.json'))).items():      # pulleys turn with the crank
+    for q, x, y, z, r in l: t = section(IS('engine', 'engine_'+k)); t.line('props', f'en_FR, en_RR, en_FL, {(x+.15)/.28:.4f}, {(.40-y)/.37:.4f}, {z-.40:.4f}, 0, 0, 0, {PFX}spin_{q}.mesh'); t.line('props', f'add_animation {360*l[0][4]/r:.1f}, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation')
 for e, (q, snd, fa, fm) in ENG.items():
     line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {750 if not q['diesel'] else 820}, 0.12, 0.06, {q['drag']}, {q['diesel']}, 1450"
     for t, gears, final, opt in (('!trans.k_m5', A4, fa, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans.k_m5', M5, fm, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")): s = section(IS('engine', e)+f'&{t}'); s.line('engine', f'{line}, {final}, {gears}'); s.line('engoption', opt)

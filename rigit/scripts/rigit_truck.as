@@ -169,6 +169,7 @@ string startProblem(Rig@ r)
     if (!r.has(S_BATTERY)) return "No battery";
     if (!r.has(S_TANK)) return "No fuel tank";
     if (!r.has(S_TRANS)) return "No transmission";
+    m = steerProblem(r); if (m != "") return m;
     if (isKumo(r)) { m = kumoProblem(r); if (m != "") return m; }
     else if (!r.has(S_SHAFT)) return "No driveshaft";
     if (!isKumo(r) && (!r.has(S_AXLE) || !r.has(S_DIFF))) return "No differential";

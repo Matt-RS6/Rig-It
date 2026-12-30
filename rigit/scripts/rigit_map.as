@@ -439,19 +439,25 @@ float miniS = 0.f;
 void drawMini()
 {
     if (!mapReady || (@me == null && ((shopMine() && flat(pos, gLift) < 7.f) || @homeIn != null))) return;
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vA = vector2(26 * U, DS.y - 26 * U - side); vB = vA + vector2(side * 1.18f, side); vM = (vA + vB) * 0.5f; vC = v2(pos);
-    float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vector2 a(26 * U, DS.y - 26 * U - side); miniAt(a, a + vector2(side * 1.18f, side), false);
+}
+/// dash: on the navigation unit in the cab, without the frame and the words
+void miniAt(vector2 a_, vector2 b_, bool dash)
+{
+    vA = a_; vB = b_; vM = (vA + vB) * 0.5f; vC = v2(pos);
+    float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; if (!dash) miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS * (dash ? 0.62f : 1.f);
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
-    ImGui::Begin("rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
+    ImGui::Begin(dash ? "rigit_nav" : "rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
+    if (dash) dl.AddRectFilled(vA, vB, rgb(0x14191d));
     if (plP.length() == 0) listPlaces();
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; plNear.resize(0); for (uint i = 0; i < plP.length(); i++) if (abs(plP[i].x - vC.x) < 900.f && abs(plP[i].y - vC.y) < 900.f) plNear.insertLast(i); pickVisible(visMini, 260.f); streetFrame2(visMini); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
-    for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
-    clearTaken(); numberSigns(150.f, 30.f);
+    if (!dash) for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    clearTaken(); if (!dash) numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
     if (coopOn) for (int i = 0; i < game.coopFriends(); i++) friendDot(game.coopFriendAt(i));
-    mapCops(); arrow(vM, -1.5707963f, 13.f, color(1, 1, 1, 1));
+    mapCops(); arrow(vM, -1.5707963f, dash ? 9.f : 13.f, color(1, 1, 1, 1)); if (dash) { vector2 g; if (gpsTarget(g) && routeP.length() > 1) { string d = kmText(routeKm * 1000.f); vector2 z = ImGui::TextSize(F_BOLD, 17 * U, d) + vector2(10, 4) * U; dl.AddRectFilled(vector2(vA.x, vB.y - z.y), vector2(vA.x + z.x, vB.y), rgb(0x14191d, 0.9f)); dl.AddTextSized(F_BOLD, 17 * U, vector2(vA.x + 5 * U, vB.y - z.y + 2 * U), rgb(0x7db4ff), d); } dl.PopClipRect(); ImGui::End(); vTurn = 0.f; return; }
     vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
     vector2 to; if (gpsTarget(to) && routeP.length() > 1) { string s = kmText(routeKm * 1000.f); vector2 b = ImGui::TextSize(F_BOLD, 20 * U, s) + vector2(18, 8) * U; vector2 a(vA.x + 3 * U, vB.y - b.y - 2 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 20 * U, a + vector2(9, 4) * U, rgb(0x7db4ff), s); }

@@ -13,7 +13,7 @@ from dims import *
 CORNERS = [('FR','front right'),('FL','front left'),('RR','rear right'),('RL','rear left')]
 SLOTS = []; FLUIDS = ('oil', 'coolant', 'fluid'); HOOD = 'hood?'
 def slot(id, title, group, off='', on='', reach='', ride='', use='', opt=False): SLOTS.append(dict(id=id, title=title, group=group, off=off.split(), on=on.split(), reach=reach, ride=ride, use=use, opt=opt))      # opt: extra, nobody misses it
-slot('cab',         'Cab',                 'Cab',       'door_FL door_FR door_RL door_RR door_BL door_BR hatch seat seat_rear seat_third sleeper')
+slot('cab',         'Cab',                 'Cab',       'dash steering_column steering_wheel headliner antenna trim gauges nav cb stickers mirror_L mirror_R panel_FL panel_FR panel_RL panel_RR door_FL door_FR door_RL door_RR door_BL door_BR hatch seat seat_rear seat_third sleeper')
 slot('seat',        'Front seat',          'Cab',       '', 'cab')                       # seats go in and out through an open door, checked in the script
 slot('seat_rear',   'Rear seat',           'Cab',       'sleeper', 'cab', opt=True)                # what fits where: ROOM below
 slot('seat_third',  'Third row seat',      'Cab',       'sleeper', 'cab', opt=True)
@@ -68,6 +68,13 @@ slot('transfer',    'Transfer case',       'Drivetrain','shaft_front', 'trans', 
 slot('shaft_front', 'Front driveshaft',    'Drivetrain','', 'transfer diff_front', 'up', opt=True, use='From the transfer case to the front differential.')
 slot('diff_front',  'Front differential',  'Drivetrain','shaft_front cv_L cv_R', '', 'up', opt=True, use='Splits the power between the front wheels.')
 for s, n in (('L','left'),('R','right')): slot('cv_'+s, 'Front axle shaft, '+n, 'Drivetrain', f'wheel_F{s}', f'diff_front hub_{s}', 'up', opt=True, use='Drives the front wheel, whichever way it points.')
+slot('dash', 'Dashboard', 'Cab', 'steering_wheel trim gauges nav cb stickers', 'cab', use='Gauges, radio, heater controls. The steering wheel comes out first.')
+slot('steering_column', 'Steering column', 'Cab', 'steering_wheel', 'cab', use='Between the wheel and the rack. The pedals hang on it.'); slot('steering_wheel', 'Steering wheel', 'Cab', '', 'steering_column')
+for c, n in (('FL','Left'),('FR','Right'),('RL','Rear left'),('RR','Rear right')): slot('panel_'+c, n+' door panel', 'Cab', '', 'cab')
+for s, n in (('L','Left'),('R','Right')): slot('mirror_'+s, n+' mirror', 'Body', '', 'cab')
+slot('rack', 'Steering rack', 'Suspension', '', '', 'up', use='Turns the front wheels. The tie rods are on it.')
+slot('trim', 'Dash trim', 'Cab', '', 'dash', opt=True); slot('gauges', 'Extra gauges', 'Cab', '', 'dash', opt=True); slot('nav', 'Navigation unit', 'Cab', '', 'dash', opt=True); slot('cb', 'CB radio', 'Cab', '', 'dash', opt=True); slot('stickers', 'Stickers', 'Cab', '', 'dash', opt=True)
+slot('headliner', 'Headliner', 'Cab', '', 'cab', opt=True); slot('antenna', 'CB antenna', 'Body', '', 'cab', opt=True); slot('pa', 'Loudspeaker', 'Engine bay', 'hood?', opt=True)
 def check():
     """No dead ends: strip it in any order the table allows and it can always go back together."""
     S = {s['id']: s for s in SLOTS}; after = {i: set() for i in S}      # after[a] = what goes on later than a
@@ -166,6 +173,13 @@ kind('pads', 'Brake pads, one wheel', 'pads_FR pads_FL pads_RR pads_RL', 3, 45)
 WHEEL_SLOTS = 'wheel_FR wheel_FL wheel_RR wheel_RL'
 kind('wheel', 'Wheel with new tire', WHEEL_SLOTS, 26, 140)
 kind('wheel_wide', 'Wide wheel, 31x12.5', WHEEL_SLOTS, 32, 230); kind('wheel_33', 'All-terrain wheel, 33x10', WHEEL_SLOTS, 34, 240); kind('wheel_35', 'Mud wheel, 35x12.5', WHEEL_SLOTS, 42, 320)
+kind('dash_u', 'U1500 dashboard', 'dash', 21, 230); kind('column_u', 'U1500 steering column', 'steering_column', 8, 95); kind('swheel_u', 'U1500 steering wheel', 'steering_wheel', 3, 60)
+for sd in 'LR': kind('mirror_u'+sd, 'U1500 mirror, '+dict(L='left', R='right')[sd], 'mirror_'+sd, 2, 45, 'mirror_'+sd, needs=ANY_CAB+' '+ANY_SUV)
+kind('panel_u', 'U1500 door panel, front', 'panel_FL panel_FR', 4, 50, 'panel_FL', needs=ANY_CAB+' '+ANY_SUV); kind('panel_ur', 'U1500 door panel, rear', 'panel_RL panel_RR', 4, 50, 'panel_RL', needs=' '.join(FOUR_DOORS)); kind('rack_u', 'U1500 steering rack', 'rack', 11, 210)
+kind('swheel_sport', 'Sport steering wheel', 'steering_wheel', 2, 190); kind('swheel_wood', 'Wood steering wheel', 'steering_wheel', 2, 260)
+for m, n, p in (('wood','wood',120),('silver','silver',95),('black','piano black',95)): kind('trim_'+m, 'Dash trim, '+n, 'trim', 1, p)
+kind('headliner_soft', 'Headliner, plain cloth', 'headliner', 3, 85, 'headliner_soft_single'); kind('headliner_quilt', 'Headliner, diamond stitched', 'headliner', 4, 240, 'headliner_quilt_single')
+kind('gauges', 'Three extra gauges', 'gauges', 1, 130); kind('nav', 'Navigation unit', 'nav', 1, 320); kind('cb', 'CB radio, 40 channels', 'cb', 2, 140); kind('antenna', 'CB antenna, 4 feet', 'antenna', 1, 45); kind('pa_horn', 'PA loudspeaker', 'pa', 2, 70); kind('stickers', 'Sticker pack', 'stickers', 0.1, 12)
 SLOT = {s['id']: s for s in SLOTS}; KIND = {k['id']: k for k in KINDS}
 # one line for the shop
 ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed.', cab_ext='Room for bags, tools or a jump seat behind the front seat.', cab_crew='Four doors, room for two rows. Rear doors and seats are sold separately.',
@@ -197,6 +211,10 @@ for f, n in FAM_N.items():
     else: ABOUT['inj_pump_'+f] = 'Meters the fuel for every cylinder.'; ABOUT[f'inj_pump_{f}_s'] = 'Turned up. More fuel, more pull, more smoke.'
 ABOUT.update(oil_filter='Screws on. Fits every engine there is.', air_filter='Paper element. Lasts longer on paved roads.', ecu='Sets itself up for whatever is bolted on.', ecu_x='The same, and you can get in: redline, two-step.', fuel_pump='Sits on the frame rail and hums.', transfer='Bolts to the tail of the transmission.', shaft_front='Two joints, one tube.', diff_front='Housing, gears and brackets.', cv='Joints and boots included. Fits either side.',
     coil_s='Stiffer, a little lower. Corners flatter.', coil_c='Soft. Soaks up the washboard.', coil_o='Threaded body: set the height yourself.', leaf_t='Two extra leaves. Carries a load without squatting.', leaf_s='An inch and a half lower at the back.', shock_s='Firm. Keeps the axle on the road.', shock_c='Easy going.', hub_x='Upper arm on a thread: set the camber.')
+ABOUT.update(dash_u='Gauges, radio, glove box.', column_u='Shaft, shift lever and pedals.', swheel_u='Three spokes, black. The one it came with.', mirror_uL='Chrome.', mirror_uR='Chrome. Objects are closer than you think.', panel_u='One door. Fits left and right.', panel_ur='One door. For cabs with four.', rack_u='New seals, no play.',
+    swheel_sport='Small, thick, three drilled spokes. Fits anything.', swheel_wood='Real wood, riveted. Fits anything.', trim_wood='Real wood. Sticks on in ten minutes.', trim_silver='Brushed, like on the expensive ones.', trim_black='Shiny. Shows every fingerprint.',
+    headliner_soft='For a roof that sags. Dye it any color.', headliner_quilt='Sewn in diamonds. Dye it any color.', gauges='Boost, oil pressure, water. For people who worry.', nav='A map on the dash that turns with you. Shows the way you set on the phone.', cb='Listen in on who saw a patrol car, and where. Needs an antenna.',
+    antenna='The CB hears nothing without it.', pa_horn='Hangs under the hood, plugs into the CB.', stickers='Four of them, already crooked.')
 for f in ('i4','v6','v8','d4','d6'):
     ABOUT[f'head_{f}_s'] = 'Bigger injectors, better breathing. Pulls harder everywhere.' if f[0] == 'd' else 'Bigger valves, smoother ports. More up top, and revs higher.'
     ABOUT[f'intake_{f}_s'] = 'Wider and shorter. More air, more pull at speed.' if f[0] == 'd' else 'Two carburetors under one filter. Strong up top, a little lazier down low.'

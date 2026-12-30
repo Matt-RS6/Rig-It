@@ -13,6 +13,7 @@
 
 #include "Application.h"
 #include "ForwardDeclarations.h"
+#include "Voice.h"
 
 #include <OgreQuaternion.h>
 #include <OgreVector3.h>
@@ -86,6 +87,7 @@ public:
     bool        Ride(bool on, int actor = -1);                          //!< beside the friend who drives that one, or out again
     int         RidesIn() const { return m_ride ? m_ride_car : 0; }     //!< the vehicle
     bool        RideSeat(Ogre::Vector3& pos, Ogre::Quaternion& rot) const;      //!< riding along: where you sit
+    Voice       voice;                                                  //!< talking to each other
     void        SetSeat(int mode, Ogre::Vector3 const& hips, float facing) { m_seat = mode; m_seat_at = hips; m_seat_facing = facing; }
 
 private:

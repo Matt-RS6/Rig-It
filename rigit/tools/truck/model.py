@@ -254,10 +254,11 @@ def hang(d, g, part, sd, x0, x1, mirror):
     if part in parts: return
     d.to(part, solid=.03, face_dir=(0,sd,0)); g.to(part, face_dir=(0,sd,0)); s = Soup()
     s.box((x1-.25,sd*.968-.014,1.02), (x1-.08,sd*.968+.014,1.055), CH)
-    s.box((x0+.04,sd*.885-.02,.52), (x1-.04,sd*.885+.02,1.12), IN); s.box((x0+.25,sd*.845-.025,.80), (x1-.25,sd*.845+.025,.85), IN)
+    q = Soup(); q.box((x0+.04,sd*.885-.02,.52), (x1-.04,sd*.885+.02,1.12), IN); q.box((x0+.25,sd*.845-.025,.80), (x1-.25,sd*.845+.025,.85), IN); q.to(part if 'van' in part else part.replace('door_', 'panel_'))
+    s.box((x0+.10,sd*.915-.006,.60), (x1-.10,sd*.915+.006,.64), ST); s.box((x0+.30,sd*.905-.012,.70), (x0+.55,sd*.905+.012,.96), ST)       # what the panel hides: a brace, the window winder
     s.box((x0+.38,sd*.866-.004,.91), (x0+.58,sd*.866+.004,.985), BK); s.box((x0+.42,sd*.856-.010,.932), (x0+.55,sd*.856+.010,.962), CH)      # the lever you open it with from inside (leverOf in rigit_panels.as)
     if mirror:
-        s.box((.86,sd*1.0,1.17), (.93,sd*1.2,1.34), CH); s.add([(.9305,sd*1.015,1.185),(.9305,sd*1.185,1.185),(.9305,sd*1.185,1.325),(.9305,sd*1.015,1.325)], [(0,1,2,3)], LM); s.beam((.895,sd*.91,1.19), (.895,sd*1.02,1.21), .03, .025, m=CH)
+        m = Soup(); m.box((.86,sd*1.0,1.17), (.93,sd*1.2,1.34), CH); m.add([(.934,sd*1.015,1.185),(.934,sd*1.185,1.185),(.934,sd*1.185,1.325),(.934,sd*1.015,1.325)], [(0,1,2,3)], LM); m.beam((.895,sd*.91,1.19), (.895,sd*1.02,1.21), .03, .025, m=CH); m.to(part if 'van' in part else part.replace('door_F', 'mirror_'))
     s.to(part)
 
 # ---------------------------------------------------------------- beds, measured from the tail
@@ -441,6 +442,7 @@ def rear_end():
     s.tube([(-1.75,-.36,.46),(-1.75,-.50,.60),(-1.75,-.62,.64)], .024, 6, BK); s.to('fuel_tank')
 
 def front_end():
+    r = Soup(); r.tube([(.17,-.33,.325),(.17,.33,.325)], .021, 10, AL); r.tube([(.17,-.20,.325),(.17,-.33,.325)], [.028,.024], 10, RB); r.tube([(.17,.20,.325),(.17,.33,.325)], [.028,.024], 10, RB); r.tube([(.17,-.13,.330),(.215,-.145,.420)], [.036,.026], 12, AL); [r.box((.140,y-.022,.300), (.200,y+.022,.350), ST) for y in (-.17, .15)]; r.to('rack_u', smooth=True)      # the steering rack between the tie rods
     for sd, sn in SIDES:
         s = Soup(); s.beam((-.14,sd*.36,.33), (0,sd*.70,.27), .06, .035, m=FR); s.beam((.16,sd*.36,.33), (0,sd*.70,.27), .06, .035, m=FR); s.tube([(-.17,sd*.36,.33),(.19,sd*.36,.33)], .026, 6, RB); s.to('arm_low_'+sn, smooth=True)
         s = Soup(); s.beam((-.11,sd*.46,.58), (0,sd*.68,.53), .045, .025, m=FR); s.beam((.12,sd*.46,.58), (0,sd*.68,.53), .045, .025, m=FR); s.to('arm_up_'+sn, smooth=True)
@@ -486,6 +488,7 @@ def build():
     for n in range(4): frame(n)
     import engines; engines.build(); driveline(); rear_end(); front_end(); wheel(); small()
     import model_body; model_body.build()
+    import cabin_mods; cabin_mods.make_truck(sys.modules[__name__], {n: XBK(k) for n, k in CABS.items()} | {n: XR(k) for n, k in SUVS.items()})
     for p in [p for p in parts if p.startswith('cab_')]:                          # dome light on the headliner; the glow comes from scripts/rigit_lights.as
         y = 2.017 if 'van' in p else 1.773; s = Soup(); s.box((1.38,-.075,y-.020), (1.54,.075,y+.004), IN); s.box((1.40,-.045,y-.032), (1.52,.045,y-.018), WH); s.box((1.45,.052,y-.028), (1.47,.066,y-.018), BK); s.to(p)
     return parts

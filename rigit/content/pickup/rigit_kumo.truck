@@ -2486,6 +2486,26 @@ props
 cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
 end_section
 
+section -1 cab.cab_kumo_sedan&dash&steering_wheel.swheel_sport
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_sedan&dash&steering_wheel.swheel_wood
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_sedan&dash&gauges
+props
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.40855, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_boost, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.36513, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.32171, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+end_section
+
 section -1 cab.cab_kumo_sedan&dash
 props
 cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
@@ -2532,6 +2552,18 @@ section -1 wing.k_wing_tall&trunk&cab.cab_kumo_sedan
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wing_tall_sedan.mesh
 forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 headliner.headliner_soft&cab.cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_soft_sedan.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+end_section
+
+section -1 headliner.headliner_quilt&cab.cab_kumo_sedan
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_quilt_sedan.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
 end_section
 
 section -1 chrome&cab.cab_kumo_sedan&door_FR
@@ -3105,6 +3137,26 @@ props
 cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
 end_section
 
+section -1 cab.cab_kumo_coupe&dash&steering_wheel.swheel_sport
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_coupe&dash&steering_wheel.swheel_wood
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_coupe&dash&gauges
+props
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.40855, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_boost, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.36513, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.32171, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+end_section
+
 section -1 cab.cab_kumo_coupe&dash
 props
 cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
@@ -3151,6 +3203,18 @@ section -1 wing.k_wing_tall&trunk&cab.cab_kumo_coupe
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wing_tall_coupe.mesh
 forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 headliner.headliner_soft&cab.cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_soft_coupe.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+end_section
+
+section -1 headliner.headliner_quilt&cab.cab_kumo_coupe
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_quilt_coupe.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
 end_section
 
 section -1 chrome&cab.cab_kumo_coupe&door_FR
@@ -3696,6 +3760,26 @@ props
 cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
 end_section
 
+section -1 cab.cab_kumo_wagon&dash&steering_wheel.swheel_sport
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_wagon&dash&steering_wheel.swheel_wood
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_wagon&dash&gauges
+props
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.40855, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_boost, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.36513, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.32171, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+end_section
+
 section -1 cab.cab_kumo_wagon&dash
 props
 cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
@@ -3736,6 +3820,18 @@ section -1 wing&trunk&cab.cab_kumo_wagon
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_wing_roof.mesh
 forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL
+end_section
+
+section -1 headliner.headliner_soft&cab.cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_soft_wagon.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+end_section
+
+section -1 headliner.headliner_quilt&cab.cab_kumo_wagon
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_quilt_wagon.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
 end_section
 
 section -1 chrome&cab.cab_kumo_wagon&door_FR
@@ -4313,6 +4409,26 @@ props
 cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
 end_section
 
+section -1 cab.cab_kumo_ute&dash&steering_wheel.swheel_sport
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_ute&dash&steering_wheel.swheel_wood
+props
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+end_section
+
+section -1 cab.cab_kumo_ute&dash&gauges
+props
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.40855, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_boost, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.36513, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_oil_pressure, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.15405, 0.32171, 0.6850, 120.0, 0, 0, rigit_needle_small.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+end_section
+
 section -1 cab.cab_kumo_ute&dash
 props
 cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
@@ -4353,6 +4469,18 @@ section -1 topper&cab.cab_kumo_ute
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_topper_ute.mesh
 forset names cb_R0R cb_R0L cb_R1R cb_R1L cb_E0R cb_E0L cb_E1R cb_E1L cb_TRR cb_TRL cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+end_section
+
+section -1 headliner.headliner_soft&cab.cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_soft_ute.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
+end_section
+
+section -1 headliner.headliner_quilt&cab.cab_kumo_ute
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_headliner_quilt_ute.mesh
+forset names cb_TFR cb_TMR cb_TRR cb_TFL cb_TML cb_TRL cb_F1R cb_F1L cb_M1R cb_M1L cb_R1R cb_R1L
 end_section
 
 section -1 chrome&cab.cab_kumo_ute&door_FR
@@ -4517,6 +4645,60 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_col
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
 end_section
 
+section -1 gauges&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_gauges.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 nav&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_nav.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 cb&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_cb.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 stickers&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_stickers.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 trim.trim_wood&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trim_wood.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 trim.trim_silver&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trim_silver.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 trim.trim_black&dash
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trim_black.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 antenna&fender_R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_antenna.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld cb_F1R cb_F0R
+end_section
+
+section -1 pa
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_pa_horn.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
+end_section
+
 section -1 coil_R
 set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
 shocks
@@ -4539,6 +4721,114 @@ section -1 rstrut_L
 set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
 shocks
 ax_LI, fr_RTL, 24000, 2000, 0.60, 0.60, 1.214, i
+end_section
+
+section -1 engine.engine_224p
+props
+en_FR, en_RR, en_FL, 0.5179, -0.2541, -0.0650, 0, 0, 0, pickup_k_spin_p070.mesh
+add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_224p
+props
+en_FR, en_RR, en_FL, 0.9821, -0.2541, 0.0500, 0, 0, 0, pickup_k_spin_p050.mesh
+add_animation 504.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_224p
+props
+en_FR, en_RR, en_FL, 0.0000, -0.2541, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 741.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_224p
+props
+en_FR, en_RR, en_FL, 0.0536, -0.2541, -0.0400, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 458.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_214d
+props
+en_FR, en_RR, en_FL, 0.5179, -0.2541, -0.0650, 0, 0, 0, pickup_k_spin_p070.mesh
+add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_214d
+props
+en_FR, en_RR, en_FL, 0.9821, -0.2541, 0.0500, 0, 0, 0, pickup_k_spin_p050.mesh
+add_animation 504.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_214d
+props
+en_FR, en_RR, en_FL, 0.0000, -0.2541, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 741.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_214d
+props
+en_FR, en_RR, en_FL, 0.0536, -0.2541, -0.0400, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 458.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_256p
+props
+en_FR, en_RR, en_FL, 0.5357, -0.1946, -0.0650, 0, 0, 0, pickup_k_spin_p072.mesh
+add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_256p
+props
+en_FR, en_RR, en_FL, 1.0179, -0.1946, 0.0000, 0, 0, 0, pickup_k_spin_p048.mesh
+add_animation 540.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_256p
+props
+en_FR, en_RR, en_FL, -0.1250, -0.1946, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 762.4, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_256p
+props
+en_FR, en_RR, en_FL, -0.0536, -0.1946, -0.0500, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 471.3, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_256p
+props
+en_FR, en_RR, en_FL, 0.5357, -0.1946, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
+add_animation 648.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_306p
+props
+en_FR, en_RR, en_FL, 0.5357, -0.1946, -0.0650, 0, 0, 0, pickup_k_spin_p072.mesh
+add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_306p
+props
+en_FR, en_RR, en_FL, 1.0179, -0.1946, 0.0000, 0, 0, 0, pickup_k_spin_p048.mesh
+add_animation 540.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_306p
+props
+en_FR, en_RR, en_FL, -0.1250, -0.1946, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 762.4, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_306p
+props
+en_FR, en_RR, en_FL, -0.0536, -0.1946, -0.0500, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 471.3, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+end_section
+
+section -1 engine.engine_306p
+props
+en_FR, en_RR, en_FL, 0.5357, -0.1946, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
+add_animation 648.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
 end_section
 
 section -1 engine.engine_214d&turbo&!trans.k_m5

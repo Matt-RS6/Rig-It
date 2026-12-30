@@ -8,7 +8,7 @@ SLOTS = []
 def slot(id, title, group, off='', on='', reach='', ride='', use='', opt=False): SLOTS.append(dict(id=id, title=title, group=group, off=off.split(), on=on.split(), reach=reach, ride=ride, use=use, opt=opt))
 slot('cab', 'Body', 'Cab', use='The car itself. It has a number stamped in it and never comes off.')
 slot('seat', 'Driver seat', 'Cab', '', 'cab'); slot('seat_pass', 'Passenger seat', 'Cab', '', 'cab', opt=True); slot('seat_rear', 'Rear seat', 'Cab', '', 'cab', opt=True)
-slot('dash', 'Dashboard', 'Cab', 'steering_wheel console', 'cab', use='Gauges, radio, heater controls. The steering wheel and the console come out first.')
+slot('dash', 'Dashboard', 'Cab', 'steering_wheel console trim gauges nav cb stickers', 'cab', use='Gauges, radio, heater controls. The steering wheel and the console come out first.')
 slot('steering_column', 'Steering column', 'Cab', 'steering_wheel', 'cab', use='Between the wheel and the rack.'); slot('steering_wheel', 'Steering wheel', 'Cab', '', 'steering_column')
 slot('console', 'Center console', 'Cab', '', 'cab', opt=True)
 for c, n in (('FL','Left'),('FR','Right'),('RL','Rear left'),('RR','Rear right')): slot('door_'+c, n+' door', 'Body', '', 'cab')
@@ -16,7 +16,7 @@ for c, n in (('FL','Left'),('FR','Right'),('RL','Rear left'),('RR','Rear right')
 for s, n in (('L','Left'),('R','Right')): slot('mirror_'+s, n+' mirror', 'Body', '', 'cab')
 slot('hood', 'Hood', 'Body'); slot('trunk', 'Trunk lid', 'Body', 'wing', 'cab')
 slot('bumper_front', 'Front bumper', 'Body'); slot('bumper_rear', 'Rear bumper', 'Body')
-slot('nose', 'Grille and headlights', 'Body', 'hood? bumper_front'); slot('fender_L', 'Left fender', 'Body', 'bumper_front'); slot('fender_R', 'Right fender', 'Body', 'bumper_front')
+slot('nose', 'Grille and headlights', 'Body', 'hood? bumper_front'); slot('fender_L', 'Left fender', 'Body', 'bumper_front'); slot('fender_R', 'Right fender', 'Body', 'bumper_front antenna')
 slot('engine', 'Engine', 'Engines', 'hood? oil coolant starter exhaust', use='Makes the power. It lies across the car.')
 slot('head', 'Cylinder head', 'Engines', 'hood? coolant intake manifold cams', 'engine', ride='engine', use='Four valves for every cylinder.')
 slot('intake', 'Intake manifold', 'Engines', 'hood? air_filter', 'head', ride='engine', use='Feeds the cylinders. Injectors and fuel rail are on it.')
@@ -37,6 +37,8 @@ slot('cams', 'Camshafts', 'Engines', 'hood?', 'head', ride='engine', use='Two ov
 slot('air_filter', 'Air filter', 'Engines', 'hood?', 'intake', ride='engine', use='Dust stays out. A clogged one costs power.'); slot('inj_pump', 'Injection pump', 'Engines', 'hood?', 'engine', ride='engine', use='Meters the diesel. No pump, no engine.')
 slot('ecu', 'Engine computer', 'Engine bay', 'hood?', use='Runs the fuel injection.'); slot('fuel_pump', 'Electric fuel pump', 'Engine bay', '', '', 'up', use='Fuel injection wants pressure.')
 slot('skirts', 'Side skirts', 'Body', opt=True); slot('wing', 'Wing', 'Body', '', 'trunk', opt=True); slot('roof', 'Roof rack', 'Body', opt=True); slot('topper', 'Camper shell', 'Body', opt=True); slot('chrome', 'Chrome trim', 'Body', opt=True)
+slot('trim', 'Dash trim', 'Cab', '', 'dash', opt=True); slot('gauges', 'Extra gauges', 'Cab', '', 'dash', opt=True); slot('nav', 'Navigation unit', 'Cab', '', 'dash', opt=True); slot('cb', 'CB radio', 'Cab', '', 'dash', opt=True); slot('stickers', 'Stickers', 'Cab', '', 'dash', opt=True)
+slot('headliner', 'Headliner', 'Cab', '', 'cab', opt=True); slot('antenna', 'CB antenna', 'Body', '', 'fender_R', opt=True); slot('pa', 'Loudspeaker', 'Engine bay', 'hood?', opt=True)
 slot('coupler', 'Coupling box', 'Drivetrain', 'driveshaft', 'trans', 'up', opt=True, use='All-wheel drive starts here: it takes power off the gearbox.'); slot('driveshaft', 'Driveshaft', 'Drivetrain', '', 'coupler diff', 'up', opt=True, use='Carries power to the back.')
 slot('diff', 'Rear differential', 'Drivetrain', 'driveshaft rcv_L rcv_R', '', 'up', opt=True, use='Splits the power between the rear wheels.')
 for s, n in (('L','left'),('R','right')): slot('rcv_'+s, 'Rear axle shaft, '+n, 'Drivetrain', f'wheel_R{s}', f'diff rhub_{s}', 'up', opt=True, use='Drives the rear wheel.')
@@ -108,7 +110,7 @@ for a in (('k_coupler','Kumo coupling box','coupler',14,430,'coupler','Bolts to 
 WHEELS = {'wheel_k': (.317, .205, 'rim'), 'wheel_ka': (.317, .205, 'rim_alloy'), 'wheel_kt': (.317, .205, 'rim_ten'), 'wheel_ks': (.317, .205, 'rim_steel')}
 kind('wheel_kt', 'Kumo wheel, ten spokes', 'wheel_FR wheel_FL wheel_RR wheel_RL', 14, 270, '', 'Thin spokes, light, easy to scratch.'); kind('wheel_ks', 'Kumo wheel, bare steel', 'wheel_FR wheel_FL wheel_RR wheel_RL', 17, 95, '', 'Black, with a chrome cap. What the cover was hiding.')
 kind('wheel_k', 'Kumo wheel, steel with cover', 'wheel_FR wheel_FL wheel_RR wheel_RL', 18, 130, '', '205/65 R15. Fits a Kumo, nothing else.'); kind('wheel_ka', 'Kumo wheel, alloy', 'wheel_FR wheel_FL wheel_RR wheel_RL', 15, 230, '', 'Five split spokes, a little lighter.')
-SHARED = dict(battery='battery', pads='pads', oil_filter='oil_filter', air_filter='air_filter', ecu='ecu', fuel_pump='fuel_pump', ecu_x='ecu_x')                                              # the truck's fit here too
+SHARED = dict(swheel_sport='swheel_sport', swheel_wood='swheel_wood', trim_wood='trim_wood', trim_silver='trim_silver', trim_black='trim_black', headliner_soft='headliner_soft_sedan', headliner_quilt='headliner_quilt_sedan', gauges='gauges', nav='nav', cb='cb', antenna='antenna', pa_horn='pa_horn', stickers='stickers', battery='battery', pads='pads', oil_filter='oil_filter', air_filter='air_filter', ecu='ecu', fuel_pump='fuel_pump', ecu_x='ecu_x')                                              # the truck's fit here too
 KIND = {k['id']: k for k in KINDS}
 def stock(body='sedan', engine='224p', trans='k_a4', trim='cloth', alloy=False, awd=False):
     """slot -> kind for a complete car"""

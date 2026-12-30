@@ -2,7 +2,7 @@
 // Included by rigit_game.as. What fits where comes from ROOM and HOLD in tools/truck/catalogue.py.
 
 int S_SEAT2 = -1, S_SEAT3 = -1, S_SLEEPER = -1, S_HATCH = -1; array<bool> SL_INSIDE;
-bool INSIDE_ID(string s) { return s == "seat_pass" || s == "dash" || s == "console" || s.findFirst("steering_") == 0 || s.findFirst("panel_") == 0; }
+bool INSIDE_ID(string s) { return s == "seat_pass" || s == "dash" || s == "console" || s.findFirst("steering_") == 0 || s.findFirst("panel_") == 0 || s == "trim" || s == "gauges" || s == "nav" || s == "cb" || s == "stickers" || s == "headliner"; }
 class Floor { float x0, x1, y, wide, top; Floor() {} Floor(array<string>@ f) { x0 = parseFloat(f[0]); x1 = parseFloat(f[1]); y = parseFloat(f[2]); wide = parseFloat(f[3]); top = parseFloat(f[4]); } }
 array<array<Floor@>> KD_FLOOR;                        // by kind of body, front to back
 const color TRIM_STOCK(0.437f, 0.324f, 0.272f, 1);
@@ -33,7 +33,7 @@ void bodyDefaults(Rig@ r) { array<int> S = {S_SEAT2, S_SEAT3, S_SLEEPER, S_HATCH
 string wayIn(Rig@ r, BeamClass@ t, int s)
 {
     if (isKumo(r)) return kumoWayIn(r, t, s); string c = r.kind[S_CAB]; bool front = panelClear(t, "door_FL") || panelClear(t, "door_FR"), rear = fourDoors(c) && (panelClear(t, "door_RL") || panelClear(t, "door_RR")), back = backClear(t), van = isVan(c); if (van) rear = panelClear(t, "door_RR");
-    if (s == S_SEAT) return front ? "" : "open a front door first";
+    if (s == S_SEAT) return front ? "" : "open a front door first"; if (INSIDE_ID(SL_ID[s])) return panelWay(r, t, s, front);
     if (s == S_SEAT2) return rear || back || (!fourDoors(c) && !van && front) ? "" : van ? "open the side door or a back door first" : isSuv(c) ? "open the hatch or a door first" : fourDoors(c) ? "open a rear door first" : "open a door first";
     return back ? "" : van ? "open a back door first" : "open the hatch first";
 }

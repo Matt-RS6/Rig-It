@@ -691,6 +691,11 @@ void GameScript::coopShare(int k, int a) { Coop& c = *App::GetCoop(); c.Share(k,
 bool GameScript::coopIsMine(int k) { Coop& c = *App::GetCoop(); return c.IsMine(k); }
 void GameScript::coopClaim(int k) { Coop& c = *App::GetCoop(); c.Claim(k); }
 bool GameScript::coopRiding() { Coop& c = *App::GetCoop(); return c.IsRiding(); }
+void GameScript::voiceTalk(bool held) { App::GetCoop()->voice.SetTalk(held); }
+void GameScript::voiceGear(int gear) { App::GetCoop()->voice.SetGear(gear & 3); }
+bool GameScript::voiceSends() { return App::GetCoop()->voice.IsSending(); }
+int  GameScript::voiceHeard(int friend_id) { return App::GetCoop()->voice.Heard(friend_id); }
+bool GameScript::voiceNoMic() { return App::GetCoop()->voice.HasNoMic(); }
 int GameScript::coopFriends() { return (int)App::GetCoop()->Others().size(); }
 int GameScript::coopFriendId(int i) { const std::vector<int> o = App::GetCoop()->Others(); return i >= 0 && i < (int)o.size() ? o[i] : -1; }
 int GameScript::coopFriendMode(int i) { Coop::Body const* b = App::GetCoop()->BodyAt(i); return b ? b->now.mode : -1; }

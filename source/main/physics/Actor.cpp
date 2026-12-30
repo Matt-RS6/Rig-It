@@ -4019,6 +4019,8 @@ void Actor::updateDashBoards(float dt)
             const auto needle = [this, dt](int id, float to) { float v = ar_dashboard->_getFloat(id); v += (to - v) * std::min(1.f, dt * 4.f); ar_dashboard->setFloat(id, v); };
             needle(DD_ENGINE_WATER, on ? Math::Clamp((ar_engine->getCoolantTemp() * 1.8f + 32.f - 100.f) / 160.f, 0.f, 1.f) : 0.f);
             needle(DD_ENGINE_OIL_PRESSURE, on ? Math::Clamp(ar_engine->getOilPressure() * 0.145038f / 80.f, 0.f, 1.f) : 0.f);
+            ar_dashboard->setFloat(DD_ENGINE_CRANK, std::fmod(ar_dashboard->_getFloat(DD_ENGINE_CRANK) + ar_engine->getRPM() * dt / 60.f, 720.f));
+            needle(DD_ENGINE_BOOST, on ? Math::Clamp(0.08f + ar_engine->getBoost() * 0.78f, 0.f, 1.f) : 0.f);
             needle(DD_ENGINE_FUEL, on ? Math::Clamp(ar_engine->getFuel() / ar_engine->getFuelCapacity(), 0.f, 1.f) : 0.f);
             ar_dashboard->setFloat(DD_ENGINE_TACHO, Math::Clamp(rpm / 6000.f, 0.f, 1.f));
             ar_dashboard->setFloat(DD_ENGINE_SPEED, Math::Clamp(std::fabs(ar_wheel_speed) * 2.23694f / 100.f, 0.f, 1.f));

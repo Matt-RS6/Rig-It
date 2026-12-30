@@ -6,6 +6,7 @@ from body import Soup, V, frange, lerp, SIDES
 from shape import WB, R
 ST, FR, RB, BK, AL, CH, RD, WH, ER = 'steel', 'frame_black', 'rubber', 'black_trim', 'cast_metal', 'chrome', 'lamp_red', 'wheel_paint', 'engine_red'
 FAMILY = {'224p': 'i4', '256p': 'v6', '306p': 'v6', '214d': 'd4'}
+SPIN = {}                                                                # engine -> pulleys that turn with the crank, see ../truck/engines.py
 def bolts(s, P, n, r=.009, h=.010, m=ST):
     for p in P: s.tube([V(p), V(p)+V(n)*h], r, 6, m)
 def pulley(s, c, r, w=.022, m=ST, grooves=True):
@@ -19,7 +20,7 @@ def four(k, diesel):
     for i in range(5): y = lerp(y0+.02, y1-.02, i/4); s.box((at(-.125,.5)[0], y-.006, .43), (at(-.105,.5)[0], y+.006, .59), FR if diesel else AL)
     s.to('engine_'+k, smooth=False)
     if not diesel: canister('oilfilter_4', (-.145,.35,.36), (-.215,.35,.35), .040)                                     # screwed on
-    s = Soup(); pulley(s, (-.005,y1+.012,.335), .070); pulley(s, (.125,y1+.012,.45), .050); pulley(s, (-.150,y1+.012,.52), .034); pulley(s, (-.135,y1+.012,.36), .055); s.to('engine_'+k)       # crank, power steering, alternator, A/C
+    s = Soup(); C = [((-.005,.335),.070), ((.125,.45),.050), ((-.150,.52),.034), ((-.135,.36),.055)]; [pulley(s, (x,y1+.012,z), r) for (x,z), r in C]; SPIN[k] = [('p%03d' % round(r*1000), x, y1+.034, z, r) for (x,z), r in C]; s.to('engine_'+k)       # crank, power steering, alternator, A/C
     s = Soup(); s.tube([(-.155,y1-.14,.52), (-.155,y1+.012,.52)], .062, 16, AL); s.tube([(-.135,y1-.16,.36), (-.135,y1+.012,.36)], .055, 16, AL); s.tube([(.130,y1-.10,.45), (.130,y1+.012,.45)], .045, 12, ST); s.to('engine_'+k)
     # belt, round the four of them
     s = Soup(); L = [(.0,.262), (-.135,.302), (-.192,.36), (-.186,.52), (-.150,.556), (.125,.503), (.177,.45), (.065,.33)]; L = [V((x, y1+.023, z)) for x, z in L]; [s.beam(a, b, .020, .005, up=(0,1,0), m=RB) for a, b in zip(L, L[1:]+L[:1])]; s.to('engine_'+k)
@@ -44,7 +45,7 @@ def six(k):
     P = lambda b, a, h: (b*(math.sin(math.radians(30))*h+math.cos(math.radians(30))*a), .345+math.cos(math.radians(30))*h-math.sin(math.radians(30))*a)       # a across the bank, h along it
     for b in (-1, 1): s.prism([P(b,-.075,.10), P(b,.080,.10), P(b,.080,.245), P(b,-.075,.245)], y0+(.02 if b > 0 else 0), y1-(.0 if b > 0 else .02), AL)
     s.to('engine_'+k); canister('oilfilter_6', (-.150,.33,.32), (-.215,.33,.31), .038) if big else None
-    s = Soup(); C = [((0,.335),.072), ((.135,.40),.048), ((-.185,.52),.034), ((-.165,.35),.055), ((0,.575),.040)]; [pulley(s, (x,y1+.030,z), r) for (x,z), r in C]
+    s = Soup(); C = [((0,.335),.072), ((.135,.40),.048), ((-.185,.52),.034), ((-.165,.35),.055), ((0,.575),.040)]; [pulley(s, (x,y1+.030,z), r) for (x,z), r in C]; SPIN[k] = [('p%03d' % round(r*1000), x, y1+.052, z, r) for (x,z), r in C]
     L = [(.0,.263), (-.165,.295), (-.220,.35), (-.219,.52), (-.185,.554), (0,.615), (.183,.41), (.06,.29)]; L = [V((x, y1+.041, z)) for x, z in L]; [s.beam(a, b, .020, .005, up=(0,1,0), m=RB) for a, b in zip(L, L[1:]+L[:1])]
     s.tube([(-.185,y1-.13,.52), (-.185,y1+.03,.52)], .060, 16, AL); s.tube([(-.165,y1-.15,.35), (-.165,y1+.03,.35)], .055, 16, AL); s.tube([(.140,y1-.09,.40), (.140,y1+.03,.40)], .045, 12, ST); s.to('engine_'+k)
     s = Soup()
@@ -166,4 +167,5 @@ def under():
 def build():
     for k in ('224p', '214d'): four(k, k[-1] == 'd')
     for k in ('256p', '306p'): six(k)
-    gearbox(); under(); upgrades(); all_wheel_drive(); return B.parts
+    gearbox(); under(); upgrades(); all_wheel_drive()
+    import json, os; from engines import spin_marks; [spin_marks(q[4], 'y').to('spin_'+q[0]) for q in {q[0]: q for l in SPIN.values() for q in l}.values()]; json.dump(SPIN, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spin.json'), 'w'), indent=0); return B.parts

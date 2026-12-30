@@ -119,7 +119,7 @@ void drawWanted()
     if (!on) { dl.AddRectFilled(a + vector2(0, b.y - 4 * U), a + b, rgb(0xffffff, 0.12f)); dl.AddRectFilled(a + vector2(0, b.y - 4 * U), a + vector2(b.x * clamp(1.f - poHide / HIDE_FOR, 0.f, 1.f), b.y), rgb(0x5aa0ff)); } ImGui::End();
 }
 /// Their cars on the small map, while they are after you
-void mapCops() { if (!wantedNow()) return; bool blink = int(now * 3.f) % 2 == 0; for (uint i = 0; i < copIds.length(); i++) { if (game.unitState(copIds[i]) < 0) continue; vector2 c = toMap(v2(game.unitAt(copIds[i]))); if (!inView(c, 8)) continue; dl.AddCircleFilled(c, 8.5f * U, rgb(0x14191d)); dl.AddCircleFilled(c, 6.5f * U, blink ? rgb(0xe03a2c) : rgb(0x3a7bff)); } }
+void mapCops() { if (!wantedNow() && !cbHears()) return; bool blink = int(now * 3.f) % 2 == 0; for (uint i = 0; i < copIds.length(); i++) { if (game.unitState(copIds[i]) < 0) continue; vector2 c = toMap(v2(game.unitAt(copIds[i]))); if (!inView(c, 8)) continue; dl.AddCircleFilled(c, 8.5f * U, rgb(0x14191d)); dl.AddCircleFilled(c, 6.5f * U, blink ? rgb(0xe03a2c) : rgb(0x3a7bff)); } }
 /// You touched one of their cars. Whatever it was doing, now it is after you
 float poDown = 0.f; int poHits = 0; array<int> hurtCops;
 void copBumps()

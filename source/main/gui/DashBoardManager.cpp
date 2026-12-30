@@ -60,6 +60,8 @@ DashBoardManager::DashBoardManager(ActorPtr actor) : visible(true), m_actor(acto
     INITDATA(DD_ENGINE_CLUTCH           , DC_FLOAT, "engine_clutch");
     INITDATA(DD_ENGINE_WATER            , DC_FLOAT, "engine_water");
     INITDATA(DD_ENGINE_OIL_PRESSURE     , DC_FLOAT, "engine_oil_pressure");
+    INITDATA(DD_ENGINE_BOOST            , DC_FLOAT, "engine_boost");
+    INITDATA(DD_ENGINE_CRANK            , DC_FLOAT, "engine_crank");
     INITDATA(DD_ENGINE_FUEL             , DC_FLOAT, "engine_fuel");
     INITDATA(DD_ENGINE_TACHO            , DC_FLOAT, "engine_tacho");
     INITDATA(DD_ENGINE_SPEED            , DC_FLOAT, "engine_speed");

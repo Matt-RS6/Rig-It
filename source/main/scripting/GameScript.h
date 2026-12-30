@@ -432,6 +432,11 @@ public:
     void coopClaim(int k);
     bool coopRiding();
     int coopFriends();
+    void         voiceTalk(bool held);          //!< Rig It: the key to talk with is down
+    void         voiceGear(int gear);           //!< 1 = a CB within reach that works, 2 = a loudspeaker too, 3 = both
+    bool         voiceSends();                  //!< the others hear you right now
+    int          voiceHeard(int friend_id);     //!< 0 = quiet, 1 = through the air, 2 = over the CB, 3 = over a loudspeaker
+    bool         voiceNoMic();
     int coopFriendId(int i);
     int coopFriendMode(int i);
     int coopDriver(int k);

@@ -163,6 +163,7 @@ set(SOURCE_FILES
         network/CurlHelpers.{h,cpp}
         network/Coop.{h,cpp}
         network/CoopDoor.{h,cpp}
+        network/Voice.{h,cpp}
         network/DiscordRpc.{h,cpp}
         network/Network.{h,cpp}
         network/OutGauge.{h,cpp}

@@ -779,6 +779,8 @@ extern CVar* audio_volume_other;
 
 // Audio
 extern CVar* audio_master_volume;
+extern CVar* rigit_voice;          //!< Rig It: talking in co-op. 0 = off, 1 = while a key is held, 2 = whenever you speak
+extern CVar* rigit_voice_volume;
 extern CVar* audio_enable_creak;
 extern CVar* audio_enable_obstruction;
 extern CVar* audio_force_obstruction_inside_vehicles;

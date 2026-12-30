@@ -91,6 +91,7 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
         if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)
         if k == 'hatch': d = (1.4, -.9, .6)
+        if k in ('dash_u', 'gauges', 'nav', 'cb', 'mirror_uL', 'mirror_uR', 'stickers', 'trim_wood', 'trim_silver', 'trim_black'): d = (1.4, -.7, .6)      # these look back at the driver
         if k.startswith('manifold_') and k.endswith('_s'): d = (-1.0, 1.25, .75)                # headers: the pipes, not the flange
         if k == 'sleeper': d = (.9, 1.3, 1.0)
         if k.startswith('door_B') or k == 'tailgate_step': d = (1.5, -.9, .7)                      # their good side faces back
@@ -107,7 +108,7 @@ names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4
     'cab_single', 'cab_ext', 'cab_crew', 'cab_suv2', 'cab_suv4', 'cab_suvx', 'bed_short', 'bed_long', 'bed_xlong', 'bed_flat', 'bed_tow', 'bed_fifth', 'tailgate', 'nose', 'hood', 'fender_L', 'bumper_front', 'bumper_rear', 'door_FL', 'door_RL']
 tiles = []
 for n in names:
-    ms = {'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar'], 'bed_fifth': ['bed_fifth', 'fifth_plate'], 'intake_d4': ['intake_d4', 'airfilter_d4'], 'intake_d6': ['intake_d6', 'airfilter_d6'], 'intake_d4_s': ['intake_d4_s', 'airfilter_d4'], 'intake_d6_s': ['intake_d6_s', 'airfilter_d6']}.get(n, [n])
+    ms = {**{f'engine_{f}': [f'engine_{f}', f'fan_{f}'] for f in ('i4', 'v6s', 'v6', 'v8', 'd4', 'd6')}, 'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar'], 'bed_fifth': ['bed_fifth', 'fifth_plate'], 'intake_d4': ['intake_d4', 'airfilter_d4'], 'intake_d6': ['intake_d6', 'airfilter_d6'], 'intake_d4_s': ['intake_d4_s', 'airfilter_d4'], 'intake_d6_s': ['intake_d6_s', 'airfilter_d6']}.get(n, [n])
     if n in WHEELS: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
     else: os_ = [load(os.path.join(PK, 'pickup_%s.mesh' % m), True) for m in ms]
     im, x0, y0 = shoot(os_, (0, -1, 0), None, ppm=PPM); clear(os_)

@@ -2140,16 +2140,17 @@ float RoR::GfxActor::PanelSwing(std::string const& mesh)
 bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
 {
     bool found = false;
-    // The Kumo: the panel inside the door and the mirror on it are parts of their own, so all of them turn about one line (the front edge of the door, rigit_kumo.as has the same numbers)
+    // The panel inside a door and the mirror on it are parts of their own, so all of them turn about one line: the front edge of the door (rigit_kumo.as has the Kumo's numbers)
     if (mesh.size() == 7 && mesh.compare(0, 5, "door_") == 0)
     {
         const std::string at = mesh.substr(5); const bool left = at[1] == 'L', front = at[0] == 'F';
         for (FlexBody* fb : m_flexbodies)
         {
             const std::string name = fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER ? fb->getOrigMeshName() : std::string();
-            if (name.compare(0, 9, "pickup_k_") != 0) continue; const bool door = name.find(mesh) != std::string::npos; if (!door && name.find("panel_" + at) == std::string::npos && name.find("chrome_" + at) == std::string::npos && !(front && name.find(left ? "mirror_L" : "mirror_R") != std::string::npos)) continue;
+            const bool kumo = name.compare(0, 9, "pickup_k_") == 0, part = name.find("panel_" + at) != std::string::npos || (front && name.find("mirror_" + at.substr(1)) != std::string::npos);
+            const bool door = kumo ? name.find(mesh) != std::string::npos : name == "pickup_" + mesh + ".mesh"; if (!door && !part && !(kumo && name.find("chrome_" + at) != std::string::npos)) continue;
             const float turn = left ? -angle : angle; if (door) found = true; if (fb->fb_hinge == turn) continue;
-            if (fb->fb_hinge == 0.f) { const Ogre::Vector3 a(front ? 0.555f : 1.620f, 0.30f, left ? 0.850f : -0.850f); fb->fb_hinge_a = m_actor->rigitSpot(a); fb->fb_hinge_b = m_actor->rigitSpot(a + Ogre::Vector3(0.f, 1.f, 0.f)); }
+            if (fb->fb_hinge == 0.f) { const float x = kumo ? (front ? 0.555f : 1.620f) : (front ? 0.730f : 1.890f), z = kumo ? 0.850f : 0.965f; const Ogre::Vector3 a(x, 0.30f, left ? z : -z); fb->fb_hinge_a = m_actor->rigitSpot(a); fb->fb_hinge_b = m_actor->rigitSpot(a + Ogre::Vector3(0.f, 1.f, 0.f)); }
             fb->fb_hinge = turn; m_actor->rigitStir();
         }
         if (found) return true;
@@ -2341,6 +2342,10 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
 
     NodeSB* nodes = this->GetSimNodeBuffer();
 
+    // Rig It: the hood is up, or off. From below you see the fan too, but hardly
+    bool hood = false; float up = 0.f; for (FlexBody* fb : m_flexbodies) if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find("_hood") != std::string::npos) { hood = true; up = std::max(fb->fb_swing, std::abs(fb->fb_hinge)); }
+    const bool bay_open = (!hood || up > 0.05f || App::GetCameraManager()->GetCameraNode()->getPosition().y < this->ToWorld(nodes[0].Local).y);
+
     // Update prop meshes
     for (Prop& prop: m_props)
     {
@@ -2359,7 +2364,9 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
         }
         else
         {
-            const bool mo_visible = (prop.pp_camera_mode_active == CAMERA_MODE_ALWAYS_VISIBLE || prop.pp_camera_mode_active == m_simbuf.simbuf_cur_cinecam);
+            bool mo_visible = (prop.pp_camera_mode_active == CAMERA_MODE_ALWAYS_VISIBLE || prop.pp_camera_mode_active == m_simbuf.simbuf_cur_cinecam);
+            if (prop.pp_rigit_spin < 0) prop.pp_rigit_spin = prop.pp_media[0].find("spin_") != std::string::npos ? 1 : 0;
+            if (prop.pp_rigit_spin == 1 && mo_visible) mo_visible = bay_open;
             prop.pp_mesh_obj->setVisible(mo_visible);
             if (!mo_visible)
             {

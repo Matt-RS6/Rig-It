@@ -41,7 +41,7 @@ DealDay@ dealDay(int i, array<vector3>@ row, float yaw, int asker)
 {
     DealDay@ d = dealtAt(i); vector3 at = DEPOT_PARK[DEAL_AT[i]]; if (d.day == dayCount) return d; if (d.day >= 0) { if (asker >= 0 && dealer == i && flat(at, pos) < 110.f) return d; int n = game.coopFriends(); for (int k = 0; k < n && coopOn; k++) if (game.coopFriendId(k) != asker && flat(at, game.coopFriendAt(k)) < 170.f) return d; }
     d.day = dayCount; d.yaw = yaw; d.row = row; d.has.resize(0); if (row.length() < 3) return d;
-    for (uint k = 1; k < row.length(); k++) { bool fresh = k <= 2; Ride q; @q.r = someRig(fresh); q.no = ++offerNo; q.whose = 1; q.at = row[k]; q.yaw = yaw; q.ask = floor(worth(q.r) * (fresh ? 1.32f : 1.18f) / 50.f + 0.5f) * 50.f; q.town = DEPOT_TOWN[DEAL_AT[i]]; d.has.insertLast(@q); } return d;
+    for (uint k = 1; k < row.length(); k++) { Ride q; @q.r = rigFor(DEAL_KIND[i]); q.no = ++offerNo; q.whose = 1; q.at = row[k]; q.yaw = yaw; stickerFor(q, DEAL_KIND[i]); q.town = DEPOT_TOWN[DEAL_AT[i]]; d.has.insertLast(@q); } return d;
 }
 Ride@ inList(array<Ride@>@ a, int no) { for (uint i = 0; i < a.length(); i++) if (a[i].no == no) return a[i]; return null; }
 Ride@ offerOf(int no) { if (no <= 0) return null; Ride@ q = inList(stock, no); if (@q == null) @q = inList(ads, no); if (@q == null) @q = inList(lots, no); for (uint i = 0; i < dealt.length() && @q == null; i++) @q = inList(dealt[i].has, no); return q; }

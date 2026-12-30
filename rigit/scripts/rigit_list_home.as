@@ -7,9 +7,11 @@
 #include "rigit_coop.as"
 #include "rigit_phone.as"
 #include "rigit_trade.as"
+#include "rigit_dealers.as"   // showrooms, used car lots
 #include "rigit_market.as"    // co-op: the same for sale for everybody
 #include "rigit_crane.as"
 #include "rigit_bare.as"
+#include "rigit_cabin.as"     // navigation unit, CB radio
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 
 void listHome()
@@ -19,8 +21,8 @@ void listHome()
     plug(CoOp());
     plug(Wallet());
     plug(Phone());
-    plug(Trade());
+    plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning());
+    plug(BareView()); plug(Tuning()); plug(Cabin());
 }

@@ -232,6 +232,8 @@ CVar* audio_volume_other;
               
 // Audio
 CVar* audio_master_volume;
+CVar* rigit_voice;
+CVar* rigit_voice_volume;
 CVar* audio_enable_creak;
 CVar* audio_enable_obstruction;
 CVar* audio_enable_occlusion;

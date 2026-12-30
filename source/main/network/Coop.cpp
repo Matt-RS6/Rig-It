@@ -47,11 +47,11 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const unsigned VERSION = 5;                                       // goes up whenever two games of different age would not understand each other
+static const unsigned VERSION = 6;                                       // goes up whenever two games of different age would not understand each other
 static const int PORT = 27516;
 static const size_t MOST = 64u << 20, CROWDED = 200u << 10;
 static const int GUESTS = 3;                                             // four of you with the host
-enum { M_HELLO = 1, M_NO, M_SAVE, M_POSE, M_TRUCK, M_TEXT, M_PING, M_OWNER, M_WHO, M_GONE, M_CARS, M_FOLK, M_CRASH, M_BUMP };
+enum { M_HELLO = 1, M_NO, M_SAVE, M_POSE, M_TRUCK, M_TEXT, M_PING, M_OWNER, M_WHO, M_GONE, M_CARS, M_FOLK, M_CRASH, M_BUMP, M_VOICE };
 
 // ---------------------------------------------------------------- sockets
 
@@ -139,7 +139,7 @@ void Coop::DropCrowd(int id) { if (App::GetGameContext()->GetActorManager() && A
 void Coop::Stop(std::string const& why, bool tell)
 {
     const int was = this->GetState(); if (was != OFF) LOG("[RigIt|Coop] over: " + why); for (auto& p : m_peers) Shut(p->line); m_peers.clear(); Shut(m_listen); this->CloseRouter(); if (!tell) m_texts.clear(); else if (was == GUEST || was == HOST) m_texts.push_back("0\tbye|" + why); m_hosting = m_joining = false; m_code.clear(); if (tell) m_note = why;
-    if (was == GUEST || was == HOST) this->DropCrowd(-1); m_me = 0; m_owners.clear(); m_time = 0.; for (auto& b : m_bodies) b.second.known = false;
+    voice.Forget(-1); if (was == GUEST || was == HOST) this->DropCrowd(-1); m_me = 0; m_owners.clear(); m_time = 0.; for (auto& b : m_bodies) b.second.known = false;
 }
 
 static std::string Framed(int type, std::string const& body) { const uint32_t n = (uint32_t)body.size(); char h[5]; std::memcpy(h, &n, 4); h[4] = (char)type; return std::string(h, 5) + body; }
@@ -180,7 +180,7 @@ bool Coop::Handle(Peer& p, int type, std::string const& b)
     }
     case M_CRASH: if (m_hosting && b.size() <= 6000) { std::string t; for (char c : b) if (c == '\n' || (unsigned char)c >= 32) t += c; LOG("[RigIt|Coop] " + p.name + "'s game went down the last time:\n" + t); } break;
     case M_WHO: if (!m_hosting && b.size() >= 4) { int id; std::memcpy(&id, b.data(), 4); m_bodies[id].name = CleanName(b.substr(4)); } break;
-    case M_GONE: if (!m_hosting && b.size() == 4) { int id; std::memcpy(&id, b.data(), 4); this->DropCrowd(id); m_bodies.erase(id); } break;
+    case M_GONE: if (!m_hosting && b.size() == 4) { int id; std::memcpy(&id, b.data(), 4); voice.Forget(id); this->DropCrowd(id); m_bodies.erase(id); } break;
     case M_POSE:
     {
         if (b.size() != sizeof(Pose) + 4 || !p.ready) break; int id; std::memcpy(&id, b.data(), 4); if (m_hosting) id = from; else if (id == m_me) break; Pose q; std::memcpy(&q, b.data() + 4, sizeof q); for (float f : { q.x, q.y, q.z, q.facing, q.crouch, q.look, q.air }) if (!std::isfinite(f)) return true;
@@ -194,6 +194,7 @@ bool Coop::Handle(Peer& p, int type, std::string const& b)
         if (this->IsMine(key)) { if (ActorPtr a = this->CarOf(key)) { App::GetGameContext()->GetActorManager()->SyncWithSimThread(); a->takeHit(Vector3(f[0], f[1], f[2]), Vector3(f[3], f[4], f[5])); } }
         else if (m_hosting) { const int to = this->OwnerOf(key); if (to != from) for (auto& q : m_peers) if (q->ready && q->id == to) this->Send(*q, M_BUMP, b); } break;
     }
+    case M_VOICE: { if (b.size() < 8 || b.size() > 1000 || !p.ready) break; int id; std::memcpy(&id, b.data(), 4); if (m_hosting) id = from; else if (id == m_me) break; if (m_hosting) this->Tell(M_VOICE, std::string((const char*)&id, 4) + b.substr(4), true, from); voice.Hear(id, b.substr(4)); break; }
     case M_CARS: case M_FOLK:
     {
         if (b.size() < 8 || !p.ready) break; int id; float phase; std::memcpy(&id, b.data(), 4); std::memcpy(&phase, b.data() + 4, 4); if (m_hosting) id = from; else if (id == m_me) break; if (m_hosting) this->Tell(type, std::string((const char*)&id, 4) + b.substr(4), true, from);
@@ -216,7 +217,8 @@ void Coop::Update(float dt)
 {
     static const char* test = std::getenv("RIGIT_COOP"); static float wait = 0.f;                       // the test of two games on one machine: "host", or the file the code comes in
     if (test && this->GetState() == OFF && (wait += dt) > 4.f) { wait = 0.f; if (std::string(test) == "host") { if (App::sim_state->getEnum<SimState>() == SimState::RUNNING) { this->StartHost(); std::ofstream("/tmp/coop.code") << CodeOf(0x7f000001, (unsigned)m_port, m_pin); } } else { std::ifstream f(test); std::string c; f >> c; if (!c.empty()) { test = nullptr; this->Join(c); } } }
-    if (!m_hosting && m_peers.empty()) return; m_time += dt; for (auto& b : m_bodies) b.second.since += dt; if (m_knock > 0.f) m_knock -= dt;
+    if (!m_hosting && m_peers.empty()) return; { std::vector<std::string> said; const int st = this->GetState(); voice.Update(dt, (st == GUEST || st == HOST) && App::app_state->getEnum<AppState>() == AppState::SIMULATION, said); for (auto const& v : said) { const int me = std::max(m_me, 0); this->Tell(M_VOICE, std::string((const char*)&me, 4) + v, true); } }
+    m_time += dt; for (auto& b : m_bodies) b.second.since += dt; if (m_knock > 0.f) m_knock -= dt;
     if (m_job && m_job->done) { this->DoorDone(); m_job.reset(); }
     if (m_hosting && m_knock <= 0.f && m_peers.size() < (size_t)GUESTS + 1) { const long long s = (long long)accept((Sock)m_listen, nullptr, nullptr); if (s >= 0) { std::unique_ptr<Peer> p(new Peer()); p->line = s; Free(s); Quick(s); m_peers.push_back(std::move(p)); } }
     m_ping -= dt; const bool ping = m_ping <= 0.f; if (ping) m_ping = 1.f;
@@ -226,7 +228,7 @@ void Coop::Update(float dt)
         if (alive && p.quiet < patience) continue;
         if (!m_hosting) { const bool refused = p.refused; const std::string said = m_note; this->Stop(refused ? said : m_joining ? "Can't reach your friend's game. Is he hosting, and is the code the new one?" : "The connection to your friend is gone"); return; }
         const bool was = p.welcome, played = p.ready; const int id = p.id; const std::string name = p.name; Shut(p.line); m_peers.erase(m_peers.begin() + i--); if (!was) continue;
-        this->DropCrowd(id); m_bodies.erase(id); m_note = name + " left. The code still works"; LOG("[RigIt|Coop] number " + TOSTRING(id) + " left"); this->Tell(M_GONE, std::string((const char*)&id, 4)); for (auto& o : m_owners) if (o.second.id == id) this->SetOwner(o.first, 0); if (played) m_texts.push_back(TOSTRING(id) + "\tleft|" + name);
+        voice.Forget(id); this->DropCrowd(id); m_bodies.erase(id); m_note = name + " left. The code still works"; LOG("[RigIt|Coop] number " + TOSTRING(id) + " left"); this->Tell(M_GONE, std::string((const char*)&id, 4)); for (auto& o : m_owners) if (o.second.id == id) this->SetOwner(o.first, 0); if (played) m_texts.push_back(TOSTRING(id) + "\tleft|" + name);
     }
 }
 
@@ -390,7 +392,7 @@ void Coop::DrawFriend(float dt)
             const Vector3 want = Vector3(b.now.x, b.now.y, b.now.z) + b.speed * std::min(b.since, .15f); const float k = 1.f - std::exp(-dt * 14.f); if (want.squaredDistance(b.there) > 36.f) b.there = want; else b.there += (want - b.there) * k; float d = b.now.facing - b.face; while (d > Math::PI) d -= Math::TWO_PI; while (d < -Math::PI) d += Math::TWO_PI; b.face += d * k;
             w.pos = b.there; w.rot = Quaternion(-Radian(b.face), Vector3::UNIT_Y); w.crouch = b.now.crouch; w.air = b.now.air; w.look = b.now.look + .17f; if (mode == 3) { w.seated = true; w.pos.y += .09f; w.crouch = w.air = 0.f; } show = mode != 1;
         }
-        b.person->SetVisible(show); b.person->Update(w, dt);
+        voice.Place(e.first, w.pos + Vector3(0.f, w.seated || mode == 1 ? .65f : 1.62f, 0.f)); b.person->SetVisible(show); b.person->Update(w, dt);
     }
 }
 

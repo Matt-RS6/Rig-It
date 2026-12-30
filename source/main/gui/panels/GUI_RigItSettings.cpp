@@ -149,6 +149,9 @@ void RigItSettings::DrawSound()
     this->Row("Birds and nature");        this->Slider("##vn", App::audio_volume_nature, 0.f, 1.5f, 100.f, "%.0f %%");
     this->Row("Steps, tools, doors");     this->Slider("##vo", App::audio_volume_other, 0.f, 1.5f, 100.f, "%.0f %%");
     this->Row("Radio");                   this->Slider("##vr", App::audio_volume_radio, 0.f, 1.f, 100.f, "%.0f %%");
+    ImGui::Separator();
+    this->Row("Voice chat", "In co-op. Uses the default microphone of your PC"); this->Choice("##vc", App::rigit_voice, {{0, "Off"}, {1, "Hold Caps Lock to talk"}, {2, "Open microphone"}});
+    this->Row("Your friends' voices");    this->Slider("##vv", App::rigit_voice_volume, 0.f, 2.f, 100.f, "%.0f %%");
 }
 
 void RigItSettings::DrawControls()

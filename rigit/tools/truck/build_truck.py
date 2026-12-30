@@ -7,6 +7,7 @@ File coordinates: x to the back (front axle at 0), y up, z to the truck's left. 
 station A3, left rail, down (rail) node.
 """
 import os, math, collections
+import cabin_mods as CM
 from dims import *
 from catalogue import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'content', 'pickup'); PFX = 'pickup_'
@@ -184,6 +185,9 @@ E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR
 ENGINES = [k['id'] for k in KINDS if 'engine' in k['slots']]
 for k in ENGINES:                                         # the block carries the weight of everything that is bolted to it
     for _ in part(k, E, KIND[k]['kg']+sum(KIND[q]['kg'] for q in FAMILY(k).values()), 'mount', opt='c', only=('A1','A2'), meshes=(k,)): pass
+for k, l in __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spin.json'))).items():      # what turns with the crank, faster the smaller it is
+    for q, x, y, z, r in l:
+        t = section('engine_'+k); t.line('props', f'en_FR, en_RR, en_FL, {(x+.15)/.45:.4f}, {(.22-y)/.44:.4f}, {z-.56:.4f}, 0, 0, 0, pickup_spin_{q}.mesh'); t.line('props', f'add_animation {360*l[2 if len(l) > 2 else 0][4]/r:.1f}, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation')
 for k in KINDS:
     if k['slots'][0] in ('head','intake','manifold','starter'): section(k['id']+'&engine').body(k['id'], list(E))
 for f in ('d4','d6'):
@@ -228,13 +232,16 @@ for tok, x, ks in (('bumper_front',-.95,('A0','A1')),('bumper_rear',.13,('B2','B
 def cockpit(s, xr):
     """Dashboard, steering wheel and the driver's place, hung on the cage of the cab (made by tools/person/build_cockpit.py)"""
     at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {(x-.76)/(xr-.76):.5f}, {(z+.88)/1.76:.5f}, {y-.47:.4f}'
-    s.line('props', at(1.71, .86, .40)+', 0, 0, 0, seat2_rigit.mesh'); s.line('props', at(1.0, 1.0, 0)+', 0, -90, 0, dashboard_rigit.mesh, rigit_steer.mesh, 0.40, 0.15, -0.30, -300')
+    base = s; s.line('props', at(1.71, .86, .40)+', 0, 0, 0, seat2_rigit.mesh'); s = section(f'{base.cond}&dash'); s.line('props', at(1.0, 1.0, 0)+', 0, -90, 0, rigit_dash_u.mesh'); section(f'{base.cond}&steering_column').line('props', at(1.0, 1.0, 0)+', 0, -90, 0, rigit_column_u.mesh')
+    for k, m in (('swheel_u', 'rigit_steer'), ('swheel_sport', 'pickup_swheel_sport'), ('swheel_wood', 'pickup_swheel_wood')): section(f'{base.cond}&steering_wheel&{k}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, {m}.mesh, 0.40, 0.15, -0.30, -300')
+    q = section(f'{base.cond}&dash&gauges'); w = 240
+    for dy, link in CM.POD: q.line('props', at(CM.POD_TRUCK[0]+.0050, CM.POD_TRUCK[2], -CM.POD_TRUCK[1]-dy)+f", {w/2}, 0, 0, rigit_needle_small.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
     for x, y, r, link in ((.468,.105,.056,'engine_speed'), (.332,.105,.056,'engine_tacho'), (.564,.138,.030,'engine_water'), (.564,.072,.030,'engine_oil_pressure'), (.236,.105,.030,'engine_fuel')):
         w = 240                                          # same dials as in tools/person/build_cockpit.py
         s.line('props', at(1.0575, 1+y, x)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .04 else 'small'}.mesh"); s.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
     for i in range(7):                                   # odometer: number drums, the last one counts tenths of a mile
         h = .0108; ap = h/2/math.tan(math.radians(18)); s.line('props', at(1.0563-ap, 1+.0735, .468+(3-i)*.0072)+f", 0, -90, 0, rigit_odo_{'tenth' if i == 6 else 'drum'}.mesh"); s.line('props', f'add_animation 36, 0, 0, source: dashboard, link: odometer_{i}, mode: x-rotation')
-    q = section(f'{s.cond}&!trans_m5'); q.line('props', at(1.2143, 1.0985, .40)+', 14, 0, 31, rigit_lever_col.mesh'); q.line('props', 'add_animation -7, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-rotation')      # P R N D 2 1
+    s = base; q = section(f'{s.cond}&steering_column&!trans_m5'); q.line('props', at(1.2143, 1.0985, .40)+', 14, 0, 31, rigit_lever_col.mesh'); q.line('props', 'add_animation -7, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-rotation')      # P R N D 2 1
     q = section(f'{s.cond}&trans_m5'); q.line('props', at(1.36, .60, 0)+', 8, 0, -12, rigit_lever_floor.mesh'); q.line('props', 'add_animation 7, 0, 0, source: shifterman1, mode: x-rotation'); q.line('props', 'add_animation 24, 0, 0, source: shifterman2, mode: z-rotation')
 # ---------------------------------------------------------------- cabs
 for c, k in CABS.items():
@@ -276,7 +283,9 @@ for c, f in {**SUVS, **VANS}.items():
             for fy, t in ((.72,'b'),(.72,'t'),(.63,'r' if sd == 'R' else 'l'),(.68,'R')): lamp(s, 'flares', 'cb_R0'+sd, 'cb_R0'+o, 'cb_R1'+sd, sd == 'L', .003, fy, t)
     for n, s, at in part('cab_'+c, C, KIND['cab_'+c]['kg'], 'body', reach=2.05 if van else 1.95, meshes=('cab_'+c,), shape=shape): pass
 CN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01']+['cb_TF'+sd, 'cb_TR'+sd]
-for sd in 'RL': section(f'door_F{sd}&!door_F{sd}_van').body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
+for sd in 'RL':
+    section(f'door_F{sd}&!door_F{sd}_van').body('door_F'+sd, CN(sd)); [section('door_R'+sd+'&'+q).body('door_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
+    [section(f'{p}&door_F{sd}&!door_F{sd}_van').body(p, CN(sd)) for p in ('mirror_'+sd, 'panel_F'+sd)]; [section(f'panel_R{sd}&door_R{sd}&{q}').body('panel_R'+sd, CN(sd)+['cb_M0'+sd, 'cb_M1'+sd]) for q in FOUR_DOORS]
 VN = lambda sd: [f'cb_{a}{v}{sd}' for a in 'FMNW' for v in '01']+[f'cb_{a}{sd}' for a in ('TF','TM','TN','TW')]
 for sd in 'RL': section(f'door_F{sd}_van').body(f'door_F{sd}_van', [q for q in VN(sd) if q[3] in 'FM' or q[3:5] in ('TF','TM')])
 for k in ('door_RR_van','door_RR_vanp'): section(k).body(k, VN('R'))
@@ -287,6 +296,12 @@ for sd in 'RL':
     section('flare_F'+sd).body('flare_F'+sd, [f'f{sd}_{k}' for k in ('F0','F1','R0','R1','T')]+[f'fr_ST{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'])
     for c, f in {**SUVS, **VANS}.items(): section(f'flare_R{sd}&cab_{c}').body('flare_R'+sd, [f'cb_{a}{v}{sd}' for a in 'WR' for v in '01'], XR(f))
 CB = [f'cb_{a}{v}{sd}' for a in 'FR' for v in '01' for sd in 'RL']
+for m in ('gauges','nav','cb','stickers'): section(f'{m}&dash').body(m, CB)
+for m in ('wood','silver','black'): section(f'trim_{m}&dash').body('trim_'+m, CB)
+section('antenna&cab').body('antenna', CB); section('pa&pa_horn').body('pa_horn', ['fr_A0Ru','fr_A0Rd','fr_A1Ru','fr_A1Rd','fr_UFR'])
+for c in (*CABS, *SUVS):
+    for m in ('soft','quilt'): section(f'headliner_{m}&cab_{c}').body(f'headliner_{m}_{c}', CB+[f'cb_TF{sd}' for sd in 'RL']+[f"cb_{'TR' if c in CABS else 'TW'}{sd}" for sd in 'RL'])
+for c, L, q in LIFT: section(f'rack&{c}').body('rack_u', [f'fr_{k}{sd}' for k in ('RK','LF','LR') for sd in 'RL'], dy=-L)
 for k in KINDS:                                            # seats, bed and hatch hang in the cage of the cab
     if 'seat' in k['slots']: section('seat&'+('!seat_cloth&!seat_bucket&!seat_bucket_cloth' if k['id'] == 'seat' else k['id'])).body(k['id'], CB)
 for c, room in ROOM.items():

@@ -166,6 +166,7 @@ struct Prop
     MeshObject*           pp_mesh_obj             = nullptr;             //!< Optional; NULL if removed via tuneup/addonpart
     std::string           pp_media[2];                                   //!< Redundant, for Tuning UI. Media1 = prop mesh name, Media2 = steeringwheel mesh/beaconprop flare mat.
     std::vector<PropAnim> pp_animations;
+    int                   pp_rigit_spin           = -1;                  //!< Rig It: 1 = a fan or a pulley mark, only drawn while somebody can see into the engine bay
 
     /// @name Visibility control (same as flexbody - see file FlexBody.h)
     /// @{

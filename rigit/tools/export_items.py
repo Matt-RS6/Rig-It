@@ -19,6 +19,7 @@ def load_mesh(name, folder=None):
                     if e is not None: a.append(tuple(float(e.get(c)) for c in 'xyz'))
                 e = v.find('texcoord')
                 if e is not None: U.append((float(e.get('u')), float(e.get('v'))))
+        U = U or [(.5, .5)]*len(P)
         out[sm.get('material')] = (list(zip(P, N, U)), F)
     return out
 
@@ -78,12 +79,22 @@ def merged(names):
         for m, (vs, fs) in load_mesh(f'pickup_{n}.mesh').items():
             V, F = out.setdefault(m, ([], [])); k = len(V); V += vs; F += [(a+k, b+k, c+k) for a, b, c in fs]
     return out
+# dash, column and steering wheel come from tools/person/build_cockpit.py: colours of their own, and axes of their own (x to the left, y up, z to the front, from a point 1 m behind the axle and 1 m up)
+CK = dict(dark='black_trim', grey='frame_black', metal='steel', dial='wheel_paint', tan='wood', orange='lamp_amber'); COCKPIT = dict(dash_u='rigit_dash_u', column_u='rigit_column_u', swheel_u='rigit_steer')
+from dims import PALETTE
+def cockpit(id):
+    out = {}; turn = (lambda p, o: p) if id == 'swheel_u' else (lambda p, o: (o-p[2], o+p[1], p[0]))
+    for m, (vs, fs) in load_mesh(COCKPIT[id]+'.mesh').items():
+        i = PALETTE.index(CK[m[9:]]); V, F = out.setdefault('pickup_palette', ([], [])); k = len(V); V += [(turn(p, 1.), turn(n, 0.), ((i%4)*.25+.125, (i//4)*.25+.125)) for p, n, _ in vs]; F += [(a+k, b+k, c+k) for a, b, c in fs]
+    return out
 BOUNDS = {}
 for k in KINDS:
     if k['id'] in WHEELS or k['id'] == 'pads': continue
-    names = ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] in ('hub','hub_x') else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else ['sleeper','sleeper_legs'] if k['id'] == 'sleeper' else ['bed_fifth','fifth_plate'] if k['id'] == 'bed_fifth' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['id'], 'airfilter'+k['id'][6:9]] if k['id'] in ('intake_d4_s','intake_d6_s') else [k['mesh']]
-    sub = merged(names); lo, hi = bounds(sub); size = [max(0.08, b-a) for a, b in zip(lo, hi)]; BOUNDS[k['id']] = (lo, hi)
+    names = [k['id'], 'fan_'+k['id'][7:]] if k['slots'][0] == 'engine' else ['arm_low_L','arm_up_L','knuckle_L','tierod_L'] if k['id'] in ('hub','hub_x') else ['bed_tow','tow_bar'] if k['id'] == 'bed_tow' else ['sleeper','sleeper_legs'] if k['id'] == 'sleeper' else ['bed_fifth','fifth_plate'] if k['id'] == 'bed_fifth' else [k['id'], 'airfilter'+k['id'][6:]] if k['id'] in ('intake_d4','intake_d6') else [k['id'], 'airfilter'+k['id'][6:9]] if k['id'] in ('intake_d4_s','intake_d6_s') else [k['mesh']]
+    sub = cockpit(k['id']) if k['id'] in COCKPIT else merged(names); lo, hi = bounds(sub); size = [max(0.08, b-a) for a, b in zip(lo, hi)]; BOUNDS[k['id']] = (lo, hi)
     write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", size, k['kg'])
+for k in KINDS:
+    if 'steering_wheel' in k['slots']: BOUNDS[k['id']] = ((1.17, .98, .21), (1.38, 1.32, .59))      # as a prop it has its own axes
 for k in LIFTS: BOUNDS[k] = bounds(load_mesh(f'pickup_{k}_f.mesh'))      # on the truck it is not the kit from the box
 # wheels: rim + tyre lying on an octagonal prism so it can roll and lie flat
 for w, (R, W) in WHEELS.items():
@@ -322,6 +333,9 @@ ENGINE_AT = dict(engine=(.06,.64,0.), head=(.06,.85,0.), intake=(.05,.94,.10), m
 def of(slot):
     """(meshes on the truck, where to reach it, measured from the tail?)   '@' = the fitted kind, '#' = frame length, '~' = ending for the lift height"""
     i = slot['id']; ks = [k for k in KINDS if i in k['slots']]; side = i[-1]
+    if i in ('dash', 'steering_column', 'steering_wheel'): return '', {'dash': (1.0, 1.06, -.10), 'steering_column': (1.12, 1.02, .40), 'steering_wheel': (1.28, 1.15, .40)}[i], False
+    if i == 'headliner': return ' '.join(f'pickup_headliner_{m}_{c}' for m in ('soft', 'quilt') for c in ('single', 'ext', 'crew', 'suv2', 'suv4', 'suvx')), (1.55, 1.69, 0.), False
+    if i == 'rack': return 'pickup_rack_u', (.17, .33, 0.), False
     if i.startswith('wheel') or i.startswith('pads'): b = of(next(s for s in SLOTS if s['id'] == 'brake_'+i[-2:])); return '', b[1], b[2]
     if i in ('cams', 'oil_filter', 'air_filter', 'inj_pump'): return '', ENGINE_AT[i], False
     if i.startswith('hub'): m = [f'{a}_{side}' for a in ('arm_low','arm_up','knuckle','tierod')]
@@ -371,6 +385,9 @@ def kumo_tables():
         if i == 'cams': return ['head_224p']
         if i in ('skirts', 'roof'): return [('roof_rack_' if i == 'roof' else 'skirts_')+b]
         if i == 'wing': return ['wing_roof'] if b == 'wagon' else [] if b == 'ute' else ['wing_lip_'+b, 'wing_tall_'+b]
+        if i == 'headliner': return [f'headliner_soft_{b}', f'headliner_quilt_{b}']
+        if i == 'trim': return ['trim_wood']
+        if i == 'pa': return ['pa_horn']
         if i == 'topper': return ['topper_ute'] if b == 'ute' else []
         if i == 'chrome': return [f'chrome_FL_{b}']
         if i == 'oil_filter': return ['oilfilter_4']
@@ -389,7 +406,7 @@ def kumo_tables():
     return ['array<bool> KU_HAS = {'+', '.join('true' if s['id'] in T else 'false' for s in SLOTS)+'};', 'array<string> KU_TITLE = '+q(k['title'] for k in K)+';', 'array<string> KU_OFF = '+q(' '.join(k['off']) for k in K)+';', 'array<string> KU_ON = '+q(' '.join(k['on']) for k in K)+';', 'array<string> KU_RIDE = '+q(k['ride'] for k in K)+';', 'array<string> KU_USE = '+q(k['use'] for k in K)+';',
         'array<int> KU_REACH = {'+', '.join(str(REACH[k['reach']]) for k in K)+'};', 'array<bool> KU_OPT = {'+', '.join('true' if k['opt'] else 'false' for k in K)+'};', 'array<string> KU_MESH = '+q(mesh)+';', 'array<vector3> KU_LO = {'+', '.join(v(a) for a, _ in box)+'};', 'array<vector3> KU_SIZE = {'+', '.join(v(a) for _, a in box)+'};',
         'array<vector3> KE_LO = {'+', '.join(v(LOOSE[k['id']][0] if k['id'] in LOOSE else B0(k)[0]) for k in KINDS)+'};      // an engine and what is on it when it is not in the car: the Kumo\'s are turned then', 'array<vector3> KE_SIZE = {'+', '.join(v(tuple(b-a for a, b in zip(*LOOSE[k['id']])) if k['id'] in LOOSE else B0(k)[1]) for k in KINDS)+'};']
-PAINTED = {'cab', 'hood', 'trunk', 'nose', 'fender_L', 'fender_R', 'bumper_front', 'bumper_rear', 'mirror_L', 'mirror_R', 'skirts', 'wing', 'topper', *('door_'+c for c, _ in KU.CORNERS)}
+PAINTED = {'cab', 'hood', 'trunk', 'nose', 'fender_L', 'fender_R', 'bumper_front', 'bumper_rear', 'mirror_L', 'mirror_R', 'skirts', 'wing', 'topper', 'headliner', *('door_'+c for c, _ in KU.CORNERS)}
 S = ['// Generated by rigit/tools/truck/export.py from catalogue.py: every place on the truck and every part that fits there.',
      '// Positions are in the truck file: x to the back from the front axle, y up from the ground, z to the left; SL_TAIL ones are measured from the tail.',
      'array<string> GROUPS = '+q(GROUPS)+';',

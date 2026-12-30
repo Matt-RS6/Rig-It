@@ -7,7 +7,7 @@ OWN = ('shell', 'trunk', 'door_', 'panel_', 'headliner', 'carpet')              
 def main(body_name):
     import bpy
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
-    import body as B, cabin, power, looks, export as X, model as T
+    import body as B, cabin, power, looks, extras, export as X, model as T
     from dims import PALETTE
     from mathutils import Vector as V
     from PIL import Image
@@ -54,6 +54,8 @@ def main(body_name):
         for p, (q, m) in looks.REMAP.items(): out(p, P[q], remap=m)
     P.clear(); looks.build()
     for p, obs in P.items(): out(p, obs, rim if p.startswith('rim') else None)
+    P.clear(); extras.build()
+    for p, obs in P.items(): out(p, obs)
     P.clear()
     if body_name == 'sedan':
         for p, obs in power.build().items(): out(p, obs)

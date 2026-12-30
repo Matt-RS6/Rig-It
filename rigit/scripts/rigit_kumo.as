@@ -72,14 +72,23 @@ array<vector3> kumoBerths(bool gate) { array<vector3> o = {vector3(3.38f, 0, -0.
 /// Front-wheel drive: both shafts have to be there. "" if all is well
 string kumoProblem(const Rig@ r)
 {
-    if (!r.has(S_RACK)) return "No steering rack"; if (!r.has(S_CV[0]) || !r.has(S_CV[1])) return "No axle shaft";
-    int c = slotOf("steering_column"), w = slotOf("steering_wheel"); if (!r.has(c)) return "No steering column"; if (!r.has(w)) return "No steering wheel"; return "";
+    if (!r.has(S_CV[0]) || !r.has(S_CV[1])) return "No axle shaft"; return "";
+}
+/// Both makes: can it be steered?
+string steerProblem(const Rig@ r)
+{
+    if (!r.has(S_RACK)) return "No steering rack"; int c = slotOf("steering_column"), w = slotOf("steering_wheel"); if (!r.has(c)) return "No steering column"; if (!r.has(w)) return "No steering wheel"; return "";
+}
+/// The inside of a door is reached with that door open, everything else in the front through either one
+string panelWay(Rig@ r, BeamClass@ t, int s, bool front)
+{
+    string id = SL_ID[s]; if (id.findFirst("panel_") != 0) return front ? "" : "open a front door first"; string d = "door_" + id.substr(6); if (panelNo(d) >= 2 && !fourDoors(r.kind[S_CAB]) && id.substr(6, 1) == "R") return front ? "" : "open a door first"; if (!r.has(slotOf(d))) return "it goes on the door"; return panelOpen(t, d) ? "" : "open that door first";
 }
 /// Has the car a way in for the seats, the dashboard and the rest of the inside? "" if so
 string kumoWayIn(Rig@ r, BeamClass@ t, int s)
 {
     bool front = panelClear(t, "door_FL") || panelClear(t, "door_FR"), rear = fourDoors(r.kind[S_CAB]) && (panelClear(t, "door_RL") || panelClear(t, "door_RR")); string id = SL_ID[s];
-    if (id.findFirst("panel_") == 0) { string d = "door_" + id.substr(6); if (panelNo(d) >= 2 && !fourDoors(r.kind[S_CAB]) && id.substr(6, 1) == "R") return front ? "" : "open a door first"; if (!r.has(slotOf(d))) return "it goes on the door"; return panelOpen(t, d) ? "" : "open that door first"; }
+    if (id.findFirst("panel_") == 0) return panelWay(r, t, s, front);
     if (s == S_SEAT2) return rear || (!fourDoors(r.kind[S_CAB]) && front) ? "" : fourDoors(r.kind[S_CAB]) ? "open a rear door first" : "open a door first";
     return front ? "" : "open a front door first";
 }
