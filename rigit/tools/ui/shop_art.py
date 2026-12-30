@@ -90,7 +90,7 @@ if 'layers' not in sys.argv:            # 'layers' as an argument redoes only th
         o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN or k in ('compressor', 'drain_pan', 'radio') else 'rigit_item_%s.mesh') % k)) if k not in WORK else load(os.path.join(IT, f'rigit_{WORK[k]}.mesh'))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
-        if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)
+        if k.startswith('nose') or k in ('radiator', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)
         if k == 'hatch': d = (1.4, -.9, .6)
         if k in ('dash_u', 'gauges', 'nav', 'cb', 'mirror_uL', 'mirror_uR', 'stickers', 'trim_wood', 'trim_silver', 'trim_black'): d = (1.4, -.7, .6)      # these look back at the driver
         if k.startswith('manifold_') and k.endswith('_s'): d = (-1.0, 1.25, .75)                # headers: the pipes, not the flange

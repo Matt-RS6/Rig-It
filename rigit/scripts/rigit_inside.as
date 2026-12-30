@@ -147,7 +147,7 @@ const array<color>  DYE_COL  = {TRIM_STOCK, color(.13f,.13f,.14f,1), color(.48f,
 const float DYE_COST = 45.f; const int DYE = 100;                                    // cans of dye are numbered from here
 bool isCloth(string k) { return k.findFirst("cloth") >= 0 || k == "rear_captain"; }
 /// The second tone: pleats a shade darker, cloth a shade lighter
-color toneOf(string k, color c) { float f = isCloth(k) ? 0.30f : -0.28f; return f > 0.f ? color(lerp(c.r, 0.80f, f), lerp(c.g, 0.79f, f), lerp(c.b, 0.76f, f), 1) : color(c.r * (1.f + f), c.g * (1.f + f), c.b * (1.f + f), 1); }
+color toneOf(string k, color c) { float f = isCloth(k) ? 0.30f : k.findFirst("leather") >= 0 ? -0.12f : -0.28f; return f > 0.f ? color(lerp(c.r, 0.80f, f), lerp(c.g, 0.79f, f), lerp(c.b, 0.76f, f), 1) : color(c.r * (1.f + f), c.g * (1.f + f), c.b * (1.f + f), 1); }
 color coverOf(string k, color trim) { return k == "sleeper" ? color(.74f, .72f, .66f, 1) : trim; }
 color secondOf(string k, color trim) { return k == "sleeper" ? trim : toneOf(k, trim); }
 bool insideKind(string k) { int i = kindOf(k); return i >= 0 && SL_INSIDE[KD_FIT[i][0]]; }

@@ -11040,9 +11040,6 @@ ns_0R, ns_0L, ns_1R, 0.0872, 0.8050, f
 ns_0R, ns_0L, ns_1R, 0.0872, 0.5690, r
 ns_0L, ns_1L, ns_0R, 0.8050, 0.0872, f
 ns_0L, ns_1L, ns_0R, 0.5690, 0.0872, l
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose.mesh
-forset names ns_0R ns_0L ns_1R ns_1L
 submesh
 texcoords
 ns_0L, 0, 0
@@ -11098,9 +11095,6 @@ ns_0R, ns_0L, ns_1R, 0.0872, 0.8050, f
 ns_0R, ns_0L, ns_1R, 0.0872, 0.5690, r
 ns_0L, ns_1L, ns_0R, 0.8050, 0.0872, f
 ns_0L, ns_1L, ns_0R, 0.5690, 0.0872, l
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose.mesh
-forset names ns_0R ns_0L ns_1R ns_1L
 submesh
 texcoords
 ns_0L, 0, 0
@@ -11156,9 +11150,6 @@ ns_0R, ns_0L, ns_1R, 0.0872, 0.8050, f
 ns_0R, ns_0L, ns_1R, 0.0872, 0.5690, r
 ns_0L, ns_1L, ns_0R, 0.8050, 0.0872, f
 ns_0L, ns_1L, ns_0R, 0.5690, 0.0872, l
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose.mesh
-forset names ns_0R ns_0L ns_1R ns_1L
 submesh
 texcoords
 ns_0L, 0, 0
@@ -11214,9 +11205,6 @@ ns_0R, ns_0L, ns_1R, 0.0872, 0.8050, f
 ns_0R, ns_0L, ns_1R, 0.0872, 0.5690, r
 ns_0L, ns_1L, ns_0R, 0.8050, 0.0872, f
 ns_0L, ns_1L, ns_0R, 0.5690, 0.0872, l
-flexbodies
-fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose.mesh
-forset names ns_0R ns_0L ns_1R ns_1L
 submesh
 texcoords
 ns_0L, 0, 0
@@ -11226,6 +11214,36 @@ ns_1R, 0, 0
 cab
 ns_0R, ns_0L, ns_1L, c
 ns_0R, ns_1L, ns_1R, c
+end_section
+
+section -1 nose.nose
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose.mesh
+forset names ns_0R ns_0L ns_1R ns_1L
+end_section
+
+section -1 nose.nose_x
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose_x.mesh
+forset names ns_0R ns_0L ns_1R ns_1L
+end_section
+
+section -1 nose.nose_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose_s.mesh
+forset names ns_0R ns_0L ns_1R ns_1L
+end_section
+
+section -1 nose.nose_r
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose_r.mesh
+forset names ns_0R ns_0L ns_1R ns_1L
+end_section
+
+section -1 nose.nose_q
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_nose_q.mesh
+forset names ns_0R ns_0L ns_1R ns_1L
 end_section
 
 section -1 fender_R&f0
@@ -35242,7 +35260,7 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.457400, 0, 0, 0, pickup_rack_
 forset names fr_RKR fr_RKL fr_LFR fr_LFL fr_LRR fr_LRL
 end_section
 
-section -1 seat&!seat_cloth&!seat_bucket&!seat_bucket_cloth
+section -1 seat&!seat_cloth&!seat_bucket&!seat_bucket_cloth&!seat_leather
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
@@ -35266,6 +35284,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
 end_section
 
+section -1 seat&seat_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
 section -1 cab_ext&seat_rear&seat_jump
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_seat_jump.mesh
@@ -35281,6 +35305,12 @@ end_section
 section -1 cab_crew&seat_rear&rear_bench_cloth
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
+end_section
+
+section -1 cab_crew&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_leather.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L
 end_section
 
@@ -35338,6 +35368,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 
+section -1 cab_suv4&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
 section -1 cab_suv4&seat_rear&rear_captain
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_captain.mesh
@@ -35371,6 +35407,12 @@ end_section
 section -1 cab_suvx&seat_rear&rear_bench_cloth
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_suvx&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_rear_bench_leather.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 
@@ -35416,6 +35458,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 
+section -1 cab_van_panel&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_bench_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
 section -1 cab_van_panel&seat_rear&rear_captain
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_captain.mesh
@@ -35455,6 +35503,12 @@ end_section
 section -1 cab_van_panelx&seat_rear&rear_bench_cloth
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_van_panelx&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_bench_leather.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 
@@ -35500,6 +35554,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 
+section -1 cab_van_pass&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_bench_leather.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
 section -1 cab_van_pass&seat_rear&rear_captain
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_captain.mesh
@@ -35539,6 +35599,12 @@ end_section
 section -1 cab_van_passx&seat_rear&rear_bench_cloth
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_bench_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
+end_section
+
+section -1 cab_van_passx&seat_rear&rear_bench_leather
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.454545, 0.500000, -0.075000, 0, 0, 0, pickup_rear_bench_leather.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_R0R cb_R0L cb_R1R cb_R1L cb_TRR cb_TRL cb_TWR cb_TWL
 end_section
 

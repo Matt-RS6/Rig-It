@@ -111,15 +111,16 @@ kind('cab_van_panel',  'Panel van body',               'cab', 520, 2900, units=2
 kind('cab_van_panelx', 'Panel van body, extended',     'cab', 580, 3400, units=3)
 kind('cab_van_pass',   'Passenger van body',           'cab', 570, 3300, units=2)
 kind('cab_van_passx',  'Passenger van body, extended', 'cab', 640, 3900, units=3)
-kind('seat', 'Bench seat, vinyl', 'seat', 24, 90); kind('seat_cloth', 'Bench seat, cloth', 'seat', 27, 160); kind('seat_bucket', 'Bucket seats, vinyl', 'seat', 34, 240); kind('seat_bucket_cloth', 'Bucket seats, cloth', 'seat', 36, 310)
-kind('rear_bench', 'Rear bench, vinyl', 'seat_rear', 26, 110); kind('rear_bench_cloth', 'Rear bench, cloth', 'seat_rear', 29, 180); kind('rear_captain', 'Captain chairs, cloth', 'seat_rear', 38, 340)
+kind('seat', 'Bench seat, vinyl', 'seat', 24, 90); kind('seat_cloth', 'Bench seat, cloth', 'seat', 27, 160); kind('seat_bucket', 'Bucket seats, vinyl', 'seat', 34, 240); kind('seat_bucket_cloth', 'Bucket seats, cloth', 'seat', 36, 310); kind('seat_leather', 'Bucket seats, leather', 'seat', 38, 690)
+kind('rear_bench', 'Rear bench, vinyl', 'seat_rear', 26, 110); kind('rear_bench_cloth', 'Rear bench, cloth', 'seat_rear', 29, 180); kind('rear_bench_leather', 'Rear bench, leather', 'seat_rear', 31, 420); kind('rear_captain', 'Captain chairs, cloth', 'seat_rear', 38, 340)
 kind('bench_narrow', 'Narrow bench, vinyl', 'seat_rear seat_third', 19, 95); kind('bench_narrow_cloth', 'Narrow bench, cloth', 'seat_rear seat_third', 21, 150); kind('seat_jump', 'Jump seat', 'seat_rear', 14, 60)
 kind('sleeper', 'Fold-down bed', 'sleeper', 32, 260)
 for d, t in (('FL','Left door'),('FR','Right door'),('RL','Rear left door'),('RR','Rear right door')): kind('door_'+d, t, 'door_'+d, 28, 210, needs=ANY_CAB+' '+ANY_SUV if d[0] == 'F' else ' '.join(FOUR_DOORS))
 kind('door_FL_van', 'Van left door', 'door_FL', 32, 230, needs=ANY_VAN); kind('door_FR_van', 'Van right door', 'door_FR', 32, 230, needs=ANY_VAN)
 kind('door_RR_vanp', 'Van side door, no window', 'door_RR', 38, 260, needs=ANY_VAN); kind('door_RR_van', 'Van side door with window', 'door_RR', 40, 290, needs=ANY_VAN)
 kind('door_BL_van', 'Van back door, left', 'door_BL', 26, 220, needs=ANY_VAN); kind('door_BR_van', 'Van back door, right', 'door_BR', 26, 220, needs=ANY_VAN)
-kind('hatch', 'Rear hatch', 'hatch', 36, 280, needs=ANY_SUV); kind('hood', 'Hood', 'hood', 22, 180); kind('nose', 'Grille and headlights', 'nose', 20, 190)
+kind('hatch', 'Rear hatch', 'hatch', 36, 280, needs=ANY_SUV); kind('hood', 'Hood', 'hood', 22, 180); kind('nose', 'Grille and headlights', 'nose', 20, 190); kind('nose_x', 'Chrome front', 'nose', 21, 340); kind('nose_s', 'Blackout front', 'nose', 20, 310)
+kind('nose_r', 'Round headlight front', 'nose', 20, 360); kind('nose_q', 'Quad headlight front', 'nose', 21, 390)
 kind('fender_L', 'Left fender', 'fender_L', 14, 120); kind('fender_R', 'Right fender', 'fender_R', 14, 120)
 kind('flare_front', 'Wide front fender flare', 'flare_FR flare_FL', 6, 140, 'flare_FL'); kind('flare_rear', 'Wide rear fender flare', 'flare_RR flare_RL', 6, 140, 'flare_RL', needs=PLAIN_BED+' bed_tow '+ANY_SUV+' '+ANY_VAN)
 kind('bumper_front', 'Front bumper', 'bumper_front', 20, 110); kind('bumper_rear', 'Rear bumper', 'bumper_rear', 20, 110)
@@ -189,11 +190,11 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     flare_front='Covers wide wheels. Bolts to a front fender, that wheel off.', flare_rear='Covers wide wheels. For pickup beds, SUV and van bodies.', bed_step_short='Narrow box, round fenders, a step on each side.', bed_step_long='Narrow box, round fenders, a step on each side.', bed_step_xlong='Narrow box, round fenders. Needs at least the Long frame.', tailgate_step='For step side beds.',
     lift_2='Spacers and blocks. Clears 33-inch tires.', lift_4='Drop brackets, blocks, long springs. Clears 35-inch tires.', lift_6='Drop brackets, new leaf springs, long shocks. A climb to get in.',
     wheel_wide='Deep dish, stock height. Sticks out of the fenders, wide flares or a step side bed cover it.', wheel_33='A bit taller than stock. Without a 2-inch lift it rubs on hard bumps.', wheel_35='The big one. Without a 4-inch lift it rubs on hard bumps, and it sticks out unless wide flares cover it.',
-    seat="Wipes clean. You can't drive without a seat.", seat_cloth='Softer, with headrests. Warm in winter.', seat_bucket='Two seats and a console with cup holders.', seat_bucket_cloth='Two seats that hold you in the corners, and a console.',
+    seat="Wipes clean. You can't drive without a seat.", seat_cloth='Softer, with headrests. Warm in winter.', seat_bucket='Two seats and a console with cup holders.', seat_bucket_cloth='Two seats that hold you in the corners, and a console.', seat_leather='Sewn pleats, side bolsters, headrests, wood on the console. Takes dye like the others.', rear_bench_leather='The back row to match the leather buckets.',
     rear_bench='Second row for crew cabs, four-door SUVs and vans.', rear_bench_cloth='Second row for crew cabs, four-door SUVs and vans, with headrests.', rear_captain='Two armchairs for the second row.',
     bench_narrow='Fits between the wheel wells: two-door SUV, or the third row of a long SUV or a van.', bench_narrow_cloth='Fits between the wheel wells, with headrests: two-door SUV, or a third row.', seat_jump='For the space behind the seat of an extended cab.',
     sleeper='Folds down over the wheel well of an SUV or van. The rear seats have to be out.', hatch='Lifts up under the roof. For SUV bodies.', door_FL='Shell, glass and mirror, ready to hang.', door_FR='Shell, glass and mirror, ready to hang.', door_RL='For crew cabs and four-door SUVs.', door_RR='For crew cabs and four-door SUVs.',
-    hood='One piece, no scoops.', nose='Grille, headlights and turn signals in one piece.', fender_L='Bolts on beside the hood, inner liner included.', fender_R='Bolts on beside the hood, inner liner included.',
+    hood='One piece, no scoops.', nose='Grille, headlights and turn signals in one piece.', nose_x='Bright grille with a frame, clear turn signals.', nose_s='Black grille, headlights set in black.', nose_r='One round lamp on each side, in the color of the truck.', nose_q='Two small round lamps on each side, upright grille.', fender_L='Bolts on beside the hood, inner liner included.', fender_R='Bolts on beside the hood, inner liner included.',
     bumper_front='Chromed steel.', bumper_rear='Chromed steel, bolts to the frame rails.', bed_short='Fits every frame. Handy in town.', bed_long='The stock bed.', bed_xlong='For long loads. Needs at least the Long frame.',
     bed_flat='Open deck with a headboard.', bed_tow='Lifts a dead truck by one end and tows it.', bed_fifth='Kingpin plate for gooseneck trailers.', tailgate='For pickup beds.',
     engine_i4='What it left the factory with. Bare block.', engine_v6s='Six small cylinders. Smooth, light, and happy to rev. Bare block.', engine_v6='Smoother and stronger than the four, lighter than the V8. Bare block.', engine_v8='Much more pull, for towing and heavy loads. Bare block.',
@@ -229,11 +230,11 @@ def FAMILY(engine):
     f = FAM(engine[7:]); return dict(head='head_'+f, intake='intake_'+f, manifold='manifold_'+f, starter='starter', cams='cams_'+f, **(dict(inj_pump='inj_pump_'+f) if f[0] == 'd' else {}))
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
 # what a body has room for behind the front seat; the first one is what it came with, '-' stands for: empty
-ROOM = dict(cab_ext=dict(seat_rear='seat_jump'), cab_crew=dict(seat_rear='rear_bench rear_bench_cloth rear_captain'),
+ROOM = dict(cab_ext=dict(seat_rear='seat_jump'), cab_crew=dict(seat_rear='rear_bench rear_bench_cloth rear_bench_leather rear_captain'),
     cab_suv2=dict(hatch='hatch', seat_rear='bench_narrow bench_narrow_cloth', sleeper='- sleeper'),
-    cab_suv4=dict(hatch='hatch', seat_rear='rear_bench rear_bench_cloth rear_captain', sleeper='- sleeper'),
-    cab_suvx=dict(hatch='hatch', seat_rear='rear_bench rear_bench_cloth rear_captain', seat_third='bench_narrow bench_narrow_cloth', sleeper='- sleeper'),
-    **{'cab_'+v: dict(seat_rear=q+'rear_bench rear_bench_cloth rear_captain', seat_third=q+'bench_narrow bench_narrow_cloth', sleeper='- sleeper') for v in VANS for q in ('' if 'pass' in v else '- ',)})
+    cab_suv4=dict(hatch='hatch', seat_rear='rear_bench rear_bench_cloth rear_bench_leather rear_captain', sleeper='- sleeper'),
+    cab_suvx=dict(hatch='hatch', seat_rear='rear_bench rear_bench_cloth rear_bench_leather rear_captain', seat_third='bench_narrow bench_narrow_cloth', sleeper='- sleeper'),
+    **{'cab_'+v: dict(seat_rear=q+'rear_bench rear_bench_cloth rear_bench_leather rear_captain', seat_third=q+'bench_narrow bench_narrow_cloth', sleeper='- sleeper') for v in VANS for q in ('' if 'pass' in v else '- ',)})
 INSIDE = ('seat_rear', 'seat_third', 'sleeper', 'hatch')
 # where those seats stand in each body: (x, z) added to the model, see interior.py
 PLACE = {('cab_suv2','seat_rear'): (AX(0)-.60, .70), ('cab_suvx','seat_third'): (AX(3)-.58, .70),

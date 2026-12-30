@@ -218,7 +218,9 @@ def nose_shape(s):
     s.quad('ns_0R','ns_0L','ns_1L','ns_1R')
     lamp(s, 'flares', 'ns_0R','ns_0L','ns_1R', True, .0872, .805, 'f'); lamp(s, 'flares', 'ns_0R','ns_0L','ns_1R', True, .0872, .569, 'r')
     lamp(s, 'flares', 'ns_0L','ns_0R','ns_1L', False, .0872, .805, 'f'); lamp(s, 'flares', 'ns_0L','ns_0R','ns_1L', False, .0872, .569, 'l')
-for _ in part('nose', N, 24, 'panel', only=('A0','A1'), g='light', meshes=('nose',), shape=nose_shape): pass
+for _ in part('nose', N, 24, 'panel', only=('A0','A1'), g='light', shape=nose_shape): pass
+for k in KINDS:
+    if 'nose' in k['slots']: section('nose.'+k['id']).body(k['id'], list(N))
 for sd, g in SIDE:
     f = {f'f{sd}_{k}': (x, y, z*g) for k, x, y, z in (('F0',-.72,.50,.90),('F1',-.72,1.05,.90),('R0',.66,.50,.92),('R1',.66,1.12,.90),('T',0,.90,.93))}
     def shape(s, a=f'f{sd}_'): s.quad(a+'F0', a+'R0', a+'R1', a+'F1')
@@ -303,7 +305,7 @@ for c in (*CABS, *SUVS):
     for m in ('soft','quilt'): section(f'headliner_{m}&cab_{c}').body(f'headliner_{m}_{c}', CB+[f'cb_TF{sd}' for sd in 'RL']+[f"cb_{'TR' if c in CABS else 'TW'}{sd}" for sd in 'RL'])
 for c, L, q in LIFT: section(f'rack&{c}').body('rack_u', [f'fr_{k}{sd}' for k in ('RK','LF','LR') for sd in 'RL'], dy=-L)
 for k in KINDS:                                            # seats, bed and hatch hang in the cage of the cab
-    if 'seat' in k['slots']: section('seat&'+('!seat_cloth&!seat_bucket&!seat_bucket_cloth' if k['id'] == 'seat' else k['id'])).body(k['id'], CB)
+    if 'seat' in k['slots']: section('seat&'+('!seat_cloth&!seat_bucket&!seat_bucket_cloth&!seat_leather' if k['id'] == 'seat' else k['id'])).body(k['id'], CB)
 for c, room in ROOM.items():
     f = {**SUVS, **VANS}.get(c[4:]); wide = CB if f is None else CB+[f'cb_{a}{sd}' for a in ('TR','TW') for sd in 'RL']
     for sl, ks in room.items():
