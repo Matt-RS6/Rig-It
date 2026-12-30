@@ -1,7 +1,7 @@
 """The Kumo's interior. build('cloth' | 'leather' | 'bench') adds the parts to body.parts. This is the cloth one: gray, plain, honest."""
 import math
 import body as B, model as T
-from body import Soup, V, grid, mir, frange, lerp, Col, BK, CH, ST, LM, RD, AM, belt, rail, side_y, D0, D1, D2, WIN, G
+from body import Soup, V, grid, mir, frange, lerp, Col, BK, CH, ST, LM, RD, AM, belt, side_y, D0, D1, D2
 from shape import curve
 T.MATS.update(cloth=(.235,.225,.205), cloth_dark=(.130,.128,.122), trim=(.165,.160,.150), trim_dark=(.045,.046,.048), carpet=(.075,.074,.072), headliner=(.42,.41,.385), dial=(.012,.012,.014), needle=(.75,.16,.03), white=(.75,.75,.72), lcd=(.10,.20,.16), wood_trim=(.20,.085,.030))
 CL, CD, TR, TD, CA, HL, DI, NE, WT, LC = 'cloth', 'cloth_dark', 'trim', 'trim_dark', 'carpet', 'headliner', 'dial', 'needle', 'white', 'lcd'
@@ -18,10 +18,12 @@ def rbox(s, c, h, m, p=.45, n=16, axis=0, taper=1., face=None):
 def disc(s, c, n, r, m, k=20, lift=0.): n = V(n).normalized(); a = V((0,1,0)); b = n.cross(a).normalized(); c = V(c)+n*lift; s.add([c+a*math.cos(t)*r+b*math.sin(t)*r for t in (2*math.pi*i/k for i in range(k))], [tuple(range(k))], m); return s
 
 # ---------------------------------------------------------------- dash
-PROF = [(.715,.968), (.80,.975), (.90,.968), (.985,.945), (1.030,.915), (1.040,.885), (1.028,.850), (1.000,.800), (.985,.735), (.975,.660), (.940,.600), (.860,.560)]
+PROF = [(.715,.968), (.80,.975), (.90,.968), (.985,.936), (1.030,.908), (1.040,.885), (1.028,.850), (1.000,.800), (.985,.735), (.975,.660), (.940,.600), (.860,.560)]
 def hump(y): return math.exp(-(abs(y-YD_)/.200)**8)
 def dash_p(y, i):
-    x, z = PROF[i]; h = hump(y); k = (0, .10, .50, 1, 1.25, 1.1, .3, 0, 0, 0, 0, 0)[i]; e = max(0, (abs(y)-.55)/.17)**2; return (x+h*k*.030-e*.035, y, z+h*k*.036-(.012*e if i < 6 else 0)-(.012*(abs(y)/.7)**2 if i < 2 else 0))
+    x, z = PROF[i]
+    if i < 3: x = lerp(B.cowl_x(y)+.115, .900, (0, .5, 1)[i]); z = (.945, .957, .955)[i]
+    h = hump(y); k = (0, .10, .50, 1, 1.25, 1.1, .3, 0, 0, 0, 0, 0)[i]; e = max(0, (abs(y)-.55)/.17)**2; return (x+h*k*.030-e*.035, y, z+h*k*.036-(.012*e if i < 6 else 0)-(.012*(abs(y)/.7)**2 if i < 2 else 0))
 def dash():
     Y = [-.722, -.68, -.60, -.555, -.53, -.45, -.36, -.27, -.19, -.165, -.12, 0, .11, .20, .32, .45, .58, .68, .722]; s = Soup()
     face = lambda i, j: None if j in (4, 5) and 3 <= i <= 7 else TD if j < 7 else TR
@@ -116,8 +118,8 @@ def panel(row, sd, n):
 def ceiling():
     s = Soup(); f = [-1, -.6, -.3, 0, .3, .6, 1]; grid(s, [[tuple(V(B.roof_p(lerp(B.head_x(k)+.02, B.tail_x(k)-.02, t), k*.985))-V((0,0,.026))) for k in f] for t in frange(0, 1, 6)], HL); s.to('headliner', solid=.006, face_dir=(0,0,-1), smooth=True)
     s = Soup()
-    for sd in (-1, 1): p = V(B.roof_p(1.40, sd*.55)); s.beam((1.320, sd*.17, 1.318), (1.320, sd*.45, 1.300), .135, .012, up=(-.30,0,1), m=HL)            # visors, mirror, light
-    s.box((1.55, -.07, 1.372), (1.67, .07, 1.386), WT); c = V((1.190, -.0, 1.262)); rbox(s, c, (.014, .115, .032), BK, axis=0); s.add([(c.x+.0145, y, z+c.z) for y, z in ((-.10,-.024),(.10,-.024),(.10,.024),(-.10,.024))], [(0,1,2,3)], CH); s.tube([c+V((-.012,0,.02)), c+V((-.03,0,.062))], .008, 8, BK); s.to('headliner')
+    for sd in (-1, 1): p = V(B.roof_p(1.40, sd*.55)); s.beam((1.215, sd*.17, 1.330), (1.215, sd*.45, 1.312), .135, .012, up=(-.30,0,1), m=HL)            # visors, mirror, light
+    s.box((1.50, -.07, 1.352), (1.62, .07, 1.366), WT); c = V((1.085, -.0, 1.262)); rbox(s, c, (.014, .115, .032), BK, axis=0); s.add([(c.x+.0145, y, z+c.z) for y, z in ((-.10,-.024),(.10,-.024),(.10,.024),(-.10,.024))], [(0,1,2,3)], CH); s.tube([c+V((-.012,0,.02)), c+V((-.03,0,.062))], .008, 8, BK); s.to('headliner')
     s = Soup(); s.box((.495, -.695, .258), (2.05, .695, .266), CA); grid(s, [[(x, y, z+.006) for y, z in ((-.17,.262), (-.13,.395), (.13,.395), (.17,.262))] for x in (.50, 2.05)], CA); s.box((.492, -.70, .262), (.500, .70, .62), CA); s.add([(.50,-.70,.34), (.50,.70,.34), (.68,.70,.267), (.68,-.70,.267)], [(0,1,2,3)], CA)
     for sd in (-1, 1): s.box((.52, sd*.695, .262), (2.04, sd*.71, .345), TR)
     s.to('carpet')
