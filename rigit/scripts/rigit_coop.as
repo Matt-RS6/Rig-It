@@ -306,7 +306,7 @@ class CoOp : Feature
         for (int i = 0; i < n; i++)
         {
             int m = game.coopFriendMode(i), was = modeWas[i], key = game.coopFriendCar(i); if (key == 0) key = carWas[i]; else carWas[i] = key; modeWas[i] = m; if (m == was) continue; int side = m == 1 || was == 1 ? 0 : m == 2 || m == 4 || was == 2 || was == 4 ? 1 : -1; CoCar@ c = car(key); BeamClass@ t = carOf(key); if (side < 0 || @c == null || @t == null) continue;
-            Rig@ r = rigOfKey(key); int p = PN_DOOR + side; if (!r.has(PN_SLOT[p]) || r.gapTo[p] > 0.5f) continue; Swing w; w.key = key; w.p = p; swings.insertLast(w); r.gapTo[p] = 1.f; c.open = openText(r); play(panelSound(r, p, false), fromTruck(t, handleOf(r, p)), 0.8f);
+            Rig@ r = rigOfKey(key); int p = PN_DOOR + side; if (!r.has(pnSlot(r, p)) || r.gapTo[p] > 0.5f) continue; Swing w; w.key = key; w.p = p; swings.insertLast(w); r.gapTo[p] = 1.f; c.open = openText(r); play(panelSound(r, p, false), fromTruck(t, handleOf(r, p)), 0.8f);
         }
         for (int i = int(swings.length()) - 1; i >= 0; i--) { Swing@ w = swings[i]; w.left -= dt; if (w.left > 0.f) continue; swings.removeAt(i); Rig@ r = rigOfKey(w.key); CoCar@ c = car(w.key); if (@r == null || @c == null) continue; r.gapTo[w.p] = 0.f; c.open = openText(r); }
         tDoor -= dt; if (tDoor > 0.f || doorWaits.length() == 0) return; tDoor = 0.7f; for (int i = int(doorWaits.length()) - 1; i >= 0; i--) { int d = parseInt(doorWaits[i].substr(1)); if (game.roomDoorKind(d) == 0) continue; game.setRoomDoor(d, doorWaits[i].substr(0, 1) == "1"); doorWaits.removeAt(i); }

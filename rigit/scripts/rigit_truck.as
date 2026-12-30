@@ -3,6 +3,8 @@
 // Every place a part can go is a slot (rigit_parts_data.as). A Rig remembers which part sits in each slot and in what
 // shape. When that changes, refit() has the engine rebuild the vehicle from its new list of parts, on the spot.
 
+#include "rigit_kumo.as"      // the other vehicle
+
 uint NS = 0;
 array<string> CORNER = {"FR", "FL", "RR", "RL"}, W_NAME = {"front right", "front left", "rear right", "rear left"}, HUB_NODE = {"hR_AI", "hL_AI", "ax_RI", "ax_LI"};
 int slotOf(string id) { return SL_ID.find(id); }
@@ -18,7 +20,7 @@ bool heavyKind(string k) { int i = kindOf(k); return i >= 0 && KD_KG[i] >= 60; }
 string kindTitle(string k) { int i = kindOf(k); return i >= 0 ? KD_TITLE[i] : k; }
 bool fitsSlot(string k, int s) { int i = kindOf(k); return i >= 0 && KD_FIT[i].find(s) >= 0; }
 bool isSuv(string k) { return k.findFirst("cab_suv") == 0; }
-bool fourDoors(string k) { return k == "cab_crew" || k == "cab_suv4" || k == "cab_suvx"; }
+bool fourDoors(string k) { return k == "cab_kumo_sedan" || k == "cab_kumo_wagon" || k == "cab_crew" || k == "cab_suv4" || k == "cab_suvx"; }
 int units(string k) { int i = kindOf(k); return i >= 0 ? KD_UNITS[i] : 0; }
 
 void initParts()
@@ -26,15 +28,18 @@ void initParts()
     if (NS > 0) return;
     NS = SL_ID.length();
     S_CAB = slotOf("cab"); S_SEAT = slotOf("seat"); S_HOOD = slotOf("hood"); S_BED = slotOf("bed"); S_TAILGATE = slotOf("tailgate"); S_ENGINE = slotOf("engine"); S_RADIATOR = slotOf("radiator"); S_BATTERY = slotOf("battery"); S_TANK = slotOf("fuel_tank"); S_TRANS = slotOf("trans"); S_SHAFT = slotOf("driveshaft"); S_DIFF = slotOf("diff"); S_AXLE = slotOf("axle"); S_DOOR_L = slotOf("door_FL"); S_DOOR_R = slotOf("door_FR");
-    initMotor();
+    initMotor(); initKumo();
     S_LIFT = slotOf("lift"); for (int i = 0; i < 4; i++) { S_FLARE.insertLast(slotOf("flare_" + CORNER[i])); S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
     initInside(); initPanels();
-    SL_OFFI.resize(NS); SL_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
+    SL_OFFI.resize(NS); SL_ONI.resize(NS); KU_OFFI.resize(NS); KU_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
     for (uint i = 0; i < NS; i++)
     {
-        array<string>@ a = SL_OFF[i].split(" "), b = SL_ON[i].split(" ");
-        for (uint j = 0; j < a.length(); j++) if (a[j] != "") SL_OFFI[i].insertLast(F_KEY.find(a[j]) >= 0 ? 1000 + F_KEY.find(a[j]) : slotOf(a[j]));
-        for (uint j = 0; j < b.length(); j++) if (b[j] != "") SL_ONI[i].insertLast(slotOf(b[j]));
+        for (int v = 0; v < 2; v++)
+        {
+            array<string>@ a = (v == 0 ? SL_OFF[i] : KU_OFF[i]).split(" "), b = (v == 0 ? SL_ON[i] : KU_ON[i]).split(" "); array<int>@ off = v == 0 ? SL_OFFI[i] : KU_OFFI[i], on_ = v == 0 ? SL_ONI[i] : KU_ONI[i];
+            for (uint j = 0; j < a.length(); j++) if (a[j] != "") off.insertLast(F_KEY.find(a[j]) >= 0 ? 1000 + F_KEY.find(a[j]) : slotOf(a[j]));
+            for (uint j = 0; j < b.length(); j++) if (b[j] != "") on_.insertLast(slotOf(b[j]));
+        }
     }
     for (uint i = 0; i < KD_ID.length(); i++)
     {
@@ -49,7 +54,7 @@ void initParts()
 /// One vehicle: its frame length and what is bolted to it
 class Rig
 {
-    int id = -1; int frame = 1; double odo = 0.0, eKm = 0.0; float dirtShown = -1.f;                                                                 // km: on the truck, and on the engine that is in it
+    int id = -1; int frame = 1; bool loose = false; double odo = 0.0, eKm = 0.0; float dirtShown = -1.f;                                                                 // km: on the truck, and on the engine that is in it
     float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
     // deco: the livery each part was given, see rigit_livery.as
     array<float> psi = {PSI_GOOD, PSI_GOOD, PSI_GOOD, PSI_GOOD};                                                                                 // air in the tires, by corner; see rigit_tires.as
@@ -62,6 +67,7 @@ class Rig
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
     string config() const
     {
+        if (frame == KUMO) { string k = "f4+kumo+"; for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) k += SL_ID[i] + "+" + SL_ID[i] + "." + kind[i] + "+"; return k; }
         string s = "f" + frame + (turboOn(this) ? "+turbo+" : "+");
         for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; if (isWheel(kind[i]) && kind[i] != "wheel") s += SL_ID[i] + "." + kind[i] + "+"; }      // which corner has which wheel
         return s;
@@ -77,11 +83,12 @@ class Rig
     {
         wipe(); int e = cfg.findFirst("="); if (e < 0 && cfg.findFirst("+") < 0) { preset(0); return; }
         array<string>@ a = cfg.substr(e + 1).split("+");
-        for (int f = 0; f < 4; f++) if (a.find("f" + f) >= 0) frame = f;
+        for (int f = 0; f <= KUMO; f++) if (a.find("f" + f) >= 0) frame = f;
         for (uint s = 0; s < NS; s++)
         {
             if (SL_ID[s].findFirst("pads") == 0) { if (a.find("brake_" + SL_ID[s].substr(5)) >= 0) set(s, "pads"); continue; }
             if (a.find(SL_ID[s]) < 0) continue;
+            if (frame == KUMO) { for (uint k = 0; k < a.length(); k++) if (a[k].findFirst(SL_ID[s] + ".") == 0) set(s, a[k].substr(SL_ID[s].length() + 1)); continue; }
             if (S_WHEEL.find(s) >= 0) { set(s, "wheel"); for (uint k = 0; k < a.length(); k++) if (a[k].findFirst(SL_ID[s] + ".") == 0) set(s, a[k].substr(SL_ID[s].length() + 1)); continue; }
             for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && a.find(KD_ID[k]) >= 0 && (!behindSeat(s) || roomFor(kind[S_CAB], s).find(KD_ID[k]) >= 0)) set(s, KD_ID[k]);
         }
@@ -90,11 +97,11 @@ class Rig
     void paintAll(color a, color b) { for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) { c1[i] = a; c2[i] = b; } }
     void dirtMore(float d) { for (uint i = 0; i < NS; i++) if (!SL_INSIDE[i]) dirt[i] = clamp(dirt[i] + d, 0.f, 1.f); }
     void dirtAll(float d) { for (uint i = 0; i < NS; i++) dirt[i] = d; }
-    float tail() const { return 3.94f + 0.48f * frame; }
-    vector3 slotPos(int s) const { vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); p.y -= lift() * SL_DROP[s]; return p; }
-    float lift() const { return liftOf(kind[S_LIFT]); }
-    float rideUp() const { string w = kind[S_WHEEL[2]] != "" ? kind[S_WHEEL[2]] : kind[S_WHEEL[3]]; return lift() + wheelR(w) - TYRE_R; }      // how much higher than stock it stands: the road is this far below 0 in the truck's own frame
-    vector3 bedSize() const { int k = kindOf(kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
+    float tail() const { return frame == KUMO ? KU_TAIL[bodyNo(this)] : 3.94f + 0.48f * frame; }
+    vector3 slotPos(int s) const { if (frame == KUMO) { vector3 a, b; kumoBox(this, s, a, b); return (a + b) * 0.5f; } vector3 p = SL_POS[s]; if (SL_TAIL[s]) p.x += tail(); p.y -= lift() * SL_DROP[s]; return p; }
+    float lift() const { return frame == KUMO ? 0.f : liftOf(kind[S_LIFT]); }
+    float rideUp() const { string w = kind[S_WHEEL[2]] != "" ? kind[S_WHEEL[2]] : kind[S_WHEEL[3]]; return lift() + wheelR(w) - (frame == KUMO ? KUMO_R : TYRE_R); }      // how much higher than stock it stands: the road is this far below 0 in the truck's own frame
+    vector3 bedSize() const { if (frame == KUMO) return isUte(kind[S_CAB]) ? vector3(1.695f, 0.51f, 0.62f) : vector3(0, 0, 0); int k = kindOf(kind[S_BED]); return k < 0 ? vector3(0, 0, 0) : KD_BEDSIZE[k]; }
 }
 array<Rig@> rigs;                                      // every vehicle we know the parts of
 Rig@ rig = null;                                       // the player's own
@@ -125,7 +132,7 @@ float truckYaw(BeamClass@ t) { vector3 d = nodeAt(t, "fr_A5Rd") - nodeAt(t, "fr_
 /// Put a rig into the world, front axle over `at`
 BeamClass@ spawnRigAt(Rig@ r, vector3 at, float yaw)
 {
-    BeamClass@ t = game.spawnRig("rigit_pickup.truck", at, yaw, r.config()); if (@t == null) { game.log("[RigIt] FATAL: no pickup"); return null; }
+    BeamClass@ t = game.spawnRig(isKumo(r) ? KUMO_FILE : U1500_FILE, at, yaw, r.config()); if (@t == null) { game.log("[RigIt] FATAL: no vehicle"); return null; }
     r.id = t.getInstanceId(); if (@r != @rig) rigs.insertLast(r);
     EngineClass@ e = t.getEngine(); if (@e != null && e.isRunning()) e.switchOff();
     @actors = game.getAllTrucks(); applyRig(r, t); return t;
@@ -161,8 +168,9 @@ string startProblem(Rig@ r)
     if (!r.has(S_BATTERY)) return "No battery";
     if (!r.has(S_TANK)) return "No fuel tank";
     if (!r.has(S_TRANS)) return "No transmission";
-    if (!r.has(S_SHAFT)) return "No driveshaft";
-    if (!r.has(S_AXLE) || !r.has(S_DIFF)) return "No differential";
+    if (isKumo(r)) { m = kumoProblem(r); if (m != "") return m; }
+    else if (!r.has(S_SHAFT)) return "No driveshaft";
+    if (!isKumo(r) && (!r.has(S_AXLE) || !r.has(S_DIFF))) return "No differential";
     if (seized(r)) return "The engine has seized, it needs replacing";
     if (fluidIn(r, F_OIL) < 0.4f) return "No oil in the engine";
     return "";
@@ -187,7 +195,8 @@ void applySprings(Rig@ r, BeamClass@ t)
 {
     for (int k = 0; k < 2; k++)
     {
-        string s = k == 0 ? "L" : "R"; float c = r.cond[slotOf("coil_" + s)], l = r.cond[slotOf("leaf_" + s)], d = r.cond[slotOf("shock_" + s)];
+        string s = k == 0 ? "L" : "R"; if (isKumo(r)) { float f = r.cond[slotOf("coil_" + s)], b = r.cond[slotOf("rstrut_" + s)]; t.setSpringCondition("h" + s + "_BL", "fr_ST" + s, 0.75f + 0.25f * f, 0.15f + 0.85f * f); t.setSpringCondition("ax_" + s + "I", "fr_RT" + s, 0.75f + 0.25f * b, 0.15f + 0.85f * b); continue; }
+        float c = r.cond[slotOf("coil_" + s)], l = r.cond[slotOf("leaf_" + s)], d = r.cond[slotOf("shock_" + s)];
         t.setSpringCondition("h" + s + "_BL", "fr_ST" + s, 0.75f + 0.25f * c, 0.15f + 0.85f * c);
         t.setSpringCondition("ax_" + s + "I", "fr_RT" + s, 0.8f + 0.2f * l, 1.f); t.setSpringCondition("ax_" + s + "U", "fr_RT" + s, 1.f, 0.1f + 0.9f * d);
     }
@@ -197,11 +206,11 @@ void paintRig(Rig@ r, BeamClass@ t)
     float sum = 0; t.setTrim(r.trim);
     for (uint s = 0; s < NS; s++)
     {
-        sum += r.dirt[s]; if (!r.has(s) || SL_MESH[s] == "") continue;
-        array<string>@ m = SL_MESH[s].split(" ");
+        sum += r.dirt[s]; if (!r.has(s) || slMesh(r, s) == "") continue;
+        array<string>@ m = slMesh(r, s).split(" ");
         for (uint i = 0; i < m.length(); i++) t.setPartPaint(swap(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame), "~", r.has(S_LIFT) ? "_l" + units(r.kind[S_LIFT]) : "") + ".mesh", r.c1[s], r.c2[s], r.dirt[s] * (SL_INSIDE[s] ? 0.2f : 1.f));
     }
-    t.setPartPaint("pickup_frame_" + r.frame + ".mesh", STOCK1, STOCK2, sum / NS); r.dirtShown = r.dirt[S_CAB];
+    if (!isKumo(r)) t.setPartPaint("pickup_frame_" + r.frame + ".mesh", STOCK1, STOCK2, sum / NS); r.dirtShown = r.dirt[S_CAB];
 }
 string swap(string s, string what, string by) { int i = s.findFirst(what); return i < 0 ? s : s.substr(0, i) + by + s.substr(i + 1); }
 
@@ -216,9 +225,9 @@ void bumps(BeamClass@ t, Rig@ r, float dt)
     hitSay -= dt; hitT += min(dt, 0.05f); vector3 v = frameVel(t); if (hitOf != t.getInstanceId() || !lastPosOk) { hitOf = t.getInstanceId(); hitV = v; hitT = 0.f; return; }
     if (hitT < 0.08f) return; vector3 d = v - hitV; float hard = d.length(); hitV = v; hitT = 0.f; if (hard < 3.4f || hard > 70.f) return;      // 8 mph gone in the blink of an eye
     vector3 o, x, y, z; frameOf(t, o, x, y, z); float lx = d.dotProduct(x), ly = d.dotProduct(y), lz = d.dotProduct(z), m = clamp((hard - 3.4f) / 16.f, 0.02f, 0.7f);
-    if (abs(ly) > abs(lx) && abs(ly) > abs(lz)) { if (hard < 5.5f) return; hitParts(r, "shock_L shock_R coil_L coil_R leaf_L leaf_R hub_L hub_R", m * 0.7f); }
-    else if (abs(lx) >= abs(lz)) { if (lx > 0.f) { hitParts(r, "bumper_front nose", m * 1.3f); hitParts(r, "hood fender_L fender_R", m * 0.8f); hitParts(r, "radiator", m * 0.35f); if (hard > 11.f) hitParts(r, "engine", m * 0.15f); } else { hitParts(r, "bumper_rear tailgate", m * 1.2f); hitParts(r, "bed", m * 0.5f); } }
-    else hitParts(r, lz > 0.f ? "door_FR door_RR fender_R hub_R" : "door_FL door_RL fender_L hub_L", m);
+    if (abs(ly) > abs(lx) && abs(ly) > abs(lz)) { if (hard < 5.5f) return; hitParts(r, "shock_L shock_R coil_L coil_R leaf_L leaf_R hub_L hub_R rhub_L rhub_R rstrut_L rstrut_R", m * 0.7f); }
+    else if (abs(lx) >= abs(lz)) { if (lx > 0.f) { hitParts(r, "bumper_front nose", m * 1.3f); hitParts(r, "hood fender_L fender_R", m * 0.8f); hitParts(r, "radiator", m * 0.35f); if (hard > 11.f) hitParts(r, "engine", m * 0.15f); } else { hitParts(r, "bumper_rear tailgate trunk", m * 1.2f); hitParts(r, "bed", m * 0.5f); } }
+    else hitParts(r, lz > 0.f ? "door_FR door_RR fender_R hub_R mirror_R" : "door_FL door_RL fender_L hub_L mirror_L", m);
     if (hitSay <= 0.f) { hitSay = 4.f; if (hard > 11.f) bad("That one's going to cost you"); else if (hard > 6.f) say("Something bent. A shop can look it over"); saveSoon(); }
 }
 void wearTruck(BeamClass@ t, float dt)
@@ -242,7 +251,7 @@ void wearTruck(BeamClass@ t, float dt)
     for (uint i = 0; i < NS; i++)
     {
         r.dirt[i] = clamp(r.dirt[i] + km * 0.03f, 0.f, 1.f);
-        if (r.has(i) && (SL_ID[i].findFirst("coil") == 0 || SL_ID[i].findFirst("leaf") == 0 || SL_ID[i].findFirst("shock") == 0)) r.cond[i] = clamp(r.cond[i] - km * 0.0025f, 0.f, 1.f);
+        if (r.has(i) && (SL_ID[i].findFirst("coil") == 0 || SL_ID[i].findFirst("leaf") == 0 || SL_ID[i].findFirst("shock") == 0 || SL_ID[i].findFirst("rstrut") == 0)) r.cond[i] = clamp(r.cond[i] - km * 0.0025f, 0.f, 1.f);
     }
     shownTimer -= dt;
     if (shownTimer <= 0.f)
@@ -283,7 +292,7 @@ int cornerOf(int s) { return CORNER.find(SL_ID[s].substr(SL_ID[s].length() - 2))
 /// Anything else that keeps this part from coming off, "" if nothing does
 string offProblem(Rig@ r, BeamClass@ t, int s)
 {
-    if (SL_INSIDE[s]) { string w = wayIn(r, t, s); if (w != "") return w; }
+    if (s == S_CAB && isKumo(r)) return "it is the car"; if (SL_INSIDE[s]) { string w = wayIn(r, t, s); if (w != "") return w; }
     if ((s == S_BED && loadCount(t) > 0) || (s == S_CAB && holdCount(t) > 0)) return "empty it first";
     string q = bodyOff(r, t, s); if (q != "") return q;
     return "";
@@ -291,12 +300,12 @@ string offProblem(Rig@ r, BeamClass@ t, int s)
 /// Anything else that keeps part k from going on here, "" if nothing does
 string onProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
-    if (behindSeat(s)) { string w = insideProblem(r, t, s, k); if (w != "") return w; } else if (s == S_SEAT) { string w = wayIn(r, t, s); if (w != "") return w; }
+    if (behindSeat(s)) { string w = insideProblem(r, t, s, k); if (w != "") return w; } else if (SL_INSIDE[s]) { string w = wayIn(r, t, s); if (w != "") return w; }
     string q = bodyOn(r, s, k); if (q != "") return q;       // cab, bed, doors, fenders and wheels that go together
     return suitsMotor(r.kind[S_ENGINE], k) ? "" : "it doesn't fit the " + lower(kindTitle(r.kind[S_ENGINE]));
 }
 string sideName(int s) { int c = cornerOf(s); if (c >= 0) return W_NAME[c]; string e = SL_ID[s].substr(SL_ID[s].length() - 2); return e == "_L" ? "left" : e == "_R" ? "right" : ""; }
-string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 || KD_FIT[kindOf(r.kind[s])][0] != s ? lower(SL_TITLE[s]) : lower(kindTitle(r.kind[s])); }
+string partName(Rig@ r, int s) { return KD_FIT[kindOf(r.kind[s])].length() > 1 || KD_FIT[kindOf(r.kind[s])][0] != s ? lower(slTitle(r, s)) : lower(kindTitle(r.kind[s])); }
 /// The vehicle you are standing at: your own, or on the test level any of them
 BeamClass@ workTruck()
 {
@@ -311,7 +320,7 @@ BeamClass@ truckHere()
     BeamClass@ t = null; float bd = 1e9f;
     for (uint i = 0; i < actors.length(); i++)
     {
-        BeamClass@ a = actors[i]; if (!isKind(a, "rigit_pickup") || !hasFrame(a)) continue; float far_ = flat(a.getVehiclePosition(), pos), d = far_;
+        BeamClass@ a = actors[i]; if (!isRig(a) || !hasFrame(a)) continue; float far_ = flat(a.getVehiclePosition(), pos), d = far_;
         if (far_ < 9.f) { Rig@ r = rigOf(a); d = offBody(r, a, pos) + 0.7f * offBody(r, a, pos + fwd * 1.3f); }
         if (a.getInstanceId() == hereId) d -= 0.2f; if (d < bd) { bd = d; @t = a; }
     }
@@ -323,7 +332,7 @@ string upper1(string s) { if (s.length() == 0) return s; string c = s.substr(0, 
 /// Shop work: new rails under the same truck
 bool swapFrame(Rig@ r, int n)
 {
-    int u = units(r.kind[S_CAB]) + units(r.kind[S_BED]);
+    if (isKumo(r)) { bad("A Kumo has no frame to change"); return false; } int u = units(r.kind[S_CAB]) + units(r.kind[S_BED]);
     if (u > n) { bad("The " + lower(kindTitle(r.kind[S_CAB])) + " and " + lower(kindTitle(r.kind[S_BED])) + " don't fit on that frame"); return false; }
     if (closedBody(r.kind[S_CAB]) && u != n) { bad("That " + bodyWord(r.kind[S_CAB]) + " only fits the " + lower(FRAME_TITLE[u]) + " frame"); return false; }
     r.frame = n; refit(r, "fr_"); good(FRAME_TITLE[n] + " frame under it"); saveSoon(); return true;

@@ -408,7 +408,7 @@ void adoptTruck()
 {
     if (story) return;
     float bd = 1e9f; BeamClass@ t = null;
-    for (uint i = 0; i < actors.length(); i++) if (isKind(actors[i], "rigit_pickup")) { float d = actors[i].getVehiclePosition().distance(pos); if (d < bd) { bd = d; @t = actors[i]; } }
+    for (uint i = 0; i < actors.length(); i++) if (isRig(actors[i])) { float d = actors[i].getVehiclePosition().distance(pos); if (d < bd) { bd = d; @t = actors[i]; } }
     if (@t == null) return;
     truckId = t.getInstanceId(); @rig = rigOf(t); applyRig(rig, t);
 }

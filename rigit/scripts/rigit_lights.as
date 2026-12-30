@@ -12,7 +12,7 @@ const array<string> DOME = {"OFF", "DOOR", "AUTO"}; int domeMode = 2, domeLamp =
 vector3 domePlace(Rig@ r) { return vector3(1.46f, isVan(r.kind[S_CAB]) ? 1.985f : 1.741f, 0.f); }
 bool cabDoorOpen(Rig@ r)
 {
-    for (int p = PN_DOOR; p < PN_N; p++) { if (p == PN_BED) continue; int s = PN_SLOT[p]; if (s >= 0 && r.has(s) && r.gap[p] > 0.12f) return true; }
+    for (int p = PN_DOOR; p < PN_N; p++) { if (p == PN_BED) continue; int s = pnSlot(r, p); if (s >= 0 && r.has(s) && r.gap[p] > 0.12f) return true; }
     int b = game.getPersonBoarding(); return b >= 2 || !r.has(slotOf("door_FL"));
 }
 void domeFrame(float dt)

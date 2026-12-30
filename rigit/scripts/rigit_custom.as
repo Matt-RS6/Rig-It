@@ -96,7 +96,7 @@ class Custom : Feature
         for (uint i = 0; i < used.length(); i++) used[i] = false; poolWas = pools; pools.resize(0); keys(); float dark = darkness(); vector3 eye = game.getCameraPosition(); bool roofLamp = false, glowLamp = false; float nearRoof = 60.f, nearGlow = 25.f; int nR = 0, nG = 0;
         for (uint i = 0; i < actors.length(); i++)
         {
-            BeamClass@ t = actors[i]; if (@t == null || t.getNodeCount() < 40 || !isKind(t, "rigit_pickup")) continue; float far_ = flat(t.getPosition(), eye); if (far_ > 260.f || !hasFrame(t)) continue; Rig@ r = rigOf(t); if (@r == null || r.id != t.getInstanceId() || !r.has(S_CAB)) continue;
+            BeamClass@ t = actors[i]; if (@t == null || t.getNodeCount() < 40 || !isRig(t)) continue; float far_ = flat(t.getPosition(), eye); if (far_ > 260.f || !hasFrame(t)) continue; Rig@ r = rigOf(t); if (@r == null || r.id != t.getInstanceId() || !r.has(S_CAB)) continue;
             bool shop = screen == SCR_LIVERY && r is lvRig; if (!shop && csOnly(r.deco[S_CAB]) == "") continue; Extras x; if (shop) { x = csNow; x.off = 0; } else x.read(r); if (x.bar == 0 && x.glow == 0) continue;
             vector3 o, ax, ay, az; frameOf(t, o, ax, ay, az); quaternion q(ax, ay, az); vector3 one(1, 1, 1); bool power = r.has(S_BATTERY); string cab = r.kind[S_CAB];
             if (x.bar > 0)

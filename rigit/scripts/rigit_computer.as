@@ -41,7 +41,7 @@ bool slotUsed(int s, Rig@ r = null)                      // does this truck (or 
 string wantFor(int s)                                    // what to put back in an empty or worn place
 {
     if (rig.has(s)) return rig.kind[s]; if (behindSeat(s)) { array<string> a = roomFor(rig.kind[S_CAB], s); for (uint i = 0; i < a.length(); i++) if (a[i] != "-") return a[i]; }
-    if (onMotor(s)) return motorPart(rig.has(S_ENGINE) ? rig.kind[S_ENGINE] : "engine_i4", s);
+    if (onMotor(s)) return motorPart(rig.has(S_ENGINE) ? rig.kind[S_ENGINE] : isKumo(rig) ? "engine_224p" : "engine_i4", s);
     for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && suits(rig, KD_ID[k]) && (s != S_DIFF || KD_ID[k] == "diff_342") && (s != S_BED || units(rig.kind[S_CAB]) + KD_UNITS[k] == rig.frame || rig.frame == 3)) return KD_ID[k];
     for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0) return KD_ID[k]; return "";
 }
@@ -58,7 +58,7 @@ void fitState(string k, string &out t, color &out c)
     if (first == S_CAB || first == S_BED) { string f = fitNote(i); if (f != "" && on == 0) { t = f.substr(3, f.length() - 4); t = upper(t.substr(0, 1)) + t.substr(1); c = S_WARN; return; } }
     if (!suitsMotor(rig.kind[S_ENGINE], k)) { t = "Not for your " + lower(kindTitle(rig.kind[S_ENGINE])); c = S_DIM; return; }
     if (isWheel(k) && on == 0) { string f = wheelNote(rig, k); if (f != "") { t = f + spare; c = S_WARN; return; } }
-    if (miss > 0 && SL_OPT[first]) { t = (on > 0 ? "On " + on + " corner" + (on > 1 ? "s" : "") + ", fits " + miss + " more" : "Fits your truck") + spare; c = S_OK; return; }
+    if (miss > 0 && slOpt(rig, first)) { t = (on > 0 ? "On " + on + " corner" + (on > 1 ? "s" : "") + ", fits " + miss + " more" : "Fits your " + carWord(rig)) + spare; c = S_OK; return; }
     if (miss > 0) { t = (KD_FIT[i].length() > 1 ? "Missing on " + miss + " corner" + (miss > 1 ? "s" : "") : "Missing on your truck") + spare; c = have >= miss ? S_OK : S_BAD; return; }
     if (on > 0) { t = "On your truck, " + (on > 1 ? "worst at " : "") + pct(worst) + spare; c = worst < 0.25f ? S_BAD : worst < 0.5f ? S_WARN : S_OK; return; }
     t = "Fits. You have the " + lower(kindTitle(rig.kind[first])); c = S_OK;
@@ -74,7 +74,7 @@ void insideState(string k, string &out t, color &out c)
 array<int> needs;                                        // empty or worn places, worst first
 void findNeeds()
 {
-    needs.resize(0); for (int pass = 0; pass < 3; pass++) for (uint s = 0; s < NS; s++) { if (!slotUsed(s) || (SL_OPT[s] && !rig.has(s))) continue; float c = rig.has(s) ? rig.cond[s] : -1.f; if (pass == 0 ? c < 0.f : pass == 1 ? c >= 0.f && c < 0.25f : c >= 0.25f && c < 0.45f) needs.insertLast(s); }
+    needs.resize(0); for (int pass = 0; pass < 3; pass++) for (uint s = 0; s < NS; s++) { if (!slotUsed(s) || (slOpt(rig, s) && !rig.has(s))) continue; float c = rig.has(s) ? rig.cond[s] : -1.f; if (pass == 0 ? c < 0.f : pass == 1 ? c >= 0.f && c < 0.25f : c >= 0.25f && c < 0.45f) needs.insertLast(s); }
 }
 
 // ---------------------------------------------------------------- buying
@@ -91,7 +91,7 @@ void buyFrame(int n)
     BeamClass@ t = actorById(truckId); float c = frameCost(n);
     if (@t == null || !((flat(t.getVehiclePosition(), gLift) < 8.f && shopMine()) || @garageOver(t.getVehiclePosition()) != null)) { tell("Bring the truck into the garage first", true); return; }
     if (units(rig.kind[S_CAB]) + units(rig.kind[S_BED]) > n) { tell("Your " + lower(kindTitle(rig.kind[S_CAB])) + " and " + lower(kindTitle(rig.kind[S_BED])) + " don't fit on it", true); return; }
-    if (closedBody(rig.kind[S_CAB])) { tell("Your " + bodyWord(rig.kind[S_CAB]) + " only fits the frame it was made for. It has to come off first", true); return; }
+    if (closedBody(rig.kind[S_CAB])) { if (isKumo(rig)) { tell("A Kumo has no frame", true); return; } tell("Your " + bodyWord(rig.kind[S_CAB]) + " only fits the frame it was made for. It has to come off first", true); return; }
     if (money + 0.01f < c) { tell("That's " + cash(c) + ". You have " + cash(money), true); return; }
     money -= c; play("cash"); saveSoon(); swapFrame(rig, n); tell(FRAME_TITLE[n] + " frame fitted, everything back on it"); flashTime = 0.f;
 }
@@ -150,12 +150,12 @@ void home(vector2 a, vector2 s)
     if (n == 0) txt(F_TEXT, 21, r, S_DIM, "Every part is on and in good shape.");
     for (int i = 0; i < n; i++)
     {
-        int q = needs[i]; string k = wantFor(q); bool have = lying(k) > 0; txt(F_BOLD, 22, r + vector2(0, 3) * U, rgb(0x20282d), SL_TITLE[q]); txt(F_TEXT, 19, r + vector2(0, 28) * U, have ? S_OK : rig.has(q) ? S_WARN : S_BAD, have ? "New one on hand" : rig.has(q) ? "Worn, " + pct(rig.cond[q]) + " left" : "Missing");
+        int q = needs[i]; string k = wantFor(q); bool have = lying(k) > 0; txt(F_BOLD, 22, r + vector2(0, 3) * U, rgb(0x20282d), slTitle(rig, q)); txt(F_TEXT, 19, r + vector2(0, 28) * U, have ? S_OK : rig.has(q) ? S_WARN : S_BAD, have ? "New one on hand" : rig.has(q) ? "Worn, " + pct(rig.cond[q]) + " left" : "Missing");
         if (!have && button(r + vector2(306, 5) * U, vector2(130, 42) * U, "Find it", rgb(0x1f5a78), w)) goPart(k); r.y += 58 * U;
     }
     if (int(needs.length()) > n && button(r + vector2(0, -2) * U, vector2(240, 30) * U, "See all " + needs.length(), rgb(0xf6f4ee, 0), rgb(0x1f5a78))) goSite(6);
 }
-string truckLine() { return FRAME_TITLE[rig.frame] + " frame, " + (rig.has(S_CAB) ? lower(kindTitle(rig.kind[S_CAB])) : "no cab") + ", " + (closedBody(rig.kind[S_CAB]) ? "" : (rig.has(S_BED) ? lower(kindTitle(rig.kind[S_BED])) : "no bed") + ", ") + (rig.has(S_LIFT) ? lower(kindTitle(rig.kind[S_LIFT])) + ", " : "") + (rig.has(S_ENGINE) ? lower(kindTitle(rig.kind[S_ENGINE])) : "no engine"); }
+string truckLine() { if (isKumo(rig)) return "Morizaki " + kindTitle(rig.kind[S_CAB]).substr(0, kindTitle(rig.kind[S_CAB]).length() - 5) + ", " + (rig.has(S_ENGINE) ? lower(kindTitle(rig.kind[S_ENGINE])) : "no engine"); return FRAME_TITLE[rig.frame] + " frame, " + (rig.has(S_CAB) ? lower(kindTitle(rig.kind[S_CAB])) : "no cab") + ", " + (closedBody(rig.kind[S_CAB]) ? "" : (rig.has(S_BED) ? lower(kindTitle(rig.kind[S_BED])) : "no bed") + ", ") + (rig.has(S_LIFT) ? lower(kindTitle(rig.kind[S_LIFT])) + ", " : "") + (rig.has(S_ENGINE) ? lower(kindTitle(rig.kind[S_ENGINE])) : "no engine"); }
 
 void window(vector2 a, vector2 s)
 {
@@ -270,7 +270,7 @@ void truckPage(vector2 o, vector2 ps)
     int best = -1; float bestArea = 1e18f; array<vector2> pa(pieces.length()), pb(pieces.length()); array<int> li(pieces.length(), -1); array<bool> gone(pieces.length(), false);
     for (uint i = 0; i < pieces.length(); i++)
     {
-        Piece@ p = pieces[i]; if (p.s >= 0 && (!slotUsed(p.s) || (SL_OPT[p.s] && !rig.has(p.s) && (p.s2 < 0 || !rig.has(p.s2))) || (p.lay == "door_RR_van" && !isVan(rig.kind[S_CAB])))) continue; gone[i] = p.s >= 0 && !rig.has(p.s); string k = p.lay;
+        Piece@ p = pieces[i]; if (p.s >= 0 && (!slotUsed(p.s) || (slOpt(rig, p.s) && !rig.has(p.s) && (p.s2 < 0 || !rig.has(p.s2))) || (p.lay == "door_RR_van" && !isVan(rig.kind[S_CAB])))) continue; gone[i] = p.s >= 0 && !rig.has(p.s); string k = p.lay;
         if (k.substr(0, 1) == "@") k = (rig.has(p.s) ? rig.kind[p.s] : wantFor(p.s)) + k.substr(1); else if (k == "wheel") k = rig.has(p.s) ? rig.kind[p.s] : k; else if (k == "exhaust") k = (rig.has(p.s) ? rig.kind[p.s] : k) + "_" + rig.frame; else if (k == "frame" || k == "driveshaft") k += "_" + rig.frame; int j = LAY.find(k); if (j < 0) continue; li[i] = j; j *= 7;
         float x = LAYR[j+4] + (LAYR[j+6] > 0.5f ? rig.tail() : 0.f), y = LAYR[j+5]; if (p.lay == "wheel") { x += p.s == S_WHEEL[1] || p.s == S_WHEEL[0] ? 0.f : rig.tail() - 1.08f; y += wheelR(k); } else { if (k.findFirst("bench_narrow") == 0) { x += seatEnd(rig, p.s) - 0.73f; y += 0.70f; } y += rig.rideUp() - (p.s >= 0 ? rig.lift() * SL_DROP[p.s] : 0.f); }
         pa[i] = vector2(org.x + x * P, org.y - y * P - LAYR[j+3] / ART_PPM * P); pb[i] = pa[i] + vector2(LAYR[j+2], LAYR[j+3]) / ART_PPM * P;
@@ -290,7 +290,7 @@ void truckPage(vector2 o, vector2 ps)
     if (xray) { vector2 q(a.x + s.x - 20 * U, a.y + 22 * U); array<string> N = {"Missing", "Worn", "Good"}; array<float> V = {-1.f, 0.4f, 1.f}; for (uint i = 0; i < 3; i++) { txtRight(F_TEXT, 19, q, rgb(0xcfdde2), N[i]); q.x -= wide(F_TEXT, 19, N[i]) + 14 * U; dl.AddCircleFilled(q + vector2(0, 12) * U, 7 * U, wearColor(V[i]), 16); q.x -= 28 * U; } }
     if (best >= 0)
     {
-        int q = pieces[best].s, q2 = pieces[best].s2; string t = SL_TITLE[q]; if (q2 >= 0) t = t.findFirst("left") >= 0 || t.findFirst("Left") >= 0 ? t.substr(0, t.length()) : t; string d = rig.has(q) ? pct(rig.cond[q]) : "missing"; if (q2 >= 0) d = "left " + d + ", right " + (rig.has(q2) ? pct(rig.cond[q2]) : "missing");
+        int q = pieces[best].s, q2 = pieces[best].s2; string t = slTitle(rig, q); if (q2 >= 0) t = t.findFirst("left") >= 0 || t.findFirst("Left") >= 0 ? t.substr(0, t.length()) : t; string d = rig.has(q) ? pct(rig.cond[q]) : "missing"; if (q2 >= 0) d = "left " + d + ", right " + (rig.has(q2) ? pct(rig.cond[q2]) : "missing");
         if (q2 >= 0) { t = kindTitle(wantFor(q)); if (t.findFirst("Left ") == 0) t = upper(t.substr(5, 1)) + t.substr(6) + "s"; else if (t.findFirst("Rear left door") == 0) t = "Rear doors"; else if (t.findFirst("Wheel") == 0) t = pieces[best].dx == 0.f && q == S_WHEEL[1] ? "Front wheels" : "Rear wheels"; }
         vector2 z(wide(F_BOLD, 21, t) > wide(F_TEXT, 19, d) ? wide(F_BOLD, 21, t) : wide(F_TEXT, 19, d), 0); z += vector2(28, 62) * U; vector2 c = MP + vector2(22, -30) * U; if (c.x + z.x > a.x + s.x) c.x = MP.x - z.x - 16 * U; fillBox(c, z, rgb(0xf6f4ee), 6); txt(F_BOLD, 21, c + vector2(14, 7) * U, rgb(0x1f272c), t); txt(F_TEXT, 19, c + vector2(14, 33) * U, S_DIM, d);
         if (hit(a, s)) goPart(wantFor(q));
@@ -306,8 +306,8 @@ void truckPage(vector2 o, vector2 ps)
             for (uint i = 0; i < NS; i++)
             {
                 if (SL_GROUP[i] != g || !slotUsed(i)) continue; vector2 z(cw, 28 * U); bool on = rig.has(i); float v = on ? rig.cond[i] : -1.f; if (over(p, z)) fillBox(p, z, rgb(0xe3e0d5), 4);
-                txt(F_TEXT, 19, p + vector2(6, 3) * U, rgb(0x2a3338), (i == uint(S_CAB) || SL_INSIDE[i] || i == uint(S_BED) || i == uint(S_ENGINE) || i == uint(S_DIFF) || i == uint(S_LIFT) || (S_WHEEL.find(i) >= 0 && rig.kind[i] != "wheel") || sporty(rig, i)) && on ? kindTitle(rig.kind[i]) : SL_TITLE[i]);
-                string t = on ? pct(v) : lying(wantFor(i)) > 0 ? "in the garage" : SL_OPT[i] ? "not fitted" : "missing"; txtRight(F_BOLD, 19, p + vector2(cw - 6 * U, 3 * U), v < 0.f && SL_OPT[i] ? S_DIM : v < 0.f ? (lying(wantFor(i)) > 0 ? S_OK : S_BAD) : v < 0.25f ? S_BAD : v < 0.5f ? S_WARN : S_OK, t); if (hit(p, z)) goPart(wantFor(i)); p.y += z.y;
+                txt(F_TEXT, 19, p + vector2(6, 3) * U, rgb(0x2a3338), (i == uint(S_CAB) || SL_INSIDE[i] || i == uint(S_BED) || i == uint(S_ENGINE) || i == uint(S_DIFF) || i == uint(S_LIFT) || (S_WHEEL.find(i) >= 0 && rig.kind[i] != "wheel") || sporty(rig, i)) && on ? kindTitle(rig.kind[i]) : slTitle(rig, i));
+                string t = on ? pct(v) : lying(wantFor(i)) > 0 ? "in the garage" : slOpt(rig, i) ? "not fitted" : "missing"; txtRight(F_BOLD, 19, p + vector2(cw - 6 * U, 3 * U), v < 0.f && slOpt(rig, i) ? S_DIM : v < 0.f ? (lying(wantFor(i)) > 0 ? S_OK : S_BAD) : v < 0.25f ? S_BAD : v < 0.5f ? S_WARN : S_OK, t); if (hit(p, z)) goPart(wantFor(i)); p.y += z.y;
             }
             p.y += 12 * U;
         }
@@ -351,7 +351,7 @@ void enginePage(vector2 o, vector2 ps)
     if (@e != null) { float ol = fluidIn(rig, F_OIL) / fluidCap(rig, F_OIL), wa = fluidIn(rig, F_WATER) / fluidCap(rig, F_WATER); specLine(cw, "Oil", qtNum(fluidIn(rig, F_OIL)) + " of " + qt(fluidCap(rig, F_OIL)) + ", life " + pct(rig.oilLife), ol < 0.7f || rig.oilLife < 0.15f ? S_BAD : ink); specLine(cw, "Coolant", qtNum(fluidIn(rig, F_WATER)) + " of " + qt(fluidCap(rig, F_WATER)), wa < 0.7f ? S_BAD : ink); specLine(cw, "Right now", e.isRunning() ? "running, " + temp(e.getCoolantTemp()) + ", " + int(e.getOilPressure() * 0.145038f) + " psi" : "off, " + temp(e.getCoolantTemp()), ink); }
     if (pen.y > low) low = pen.y;
     pen = vector2(a.x + 2 * (cw + gap), y0); txt(F_HEAD, 27, pen, rgb(0x1f3a44), "Bolted to it"); pen.y += 38 * U;
-    for (uint i = 1; i < S.length(); i++) { bool on = rig.has(S[i]); vector2 q = pen; string n = on ? kindTitle(rig.kind[S[i]]) : SL_TITLE[S[i]]; int c = n.findFirst(","); if (c > 0) n = n.substr(0, c); specLine(cw, n, on ? pct(rig.cond[S[i]]) : "missing", on ? condInk(rig.cond[S[i]]) : S_BAD); if (hit(q, vector2(cw, 30 * U))) goPart(wantFor(S[i])); }
+    for (uint i = 1; i < S.length(); i++) { bool on = rig.has(S[i]); vector2 q = pen; string n = on ? kindTitle(rig.kind[S[i]]) : slTitle(rig, S[i]); int c = n.findFirst(","); if (c > 0) n = n.substr(0, c); specLine(cw, n, on ? pct(rig.cond[S[i]]) : "missing", on ? condInk(rig.cond[S[i]]) : S_BAD); if (hit(q, vector2(cw, 30 * U))) goPart(wantFor(S[i])); }
     txt(F_TEXT, 19, pen + vector2(0, 8) * U, rgb(0x5c666e), "Ported heads, carburetors, headers and exhausts are at Torque Barn. Click a part to see it there.", cw); if (pen.y + 90 * U > low) low = pen.y + 90 * U;
     low += 14 * U; pageH = low - o.y + dynoCard(vector2(a.x, low), s.x) + 10 * U;
 }

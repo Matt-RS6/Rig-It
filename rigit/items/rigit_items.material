@@ -124,6 +124,22 @@ material rigit_item_palette
     }
   }
 }
+material rigit_item_kpal
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.1 0.1 0.1 24
+      texture_unit
+      {
+        texture pickup_kpal.png
+      }
+    }
+  }
+}
 material rigit_item_tire
 {
   technique

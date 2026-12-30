@@ -114,8 +114,8 @@ void lookOver(BeamClass@ t)
     for (uint i = 0; i < NS; i++)
     {
         if (S_WHEEL.find(i) >= 0) continue; bool pad = SL_ID[i].findFirst("pads") == 0;
-        if (pad && !r.has(i)) { addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours("pads"), kindCost("pads")); continue; }
-        if (r.has(i) && r.cond[i] < 0.5f) addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
+        if (pad && !r.has(i)) { addFix("New " + lower(slTitle(r, i)), 1, i, bookHours("pads"), kindCost("pads")); continue; }
+        if (r.has(i) && r.cond[i] < 0.5f) addFix("New " + lower(slTitle(r, i)), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
     }
     if (r.has(S_ENGINE))
     {

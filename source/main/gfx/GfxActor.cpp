@@ -2133,13 +2133,27 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
 float RoR::GfxActor::PanelSwing(std::string const& mesh)
 {
     for (FlexBody* fb : m_flexbodies)
-        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) return fb->fb_swing;
+        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) return std::max(fb->fb_swing, std::abs(fb->fb_hinge));
     return 0.f;
 }
 
 bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
 {
     bool found = false;
+    // The Kumo: the panel inside the door and the mirror on it are parts of their own, so all of them turn about one line (the front edge of the door, rigit_kumo.as has the same numbers)
+    if (mesh.size() == 7 && mesh.compare(0, 5, "door_") == 0)
+    {
+        const std::string at = mesh.substr(5); const bool left = at[1] == 'L', front = at[0] == 'F';
+        for (FlexBody* fb : m_flexbodies)
+        {
+            const std::string name = fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER ? fb->getOrigMeshName() : std::string();
+            if (name.compare(0, 9, "pickup_k_") != 0) continue; const bool door = name.find(mesh) != std::string::npos; if (!door && name.find("panel_" + at) == std::string::npos && !(front && name.find(left ? "mirror_L" : "mirror_R") != std::string::npos)) continue;
+            const float turn = left ? -angle : angle; if (door) found = true; if (fb->fb_hinge == turn) continue;
+            if (fb->fb_hinge == 0.f) { const Ogre::Vector3 a(front ? 0.555f : 1.620f, 0.30f, left ? 0.850f : -0.850f); fb->fb_hinge_a = m_actor->rigitSpot(a); fb->fb_hinge_b = m_actor->rigitSpot(a + Ogre::Vector3(0.f, 1.f, 0.f)); }
+            fb->fb_hinge = turn; m_actor->rigitStir();
+        }
+        if (found) return true;
+    }
     for (FlexBody* fb : m_flexbodies)
     {
         if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) { if (fb->fb_swing != angle) m_actor->rigitStir(); fb->fb_swing = angle; found = true; }

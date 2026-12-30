@@ -106,7 +106,7 @@ void cabFrame(BeamClass@ t, float dt)
     float best = 0.075f; int take = -1; string text = "";
     float k = aimOff(fromTruck(t, CAB_KEY)); if (@e != null && k < best) { best = k; cabAim = "key"; text = e.isRunning() ? "Turn the engine off" : e.hasContact() ? "Hold: start the engine" : "Turn the key"; }
     k = aimOff(fromTruck(t, CAB_RADIO)); if (k < best) { best = k; cabAim = "radio"; text = radioText(); }
-    int door = -1; Rig@ rg = rigOf(t); for (int p = PN_DOOR; p < PN_DOOR + 2; p++) { if (!rg.has(PN_SLOT[p])) continue; k = aimOff(fromTruck(t, leverOf(rg, p))) * 0.8f; if (k < best) { best = k; cabAim = "door"; door = p; text = panelText(rg, p); } }
+    int door = -1; Rig@ rg = rigOf(t); for (int p = PN_DOOR; p < PN_DOOR + 2; p++) { if (!rg.has(pnSlot(rg, p))) continue; k = aimOff(fromTruck(t, leverOf(rg, p))) * 0.8f; if (k < best) { best = k; cabAim = "door"; door = p; text = panelText(rg, p); } }
     k = aimOff(fromTruck(t, domePlace(rigOf(t)))); if (k < best) { best = k; cabAim = "dome"; text = "Dome light: " + DOME[domeMode]; }
     k = csEyed(rg, t); if (k < best) { best = k; cabAim = "extras"; text = csWord(rg); }
     for (uint i = 0; i < onSeat_.length(); i++) if (onSeat_[i].truck == t.getInstanceId()) { ItemClass@ a = itemById(onSeat_[i].id); if (@a == null) continue; k = aimOff(a.getPosition()) * 0.45f; if (k < best) { best = k; cabAim = "seat"; take = onSeat_[i].id; text = onSeat_[i].id == cabTake ? "You'll take it along" : "Take the " + itemTitle(info(a).kind); } }

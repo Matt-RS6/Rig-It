@@ -17,12 +17,15 @@ def main(body_name):
         for i, m in enumerate(KPAL): im.paste(tuple(X.srgb(c) for c in T.MATS[m]), ((i%8)*32, (i//8)*32, (i%8)*32+32, (i//8)*32+32))
         im.save(os.path.join(OUT, 'pickup_kpal.png')); Image.new('RGBA', (8, 8), (225, 232, 238, 46)).save(os.path.join(OUT, 'pickup_klens.png'))
     from collections import defaultdict
-    def gather(objects, xf=None, skip=()):
+    def gather(objects, xf=None, skip=(), own_side=False):
         dg = bpy.context.evaluated_depsgraph_get(); sub = defaultdict(lambda: [{}, []])
         for o in objects:
             e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); cn = me.corner_normals
             for t in me.loop_triangles:
-                m = me.materials[t.material_index].name
+                m = me.materials[t.material_index].name; m = 'paint_main' if m == 'paint_lower' else m          # one colour all over
+                if own_side and m == 'paint_main':                                          # what of the sheet metal you see from the seats above the window line: covered, like in any car
+                    c = t.center; w = t.normal
+                    if c.z > .925 and .56 < c.x < 3.6 and abs(c.y) < .80 and ((c.y*w.y < 0 and abs(w.y) > .22) or w.z < -.35 or (c.x < 1.35 and w.x > .45) or (c.x > 1.9 and w.x < -.45 and c.z > 1.0)): m = 'headliner'
                 if m in skip: continue
                 k = 'glass' if m == 'glass' else 'klens' if m == 'lens' else 'palette' if m in PALETTE else 'kpal'; V_, F = sub[k]; idx = []
                 if k == 'palette': uv = X.uvof(m)
@@ -37,7 +40,7 @@ def main(body_name):
             e.to_mesh_clear()
         return {k: v for k, v in sub.items() if v[1]}
     tris = {}
-    def out(name, obs, xf=None, skip=()): tris[name] = X.write(os.path.join(OUT, f'pickup_k_{name}.mesh'), gather(obs, xf, skip))
+    def out(name, obs, xf=None, skip=()): tris[name] = X.write(os.path.join(OUT, f'pickup_k_{name}.mesh'), gather(obs, xf, skip, name.endswith('_shell') or '_door_' in name or name == 'wagon_trunk'))
     rim = lambda q, w: (-q[2], q[1], q[0]); P = B.build()
     for p, obs in P.items():
         own = p.startswith(OWN)

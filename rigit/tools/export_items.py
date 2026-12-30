@@ -62,15 +62,16 @@ def cyl(sub, mat, r, prof, seg=20, axis='y', uv=(.5, .5), c=(0, 0, 0)):
 DEFS = []
 BOX, DRUM, WHEEL = 0, 1, 2
 def item(key, mesh, size, kg, shape=BOX): DEFS.append((key, mesh, tuple(size), shape, kg))
-REMAP = {'pickup_palette': 'rigit_item_palette', 'pickup_glass': 'rigit_item_glass', 'pickup_tire': 'rigit_item_tire', 'rigit_gascan_paint': 'rigit_item_gascan'}
+REMAP = {'pickup_kpal': 'rigit_item_kpal', 'pickup_klens': 'rigit_item_glass', 'pickup_palette': 'rigit_item_palette', 'pickup_glass': 'rigit_item_glass', 'pickup_tire': 'rigit_item_tire', 'rigit_gascan_paint': 'rigit_item_gascan'}
 def own(sub): return {REMAP.get(m, m): v for m, v in sub.items()}
-for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png'): shutil.copy(os.path.join(PK, f), IT)
+for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png', 'pickup_kpal.png'): shutil.copy(os.path.join(PK, f), IT)
 
 # every truck part, from the same list the truck itself is built from
 sys.path.insert(0, os.path.join(HERE, 'truck'))
 from catalogue import SLOTS, KINDS, KIND, PRESETS, ABOUT, ROOM, HOLD, SEAT_END, PLACE, stock
 from dims import FRAMES, WHEELS, LIFTS
 from model_tail import TAIL
+sys.path.append(os.path.join(HERE, 'kumo')); import catalogue_kumo as KU
 def merged(names):
     out = {}
     for n in names:
@@ -94,6 +95,21 @@ for w, (R, W) in WHEELS.items():
     HW = W/2; write_mesh(os.path.join(IT, f'rigit_item_rim{w[5:]}.mesh'), own(load_mesh(f'pickup_rim{w[5:]}.mesh'))); item('rim'+w[5:], f'rigit_item_rim{w[5:]}.mesh', (2*HW, .48, .48), round(KIND[w]['kg']*.44), WHEEL); sub = {}
     cyl(sub, 'pickup_tire', R, [(0.236, .015-HW), (0.30, -HW), (R-.02, .012-HW), (R, .04-HW), (R, HW-.04), (R-.02, HW-.012), (0.30, HW), (0.236, HW-.015)], 28, 'x'); cyl(sub, 'pickup_tire', R, [(0.236, HW-.015), (0.30, HW-.025), (R-.03, HW-.04), (R-.03, .04-HW), (0.30, .025-HW), (0.236, .015-HW)], 28, 'x')
     write_mesh(os.path.join(IT, f'rigit_item_tire{w[5:]}.mesh'), own(sub)); item('tire'+w[5:], f'rigit_item_tire{w[5:]}.mesh', (2*HW, 2*R, 2*R), round(KIND[w]['kg']*.56), WHEEL)
+# everything made for the Kumo. An engine lies across that car: loose, and on a stand, it is turned the way the truck's lie, so stand and hoist need to know nothing about it (LOOSE: its corner and size then)
+def kumo(names): return merged(['k_'+n for n in names])
+LOOSE = {}; BELL_Z = bounds(kumo(['engine_224p']))[1][2]
+def lengthwise(sub): return {m: ([((p[2]+.36-BELL_Z, p[1]+.24, -p[0]), (n[2], n[1], -n[0]), t) for p, n, t in vs], fs) for m, (vs, fs) in sub.items()}
+for k in KU.KINDS:
+    if k['id'] in KU.WHEELS: continue
+    sub = kumo(k['mesh']); lo, hi = BOUNDS[k['id']] = bounds(sub)
+    if k['id'].startswith('cab_'): continue                                                    # the body is the car: it never lies about
+    if k['slots'][0] in ('engine', 'head', 'intake', 'manifold'): sub = lengthwise(sub); lo, hi = LOOSE[k['id']] = bounds(sub)
+    write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", [max(.08, b-a) for a, b in zip(lo, hi)], k['kg'])
+for w, (R, W, rim) in KU.WHEELS.items():
+    HW = W/2; prof = [(0.190, .015-HW), (0.235, -HW), (R-.02, .012-HW), (R, .035-HW), (R, HW-.035), (R-.02, HW-.012), (0.235, HW), (0.190, HW-.015)]; back = [(0.190, HW-.015), (0.235, HW-.025), (R-.03, HW-.035), (R-.03, .035-HW), (0.235, .025-HW), (0.190, .015-HW)]
+    sub = kumo([rim]); cyl(sub, 'pickup_tire', R, prof, 28, 'x'); write_mesh(os.path.join(IT, f'rigit_item_{w}.mesh'), own(sub)); item(w, f'rigit_item_{w}.mesh', (2*HW, 2*R, 2*R), KU.KIND[w]['kg'], WHEEL)
+    write_mesh(os.path.join(IT, f'rigit_item_rim{w[5:]}.mesh'), own(kumo([rim]))); item('rim'+w[5:], f'rigit_item_rim{w[5:]}.mesh', (2*HW, .42, .42), round(KU.KIND[w]['kg']*.44), WHEEL); sub = {}
+    cyl(sub, 'pickup_tire', R, prof, 28, 'x'); cyl(sub, 'pickup_tire', R, back, 28, 'x'); write_mesh(os.path.join(IT, f'rigit_item_tire{w[5:]}.mesh'), own(sub)); item('tire'+w[5:], f'rigit_item_tire{w[5:]}.mesh', (2*HW, 2*R, 2*R), round(KU.KIND[w]['kg']*.56), WHEEL)
 # brake pads: a pair of pads on backing plates
 sub = {}; box(sub, 'pickup_palette', (0, .16, 0, .07, 0, .012), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .012, .026), (.375, .375))
 box(sub, 'pickup_palette', (0, .16, 0, .07, .05, .062), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .036, .05), (.375, .375))
@@ -121,7 +137,7 @@ open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.4
     }}
   }}
 }}
-''' for n, t, sp in (('palette', 'pickup_palette.png', .25), ('tire', 'pickup_tire.png', .05), ('gascan', 'rigit_gascan.png', .2)))
+''' for n, t, sp in (('palette', 'pickup_palette.png', .25), ('kpal', 'pickup_kpal.png', .10), ('tire', 'pickup_tire.png', .05), ('gascan', 'rigit_gascan.png', .2)))
   + '''material rigit_item_glass
 {
   technique
@@ -327,8 +343,44 @@ def of(slot):
 DROP = lambda i: 1 if i.startswith(('wheel','brake','pads','hub')) or i in ('axle','diff') else .5 if i.startswith(('coil','leaf','shock')) or i in ('driveshaft','lift') else 0      # how far a lift kit takes this place down with the wheels
 import json
 q = lambda L: '{' + ', '.join(json.dumps(x) for x in L) + '}'
-GROUPS = ['Cab','Beds','Body','Engine bay','Drivetrain','Suspension','Brakes','Wheels','Engines']; REACH = {'': 0, 'up': 1, 'air': 2}; O = [of(s) for s in SLOTS]
+MINE = [dict(s, off=[], on=[], ride='', reach='', use='', opt=True) for s in KU.NEW]; TK = KINDS                     # places only the Kumo has come behind the truck's, so that what was saved by number stays right
+GROUPS = ['Cab','Beds','Body','Engine bay','Drivetrain','Suspension','Brakes','Wheels','Engines']; REACH = {'': 0, 'up': 1, 'air': 2}; O = [of(s) for s in SLOTS]+[('', (0., 0., 0.), False)]*len(MINE)
+SLOTS = SLOTS+MINE; ABOUT = {**ABOUT, **{k['id']: k['about'] for k in KU.KINDS}}; KINDS = KINDS+KU.KINDS
 B0 = lambda k: (BOUNDS[k['id']][0], tuple(b-a for a, b in zip(*BOUNDS[k['id']]))) if k['id'] in BOUNDS else ((0, 0, 0), (.1, .1, .1))
+ROOM.update({'cab_kumo_'+b: dict(seat_rear='k_rear_cloth k_rear_leather k_rear_bench') for b in ('sedan', 'coupe', 'wagon')})
+HOLD.update(cab_kumo_sedan=([(2.55, 3.66, .38, .48, .93)], 0), cab_kumo_coupe=([(2.55, 3.47, .38, .48, .92)], 0), cab_kumo_wagon=([(2.12, 3.66, .42, .48, 1.30)], 0)); SEAT_END.update({('cab_kumo_wagon', 'seat_rear'): 2.70, ('cab_kumo_sedan', 'seat_rear'): 2.55, ('cab_kumo_coupe', 'seat_rear'): 2.55})
+def kumo_tables():
+    """What the truck has in SL_*, for the car"""
+    T = {s['id']: s for s in KU.SLOTS}; no = dict(title='', off=[], on=[], ride='', reach='', use='', opt=True); K = [T.get(s['id'], no) for s in SLOTS]; box = []; mesh = []
+    def names(b, i):
+        side = i[-1]
+        if i == 'cab': return [b+'_shell']
+        if i in ('seat', 'seat_pass'): return ['seat_FL_cloth' if i == 'seat' else 'seat_FR_cloth']
+        if i in ('seat_rear', 'dash', 'console'): return [] if i == 'seat_rear' and b == 'ute' else [i+'_cloth']
+        if i == 'steering_column': return ['column_cloth']
+        if i[:5] == 'door_': return [f'{b}_{i}'] if i[5] == 'F' or b in ('sedan', 'wagon') else []
+        if i[:6] == 'panel_': return [f'{b}_{i}_cloth'] if i[6] == 'F' or b != 'ute' else []
+        if i == 'trunk': return [b+'_trunk']
+        if i in ('engine', 'head', 'intake', 'manifold'): return [i+'_224p', i+'_306p']
+        if i == 'trans': return ['trans_a4']
+        if i[:3] == 'hub': return ['arm_'+side, 'knuckle_'+side]
+        if i[:5] == 'coil_': return ['strut_'+side]
+        if i[:5] == 'rhub_': return ['links_'+side, 'rhub_'+side]
+        if i[:5] == 'pads_': return ['brake_'+i[-2:]]
+        return [i]
+    for b in KU.BODIES:
+        for s in SLOTS:
+            i = s['id']; n = names(b, i) if i in T else []
+            if i == 'steering_wheel': lo, hi = (.90, .63, .165), (1.09, .97, .555)
+            elif i[:6] == 'wheel_': c = (0. if i[6] == 'F' else 2.67, .317, .755*(1 if i[-1] == 'L' else -1)); lo, hi = tuple(a-d for a, d in zip(c, (.317, .317, .10))), tuple(a+d for a, d in zip(c, (.317, .317, .10)))
+            elif n: lo, hi = bounds(kumo(n))
+            else: lo, hi = (0., 0., 0.), (0., 0., 0.)
+            box.append((lo, tuple(d-a for a, d in zip(lo, hi)))); n = [i, i+'_sport'] if i[:6] == 'bumper' else n if i in PAINTED else []; mesh.append(' '.join('pickup_k_'+m for m in n))
+    v = lambda a: 'vector3(%.3f, %.3f, %.3f)' % a
+    return ['array<bool> KU_HAS = {'+', '.join('true' if s['id'] in T else 'false' for s in SLOTS)+'};', 'array<string> KU_TITLE = '+q(k['title'] for k in K)+';', 'array<string> KU_OFF = '+q(' '.join(k['off']) for k in K)+';', 'array<string> KU_ON = '+q(' '.join(k['on']) for k in K)+';', 'array<string> KU_RIDE = '+q(k['ride'] for k in K)+';', 'array<string> KU_USE = '+q(k['use'] for k in K)+';',
+        'array<int> KU_REACH = {'+', '.join(str(REACH[k['reach']]) for k in K)+'};', 'array<bool> KU_OPT = {'+', '.join('true' if k['opt'] else 'false' for k in K)+'};', 'array<string> KU_MESH = '+q(mesh)+';', 'array<vector3> KU_LO = {'+', '.join(v(a) for a, _ in box)+'};', 'array<vector3> KU_SIZE = {'+', '.join(v(a) for _, a in box)+'};',
+        'array<vector3> KE_LO = {'+', '.join(v(LOOSE[k['id']][0] if k['id'] in LOOSE else B0(k)[0]) for k in KINDS)+'};      // an engine and what is on it when it is not in the car: the Kumo\'s are turned then', 'array<vector3> KE_SIZE = {'+', '.join(v(tuple(b-a for a, b in zip(*LOOSE[k['id']])) if k['id'] in LOOSE else B0(k)[1]) for k in KINDS)+'};']
+PAINTED = {'cab', 'hood', 'trunk', 'nose', 'fender_L', 'fender_R', 'bumper_front', 'bumper_rear', 'mirror_L', 'mirror_R', *('door_'+c for c, _ in KU.CORNERS)}
 S = ['// Generated by rigit/tools/truck/export.py from catalogue.py: every place on the truck and every part that fits there.',
      '// Positions are in the truck file: x to the back from the front axle, y up from the ground, z to the left; SL_TAIL ones are measured from the tail.',
      'array<string> GROUPS = '+q(GROUPS)+';',
@@ -351,8 +403,11 @@ S = ['// Generated by rigit/tools/truck/export.py from catalogue.py: every place
      'array<float> KD_WELL = {'+', '.join('%.2f' % HOLD.get(k['id'], ((), 0))[1] for k in KINDS)+'};      // axle, where the wheel wells stand in the cargo floor',
      'array<string> KD_PLACE = '+q('; '.join(f'{b} {v[0]:.3f} {v[1]:.3f}' for (a, b), v in PLACE.items() if a == k['id']) for k in KINDS)+';      // where its seats stand, next to where their model has them: back, up',
      'array<string> KD_SEATEND = '+q('; '.join(f'{b} {v:.2f}' for (a, b), v in SEAT_END.items() if a == k['id']) for k in KINDS)+';',
-     'array<string> FRAME_TITLE = '+q(FRAMES)+';', 'array<string> PRESET_NAME = '+q(p[0].replace('_', ' ') for p in PRESETS)+';', 'array<int> PRESET_FRAME = {'+', '.join(str(p[1]) for p in PRESETS)+'};',
-     'array<string> PRESET_PARTS = '+q(' '.join(f'{a}={b}' for a, b in stock(**p[2]).items()) for p in PRESETS)+';', '']
+     'array<int> KD_FOR = {'+', '.join('0' if k['id'] in KU.SHARED else '1' if k in TK else '2' for k in KINDS)+'};      // 0 fits both, 1 the U1500, 2 the Kumo',
+     '// The Kumo: the same tables once more. KU_LO and KU_SIZE hold the four bodies one after the other (sedan, coupe, wagon, ute), NS places each',
+     *kumo_tables(),
+     'array<string> FRAME_TITLE = '+q(FRAMES)+';', 'array<string> PRESET_NAME = '+q(p[0].replace('_', ' ') for p in PRESETS+KU.PRESETS)+';', 'array<int> PRESET_FRAME = {'+', '.join([str(p[1]) for p in PRESETS]+['4']*len(KU.PRESETS))+'};',
+     'array<string> PRESET_PARTS = '+q(' '.join(f'{a}={b}' for a, b in stock(**p[2]).items()) for p in PRESETS+[]) [:-1]+', '+q(' '.join(f'{a}={b}' for a, b in KU.stock(**ch).items()) for _, ch in KU.PRESETS)[1:]+';', '']
 open(os.path.join(HERE, '..', 'scripts', 'rigit_parts_data.as'), 'w').write('\n'.join(S))
 # a loose part is drawn from its own corner: where that is on the truck (decals need to know)
 C_ = [(k, *b[0]) for k, b in BOUNDS.items()]

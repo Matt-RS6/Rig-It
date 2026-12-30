@@ -30,13 +30,13 @@ def dash_p(y, i):
 DIALS_ = {}
 def dash():
     Y = [-.722, -.68, -.60, -.555, -.53, -.45, -.36, -.27, -.19, -.165, -.12, 0, .11, .20, .32, .45, .58, .68, .722]; s = Soup()
-    face = lambda i, j: None if j in (4, 5) and 3 <= i <= 7 else TD if j < 7 else TR
+    face = lambda i, j: None if j in (4, 5) and 4 <= i <= 7 else TD if j < 7 else TR
     grid(s, [[dash_p(y, i) for i in range(len(PROF))] for y in Y], face); s.to('dash', solid=.006, face_dir=(1,0,.6), smooth=True)
     # the gauges: a black hole with glass in front, four dials
     s = Soup(); a, b = V(dash_p(YD_, 4)), V(dash_p(YD_, 6)); n = (b-a).cross(V((0,1,0))).normalized(); n = n if n.x > 0 else -n; D = .045; p = lambda y, t, d: tuple(V((0, y, 0))+V((lerp(a.x, b.x, t), 0, lerp(a.z, b.z, t)))+n*d)
     Q = [-.53, -.45, -.36, -.27, -.19]; grid(s, [[p(y, t, -D) for t in (-.12, 1.1)] for y in Q], DI)
     for t in (0, 1): grid(s, [[dash_p(y, 4 if t == 0 else 6), p(y, -.12 if t == 0 else 1.1, -D)] for y in Q], TD)
-    for y in (-.53, -.19): grid(s, [[dash_p(y, 4), dash_p(y, 5), dash_p(y, 6)], [p(y, 0, -D), p(y, .5, -D), p(y, 1, -D)]], TD)
+    for y in (-.53, -.19): Z = [[dash_p(y, 4), dash_p(y, 5), dash_p(y, 6)], [p(y, 0, -D), p(y, .5, -D), p(y, 1, -D)]]; grid(s, Z, TD); grid(s, Z[::-1], TD)
     mid = lambda y, t=.52: V(p(y, t, -D+.002))
     for y, r, turn, lim in ((-.422, .036, 215, 13), (-.330, .036, 230, 11), (-.500, .019, 150, 5), (-.250, .019, 160, 5)):          # tach, speedometer, temperature, fuel
         c = mid(y); u = V((0,1,0)); w = u.cross(n).normalized(); w = w if w.z > 0 else -w; at = lambda ang, q: c+u*(math.cos(math.radians(ang))*q)+w*(math.sin(math.radians(ang))*q)

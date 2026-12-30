@@ -77,7 +77,7 @@ void devTruck()
     devHead(r.has(S_ENGINE) ? partName(r, S_ENGINE) + ", " + gal(fuelIn(t)) + " of gas" : "No engine in it"); if (devKey("Like new", 3)) { devAll(1.f, true); tell("Like new"); } if (devKey("Fill it up", 3)) { EngineClass@ e = t.getEngine(); if (@e != null) setFuel(t, e.getFuelCapacity()); }
     if (devKey("Worn out", 3)) { devAll(0.3f, false); tell("Everything at 30 %"); } if (devKey("Back on its wheels", 3)) { moveTruck(t, t.getVehiclePosition(), truckYaw(t)); } if (devKey("Nail in a tire", 3)) { for (int i = 0; i < 4; i++) if (r.has(S_WHEEL[i]) && !holed(r.psi[i])) { r.psi[i] += 100.f; tell("Listen for the hiss"); break; } } if (devKey("Drop it 6 ft", 3)) moveTruck(t, t.getVehiclePosition(), truckYaw(t), 1.83f);
     devHead("Engine"); for (uint i = 0; i < KD_ID.length(); i++) if (isEngine(KD_ID[i]) && devKey(kindTitle(KD_ID[i]), 2, true, r.has(S_ENGINE) && r.kind[S_ENGINE] == KD_ID[i])) { Rig@ e = wholeEngine(KD_ID[i], 1.f); moveOver(e, r, S_ENGINE); r.oil = r.water = -1.f; r.oilLife = 1.f; refit(r); devAll(1.f, true); tell(kindTitle(KD_ID[i]) + " fitted"); return; }
-    devHead("Turn it into"); for (uint i = 0; i < PRESET_NAME.length(); i++) if (devKey(PRESET_NAME[i], 3)) { int f = int(i); float fuel = fuelIn(t); r.preset(f); r.oil = r.water = r.fluid = -1.f; BeamClass@ n = refit(r); if (@n != null) setFuel(n, max(fuel, 30.f)); saveSoon(); return; }
+    devHead("Turn it into"); for (uint i = 0; i < PRESET_NAME.length(); i++) if (devKey(PRESET_NAME[i], 3)) { int f = int(i); float fuel = fuelIn(t); BeamClass@ n = turnInto(r, f); if (@n != null) setFuel(n, max(fuel, 30.f)); saveSoon(); return; }
 }
 void devItems()
 {

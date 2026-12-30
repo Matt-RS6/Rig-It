@@ -2,13 +2,14 @@
 // Included by rigit_game.as. What fits where comes from ROOM and HOLD in tools/truck/catalogue.py.
 
 int S_SEAT2 = -1, S_SEAT3 = -1, S_SLEEPER = -1, S_HATCH = -1; array<bool> SL_INSIDE;
+bool INSIDE_ID(string s) { return s == "seat_pass" || s == "dash" || s == "console" || s.findFirst("steering_") == 0 || s.findFirst("panel_") == 0; }
 class Floor { float x0, x1, y, wide, top; Floor() {} Floor(array<string>@ f) { x0 = parseFloat(f[0]); x1 = parseFloat(f[1]); y = parseFloat(f[2]); wide = parseFloat(f[3]); top = parseFloat(f[4]); } }
 array<array<Floor@>> KD_FLOOR;                        // by kind of body, front to back
 const color TRIM_STOCK(0.437f, 0.324f, 0.272f, 1);
 void initInside()
 {
     S_SEAT2 = slotOf("seat_rear"); S_SEAT3 = slotOf("seat_third"); S_SLEEPER = slotOf("sleeper"); S_HATCH = slotOf("hatch");
-    SL_INSIDE.resize(NS); for (uint i = 0; i < NS; i++) SL_INSIDE[i] = int(i) == S_SEAT || int(i) == S_SEAT2 || int(i) == S_SEAT3 || int(i) == S_SLEEPER;
+    SL_INSIDE.resize(NS); for (uint i = 0; i < NS; i++) SL_INSIDE[i] = int(i) == S_SEAT || int(i) == S_SEAT2 || int(i) == S_SEAT3 || int(i) == S_SLEEPER || INSIDE_ID(SL_ID[i]);
     KD_FLOOR.resize(KD_ID.length());
     for (uint k = 0; k < KD_ID.length(); k++) { KD_FLOOR[k].resize(0); if (KD_HOLD[k] == "") continue; array<string>@ a = KD_HOLD[k].split("; "); for (uint i = 0; i < a.length(); i++) KD_FLOOR[k].insertLast(Floor(a[i].split(" "))); }
 }
@@ -31,7 +32,7 @@ void bodyDefaults(Rig@ r) { array<int> S = {S_SEAT2, S_SEAT3, S_SLEEPER, S_HATCH
 /// Seats have to go through a door. Why they can't right now, "" if they can
 string wayIn(Rig@ r, BeamClass@ t, int s)
 {
-    string c = r.kind[S_CAB]; bool front = panelClear(t, "door_FL") || panelClear(t, "door_FR"), rear = fourDoors(c) && (panelClear(t, "door_RL") || panelClear(t, "door_RR")), back = backClear(t), van = isVan(c); if (van) rear = panelClear(t, "door_RR");
+    if (isKumo(r)) return kumoWayIn(r, t, s); string c = r.kind[S_CAB]; bool front = panelClear(t, "door_FL") || panelClear(t, "door_FR"), rear = fourDoors(c) && (panelClear(t, "door_RL") || panelClear(t, "door_RR")), back = backClear(t), van = isVan(c); if (van) rear = panelClear(t, "door_RR");
     if (s == S_SEAT) return front ? "" : "open a front door first";
     if (s == S_SEAT2) return rear || back || (!fourDoors(c) && !van && front) ? "" : van ? "open the side door or a back door first" : isSuv(c) ? "open the hatch or a door first" : fourDoors(c) ? "open a rear door first" : "open a door first";
     return back ? "" : van ? "open a back door first" : "open the hatch first";
@@ -45,7 +46,7 @@ vector3 placeOf(string cab, int s)
 }
 string insideProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
-    array<string> a = roomFor(r.kind[S_CAB], s);
+    array<string> a = roomFor(r.kind[S_CAB], s); if (isKumo(r)) return a.length() == 0 ? "this one has two seats" : a.find(k) < 0 ? "it is made for another car" : wayIn(r, t, s);
     if (a.length() == 0) return s == S_HATCH ? "only SUV bodies have a hatch" : s == S_SLEEPER ? "it takes an SUV or van body" : s == S_SEAT3 ? "no room for a third row in this body" : "no room behind the seat of this cab";
     if (a.find(k) < 0) return a.find("bench_narrow") >= 0 ? "too wide, it takes a narrow bench" : a[0] == "seat_jump" ? "too big, it takes the jump seat" : "it takes a full-width bench or captain chairs";
     if (s == S_HATCH) return "";
@@ -59,7 +60,7 @@ string insideProblem(Rig@ r, BeamClass@ t, int s, string k)
 
 float seatEnd(Rig@ r, int s) { int k = kindOf(r.kind[S_CAB]); if (k < 0) return 3.02f; array<string> a = wordsFor(KD_SEATEND[k], SL_ID[s]); return a.length() > 0 ? float(parseFloat(a[0])) : 3.02f; }
 /// Where the room for cargo begins: behind the last seat that is in
-float holdFront(Rig@ r) { float x = 2.05f; if (r.has(S_SEAT2)) x = seatEnd(r, S_SEAT2); if (r.has(S_SEAT3)) x = seatEnd(r, S_SEAT3); return x; }
+float holdFront(Rig@ r) { float x = isKumo(r) ? 2.12f : 2.05f; if (r.has(S_SEAT2)) x = seatEnd(r, S_SEAT2); if (r.has(S_SEAT3)) x = seatEnd(r, S_SEAT3); return x; }
 array<Floor@>@ floorsOf(Rig@ r) { int k = kindOf(r.kind[S_CAB]); if (k < 0) { array<Floor@> none; return none; } return KD_FLOOR[k]; }
 bool inHold(Rig@ r, vector3 l)
 {
@@ -71,7 +72,7 @@ class Berth { float x, z, y, top; Berth(float a, float b, float c, float d) { x 
 /// Two abreast, as many rows as there is floor, deepest first. The bed, folded down, keeps the left side to itself
 array<Berth@> holdBerths(Rig@ r, float half = 0.28f)
 {
-    array<Berth@> o; array<Floor@>@ F = floorsOf(r); float front = holdFront(r); bool bed = r.has(S_SLEEPER) && r.gapTo[PN_BED] > 0.5f, folded = r.has(S_SLEEPER) && !bed;
+    array<Berth@> o; array<Floor@>@ F = floorsOf(r); float front = holdFront(r); if (isKumo(r)) { for (uint f = 0; f < F.length(); f++) { float a = F[f].x0 > front ? F[f].x0 : front, len = F[f].x1 - a; for (int i = int((len + 0.02f) / (2.f * half)) - 1; i >= 0; i--) o.insertLast(Berth(F[f].x1 - half - 2.f * half * i, 0.f, F[f].y, F[f].top)); } return o; } bool bed = r.has(S_SLEEPER) && r.gapTo[PN_BED] > 0.5f, folded = r.has(S_SLEEPER) && !bed;
     for (uint f = 0; f < F.length(); f++)
     {
         float a = F[f].x0 > front ? F[f].x0 : front, len = F[f].x1 - a; if (len < 2.f * half - 0.02f) continue; float step = 2.f * half + 0.15f;
@@ -85,10 +86,10 @@ bool holdPlace(BeamClass@ t, vector3 h, int self, vector3 &out where)
     Rig@ r = rigOf(t); array<Berth@> B = holdBerths(r, h.x > 0.28f ? h.x : 0.28f);
     for (int layer = 0; layer < 3; layer++) for (uint i = 0; i < B.length(); i++)
     {
-        float z = B[i].z; if (h.z > 0.30f) z = h.z > 0.55f ? 0.f : (z > 0.f ? 0.60f - h.z : h.z - 0.60f);
+        float z = B[i].z; if (h.z > 0.30f && !isKumo(r)) z = h.z > 0.55f ? 0.f : (z > 0.f ? 0.60f - h.z : h.z - 0.60f);
         vector3 at(B[i].x, B[i].y + h.y + 0.02f, z);
         if (layer > 0) { float up = B[i].y; for (uint k = 0; k < things.length(); k++) if (things[k].getId() != self) { vector3 l = toTruck(t, things[k].getPosition()), g = things[k].getHalfSize(); if (inHold(r, l) && abs(l.x - at.x) < g.x + h.x - 0.06f && abs(l.z - at.z) < g.z + h.z - 0.06f && l.y + g.y > up) up = l.y + g.y; } at.y = up + h.y + 0.03f; }
-        if (at.y + h.y > B[i].top || h.z > 0.80f) continue; bool taken = false;
+        if (at.y + h.y > B[i].top || h.z > (isKumo(r) ? 0.49f : 0.80f)) continue; bool taken = false;
         for (uint k = 0; k < things.length() && !taken; k++) { if (things[k].getId() == self) continue; vector3 l = toTruck(t, things[k].getPosition()), g = things[k].getHalfSize(); taken = inHold(r, l) && abs(l.x - at.x) < g.x + h.x - 0.10f && abs(l.y - at.y) < g.y + h.y - 0.05f && abs(l.z - at.z) < g.z + h.z - 0.10f; }
         if (!taken) { where = fromTruck(t, at); return true; }
     }
@@ -102,6 +103,7 @@ int loadRoom(BeamClass@ t)
 /// Floors, wheel wells and the wall that keeps cargo off the front seats: felt by loose items only
 void holdWalls(Rig@ r, BeamClass@ t)
 {
+    if (isKumo(r)) { kumoWalls(r, t); return; }
     int k = kindOf(r.kind[S_CAB]); if (k < 0 || KD_FLOOR[k].length() == 0) return; array<Floor@>@ F = KD_FLOOR[k]; float w = 0.90f, front = holdFront(r) - 0.02f; uint n = F.length();
     for (uint i = 0; i < n; i++)
     {
@@ -123,7 +125,7 @@ int holdDoor(Rig@ r, BeamClass@ t)
 {
     if (floorsOf(r).length() == 0 || holdBerths(r, 0.24f).length() == 0) return 0; vector3 l = toTruck(t, pos); if (l.y < -0.6f || l.y > 1.2f) return 0;
     bool van = isVan(r.kind[S_CAB]); if (closedBody(r.kind[S_CAB])) { if (l.x > r.tail() - 0.1f && l.x < r.tail() + 1.35f && abs(l.z) < 1.1f) return backClear(t) ? 1 : 3; }
-    if (abs(l.z) < 0.8f || abs(l.z) > 1.9f) return 0; string side = l.z > 0.f ? "L" : "R";
+    if (isKumo(r) || abs(l.z) < 0.8f || abs(l.z) > 1.9f) return 0; string side = l.z > 0.f ? "L" : "R";
     if (r.has(S_SEAT2) || r.has(S_SLEEPER)) return 0;
     if (van) return side == "R" && l.x > 1.6f && l.x < 3.4f && panelClear(t, "door_RR") ? 2 : 0;
     if (fourDoors(r.kind[S_CAB])) return l.x > 1.9f && l.x < 3.2f && panelClear(t, "door_R" + side) ? 2 : 0;

@@ -7,7 +7,7 @@ void initMotor() { S_HEAD = slotOf("head"); S_INTAKE = slotOf("intake"); S_MANIF
 
 /// "engine_d4" -> "d4", "manifold_v6t" -> "v6t"
 string motorOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i + 1); }
-bool isDiesel(string k) { string f = motorOf(k); return k.findFirst("engine_") == 0 && f.findFirst("d") == 0; }
+bool isDiesel(string k) { string f = motorOf(k); return k.findFirst("engine_") == 0 && f.findFirst("d") >= 0; }
 bool isTurbo(string k) { string f = motorOf(plainPart(k)); return f.length() == 3 && f.substr(2) == "t"; }
 bool turboOn(const Rig@ r) { return S_MANIFOLD >= 0 && r.has(S_MANIFOLD) && isTurbo(r.kind[S_MANIFOLD]); }
 /// Is this one of the places on the engine itself?
@@ -15,7 +15,7 @@ bool onMotor(int s) { return s >= 0 && (s == S_HEAD || s == S_INTAKE || s == S_M
 /// The part that belongs in such a place on this engine
 string motorPart(string engine, int s)
 {
-    if (s == S_STARTER) return "starter"; if (engine == "" || !onMotor(s)) return "";
+    if (s == S_STARTER) return kumoPart(engine) ? "k_starter" : "starter"; if (engine == "" || !onMotor(s)) return "";
     string f = motorOf(engine); if (f == "v6s") f = "v6"; return SL_ID[s] + "_" + f;
 }
 /// The better one is called the same with _s behind it
@@ -48,7 +48,7 @@ void dressMotor(Rig@ r)
 /// What keeps the engine itself from starting, "" if nothing. Without its exhaust manifold it runs, and everybody knows it
 string motorProblem(Rig@ r)
 {
-    if (!r.has(S_HEAD)) return motorOf(r.kind[S_ENGINE]).findFirst("v") == 0 || motorOf(r.kind[S_ENGINE]).findFirst("d6") == 0 ? "No cylinder heads" : "No cylinder head";
+    if (!r.has(S_HEAD)) return r.kind[S_ENGINE] == "engine_256p" || r.kind[S_ENGINE] == "engine_306p" || motorOf(r.kind[S_ENGINE]).findFirst("v") == 0 || motorOf(r.kind[S_ENGINE]).findFirst("d6") == 0 ? "No cylinder heads" : "No cylinder head";
     if (!r.has(S_INTAKE)) return "No intake manifold";
     if (!r.has(S_STARTER)) return "No starter motor";
     return "";

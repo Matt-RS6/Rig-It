@@ -15,26 +15,26 @@ string rigWords(Rig@ r)
 }
 bool rigFrom(Rig@ r, string s)
 {
-    array<string>@ f = s.split(";"); if (f.length() < NS + 3) return false; r.wipe(); r.frame = parseInt(f[0]); color trim = unColor(f[1].split("|")[0]);
-    for (uint i = 0; i < NS; i++) { array<string>@ g = f[i + 2].split("!"); if (g.length() < 3) return false; array<string>@ c = g[1].split("|"); if (c.length() < 4) return false; r.kind[i] = g[0] != "" && kindOf(g[0]) < 0 ? "" : g[0]; r.c1[i] = unColor(c[0]); r.c2[i] = unColor(c[1]); r.dirt[i] = parseFloat(c[2]); r.cond[i] = parseFloat(c[3]); r.deco[i] = g[2]; }
-    dyeRig(r, trim); array<string>@ q = f[NS + 2].substr(1).split(" "); if (q.length() < 12) return false; for (int i = 0; i < 4; i++) r.psi[i] = parseFloat(q[i]);
+    array<string>@ f = s.split(";"); int had = int(f.length()) - 3; if (had < 40) return false; r.wipe(); r.frame = parseInt(f[0]); color trim = unColor(f[1].split("|")[0]);
+    for (uint i = 0; i < NS && int(i) < had; i++) { array<string>@ g = f[i + 2].split("!"); if (g.length() < 3) return false; array<string>@ c = g[1].split("|"); if (c.length() < 4) return false; r.kind[i] = g[0] != "" && kindOf(g[0]) < 0 ? "" : g[0]; r.c1[i] = unColor(c[0]); r.c2[i] = unColor(c[1]); r.dirt[i] = parseFloat(c[2]); r.cond[i] = parseFloat(c[3]); r.deco[i] = g[2]; }
+    dyeRig(r, trim); array<string>@ q = f[had + 2].substr(1).split(" "); if (q.length() < 12) return false; for (int i = 0; i < 4; i++) r.psi[i] = parseFloat(q[i]);
     r.oil = parseFloat(q[4]); r.oilLife = parseFloat(q[5]); r.water = parseFloat(q[6]); r.fluid = parseFloat(q[7]); r.clutch = parseFloat(q[8]); r.cap = parseFloat(q[9]); r.odo = parseFloat(q[10]); r.eKm = parseFloat(q[11]); return true;
 }
 /// What the parts cost new, less for wear and miles
 float worth(Rig@ r) { float v = 450.f + 60.f * r.frame; for (uint i = 0; i < NS; i++) if (r.kind[i] != "") v += kindCost(r.kind[i]) * (0.22f + 0.78f * r.cond[i] * r.cond[i]); return floor(v * (0.62f + 0.22f * exp2(-r.odo / 90000.0)) / 10.f + 0.5f) * 10.f; }
 float exp2(double x) { return float(pow(2.0, x)); }
-string rigName(Rig@ r) { string c = r.kind[S_CAB] == "" ? "Bare frame" : kindTitle(r.kind[S_CAB]), e = r.kind[S_ENGINE] == "" ? "no engine" : kindTitle(r.kind[S_ENGINE]); return "U1500 " + lower(c) + ", " + e; }
+string rigName(Rig@ r) { string c = r.kind[S_CAB] == "" ? "Bare frame" : kindTitle(r.kind[S_CAB]), e = r.kind[S_ENGINE] == "" ? "no engine" : kindTitle(r.kind[S_ENGINE]); if (isKumo(r)) return c.substr(0, c.length() - 5) + ", " + e; return "U1500 " + lower(c) + ", " + e; }
 string milesText(Rig@ r) { int m = int(r.odo / 1.609344); return m >= 1000 ? (m / 1000) + "," + ("" + (1000 + m % 1000)).substr(1) + " miles" : m + " miles"; }
 float state(Rig@ r) { float s = 0.f; int n = 0; for (uint i = 0; i < NS; i++) if (r.kind[i] != "") { s += r.cond[i]; n++; } return n == 0 ? 0.f : s / n; }
 string stateWord(float s) { return s > 0.93f ? "like new" : s > 0.8f ? "good" : s > 0.62f ? "used" : s > 0.45f ? "tired" : "rough"; }
 /// The worst of it, for whoever looks closely
-string faults(Rig@ r, float under = 0.4f) { string s = ""; int n = 0; for (uint i = 0; i < NS; i++) if (r.kind[i] != "" && r.cond[i] < under) { if (n++ < 5) s += (s == "" ? "" : ", ") + lower(SL_TITLE[i]) + " " + pct(r.cond[i]); } return s == "" ? "nothing that stands out" : s + (n > 5 ? " and " + (n - 5) + " more" : ""); }
-const array<int> TRADE_KIND = {0, 0, 1, 2, 3, 4, 9, 10, 11, 13, 14, 15, 16, 6}; const array<int> TRADE_PAINT = {0xb32a22, 0x2a4a78, 0x2f5a3c, 0xe8e4d8, 0x2a2c30, 0x8d939a, 0xc98a2c, 0x6a3a28, 0x3f7f86, 0xd9c9a0};
+string faults(Rig@ r, float under = 0.4f) { string s = ""; int n = 0; for (uint i = 0; i < NS; i++) if (r.kind[i] != "" && r.cond[i] < under) { if (n++ < 5) s += (s == "" ? "" : ", ") + lower(slTitle(r, i)) + " " + pct(r.cond[i]); } return s == "" ? "nothing that stands out" : s + (n > 5 ? " and " + (n - 5) + " more" : ""); }
+const array<int> TRADE_KIND = {0, 0, 1, 2, 3, 4, 9, 10, 11, 13, 14, 15, 16, 6, 19, 19, 20, 21, 22, 22, 23, 24, 25}; const array<int> TRADE_PAINT = {0xb32a22, 0x2a4a78, 0x2f5a3c, 0xe8e4d8, 0x2a2c30, 0x8d939a, 0xc98a2c, 0x6a3a28, 0x3f7f86, 0xd9c9a0};
 float roll(float a, float b) { return game.rangeRandom(a, b); }
 /// Something somebody could be selling. fresh: straight from the factory
 Rig@ someRig(bool fresh)
 {
-    Rig r; r.preset(TRADE_KIND[int(roll(0.f, TRADE_KIND.length() - 0.01f))]); if (r.has(S_ENGINE) && roll(0.f, 1.f) < 0.6f) { array<string> e = {"engine_i4", "engine_v6s", "engine_v6", "engine_v8", "engine_d4", "engine_d6"}; string k = e[int(roll(0.f, 5.99f))]; if (kindOf(k) >= 0) { r.set(S_ENGINE, k); dressMotor(r); } }
+    Rig r; r.preset(TRADE_KIND[int(roll(0.f, TRADE_KIND.length() - 0.01f))]); if (isKumo(r)) kumoRoll(r); else if (r.has(S_ENGINE) && roll(0.f, 1.f) < 0.6f) { array<string> e = {"engine_i4", "engine_v6s", "engine_v6", "engine_v8", "engine_d4", "engine_d6"}; string k = e[int(roll(0.f, 5.99f))]; if (kindOf(k) >= 0) { r.set(S_ENGINE, k); dressMotor(r); } }
     color a = rgb(TRADE_PAINT[int(roll(0.f, TRADE_PAINT.length() - 0.01f))]), b = roll(0.f, 1.f) < 0.45f ? STOCK2 : a; float age = fresh ? 0.f : roll(0.1f, 1.f); for (uint i = 0; i < NS; i++) { r.c1[i] = a; r.c2[i] = b; r.cond[i] = fresh ? 1.f : clamp(1.f - age * roll(0.1f, 0.85f), 0.08f, 1.f); r.dirt[i] = fresh ? 0.f : clamp(age * roll(0.2f, 0.9f), 0.f, 0.9f); }
     dyeRig(r, TRIM_STOCK); r.odo = fresh ? double(roll(5.f, 60.f)) : double(8000.f + age * roll(40000.f, 260000.f)); r.eKm = r.odo; r.oilLife = fresh ? 1.f : roll(0.1f, 0.9f); r.clutch = fresh ? 1.f : roll(0.3f, 1.f); return r;
 }
