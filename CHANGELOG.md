@@ -22,6 +22,11 @@
 
 ### Looks
 - **Four new fronts for the U1500:** chrome, blackout, round headlights and quad headlights. The Kumo gets chrome and blackout
+- **New bumpers for the U1500:** a bull bar, a steel one with a light bar, a step bumper and a tube bumper
+- **For the bed:** a camper shell, a ladder rack, a roll bar with lamps, or **a whole camper you can sleep in**
+- Roof rack, chrome side steps and running boards
+- **Exhausts you can tell apart:** single, sport, dual, side exit and stacks
+- **Windshield wipers** with three speeds, B switches them. They wear, and you'll hear when
 - **Leather seats for the U1500**
 - Skirts, spoilers, wheels, roof rack and roof box for the Kumo, and a shell for the ute's bed
 - **Dashboard, steering wheel, door panels, trim, headliner and gauges** come out and can be swapped. Add a nav screen, stickers, or a CB with antenna and loudspeaker
@@ -42,6 +47,10 @@
 - **Talk to people.** Ask for gas, parts, food or the news, and they mark it on your map
 - **Traffic drives on after a bump.** Only a real crash keeps a driver there. Shorter waits at stop signs
 - **Calmer police.** They lose you after a minute out of sight, let a little speeding go, and send more cars later
+
+### Controller
+- **Play with an Xbox controller.** Walk, drive, wrench, shop and read the map with it, gas and steering as fine as your thumbs. Steam and PlayStation controllers work when you start the game through Steam
+- **The hints name the buttons** as soon as you touch it, and go back to keys when you touch the keyboard. The whole layout is in Settings under Controller
 
 ### Co-op
 - **Four of you.** One hosts, three join. Everybody needs 0.6

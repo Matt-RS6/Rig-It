@@ -15,15 +15,19 @@ bool stepBed(string k) { return k.findFirst("bed_step") == 0; }
 float liftOf(string k) { return isLiftKit(k) ? units(k) * 0.0254f : 0.f; }
 bool isLiftKit(string k) { return k.findFirst("lift_") == 0; }
 
+/// Exhaust stacks come up where a shell or a camper would stand
+bool inTheStacks(Rig@ r, string k) { return !isKumo(r) && ((k == "exhaust_k" && (r.kind[slotOf("topper")] == "shell" || r.kind[slotOf("topper")] == "camper")) || ((k == "shell" || k == "camper") && r.kind[slotOf("exhaust")] == "exhaust_k")); }
 /// Does this part go with the cab and bed that are on? Most parts don't care
 bool suits(Rig@ r, string k)
 {
-    int i = kindOf(k); if (!ofMake(r, i)) return false; if (i < 0 || KD_NEEDS[i] == "") return true;
+    int i = kindOf(k); if (!ofMake(r, i) || inTheStacks(r, k)) return false; if (i < 0 || KD_NEEDS[i] == "") return true;
     array<string>@ a = KD_NEEDS[i].split(" "); return a.find(r.kind[S_CAB]) >= 0 || a.find(r.kind[S_BED]) >= 0;
 }
 string needText(Rig@ r, string k)
 {
     string cab = r.kind[S_CAB], bed = r.kind[S_BED]; if (!ofMake(r, kindOf(k))) return kumoPart(k) ? "it is made for a Kumo" : "it is made for a U1500"; if (isKumo(r)) return "it goes on another Kumo body";
+    if (inTheStacks(r, k)) return k == "exhaust_k" ? "the stacks would come up inside the " + (r.kind[slotOf("topper")] == "shell" ? "shell" : "camper") : "the exhaust stacks are in the way";
+    if (k == "camper") return bed == "" ? "needs the bed first" : "it takes a long or extra long bed"; if (kindOf(k) >= 0 && KD_FIT[kindOf(k)].find(slotOf("topper")) >= 0 || k == "exhaust_k") return bed == "" && !closedBody(cab) ? "needs the bed first" : "it takes a regular bed, not a step side or a flatbed";
     if (k.findFirst("door_") == 0 && k.findFirst("_van") >= 0) return "it only fits a van body";
     if (k.findFirst("door_R") == 0) return "only crew cabs and four-door SUVs have rear doors";
     if (k.findFirst("door_") == 0) return "a van body takes taller doors";

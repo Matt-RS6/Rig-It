@@ -75,7 +75,7 @@ for s, n in (('L','Left'),('R','Right')): slot('mirror_'+s, n+' mirror', 'Body',
 slot('rack', 'Steering rack', 'Suspension', '', '', 'up', use='Turns the front wheels. The tie rods are on it.')
 slot('trim', 'Dash trim', 'Cab', '', 'dash', opt=True); slot('gauges', 'Extra gauges', 'Cab', '', 'dash', opt=True); slot('nav', 'Navigation unit', 'Cab', '', 'dash', opt=True); slot('cb', 'CB radio', 'Cab', '', 'dash', opt=True); slot('stickers', 'Stickers', 'Cab', '', 'dash', opt=True)
 slot('headliner', 'Headliner', 'Cab', '', 'cab', opt=True); slot('antenna', 'CB antenna', 'Body', '', 'cab', opt=True); slot('pa', 'Loudspeaker', 'Engine bay', 'hood?', opt=True)
-slot('roof', 'Roof rack', 'Body', '', 'cab', opt=True); slot('topper', 'On the bed', 'Body', '', 'bed', opt=True, use='A shell, a rack, a roll bar or a camper.'); slot('skirts', 'Side steps', 'Body', '', 'cab', opt=True); slot('wipers', 'Windshield wipers', 'Body', '', 'cab', opt=True, use='The rubber wears with every wipe, and faster on dry glass.')
+slot('roof', 'Roof rack', 'Body', '', 'cab', opt=True); slot('topper', 'Bed rack, shell or camper', 'Body', '', 'bed', opt=True, use='A shell, a rack, a roll bar or a camper.'); slot('skirts', 'Side steps', 'Body', '', 'cab', opt=True); slot('wipers', 'Windshield wipers', 'Body', '', 'cab', opt=True, use='The rubber wears with every wipe, and faster on dry glass.')
 def check():
     """No dead ends: strip it in any order the table allows and it can always go back together."""
     S = {s['id']: s for s in SLOTS}; after = {i: set() for i in S}      # after[a] = what goes on later than a
