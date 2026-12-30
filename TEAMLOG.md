@@ -112,6 +112,12 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: 0.6 is released
+Branch: `main`, `work` and `next` are all on 629f37a5. Status: Done, released on Matt's word at 3:52 pm Central
+- Tested: Windows build green, all ten old saves, switching saves. The frame rate comparison with Dec 26 fails (12.3 ms a frame, it was 9.4), the limit of 24 ms holds
+- Not tested: a real PC with a graphics card, a real controller, real microphones, more than two players
+- Next step: hotfix on `work`: frame rate downtown, whatever players report
+
 ### Dec 30, Matt's Claude: people come home, wipers on the Kumo, on `next`
 Branch: `next`, up to "Fewer tries at once for somebody who comes home". Status: Ready
 - Added: cars out of the traffic turn into driveways and lots, park, the driver walks to the door (`Parked::Arrival/WayIn/Settle`, `Traffic::Visitor/Visit/PullIn`). In co-op the car is parked for everybody
