@@ -1,3 +1,8 @@
+## 0.6.1 (hotfix)
+
+- **The Kumo's front suspension stays together** at full steering lock and over hard bumps
+- **You can read the Kumo's gauges from the driver's seat.** They're bigger, have numbers now, and the steering wheel no longer covers them
+
 ## 0.6 - Morizaki Kumo
 
 ### A new car: the Morizaki Kumo

@@ -92,6 +92,7 @@ void Actor::GuardSuspension()
                 for (int n : { in, out, low, up }) { bool had = false; for (auto const& q : g.hold) had = had || q.first == n; if (!had) g.hold.push_back({ n, rest(n) }); }
                 g.pairs.push_back({ in, out, rest(out) - rest(in) }); g.pairs.push_back({ low, up, rest(up) - rest(low) });
             }
+            if (id("ax_LP") >= 0) { g.reach = 0.25f; g.turn = 0.66f; }                    // the Kumo: shorter arms, less travel than the truck
             if (!g.hold.empty()) { m_guards.push_back(g); m_guard_state = 1; }
         }
     }
@@ -101,13 +102,13 @@ void Actor::GuardSuspension()
         Vector3 o, x, y, z, v = Vector3::ZERO, back = Vector3::ZERO; for (int k = 0; k < 4; k++) v += ar_nodes[g.frame[k]].Velocity * 0.25f; this->GuardFrame(g, nullptr, o, x, y, z);
         for (auto const& h : g.hold)
         {
-            node_t& n = ar_nodes[h.first]; const Vector3 off = n.RelPosition - (o + x * h.second.x + y * h.second.y + z * h.second.z); const float d2 = off.squaredLength(); if (d2 < GUARD_REACH * GUARD_REACH) continue;
-            const float d = std::sqrt(d2); const Vector3 dir = off / d; const Vector3 f = dir * -Math::Clamp((d - GUARD_REACH) * 4.0e5f + (n.Velocity - v).dotProduct(dir) * 1500.f, 0.f, 60000.f); n.Forces += f; back -= f;
+            node_t& n = ar_nodes[h.first]; const Vector3 off = n.RelPosition - (o + x * h.second.x + y * h.second.y + z * h.second.z); const float d2 = off.squaredLength(); if (d2 < g.reach * g.reach) continue;
+            const float d = std::sqrt(d2); const Vector3 dir = off / d; const Vector3 f = dir * -Math::Clamp((d - g.reach) * 4.0e5f + (n.Velocity - v).dotProduct(dir) * 1500.f, 0.f, 60000.f); n.Forces += f; back -= f;
         }
         for (auto const& p : g.pairs)
         {
-            node_t &a = ar_nodes[p.a], &b = ar_nodes[p.b]; const float len = p.rest.length(); const Vector3 dir = (x * p.rest.x + y * p.rest.y + z * p.rest.z) / len; const float c = (b.RelPosition - a.RelPosition).dotProduct(dir) / len; if (c > 0.58f) continue;
-            const Vector3 f = dir * Math::Clamp((0.58f - c) * len * 5.0e5f - (b.Velocity - a.Velocity).dotProduct(dir) * 900.f, 0.f, 40000.f); b.Forces += f; a.Forces -= f;
+            node_t &a = ar_nodes[p.a], &b = ar_nodes[p.b]; const float len = p.rest.length(); const Vector3 dir = (x * p.rest.x + y * p.rest.y + z * p.rest.z) / len; const float c = (b.RelPosition - a.RelPosition).dotProduct(dir) / len; if (c > g.turn) continue;
+            const Vector3 f = dir * Math::Clamp((g.turn - c) * len * 5.0e5f - (b.Velocity - a.Velocity).dotProduct(dir) * 900.f, 0.f, 40000.f); b.Forces += f; a.Forces -= f;
         }
         if (back != Vector3::ZERO) for (int k = 0; k < 4; k++) ar_nodes[g.frame[k]].Forces += back * 0.25f;
     }

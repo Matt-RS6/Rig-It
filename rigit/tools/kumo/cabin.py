@@ -9,7 +9,7 @@ CL, CD, TR, TD, CA, HL, DI, NE, WT, LC = 'cloth', 'cloth_dark', 'trim', 'trim_da
 PLAIN = dict(CL='cloth', CD='cloth_dark', TR='trim', TD='trim_dark', CA='carpet', NE='needle', WT='white')
 LOOK = dict(cloth={}, leather=dict(CL='leather', CD='leather_dark', TR='beige', TD='brown', CA='carpet_beige', NE='glow', WT='glow'), bench=dict(CL='velour', CD='velour_dark', TR='slate', TD='navy', CA='carpet_blue'))
 YD_ = -.36                                    # the driver's middle
-SW = V((1.165, YD_, .800)); SWN = V((math.cos(math.radians(31)), 0, math.sin(math.radians(31))))      # steering wheel: middle, and the way it faces
+SW = V((1.165, YD_, .845)); SWN = V((math.cos(math.radians(31)), 0, math.sin(math.radians(31))))      # steering wheel: middle, and the way it faces
 def rbox(s, c, h, m, p=.45, n=16, axis=0, taper=1., face=None):
     """A box with round corners, lofted along one axis. c middle, h half sizes"""
     c = V(c); u, v = [i for i in range(3) if i != axis]; rows = []
@@ -27,22 +27,28 @@ def dash_p(y, i):
     x, z = PROF[i]
     if i < 3: x = lerp(B.cowl_x(y)+.115, .900, (0, .5, 1)[i]); z = (.945, .957, .955)[i]
     h = hump(y); k = (0, .10, .50, 1, 1.25, 1.1, .3, 0, 0, 0, 0, 0)[i]; e = max(0, (abs(y)-.55)/.17)**2; return (x+h*k*.030-e*.035, y, z+h*k*.036-(.012*e if i < 6 else 0)-(.012*(abs(y)/.7)**2 if i < 2 else 0))
-DIALS_ = {}
+DIALS_ = {}; DIGIT = {'0': '00 20 24 04 00', '1': '03 14 10', '2': '04 24 22 02 00 20', '3': '04 24 20 00|02 22', '4': '04 02 22|24 20', '5': '24 04 02 22 20 00', '6': '24 04 00 20 22 02', '8': '00 04 24 20 00|02 22'}
 def dash():
     Y = [-.722, -.68, -.60, -.555, -.53, -.45, -.36, -.27, -.19, -.165, -.12, 0, .11, .20, .32, .45, .58, .68, .722]; s = Soup()
     face = lambda i, j: None if j in (4, 5) and 4 <= i <= 7 else TD if j < 7 else TR
     grid(s, [[dash_p(y, i) for i in range(len(PROF))] for y in Y], face); s.to('dash', solid=.006, face_dir=(1,0,.6), smooth=True)
     # the gauges: a black hole with glass in front, four dials
-    s = Soup(); a, b = V(dash_p(YD_, 4)), V(dash_p(YD_, 6)); n = (b-a).cross(V((0,1,0))).normalized(); n = n if n.x > 0 else -n; D = .045; p = lambda y, t, d: tuple(V((0, y, 0))+V((lerp(a.x, b.x, t), 0, lerp(a.z, b.z, t)))+n*d)
+    s = Soup(); a, b = V(dash_p(YD_, 4)), V(dash_p(YD_, 6)); n = (b-a).cross(V((0,1,0))).normalized(); n = n if n.x > 0 else -n; D = .022; p = lambda y, t, d: tuple(V((0, y, 0))+V((lerp(a.x, b.x, t), 0, lerp(a.z, b.z, t)))+n*d)
     Q = [-.53, -.45, -.36, -.27, -.19]; grid(s, [[p(y, t, -D) for t in (-.12, 1.1)] for y in Q], DI)
     for t in (0, 1): grid(s, [[dash_p(y, 4 if t == 0 else 6), p(y, -.12 if t == 0 else 1.1, -D)] for y in Q], TD)
     for y in (-.53, -.19): Z = [[dash_p(y, 4), dash_p(y, 5), dash_p(y, 6)], [p(y, 0, -D), p(y, .5, -D), p(y, 1, -D)]]; grid(s, Z, TD); grid(s, Z[::-1], TD)
-    mid = lambda y, t=.52: V(p(y, t, -D+.002))
-    for y, r, turn, lim in ((-.422, .036, 215, 13), (-.330, .036, 230, 11), (-.500, .019, 150, 5), (-.250, .019, 160, 5)):          # tach, speedometer, temperature, fuel
+    mid = lambda y, t=.70: V(p(y, t, -D+.002))
+    for y, r, turn, lim in ((-.422, .0415, 215, 13), (-.330, .0415, 230, 11), (-.500, .023, 150, 5), (-.252, .023, 160, 5)):          # tach, speedometer, temperature, fuel
         c = mid(y); u = V((0,1,0)); w = u.cross(n).normalized(); w = w if w.z > 0 else -w; at = lambda ang, q: c+u*(math.cos(math.radians(ang))*q)+w*(math.sin(math.radians(ang))*q)
         T.quad                                                                                                    # (ring, ticks, needle)
         ring = [at(i*18, r) for i in range(20)]; s.tube(ring+ring[:2], .0012, 4, ST, cap=False) if KIND != 'leather' else None
         for i in range(lim): g = lerp(210, -30, i/(lim-1)); s.beam(at(g, r*.94)+n*.0006, at(g, r*(.74 if i % 2 == 0 else .84))+n*.0006, .0022, .0006, up=tuple(n), m=WT)
+        if lim > 5:                                # numbers: miles an hour by twenties, revolutions by the thousand
+            for i in range(0, lim, 2):
+                g = lerp(210, -30, i/(lim-1)); q = at(g, r*(.53 if lim > 11 else .58))+n*.0006; num = str(i*10 if lim == 11 else i//2); h = r*(.27 if lim > 11 else .21)
+                for j, ch in enumerate(num):
+                    o = q+u*((j-(len(num)-1)/2)*h*.78)-w*h*.5; pt = lambda k: o+u*((int(k[0])-1)*h*.26)+w*(int(k[1])*h*.25)
+                    for line in DIGIT[ch].split('|'): line = line.split(); [s.beam(pt(a_), pt(b_), h*.17, .0005, up=tuple(n), m=WT) for a_, b_ in zip(line, line[1:])]
         DIALS_[r, round(y, 3)] = tuple(c); s.beam(c+n*.002, at(turn, r*.80)+n*.002, .0026, .001, up=tuple(n), m=NE) if not MOVING else None; disc(s, c+n*.0028, n, .0055, BK, 10)
     if KIND == 'bench':                      # which gear: a row of letters under the speedometer
         for i in range(6): c = mid(-.375+i*.013, .93); s.beam(c-V((0,.0022,0)), c+V((0,.0022,0)), .0010, .008, up=tuple(n), m=NE if i == 0 else WT)

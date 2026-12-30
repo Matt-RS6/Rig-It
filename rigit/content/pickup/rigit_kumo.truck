@@ -101,7 +101,7 @@ fr_B3Ld, 3.550, 0.400, 0.500, l, 9.0
 fr_B3Lu, 3.550, 0.860, 0.620, lc, 7.0
 fr_LFR, -0.200, 0.215, -0.360, lc, 6.0
 fr_LRR, 0.200, 0.215, -0.360, lc, 6.0
-fr_RKR, 0.185, 0.317, -0.300, lc, 6.0
+fr_RKR, 0.185, 0.317, -0.240, lc, 6.0
 fr_UFR, -0.170, 0.560, -0.300, lc, 6.0
 fr_URR, 0.170, 0.560, -0.300, lc, 6.0
 fr_STR, 0.030, 0.810, -0.540, lc, 6.0
@@ -113,7 +113,7 @@ fr_TPR, 2.120, 0.300, -0.600, lc, 6.0
 fr_TUR, 2.120, 0.520, -0.620, lc, 6.0
 fr_LFL, -0.200, 0.215, 0.360, lc, 6.0
 fr_LRL, 0.200, 0.215, 0.360, lc, 6.0
-fr_RKL, 0.185, 0.317, 0.300, lc, 6.0
+fr_RKL, 0.185, 0.317, 0.240, lc, 6.0
 fr_UFL, -0.170, 0.560, 0.300, lc, 6.0
 fr_URL, 0.170, 0.560, 0.300, lc, 6.0
 fr_STL, 0.030, 0.810, 0.540, lc, 6.0
@@ -563,7 +563,7 @@ hR_BL, 0.005, 0.195, -0.655, l, 6.0
 hR_BU, 0.000, 0.545, -0.625, l, 6.0
 hR_AI, 0.000, 0.317, -0.652, l, 9.0
 hR_AO, 0.000, 0.317, -0.858, l, 9.0
-hR_SA, 0.165, 0.300, -0.600, l, 6.0
+hR_SA, 0.165, 0.300, -0.650, l, 6.0
 hR_SF, -0.150, 0.300, -0.600, l, 6.0
 beams
 set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
@@ -589,10 +589,12 @@ hR_AO, hR_SF, i
 hR_SA, hR_SF, i
 set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
 hydros
-hR_SA, fr_RKR, 0.290, i
+hR_SA, fr_RKR, 0.230, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 hR_BL, fr_STR, 100, 20, 0.136, 0.128, 1.0, i
+hR_SA, fr_LFR, 1, 1, 0.203, 0.4, 1.0, i
+hR_SA, fr_LRR, 1, 1, 0.6, 0.359, 1.0, i
 contacters
 hR_AO
 hR_BL
@@ -797,7 +799,7 @@ hL_BL, 0.005, 0.195, 0.655, l, 6.0
 hL_BU, 0.000, 0.545, 0.625, l, 6.0
 hL_AI, 0.000, 0.317, 0.652, l, 9.0
 hL_AO, 0.000, 0.317, 0.858, l, 9.0
-hL_SA, 0.165, 0.300, 0.600, l, 6.0
+hL_SA, 0.165, 0.300, 0.650, l, 6.0
 hL_SF, -0.150, 0.300, 0.600, l, 6.0
 beams
 set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
@@ -823,10 +825,12 @@ hL_AO, hL_SF, i
 hL_SA, hL_SF, i
 set_beam_defaults 3200000, 600, 1000000, 4000000, 0.02
 hydros
-hL_SA, fr_RKL, -0.290, i
+hL_SA, fr_RKL, -0.230, i
 set_beam_defaults 260000, 3200, 1500000, 6000000, 0.02
 shocks
 hL_BL, fr_STL, 100, 20, 0.136, 0.128, 1.0, i
+hL_SA, fr_LFL, 1, 1, 0.203, 0.4, 1.0, i
+hL_SA, fr_LRL, 1, 1, 0.6, 0.359, 1.0, i
 contacters
 hL_AO
 hL_BL
@@ -2412,7 +2416,7 @@ cb_TFL, cb_TML, i
 cb_TFL, cb_TRL, i
 cb_TML, cb_TRL, i
 cinecam
-1.520, 1.130, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+1.460, 1.115, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
 props
 cb_F0R, cb_R0R, cb_F0L, 0.48649, 0.73684, 0.2150, 0, 0, 0, seat2_rigit.mesh
 flares
@@ -2497,27 +2501,27 @@ end_section
 
 section -1 cab.cab_kumo_sedan&dash&steering_wheel.k_swheel_cloth
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_sedan&dash&steering_wheel.k_swheel_leather
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_sedan&dash&steering_wheel.k_swheel_bench
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_sedan&dash&steering_wheel.swheel_sport
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_sedan&dash&steering_wheel.swheel_wood
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_sedan&dash&gauges
@@ -2532,13 +2536,13 @@ end_section
 
 section -1 cab.cab_kumo_sedan&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 end_section
 
@@ -3063,7 +3067,7 @@ cb_TFL, cb_TML, i
 cb_TFL, cb_TRL, i
 cb_TML, cb_TRL, i
 cinecam
-1.550, 1.090, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+1.490, 1.075, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
 props
 cb_F0R, cb_R0R, cb_F0L, 0.50270, 0.73684, 0.1650, 0, 0, 0, seat2_rigit.mesh
 flares
@@ -3148,27 +3152,27 @@ end_section
 
 section -1 cab.cab_kumo_coupe&dash&steering_wheel.k_swheel_cloth
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_coupe&dash&steering_wheel.k_swheel_leather
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_coupe&dash&steering_wheel.k_swheel_bench
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_coupe&dash&steering_wheel.swheel_sport
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_coupe&dash&steering_wheel.swheel_wood
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_coupe&dash&gauges
@@ -3183,13 +3187,13 @@ end_section
 
 section -1 cab.cab_kumo_coupe&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 end_section
 
@@ -3686,7 +3690,7 @@ cb_E1L, cb_TRL, i
 cb_TFL, cb_TML, i
 cb_TML, cb_TRL, i
 cinecam
-1.520, 1.130, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+1.460, 1.115, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
 props
 cb_F0R, cb_R0R, cb_F0L, 0.48649, 0.73684, 0.2150, 0, 0, 0, seat2_rigit.mesh
 flares
@@ -3771,27 +3775,27 @@ end_section
 
 section -1 cab.cab_kumo_wagon&dash&steering_wheel.k_swheel_cloth
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_wagon&dash&steering_wheel.k_swheel_leather
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_wagon&dash&steering_wheel.k_swheel_bench
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_wagon&dash&steering_wheel.swheel_sport
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_wagon&dash&steering_wheel.swheel_wood
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_wagon&dash&gauges
@@ -3806,13 +3810,13 @@ end_section
 
 section -1 cab.cab_kumo_wagon&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 end_section
 
@@ -4335,7 +4339,7 @@ cb_TFL, cb_TML, i
 cb_TFL, cb_TRL, i
 cb_TML, cb_TRL, i
 cinecam
-1.520, 1.130, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
+1.460, 1.115, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700
 props
 cb_F0R, cb_R0R, cb_F0L, 0.48649, 0.73684, 0.2150, 0, 0, 0, seat2_rigit.mesh
 flares
@@ -4420,27 +4424,27 @@ end_section
 
 section -1 cab.cab_kumo_ute&dash&steering_wheel.k_swheel_cloth
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_cloth.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_ute&dash&steering_wheel.k_swheel_leather
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_leather.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_ute&dash&steering_wheel.k_swheel_bench
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_k_steering_wheel_bench.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_ute&dash&steering_wheel.swheel_sport
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_sport.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_ute&dash&steering_wheel.swheel_wood
 props
-cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.20, -0.06, -420
+cb_F0R, cb_R0R, cb_F0L, 0.21622, 0.50000, 0.7000, 0, -90, 0, dashboard_k.mesh, pickup_swheel_wood.mesh, 0.36, -0.155, -0.06, -420
 end_section
 
 section -1 cab.cab_kumo_ute&dash&gauges
@@ -4455,13 +4459,13 @@ end_section
 
 section -1 cab.cab_kumo_ute&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.71711, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.77763, 0.6186, 120.0, 0, 0, rigit_needle_big.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.82895, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.16719, 0.66447, 0.6186, 120.0, 0, 0, rigit_needle_small.mesh
+cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
 add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
 end_section
 

@@ -39,7 +39,7 @@ def tie(s, a, at, g='mount', near=2, only=None, across=True):
         if across and abs(at[2]) >= .2: s.beam(a, f"fr_{k}{'L' if at[2] < 0 else 'R'}d", g)
 # subframe points: arms, rack; and the strut towers
 for sd, g in SIDE:
-    for k, x, y, z in (('LF',-.20,.215,.36),('LR',.20,.215,.36),('RK',.185,.3165,.300)): nd(f'fr_{k}{sd}', x, y, z*g, 6, 'c')
+    for k, x, y, z in (('LF',-.20,.215,.36),('LR',.20,.215,.36),('RK',.185,.3165,.240)): nd(f'fr_{k}{sd}', x, y, z*g, 6, 'c')
     for k, x, y, z in (('UF',-.17,.560,.30),('UR',.17,.560,.30),('ST',.03,.810,.54),('RT',WB+.02,.850,.55),('RS',WB-.13,.265,.20),('RQ',WB+.10,.265,.20),('RV',WB,.520,.24),('TP',WB-.55,.300,.60),('TU',WB-.55,.520,.62)): nd(f'fr_{k}{sd}', x, y, z*g, 6, 'c')
 for sd in 'RL':
     for k in ('LF','LR','UF','UR','ST','RK'): tie(s, f'fr_{k}{sd}', P[f'fr_{k}{sd}'], 'frame', only=('A0','A1','A2'))
@@ -64,15 +64,20 @@ def tyre(slot, side, inner, outer, arm, driven, grip):
     t = section(slot); a, b, lr = (outer, inner, 'r') if side == 'R' else (inner, outer, 'l')
     for k, mesh in (('wheel_k','rim'),('wheel_ka','rim_alloy'),('wheel_kt','rim_ten'),('wheel_ks','rim_steel')):
         for cond, on in (((f'{slot}.{k}', driven),) if driven is not None else ((f'{slot}.{k}&!awd', 0), (f'{slot}.{k}&awd', 1))): q = section(cond); q.grip = grip; q.line('wheels', f'{R}, 0.190, {TW}, {bt.RAYS}, {a}, {b}, 9999, 1, {on}, {arm}, {T_("KWM", 22.) if k == "wheel_k" else T_("KWM", 22.)-2}, {T_("KWK", 150000)}, {T_("KWD", 55)}, {lr}, {PFX}{mesh}.mesh, pickup_tire')
-LOCK, BIN = T_('KLOCK', .29), {}
+LOCK, BIN = T_('KLOCK', .23), {}
 for sd, g in SIDE:
     s = section(f'hub_{sd}'); H = {}
-    for k, x, y, z in (('BL',.005,.195,.655),('BU',0,.545,.625),('AI',0,R,IN_),('AO',0,R,OUT_),('SA',.165,.300,.600),('SF',-.150,.300,.600)): H[f'h{sd}_{k}'] = (x, y, z*g)
+    for k, x, y, z in (('BL',.005,.195,.655),('BU',0,.545,.625),('AI',0,R,IN_),('AO',0,R,OUT_),('SA',.165,.300,.650),('SF',-.150,.300,.600)): H[f'h{sd}_{k}'] = (x, y, z*g)
     for k, p in H.items(): s.node(k, *p, 9 if k[-2:] in ('AI','AO') else 6)
     s.mesh(H, 'hub')
     for a, b in (('LF','BL'),('LR','BL'),('UF','BU'),('UR','BU')): s.beam(f'fr_{a}{sd}', f'h{sd}_{b}', 'susp')
     s.line('hydros', f"h{sd}_SA, fr_RK{sd}, {-LOCK*g:.3f}, i"); s.line('stops', f'h{sd}_BL, fr_ST{sd}, 100, 20, {travel(H[f"h{sd}_BL"], P[f"fr_ST{sd}"], .085, .080)}, 1.0, i')
-    p = H[f'h{sd}_SA']; a, b = math.dist(p, P[f'fr_LF{sd}']), math.dist(p, P[f'fr_LR{sd}'])
+    # steering stops, as on a real knuckle. Without them the outer wheel went past the point where rod and arm are in line, and the hub folded (0.6)
+    p, q, k0 = H[f'h{sd}_SA'], H[f'h{sd}_BL'], H[f'h{sd}_BU']; n = math.dist(q, k0); u = [(b-a)/n for a, b in zip(q, k0)]
+    def turned(deg):
+        t = math.radians(deg)*(1 if sd == 'R' else -1); v = [a-b for a, b in zip(p, q)]; c, i = math.cos(t), math.sin(t); d = sum(a*b for a, b in zip(u, v)); w = (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]); return [q[m]+v[m]*c+w[m]*i+u[m]*d*(1-c) for m in range(3)]
+    inward = max((40, -40), key=lambda d: abs(p[2])-abs(turned(d)[2])); LF_, LR_ = P[f'fr_LF{sd}'], P[f'fr_LR{sd}']; a, b = math.dist(p, LF_), math.dist(p, LR_)
+    s.line('stops', f"h{sd}_SA, fr_LF{sd}, 1, 1, {1-math.dist(turned(inward*1.08), LF_)/a:.3f}, 0.4, 1.0, i"); s.line('stops', f"h{sd}_SA, fr_LR{sd}, 1, 1, 0.6, {math.dist(turned(-inward*1.03), LR_)/b-1:.3f}, 1.0, i")
     s.contact += [f'h{sd}_AO', f'h{sd}_BL']; UP = [f'h{sd}_{k}' for k in ('BL','BU','AI','AO','SA','SF')]
     s.body('arm_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL']); s.body('knuckle_'+sd, UP); section(f'hub_{sd}&rack').body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'])
     section(f'coil_{sd}&hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'h{sd}_BU', f'h{sd}_AI', f'h{sd}_SA']); section(f'coil_{sd}&!hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u', f'fr_A2{sd}d'])      # the subframe is out: the strut hangs in its tower
@@ -129,13 +134,13 @@ def cockpit(s, low=0.):
     fx, fz = lambda x: (x-.60)/(2.45-.60), lambda z: (z+.76)/1.52; at = lambda x, y, z: f'cb_F0R, cb_R0R, cb_F0L, {fx(x):.5f}, {fz(z):.5f}, {y-.30:.4f}'
     s.line('props', at(1.500+low*.6, .515-low, .36)+', 0, 0, 0, seat2_rigit.mesh')
     q = section(s.cond+'&dash&steering_wheel')
-    for t in ('cloth','leather','bench'): section(f'{s.cond}&dash&steering_wheel.k_swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, {PFX}steering_wheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
-    for t in ('sport','wood'): section(f'{s.cond}&dash&steering_wheel.swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, pickup_swheel_{t}.mesh, 0.36, -0.20, -0.06, -420')
+    for t in ('cloth','leather','bench'): section(f'{s.cond}&dash&steering_wheel.k_swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, {PFX}steering_wheel_{t}.mesh, 0.36, -0.155, -0.06, -420')
+    for t in ('sport','wood'): section(f'{s.cond}&dash&steering_wheel.swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, pickup_swheel_{t}.mesh, 0.36, -0.155, -0.06, -420')
     import cabin_mods as CM, extras_at as EX; q = section(s.cond+'&dash&gauges'); w = 240
     for dy, link in CM.POD: q.line('props', at(EX.POD[0]+.0050, EX.POD[2], -EX.POD[1]-dy)+f", {w/2}, 0, 0, rigit_needle_small.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
-    q = section(s.cond+'&dash'); X, w = .9058+.0035, 240; tilt = 11
-    for z, r, link in ((.330,.036,'engine_speed'),(.422,.036,'engine_tacho'),(.500,.019,'engine_water'),(.250,.019,'engine_fuel')):
-        q.line('props', at(X, .9186, z)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
+    q = section(s.cond+'&dash'); X, w = .9222+.0035, 240; tilt = 11
+    for z, r, link in ((.330,.0415,'engine_speed'),(.422,.0415,'engine_tacho'),(.500,.023,'engine_water'),(.252,.023,'engine_fuel')):
+        q.line('props', at(X, .8947, z)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
 for b, q in BODY.items():
     x1, x2 = q['roof']; tail = q['tail']; C = {}
     for sd, g in SIDE:
@@ -147,7 +152,7 @@ for b, q in BODY.items():
         s.tris.append((f'cb_R1{sd}', f'cb_E0{sd}', f'cb_E1{sd}'))
         s.quad(f'cb_F1{sd}', f'cb_M1{sd}', f'cb_TM{sd}', f'cb_TF{sd}'); s.quad(f'cb_M1{sd}', f'cb_R1{sd}', f'cb_TR{sd}', f'cb_TM{sd}')
     for a_, b_ in (('TF','TM'),('TM','TR'),('F1','TF'),('R1','TR'),*((('R1','E1'),) if b != 'ute' else (('R0','R1'),)),('E0','E1'),('F0','F1')): s.quad(f'cb_{a_}R', f'cb_{a_}L', f'cb_{b_}L', f'cb_{b_}R')
-    low = .050 if b == 'coupe' else 0.; s.line('cinecam', f'{1.52+low*.6:.3f}, {1.13-low*.8:.3f}, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700'); cockpit(s, low)      # the coupe's roof is an inch and a half lower
+    low = .050 if b == 'coupe' else 0.; s.line('cinecam', f'{1.46+low*.6:.3f}, {1.115-low*.8:.3f}, 0.36, cb_F0R, cb_F0L, cb_M0R, cb_M0L, cb_F1R, cb_F1L, cb_M1R, cb_M1L, 14000, 700'); cockpit(s, low)      # the coupe's roof is an inch and a half lower
     for sd, o in (('R','L'),('L','R')):
         for fy, t in ((.735,'b'),(.735,'t'),(.735,'r' if sd == 'R' else 'l'),(.735,'R')): z = .60 if t != 'R' else .40; lamp(s, 'flares', 'cb_E0'+sd, 'cb_E0'+o, 'cb_E1'+sd, sd == 'L', (.72-z)/1.44, (fy-.36)/.58, t)
     ALL = TUB+list(C); s.body(f'{b}_shell', ALL); s.body(f'{b}_headliner_cloth', [k for k in C if k[3] == 'T']+[f'cb_{a}1{sd}' for a in 'FMR' for sd in 'RL']); s.body(f'{b}_carpet_cloth', TUB+[f'cb_{a}0{sd}' for a in 'FMR' for sd in 'RL'])

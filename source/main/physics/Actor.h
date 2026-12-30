@@ -291,7 +291,7 @@ public:
     DecalHit          pickPaint(Ogre::Vector3 from, Ogre::Vector3 dir);                        //!< Rig It: painted panel along a ray
     // Rig It: keeps wheels from ending up inside out, see GuardSuspension()
     static constexpr float GUARD_REACH = 0.36f;
-    struct Guard { struct Pair { int a, b; Ogre::Vector3 rest; }; int frame[4]; std::vector<std::pair<int, Ogre::Vector3>> hold; std::vector<Pair> pairs; };
+    struct Guard { struct Pair { int a, b; Ogre::Vector3 rest; }; int frame[4]; std::vector<std::pair<int, Ogre::Vector3>> hold; std::vector<Pair> pairs; float reach = GUARD_REACH, turn = 0.58f; };
     void              GuardSuspension();
     void              GuardFrame(Guard const& g, Ogre::Vector3 const* from, Ogre::Vector3& o, Ogre::Vector3& x, Ogre::Vector3& y, Ogre::Vector3& z) const;
     std::vector<Guard> m_guards; int m_guard_state = 0;

@@ -400,7 +400,7 @@ def kumo_tables():
     for b in KU.BODIES:
         for s in SLOTS:
             i = s['id']; n = names(b, i) if i in T else []
-            if i == 'steering_wheel': lo, hi = (.90, .63, .165), (1.09, .97, .555)
+            if i == 'steering_wheel': lo, hi = (.90, .675, .165), (1.09, 1.015, .555)
             elif i[:6] == 'wheel_': c = (0. if i[6] == 'F' else 2.67, .317, .755*(1 if i[-1] == 'L' else -1)); lo, hi = tuple(a-d for a, d in zip(c, (.317, .317, .10))), tuple(a+d for a, d in zip(c, (.317, .317, .10)))
             elif i == 'air_filter': lo, hi = (.14, .80, -.44), (.34, .90, -.24)
             elif i == 'wipers': lo, hi = (.32, .97, -.54), (.58, 1.05, .60)               # they lie along the foot of the windshield
