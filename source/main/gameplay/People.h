@@ -49,8 +49,10 @@ public:
     Ogre::Vector3 Sidewalk(Ogre::Vector3 const& near_, float least, float most); //!< Somewhere people walk, that far away; y < -900: none
     void Scare(Ogre::Vector3 const& at, float radius);                  //!< A bang: passers-by run
     /// What somebody nearby says: the nth of those, a number of its own for every line (0 = there is none), where his head is, what kind (see Kind) and how many seconds it stays. The words are the scripts' business
-    enum Kind { SAY_CHAT = 1, SAY_REPLY = 2, SAY_HELLO = 3, SAY_EXCUSE = 4, SAY_WHOA = 5, SAY_HORN = 6, SAY_CRASH = 7, SAY_CALL = 8, SAY_WAIT = 9, SAY_TRUCK = 10, SAY_STARE = 11, SAY_SCARED = 12, SAY_GUEST = 13 };
+    enum Kind { SAY_CHAT = 1, SAY_REPLY = 2, SAY_HELLO = 3, SAY_EXCUSE = 4, SAY_WHOA = 5, SAY_HORN = 6, SAY_CRASH = 7, SAY_CALL = 8, SAY_WAIT = 9, SAY_TRUCK = 10, SAY_STARE = 11, SAY_SCARED = 12, SAY_GUEST = 13, SAY_ANSWER = 14 };
     int  Talking(int n, Ogre::Vector3& head, int& kind, float& left) const;
+    int  LookedAt(Ogre::Vector3 const& eye, Ogre::Vector3 const& dir, float reach, Ogre::Vector3& head) const;    //!< The passer-by you look at: his number, 0 = nobody
+    int  Answer(int number, float seconds, int kind = SAY_ANSWER);      //!< He stops, turns to you and says something: the number of the line, 0 = he can't
     bool SeatTaken(Ogre::Vector3 const& seat) const;                    //!< Somebody sits there already
     int  Hit(Ogre::Vector3 const& from, Ogre::Vector3 const& dir, float& dist, bool strike, bool& passer);  //!< Who a shot goes through, -1 = nobody
 

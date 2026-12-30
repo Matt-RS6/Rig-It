@@ -36,7 +36,7 @@ void initParts()
     {
         for (int v = 0; v < 2; v++)
         {
-            array<string>@ a = (v == 0 ? SL_OFF[i] : KU_OFF[i]).split(" "), b = (v == 0 ? SL_ON[i] : KU_ON[i]).split(" "); array<int>@ off = v == 0 ? SL_OFFI[i] : KU_OFFI[i], on_ = v == 0 ? SL_ONI[i] : KU_ONI[i];
+            array<string>@ a = (v == 0 ? SL_OFF[i] : KU_OFF[i]).split(" "), b = (v == 0 ? SL_ON[i] : KU_ON[i]).split(" "); array<int>@ off, on_; if (v == 0) { @off = @SL_OFFI[i]; @on_ = @SL_ONI[i]; } else { @off = @KU_OFFI[i]; @on_ = @KU_ONI[i]; }      // not with ? : that makes copies
             for (uint j = 0; j < a.length(); j++) if (a[j] != "") off.insertLast(F_KEY.find(a[j]) >= 0 ? 1000 + F_KEY.find(a[j]) : slotOf(a[j]));
             for (uint j = 0; j < b.length(); j++) if (b[j] != "") on_.insertLast(slotOf(b[j]));
         }
@@ -267,7 +267,7 @@ double odo = 0.0;                                // km, the player's truck: a fl
 
 // ---------------------------------------------------------------- tools
 
-enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE, T_BAT, T_GUN, T_CUFFS, T_KEY, T_HEX }
+enum Tool { T_NONE, T_WRENCH, T_SPRAY, T_BRUSH, T_AIR, T_GAUGE, T_BAT, T_GUN, T_CUFFS, T_KEY, T_HEX, T_WIRE }
 int tool = T_NONE; bool rDown = false;
 color sprayColor; array<color> sprayFrom; string sprayName = ""; float sprayed = 0.f, sprayStep = 0.f;
 void updateTool(BeamClass@ t)

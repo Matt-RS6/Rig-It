@@ -2,8 +2,8 @@
 // In a pocket (rigit_hotbar.as): "bat", "cuffs", "revolver|loaded|spare", "shotgun|loaded|spare", "key|what it opens"
 // Left mouse: shoot or swing. Right mouse: aim. R: reload.
 
-const array<string> GEAR = {"cuffs", "bat", "revolver", "ammo_38", "shotgun", "ammo_12"}, GEAR_NAME = {"Handcuffs", "Ball bat", "Revolver, .38", "Box of .38 rounds, 24", "Pump shotgun", "Box of shells, 12"}; const array<int> GEAR_COST = {35, 25, 240, 18, 330, 22};
-bool gearKind(string h) { return h == "cuffs" || h == "bat" || h == "revolver" || h == "shotgun" || h == "key"; }
+const array<string> GEAR = {"cuffs", "bat", "revolver", "ammo_38", "shotgun", "ammo_12", "wire", "laptop"}, GEAR_NAME = {"Handcuffs", "Ball bat", "Revolver, .38", "Box of .38 rounds, 24", "Pump shotgun", "Box of shells, 12", "Wire tool, 100 feet of wire", "Laptop"}; const array<int> GEAR_COST = {35, 25, 240, 18, 330, 22, 40, 650};
+bool gearKind(string h) { return h == "cuffs" || h == "bat" || h == "revolver" || h == "shotgun" || h == "key" || h == "wire" || h == "laptop"; }
 int gunHolds(string h) { return h == "shotgun" ? 4 : 6; }
 bool isGun(string h) { return h == "revolver" || h == "shotgun"; }
 
@@ -21,11 +21,12 @@ bool gearToPocket(string k)
 }
 void useGear(int i, string h)
 {
-    int want = h == "bat" ? T_BAT : h == "cuffs" ? T_CUFFS : h == "key" ? T_KEY : T_GUN;
+    if (h == "laptop") { tool = T_NONE; theWork.laptop(); return; }
+    int want = h == "bat" ? T_BAT : h == "wire" ? T_WIRE : h == "cuffs" ? T_CUFFS : h == "key" ? T_KEY : T_GUN;
     if (tool == want && (want != T_GUN || gunAt == i)) { tool = T_NONE; return; }
-    tool = want; gunAt = isGun(h) ? i : -1; gunLoad = 0.f; play("pick", pos, 0.5f); if (h == "key") say(barPart(bar_[i], 1)); else if (h == "bat") say("Left mouse: swing", 2.f); else if (isGun(h)) say("Right mouse: aim    Left mouse: shoot    R: reload", 2.5f);
+    tool = want; gunAt = isGun(h) ? i : -1; gunLoad = 0.f; play("pick", pos, 0.5f); if (h == "key") say(barPart(bar_[i], 1)); else if (h == "bat") say("Left mouse: swing", 2.f); else if (h == "wire") say("Look at a generator, then at a work light", 3.f); else if (isGun(h)) say("Right mouse: aim    Left mouse: shoot    R: reload", 2.5f);
 }
-string gearMesh() { return tool == T_BAT ? "rigit_tool_bat.mesh" : tool == T_CUFFS ? "rigit_tool_cuffs.mesh" : tool == T_KEY ? "rigit_tool_keys.mesh" : tool == T_GUN && gunHeld() != "" ? "rigit_tool_" + gunHeld() + ".mesh" : ""; }
+string gearMesh() { return tool == T_BAT ? "rigit_tool_bat.mesh" : tool == T_CUFFS ? "rigit_tool_cuffs.mesh" : tool == T_WIRE ? "rigit_tool_wire.mesh" : tool == T_KEY ? "rigit_tool_keys.mesh" : tool == T_GUN && gunHeld() != "" ? "rigit_tool_" + gunHeld() + ".mesh" : ""; }
 
 /// Along the line of sight, but starting at the player: what stands between the camera and them doesn't count
 void sight(vector3 &out from, vector3 &out dir) { vector3 cam = game.getCameraPosition(); dir = game.getCameraDirection(); vector3 to = pos + vector3(0, 1.3f, 0) - cam; float d = to.dotProduct(dir); from = cam + dir * (d > 0.f ? d + 0.25f : 0.25f); }
@@ -37,7 +38,7 @@ void gearFrame(float dt)
     if (puffFor > 0.f) { puffFor -= dt; if (@puffNode != null) { if (puffFor <= 0.f) puffNode.setVisible(false); else puffNode.setPosition(puffNode.getPosition() + vector3(0, dt * 0.5f, 0)); } }
     if (gunWait > 0.f) gunWait -= dt; if (raisedFor > 0.f) raisedFor -= dt; if (fineWait > 0.f) fineWait -= dt;
     aiming = false; bool busy = @me != null || carryId >= 0 || screen != SCR_NONE || menuId != "" || game.getPersonBoarding() != 0;
-    if (busy) { if (tool == T_BAT || tool == T_GUN || tool == T_CUFFS || tool == T_KEY) { if (@me != null || carryId >= 0) tool = T_NONE; } swing = -1.f; lmbWas = true; return; }
+    if (busy) { if (tool == T_BAT || tool == T_GUN || tool == T_CUFFS || tool == T_WIRE || tool == T_KEY) { if (@me != null || carryId >= 0) tool = T_NONE; } swing = -1.f; lmbWas = true; return; }
     bool l = ImGui::IsMouseDown(0), edge = l && !lmbWas; lmbWas = l; rmbHeld = ImGui::IsMouseDown(1);
     if (tool == T_BAT) batFrame(dt, edge); else swing = -1.f;
     if (tool == T_GUN) gunFrame(dt, edge);
@@ -105,6 +106,8 @@ bool gearPic(string h, vector2 c, float s)
 {
     color m = rgb(0xc9d1d6), d = rgb(0x59636a), w = rgb(0xb98548), g = rgb(0xd8a63a);
     if (h == "bat") { dl.AddLine(c + vector2(-0.38f, 0.38f) * s, c + vector2(-0.10f, 0.10f) * s, w, s * 0.075f); dl.AddLine(c + vector2(-0.10f, 0.10f) * s, c + vector2(0.34f, -0.34f) * s, w, s * 0.17f); dl.AddCircleFilled(c + vector2(0.34f, -0.34f) * s, s * 0.085f, w, 14); }
+    else if (h == "wire") { for (int i = 0; i < 3; i++) dl.AddCircle(c + vector2(-0.05f, 0.f) * s, s * (0.14f + 0.07f * i), i == 1 ? d : m, 22, s * 0.045f); dl.AddLine(c + vector2(0.14f, 0.2f) * s, c + vector2(0.34f, 0.32f) * s, m, s * 0.05f); }
+    else if (h == "laptop") { dl.AddRectFilled(c + vector2(-0.26f, -0.26f) * s, c + vector2(0.26f, 0.10f) * s, d, s * 0.04f); dl.AddRectFilled(c + vector2(-0.21f, -0.21f) * s, c + vector2(0.21f, 0.06f) * s, rgb(0x5f8fb8)); dl.AddRectFilled(c + vector2(-0.34f, 0.12f) * s, c + vector2(0.34f, 0.20f) * s, m, s * 0.03f); }
     else if (h == "cuffs") { dl.AddCircle(c + vector2(-0.20f, 0.10f) * s, s * 0.17f, m, 22, s * 0.055f); dl.AddCircle(c + vector2(0.20f, -0.06f) * s, s * 0.17f, m, 22, s * 0.055f); dl.AddLine(c + vector2(-0.05f, 0.03f) * s, c + vector2(0.05f, 0.0f) * s, d, s * 0.06f); }
     else if (h == "revolver") { dl.AddLine(c + vector2(-0.10f, -0.14f) * s, c + vector2(0.40f, -0.14f) * s, m, s * 0.10f); dl.AddRectFilled(c + vector2(-0.16f, -0.22f) * s, c + vector2(0.08f, 0.0f) * s, d, s * 0.03f); dl.AddLine(c + vector2(-0.14f, -0.06f) * s, c + vector2(-0.26f, 0.28f) * s, w, s * 0.15f); dl.AddCircle(c + vector2(0.02f, 0.06f) * s, s * 0.07f, d, 14, s * 0.03f); }
     else if (h == "shotgun") { dl.AddLine(c + vector2(-0.12f, 0.02f) * s, c + vector2(0.44f, -0.26f) * s, m, s * 0.07f); dl.AddLine(c + vector2(0.02f, 0.02f) * s, c + vector2(0.24f, -0.09f) * s, w, s * 0.10f); dl.AddLine(c + vector2(-0.42f, 0.26f) * s, c + vector2(-0.14f, 0.06f) * s, w, s * 0.15f); }

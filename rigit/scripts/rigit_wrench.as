@@ -17,6 +17,8 @@ void initWrench()
     SL_RIDEI.resize(NS); SL_FIRST.resize(NS);
     for (uint i = 0; i < NS; i++) { SL_RIDEI[i] = slotOf(SL_RIDE[i]); SL_FIRST[i] = 0; for (int k = int(KD_ID.length()) - 1; k >= 0; k--) if (KD_FIT[k].find(i) >= 0) SL_FIRST[i] = k; }
 }
+/// What it was bolted to is off, and took it along: the panel on a door
+bool wentAlong(Rig@ r, int n) { if (SL_ID[n].findFirst("panel_") == 0) { int d = slotOf("door_" + SL_ID[n].substr(6)); return d >= 0 && !r.has(d); } array<int>@ o = slOn(r, n); for (uint i = 0; i < o.length(); i++) if (!r.has(o[i])) return true; return false; }
 bool bayPart(Rig@ r, int s) { return slOff(r, s).find(F_HOOD) >= 0 && SL_ID[s] != "nose"; }
 /// Hood off, or standing open
 bool bayOpen(Rig@ r, BeamClass@ t) { return !r.has(S_HOOD) || panelOpen(t, "hood"); }
@@ -97,12 +99,12 @@ float overStand(ItemClass@ a)
     return 0.f;
 }
 bool isStand(ItemClass@ a) { return a.getKind() == "engine_stand"; }
-bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack" || k == CRANE; }      // too heavy to carry, but it has wheels
+bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack" || k == CRANE || k == MYHOIST || k == POSTLIFT || k == GENNY || k == PULLER; }      // too heavy to carry, but it has wheels
 float standYaw = 0.f;
 /// Pushed along in front of you, mast towards you
 void rollStand(ItemClass@ a)
 {
-    if (a.getKind() == CRANE) { theCrane.push(a); return; }
+    if (a.getKind() == CRANE || a.getKind() == MYHOIST) { theCrane.push(a); return; }
     vector3 h = a.getHalfSize(), p = a.getPosition(), want = pos + fwd * 1.15f, g = toGarage(want), me_ = toGarage(pos);
     bool in_ = abs(me_.x) < 8.7f && abs(me_.z) < 6.0f, door = g.x > 7.4f && abs(g.z) < 2.3f;                                // not through the walls of the garage, but out of its door, and anywhere else
     if (inGarage(pos) && !door) { if (in_) want = garagePoint(clamp(g.x, -8.3f, 8.6f), clamp(g.z, -5.6f, 5.6f)); else if (abs(g.x) < 9.6f && abs(g.z) < 6.9f) want = p; }
@@ -136,7 +138,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
     {
         if (stHooked) { ok = false; if (@list == null) return false; list.insertLast(Need("Unhook it", false)); }
         if (stRuns) { ok = false; if (@list == null) return false; list.insertLast(Need("Turn the engine off", false)); }
-        if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need(yardRig(r) ? "Roll the yard's hoist up to it" : "Bring it to a garage of yours, for the hoist", false)); }
+        if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need(yardRig(r) ? "Roll the yard's hoist up to it" : "Bring it to a garage of yours, or roll a hoist up to it", false)); }
         if (slReach(r, s) != 0) { bool up = slReach(r, s) == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || slReach(r, s) != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 100) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
     }
     if (!off) for (uint i = 0; i < slOn(r, s).length(); i++) { int n = slOn(r, s)[i]; bool there = r.has(n); if (!there) { ok = false; if (@list == null) return false; list.insertLast(Need(slTitle(r, n) + " on", false, n)); } }
@@ -151,7 +153,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         }
         else
         {
-            if (@t == null && SL_RIDEI[n] != S_ENGINE) continue; done = !r.has(n);
+            if (@t == null && SL_RIDEI[n] != S_ENGINE) continue; done = !r.has(n) || wentAlong(r, n);
             if (@list != null && (!done || (placeHere(r, n) && !slOpt(r, n)))) list.insertLast(Need(slTitle(r, n) + " off", done, n));
         }
         if (!done) { ok = false; if (@list == null) return false; }

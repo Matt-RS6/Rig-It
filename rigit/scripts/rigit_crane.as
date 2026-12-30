@@ -14,7 +14,7 @@ class YardHoist : Feature
     int id_ = -1, hung = -1, letting = -1; float yaw_ = 0.f, up = 0.f, took = 9.f, let = 0.f; vector3 from_, to_; quaternion turnFrom, turnTo; string toWhat = ""; bool made = false; Ogre::SceneNode@ boom, ram, chain;
     YardHoist() { id = "crane"; @theCrane = this; }
     void begin() override { if (!made) { made = true; } game.defineItem(CRANE, "rigit_crane.mesh", CR_SIZE, 0, 110); }
-    void leave() override { id_ = hung = letting = -1; @boom = null; @ram = null; @chain = null; up = 0.f; took = 9.f; }
+    void leave() override { id_ = hung = letting = -1; @boom = null; @ram = null; @chain = null; resting.resize(0); up = 0.f; took = 9.f; }
     /// The one in this yard. In co-op it may be the other player's game that put it there
     ItemClass@ it() { ItemClass@ c = id_ < 0 ? null : itemById(id_); if (@c != null) return c; id_ = -1; return null; }
     bool holds(ItemClass@ a) { return @a != null && hung >= 0 && a.getId() == hung && @it() != null; }
@@ -25,8 +25,10 @@ class YardHoist : Feature
     vector3 hookAt(ItemClass@ c) { return pin(c) + yawV(yaw_, -CR_BOOM * cos(up), 0.f) + vector3(0, CR_BOOM * sin(up), 0); }
 
     // ---- where it may go
+    bool own() { ItemClass@ c = id_ < 0 ? null : itemById(id_); return @c != null && c.getKind() == MYHOIST; }      // yours goes wherever you push it
     bool allowed(vector3 p)
     {
+        if (own()) return true;
         if (@theYard == null || theYard.at < 0) return false; vector3 l = theYard.inLot(p); if (l.x > YARD_DEEP - 1.1f || l.x < -CR_LEAVE || abs(l.z) > YARD_HALF + (l.x < 0.f ? 0.f : -1.1f)) return false;
         if (abs(l.x - 17.9f) < 2.6f && l.z > -7.0f) return false;      // the shells between the gate and the wrecks
         return l.x > 1.0f || l.x < -1.0f || abs(l.z) < 2.6f;      // the gate
@@ -81,6 +83,19 @@ class YardHoist : Feature
         }
         from_ = a.getPosition(); turnFrom = a.getRotation(); letting = a.getId(); let = 0.f; hung = -1; carryId = -1; pushing = false; playFor("ratchet", 1.3f, from_, 0.5f);
     }
+    /// The one that is meant: yours if you have one here, else the yard's
+    ItemClass@ nearest(bool yard) { ItemClass@ best = null; float d = 26.f; for (uint i = 0; i < things.length(); i++) { string k = things[i].getKind(); if (k != MYHOIST && !(yard && k == CRANE)) continue; float e = flat(things[i].getPosition(), pos) + (things[i].getId() == id_ ? -1.5f : 0.f); if (e < d) { d = e; @best = things[i]; } } return best; }
+    /// The other hoists around: their boom lies down
+    array<Ogre::SceneNode@> resting; float tRest = 0.f;
+    void restingFrame()
+    {
+        tRest -= frameTime; if (tRest > 0.f) return; tRest = 0.2f; uint n = 0; for (uint i = 0; i < things.length() && n < 6; i++)
+        {
+            ItemClass@ a = things[i]; string k = a.getKind(); if ((k != MYHOIST && k != CRANE) || a.getId() == id_ || flat(a.getPosition(), pos) > 90.f) continue; if (resting.length() <= n) { Ogre::SceneNode@ q = spawnProp("rigit_hoist_boom.mesh", pos, 0); if (@q == null) return; resting.insertLast(q); }
+            resting[n].setPosition(a.getPosition() + a.getRotation() * vector3(CR_PIN.x, CR_PIN.y - a.getHalfSize().y, 0)); resting[n].setOrientation(a.getRotation()); resting[n].setVisible(true); n++;
+        }
+        for (uint i = n; i < resting.length(); i++) resting[i].setVisible(false);
+    }
     float here_ = 0.f, tTidy = 3.f;
     /// The host's: a hoist that nobody is with any more goes, whoever has put it there. A second one in the same yard too
     void tidy(float dt)
@@ -91,7 +106,8 @@ class YardHoist : Feature
     void frame(float dt) override
     {
         ItemClass@ c = it(); bool yard = @theYard != null && theYard.at >= 0;
-        tidy(dt); here_ = yard ? here_ + dt : 0.f; if (!yard) { if (id_ >= 0) { if (carryId == id_ || holds(carried())) carryId = -1; id_ = hung = letting = -1; hide(); } return; }
+        tidy(dt); here_ = yard ? here_ + dt : 0.f; restingFrame(); if (hung < 0 && letting < 0 && (id_ < 0 || carryId != id_)) { ItemClass@ n = nearest(yard); if (@n == null) { if (own()) { id_ = -1; hide(); } } else if (n.getId() != id_) { id_ = n.getId(); up = 0.f; vector3 x = n.getRotation() * vector3(1, 0, 0); yaw_ = atan2(-x.z, x.x) * 57.29578f; } @c = it(); }
+        if (!yard && !own()) { if (id_ >= 0) { if (carryId == id_ || holds(carried())) carryId = -1; id_ = hung = letting = -1; hide(); } return; }
         if (@c == null)
         {
             hung = -1; vector3 p = theYard.lot(23.0f, -0.6f); for (uint i = 0; i < things.length() && id_ < 0; i++) if (things[i].getKind() == CRANE && flat(things[i].getPosition(), p) < 60.f) id_ = things[i].getId(); @c = it();
@@ -107,7 +123,7 @@ class YardHoist : Feature
     void hide() { hideNode(boom); hideNode(ram); hideNode(chain); }
     void show(ItemClass@ c, float slack)
     {
-        if (@boom == null) { @boom = spawnProp("rigit_crane_boom.mesh", pos, 0); @ram = spawnProp("rigit_crane_ram.mesh", pos, 0); @chain = spawnProp("rigit_chain.mesh", pos, 0); if (@boom == null || @ram == null || @chain == null) return; }
+        if (@boom == null) { @boom = spawnProp(own() ? "rigit_hoist_boom.mesh" : "rigit_crane_boom.mesh", pos, 0); @ram = spawnProp("rigit_crane_ram.mesh", pos, 0); @chain = spawnProp("rigit_chain.mesh", pos, 0); if (@boom == null || @ram == null || @chain == null) return; }
         vector3 m = pin(c); quaternion y = yawQ(yaw_); boom.setVisible(true); boom.setPosition(m); boom.setOrientation(y * quaternion(radian(-up), vector3(0, 0, 1)));
         float ax = CR_PIN.x - 0.07f, ay = 0.52f, bx = CR_PIN.x - 0.62f * cos(up), by = CR_PIN.y + 0.62f * sin(up) - 0.05f, l = sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); ram.setVisible(true); ram.setPosition(base(c) + yawV(yaw_, ax, 0.f) + vector3(0, ay, 0)); ram.setOrientation(y * quaternion(radian(atan2(by - ay, bx - ax)), vector3(0, 0, 1))); ram.setScale(vector3(l, 1, 1));
         chain.setVisible(slack > 0.f); if (slack > 0.f) { vector3 k = hookAt(c); chain.setPosition(vector3(k.x, k.y - 0.12f - slack, k.z)); chain.setScale(vector3(1, slack / 2.4f, 1)); }

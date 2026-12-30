@@ -236,6 +236,8 @@ def panels():
     r = seed('air'); n = int(1.5*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(1200, 8000, 1)); y = filt(r.normal(0, 1, n), bp(300, 900, 1)); save('rigit_air', .16*x/np.std(x)+.06*y/np.std(y), .35)
     r = seed('jack'); n = int(.42*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(700, 3200, 1)); a = .5*x/np.std(x)*np.exp(-((q-.10)/.055)**2)*.5+sum(g*np.sin(2*np.pi*f*q)*np.exp(-q*d) for f, g, d in ((410, .5, 60), (1130, .35, 85), (2270, .2, 120)))+.5*np.where(q > .23, np.sin(2*np.pi*190*(q-.23))*np.exp(-np.maximum(q-.23, 0)*55), 0); save('rigit_jack', a, .5)
     r = seed('compressor'); n = 2*SR; q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(200, 3000, 1)); f = 23; e = (.5+.5*np.sin(2*np.pi*f*q))**4; a = .55*np.sin(2*np.pi*f*q)*.5+.6*np.sin(2*np.pi*3*f*q+.6)*e+.35*np.sin(2*np.pi*5*f*q)*e+.32*x/np.std(x)*(.25+e)+.12*np.sin(2*np.pi*120*q); save('rigit_compressor', a, .5)
+    r = seed('generator'); n = 2*SR; q = np.arange(n)/SR; k = np.arange(0, n, SR//30); p = np.zeros(n); p[k] = r.uniform(.82, 1.1, len(k)); e = signal_decay(p, .010); y = filt(r.normal(0, 1, n), bp(160, 2600, 1)); y /= np.std(y); a = .9*signal_ring(p, 92, 60)+.5*signal_ring(p, 214, 95)+.30*y*np.minimum(1.4, e*1.6)+.10*np.sin(2*np.pi*120*q)+.06*np.sin(2*np.pi*240*q+.4)+.07*y; save('rigit_generator', np.tanh(a*.9), .5)
+    r = seed('cord'); n = int(.9*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(500, 4200, 1)); save('rigit_pull_cord', .5*x/np.std(x)*np.exp(-((q-.22)/.12)**2)*(.6+.4*np.sin(2*np.pi*46*q))+.5*sum(np.sin(2*np.pi*88*(q-t))*np.exp(-np.maximum(q-t, 0)*40)*(q > t) for t in (.20, .32, .46, .62)), .5)
     r = seed('garage_door'); n = int(1.6*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(120, 900, 1)); x *= .55+.45*np.sin(2*np.pi*10*q)**2; h = .30*np.sin(2*np.pi*120*q)+.16*np.sin(2*np.pi*240*q+1)+.08*np.sin(2*np.pi*360*q); c = np.zeros(n)
     for i in range(16): k = int((i+.5)*n/16); m = min(n-k, 2600); c[k:k+m] += r.uniform(.5, 1)*np.exp(-np.arange(m)/420)*r.normal(0, 1, m)
     save('rigit_garage_door', .20*x/np.std(x)+.5*h+.35*filt(c, bp(700, 4200, 1)), .5)
@@ -357,6 +359,14 @@ def pastimes():
         save(f'rigit_dig_{i+1}', a, .55)
     r = seed('shoe'); a = np.zeros(int(1.1*SR)); at(a, click(r, 1., .9, ((1840,.20,1),(2710,.13,.7),(4390,.07,.5),(610,.05,.5),(6120,.03,.3)), .5, (1500, 9000), .002), 0); at(a, click(r, .45, .5, ((1840,.12,1),(2710,.09,.6),(4390,.05,.5)), .4, (1500, 9000), .002), .085); at(a, click(r, .2, .3, ((1840,.08,1),(4390,.04,.6)), .3, (1500, 9000), .002), .15); save('rigit_shoe_ring', a, .6)
     r = seed('sandfall'); n = int(.5*SR); q = np.arange(n)/SR; x = filt(r.normal(0, 1, n), bp(500, 4200, 1)); save('rigit_shoe_land', 1.1*np.sin(2*np.pi*(92*q-70*q*q))*np.exp(-q*24)+x/np.std(x)*(.5*np.exp(-q*34)+.16*np.exp(-q*9)), .62)
+
+def signal_decay(p, sec):
+    from scipy.signal import lfilter
+    return lfilter([1.], [1., -math.exp(-1./(sec*SR))], np.tile(p, 2))[len(p):]          # twice round, so that the loop has no start
+def signal_ring(p, f, d):
+    """Every tap rings at f and dies away"""
+    from scipy.signal import lfilter
+    c = math.exp(-d/SR); w = 2*math.pi*f/SR; return lfilter([0., c*math.sin(w)], [1., -2*c*math.cos(w), c*c], np.tile(p, 2))[len(p):]
 
 def horns():
     """The other horns the shop fits, see scripts/rigit_custom.as. All of them go round for as long as the button is held"""

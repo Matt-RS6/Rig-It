@@ -225,7 +225,8 @@ Place@ counterOf = null;
 void openCounter(Place@ a)
 {
     @counterOf = a; newTill(upper(HK_NAME[a.kind]), "Cash only. They buy used parts too: carry them to the counter.");
-    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") tillAdd(SUPPLY[i], kindOf(SUPPLY[i]) >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), kindCost(SUPPLY[i]));
+    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand" && SUPPLY[i] != MYHOIST && SUPPLY[i] != PULLER && SUPPLY[i] != POSTLIFT) tillAdd(SUPPLY[i], kindOf(SUPPLY[i]) >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), kindCost(SUPPLY[i]));
+    tillAdd("oil_filter", kindTitle("oil_filter"), kindCost("oil_filter")); tillAdd("air_filter", kindTitle("air_filter"), kindCost("air_filter"));
     for (uint i = 0; i < GEAR.length(); i++) tillAdd(GEAR[i], GEAR_NAME[i], GEAR_COST[i]); tillAdd("pack_trail", PACK_NAME[1], PACK_COST[1]); openScreen(SCR_TILL);
 }
 void buyHome(Place@ a)

@@ -46,7 +46,7 @@ void wake(Ride@ q)
 }
 void doze(Ride@ q) { BeamClass@ t = actorById(q.id); if (@t != null) { if (q.whose == 0) keepPlace(q, t); unhitch(t); removeActor(q.id); } drop(q.r); q.id = -1; q.r.id = -1; }
 void drop(Rig@ r) { for (int i = int(rigs.length()) - 1; i >= 0; i--) if (rigs[i] is r) rigs.removeAt(i); }
-void keepPlace(Ride@ q, BeamClass@ t) { q.at = fromTruck(t, vector3(0, -q.r.rideUp(), 0)); q.yaw = truckYaw(t); q.fuel = fuelIn(t); }
+void keepPlace(Ride@ q, BeamClass@ t) { q.at = onTheFloor(t, fromTruck(t, vector3(0, -q.r.rideUp(), 0))); q.yaw = truckYaw(t); q.fuel = fuelIn(t); }
 /// Those that aren't yours are locked, unless you're trying one out
 bool tradeLocks(Rig@ r) { if (@trial != null && trial.r is r) return false; for (uint i = 0; i < stock.length(); i++) if (stock[i].r is r) return true; for (uint i = 0; i < ads.length(); i++) if (ads[i].r is r) return true; for (uint i = 0; i < lots.length(); i++) if (lots[i].r is r) return true; return false; }
 const float SEEN_FROM = 805.f;      // half a mile: a truck that a friend drives is there from this far away

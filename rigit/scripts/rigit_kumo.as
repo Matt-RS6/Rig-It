@@ -20,8 +20,8 @@ void initKumo() { S_PASS = slotOf("seat_pass"); S_TRUNK = slotOf("trunk"); S_RAC
 
 string slTitle(const Rig@ r, int s) { return isKumo(r) ? KU_TITLE[s] : SL_TITLE[s]; }
 string slUse(const Rig@ r, int s) { return isKumo(r) ? KU_USE[s] : SL_USE[s]; }
-array<int>@ slOff(const Rig@ r, int s) { return isKumo(r) ? KU_OFFI[s] : SL_OFFI[s]; }
-array<int>@ slOn(const Rig@ r, int s) { return isKumo(r) ? KU_ONI[s] : SL_ONI[s]; }
+array<int>@ slOff(const Rig@ r, int s) { if (isKumo(r)) return @KU_OFFI[s]; return @SL_OFFI[s]; }
+array<int>@ slOn(const Rig@ r, int s) { if (isKumo(r)) return @KU_ONI[s]; return @SL_ONI[s]; }
 int slReach(const Rig@ r, int s) { return isKumo(r) ? KU_REACH[s] : SL_REACH[s]; }
 bool slOpt(const Rig@ r, int s) { return isKumo(r) ? KU_OPT[s] : SL_OPT[s]; }
 string slMesh(const Rig@ r, int s) { return isKumo(r) ? KU_MESH[bodyNo(r) * NS + s] : SL_MESH[s]; }

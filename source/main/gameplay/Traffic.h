@@ -45,6 +45,11 @@ public:
     void  PathUnit(int id, std::vector<Ogre::Vector3> const& path, float mph, float pull); //!< Along this line, off the lanes: `pull` = acceleration from a stop, m/s2
     void  ArenaUnit(int id, Ogre::Vector3 const& middle, float radius, float hp);       //!< Demolition derby: runs into whoever else is in there, the player too, until it has taken `hp`
     float UnitHp(int id) const;
+    // parked cars, see Parked.cpp
+    void  DriveOff(std::string const& model, int colour, Ogre::Vector3 const& at, float yaw, std::vector<Ogre::Vector3> const& way, float back); //!< Out of its parking place, `back` metres backwards first, then along `way`, the end of which lies on a lane; from there on it is traffic
+    void  Adopt(LooseItemPtr const& body, std::string const& model, int colour);     //!< Somebody ran into a parked one: a wreck like any other
+    int   Leaving() const;                                              //!< how many are on their way out of a parking place
+    bool  CarAt(Ogre::Vector3 const& at, float r) const;
     float RoadTrip(Ogre::Vector3 const& from, Ogre::Vector3 const& to, float& metres) const; //!< Seconds by road at the speed limits, below zero if no road leads there
     int   UnitState(int id) const;                                      //!< -1 gone, 0 stands, 1 under way, 2 arrived, 3 somebody hit it
     Ogre::Vector3 UnitAt(int id) const; Ogre::Vector3 UnitVel(int id) const;
@@ -104,6 +109,7 @@ private:
     void         Hunt(Car& c, int index, float dt);
     void         Follow(Car& c, float dt);
     void         Brawl(Car& c, int index, float dt);
+    void         PullOut(Car& c, int index, float dt);                  //!< see DriveOff()
     bool         BackUp(Car& c);                                        //!< in the arena: hit, but not done
     bool         CarryOn(Car& c);                                       //!< Somebody bumped it: a shock, a look, and it drives on. After a real crash it doesn't
     void         Steer(Car& c, Ogre::Vector3 const& to, float want, float pull, float dt);

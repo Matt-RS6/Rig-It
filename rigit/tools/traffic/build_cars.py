@@ -1,6 +1,6 @@
 """The cars in the traffic: low poly, dark windows, nothing inside. Original, made from numbers.   python3 build_cars.py  ->  ../../items/rigit_car_*.mesh, rigit_cars.material, .png
 Metres; x forward, y up, z to the right; stands on y = 0. Two parts: "paint" (one plain colour, chosen by the game) and the rest, coloured from a small palette."""
-import math, os, subprocess
+import math, os, re, subprocess
 import numpy as np
 from PIL import Image
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../items/'); V = lambda *a: np.array(a, float)
@@ -188,3 +188,10 @@ T.append('material rigit_car_rest\n{\n  technique\n  {\n    pass\n    {\n      t
 for n, c in (('stop', '1 .10 .05'), ('blink', '1 .52 .06'), ('red', '1 .06 .05'), ('blue', '.10 .26 1')): T.append(f'material rigit_car_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n    pass\n    {{\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive {c}\n      fog_override false\n    }}\n  }}\n}}')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../source/main/gameplay/TrafficModels.inl'), 'w').write('// Written by rigit/tools/traffic/build_cars.py: name, front axle, rear axle, middle of the front wheel from the middle of the car, wheel radius front and rear\n'+'\n'.join(CARS)+'\n')
 open(OUT+'rigit_cars.material', 'w').write('\n'.join(T)+'\n')
+# parked ones are drawn many at once (source/main/gameplay/Parked.cpp): one sheet, the palette above, the 14 paints below it
+from PIL import Image
+sheet = Image.new('RGB', (64, 128)); sheet.paste(Image.open(OUT+'rigit_cars.png').convert('RGB'), (0, 0)); px = sheet.load(); paints = [tuple(float(v) for v in m) for m in re.findall(r'material rigit_car_paint_\d+\n{\n  technique\n  {\n    pass\n    {\n      ambient (\S+) (\S+) (\S+)', '\n'.join(T))]
+for k, c in enumerate(paints[:16]):
+    for y in range(16):
+        for x in range(16): px[k % 4*16+x, 64+k//4*16+y] = tuple(int(255*v) for v in c)
+sheet.save(OUT+'rigit_parked.png'); open(OUT+'rigit_parked.material', 'w').write('// Written by rigit/tools/traffic/build_cars.py\nmaterial rigit_parked\n{\n  technique\n  {\n    pass\n    {\n      specular 0.2 0.2 0.2 1 30\n      texture_unit\n      {\n        texture rigit_parked.png\n        filtering none\n      }\n    }\n  }\n}\n')

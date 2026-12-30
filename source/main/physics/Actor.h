@@ -310,6 +310,7 @@ public:
     void              setStartBlocked(bool blocked);
     void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
+    void              pullStraight(int third, float part);     //!< Rig It: draws the bent metal in the front (0), middle (1) or back (2) third this much of the way back to its shape
     float             getBent(int third);                     //!< Rig It: how much of the front (0), middle (1) or back (2) third is bent or broken metal, 0..1
     void              pushBy(Ogre::Vector3 const& force, float steer); //!< Rig It: somebody pushes by hand. Call it every frame, it lasts a quarter second. steer -1..1
     Ogre::Vector3     m_push = Ogre::Vector3::ZERO; float m_push_time = 0.f, m_push_steer = 0.f;

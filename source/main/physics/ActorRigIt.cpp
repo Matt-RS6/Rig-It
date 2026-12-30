@@ -258,6 +258,21 @@ float Actor::getBent(int third)
     return all > 0 ? bent / all : 0.f;
 }
 
+/// The same beams as in getBent()
+void Actor::pullStraight(int third, float part)
+{
+    float lo = 1e9f, hi = -1e9f; for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) { lo = std::min(lo, ar_nodes_spawn_offsets[i].x); hi = std::max(hi, ar_nodes_spawn_offsets[i].x); }
+    part = Math::Clamp(part, 0.f, 1.f); this->wakeUp();
+    for (int i = 0; i < ar_num_beams; i++)
+    {
+        beam_t& b = ar_beams[i];
+        if (!b.p1 || !b.p2 || b.bm_inter_actor || b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.refL < 0.02f || b.p1->nd_tyre_node || b.p2->nd_tyre_node || b.p1->nd_rim_node || b.p2->nd_rim_node) continue;
+        const float x = (ar_nodes_spawn_offsets[b.p1->pos].x + ar_nodes_spawn_offsets[b.p2->pos].x) * 0.5f; if (Math::Clamp((int)((x - lo) / std::max(0.1f, hi - lo) * 3.f), 0, 2) != third) continue;
+        if (b.bm_broken) { b.L = (b.p1->AbsPosition - b.p2->AbsPosition).length(); if (std::abs(b.L / b.refL - 1.f) > 0.6f) continue; b.bm_broken = b.bm_disabled = false; }      // torn off for good: that needs a new part
+        b.L += (b.refL - b.L) * part; b.maxposstress = b.default_beam_deform; b.maxnegstress = -b.default_beam_deform; b.minmaxposnegstress = b.default_beam_deform; b.strength = b.initial_beam_strength;
+    }
+}
+
 void Actor::pushBy(Vector3 const& force, float steer)
 {
     m_push = force; m_push_steer = Math::Clamp(steer, -1.f, 1.f); m_push_time = 0.25f; this->wakeUp();

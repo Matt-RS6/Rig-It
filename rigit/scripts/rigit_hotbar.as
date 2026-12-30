@@ -96,7 +96,7 @@ void drawBar()
     // pockets
     for (int i = 0; i < BAR_N; i++)
     {
-        vector2 p = a + vector2(i * (s + gap), 0); string h = barHead(bar_[i]); bool on = (h == "wrench" && tool == T_WRENCH) || (h == "light" && torchOn) || (h == "brush" && tool == T_BRUSH) || (h == "gauge" && tool == T_GAUGE) || (tool == T_SPRAY && sprayAt == i) || (h == "bat" && tool == T_BAT) || (h == "cuffs" && tool == T_CUFFS) || (h == "key" && tool == T_KEY) || (tool == T_GUN && gunAt == i);
+        vector2 p = a + vector2(i * (s + gap), 0); string h = barHead(bar_[i]); bool on = (h == "wrench" && tool == T_WRENCH) || (h == "light" && torchOn) || (h == "brush" && tool == T_BRUSH) || (h == "gauge" && tool == T_GAUGE) || (tool == T_SPRAY && sprayAt == i) || (h == "bat" && tool == T_BAT) || (h == "wire" && tool == T_WIRE) || (h == "cuffs" && tool == T_CUFFS) || (h == "key" && tool == T_KEY) || (tool == T_GUN && gunAt == i);
         dl.AddRectFilled(p, p + vector2(s, s), rgb(0x11161a, h == "" ? 0.45f : 0.72f), 7 * U); dl.AddRect(p, p + vector2(s, s), on ? color(1, 0.82f, 0.32f, 1) : color(1, 1, 1, h == "" ? 0.12f : 0.25f), 7 * U, 15, on ? 3 * U : 1.5f * U);
         vector2 m = p + vector2(s, s) * 0.5f;
         if (h == "food") thingPic(bar_[i], p, s);

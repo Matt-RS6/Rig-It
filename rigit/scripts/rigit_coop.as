@@ -356,13 +356,14 @@ class CoOp : Feature
         if (!coopGuest)
         {
             if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
-            if (k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "m" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f" || k == "M" || (k == "Z" && f[1] != "go")) game.coopPassOn(from, s);
+            if (k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "m" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f" || k == "M" || k == "W" || (k == "Z" && f[1] != "go")) game.coopPassOn(from, s);
         }
         if (k == "$" && f.length() >= 4) walletHear(f, from);
         else if (k == "T") marketHear(f, s, from);
         else if (k == "Y") yardHear(f, s, from);
         else if (k == "A") wildHear(f, s, from);
         else if (k == "H") hoopHear(f, s, from);
+        else if (k == "W") theWork.hear(f);
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
         else if (k == "d") { if (@c == null) return; for (uint i = 0; i < its.length(); i++) if (its[i] is c) { if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); lose(i); break; } }
         else if ((k == "n" || k == "x") && f.length() >= 12)

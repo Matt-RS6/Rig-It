@@ -364,6 +364,11 @@ void Traffic::Dress(Car& c, int model, Vector3 const& at, int colour)
     c.body->setMaterial(0, paint, PACK_GROUP); c.body->setViewDistance(m.colours < 0 ? 700.f : 420.f); if (CarLooks* looks = c.body->MakeCar(SHAPES[model])) looks->Paint(paint, PACK_GROUP);
 }
 
+void Traffic::Adopt(LooseItemPtr const& body, std::string const& model, int colour)
+{
+    const int k = ModelOf(model); if (k < 0 || !body) return; Car c; this->Character_(c, 0.f); const Model& m = MODELS[k]; c.body = body; c.shape = k; c.len = m.l * .5f; c.wid = m.w * .5f; c.col = colour; c.crashed = 0.f; c.knock = 99.f; c.pos = body->getPosition(); c.dir = body->getRotation() * Vector3::UNIT_X; m_cars.push_back(c);
+}
+
 /// A car of this model on that lane, s metres from its start
 bool Traffic::Put(unsigned lane, float s, int model)
 {
@@ -530,7 +535,7 @@ void Traffic::Update(ActorPtrVec& actors, float dt)
     for (Car& c : m_cars) { if (c.net < 0) { if (c.crashed < 0.f && !c.roam) this->Extend(c); this->LookAhead(c); } const Vector3 to = c.pos - eye; const float d = to.length(); c.seen = d < 25.f || (d < 260.f && to.dotProduct(look) > 0.35f * d); }
     for (int i = 0; i < (int)m_cars.size(); i++)
     {
-        Car& c = m_cars[i]; if (c.net >= 0) { this->Shown(c, dt); continue; } if (c.crashed >= 0.f) { c.crashed += dt; if (c.order == 5 || c.order == 2 ? !this->BackUp(c) : !this->CarryOn(c)) continue; } if (c.roam) { if (c.order == 2) this->Hunt(c, i, dt); else if (c.order == 4) this->Follow(c, dt); else if (c.order == 5) this->Brawl(c, i, dt); else this->Stand(c, dt); continue; }
+        Car& c = m_cars[i]; if (c.net >= 0) { this->Shown(c, dt); continue; } if (c.crashed >= 0.f) { c.crashed += dt; if (c.order == 5 || c.order == 2 ? !this->BackUp(c) : !this->CarryOn(c)) continue; } if (c.roam) { if (c.order == 2) this->Hunt(c, i, dt); else if (c.order == 4) this->Follow(c, dt); else if (c.order == 5) this->Brawl(c, i, dt); else if (c.order == 7) this->PullOut(c, i, dt); else this->Stand(c, dt); continue; }
         if (c.firm_t > 0.f && !c.role) { c.firm_t -= dt; if (c.firm_t <= 0.f) c.body->setFirm(1.f); }
         const float a = this->Pilot(c, i, dt); const float was = c.v; c.v = std::max(0.f, c.v + a * dt); if (c.v < 0.05f && a < 0.f) c.v = 0.f; c.brake = a; c.s += 0.5f * (was + c.v) * dt;
         while (c.s > c.way[c.at].length && c.at + 1 < (int)c.way.size()) { c.s -= c.way[c.at].length; c.at++; }

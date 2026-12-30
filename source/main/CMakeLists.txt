@@ -41,6 +41,7 @@ set(SOURCE_FILES
         gameplay/Interiors.{h,cpp}
         gameplay/People.{h,cpp}
         gameplay/PeopleLife.cpp
+        gameplay/Parked.{h,cpp}
         gfx/AdvancedScreen.h
         gfx/ColoredTextAreaOverlayElement.{h,cpp}
         gfx/ColoredTextAreaOverlayElementFactory.h

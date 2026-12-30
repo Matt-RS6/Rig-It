@@ -30,7 +30,7 @@ string itemTitle(string kind)
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
     if (kind == "atf") return "jug of transmission fluid";
-    if (kind == "engine_stand") return "engine stand"; if (kind == CRANE) return "yard hoist"; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps"; if (kind == "radio") return "portable radio";
+    if (kind == "engine_stand") return "engine stand"; if (kind == CRANE) return "yard hoist"; if (workKind(kind) >= 0) return WORK_SHORT[workKind(kind)]; if (kind == "floor_jack") return "rolling jack"; if (kind == "jack_stand") return "jack stand"; if (kind == "straps") return "ratchet straps"; if (kind == "radio") return "portable radio";
     if (kind == "crate") return "supply crate";
     if (kind == "crate_fragile") return "fragile crate";
     if (kind == "crate_heavy") return "machine parts";

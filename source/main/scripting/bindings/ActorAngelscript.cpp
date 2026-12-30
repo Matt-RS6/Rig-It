@@ -318,6 +318,7 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void setParkingBrake(bool)", asMETHOD(Actor,setParkingBrake), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool getParkingBrake()", asMETHOD(Actor,getParkingBrake), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "string getDriveDebug()", asMETHOD(Actor,getDriveDebug), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void pullStraight(int, float)", asMETHOD(Actor,pullStraight), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "float getBent(int)", asMETHOD(Actor,getBent), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("ItemClass", "void strap(BeamClass @+, vector3, vector3, vector3)", asMETHOD(LooseItem, strap), asCALL_THISCALL); ROR_ASSERT(result>=0); // needs both types
     result = engine->RegisterObjectMethod("BeamClass", "void setProp(int, const string &in, const string &in, float, float, float)", asMETHOD(Actor,setProp), asCALL_THISCALL); ROR_ASSERT(result>=0);

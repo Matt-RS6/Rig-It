@@ -1008,6 +1008,12 @@ rigit/step_metal_3
 	start_sound unpitched rigit_step_metal_3.wav
 }
 
+rigit/pull_cord
+{
+	trigger_source repair
+	start_sound unpitched rigit_pull_cord.wav
+}
+
 rigit/phone_buzz
 {
 	trigger_source repair
@@ -1396,6 +1402,12 @@ rigit/compressor
 {
 	trigger_source repair
 	sound unpitched rigit_compressor.wav
+}
+
+rigit/generator
+{
+	trigger_source repair
+	sound unpitched rigit_generator.wav
 }
 
 rigit/campfire

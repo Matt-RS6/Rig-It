@@ -149,7 +149,7 @@ class Phone : Feature
     }
     void body(float dt)
     {
-        if (page == "calls") calls(); else if (page == "notes") messages(); else if (page == "parts") parts(); else if (page == "fish") theFishing.page(this); else if (page == "wild") theWild.page(this); else if (page == "metal") theMetal.page(this); else if (!tradePage(this, page, dt)) { title("Rig It"); words("Nothing here yet."); }
+        if (page == "calls") calls(); else if (page == "notes") messages(); else if (page == "parts") parts(); else if (page == "fish") theFishing.page(this); else if (page == "wild") theWild.page(this); else if (page == "metal") theMetal.page(this); else if (page == "manual") theManual.page(this); else if (!tradePage(this, page, dt)) { title("Rig It"); words("Nothing here yet."); }
     }
     // ---- calls
     void calls()

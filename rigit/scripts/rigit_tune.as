@@ -95,6 +95,7 @@ class Tuning : Feature
     }
     void action(string what, BeamClass@ t) override { if (@t == null) return; @on_ = rigOf(t); show(what); play("click", pos, 0.5f); }
     string way = "";
+    void from(Rig@ r) { @on_ = r; show("ecu"); }
     array<int> K;                          // what each line changes
     void show(string what)
     {
@@ -116,3 +117,5 @@ class Tuning : Feature
         on_.adj[k] = v; BeamClass@ t = actorById(on_.id); if (@t != null) { if (k < 2) applyTune(on_, t); else applySprings(on_, t); } playFor("ratchet", 0.3f, pos, 0.4f); saveSoon(); show(way);
     }
 }
+bool programmable(Rig@ r) { return r.has(S_ECU) && r.kind[S_ECU] == "ecu_x"; }
+void tuneFrom(Rig@ r) { Tuning@ t = cast<Tuning>(featureOf("tune")); if (@t != null) t.from(r); }

@@ -25,6 +25,7 @@ using namespace Ogre;
 using namespace RoR;
 
 static const float MPH = 0.44704f;
+static float Flat(Vector3 const& a, Vector3 const& b) { return std::hypot(a.x - b.x, a.z - b.z); }
 static float Ground(float x, float y, float z) { const TerrainPtr& t = App::GetGameContext()->GetTerrain(); return t ? t->GetCollisions()->getSurfaceHeightBelow(x, z, y + 2.2f) : y; }
 
 int Traffic::AddUnit(std::string const& model, Vector3 const& at, float yaw)
@@ -234,6 +235,40 @@ void Traffic::Brawl(Car& c, int index, float dt)
     if (c.reverse <= 0.f && ((wall && (c.middle - c.pos).dotProduct(dir) < 0.f) || (ahead < 0.1f && d < 11.f))) c.reverse = 1.2f + 0.15f * (index % 4);
     const Vector3 tail = c.pos - dir * (c.len + 2.f); if (c.reverse > 0.f && Vector2(tail.x - c.middle.x, tail.z - c.middle.z).length() > c.arena) c.reverse = 0.f;
     if (c.reverse > 0.f) this->Steer(c, to, -5.5f, c.pull, dt); else this->Steer(c, to, wall ? std::min(want, 5.f) : want, c.pull, dt);
+}
+
+// ---------------------------------------------------------------- parked cars, see Parked.cpp
+
+void Traffic::DriveOff(std::string const& model, int colour, Vector3 const& at, float yaw, std::vector<Vector3> const& way, float back)
+{
+    const int k = ModelOf(model); if (k < 0 || way.empty()) return; Car c; this->Character_(c, 0.f); c.style = 1; c.roam = true; c.order = 7; this->Dress(c, k, at, colour); if (!c.body) return;
+    c.yaw = yaw; c.pos = at; c.dir = Vector3(std::cos(yaw), 0.f, -std::sin(yaw)); c.path = way; c.path_at = 0; c.reverse = back; c.top = 5.f; c.pull = 2.2f; m_cars.push_back(c); this->Stand(m_cars.back(), 0.f);
+}
+
+int Traffic::Leaving() const { int n = 0; for (Car const& c : m_cars) n += c.order == 7 && c.crashed < 0.f; return n; }
+bool Traffic::CarAt(Vector3 const& at, float r) const { for (Car const& c : m_cars) if (!c.gone && c.body && Flat(c.pos, at) < r && std::abs(c.pos.y - at.y) < 3.f) return true; return false; }
+
+/// Out of the parking place: backwards round the corner if need be, a look at the road, and off
+void Traffic::PullOut(Car& c, int index, float dt)
+{
+    c.stood += dt; const Vector3 d(std::cos(c.yaw), 0.f, -std::sin(c.yaw)); const Vector3 to = c.path[c.path_at]; const float aim = std::remainder(std::atan2(-(to.z - c.pos.z), to.x - c.pos.x) - c.yaw, Math::TWO_PI);
+    auto clear = [&](float way) { for (Obstacle const& o : m_obstacles) { if (o.car == index) continue; const Vector3 e = o.at - c.pos; const float a = e.dotProduct(d) * way, s = std::abs(e.x * -d.z + e.z * d.x); if (std::abs(e.y) < 3.f && a > 0.f && a < c.len + o.half_length + 1.6f && s < c.wid + std::max(o.half_width, .5f) + .35f) return false; } return true; };
+    if (c.stood < 1.6f) { c.v = 0.f; c.brake = 1.f; this->Stand(c, dt); return; }                    // seat belt, key, a look over the shoulder
+    if (c.reverse > 0.f)
+    {
+        const float want = clear(-1.f) ? -1.9f : 0.f; c.v += Math::Clamp((want - c.v) * 2.5f, -1.4f, 3.f) * dt; c.brake = -.5f; const float went = std::abs(c.v) * dt; c.reverse -= went; if (c.reverse < 4.6f) c.yaw = std::remainder(c.yaw + Math::Clamp(aim, -1.f, 1.f) * went / 4.2f, Math::TWO_PI);
+        c.pos += Vector3(std::cos(c.yaw), 0.f, -std::sin(c.yaw)) * (c.v * dt); this->Stand(c, dt); return;
+    }
+    const float far_ = std::hypot(to.x - c.pos.x, to.z - c.pos.z); if (far_ < 3.8f || (far_ < 9.f && std::abs(aim) > 1.5f)) { if (c.path_at + 1 < (int)c.path.size()) c.path_at++; }
+    float want = c.top; if (!clear(1.f)) want = 0.f; if (c.path_at == 0 && far_ > 4.5f && far_ < 10.f && c.wait < 14.f && this->IsComing(to, 3.5f)) { want = 0.f; c.wait += dt; }
+    if (c.v < 0.f && want >= 0.f) { c.v = std::min(0.f, c.v + 4.f * dt); c.brake = -2.f; this->Stand(c, dt); if (c.v < 0.f) return; }
+    this->Steer(c, c.path[c.path_at], want, c.pull, dt);
+    // on the lane, and pointing along it?
+    Vector3 p, dir; unsigned l; float s; if (c.path_at == 0 && c.stood < 40.f) return; if (this->NearestLane(c.pos, p, dir, l, s) < 0.f) return; const Vector3 now(std::cos(c.yaw), 0.f, -std::sin(c.yaw)); float best = 5.f; View w;
+    const int cx = (int)std::floor(c.pos.x / 128.f), cz = (int)std::floor(c.pos.z / 128.f);
+    for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) { auto cell = m_grid.find(x * 4096 + z); if (cell == m_grid.end()) continue; for (auto const& e : cell->second) { Lane const& n = m_lanes[e.first]; if (n.ends) continue; float off; Vector3 u; const float at = this->OnLane(n, c.pos, off, u); if (at < .5f || at > n.length - 3.f || u.dotProduct(now) < .88f || std::abs(off) > 2.6f) continue; const float cost = std::abs(off); if (cost < best) { best = cost; w.lane = (int)e.first; w.s = at; w.off = off; } } }
+    if (w.lane < 0) { if (c.stood > 90.f) { c.crashed = 0.f; if (std::getenv("RIGIT_ERRANDS")) LOG("[RigIt|Parked] gave up"); } return; }
+    const float v = c.v; c.roam = false; c.order = 0; c.path.clear(); c.path_at = 0; c.stood = c.wait = 0.f; this->GetOver(c, w); m_told[0]--; c.v = v; if (std::getenv("RIGIT_ERRANDS")) LOG("[RigIt|Parked] on the road");
 }
 
 /// Somebody hit it, and for a moment it was a loose thing. On its wheels and not finished yet? Then on it goes

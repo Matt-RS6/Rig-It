@@ -244,6 +244,7 @@ void GameScript::glowMaterial(const std::string& name, float strength)
     }
 }
 
+bool GameScript::isClear(const Vector3& from, const Vector3& to) { return this->HaveSimTerrain(__FUNCTION__) && App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(from, to) >= 1.f; }
 int GameScript::addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees)
 {
     static int counter = 0;
@@ -796,6 +797,8 @@ Vector3 GameScript::personAt(int id) { return App::GetGfxScene()->GetPeople().Wh
 int GameScript::personState(int id) { return App::GetGfxScene()->GetPeople().State(id); }
 Vector3 GameScript::findSidewalk(const Vector3& near_, float least, float most) { return App::GetGfxScene()->GetPeople().Sidewalk(near_, least, most); }
 void GameScript::scarePeople(const Vector3& at, float radius) { App::GetGfxScene()->GetPeople().Scare(at, radius); }
+int GameScript::personAhead(const Vector3& eye, const Vector3& dir, float reach, Vector3& head) { return App::GetGfxScene()->GetPeople().LookedAt(eye, dir, reach, head); }
+int GameScript::personAnswer(int who, float seconds) { return App::GetGfxScene()->GetPeople().Answer(who, seconds); }
 int GameScript::peopleTalk(int n, Vector3& head, int& kind, float& left) { return App::GetGfxScene()->GetPeople().Talking(n, head, kind, left); }
 void GameScript::personKick(float k) { if (Person* p = ThePerson()) p->Kick(k); }
 
