@@ -4020,6 +4020,13 @@ void Actor::updateDashBoards(float dt)
             needle(DD_ENGINE_WATER, on ? Math::Clamp((ar_engine->getCoolantTemp() * 1.8f + 32.f - 100.f) / 160.f, 0.f, 1.f) : 0.f);
             needle(DD_ENGINE_OIL_PRESSURE, on ? Math::Clamp(ar_engine->getOilPressure() * 0.145038f / 80.f, 0.f, 1.f) : 0.f);
             ar_dashboard->setFloat(DD_ENGINE_CRANK, std::fmod(ar_dashboard->_getFloat(DD_ENGINE_CRANK) + ar_engine->getRPM() * dt / 60.f, 720.f));
+            {   // wipers: 1 now and then, 2 slow, 3 fast. Whatever happens, they go back to where they rest first
+                const float turn = Math::TWO_PI, was = ar_wiper_phase; ar_wiper_wait -= dt;
+                if (on && (ar_wipers > 1 || (ar_wipers == 1 && ar_wiper_wait <= 0.f) || ar_wiper_phase > 0.f)) ar_wiper_phase += turn * dt / (ar_wipers == 3 ? 0.85f : 1.45f);
+                if (ar_wiper_phase >= turn) { ar_wiper_phase = ar_wipers > 1 && on ? ar_wiper_phase - turn : 0.f; if (ar_wipers == 1) ar_wiper_wait = 3.2f; }
+                if ((was < Math::PI && ar_wiper_phase >= Math::PI) || (was > 0.f && ar_wiper_phase < was) || (was == 0.f && ar_wiper_phase > 0.f)) ar_wiper_strokes++;
+                ar_dashboard->setFloat(DD_WIPERS, 51.f * (1.f - std::cos(ar_wiper_phase)));
+            }
             needle(DD_ENGINE_BOOST, on ? Math::Clamp(0.08f + ar_engine->getBoost() * 0.78f, 0.f, 1.f) : 0.f);
             needle(DD_ENGINE_FUEL, on ? Math::Clamp(ar_engine->getFuel() / ar_engine->getFuelCapacity(), 0.f, 1.f) : 0.f);
             ar_dashboard->setFloat(DD_ENGINE_TACHO, Math::Clamp(rpm / 6000.f, 0.f, 1.f));

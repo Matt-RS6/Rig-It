@@ -117,3 +117,10 @@ elif what == 'codes':                                 # bare blocks, both sides
     fs = ['i4','v6s','v6','v8','d4','d4t','d6']
     for i, f in enumerate(fs): put('engine_'+f, (i*.95, 0, 0))
     for k, y in (('', -4), ('b', 4)): shot(out.replace('.png', k+'.png'), (2.9,y,.45), (2.9,0,.62), 50, 6.9, size=(2600,420))
+if what in ('gear', 'gearb'):                          # what gear.py makes, on three trucks
+    A, B, C = (0,0,0), (0,3.6,0), (0,7.2,0); no = ('bumper_front','bumper_rear','exhaust_1','exhaust_2')
+    truck(1,'single','long',A,no); [put(p,A,1) for p in ('bumper_front_bull','bumper_rear_step','shell_long','steps_tube_single','exhaust_d_1','roof_rack_single')]
+    truck(2,'ext','long',B,no); [put(p,B,2) for p in ('bumper_front_bar','bumper_rear_tube','rollbar_long','steps_board_ext','exhaust_k_1','roof_rack_ext')]
+    truck(1,'single','long',C,no); [put(p,C,1) for p in ('bumper_front_bar','bumper_rear_tube','camper_long','exhaust_x_1')]; truck(2,'crew','short',(0,10.8,0),no); [put(p,(0,10.8,0),2) for p in ('bumper_front','bumper_rear_step','rack_ladder_short','steps_tube_crew','exhaust_d_2')]
+    if what == 'gear': shot(out, (-8.5,-6.8,4.4), (2.2,5.0,.6), 42, size=(1500,900))
+    else: shot(out, (13.8,-6.2,3.6), (2.6,5.0,.6), 42, size=(1500,900))

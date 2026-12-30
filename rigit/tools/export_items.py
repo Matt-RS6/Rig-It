@@ -336,10 +336,14 @@ def of(slot):
     if i in ('dash', 'steering_column', 'steering_wheel'): return '', {'dash': (1.0, 1.06, -.10), 'steering_column': (1.12, 1.02, .40), 'steering_wheel': (1.28, 1.15, .40)}[i], False
     if i == 'headliner': return ' '.join(f'pickup_headliner_{m}_{c}' for m in ('soft', 'quilt') for c in ('single', 'ext', 'crew', 'suv2', 'suv4', 'suvx')), (1.55, 1.69, 0.), False
     if i == 'rack': return 'pickup_rack_u', (.17, .33, 0.), False
+    if i == 'roof': return ' '.join('pickup_roof_rack_'+c for c in ('single', 'ext', 'crew')), (1.55, 1.80, 0.), False
+    if i == 'topper': return ' '.join(f'pickup_{m}_{b}' for m in ('shell', 'camper') for b in ('short', 'long', 'xlong') if m+b != 'campershort'), (-.75, 1.45, 0.), True
+    if i == 'skirts': return ' '.join(f'pickup_steps_{m}_{c}' for m in ('tube', 'board') for c in ('single', 'ext', 'crew', 'suv2', 'suv4', 'suvx')), (1.30, .37, -.92), False
+    if i == 'wipers': return '', (.80, 1.20, 0.), False
     if i.startswith('wheel') or i.startswith('pads'): b = of(next(s for s in SLOTS if s['id'] == 'brake_'+i[-2:])); return '', b[1], b[2]
     if i in ('cams', 'oil_filter', 'air_filter', 'inj_pump'): return '', ENGINE_AT[i], False
     if i.startswith('hub'): m = [f'{a}_{side}' for a in ('arm_low','arm_up','knuckle','tierod')]
-    elif i in ('driveshaft','exhaust'): m = [i+'_#'+('~' if i == 'driveshaft' else '')]+(['exhaust_s_#'] if i == 'exhaust' else [])
+    elif i in ('driveshaft','exhaust'): m = [i+'_#'+('~' if i == 'driveshaft' else '')]+([f'exhaust_{q}_#' for q in 'sdx'] if i == 'exhaust' else [])
     elif i[:-1] in ('coil_','leaf_','shock_'): m = [i+'~']
     elif i == 'lift': return 'pickup_@_f pickup_@_r', (.02, .30, 0.), False
     elif i == 'sleeper': m = ['sleeper', 'sleeper_legs']

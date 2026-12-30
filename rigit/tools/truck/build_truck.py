@@ -160,9 +160,17 @@ for n in range(4):
         section(f'diff&f{n}&{c}').body('diff', ['ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU'], XR(n), -L)
         section(f'driveshaft&f{n}&{c}').body(f'driveshaft_{n}{q}', ['tr_R','tr_T','tr_L','tr_K','ax_DB','ax_DT','ax_RI','ax_LI','ax_RU','ax_LU','fr_A3Rd','fr_A3Ld','fr_A4Rd','fr_A4Ld']+[f"fr_{F['back']}{sd}d" for sd in 'RL'])
     fr = [f'fr_{k}{sd}{v}' for k, _ in F['st'] for sd in 'RL' for v in 'ud']
-    section(f'exhaust&!exhaust_s&f{n}').body('exhaust_%d' % n, fr); section(f'exhaust_s&f{n}').body('exhaust_s_%d' % n, fr); q = section(f'exhaust&f{n}'); pipe = {'ex_T': (XR(n)-.30,.41,TIP*.97), 'ex_D': (XR(n)-.42,.41,TIP*.70)}       # the end of the tailpipe, where the smoke comes out
-    for k, at in pipe.items(): q.node(k, *at, 2)
-    q.beam('ex_T','ex_D','mount'); bolt(n, q, pipe); q.line('exhausts', 'ex_T, ex_D, 1, default'); section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
+    section(f'exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&f{n}').body('exhaust_%d' % n, fr); [section(f'exhaust_{q}&f{n}').body(f'exhaust_{q}_{n}', fr) for q in 'sdx']
+    def pipes(cond, ends):                                  # the end of each tailpipe, where the smoke and the sound come out, and a place a bit further in
+        q = section(cond+f'&f{n}')
+        for a, b, T, D in ends:
+            q.node(a, *T, 2); q.node(b, *D, 2); q.beam(a, b, 'mount'); bolt(n, q, {a: T, b: D}); q.line('exhausts', f'{a}, {b}, 1, default')
+    tail_ = lambda g: ((XR(n)-.30,.41,g*.97), (XR(n)-.42,.41,g*.70))
+    pipes('exhaust&!exhaust_x&!exhaust_k', [('ex_T','ex_D')+tail_(TIP)]); pipes('exhaust_d', [('ex_U','ex_V')+tail_(-TIP)]); pipes('exhaust_x', [('ex_T','ex_D',(XR(n)-1.62,.28,TIP*.98),(XR(n)-1.68,.28,TIP*.72))])
+    for b_ in PICKUP:
+        k_ = n-BEDS[b_]
+        if 0 <= k_ < 3: x_ = XBK(k_)+.17; pipes(f'exhaust_k&bed_{b_}', [(a, d, (x_+.09,2.07,g*.665), (x_,1.70,g*.665)) for a, d, g in (('ex_T','ex_D',TIP), ('ex_U','ex_V',-TIP))]); section(f'exhaust_k&bed_{b_}&f{n}').body(f'exhaust_k_{k_}', fr+[f'bd_{i}{v}{sd}' for i in '01' for v in '01' for sd in 'RL'])
+    section(f'fuel_tank&f{n}').body('fuel_tank', fr, XR(n))
     for sd, g in SIDE: tyre([f'f{n}'], 'wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f"fr_{F['back']}{sd}d", 1, [f'ax_{sd}{v}' for v in 'IOUP']+['ax_DT'], lambda y, L, g=g: (x, .39-L, y*g), T_('GR', 1.32))
 for sd, g in SIDE:
     for c, L, q in LIFT:
@@ -220,7 +228,7 @@ def nose_shape(s):
     lamp(s, 'flares', 'ns_0L','ns_0R','ns_1L', False, .0872, .805, 'f'); lamp(s, 'flares', 'ns_0L','ns_0R','ns_1L', False, .0872, .569, 'l')
 for _ in part('nose', N, 24, 'panel', only=('A0','A1'), g='light', shape=nose_shape): pass
 for k in KINDS:
-    if 'nose' in k['slots']: section('nose.'+k['id']).body(k['id'], list(N))
+    if 'nose' in k['slots']: section('nose&!nose_x&!nose_s&!nose_r&!nose_q' if k['id'] == 'nose' else k['id']).body(k['id'], list(N))
 for sd, g in SIDE:
     f = {f'f{sd}_{k}': (x, y, z*g) for k, x, y, z in (('F0',-.72,.50,.90),('F1',-.72,1.05,.90),('R0',.66,.50,.92),('R1',.66,1.12,.90),('T',0,.90,.93))}
     def shape(s, a=f'f{sd}_'): s.quad(a+'F0', a+'R0', a+'R1', a+'F1')
@@ -229,7 +237,10 @@ H = {f'hd_{v}{sd}': (x, y, .80*g) for v, x, y in (('F',-.70,1.09),('R',.50,1.15)
 for _ in part('hood', H, 22, 'panel', g='panel', only=('A0','A1','A2','A3'), meshes=('hood',), shape=lambda s: s.quad('hd_FR','hd_FL','hd_RL','hd_RR')): pass
 for tok, x, ks in (('bumper_front',-.95,('A0','A1')),('bumper_rear',.13,('B2','B3'))):
     a = 'bf_' if tok == 'bumper_front' else 'br_'; b = {f'{a}{v}{sd}': (x if v == 'i' else x-(-.10 if x < 0 else .10), y, z*g) for v, y, z in (('o',.51,.93),('p',.67,.93),('i',.59,.38)) for sd, g in SIDE}
-    for n, s, at in part(tok, b, 28, 'light', tail=x > 0, only=ks, g='light', meshes=(tok,), extra=' '.join(f'fr_{k}{sd}{v}' for k in ks for sd in 'RL' for v in 'ud')): s.contact += list(b)
+    own = [k['id'] for k in KINDS if tok in k['slots'] and k['id'] != tok]; ex_ = [f'fr_{k}{sd}{v}' for k in ks for sd in 'RL' for v in 'ud']
+    for n, s, at in part(tok, b, 28, 'light', tail=x > 0, only=ks, g='light', extra=' '.join(ex_)):
+        s.contact += list(b); dx = XR(n) if x > 0 else 0.; section('&'.join([tok]+['!'+k for k in own]+[f'f{n}'])).body(tok, list(b)+ex_, dx); [section(f'{k}&f{n}').body(k, list(b)+ex_, dx) for k in own]
+t = section('bumper_front_bar'); [lamp(t, 'flares', 'bf_o'+sd, 'bf_o'+o, 'bf_p'+sd, sd == 'R', .258, .90, 'f') for sd, o in (('R','L'),('L','R'))]      # its lamps burn with the headlights
 
 def cockpit(s, xr):
     """Dashboard, steering wheel and the driver's place, hung on the cage of the cab (made by tools/person/build_cockpit.py)"""
@@ -303,6 +314,10 @@ for m in ('wood','silver','black'): section(f'trim_{m}&dash').body('trim_'+m, CB
 section('antenna&cab').body('antenna', CB); section('pa&pa_horn').body('pa_horn', ['fr_A0Ru','fr_A0Rd','fr_A1Ru','fr_A1Rd','fr_UFR'])
 for c in (*CABS, *SUVS):
     for m in ('soft','quilt'): section(f'headliner_{m}&cab_{c}').body(f'headliner_{m}_{c}', CB+[f'cb_TF{sd}' for sd in 'RL']+[f"cb_{'TR' if c in CABS else 'TW'}{sd}" for sd in 'RL'])
+for c, k in CABS.items(): section(f'roofrack&cab_{c}').body('roof_rack_'+c, CB+[f'cb_{a}{sd}' for a in ('TF','TR') for sd in 'RL'])
+for c in (*CABS, *SUVS): [section(f'{k}&cab_{c}').body(f'{k}_{c}', CB) for k in ('steps_tube','steps_board')]
+t = section('wipers&cab')                                  # on the plane of the windshield: along it to the left, up it, and out of it; the angle comes from the engine (Actor::ar_wiper)
+for m, f in (('wiper_L', .665), ('wiper_R', .315)): t.line('props', f'cb_F1R, cb_F1L, cb_TFR, {f}, .035, -.020, 0, 0, 0, pickup_{m}.mesh'); t.line('props', 'add_animation 1, 0, 0, source: dashboard, link: wipers, mode: y-rotation')
 for c, L, q in LIFT: section(f'rack&{c}').body('rack_u', [f'fr_{k}{sd}' for k in ('RK','LF','LR') for sd in 'RL'], dy=-L)
 for k in KINDS:                                            # seats, bed and hatch hang in the cage of the cab
     if 'seat' in k['slots']: section('seat&'+('!seat_cloth&!seat_bucket&!seat_bucket_cloth&!seat_leather' if k['id'] == 'seat' else k['id'])).body(k['id'], CB)
@@ -333,6 +348,15 @@ for b in PICKUP+STEPSIDE:
     for _ in part('bed_'+b, D, KIND['bed_'+b]['kg'], 'body', reach=1.95, tail=True, meshes=('bed_'+b,), shape=shape): pass
     t = section('tailgate&bed_'+b); t.quad(f'bd_{m}0R', f'bd_{m}0L', f'bd_{m}1L', f'bd_{m}1R')
     for n in range(4): section(f'tailgate&bed_{b}&f{n}').body('tailgate_step' if step else 'tailgate', [f'bd_{m}{v}{sd}' for v in '012' for sd in 'RL'], XR(n))
+for b in PICKUP:                                           # what stands on it (gear.py)
+    m = 3 if BEDS[b] == 2 else 2; on = [f'bd_{i}{v}{sd}' for i in range(m+1) for v in '012' for sd in 'RL']; a = -BL(BEDS[b])
+    for n in range(4):
+        [section(f'{k}&bed_{b}&f{n}').body(f'{k}_{b}', on, XR(n)) for k in ('shell','rack_ladder','rollbar')]
+        if b == 'short': continue
+        t = section(f'camper&bed_{b}&f{n}'); q = {f'cm_{i}{sd}': (XR(n)+x, 1.72, .82*g) for i, x in enumerate((a+.10, -.10)) for sd, g in SIDE}; [t.node(k, *p, 50) for k, p in q.items()]; t.body(f'camper_{b}', on+list(q), XR(n))
+        for i, e in ((0, (0, 1)), (1, (m-1, m))):
+            for sd in 'RL': [t.beam(f'cm_{i}{sd}', f'bd_{j}{v}{o}', 'body') for j in e for v in '01' for o in 'RL']
+        for u, w in (('0R','0L'),('1R','1L'),('0R','1R'),('0L','1L'),('0R','1L'),('0L','1R')): t.beam('cm_'+u, 'cm_'+w, 'body')
 for b, y in (('flat',.96),('tow',.93),('fifth',.96)):
     L = BL(1); xs = [-L+.04,-1.08,-.02]; D = {}
     for i, x in enumerate(xs):
@@ -451,7 +475,7 @@ for e, q in ENG.items():
     s.line('soundsources', f'en_T, rigit/starter_{k}'); s.line('soundsources', f'en_T, rigit/{k}_turn')
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
         section(SEC_+c).line('soundsources', f'{at}, rigit/{k}_{w}')
-    section(SEC_+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); section(f"{SEC_}&intake_{f_}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
+    section(SEC_+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); [section(SEC_+f'&exhaust_{q}&manifold').line('soundsources', f'{at}, rigit/{k}_{w}') for q, at, w in (('d','ex_U','dual'),('d','ex_T','dual'),('x','ex_T','side'),('k','ex_T','stack'),('k','ex_U','stack'))]; section(f"{SEC_}&intake_{f_}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
     if not q['diesel']: s.line('soundsources', f'en_T, rigit/{k}_mech')
     if q['diesel']: s.line('soundsources', f'en_T, rigit/{k.rstrip("t")}_clatter')
     if q['turbo']: t = section(SEC_+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f"en_T, rigit/{'d6t' if f_ in ('v8', 'd6') else 'd4t'}_whistle")

@@ -155,6 +155,12 @@ def more_engines():
     for kind, f in (('d4t', 5200), ('d6t', 4100)):
         for v in (45, 90): whistle(f'rigit_{kind}_whistle_{v}', f*v/100, .16)
     for kind in ('i4', 'v6', 'v8', 'd4', 'd4t', 'd6', 'd6t'): turn(kind)
+def wipers():
+    """one stroke across the glass: a small motor, rubber sliding, a soft knock where it turns. Worn out: it stutters and squeaks"""
+    for name, worn in (('rigit_wiper', 0), ('rigit_wiper_worn', 1)):
+        r = seed(name); N = int(.74*SR); t = np.arange(N)/SR; e = np.sin(np.pi*np.clip(t/.70, 0, 1))**.7; x = filt(r.normal(0, 1, N), bp(500, 2600, 1)); a = .55*x/np.std(x)*e*(1+.25*np.sin(2*np.pi*23*t)); m = np.sin(2*np.pi*87*t+.4*np.sin(2*np.pi*11*t))+.5*np.sin(2*np.pi*174*t); a += .30*m*e
+        if worn: f = 760+190*np.sin(np.pi*t/.70); g = (np.sin(2*np.pi*17*t) > -.2)*e; ph = 2*np.pi*np.cumsum(f)/SR; a += 1.1*g*(np.sin(ph)+.5*np.sin(2*ph)+.3*np.sin(3*ph))
+        k = np.arange(int(.05*SR)); a[int(.66*SR):int(.66*SR)+len(k)] += 1.3*np.exp(-k/SR/.010)*np.sin(2*np.pi*150*k/SR); save(name, a*np.minimum(1, (N/SR-t)/.04)*np.minimum(1, t/.02), .40)
 def kumo_engines():
     for rpm in (1200, 2600, 4800): blower(f'rigit_blower_{rpm}', rpm, .17)
     for kind, v in VOICE.items():
@@ -417,4 +423,4 @@ def horns():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'kumo_engines', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes', 'horns'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'kumo_engines', 'wipers', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes', 'horns'): g[f]()

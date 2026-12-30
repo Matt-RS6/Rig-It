@@ -311,6 +311,8 @@ public:
     void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
     void              crush(Ogre::Vector3 dv, Ogre::Vector3 world);                   //!< Rig It: it ran into something. dv: the speed it lost, m/s, in the axes of the truck file (x to the back, y up, z to the left). The metal on that side is pushed in, and it does not bounce off like a ball
+    int   ar_wipers = 0, ar_wiper_strokes = 0; float ar_wiper_phase = 0.f, ar_wiper_wait = 0.f;    //!< Rig It: 0 off, 1 now and then, 2 slow, 3 fast; how often they have crossed the glass
+    void setWipers(int m) { ar_wipers = m; ar_wiper_wait = 0.f; } int getWipers() { return ar_wipers; } int getWiperStrokes() { return ar_wiper_strokes; }
     void              pullStraight(int third, float part);     //!< Rig It: draws the bent metal in the front (0), middle (1) or back (2) third this much of the way back to its shape
     float             getBent(int third);                     //!< Rig It: how much of the front (0), middle (1) or back (2) third is bent or broken metal, 0..1
     void              pushBy(Ogre::Vector3 const& force, float steer); //!< Rig It: somebody pushes by hand. Call it every frame, it lasts a quarter second. steer -1..1

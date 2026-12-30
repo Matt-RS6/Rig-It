@@ -234,7 +234,7 @@ void Gamepad::Update(float dt)
         if (this->Short(L3, 0.2f)) this->Tap(OIS::KC_G);
         if (this->Short(R3)) this->Tap(OIS::KC_C); this->Press(OIS::KC_BACK, this->Held(R3) && this->Since(R3) > 0.35f);
         if (this->Short(UP)) this->Tap(OIS::KC_N); if (this->Held(UP) && this->Since(UP) > 0.4f) this->Press(OIS::KC_L, true);
-        if (this->Edge(LEFT)) this->Tap(OIS::KC_COMMA); if (this->Edge(RIGHT)) this->Tap(OIS::KC_PERIOD);
+        if (this->Short(LEFT)) this->Tap(OIS::KC_COMMA); if (this->Held(LEFT) && this->Since(LEFT) > 0.4f) this->Press(OIS::KC_B, true); if (this->Edge(RIGHT)) this->Tap(OIS::KC_PERIOD);         // held to the left: the wipers
         if (this->Edge(DOWN) && (!key || runs)) this->Tap(OIS::KC_V); if (this->Held(DOWN) && this->Since(DOWN) > 0.25f && key && !runs) { this->Press(OIS::KC_F, true); m_clutch = 0.1f; }        // key on, then the starter for as long as it's held
         this->Press(OIS::KC_S, u.lt > 0.25f); left = false; right = false;
         break;
@@ -275,7 +275,7 @@ std::string Gamepad::Translate(std::string const& t, bool alone) const
         {"Esc", "Menu", "Menu", "Menu", "B", "B"}, {"Click", "RT", "RT", "A", "A", "A"}, {"Z X", "D-pad left/right", "D-pad left/right", "LB RB", "", ""}, {"Q E", "", "", "", "LB RB", "LB RB"},
         {"E", "A", "A", "A", "A", "RB"}, {"Q", "B", "B", "", "B", "LB"}, {"R", "X", "X", "", "X", ""}, {"G", "LB", "LB", "Left stick click", "LB", ""}, {"F", "D-pad up", "D-pad up", "D-pad down", "D-pad up", ""}, {"V", "D-pad down", "D-pad down", "D-pad down", "D-pad down", ""}, {"M", "View", "View", "View", "View", "View"},
         {"I", "D-pad down", "D-pad down", "", "D-pad down", ""}, {"T", "Right stick click", "Right stick click", "", "", ""}, {"Y", "LB", "LB", "", "", ""}, {"L", "", "", "Hold D-pad up", "", ""}, {"H", "", "", "X", "", ""}, {"P", "", "", "B", "", ""}, {"C", "", "", "Right stick click", "", ""},
-        {"N", "", "", "D-pad up", "", ""}, {"W", "Left stick up", "Left stick up", "RT", "", ""}, {"S", "Left stick down", "Left stick down", "LT", "", ""}, {"1", "RB", "RB", "", "", ""} };
+        {"N", "", "", "D-pad up", "", ""}, {"B", "", "", "Hold D-pad left", "", ""}, {"W", "Left stick up", "Left stick up", "RT", "", ""}, {"S", "Left stick down", "Left stick down", "LT", "", ""}, {"1", "RB", "RB", "", "", ""} };
     static const char* const BEFORE[] = { "press", "Press", "hold", "Hold", "tap", "Tap", "with", "or", "then hold", "and hold" };
     auto letter = [](char c) { return std::isalnum((unsigned char)c) != 0 || c == '\''; };
     std::string o; size_t i = 0; const size_t n = t.size();

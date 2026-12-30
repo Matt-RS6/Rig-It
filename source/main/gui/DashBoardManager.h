@@ -108,6 +108,7 @@ enum DashData
     DD_ENGINE_OIL_PRESSURE,
     DD_ENGINE_BOOST,
     DD_ENGINE_CRANK,        // turns of the crank, for what the belts drive
+    DD_WIPERS,              // degrees the wipers have turned away from where they rest
     DD_ENGINE_FUEL,
     DD_ENGINE_TACHO,
     DD_ENGINE_SPEED,

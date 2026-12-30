@@ -28,7 +28,7 @@ void fillSmall(Rig@ r)
 /// From before the truck's dashboard, steering, mirrors and door panels were parts: every truck has them
 void fillCabin(Rig@ r)
 {
-    if (isKumo(r) || r.loose) return; array<string> S = {"dash", "steering_column", "steering_wheel", "rack", "mirror_L", "mirror_R", "panel_FL", "panel_FR", "panel_RL", "panel_RR"}, K = {"dash_u", "column_u", "swheel_u", "rack_u", "mirror_uL", "mirror_uR", "panel_u", "panel_u", "panel_ur", "panel_ur"};
+    if (isKumo(r) || r.loose) return; int wp = slotOf("wipers"); if (r.has(S_CAB) && !r.has(wp)) r.set(wp, "wipers", 0.7f); array<string> S = {"dash", "steering_column", "steering_wheel", "rack", "mirror_L", "mirror_R", "panel_FL", "panel_FR", "panel_RL", "panel_RR"}, K = {"dash_u", "column_u", "swheel_u", "rack_u", "mirror_uL", "mirror_uR", "panel_u", "panel_u", "panel_ur", "panel_ur"};
     for (uint i = 0; i < S.length(); i++) { int s = slotOf(S[i]); if (r.has(s) || (S[i].findFirst("panel_") == 0 && !r.has(slotOf("door_" + S[i].substr(6)))) || (S[i].findFirst("mirror_") == 0 && !r.has(slotOf("door_F" + S[i].substr(7)))) || !suits(r, K[i])) continue; r.set(s, K[i], S[i] == "rack" ? r.cond[S_CAB] : 1.f); if (SL_INSIDE[s]) { r.c1[s] = coverOf(K[i], r.trim); r.c2[s] = secondOf(K[i], r.trim); } }
 }
 /// What of all this keeps the engine from starting

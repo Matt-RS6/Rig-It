@@ -505,6 +505,7 @@ def build():
     for n in range(4): frame(n)
     import engines; engines.build(); driveline(); rear_end(); front_end(); wheel(); small()
     import model_body; model_body.build()
+    import gear; gear.make(sys.modules[__name__])
     import cabin_mods; cabin_mods.make_truck(sys.modules[__name__], {n: XBK(k) for n, k in CABS.items()} | {n: XR(k) for n, k in SUVS.items()})
     for p in [p for p in parts if p.startswith('cab_')]:                          # dome light on the headliner; the glow comes from scripts/rigit_lights.as
         y = 2.017 if 'van' in p else 1.773; s = Soup(); s.box((1.38,-.075,y-.020), (1.54,.075,y+.004), IN); s.box((1.40,-.045,y-.032), (1.52,.045,y-.018), WH); s.box((1.45,.052,y-.028), (1.47,.066,y-.018), BK); s.to(p)

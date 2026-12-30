@@ -186,6 +186,7 @@ void Actor::rigitTakeOver(Actor& old, std::string const& fresh)
         ar_engine->takeOver(*old.ar_engine.GetRef());
     }
     ar_parking_brake = old.ar_parking_brake; ar_brake = old.ar_brake;
+    ar_wipers = old.ar_wipers; ar_wiper_phase = old.ar_wiper_phase; ar_wiper_strokes = old.ar_wiper_strokes;
     ar_hydro_dir_state = old.ar_hydro_dir_state; ar_hydro_dir_command = old.ar_hydro_dir_command;
     this->UpdateBoundingBoxes();
     this->calculateAveragePosition();
