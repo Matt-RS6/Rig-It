@@ -3,11 +3,11 @@
 A unibody: ten stations of a stiff tub, a front subframe that carries engine, rack and arms, struts all round. Front-wheel drive.
 File coordinates: x to the back (front axle at 0), y up, z to the car's left.
 """
-import os, sys, math, collections
+import os, sys, math, re, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'truck')]
 import build_truck as bt
 from build_truck import Section, G, SIDE, lamp
-from catalogue_kumo import stock, config, PRESETS; T_ = bt.T_
+from catalogue_kumo import stock, config, PRESETS; import catalogue_kumo as KU; T_ = bt.T_
 bt.SEC.clear(); SEC = bt.SEC; section = bt.section; OUT = bt.OUT; PFX = 'pickup_k_'; T_ = bt.T_
 G.update(chord=(4.0e6, 700, 1.4e5, 2.0e6), frame=(1.7e6, 450, 9.0e4, 1.4e6), mount=(7.0e5, 280, 7.0e4, 1.0e6), body=(8.0e5, 280, 5.0e4, 8.0e5), panel=(3.0e5, 90, 1.8e4, 4.0e5), susp=(3.2e6, 600, 1.0e6, 4.0e6), hub=(4.6e6, 700, 1.2e6, 5.0e6), light=(5.0e5, 150, 3.5e4, 6.0e5), wheel=(T_("KRIM", 4.0e5), 26, 1.2e6, 3.5e6))
 WB, R, TRACK, TW = 2.67, .317, .755, .205                  # wheelbase, tyre radius, half the track, tyre width
@@ -62,8 +62,8 @@ s.body('subframe', UNDER); s.body('subframe_rear', BACK+['ax_DB']+[f'fr_{k}{sd}'
 def travel(a, b, up, down): d = math.dist(a, b); return f'{up/d:.3f}, {down/d:.3f}'
 def tyre(slot, side, inner, outer, arm, driven, grip):
     t = section(slot); a, b, lr = (outer, inner, 'r') if side == 'R' else (inner, outer, 'l')
-    for k, mesh in (('wheel_k','rim'),('wheel_ka','rim_alloy')):
-        q = section(f'{slot}.{k}'); q.line('wheels', f'{R}, 0.190, {TW}, {bt.RAYS}, {a}, {b}, 9999, 1, {driven}, {arm}, {T_("KWM", 22.) if k == "wheel_k" else T_("KWM", 22.)-2}, {T_("KWK", 150000)}, {T_("KWD", 55)}, {lr}, {PFX}{mesh}.mesh, pickup_tire'); q.grip = grip
+    for k, mesh in (('wheel_k','rim'),('wheel_ka','rim_alloy'),('wheel_kt','rim_ten'),('wheel_ks','rim_steel')):
+        for cond, on in (((f'{slot}.{k}', driven),) if driven is not None else ((f'{slot}.{k}&!awd', 0), (f'{slot}.{k}&awd', 1))): q = section(cond); q.grip = grip; q.line('wheels', f'{R}, 0.190, {TW}, {bt.RAYS}, {a}, {b}, 9999, 1, {on}, {arm}, {T_("KWM", 22.) if k == "wheel_k" else T_("KWM", 22.)-2}, {T_("KWK", 150000)}, {T_("KWD", 55)}, {lr}, {PFX}{mesh}.mesh, pickup_tire')
 LOCK, BIN = T_('KLOCK', .29), {}
 for sd, g in SIDE:
     s = section(f'hub_{sd}'); H = {}
@@ -85,8 +85,8 @@ for sd, g in SIDE:
     s.mesh(A, 'susp')
     for a, b in (('RS','P'),('RQ','Q'),('RV','U'),('TP','P'),('TU','U')): s.beam(f'fr_{a}{sd}', f'ax_{sd}{b}', 'susp')
     s.line('stops', f'ax_{sd}I, fr_RT{sd}, 100, 20, {travel(A[f"ax_{sd}I"], P[f"fr_RT{sd}"], .090, .080)}, 1.0, i'); s.contact.append(f'ax_{sd}O')
-    s.body('links_'+sd, [f'fr_RS{sd}', f'fr_RQ{sd}', f'fr_TP{sd}', f'ax_{sd}P', f'ax_{sd}Q']); s.body('rhub_'+sd, list(A)); section(f'rstrut_{sd}').body('rstrut_'+sd, [f'fr_RT{sd}']+list(A)); section(f'brake_R{sd}').body('brake_R'+sd, list(A))
-    tyre('wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f'fr_TP{sd}', 0, T_('KGR', 1.08))
+    s.body('links_'+sd, [f'fr_RS{sd}', f'fr_RQ{sd}', f'fr_TP{sd}', f'ax_{sd}P', f'ax_{sd}Q']); s.body('rhub_'+sd, list(A)); section(f'rcv_{sd}&diff').body('rcv_'+sd, list(A)+['ax_DB','ax_DT']); section(f'rstrut_{sd}').body('rstrut_'+sd, [f'fr_RT{sd}']+list(A)); section(f'brake_R{sd}').body('brake_R'+sd, list(A))
+    tyre('wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f'fr_TP{sd}', None, T_('KGR', 1.08))
 section('rack').body('rack', UNDER)
 
 # ---------------------------------------------------------------- engine bay: the engine lies across, gearbox on the left
@@ -101,14 +101,17 @@ def bay(cond, nodes, kg, inner, g, only, meshes=(), opt='c'):
 EN = {'en_FL':(-.15,.40,-.03),'en_FR':(-.15,.40,-.40),'en_RL':(.13,.40,-.03),'en_RR':(.13,.40,-.40),'en_T':(0,.74,-.22)}; TR = {'tr_L':(-.05,.40,.34),'tr_K':(.14,.32,.14),'tr_T':(0,.50,.10),'tr_R':(.14,.32,.02)}
 for e, kg in KG.items():
     f = e[7:]; bay(IS('engine', e), EN, kg, 'mount', 'mount', ('A0','A1','A2'), (e,))
-    for part in ('head','intake','manifold'): section(IS(part, f'{part}_{f}')+'&engine').body(f'{part}_{f}', list(EN)+(UNDER if part == 'manifold' else []))
-section('starter&engine').body('starter', list(EN))
+    for k in KU.KINDS:
+        if k['slots'][0] in ('head', 'intake', 'manifold') and re.fullmatch(r'\w+_'+f+r'(c|t)?(_s)?', k['id']): section(IS(k['slots'][0], k['id'])+'&engine').body(k['mesh'][0], list(EN)+(UNDER if k['slots'][0] == 'manifold' else []))
+    if f != '256p': section('oil_filter&'+(IS('engine', e) if f != '306p' else 'engine&!engine.engine_224p&!engine.engine_214d')).body('oilfilter_'+('6' if f == '306p' else '4'), list(EN)) if f != '214d' else section('oil_filter&engine.engine_214d').body('oilfilter_4', list(EN))
+section('starter&engine').body('starter', list(EN)); section('inj_pump&engine').body('inj_pump', list(EN)); section('ecu').body('ecu', FRONT); section('fuel_pump').body('fuel_pump', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
+section('coupler&trans').body('coupler', list(TR)+UNDER); section('driveshaft').body('driveshaft', TUB+['ax_DB']); section('diff').body('diff', BACK+['ax_DB','ax_DT']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
 bay('trans', TR, 58, 'mount', 'mount', ('A0','A1','A2')); section('trans.k_a4').body('trans_a4', list(TR)); section('trans.k_m5').body('trans_m5', list(TR))
 bay('radiator', {f'ra_{v}{sd}': (-.62, y, .36*g) for v, y in (('B',.27),('T',.64)) for sd, g in SIDE}, 11, 'light', 'light', ('A0','A1'), ('radiator',)); section('battery').body('battery', FRONT)
 s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); s.body('exhaust', TUB); section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
 
 # ---------------------------------------------------------------- sheet metal in front
-N_ = {f'ns_{v}{sd}': (-.80, y, .62*g) for v, y in (('0',.42),('1',.74)) for sd, g in SIDE}; s = bay('nose', N_, 13, 'panel', 'light', ('A0','A1'), ('nose',)); s.quad('ns_0R','ns_0L','ns_1L','ns_1R')
+N_ = {f'ns_{v}{sd}': (-.80, y, .62*g) for v, y in (('0',.42),('1',.74)) for sd, g in SIDE}; s = bay('nose', N_, 13, 'panel', 'light', ('A0','A1'), ()); [section('nose.k_nose'+q).body('nose'+q, list(N_)) for q in ('', '_x', '_s')]; s.quad('ns_0R','ns_0L','ns_1L','ns_1R')
 for a, b, u, right in (('ns_0R','ns_0L','ns_1R',True),('ns_0L','ns_0R','ns_1L',False)):
     for y in (.43,.535): lamp(s, 'flares', a, b, u, right, (.62-y)/1.24, (.640-.42)/.32, 'f')
     lamp(s, 'flares', a, b, u, right, (.62-.68)/1.24, (.640-.42)/.32, 'r' if right else 'l')
@@ -117,7 +120,7 @@ for sd, g in SIDE:
 s = bay('hood', {f'hd_{v}{sd}': (x, y, .58*g) for v, x, y in (('F',-.70,.80),('R',.42,.95)) for sd, g in SIDE}, 16, 'panel', 'panel', ('A0','A1','A2','A3'), ('hood',)); s.quad('hd_FR','hd_FL','hd_RL','hd_RR')
 for tok, x, dx, ks in (('bumper_front',-.93,.12,('A0','A1')),('bumper_rear',3.86,-.12,('B2','B3'))):
     b = {f"{'bf_' if x < 0 else 'br_'}{v}{sd}": (x+(dx if v != 'p' else 0), y, z*g) for v, y, z in (('o',.36,.72),('p',.44,.45),('i',.54,.60)) for sd, g in SIDE}; s = bay(tok, b, 14, 'light', 'light', ks); s.contact += list(b)
-    section(f'{tok}.k_{tok}').body(tok, list(b)+[q for q in TUB if q[3:5] in ks]); section(f'{tok}.k_{tok}_s').body(tok+'_sport', list(b)+[q for q in TUB if q[3:5] in ks])
+    section(f'{tok}.k_{tok}').body(tok, list(b)+[q for q in TUB if q[3:5] in ks]); section(f'{tok}.k_{tok}_x').body(tok+'_x', list(b)+[q for q in TUB if q[3:5] in ks]); section(f'{tok}.k_{tok}_s').body(tok+'_sport', list(b)+[q for q in TUB if q[3:5] in ks])
 
 # ---------------------------------------------------------------- the four bodies: a cage each, for what you run into, for the eyes inside and the lamps at the back
 def cockpit(s):
@@ -144,6 +147,16 @@ for b, q in BODY.items():
         for fy, t in ((.735,'b'),(.735,'t'),(.735,'r' if sd == 'R' else 'l'),(.735,'R')): z = .60 if t != 'R' else .40; lamp(s, 'flares', 'cb_E0'+sd, 'cb_E0'+o, 'cb_E1'+sd, sd == 'L', (.72-z)/1.44, (fy-.36)/.58, t)
     ALL = TUB+list(C); s.body(f'{b}_shell', ALL); s.body(f'{b}_headliner_cloth', [k for k in C if k[3] == 'T']+[f'cb_{a}1{sd}' for a in 'FMR' for sd in 'RL']); s.body(f'{b}_carpet_cloth', TUB+[f'cb_{a}0{sd}' for a in 'FMR' for sd in 'RL'])
     c = 'cab.cab_kumo_'+b; section(f'trunk&{c}').body(f'{b}_trunk', [f'cb_{a}{v}{sd}' for a in 'RE' for v in '01' for sd in 'RL']+[f'cb_TR{sd}' for sd in 'RL'])
+    top = [k for k in C if k[3] == 'T']+[f'cb_{a}1{sd}' for a in 'FMR' for sd in 'RL']; lid = [f'cb_{a}{v}{sd}' for a in 'RE' for v in '01' for sd in 'RL']+[f'cb_TR{sd}' for sd in 'RL']
+    section(f'skirts&{c}').body('skirts_'+b, TUB); section(f'roof&{c}').body('roof_rack_'+b, top); section(f'roof.k_roofbox&{c}').body('roof_box_'+b, top)
+    if b in ('sedan', 'coupe'): [section(f'wing.k_wing_{q}&trunk&{c}').body(f'wing_{q}_{b}', lid) for q in ('lip', 'tall')]
+    if b == 'wagon': section(f'wing&trunk&{c}').body('wing_roof', lid)
+    if b == 'ute': section(f'topper&{c}').body('topper_ute', lid+top)
+    for sd in 'RL':
+        side = [f'cb_{a}{v}{sd}' for a in 'FMR' for v in '01']+[f'cb_T{a}{sd}' for a in 'FMR']
+        for row in 'FRQ':
+            if row == 'R' and not q['four'] or row == 'Q' and not os.path.exists(os.path.join(OUT, f'{PFX}chrome_Q{sd}_{b}.mesh')): continue
+            section(f'chrome&{c}'+(f'&door_{row}{sd}' if row != 'Q' else '')).body(f'chrome_{row}{sd}_{b}', side+([f'cb_{a}{v}{sd}' for a in 'E' for v in '01'] if row == 'Q' else []))
     for sd in 'RL':
         side = [f'cb_{a}{v}{sd}' for a in 'FMR' for v in '01']+[f'cb_T{a}{sd}' for a in 'FMR']
         for row in 'FR' if q['four'] else 'F': section(f'door_{row}{sd}&{c}').body(f'{b}_door_{row}{sd}', side)
@@ -174,15 +187,18 @@ for sd, g in SIDE:
 
 # ---------------------------------------------------------------- engines. DOHC, so they breathe up top: other numbers than the truck's
 A4, M5 = '2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0', '3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0'
-ENG = dict(
+ENG = {'engine_214d&turbo': (bt.eng(1150, 4500, 372, 46, .24, 2000, 2.0, 5.4, 9.0, 420, (.38,.55,.82,.98,1.,.97,.91,.82,.66,.42,.12), 1, (1.0, .46, 1600)), 'd4t', 3.42, 3.42)}; ENG.update(
     engine_224p = (bt.eng(1500, 6200, 197, 38, .14, 2300, 2.0, 3.9, 7.0, 400, (.50,.62,.74,.83,.90,.95,.98,1.,1.,.97,.91,.82,.70)), 'i4', 3.94, 4.10),
     engine_256p = (bt.eng(1480, 6500, 232, 44, .16, 2350, 1.9, 4.7, 8.5, 380, (.48,.60,.71,.81,.88,.93,.97,.99,1.,.99,.96,.90,.81,.68)), 'v6', 3.62, 3.94),
     engine_306p = (bt.eng(1420, 6300, 290, 50, .18, 2250, 1.9, 4.7, 9.0, 380, (.52,.65,.77,.86,.92,.97,1.,1.,.99,.96,.91,.83,.71)), 'v6', 3.42, 3.62),
     engine_214d = (bt.eng(1150, 4600, 214, 42, .22, 1900, 2.1, 5.0, 8.0, 420, (.50,.70,.88,.98,1.,.98,.93,.86,.76,.55,.20)  , 1), 'd4', 3.42, 3.42))
+ENG['engine_214d&!turbo'] = ENG.pop('engine_214d')
 for e, (q, snd, fa, fm) in ENG.items():
     line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {750 if not q['diesel'] else 820}, 0.12, 0.06, {q['drag']}, {q['diesel']}, 1450"
     for t, gears, final, opt in (('!trans.k_m5', A4, fa, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans.k_m5', M5, fm, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")): s = section(IS('engine', e)+f'&{t}'); s.line('engine', f'{line}, {final}, {gears}'); s.line('engoption', opt)
-    s = section(IS('engine', e)); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]; s.line('soundsources', f'en_T, rigit/starter_{snd}'); s.line('soundsources', f'en_T, rigit/{snd}_turn'); s.line('soundsources', f"en_T, rigit/{snd}_{'clatter' if q['diesel'] else 'mech'}")
+    s = section(IS('engine', e)); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]; s.line('soundsources', f'en_T, rigit/starter_{snd}'); s.line('soundsources', f'en_T, rigit/{snd}_turn'); s.line('soundsources', f"en_T, rigit/{snd.rstrip('t')}_{'clatter' if q['diesel'] else 'mech'}")
+    if q['turbo']: t = section(IS('engine', e)+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', 'en_T, rigit/d4t_whistle')
+    if not q['diesel']: section(IS('engine', e)+f'&intake.intake_{e[7:]}c').line('soundsources', 'en_T, rigit/d4t_whistle')
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')): section(IS('engine', e)+c).line('soundsources', f'{at}, rigit/{snd}_{w}')
 section('!engine').line('engine', f'1500, 6000, 50.0, 3.94, {A4}')
 

@@ -507,6 +507,7 @@ void ActorSpawner::FinalizeRig()
 
                 diff->AddDifferentialType(VISCOUS_DIFF);
                 const std::string& hub = m_actor->ar_nodes_name[m_actor->ar_wheels[diff->di_idx_1].wh_axis_node_0->pos]; if (hub.compare(0, 3, "hR_") == 0 || hub.compare(0, 3, "hL_") == 0) diff->di_damp = 140.f; // Rig It: it steers
+                if (hub.compare(0, 4, "ax_R") == 0 || hub.compare(0, 4, "ax_L") == 0) if (m_actor->ar_wheels[diff->di_idx_1].wh_radius < 0.34f) diff->di_damp = 400.f; // Rig It: small light wheels, the usual stiffness shakes them to pieces
 
                 m_actor->m_wheel_diffs[m_actor->m_num_wheel_diffs] = diff;
                 m_actor->m_num_wheel_diffs++;
@@ -535,7 +536,10 @@ void ActorSpawner::FinalizeRig()
             if (m_actor->m_has_axles_section)
                 diff->AddDifferentialType(LOCKED_DIFF);
             else
+            {
                 diff->AddDifferentialType(VISCOUS_DIFF);
+                diff->di_damp = 1500.f; // Rig It: a coupling that gives, so it doesn't bind in a turn
+            }
 
             m_actor->m_axle_diffs[m_actor->m_num_axle_diffs] = diff;
             m_actor->m_num_axle_diffs++;

@@ -148,7 +148,7 @@ void repairChoice(int n)
         else if (f.kind == 1) { if (!r.has(f.arg)) r.set(f.arg, "pads", 1.f); else r.cond[f.arg] = 1.f; int w = S_WHEEL.find(f.arg); if (w >= 0) r.psi[w] = PSI_GOOD; if (f.arg == S_ENGINE) r.eKm = 0.f; }
         else if (f.kind == 2) { string k = "wheel"; for (int j = 0; j < 4; j++) if (r.has(S_WHEEL[j])) k = r.kind[S_WHEEL[j]]; r.set(S_WHEEL[f.arg], k, 1.f); r.psi[f.arg] = PSI_GOOD; whole = true; }
         else if (f.kind == 3) r.psi[f.arg] = PSI_GOOD;
-        else { setFluid(r, f.arg, fluidCap(r, f.arg)); if (f.arg == F_OIL) r.oilLife = 1.f; }
+        else { setFluid(r, f.arg, fluidCap(r, f.arg)); if (f.arg == F_OIL) { r.oilLife = 1.f; if (r.has(S_OILF)) r.cond[S_OILF] = 1.f; } }
     }
     if (whole) { vector3 at = fromTruck(t, vector3(0, -r.rideUp(), 0)); at.y = max(0.f, game.getGroundHeight(at)); @t = freshTruck(at, truckYaw(t)); if (@t == null) return; } else @t = refit(r);
     applyRig(r, t); blockStart(r, t); later(h * 0.5f); play("cash"); saveSoon(); lookOver(t);      // two men on it

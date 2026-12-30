@@ -34,22 +34,22 @@ slot('bumper_rear', 'Rear bumper',         'Body')
 slot('bed',         'Bed',                 'Beds',      'tailgate flare_RL flare_RR')
 slot('tailgate',    'Tailgate',            'Body',      '', 'bed')
 slot('engine',      'Engine',              'Engines',   'hood? oil coolant starter exhaust', use='Makes the power.')
-slot('head',        'Cylinder head',       'Engines',   'hood? coolant intake manifold', 'engine', ride='engine', use='Closes the cylinders. The valves are in it.')      # head, intake, manifold: only the ones made for the engine family, see rigit_motor.as
-slot('intake',      'Intake manifold',     'Engines',   'hood?', 'head', ride='engine', use='Feeds the cylinders.')
+slot('head',        'Cylinder head',       'Engines',   'hood? coolant intake manifold cams', 'engine', ride='engine', use='Closes the cylinders. The valves are in it.')      # head, intake, manifold: only the ones made for the engine family, see rigit_motor.as
+slot('intake',      'Intake manifold',     'Engines',   'hood? air_filter', 'head', ride='engine', use='Feeds the cylinders.')
 slot('manifold',    'Exhaust manifold',    'Engines',   'hood? exhaust', 'head', ride='engine', use='Takes the fumes from the cylinders to the exhaust.')
 slot('starter',     'Starter motor',       'Engines',   '', 'engine trans', 'up', use='Turns the engine over until it catches.')
 slot('radiator',    'Radiator',            'Engine bay','hood? coolant', use="Gets rid of the engine's heat.")
 slot('battery',     'Battery',             'Engine bay','hood?', use='Turns the starter and feeds the lights.')
 slot('exhaust',     'Exhaust',             'Engine bay','', 'manifold', 'up', use='Takes the fumes to the tail and keeps the noise down.')
 slot('fuel_tank',   'Fuel tank',           'Engine bay','', '', 'up', use='Holds 16 gallons. What is in it comes along.')
-slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaft exhaust', '', 'up', use='Passes the power on, one gear at a time.')
+slot('trans',       'Transmission',        'Drivetrain','fluid starter driveshaft exhaust transfer', '', 'up', use='Passes the power on, one gear at a time.')
 slot('driveshaft',  'Driveshaft',          'Drivetrain','', 'trans axle', 'up', use='Carries the power back to the axle.')
 slot('diff',        'Differential',        'Drivetrain','driveshaft', 'axle', 'up', use='Splits the power between the rear wheels.')
 slot('axle',        'Rear axle housing',   'Drivetrain','wheel_RL wheel_RR brake_RL brake_RR diff driveshaft leaf_L leaf_R shock_L shock_R', '', 'up', use='Carries the rear wheels, the brakes and the differential.')
 for c, n in CORNERS: slot('flare_'+c, n.capitalize()+' flare', 'Body', 'wheel_'+c, 'fender_'+c[1] if c[0] == 'F' else '', opt=True, use='Covers a wheel that is wider than the body.')      # wide fenders: bolted on from inside the wheel arch
 slot('lift', 'Lift kit', 'Suspension', ' '.join('wheel_'+c for c, _ in CORNERS), '', 'up', opt=True, use='Puts the whole truck higher above its wheels.')
 for s, n in (('L','left'),('R','right')):
-    slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s}', '', 'up', use='Holds the front wheel and steers it.')
+    slot('hub_'+s,  'Front %s arms and hub' % n, 'Suspension', f'wheel_F{s} pads_F{s} brake_F{s} coil_{s} cv_{s}', '', 'up', use='Holds the front wheel and steers it.')
     slot('coil_'+s, 'Front %s spring and shock' % n, 'Suspension', f'wheel_F{s}', f'hub_{s}', 'up', use='Carries this corner and soaks up the bumps.')
     slot('leaf_'+s, 'Rear %s leaf spring' % n, 'Suspension', f'wheel_R{s}', 'axle', 'up', use='Carries the rear end and the load in the bed.')
     slot('shock_'+s,'Rear %s shock' % n, 'Suspension', '', 'axle', 'up', use='Stops the rear end from bouncing.')
@@ -57,6 +57,17 @@ for c, n in CORNERS:
     slot('brake_'+c, n.capitalize()+' brake', 'Brakes', f'wheel_{c} pads_{c}', ('hub_'+c[1]) if c[0] == 'F' else 'axle', 'air', use='Stops this wheel. It needs pads in it.')
 for c, n in CORNERS: slot('pads_'+c, n.capitalize()+' brake pads', 'Brakes', f'wheel_{c}', 'brake_'+c, 'air', use='They wear a little with every stop.')
 for c, n in CORNERS: slot('wheel_'+c, n.capitalize()+' wheel', 'Wheels', '', 'brake_'+c, 'air')
+# 0.6, behind the others: what was saved by number keeps its number
+slot('cams',        'Camshaft',            'Engines',   'hood?', 'head', ride='engine', use='Opens the valves. A wilder one breathes better up top.')
+slot('oil_filter',  'Oil filter',          'Engines',   'oil', 'engine', 'up', ride='engine', use='Keeps the oil clean. A new one with every oil change.')
+slot('air_filter',  'Air filter',          'Engines',   'hood?', 'intake', ride='engine', use='Dust stays out. A clogged one costs power.')
+slot('inj_pump',    'Injection pump',      'Engines',   'hood?', 'engine', ride='engine', use='Meters the diesel. No pump, no engine.')
+slot('ecu',         'Engine computer',     'Engine bay','hood?', opt=True, use='Runs the fuel injection.')
+slot('fuel_pump',   'Electric fuel pump',  'Engine bay','', '', 'up', opt=True, use='Fuel injection wants pressure.')
+slot('transfer',    'Transfer case',       'Drivetrain','shaft_front', 'trans', 'up', opt=True, use='Sends some of the power to the front wheels.')
+slot('shaft_front', 'Front driveshaft',    'Drivetrain','', 'transfer diff_front', 'up', opt=True, use='From the transfer case to the front differential.')
+slot('diff_front',  'Front differential',  'Drivetrain','shaft_front cv_L cv_R', '', 'up', opt=True, use='Splits the power between the front wheels.')
+for s, n in (('L','left'),('R','right')): slot('cv_'+s, 'Front axle shaft, '+n, 'Drivetrain', f'wheel_F{s}', f'diff_front hub_{s}', 'up', opt=True, use='Drives the front wheel, whichever way it points.')
 def check():
     """No dead ends: strip it in any order the table allows and it can always go back together."""
     S = {s['id']: s for s in SLOTS}; after = {i: set() for i in S}      # after[a] = what goes on later than a
@@ -134,6 +145,13 @@ for f, n, h, i, m in (('i4','four-cylinder',(15,420),(9,310),(6,240)), ('v6','V6
     kind(f'head_{f}_s', ('Ported heads, ' if v else 'Ported head, ')+n, 'head', *h); kind(f'intake_{f}_s', ('Big plenum intake, ' if f[0] == 'd' else 'Twin carburetors, ')+n, 'intake', *i); kind(f'manifold_{f}_s', 'Headers, '+n, 'manifold', *m)
 kind('manifold_d4t_s', 'Big turbo kit, 42DS diesel four', 'manifold', 27, 1480); kind('manifold_d6t_s', 'Big turbo kit, 62DL diesel V6', 'manifold', 34, 1950)
 kind('starter', 'Starter motor', 'starter', 6, 85)
+FAM_N = {'i4': '42PS four-cylinder', 'v6': '62P V6', 'v8': '82PS V8', 'd4': '42DS diesel four', 'd6': '62DL diesel V6'}
+for f, kg_, p, q in (('i4',4,90,320), ('v6',5,140,460), ('v8',6,170,540), ('d4',5,120,380), ('d6',6,180,560)): kind('cams_'+f, 'Camshaft, '+FAM_N[f], 'cams', kg_, p); kind(f'cams_{f}_s', 'Sport camshaft, '+FAM_N[f], 'cams', kg_, q, 'cams_'+f)
+for f, n in (('i4',360), ('v6',460), ('v8',540)): kind(f'intake_{f}f', 'Fuel injection, '+FAM_N[f], 'intake', 9, n)
+for f, n, kg_ in (('i4',1180,17), ('v6',1450,21), ('v8',1720,24)): kind(f'intake_{f}c', 'Supercharger, '+FAM_N[f], 'intake', kg_, n)
+kind('inj_pump_d4', 'Injection pump, 42DS', 'inj_pump', 9, 320, 'inj_d4'); kind('inj_pump_d4_s', 'Big injection pump, 42DS', 'inj_pump', 9, 780, 'inj_d4'); kind('inj_pump_d6', 'Injection pump, 62DL', 'inj_pump', 11, 460, 'inj_d6'); kind('inj_pump_d6_s', 'Big injection pump, 62DL', 'inj_pump', 11, 1050, 'inj_d6')
+kind('oil_filter', 'Oil filter', 'oil_filter', 1, 9, 'oilfilter_i4'); kind('air_filter', 'Air filter', 'air_filter', 1, 14); kind('ecu', 'Engine computer', 'ecu', 2, 240); kind('ecu_x', 'Programmable engine computer', 'ecu', 2, 680, 'ecu'); kind('fuel_pump', 'Electric fuel pump', 'fuel_pump', 2, 95)
+kind('transfer', 'Transfer case', 'transfer', 38, 620); kind('shaft_front', 'Front driveshaft', 'shaft_front', 9, 140); kind('diff_front', 'Front differential', 'diff_front', 29, 480); kind('cv', 'Front axle shaft', 'cv_L cv_R', 8, 120, 'cv_L')
 kind('radiator', 'Radiator', 'radiator', 14, 130); kind('battery', 'Battery', 'battery', 17, 70)
 kind('exhaust', 'Exhaust system', 'exhaust', 20, 110, 'exhaust_1'); kind('exhaust_s', 'Sport exhaust', 'exhaust', 17, 340, 'exhaust_s_1'); kind('fuel_tank', 'Fuel tank', 'fuel_tank', 22, 120)
 kind('trans', '4-speed automatic', 'trans', 70, 600); kind('trans_m5', '5-speed manual', 'trans', 48, 520); kind('driveshaft', 'Driveshaft', 'driveshaft', 14, 120, 'driveshaft_1')
@@ -141,6 +159,7 @@ kind('diff_273', 'Highway differential, 2.73', 'diff', 32, 350, 'diff'); kind('d
 kind('axle', 'Rear axle housing', 'axle', 78, 380)
 kind('hub', 'Front arms and hub', 'hub_L hub_R', 24, 160, 'hub'); kind('coil', 'Front spring and shock', 'coil_L coil_R', 9, 95, 'coil_L')
 kind('leaf', 'Leaf spring', 'leaf_L leaf_R', 18, 90, 'leaf_L'); kind('shock', 'Rear shock', 'shock_L shock_R', 4, 60, 'shock_L')
+kind('coil_s', 'Sport spring and shock', 'coil_L coil_R', 9, 190, 'coil_L'); kind('coil_c', 'Comfort spring and shock', 'coil_L coil_R', 9, 150, 'coil_L'); kind('coil_o', 'Front coilover', 'coil_L coil_R', 9, 420, 'coil_L'); kind('leaf_t', 'Towing leaf spring', 'leaf_L leaf_R', 23, 180, 'leaf_L'); kind('leaf_s', 'Lowered leaf spring', 'leaf_L leaf_R', 17, 170, 'leaf_L'); kind('shock_s', 'Sport shock', 'shock_L shock_R', 4, 130, 'shock_L'); kind('shock_c', 'Comfort shock', 'shock_L shock_R', 4, 95, 'shock_L'); kind('hub_x', 'Adjustable arms and hub', 'hub_L hub_R', 24, 390, 'hub')
 kind('lift_2', '2-inch lift kit', 'lift', 24, 420, units=2); kind('lift_4', '4-inch lift kit', 'lift', 38, 780, units=4); kind('lift_6', '6-inch lift kit', 'lift', 52, 1250, units=6)
 kind('brake_front', 'Disc brake', 'brake_FR brake_FL', 12, 85, 'brake_FL'); kind('brake_rear', 'Drum brake', 'brake_RR brake_RL', 12, 75, 'brake_RL')
 kind('pads', 'Brake pads, one wheel', 'pads_FR pads_FL pads_RR pads_RL', 3, 45)
@@ -172,6 +191,12 @@ ABOUT = dict(cab_single='Seats three in a row. Leaves the most frame for the bed
     fuel_tank='16 gallons, straps included.', trans='Torque converter, overdrive, shifts for itself.', trans_m5='Clutch pedal and floor shifter included. Lighter, and you decide.', driveshaft='Transmission to rear axle. Cut to your frame.', diff_273='Lower revs on the highway, slower off the line.', diff_342='The stock gearing.',
     diff_410='Pulls hard with a trailer, revs high on the highway.', axle='Bare housing. Differential and brakes are separate.', hub='Arms, knuckle and tie rod for one front corner.', coil='Spring over shock for one front corner.',
     leaf='One rear leaf pack.', shock='One rear shock.', brake_front='Disc and caliper for one front wheel. Pads are separate.', brake_rear='Drum for one rear wheel. Pads are separate.', pads="One wheel's worth. Fits front and rear.", wheel='Steel rim with a new tire.')
+for f, n in FAM_N.items():
+    ABOUT['cams_'+f] = 'As it left the factory.'; ABOUT[f'cams_{f}_s'] = 'Longer duration, more lift. Wakes up in the upper half, idles rough.' if f[0] != 'd' else 'More lift. A little more of everything.'
+    if f[0] != 'd': ABOUT[f'intake_{f}f'] = 'Manifold, throttle, rail and injectors. Needs the engine computer and the electric pump too.'; ABOUT[f'intake_{f}c'] = 'Blower, belt and carburetor in one kit. Pulls from idle, drinks accordingly.'
+    else: ABOUT['inj_pump_'+f] = 'Meters the fuel for every cylinder.'; ABOUT[f'inj_pump_{f}_s'] = 'Turned up. More fuel, more pull, more smoke.'
+ABOUT.update(oil_filter='Screws on. Fits every engine there is.', air_filter='Paper element. Lasts longer on paved roads.', ecu='Sets itself up for whatever is bolted on.', ecu_x='The same, and you can get in: redline, two-step.', fuel_pump='Sits on the frame rail and hums.', transfer='Bolts to the tail of the transmission.', shaft_front='Two joints, one tube.', diff_front='Housing, gears and brackets.', cv='Joints and boots included. Fits either side.',
+    coil_s='Stiffer, a little lower. Corners flatter.', coil_c='Soft. Soaks up the washboard.', coil_o='Threaded body: set the height yourself.', leaf_t='Two extra leaves. Carries a load without squatting.', leaf_s='An inch and a half lower at the back.', shock_s='Firm. Keeps the axle on the road.', shock_c='Easy going.', hub_x='Upper arm on a thread: set the camber.')
 for f in ('i4','v6','v8','d4','d6'):
     ABOUT[f'head_{f}_s'] = 'Bigger injectors, better breathing. Pulls harder everywhere.' if f[0] == 'd' else 'Bigger valves, smoother ports. More up top, and revs higher.'
     ABOUT[f'intake_{f}_s'] = 'Wider and shorter. More air, more pull at speed.' if f[0] == 'd' else 'Two carburetors under one filter. Strong up top, a little lazier down low.'
@@ -183,7 +208,7 @@ assert set(ABOUT) == set(KIND)
 def FAM(f): return 'v6' if f == 'v6s' else f
 def FAMILY(engine):
     """what bolts to an engine: engine_d4 -> head_d4, intake_d4, manifold_d4"""
-    f = FAM(engine[7:]); return dict(head='head_'+f, intake='intake_'+f, manifold='manifold_'+f, starter='starter')
+    f = FAM(engine[7:]); return dict(head='head_'+f, intake='intake_'+f, manifold='manifold_'+f, starter='starter', cams='cams_'+f, **(dict(inj_pump='inj_pump_'+f) if f[0] == 'd' else {}))
 STOCK = dict(cab='cab_single', bed='bed_long', engine='engine_i4', diff='diff_342')
 # what a body has room for behind the front seat; the first one is what it came with, '-' stands for: empty
 ROOM = dict(cab_ext=dict(seat_rear='seat_jump'), cab_crew=dict(seat_rear='rear_bench rear_bench_cloth rear_captain'),
@@ -211,6 +236,7 @@ def stock(**over):
         if i == 'bed' and not body['bed'] or i not in over and s['opt'] or not fits: continue
         k = over[i] if i in over else STOCK.get(i) or fits[0]
         if k: out[i] = k
+    if 'inj_pump' not in FAMILY(out.get('engine') or 'engine_i4'): out.pop('inj_pump', 0)
     for i, k in FAMILY(out['engine']).items() if 'engine' in out else ():
         if i not in over: out[i] = k
     for i in INSIDE:
@@ -218,11 +244,13 @@ def stock(**over):
         if k != '-': out[i] = k
     return out
 def turbo_on(fitted): return bool(__import__('re').fullmatch(r'manifold_..t(_s)?', fitted.get('manifold') or ''))
-def config(n, fitted): return '+'.join(['f%d' % n]+(['turbo'] if turbo_on(fitted) else [])+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{k}' for s, k in fitted.items() if s[:6] == 'wheel_' and k != 'wheel'}))      # which corner has which wheel
+FWD = ('transfer', 'shaft_front', 'diff_front', 'cv_L', 'cv_R')
+def config(n, fitted): return '+'.join(['f%d' % n]+(['turbo'] if turbo_on(fitted) else [])+['4wd']*all(fitted.get(s) for s in FWD)+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{k}' for s, k in fitted.items() if s[:6] == 'wheel_' and k != 'wheel'}))      # which corner has which wheel
 WIDE = dict(flare_FL='flare_front', flare_FR='flare_front', flare_RL='flare_rear', flare_RR='flare_rear')
 # ready-made trucks for the vehicle list and for traffic: name, frame, changes from stock
 PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext', engine='engine_v6')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),
            ('Crew_cab_long_bed', 3, dict(cab='cab_crew', engine='engine_v8')), ('Extra_long_bed', 2, dict(bed='bed_xlong', engine='engine_d6')), ('Flatbed', 1, dict(bed='bed_flat', engine='engine_d4', manifold='manifold_d4t')),
            ('Tow_truck', 1, dict(bed='bed_tow', engine='engine_v8', diff='diff_410')), ('Fifth_wheel', 3, dict(cab='cab_crew', bed='bed_fifth', engine='engine_d6', manifold='manifold_d6t', diff='diff_410')), ('SUV_two_door', 0, dict(cab='cab_suv2', engine='engine_v6')), ('SUV_four_door', 2, dict(cab='cab_suv4', engine='engine_v8')), ('SUV_long', 3, dict(cab='cab_suvx', engine='engine_v8')), ('Bare_frame', 1, {s['id']: None for s in SLOTS}),
            ('Step_side', 0, dict(bed='bed_step_short', engine='engine_v6s')), ('Step_side_long', 1, dict(bed='bed_step_long', engine='engine_v8')), ('Panel_van', 2, dict(cab='cab_van_panel', engine='engine_d4')), ('Passenger_van', 3, dict(cab='cab_van_passx', engine='engine_v8', door_RR='door_RR_van')),
-           ('Lifted', 1, dict(lift='lift_4', engine='engine_v8', diff='diff_410', **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_33'))), ('Wide_and_tall', 2, dict(cab='cab_crew', bed='bed_short', lift='lift_6', engine='engine_v8', diff='diff_410', **WIDE, **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_35')))]
+           ('Lifted', 1, dict(lift='lift_4', engine='engine_v8', diff='diff_410', **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_33'))), ('Wide_and_tall', 2, dict(cab='cab_crew', bed='bed_short', lift='lift_6', engine='engine_v8', diff='diff_410', **WIDE, **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_35'))),
+           ('Four_wheel_drive', 1, dict(lift='lift_2', engine='engine_v8', transfer='transfer', shaft_front='shaft_front', diff_front='diff_front', cv_L='cv', cv_R='cv', **dict.fromkeys(WHEEL_SLOTS.split(), 'wheel_33')))]

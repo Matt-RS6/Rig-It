@@ -177,7 +177,7 @@ for sd, g in SIDE:
         s.contact += [f'h{sd}_AO', f'h{sd}_BL']
         s.body('arm_low_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL'], dy=-L); s.body('arm_up_'+sd, [f'fr_UF{sd}', f'fr_UR{sd}', f'h{sd}_BU'], dy=-L); s.body('knuckle_'+sd, H, dy=-L); s.body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'], dy=-L)
         section(f'coil_{sd}&{c}').body('coil_'+sd+q, [f'fr_ST{sd}', f'h{sd}_BL', f'fr_LF{sd}', f'fr_LR{sd}', f'fr_UF{sd}']+([f'fr_UR{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u'] if L else [])); section(f'brake_F{sd}&{c}').body('brake_F'+sd, H, dy=-L)
-    tyre([], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', 0, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', 1.05))
+    for fwd, on in (('!4wd', 0), ('4wd', 1)): tyre([fwd], 'wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_LR{sd}', on, [f'h{sd}_{v}' for v in ('BL','BU','AI','AO','SA')], lambda y, L, g=g: (0, .39-L, y*g), T_('GF', 1.05))
 
 # ---------------------------------------------------------------- engine bay and drivetrain
 E = {'en_FL':(-.15,.56,.22),'en_FR':(-.15,.56,-.22),'en_RL':(.30,.56,.22),'en_RR':(.30,.56,-.22),'en_T':(.06,.90,0)}
@@ -188,10 +188,19 @@ for k in KINDS:
     if k['slots'][0] in ('head','intake','manifold','starter'): section(k['id']+'&engine').body(k['id'], list(E))
 for f in ('d4','d6'):
     for q in ('', '_s'): section(f'intake_{f}{q}&engine&!manifold_{f}t&!manifold_{f}t_s').body('airfilter_'+f, list(E))      # a turbo breathes through its own
+for k in ENGINES:
+    section(f'oil_filter&{k}').body('oilfilter_'+k[7:], list(E))
+    if k[7] == 'd': section(f'inj_pump&{k}').body('inj_'+k[7:], list(E))
+    elif k != 'engine_v6s': f_ = FAM(k[7:]); section(f'intake_{f_}c&engine').line('soundsources', 'en_T, rigit/d4t_whistle')
+section('ecu').body('ecu', ['fr_A2Rd','fr_A2Ld','fr_A2Ru','fr_A2Lu','fr_A3Rd','fr_A3Ld','fr_A3Ru','fr_A3Lu']); section('fuel_pump').body('fuel_pump', ['fr_A4Rd','fr_A4Ld','fr_A5Rd','fr_A5Ld','fr_A4Ru','fr_A4Lu','fr_A5Ru','fr_A5Lu'])
 T = {'tr_L':(.52,.56,.15),'tr_K':(.52,.56,-.15),'tr_T':(1.0,.62,0),'tr_R':(1.27,.47,0)}
 TX = 'fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld'
 for _ in part('trans', T, 60, 'mount', opt='c', only=('A2','A3','A4')): pass
 section('trans&!trans_m5').body('trans', list(T)+TX.split()); section('trans_m5').body('trans_m5', list(T)+TX.split())
+section('transfer&trans').body('transfer', list(T)+TX.split())
+for c, L, q in LIFT:
+    X_ = ['fr_A1Rd','fr_A1Ld','fr_A2Rd','fr_A2Ld','fr_LFR','fr_LFL','fr_LRR','fr_LRL']; section(f'diff_front&{c}').body('diff_front', X_, dy=-L); section(f'shaft_front&{c}').body('shaft_front', X_+['tr_L','tr_K','fr_A3Rd','fr_A3Ld'], dy=-L/2)
+    for sd in 'RL': section(f'cv_{sd}&hub_{sd}&{c}').body('cv_'+sd, [f'h{sd}_{v}' for v in ('BL','BU','AI','SA')]+[f'fr_LF{sd}', f'fr_LR{sd}', 'fr_LFL' if sd == 'R' else 'fr_LFR'], dy=-L)
 Q = {f'ra_{v}{sd}': (-.57, y, .40*g) for v, y in (('B',.57),('T',.99)) for sd, g in SIDE}
 for _ in part('radiator', Q, 14, 'light', opt='c', only=('A0','A1'), g='light', meshes=('radiator',)): pass
 section('battery').body('battery', ['fr_A0Ru','fr_A0Rd','fr_A1Ru','fr_A1Rd','fr_UFR'])

@@ -298,6 +298,8 @@ public:
     int               getNodeByName(std::string const& name);                                  //!< Rig It: -1 if this vehicle has no such node
     int               getWheelByNode(std::string const& axis_node);                            //!< Rig It: -1 if there is no wheel on that hub
     void              setSpringCondition(std::string const& a, std::string const& b, float spring, float damping); //!< Rig It: like setShockCondition(), by node names
+    void              setBeamLength(std::string const& a, std::string const& b, float times);   //!< Rig It: the beams between two nodes, times what they were built with: ride height, camber
+    std::map<std::pair<std::string, std::string>, float> m_rigit_len;
     int               getHookedActor(int group);                                              //!< Rig It: instance id of what hangs on this hook group, -1 = nothing
     bool              isHookTight(int group);                                                 //!< Rig It: pulled all the way in
     void              followPedals(Actor* leader);                                            //!< Rig It: trailers brake and light up with the vehicle in front

@@ -91,7 +91,7 @@ string bodyOn(Rig@ r, int s, string k)
 /// Does this truck have the place at all? An SUV or van body is one part: no bed, no tailgate
 bool hasPlace(Rig@ r, int s)
 {
-    if (isKumo(r)) { if (!KU_HAS[s]) return false; if (behindSeat(s)) return roomFor(r.kind[S_CAB], s).length() > 0; string id = SL_ID[s], b = r.kind[S_CAB]; return !((id.findFirst("door_R") == 0 && !fourDoors(b)) || (id.findFirst("panel_R") == 0 && isUte(b))); }
+    if (!motorHas(r, s)) return r.has(s); if (isKumo(r)) { if (!KU_HAS[s]) return false; if (behindSeat(s)) return roomFor(r.kind[S_CAB], s).length() > 0; string id = SL_ID[s], b = r.kind[S_CAB]; return !((id.findFirst("door_R") == 0 && !fourDoors(b)) || (id.findFirst("panel_R") == 0 && isUte(b))); }
     if (s == S_BED) return !closedBody(r.kind[S_CAB]);
     if (s == S_TAILGATE && !r.has(S_BED)) return !closedBody(r.kind[S_CAB]);
     if (behindSeat(s)) return roomFor(r.kind[S_CAB], s).length() > 0;

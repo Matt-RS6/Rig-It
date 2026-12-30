@@ -243,11 +243,11 @@ class CoOp : Feature
     // ---------------------------------------------------------------- the truck
     string partsText(Rig@ r)
     {
-        string s = r.frame + ";" + look(r.trim, r.trim, 0.f, 0.f); for (uint i = 0; i < NS; i++) s += ";" + r.kind[i] + "!" + look(r.c1[i], r.c2[i], 0.f, 0.f) + "!" + r.deco[i]; return s;
+        string s = r.frame + ";" + look(r.trim, r.trim, 0.f, 0.f); for (uint i = 0; i < NS; i++) s += ";" + r.kind[i] + "!" + look(r.c1[i], r.c2[i], 0.f, 0.f) + "!" + r.deco[i]; return s + ";" + adjText(r);
     }
     void readParts(CoCar@ k, Rig@ r, string s, string wear)
     {
-        array<string>@ f = s.split(";"); if (f.length() < NS + 2) return; r.frame = parseInt(f[0]); color trim = unColor(f[1].split("|")[0]); array<string>@ w = wear.split(" ");
+        array<string>@ f = s.split(";"); if (f.length() < NS + 2) return; if (f.length() > NS + 2) adjFrom(r, f[NS + 2]); r.frame = parseInt(f[0]); color trim = unColor(f[1].split("|")[0]); array<string>@ w = wear.split(" ");
         for (uint i = 0; i < NS; i++) { array<string>@ g = f[i + 2].split("!"); if (g.length() < 3) return; array<string>@ c = g[1].split("|"); if (r.kind[i] != g[0]) { r.kind[i] = g[0]; r.cond[i] = w.length() == NS ? float(parseFloat(w[i])) : 1.f; } r.c1[i] = unColor(c[0]); r.c2[i] = unColor(c[1]); r.deco[i] = g[2]; }
         dyeRig(r, trim); if (r.id >= 0) { refit(r); if (!(r is rig)) { Ride@ q = rideOf(k.key); if (@q != null) q.id = r.id; } game.coopShare(k.key, r.id); @me = game.getCurrentTruck(); } k.parts = partsText(r); forgetSpots();
     }

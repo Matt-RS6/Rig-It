@@ -232,7 +232,7 @@ bool overLift(BeamClass@ t)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setInt("world", WORLD_NO); db.setBool("goodTires", true); db.setBool("soundTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
+    db.setInt("version", 2); db.setInt("world", WORLD_NO); db.setBool("goodTires", true); db.setBool("soundTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig)); db.setString("adj", adjText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     vector3 axle = fromTruck(t, vector3(0, -rig.rideUp(), 0)); float turned = truckYaw(t); bool onLift = overLift(t); if (onLift) { bool nose_in = cos((turned - gYaw) * 0.0174533f) < 0.f; vector3 l = axle - garagePoint(0, 0); axle = garagePoint(nose_in ? clamp(l.dotProduct(gx()), 0.4f, 2.6f) : clamp(l.dotProduct(gx()), -2.6f, -0.4f), 0); turned = gYaw + (nose_in ? 180.f : 0.f); }
@@ -278,7 +278,7 @@ void load()
             if (!db.exists("slot_" + SL_ID[i])) continue; array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             f[0] = newName(f[0]); rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
-        if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
+        if (!db.exists("slot_head")) dressMotor(rig); else if (!db.exists("slot_cams")) fillSmall(rig); if (db.exists("adj")) adjFrom(rig, db.getString("adj"));         // from when an engine was one piece
     }
     else loadOld();
     lvLoad(db);

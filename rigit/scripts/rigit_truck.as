@@ -28,7 +28,7 @@ void initParts()
     if (NS > 0) return;
     NS = SL_ID.length();
     S_CAB = slotOf("cab"); S_SEAT = slotOf("seat"); S_HOOD = slotOf("hood"); S_BED = slotOf("bed"); S_TAILGATE = slotOf("tailgate"); S_ENGINE = slotOf("engine"); S_RADIATOR = slotOf("radiator"); S_BATTERY = slotOf("battery"); S_TANK = slotOf("fuel_tank"); S_TRANS = slotOf("trans"); S_SHAFT = slotOf("driveshaft"); S_DIFF = slotOf("diff"); S_AXLE = slotOf("axle"); S_DOOR_L = slotOf("door_FL"); S_DOOR_R = slotOf("door_FR");
-    initMotor(); initKumo();
+    initMotor(); initKumo(); initSmall();
     S_LIFT = slotOf("lift"); for (int i = 0; i < 4; i++) { S_FLARE.insertLast(slotOf("flare_" + CORNER[i])); S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
     initInside(); initPanels();
     SL_OFFI.resize(NS); SL_ONI.resize(NS); KU_OFFI.resize(NS); KU_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
@@ -58,17 +58,18 @@ class Rig
     float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
     // deco: the livery each part was given, see rigit_livery.as
     array<float> psi = {PSI_GOOD, PSI_GOOD, PSI_GOOD, PSI_GOOD};                                                                                 // air in the tires, by corner; see rigit_tires.as
+    array<float> adj(6, 0.f);                                                                                                               // what is set on it, see rigit_tune.as
     array<string> kind, deco; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
     array<float> gap(PN_N, 0.f), gapTo(PN_N, 0.f);                                                                                              // how far hood, hatch and so on are open, 0..1; see rigit_panels.as
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); deco.resize(NS); wipe(); }
-    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; deco[i] = ""; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; for (int i = 0; i < 4; i++) psi[i] = PSI_GOOD; }
+    void wipe() { for (uint i = 0; i < NS; i++) { kind[i] = ""; cond[i] = 1.f; dirt[i] = 0.f; c1[i] = STOCK1; c2[i] = STOCK2; deco[i] = ""; } for (int i = 0; i < PN_N; i++) gap[i] = gapTo[i] = 0.f; for (int i = 0; i < 4; i++) psi[i] = PSI_GOOD; for (int i = 0; i < 6; i++) adj[i] = 0.f; }
     bool has(int s) const { return s >= 0 && kind[s] != ""; }
     void set(int s, string k, float c = 1.f) { kind[s] = k; cond[s] = c; }
     /// The list the engine builds the vehicle from. Brake pads change nothing in the build, so they are left out.
     string config() const
     {
-        if (frame == KUMO) { string k = "f4+kumo+"; for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) k += SL_ID[i] + "+" + SL_ID[i] + "." + kind[i] + "+"; return k; }
-        string s = "f" + frame + (turboOn(this) ? "+turbo+" : "+");
+        if (frame == KUMO) { string k = "f4+kumo+" + (turboOn(this) ? "turbo+" : "") + (allDriven(this) ? "awd+" : ""); for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) k += SL_ID[i] + "+" + SL_ID[i] + "." + kind[i] + "+"; return k; }
+        string s = "f" + frame + (turboOn(this) ? "+turbo+" : "+") + (allDriven(this) ? "4wd+" : "");
         for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; if (isWheel(kind[i]) && kind[i] != "wheel") s += SL_ID[i] + "." + kind[i] + "+"; }      // which corner has which wheel
         return s;
     }
@@ -164,7 +165,7 @@ string startProblem(Rig@ r)
 {
     if (@r == @rig && !hasKeys) return "No key";
     if (!r.has(S_ENGINE)) return "No engine";
-    string m = motorProblem(r); if (m != "") return m;
+    string m = motorProblem(r); if (m == "") m = smallProblem(r); if (m != "") return m;
     if (!r.has(S_BATTERY)) return "No battery";
     if (!r.has(S_TANK)) return "No fuel tank";
     if (!r.has(S_TRANS)) return "No transmission";
@@ -195,10 +196,10 @@ void applySprings(Rig@ r, BeamClass@ t)
 {
     for (int k = 0; k < 2; k++)
     {
-        string s = k == 0 ? "L" : "R"; if (isKumo(r)) { float f = r.cond[slotOf("coil_" + s)], b = r.cond[slotOf("rstrut_" + s)]; t.setSpringCondition("h" + s + "_BL", "fr_ST" + s, 0.75f + 0.25f * f, 0.15f + 0.85f * f); t.setSpringCondition("ax_" + s + "I", "fr_RT" + s, 0.75f + 0.25f * b, 0.15f + 0.85f * b); continue; }
-        float c = r.cond[slotOf("coil_" + s)], l = r.cond[slotOf("leaf_" + s)], d = r.cond[slotOf("shock_" + s)];
-        t.setSpringCondition("h" + s + "_BL", "fr_ST" + s, 0.75f + 0.25f * c, 0.15f + 0.85f * c);
-        t.setSpringCondition("ax_" + s + "I", "fr_RT" + s, 0.8f + 0.2f * l, 1.f); t.setSpringCondition("ax_" + s + "U", "fr_RT" + s, 1.f, 0.1f + 0.9f * d);
+        string s = k == 0 ? "L" : "R"; int f = slotOf("coil_" + s), b = slotOf(isKumo(r) ? "rstrut_" + s : "leaf_" + s); float c = r.cond[f], l = r.cond[b];
+        springSet(r, t, "h" + s + "_BL", "fr_ST" + s, f, 0.75f + 0.25f * c, 0.15f + 0.85f * c, isKumo(r) ? 0.63f : 0.69f, 0); camberSet(r, t, s);
+        if (isKumo(r)) { springSet(r, t, "ax_" + s + "I", "fr_RT" + s, b, 0.75f + 0.25f * l, 0.15f + 0.85f * l, 0.56f, 1); continue; }
+        int q = slotOf("shock_" + s); float d = r.cond[q], a1, a2, a3; springSet(r, t, "ax_" + s + "I", "fr_RT" + s, b, 0.8f + 0.2f * l, 1.f, 0.55f, 1); springOf(r.kind[q], a1, a2, a3); t.setSpringCondition("ax_" + s + "U", "fr_RT" + s, 1.f, (0.1f + 0.9f * d) * a2);
     }
 }
 void paintRig(Rig@ r, BeamClass@ t)

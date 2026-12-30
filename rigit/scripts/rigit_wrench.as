@@ -51,7 +51,7 @@ string stockKind(Rig@ r, int s)
 }
 /// Which places this vehicle has: the same until it gets another cab or bed, and asked for all of them several times a second
 string placesFor = "?"; array<bool> places_;
-bool placeHere(Rig@ r, int s) { string k = r.kind[S_CAB] + "|" + r.kind[S_BED] + (isKumo(r) ? "k" : ""); if (k != placesFor) { placesFor = k; places_.resize(NS); for (uint i = 0; i < NS; i++) places_[i] = slotUsed(i, r); } return places_[s]; }
+bool placeHere(Rig@ r, int s) { string k = r.kind[S_CAB] + "|" + r.kind[S_BED] + "|" + r.kind[S_ENGINE] + (isKumo(r) ? "k" : ""); if (k != placesFor) { placesFor = k; places_.resize(NS); for (uint i = 0; i < NS; i++) places_[i] = slotUsed(i, r); } return places_[s]; }
 Rig@ bareEngine(string k, float cond) { Rig e; e.loose = true; if (kumoPart(k)) e.frame = KUMO; e.set(S_ENGINE, k, cond); return @e; }
 /// A complete one: the block and everything that rides on it
 Rig@ wholeEngine(string k, float cond)
@@ -65,7 +65,7 @@ void dressItem(ItemClass@ a)
 {
     Item@ it = info(a); a.detachAll(); if (@it.eng == null || !it.eng.has(S_ENGINE)) return;
     bool stand = it.kind == "engine_stand"; vector3 zero = stand ? BELL - STAND_AT : KE_LO[kindOf(it.eng.kind[S_ENGINE])];
-    for (uint s = 0; s < NS; s++) if (it.eng.has(s) && (stand || int(s) != S_ENGINE)) a.attach("rigit_item_" + it.eng.kind[s] + ".mesh", KE_LO[kindOf(it.eng.kind[s])] - zero);
+    for (uint s = 0; s < NS; s++) if (it.eng.has(s) && int(s) != S_CAMS && int(s) != S_AIRF && (stand || int(s) != S_ENGINE)) a.attach("rigit_item_" + it.eng.kind[s] + ".mesh", KE_LO[kindOf(it.eng.kind[s])] - zero);
 }
 /// For the save: slot=kind:condition:dirt, one after the other
 string packEngine(Rig@ e)
@@ -76,7 +76,7 @@ Rig@ unpackEngine(string p)
 {
     Rig e; array<string>@ a = p.split(";");
     for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; if (f[0] == "km") { e.eKm = parseFloat(f[1]); continue; } array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); g[0] = newName(g[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
-    if (!e.has(S_ENGINE)) return null; e.loose = true; if (kumoPart(e.kind[S_ENGINE])) e.frame = KUMO; return @e;
+    if (!e.has(S_ENGINE)) return null; e.loose = true; if (kumoPart(e.kind[S_ENGINE])) e.frame = KUMO; if (p.findFirst("cams=") < 0) fillSmall(e); return @e;
 }
 /// What an engine and everything on it is worth
 float engineCost(Rig@ e) { float v = 0.f; for (uint s = 0; s < NS; s++) if (e.has(s)) v += kindCost(e.kind[s]) * e.cond[s]; return v; }

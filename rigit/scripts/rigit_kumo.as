@@ -97,7 +97,7 @@ BeamClass@ turnInto(Rig@ r, int p)
 void kumoRoll(Rig@ r)
 {
     array<string> e = {"engine_224p", "engine_224p", "engine_256p", "engine_306p", "engine_214d"};
-    if (roll(0.f, 1.f) < 0.5f) { string k = e[int(roll(0.f, 4.99f))]; if (k != r.kind[S_ENGINE]) { r.set(S_ENGINE, k); array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD}; for (uint i = 0; i < 3; i++) r.set(S[i], motorPart(k, S[i])); } }
+    if (roll(0.f, 1.f) < 0.5f) { string k = e[int(roll(0.f, 4.99f))]; if (k != r.kind[S_ENGINE]) { r.set(S_ENGINE, k); array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_CAMS}; for (uint i = 0; i < 4; i++) r.set(S[i], motorPart(k, S[i])); array<int> Z = {S_INJ, S_ECU, S_PUMP}; for (uint i = 0; i < 3; i++) r.kind[Z[i]] = ""; fillSmall(r); } }
     if (roll(0.f, 1.f) < 0.3f && r.kind[slotOf("console")] != "") r.set(S_TRANS, r.kind[S_TRANS] == "k_a4" ? "k_m5" : "k_a4");
 }
 
@@ -128,3 +128,4 @@ vector3 cabRadio(const Rig@ r) { return isKumo(r) ? vector3(0.990f, 0.812f, 0.f)
 vector3 eyeOf(const Rig@ r) { return isKumo(r) ? vector3(1.52f, 1.13f, 0.36f) : vector3(1.52f, 1.42f, 0.40f); }
 const array<vector3> KUMO_SEAT = {vector3(1.48f, 0.53f, -0.26f), vector3(1.48f, 0.53f, -0.46f), vector3(1.00f, 0.30f, -0.26f), vector3(1.00f, 0.30f, -0.48f)};
 vector3 cabSeat(const Rig@ r, int p) { return isKumo(r) ? KUMO_SEAT[p] : CAB_SEAT[p]; }
+int kumoPreset() { array<int> P; for (uint i = 0; i < PRESET_FRAME.length(); i++) if (PRESET_FRAME[i] == KUMO) P.insertLast(i); return P[int(roll(0.f, P.length() - 0.01f))]; }

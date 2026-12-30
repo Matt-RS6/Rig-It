@@ -74,12 +74,12 @@ def clear(objs):
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 290, 193, 7
 PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand', 'floor_jack', 'jack_stand', 'creeper', 'straps')                       # items that aren't truck parts
-ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan', 'radio']; SHEET = 2048 if len(ids) <= 2048//CH*COLS else 4096; assert len(ids) <= SHEET//CH*COLS, 'picture sheet is full'
+ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan', 'radio']; SHEET = max(4096, math.ceil(math.ceil(len(ids)/COLS)*CH/128)*128); assert SHEET <= 8192, 'picture sheet is full'
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
     only = [q[5:] for q in sys.argv if q.startswith('only=')]; A = cv2.imread(os.path.join(UI, 'rigit_ui_parts.png'), cv2.IMREAD_UNCHANGED) if only else np.zeros((SHEET, 2048, 4), np.uint8)      # only=bed_ redoes the pictures of the beds
     if only:                            # new products in the list: move the old pictures to where they belong now, then run it again with 'layers'
-        import re; old = re.search(r'ART = \{(.*?)\}', open(os.path.join(R, 'scripts', 'rigit_shop_art.as')).read()).group(1).replace('"', '').split(', '); O = A.copy(); A[:] = 0
+        import re; old = re.search(r'ART = \{(.*?)\}', open(os.path.join(R, 'scripts', 'rigit_shop_art.as')).read()).group(1).replace('"', '').split(', '); O = A; A = np.zeros((SHEET, 2048, 4), np.uint8)
         for i, k in enumerate(ids):
             if k in old: j = old.index(k); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = O[(j//COLS)*CH:(j//COLS)*CH+CH, (j%COLS)*CW:(j%COLS)*CW+CW]
     fam = lambda k: k[:7] if k.startswith(('cab_suv', 'cab_van')) else k[:4]

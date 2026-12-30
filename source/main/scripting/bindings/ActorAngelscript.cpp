@@ -302,6 +302,7 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void followPedals(BeamClass @+)", asMETHOD(Actor,followPedals), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getNodeByName(const string &in)", asMETHOD(Actor,getNodeByName), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "int getWheelByNode(const string &in)", asMETHOD(Actor,getWheelByNode), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setBeamLength(const string &in, const string &in, float)", asMETHOD(Actor,setBeamLength), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setSpringCondition(const string &in, const string &in, float, float)", asMETHOD(Actor,setSpringCondition), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void carryTo(vector3, quaternion)", asMETHOD(Actor,carryTo), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setPanel(const string &in, vector3, vector3, float)", asMETHOD(Actor,setPanel), asCALL_THISCALL); ROR_ASSERT(result>=0);

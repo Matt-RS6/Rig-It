@@ -10,6 +10,7 @@
 #include "rigit_market.as"    // co-op: the same for sale for everybody
 #include "rigit_crane.as"
 #include "rigit_bare.as"
+#include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 
 void listHome()
 {
@@ -21,5 +22,5 @@ void listHome()
     plug(Trade());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView());
+    plug(BareView()); plug(Tuning());
 }

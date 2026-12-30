@@ -40,43 +40,45 @@ pickup_palette flexmesh_standard pickup_palette.png - -
 pickup_glass flexmesh_transparent pickup_glass.png - -
 pickup_tire mesh_standard pickup_tire.png -
 
-section -1 Standard=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Standard=f1+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_i4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Short_bed=f0+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Short_bed=f0+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_i4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Extended_cab=f2+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+seat_jump+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Extended_cab=f2+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+cams+cams_v6+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+seat_jump+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Crew_cab_short_bed=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Crew_cab_short_bed=f2+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Crew_cab_long_bed=f3+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Crew_cab_long_bed=f3+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Extra_long_bed=f2+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Extra_long_bed=f2+air_filter+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_d6+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d6+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Flatbed=f1+turbo+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4t+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Flatbed=f1+turbo+air_filter+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_d4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d4+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4t+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Tow_truck=f1+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Tow_truck=f1+air_filter+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Fifth_wheel=f3+turbo+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6t+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Fifth_wheel=f3+turbo+air_filter+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_d6+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d6+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6t+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_two_door=f0+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+seat_rear+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_two_door=f0+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+cams+cams_v6+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+seat_rear+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_four_door=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_four_door=f2+air_filter+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+cams+cams_v8+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 SUV_long=f3+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 SUV_long=f3+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+cams+cams_v8+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
 section -1 Bare_frame=f1
 end_section
-section -1 Step_side=f0+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6s+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Step_side=f0+air_filter+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v6+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6s+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Step_side_long=f1+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Step_side_long=f1+air_filter+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Panel_van=f2+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_panel+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_vanp+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Panel_van=f2+air_filter+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_panel+cams+cams_d4+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_vanp+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d4+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Passenger_van=f3+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_passx+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_van+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
+section -1 Passenger_van=f3+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_passx+cams+cams_v8+coil+coil_L+coil_R+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_van+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+starter+trans+wheel+wheel_FL+wheel_FR+wheel_RL+wheel_RR
 end_section
-section -1 Lifted=f1+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_4+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel_33+wheel_FL+wheel_FL.wheel_33+wheel_FR+wheel_FR.wheel_33+wheel_RL+wheel_RL.wheel_33+wheel_RR+wheel_RR.wheel_33
+section -1 Lifted=f1+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_4+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shock+shock_L+shock_R+starter+tailgate+trans+wheel_33+wheel_FL+wheel_FL.wheel_33+wheel_FR+wheel_FR.wheel_33+wheel_RL+wheel_RL.wheel_33+wheel_RR+wheel_RR.wheel_33
 end_section
-section -1 Wide_and_tall=f2+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+flare_FL+flare_FR+flare_RL+flare_RR+flare_front+flare_rear+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_6+manifold+manifold_v8+nose+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel_35+wheel_FL+wheel_FL.wheel_35+wheel_FR+wheel_FR.wheel_35+wheel_RL+wheel_RL.wheel_35+wheel_RR+wheel_RR.wheel_35
+section -1 Wide_and_tall=f2+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+flare_FL+flare_FR+flare_RL+flare_RR+flare_front+flare_rear+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_6+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+tailgate+trans+wheel_35+wheel_FL+wheel_FL.wheel_35+wheel_FR+wheel_FR.wheel_35+wheel_RL+wheel_RL.wheel_35+wheel_RR+wheel_RR.wheel_35
+end_section
+section -1 Four_wheel_drive=f1+4wd+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+cv+cv_L+cv_R+diff+diff_342+diff_front+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_2+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+radiator+seat+shaft_front+shock+shock_L+shock_R+starter+tailgate+trans+transfer+wheel_33+wheel_FL+wheel_FL.wheel_33+wheel_FR+wheel_FR.wheel_33+wheel_RL+wheel_RL.wheel_33+wheel_RR+wheel_RR.wheel_33
 end_section
 
 section -1 f0
@@ -7571,7 +7573,7 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.457400, 0, 0, 0, pickup_brake
 forset names hR_BL hR_BU hR_AI hR_AO hR_SA
 end_section
 
-section -1 wheel_FR&!wheel_FR.wheel_wide&!wheel_FR.wheel_33&!wheel_FR.wheel_35
+section -1 wheel_FR&!wheel_FR.wheel_wide&!wheel_FR.wheel_33&!wheel_FR.wheel_35&!4wd
 set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.05, -1, -1
 meshwheels2
@@ -7579,7 +7581,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_wide&!lift
+section -1 wheel_FR.wheel_wide&!4wd&!lift
 nodes2
 hR_AW, 0.000, 0.390, -1.043, l, 14.0
 beams
@@ -7596,7 +7598,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_wide&lift_2
+section -1 wheel_FR.wheel_wide&!4wd&lift_2
 nodes2
 hR_AW, 0.000, 0.339, -1.043, l, 14.0
 beams
@@ -7613,7 +7615,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_wide&lift_4
+section -1 wheel_FR.wheel_wide&!4wd&lift_4
 nodes2
 hR_AW, 0.000, 0.288, -1.043, l, 14.0
 beams
@@ -7630,7 +7632,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_wide&lift_6
+section -1 wheel_FR.wheel_wide&!4wd&lift_6
 nodes2
 hR_AW, 0.000, 0.238, -1.043, l, 14.0
 beams
@@ -7647,7 +7649,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_33&!lift
+section -1 wheel_FR.wheel_33&!4wd&!lift
 nodes2
 hR_AW, 0.000, 0.390, -0.975, l, 14.0
 beams
@@ -7664,7 +7666,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_33&lift_2
+section -1 wheel_FR.wheel_33&!4wd&lift_2
 nodes2
 hR_AW, 0.000, 0.339, -0.975, l, 14.0
 beams
@@ -7681,7 +7683,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_33&lift_4
+section -1 wheel_FR.wheel_33&!4wd&lift_4
 nodes2
 hR_AW, 0.000, 0.288, -0.975, l, 14.0
 beams
@@ -7698,7 +7700,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_33&lift_6
+section -1 wheel_FR.wheel_33&!4wd&lift_6
 nodes2
 hR_AW, 0.000, 0.238, -0.975, l, 14.0
 beams
@@ -7715,7 +7717,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_35&!lift
+section -1 wheel_FR.wheel_35&!4wd&!lift
 nodes2
 hR_AW, 0.000, 0.390, -1.043, l, 14.0
 beams
@@ -7732,7 +7734,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_35&lift_2
+section -1 wheel_FR.wheel_35&!4wd&lift_2
 nodes2
 hR_AW, 0.000, 0.339, -1.043, l, 14.0
 beams
@@ -7749,7 +7751,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_35&lift_4
+section -1 wheel_FR.wheel_35&!4wd&lift_4
 nodes2
 hR_AW, 0.000, 0.288, -1.043, l, 14.0
 beams
@@ -7766,7 +7768,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FR.wheel_35&lift_6
+section -1 wheel_FR.wheel_35&!4wd&lift_6
 nodes2
 hR_AW, 0.000, 0.238, -1.043, l, 14.0
 beams
@@ -7780,6 +7782,218 @@ set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.01, -1, -1
 meshwheels2
 0.445, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 0, fr_LRR, 42.8, 250000, 80, r, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR&!wheel_FR.wheel_wide&!wheel_FR.wheel_33&!wheel_FR.wheel_35&4wd
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.390, 0.228, 0.24, 16, hR_AO, hR_AI, 9999, 1, 1, fr_LRR, 30, 250000, 80, r, pickup_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_wide&4wd&!lift
+nodes2
+hR_AW, 0.000, 0.390, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 32.9, 250000, 80, r, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_wide&4wd&lift_2
+nodes2
+hR_AW, 0.000, 0.339, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 32.9, 250000, 80, r, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_wide&4wd&lift_4
+nodes2
+hR_AW, 0.000, 0.288, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 32.9, 250000, 80, r, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_wide&4wd&lift_6
+nodes2
+hR_AW, 0.000, 0.238, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 32.9, 250000, 80, r, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_33&4wd&!lift
+nodes2
+hR_AW, 0.000, 0.390, -0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 35.1, 250000, 80, r, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_33&4wd&lift_2
+nodes2
+hR_AW, 0.000, 0.339, -0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 35.1, 250000, 80, r, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_33&4wd&lift_4
+nodes2
+hR_AW, 0.000, 0.288, -0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 35.1, 250000, 80, r, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_33&4wd&lift_6
+nodes2
+hR_AW, 0.000, 0.238, -0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 35.1, 250000, 80, r, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_35&4wd&!lift
+nodes2
+hR_AW, 0.000, 0.390, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 42.8, 250000, 80, r, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_35&4wd&lift_2
+nodes2
+hR_AW, 0.000, 0.339, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 42.8, 250000, 80, r, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_35&4wd&lift_4
+nodes2
+hR_AW, 0.000, 0.288, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 42.8, 250000, 80, r, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_35&4wd&lift_6
+nodes2
+hR_AW, 0.000, 0.238, -1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hR_AW, hR_BL, i
+hR_AW, hR_BU, i
+hR_AW, hR_AI, i
+hR_AW, hR_AO, i
+hR_AW, hR_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hR_AW, hR_AI, 9999, 1, 1, fr_LRR, 42.8, 250000, 80, r, pickup_rim_35.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -8023,7 +8237,7 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.457400, 0, 0, 0, pickup_brake
 forset names hL_BL hL_BU hL_AI hL_AO hL_SA
 end_section
 
-section -1 wheel_FL&!wheel_FL.wheel_wide&!wheel_FL.wheel_33&!wheel_FL.wheel_35
+section -1 wheel_FL&!wheel_FL.wheel_wide&!wheel_FL.wheel_33&!wheel_FL.wheel_35&!4wd
 set_beam_defaults 700000, 40, 1500000, 4000000
 set_node_defaults -1, 1.05, -1, -1
 meshwheels2
@@ -8031,7 +8245,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_wide&!lift
+section -1 wheel_FL.wheel_wide&!4wd&!lift
 nodes2
 hL_AW, 0.000, 0.390, 1.043, l, 14.0
 beams
@@ -8048,7 +8262,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_wide&lift_2
+section -1 wheel_FL.wheel_wide&!4wd&lift_2
 nodes2
 hL_AW, 0.000, 0.339, 1.043, l, 14.0
 beams
@@ -8065,7 +8279,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_wide&lift_4
+section -1 wheel_FL.wheel_wide&!4wd&lift_4
 nodes2
 hL_AW, 0.000, 0.288, 1.043, l, 14.0
 beams
@@ -8082,7 +8296,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_wide&lift_6
+section -1 wheel_FL.wheel_wide&!4wd&lift_6
 nodes2
 hL_AW, 0.000, 0.238, 1.043, l, 14.0
 beams
@@ -8099,7 +8313,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_33&!lift
+section -1 wheel_FL.wheel_33&!4wd&!lift
 nodes2
 hL_AW, 0.000, 0.390, 0.975, l, 14.0
 beams
@@ -8116,7 +8330,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_33&lift_2
+section -1 wheel_FL.wheel_33&!4wd&lift_2
 nodes2
 hL_AW, 0.000, 0.339, 0.975, l, 14.0
 beams
@@ -8133,7 +8347,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_33&lift_4
+section -1 wheel_FL.wheel_33&!4wd&lift_4
 nodes2
 hL_AW, 0.000, 0.288, 0.975, l, 14.0
 beams
@@ -8150,7 +8364,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_33&lift_6
+section -1 wheel_FL.wheel_33&!4wd&lift_6
 nodes2
 hL_AW, 0.000, 0.238, 0.975, l, 14.0
 beams
@@ -8167,7 +8381,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_35&!lift
+section -1 wheel_FL.wheel_35&!4wd&!lift
 nodes2
 hL_AW, 0.000, 0.390, 1.043, l, 14.0
 beams
@@ -8184,7 +8398,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_35&lift_2
+section -1 wheel_FL.wheel_35&!4wd&lift_2
 nodes2
 hL_AW, 0.000, 0.339, 1.043, l, 14.0
 beams
@@ -8201,7 +8415,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_35&lift_4
+section -1 wheel_FL.wheel_35&!4wd&lift_4
 nodes2
 hL_AW, 0.000, 0.288, 1.043, l, 14.0
 beams
@@ -8218,7 +8432,7 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
-section -1 wheel_FL.wheel_35&lift_6
+section -1 wheel_FL.wheel_35&!4wd&lift_6
 nodes2
 hL_AW, 0.000, 0.238, 1.043, l, 14.0
 beams
@@ -8235,13 +8449,225 @@ meshwheels2
 set_node_defaults -1, -1, -1, -1
 end_section
 
+section -1 wheel_FL&!wheel_FL.wheel_wide&!wheel_FL.wheel_33&!wheel_FL.wheel_35&4wd
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.390, 0.228, 0.24, 16, hL_AI, hL_AO, 9999, 1, 1, fr_LRL, 30, 250000, 80, l, pickup_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_wide&4wd&!lift
+nodes2
+hL_AW, 0.000, 0.390, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 32.9, 250000, 80, l, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_wide&4wd&lift_2
+nodes2
+hL_AW, 0.000, 0.339, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 32.9, 250000, 80, l, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_wide&4wd&lift_4
+nodes2
+hL_AW, 0.000, 0.288, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 32.9, 250000, 80, l, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_wide&4wd&lift_6
+nodes2
+hL_AW, 0.000, 0.238, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.13, -1, -1
+meshwheels2
+0.390, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 32.9, 250000, 80, l, pickup_rim_wide.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_33&4wd&!lift
+nodes2
+hL_AW, 0.000, 0.390, 0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 35.1, 250000, 80, l, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_33&4wd&lift_2
+nodes2
+hL_AW, 0.000, 0.339, 0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 35.1, 250000, 80, l, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_33&4wd&lift_4
+nodes2
+hL_AW, 0.000, 0.288, 0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 35.1, 250000, 80, l, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_33&4wd&lift_6
+nodes2
+hL_AW, 0.000, 0.238, 0.975, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.05, -1, -1
+meshwheels2
+0.419, 0.228, 0.25, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 35.1, 250000, 80, l, pickup_rim_33.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_35&4wd&!lift
+nodes2
+hL_AW, 0.000, 0.390, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 42.8, 250000, 80, l, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_35&4wd&lift_2
+nodes2
+hL_AW, 0.000, 0.339, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 42.8, 250000, 80, l, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_35&4wd&lift_4
+nodes2
+hL_AW, 0.000, 0.288, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 42.8, 250000, 80, l, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_35&4wd&lift_6
+nodes2
+hL_AW, 0.000, 0.238, 1.043, l, 14.0
+beams
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+hL_AW, hL_BL, i
+hL_AW, hL_BU, i
+hL_AW, hL_AI, i
+hL_AW, hL_AO, i
+hL_AW, hL_SA, i
+set_beam_defaults 700000, 40, 1500000, 4000000
+set_node_defaults -1, 1.01, -1, -1
+meshwheels2
+0.445, 0.228, 0.318, 16, hL_AI, hL_AW, 9999, 1, 1, fr_LRL, 42.8, 250000, 80, l, pickup_rim_35.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
 section -1 engine_i4&f0
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 27.0
-en_FR, -0.150, 0.560, -0.220, lc, 27.0
-en_RL, 0.300, 0.560, 0.220, lc, 27.0
-en_RR, 0.300, 0.560, -0.220, lc, 27.0
-en_T, 0.060, 0.900, 0.000, lc, 27.0
+en_FL, -0.150, 0.560, 0.220, lc, 27.8
+en_FR, -0.150, 0.560, -0.220, lc, 27.8
+en_RL, 0.300, 0.560, 0.220, lc, 27.8
+en_RR, 0.300, 0.560, -0.220, lc, 27.8
+en_T, 0.060, 0.900, 0.000, lc, 27.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8293,11 +8719,11 @@ end_section
 
 section -1 engine_i4&f1
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 27.0
-en_FR, -0.150, 0.560, -0.220, lc, 27.0
-en_RL, 0.300, 0.560, 0.220, lc, 27.0
-en_RR, 0.300, 0.560, -0.220, lc, 27.0
-en_T, 0.060, 0.900, 0.000, lc, 27.0
+en_FL, -0.150, 0.560, 0.220, lc, 27.8
+en_FR, -0.150, 0.560, -0.220, lc, 27.8
+en_RL, 0.300, 0.560, 0.220, lc, 27.8
+en_RR, 0.300, 0.560, -0.220, lc, 27.8
+en_T, 0.060, 0.900, 0.000, lc, 27.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8349,11 +8775,11 @@ end_section
 
 section -1 engine_i4&f2
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 27.0
-en_FR, -0.150, 0.560, -0.220, lc, 27.0
-en_RL, 0.300, 0.560, 0.220, lc, 27.0
-en_RR, 0.300, 0.560, -0.220, lc, 27.0
-en_T, 0.060, 0.900, 0.000, lc, 27.0
+en_FL, -0.150, 0.560, 0.220, lc, 27.8
+en_FR, -0.150, 0.560, -0.220, lc, 27.8
+en_RL, 0.300, 0.560, 0.220, lc, 27.8
+en_RR, 0.300, 0.560, -0.220, lc, 27.8
+en_T, 0.060, 0.900, 0.000, lc, 27.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8405,11 +8831,11 @@ end_section
 
 section -1 engine_i4&f3
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 27.0
-en_FR, -0.150, 0.560, -0.220, lc, 27.0
-en_RL, 0.300, 0.560, 0.220, lc, 27.0
-en_RR, 0.300, 0.560, -0.220, lc, 27.0
-en_T, 0.060, 0.900, 0.000, lc, 27.0
+en_FL, -0.150, 0.560, 0.220, lc, 27.8
+en_FR, -0.150, 0.560, -0.220, lc, 27.8
+en_RL, 0.300, 0.560, 0.220, lc, 27.8
+en_RR, 0.300, 0.560, -0.220, lc, 27.8
+en_T, 0.060, 0.900, 0.000, lc, 27.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8461,11 +8887,11 @@ end_section
 
 section -1 engine_v6s&f0
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 37.8
-en_FR, -0.150, 0.560, -0.220, lc, 37.8
-en_RL, 0.300, 0.560, 0.220, lc, 37.8
-en_RR, 0.300, 0.560, -0.220, lc, 37.8
-en_T, 0.060, 0.900, 0.000, lc, 37.8
+en_FL, -0.150, 0.560, 0.220, lc, 38.8
+en_FR, -0.150, 0.560, -0.220, lc, 38.8
+en_RL, 0.300, 0.560, 0.220, lc, 38.8
+en_RR, 0.300, 0.560, -0.220, lc, 38.8
+en_T, 0.060, 0.900, 0.000, lc, 38.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8517,11 +8943,11 @@ end_section
 
 section -1 engine_v6s&f1
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 37.8
-en_FR, -0.150, 0.560, -0.220, lc, 37.8
-en_RL, 0.300, 0.560, 0.220, lc, 37.8
-en_RR, 0.300, 0.560, -0.220, lc, 37.8
-en_T, 0.060, 0.900, 0.000, lc, 37.8
+en_FL, -0.150, 0.560, 0.220, lc, 38.8
+en_FR, -0.150, 0.560, -0.220, lc, 38.8
+en_RL, 0.300, 0.560, 0.220, lc, 38.8
+en_RR, 0.300, 0.560, -0.220, lc, 38.8
+en_T, 0.060, 0.900, 0.000, lc, 38.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8573,11 +8999,11 @@ end_section
 
 section -1 engine_v6s&f2
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 37.8
-en_FR, -0.150, 0.560, -0.220, lc, 37.8
-en_RL, 0.300, 0.560, 0.220, lc, 37.8
-en_RR, 0.300, 0.560, -0.220, lc, 37.8
-en_T, 0.060, 0.900, 0.000, lc, 37.8
+en_FL, -0.150, 0.560, 0.220, lc, 38.8
+en_FR, -0.150, 0.560, -0.220, lc, 38.8
+en_RL, 0.300, 0.560, 0.220, lc, 38.8
+en_RR, 0.300, 0.560, -0.220, lc, 38.8
+en_T, 0.060, 0.900, 0.000, lc, 38.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8629,11 +9055,11 @@ end_section
 
 section -1 engine_v6s&f3
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 37.8
-en_FR, -0.150, 0.560, -0.220, lc, 37.8
-en_RL, 0.300, 0.560, 0.220, lc, 37.8
-en_RR, 0.300, 0.560, -0.220, lc, 37.8
-en_T, 0.060, 0.900, 0.000, lc, 37.8
+en_FL, -0.150, 0.560, 0.220, lc, 38.8
+en_FR, -0.150, 0.560, -0.220, lc, 38.8
+en_RL, 0.300, 0.560, 0.220, lc, 38.8
+en_RR, 0.300, 0.560, -0.220, lc, 38.8
+en_T, 0.060, 0.900, 0.000, lc, 38.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8685,11 +9111,11 @@ end_section
 
 section -1 engine_v6&f0
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 39.0
-en_FR, -0.150, 0.560, -0.220, lc, 39.0
-en_RL, 0.300, 0.560, 0.220, lc, 39.0
-en_RR, 0.300, 0.560, -0.220, lc, 39.0
-en_T, 0.060, 0.900, 0.000, lc, 39.0
+en_FL, -0.150, 0.560, 0.220, lc, 40.0
+en_FR, -0.150, 0.560, -0.220, lc, 40.0
+en_RL, 0.300, 0.560, 0.220, lc, 40.0
+en_RR, 0.300, 0.560, -0.220, lc, 40.0
+en_T, 0.060, 0.900, 0.000, lc, 40.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8741,11 +9167,11 @@ end_section
 
 section -1 engine_v6&f1
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 39.0
-en_FR, -0.150, 0.560, -0.220, lc, 39.0
-en_RL, 0.300, 0.560, 0.220, lc, 39.0
-en_RR, 0.300, 0.560, -0.220, lc, 39.0
-en_T, 0.060, 0.900, 0.000, lc, 39.0
+en_FL, -0.150, 0.560, 0.220, lc, 40.0
+en_FR, -0.150, 0.560, -0.220, lc, 40.0
+en_RL, 0.300, 0.560, 0.220, lc, 40.0
+en_RR, 0.300, 0.560, -0.220, lc, 40.0
+en_T, 0.060, 0.900, 0.000, lc, 40.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8797,11 +9223,11 @@ end_section
 
 section -1 engine_v6&f2
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 39.0
-en_FR, -0.150, 0.560, -0.220, lc, 39.0
-en_RL, 0.300, 0.560, 0.220, lc, 39.0
-en_RR, 0.300, 0.560, -0.220, lc, 39.0
-en_T, 0.060, 0.900, 0.000, lc, 39.0
+en_FL, -0.150, 0.560, 0.220, lc, 40.0
+en_FR, -0.150, 0.560, -0.220, lc, 40.0
+en_RL, 0.300, 0.560, 0.220, lc, 40.0
+en_RR, 0.300, 0.560, -0.220, lc, 40.0
+en_T, 0.060, 0.900, 0.000, lc, 40.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8853,11 +9279,11 @@ end_section
 
 section -1 engine_v6&f3
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 39.0
-en_FR, -0.150, 0.560, -0.220, lc, 39.0
-en_RL, 0.300, 0.560, 0.220, lc, 39.0
-en_RR, 0.300, 0.560, -0.220, lc, 39.0
-en_T, 0.060, 0.900, 0.000, lc, 39.0
+en_FL, -0.150, 0.560, 0.220, lc, 40.0
+en_FR, -0.150, 0.560, -0.220, lc, 40.0
+en_RL, 0.300, 0.560, 0.220, lc, 40.0
+en_RR, 0.300, 0.560, -0.220, lc, 40.0
+en_T, 0.060, 0.900, 0.000, lc, 40.0
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8909,11 +9335,11 @@ end_section
 
 section -1 engine_v8&f0
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 50.0
-en_FR, -0.150, 0.560, -0.220, lc, 50.0
-en_RL, 0.300, 0.560, 0.220, lc, 50.0
-en_RR, 0.300, 0.560, -0.220, lc, 50.0
-en_T, 0.060, 0.900, 0.000, lc, 50.0
+en_FL, -0.150, 0.560, 0.220, lc, 51.2
+en_FR, -0.150, 0.560, -0.220, lc, 51.2
+en_RL, 0.300, 0.560, 0.220, lc, 51.2
+en_RR, 0.300, 0.560, -0.220, lc, 51.2
+en_T, 0.060, 0.900, 0.000, lc, 51.2
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -8965,11 +9391,11 @@ end_section
 
 section -1 engine_v8&f1
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 50.0
-en_FR, -0.150, 0.560, -0.220, lc, 50.0
-en_RL, 0.300, 0.560, 0.220, lc, 50.0
-en_RR, 0.300, 0.560, -0.220, lc, 50.0
-en_T, 0.060, 0.900, 0.000, lc, 50.0
+en_FL, -0.150, 0.560, 0.220, lc, 51.2
+en_FR, -0.150, 0.560, -0.220, lc, 51.2
+en_RL, 0.300, 0.560, 0.220, lc, 51.2
+en_RR, 0.300, 0.560, -0.220, lc, 51.2
+en_T, 0.060, 0.900, 0.000, lc, 51.2
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9021,11 +9447,11 @@ end_section
 
 section -1 engine_v8&f2
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 50.0
-en_FR, -0.150, 0.560, -0.220, lc, 50.0
-en_RL, 0.300, 0.560, 0.220, lc, 50.0
-en_RR, 0.300, 0.560, -0.220, lc, 50.0
-en_T, 0.060, 0.900, 0.000, lc, 50.0
+en_FL, -0.150, 0.560, 0.220, lc, 51.2
+en_FR, -0.150, 0.560, -0.220, lc, 51.2
+en_RL, 0.300, 0.560, 0.220, lc, 51.2
+en_RR, 0.300, 0.560, -0.220, lc, 51.2
+en_T, 0.060, 0.900, 0.000, lc, 51.2
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9077,11 +9503,11 @@ end_section
 
 section -1 engine_v8&f3
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 50.0
-en_FR, -0.150, 0.560, -0.220, lc, 50.0
-en_RL, 0.300, 0.560, 0.220, lc, 50.0
-en_RR, 0.300, 0.560, -0.220, lc, 50.0
-en_T, 0.060, 0.900, 0.000, lc, 50.0
+en_FL, -0.150, 0.560, 0.220, lc, 51.2
+en_FR, -0.150, 0.560, -0.220, lc, 51.2
+en_RL, 0.300, 0.560, 0.220, lc, 51.2
+en_RR, 0.300, 0.560, -0.220, lc, 51.2
+en_T, 0.060, 0.900, 0.000, lc, 51.2
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9133,11 +9559,11 @@ end_section
 
 section -1 engine_d4&f0
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 43.0
-en_FR, -0.150, 0.560, -0.220, lc, 43.0
-en_RL, 0.300, 0.560, 0.220, lc, 43.0
-en_RR, 0.300, 0.560, -0.220, lc, 43.0
-en_T, 0.060, 0.900, 0.000, lc, 43.0
+en_FL, -0.150, 0.560, 0.220, lc, 45.8
+en_FR, -0.150, 0.560, -0.220, lc, 45.8
+en_RL, 0.300, 0.560, 0.220, lc, 45.8
+en_RR, 0.300, 0.560, -0.220, lc, 45.8
+en_T, 0.060, 0.900, 0.000, lc, 45.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9189,11 +9615,11 @@ end_section
 
 section -1 engine_d4&f1
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 43.0
-en_FR, -0.150, 0.560, -0.220, lc, 43.0
-en_RL, 0.300, 0.560, 0.220, lc, 43.0
-en_RR, 0.300, 0.560, -0.220, lc, 43.0
-en_T, 0.060, 0.900, 0.000, lc, 43.0
+en_FL, -0.150, 0.560, 0.220, lc, 45.8
+en_FR, -0.150, 0.560, -0.220, lc, 45.8
+en_RL, 0.300, 0.560, 0.220, lc, 45.8
+en_RR, 0.300, 0.560, -0.220, lc, 45.8
+en_T, 0.060, 0.900, 0.000, lc, 45.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9245,11 +9671,11 @@ end_section
 
 section -1 engine_d4&f2
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 43.0
-en_FR, -0.150, 0.560, -0.220, lc, 43.0
-en_RL, 0.300, 0.560, 0.220, lc, 43.0
-en_RR, 0.300, 0.560, -0.220, lc, 43.0
-en_T, 0.060, 0.900, 0.000, lc, 43.0
+en_FL, -0.150, 0.560, 0.220, lc, 45.8
+en_FR, -0.150, 0.560, -0.220, lc, 45.8
+en_RL, 0.300, 0.560, 0.220, lc, 45.8
+en_RR, 0.300, 0.560, -0.220, lc, 45.8
+en_T, 0.060, 0.900, 0.000, lc, 45.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9301,11 +9727,11 @@ end_section
 
 section -1 engine_d4&f3
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 43.0
-en_FR, -0.150, 0.560, -0.220, lc, 43.0
-en_RL, 0.300, 0.560, 0.220, lc, 43.0
-en_RR, 0.300, 0.560, -0.220, lc, 43.0
-en_T, 0.060, 0.900, 0.000, lc, 43.0
+en_FL, -0.150, 0.560, 0.220, lc, 45.8
+en_FR, -0.150, 0.560, -0.220, lc, 45.8
+en_RL, 0.300, 0.560, 0.220, lc, 45.8
+en_RR, 0.300, 0.560, -0.220, lc, 45.8
+en_T, 0.060, 0.900, 0.000, lc, 45.8
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9357,11 +9783,11 @@ end_section
 
 section -1 engine_d6&f0
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 60.0
-en_FR, -0.150, 0.560, -0.220, lc, 60.0
-en_RL, 0.300, 0.560, 0.220, lc, 60.0
-en_RR, 0.300, 0.560, -0.220, lc, 60.0
-en_T, 0.060, 0.900, 0.000, lc, 60.0
+en_FL, -0.150, 0.560, 0.220, lc, 63.4
+en_FR, -0.150, 0.560, -0.220, lc, 63.4
+en_RL, 0.300, 0.560, 0.220, lc, 63.4
+en_RR, 0.300, 0.560, -0.220, lc, 63.4
+en_T, 0.060, 0.900, 0.000, lc, 63.4
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9413,11 +9839,11 @@ end_section
 
 section -1 engine_d6&f1
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 60.0
-en_FR, -0.150, 0.560, -0.220, lc, 60.0
-en_RL, 0.300, 0.560, 0.220, lc, 60.0
-en_RR, 0.300, 0.560, -0.220, lc, 60.0
-en_T, 0.060, 0.900, 0.000, lc, 60.0
+en_FL, -0.150, 0.560, 0.220, lc, 63.4
+en_FR, -0.150, 0.560, -0.220, lc, 63.4
+en_RL, 0.300, 0.560, 0.220, lc, 63.4
+en_RR, 0.300, 0.560, -0.220, lc, 63.4
+en_T, 0.060, 0.900, 0.000, lc, 63.4
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9469,11 +9895,11 @@ end_section
 
 section -1 engine_d6&f2
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 60.0
-en_FR, -0.150, 0.560, -0.220, lc, 60.0
-en_RL, 0.300, 0.560, 0.220, lc, 60.0
-en_RR, 0.300, 0.560, -0.220, lc, 60.0
-en_T, 0.060, 0.900, 0.000, lc, 60.0
+en_FL, -0.150, 0.560, 0.220, lc, 63.4
+en_FR, -0.150, 0.560, -0.220, lc, 63.4
+en_RL, 0.300, 0.560, 0.220, lc, 63.4
+en_RR, 0.300, 0.560, -0.220, lc, 63.4
+en_T, 0.060, 0.900, 0.000, lc, 63.4
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9525,11 +9951,11 @@ end_section
 
 section -1 engine_d6&f3
 nodes2
-en_FL, -0.150, 0.560, 0.220, lc, 60.0
-en_FR, -0.150, 0.560, -0.220, lc, 60.0
-en_RL, 0.300, 0.560, 0.220, lc, 60.0
-en_RR, 0.300, 0.560, -0.220, lc, 60.0
-en_T, 0.060, 0.900, 0.000, lc, 60.0
+en_FL, -0.150, 0.560, 0.220, lc, 63.4
+en_FR, -0.150, 0.560, -0.220, lc, 63.4
+en_RL, 0.300, 0.560, 0.220, lc, 63.4
+en_RR, 0.300, 0.560, -0.220, lc, 63.4
+en_T, 0.060, 0.900, 0.000, lc, 63.4
 beams
 set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
 en_FL, en_FR, i
@@ -9807,6 +10233,42 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_start
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 intake_i4f&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_i4f.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v6f&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v6f.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v8f&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v8f.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_i4c&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_i4c.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v6c&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v6c.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v8c&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_intake_v8c.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 intake_d4&engine&!manifold_d4t&!manifold_d4t_s
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d4.mesh
@@ -9829,6 +10291,81 @@ section -1 intake_d6_s&engine&!manifold_d6t&!manifold_d6t_s
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_airfilter_d6.mesh
 forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 oil_filter&engine_i4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_i4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_i4c&engine
+soundsources
+en_T, rigit/d4t_whistle
+end_section
+
+section -1 oil_filter&engine_v6s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_v6s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 oil_filter&engine_v6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v6c&engine
+soundsources
+en_T, rigit/d4t_whistle
+end_section
+
+section -1 oil_filter&engine_v8
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_v8.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 intake_v8c&engine
+soundsources
+en_T, rigit/d4t_whistle
+end_section
+
+section -1 oil_filter&engine_d4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 inj_pump&engine_d4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_inj_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 oil_filter&engine_d6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 inj_pump&engine_d6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_inj_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 ecu
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_ecu.mesh
+forset names fr_A2Rd fr_A2Ld fr_A2Ru fr_A2Lu fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu
+end_section
+
+section -1 fuel_pump
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_fuel_pump.mesh
+forset names fr_A4Rd fr_A4Ld fr_A5Rd fr_A5Ld fr_A4Ru fr_A4Lu fr_A5Ru fr_A5Lu
 end_section
 
 section -1 trans&f0
@@ -10033,6 +10570,108 @@ section -1 trans_m5
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_trans_m5.mesh
 forset names tr_L tr_K tr_T tr_R fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld
+end_section
+
+section -1 transfer&trans
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_transfer.mesh
+forset names tr_L tr_K tr_T tr_R fr_A2Rd fr_A2Ld fr_A3Rd fr_A3Ld fr_A3Ru fr_A3Lu fr_A4Rd fr_A4Ld
+end_section
+
+section -1 diff_front&!lift
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_diff_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL
+end_section
+
+section -1 shaft_front&!lift
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_shaft_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL tr_L tr_K fr_A3Rd fr_A3Ld
+end_section
+
+section -1 cv_R&hub_R&!lift
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cv_R.mesh
+forset names hR_BL hR_BU hR_AI hR_SA fr_LFR fr_LRR fr_LFL
+end_section
+
+section -1 cv_L&hub_L&!lift
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_cv_L.mesh
+forset names hL_BL hL_BU hL_AI hL_SA fr_LFL fr_LRL fr_LFR
+end_section
+
+section -1 diff_front&lift_2
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.355800, 0, 0, 0, pickup_diff_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL
+end_section
+
+section -1 shaft_front&lift_2
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.330400, 0, 0, 0, pickup_shaft_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL tr_L tr_K fr_A3Rd fr_A3Ld
+end_section
+
+section -1 cv_R&hub_R&lift_2
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.355800, 0, 0, 0, pickup_cv_R.mesh
+forset names hR_BL hR_BU hR_AI hR_SA fr_LFR fr_LRR fr_LFL
+end_section
+
+section -1 cv_L&hub_L&lift_2
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.355800, 0, 0, 0, pickup_cv_L.mesh
+forset names hL_BL hL_BU hL_AI hL_SA fr_LFL fr_LRL fr_LFR
+end_section
+
+section -1 diff_front&lift_4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.406600, 0, 0, 0, pickup_diff_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL
+end_section
+
+section -1 shaft_front&lift_4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.355800, 0, 0, 0, pickup_shaft_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL tr_L tr_K fr_A3Rd fr_A3Ld
+end_section
+
+section -1 cv_R&hub_R&lift_4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.406600, 0, 0, 0, pickup_cv_R.mesh
+forset names hR_BL hR_BU hR_AI hR_SA fr_LFR fr_LRR fr_LFL
+end_section
+
+section -1 cv_L&hub_L&lift_4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.406600, 0, 0, 0, pickup_cv_L.mesh
+forset names hL_BL hL_BU hL_AI hL_SA fr_LFL fr_LRL fr_LFR
+end_section
+
+section -1 diff_front&lift_6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.457400, 0, 0, 0, pickup_diff_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL
+end_section
+
+section -1 shaft_front&lift_6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.381200, 0, 0, 0, pickup_shaft_front.mesh
+forset names fr_A1Rd fr_A1Ld fr_A2Rd fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL tr_L tr_K fr_A3Rd fr_A3Ld
+end_section
+
+section -1 cv_R&hub_R&lift_6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.457400, 0, 0, 0, pickup_cv_R.mesh
+forset names hR_BL hR_BU hR_AI hR_SA fr_LFR fr_LRR fr_LFL
+end_section
+
+section -1 cv_L&hub_L&lift_6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.457400, 0, 0, 0, pickup_cv_L.mesh
+forset names hL_BL hL_BU hL_AI hL_SA fr_LFL fr_LRL fr_LFR
 end_section
 
 section -1 radiator&f0
@@ -47278,7 +47917,7 @@ end_section
 section -1 coil_R&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hR_BL, fr_STR, 69027, 7097, 0.60, 0.60, 1.106, i
+hR_BL, fr_STR, 69027, 7097, 0.60, 0.60, 1.107, i
 end_section
 
 section -1 leaf_R&lift_6
@@ -47296,7 +47935,7 @@ end_section
 section -1 coil_L&lift_6
 set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
 shocks
-hL_BL, fr_STL, 69027, 7097, 0.60, 0.60, 1.106, i
+hL_BL, fr_STL, 69027, 7097, 0.60, 0.60, 1.107, i
 end_section
 
 section -1 leaf_L&lift_6
