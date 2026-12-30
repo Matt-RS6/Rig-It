@@ -40,6 +40,14 @@ def lift():
     for z, y in ((-.20, .16), (.20, .16)): m.box(B, -1.30, 1.30, y, y+.035, z-.14, z+.14); m.box(B, -1.30, 1.30, y+.035, y+.22, z-.14, z-.105); m.box(B, -1.30, 1.30, y+.035, y+.22, z+.105, z+.14); m.box(B, -1.32, -1.30, y, y+.26, z-.17, z+.17)      # the posts, lying down
     [beam(m, B, (-.55+.02*i, .42+.075*(i % 2), -.27+.18*i), (.62, .42+.075*(i % 2), -.27+.18*i), .10, .07) for i in range(4)]; [m.box(D, .60, .72, .39+.075*(i % 2), .47+.075*(i % 2), -.33+.18*i, -.21+.18*i) for i in range(4)]       # the arms
     m.box(P('yellow'), -1.05, -.72, .39, .66, -.16, .16); m.drum(S, -.70, -.55, .50, 0, .07, 10); m.box(D, -1.08, -1.05, .45, .60, -.10, .10); [m.box(D, x, x+.025, .155, .47, -.36, .36) for x in (-.62, .82)]; out(m, 'postlift')
+def cradle():
+    m = Mesh(); R, D, S, Y = P('red'), P('dark'), P('steel'), P('yellow')
+    for z in (-.40, .40): m.box(R, -.50, .50, .53, .60, z-.035, z+.035); m.box(R, -.50, .50, .10, .16, z-.03, z+.03); beam(m, R, (-.46, .16, z), (.10, .53, z), .035, .035)
+    for x in (-.38, .30): m.box(R, x-.035, x+.035, .53, .59, -.40, .40); m.box(R, x-.03, x+.03, .10, .155, -.40, .40)
+    for x in (-.46, .46):
+        for z in (-.40, .40): m.box(R, x-.035, x+.035, .10, .53, z-.03, z+.03); wheelz(m, x, .055, z+(.0), .055, .022); m.box(S, x-.02, x+.02, .06, .11, z-.035, z+.035)
+    for x, z in ((-.42, .40), (-.42, -.40), (.40, .40), (.40, -.40)): m.box(D, x-.06, x+.06, .60, .62, z-.05, z+.05)
+    m.box(Y, -.12, .12, .545, .585, .435, .440); m.box(Y, -.12, .12, .545, .585, -.440, -.435); out(m, 'cradle')
 def puller():
     m = Mesh(); R, D, S, Y = P('red'), P('dark'), P('steel'), P('yellow')
     m.box(R, -.05, .75, .06, .13, -.05, .05); m.box(R, -.10, 0, .06, .13, -.38, .38); [wheelz(m, x, .055, z, .055, .02) for x, z in ((-.05, -.36), (-.05, .36), (.70, -.07), (.70, .07))]
@@ -51,6 +59,6 @@ def small():
     m = Mesh(); m.drum(P('dark'), 0, 1., 0, 0, .009, 6); m.sub = {'rigit_pl_dark': m.sub['rigit_pl_dark']}; m.write(os.path.join(sys.argv[1], 'rigit_wire.mesh'))
     h = Mesh(); h.box(P('yellow'), -.010, .010, -.05, .03, -.045, .045); h.box(P('dark'), -.016, .016, -.035, .015, -.055, .055); h.box(P('dark'), -.006, .006, .02, .05, -.008, .008); h.write(os.path.join(sys.argv[1], 'rigit_tool_wire.mesh'))
 if __name__ == '__main__':
-    generator(); light(); lift(); puller(); small()
+    generator(); light(); lift(); puller(); cradle(); small()
     # the hoist of the junk yard, in blue
     keep = build_crane.P; build_crane.P = lambda n: P({'red': 'blue', 'yellow': 'white'}.get(n, n)); w = Mesh.write; Mesh.write = lambda s, path: w(s, path.replace('rigit_crane', 'rigit_hoist')); build_crane.build(sys.argv[1]); Mesh.write = w; build_crane.P = keep

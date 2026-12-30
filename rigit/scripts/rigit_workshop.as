@@ -3,9 +3,9 @@
 //
 // Whether a generator runs or a light is wired up stands in the item's condition (1 = no, 0.9 = yes): so it is saved with it, and co-op tells the others without any more words.
 // A wired light belongs to the nearest generator in reach. Gas in a generator: Item.fuel, 0 to 1.
-const string GENNY = "generator", SPOTLIGHT = "spotlight", POSTLIFT = "postlift", MYHOIST = "shop_hoist", PULLER = "body_puller";
-const array<string> WORK_ID = {MYHOIST, POSTLIFT, GENNY, SPOTLIGHT, PULLER}, WORK_NAME = {"Engine hoist on wheels", "Two-post lift, 9,000 lb", "Generator, 2,500 watts", "Work light on a stand", "Body puller, hammers and dollies"}, WORK_SHORT = {"engine hoist", "two-post lift", "generator", "work light", "body puller"}, WORK_MESH = {"rigit_hoist.mesh", "rigit_postlift.mesh", "rigit_generator.mesh", "rigit_spotlight.mesh", "rigit_puller.mesh"};
-const array<int> WORK_COST = {320, 2400, 480, 65, 390}; const array<float> WORK_KG = {110, 260, 44, 8, 95}; const array<vector3> WORK_SIZE = {vector3(1.60f, 1.51f, 0.80f), vector3(2.62f, 0.66f, 0.80f), vector3(0.902f, 0.575f, 0.62f), vector3(0.549f, 1.521f, 0.585f), vector3(1.175f, 1.32f, 0.76f)};
+const string GENNY = "generator", SPOTLIGHT = "spotlight", POSTLIFT = "postlift", MYHOIST = "shop_hoist", PULLER = "body_puller", CRADLE = "cradle";
+const array<string> WORK_ID = {MYHOIST, POSTLIFT, GENNY, SPOTLIGHT, PULLER, CRADLE}, WORK_NAME = {"Engine hoist on wheels", "Two-post lift, 9,000 lb", "Generator, 2,500 watts", "Work light on a stand", "Body puller, hammers and dollies", "Subframe cradle on wheels"}, WORK_SHORT = {"engine hoist", "two-post lift", "generator", "work light", "body puller", "cradle"}, WORK_MESH = {"rigit_hoist.mesh", "rigit_postlift.mesh", "rigit_generator.mesh", "rigit_spotlight.mesh", "rigit_puller.mesh", "rigit_cradle.mesh"};
+const array<int> WORK_COST = {320, 2400, 480, 65, 390, 290}; const array<float> WORK_KG = {110, 260, 44, 8, 95, 48}; const array<vector3> WORK_SIZE = {vector3(1.60f, 1.51f, 0.80f), vector3(2.62f, 0.66f, 0.80f), vector3(0.902f, 0.575f, 0.62f), vector3(0.549f, 1.521f, 0.585f), vector3(1.175f, 1.32f, 0.76f), vector3(1.03f, 0.62f, 0.90f)};
 int workKind(string k) { return WORK_ID.find(k); }
 const float WIRE_MAX = 30.5f, GENNY_HOURS = 40.f * 60.f, GENNY_GAL = 3.f;      // 100 ft; seconds on a full tank; what goes in
 bool isOn(ItemClass@ a) { float c = info(a).cond; return c > 0.85f && c < 0.95f; }
@@ -37,6 +37,7 @@ class PostLift
         if (going == 0) return;
         run(l, going); playLoop(going > 0 ? "lift_up" : "lift_down", p(0.65f, 2.05f, 1.2f), 0.65f * clamp((now - since - 0.25f) / 0.45f, 0.f, 1.f)); hook -= dt;
         if (hook <= 0.f) { hook = 0.25f; for (uint i = 0; i < actors.length(); i++) if (!isLift(actors[i]) && flat(actors[i].getVehiclePosition(), at) < 5.f) actors[i].wakeUp(); if (going > 0 && h < TRAVEL * 0.6f) l.setHookGroupLocked(PAD_HOOK_GROUP, true); if (going < 0 && h < 0.24f + ride()) l.setHookGroupLocked(PAD_HOOK_GROUP, false); }
+        if (going < 0 && cradleStops(at)) { run(l, 0); say("It sits on the cradle"); }
         if ((going > 0 && h > TRAVEL - 0.015f) || (going < 0 && h < 0.012f)) run(l, 0);
     }
 }

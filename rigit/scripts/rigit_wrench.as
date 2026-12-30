@@ -65,7 +65,7 @@ const vector3 STAND_AT(0.70f, 0.86f, 0.40f), BELL(0.36f, 0.60f, 0.f);         //
 /// Show on a loose engine, or on a stand, what is bolted to it
 void dressItem(ItemClass@ a)
 {
-    Item@ it = info(a); a.detachAll(); if (@it.eng == null || !it.eng.has(S_ENGINE)) return;
+    Item@ it = info(a); a.detachAll(); if (it.kind == CRADLE) { if (@it.eng != null) dressCradle(a, it.eng); return; } if (@it.eng == null || !it.eng.has(S_ENGINE)) return;
     bool stand = it.kind == "engine_stand"; vector3 zero = stand ? BELL - STAND_AT : KE_LO[kindOf(it.eng.kind[S_ENGINE])];
     for (uint s = 0; s < NS; s++) if (it.eng.has(s) && int(s) != S_CAMS && int(s) != S_AIRF && (stand || int(s) != S_ENGINE)) a.attach("rigit_item_" + it.eng.kind[s] + ".mesh", KE_LO[kindOf(it.eng.kind[s])] - zero);
 }
@@ -78,7 +78,7 @@ Rig@ unpackEngine(string p)
 {
     Rig e; array<string>@ a = p.split(";");
     for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; if (f[0] == "km") { e.eKm = parseFloat(f[1]); continue; } array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); g[0] = newName(g[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
-    if (!e.has(S_ENGINE)) return null; e.loose = true; if (kumoPart(e.kind[S_ENGINE])) e.frame = KUMO; if (p.findFirst("cams=") < 0) fillSmall(e); return @e;
+    e.loose = true; if (e.has(S_SUBF)) e.frame = KUMO; else if (!e.has(S_ENGINE)) return null; else if (kumoPart(e.kind[S_ENGINE])) e.frame = KUMO; if (p.findFirst("cams=") < 0) fillSmall(e); return @e;
 }
 /// What an engine and everything on it is worth
 float engineCost(Rig@ e) { float v = 0.f; for (uint s = 0; s < NS; s++) if (e.has(s)) v += kindCost(e.kind[s]) * e.cond[s]; return v; }
@@ -95,11 +95,11 @@ float topOver(Rig@ e)
 float overStand(ItemClass@ a)
 {
     string k = info(a).kind; if (!isEngine(k)) return 0.f; int i = kindOf(k);
-    for (uint n = 0; n < things.length(); n++) if (isStand(things[n]) && @info(things[n]).eng == null && flat(things[n].getPosition(), a.getPosition()) < 1.7f) return STAND_AT.y + KE_LO[i].y + KE_SIZE[i].y * 0.5f - BELL.y;
+    for (uint n = 0; n < things.length(); n++) if (isStand(things[n]) && !isCradle(things[n]) && @info(things[n]).eng == null && flat(things[n].getPosition(), a.getPosition()) < 1.7f) return STAND_AT.y + KE_LO[i].y + KE_SIZE[i].y * 0.5f - BELL.y;
     return 0.f;
 }
-bool isStand(ItemClass@ a) { return a.getKind() == "engine_stand"; }
-bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack" || k == CRANE || k == MYHOIST || k == POSTLIFT || k == GENNY || k == PULLER; }      // too heavy to carry, but it has wheels
+bool isStand(ItemClass@ a) { return a.getKind() == "engine_stand" || a.getKind() == CRADLE; }
+bool isRolled(string k) { return k == "engine_stand" || k == "floor_jack" || k == CRANE || k == MYHOIST || k == POSTLIFT || k == GENNY || k == PULLER || k == CRADLE; }      // too heavy to carry, but it has wheels
 float standYaw = 0.f;
 /// Pushed along in front of you, mast towards you
 void rollStand(ItemClass@ a)
@@ -139,7 +139,7 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         if (stHooked) { ok = false; if (@list == null) return false; list.insertLast(Need("Unhook it", false)); }
         if (stRuns) { ok = false; if (@list == null) return false; list.insertLast(Need("Turn the engine off", false)); }
         if (heavyKind(heavy) && !stGarage) { ok = false; if (@list == null) return false; list.insertLast(Need(yardRig(r) ? "Roll the yard's hoist up to it" : "Bring it to a garage of yours, or roll a hoist up to it", false)); }
-        if (slReach(r, s) != 0) { bool up = slReach(r, s) == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || slReach(r, s) != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 100) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
+        if (slReach(r, s) != 0 && s != S_SUBF) { bool up = slReach(r, s) == 1 ? stUnder == "" : stAir[cornerOf(s)]; if (!up) { ok = false; if (@list == null) return false; } if (@list != null) list.insertLast(Need(up || slReach(r, s) != 1 ? "Truck raised" : stUnder, up)); if (creep && kindOf(heavy) >= 0 && KD_KG[kindOf(heavy)] > 100) { ok = false; if (@list == null) return false; list.insertLast(Need("On the lift: too heavy lying down", false)); } }
     }
     if (!off) for (uint i = 0; i < slOn(r, s).length(); i++) { int n = slOn(r, s)[i]; bool there = r.has(n); if (!there) { ok = false; if (@list == null) return false; list.insertLast(Need(slTitle(r, n) + " on", false, n)); } }
     for (uint i = 0; i < slOff(r, s).length(); i++)
@@ -153,11 +153,12 @@ bool allClear(Rig@ r, BeamClass@ t, int s, string k, array<Need@>@ list = null)
         }
         else
         {
-            if (@t == null && SL_RIDEI[n] != S_ENGINE) continue; done = !r.has(n) || wentAlong(r, n);
+            if (@t == null && SL_RIDEI[n] != S_ENGINE && !(r.has(S_SUBF) && dropSlot(n))) continue; done = !r.has(n) || wentAlong(r, n);
             if (@list != null && (!done || (placeHere(r, n) && !slOpt(r, n)))) list.insertLast(Need(slTitle(r, n) + " off", done, n));
         }
         if (!done) { ok = false; if (@list == null) return false; }
     }
+    if (s == S_SUBF && off && @t != null && !dropNeeds(r, t, list)) { ok = false; if (@list == null) return false; }
     string q = !off && !suitsMotor(r.kind[S_ENGINE], k) ? "it doesn't fit the " + lower(kindTitle(r.kind[S_ENGINE])) : ""; if (q == "" && @t != null) q = off ? offProblem(r, t, s) : onProblem(r, t, s, k);
     if (q != "") { ok = false; if (@list != null) { int f = int(q.length()) - 6; if (f > 0 && q.substr(f) == " first") q = q.substr(0, f); list.insertLast(Need(upper1(q), false)); } }
     return ok;
@@ -172,7 +173,7 @@ class Host
     void place()
     {
         if (@t != null) { frameOf(t, o, x, y, z); return; }
-        quaternion q = on.getRotation(); x = q * vector3(1, 0, 0); y = q * vector3(0, 1, 0); z = q * vector3(0, 0, 1); vector3 c = STAND_AT - on.getHalfSize() - BELL; o = on.getPosition() + x * c.x + y * c.y + z * c.z;
+        quaternion q = on.getRotation(); x = q * vector3(1, 0, 0); y = q * vector3(0, 1, 0); z = q * vector3(0, 0, 1); vector3 c = (isCradle(on) ? vector3(0, 0, 0) - CRADLE_ZERO : STAND_AT - BELL) - on.getHalfSize(); o = on.getPosition() + x * c.x + y * c.y + z * c.z;
     }
     vector3 world(vector3 l) { return o + x * l.x + y * l.y + z * l.z; }
     vector3 local(vector3 p) { vector3 d = p - o; return vector3(d.dotProduct(x), d.dotProduct(y), d.dotProduct(z)); }
@@ -197,7 +198,7 @@ void boxOf(Rig@ r, int s, string k, vector3 &out lo, vector3 &out hi)
         int c = cornerOf(s); vector3 m = stCorner[c], w = S_WHEEL.find(s) >= 0 ? vector3(wheelR(k), wheelR(k), 0.13f) : S_PADS.find(s) >= 0 ? vector3(0.09f, 0.11f, 0.06f) : vector3(0.17f, 0.17f, 0.08f);
         if (S_WHEEL.find(s) < 0) m.z -= (c % 2 == 0 ? -1.f : 1.f) * (S_PADS.find(s) >= 0 ? 0.02f : 0.10f); lo = m - w; hi = m + w; return;
     }
-    int i = kindOf(k); if (r.loose) { lo = KE_LO[i]; hi = lo + KE_SIZE[i]; return; } lo = KD_LO[i]; hi = lo + KD_SIZE[i]; bool ku = isKumo(r); if (ku) kumoBox(r, s, lo, hi);
+    int i = kindOf(k); if (r.loose && r.has(S_SUBF)) { kumoBox(r, s, lo, hi); return; } if (r.loose) { lo = KE_LO[i]; hi = lo + KE_SIZE[i]; return; } lo = KD_LO[i]; hi = lo + KD_SIZE[i]; bool ku = isKumo(r); if (ku) kumoBox(r, s, lo, hi);
     if (!ku && behindSeat(s)) { vector3 d = placeOf(r.kind[S_CAB], s); lo += d; hi += d; }                // the same seat stands somewhere else in each body
     string side = SL_ID[s].substr(SL_ID[s].length() - 2); if (!ku && KD_FIT[i].length() > 1 && (side == "_R" || side == "FR" || side == "RR")) { float a = -hi.z; hi.z = -lo.z; lo.z = a; }
     if (slTail(r, s)) { lo.x += r.tail(); hi.x += r.tail(); }
@@ -222,8 +223,8 @@ void scanSpots(BeamClass@ t)
     if (@t != null && hasFrame(t)) { Host h; @h.r = rigOf(t); @h.t = t; h.place(); vector3 l = h.local(pos); if (l.x > -4.5f && l.x < h.r.tail() + 3.5f && abs(l.z) < 4.5f) { lookAtTruck(h.r, t); hosts.insertLast(h); truckSpots(h, k, held, wrench); } }
     for (uint i = 0; i < things.length(); i++) if (isStand(things[i]) && things[i].getId() != carryId && flat(things[i].getPosition(), pos) < SEE + 1.f)
     {
-        Host h; @h.on = things[i]; @h.r = info(things[i]).eng; h.place(); hosts.insertLast(h); if (@h.r == null) { if (part && isEngine(k)) addSpot(h, S_ENGINE, k, held); continue; }
-        for (uint s = 0; s < NS; s++) if (wrench ? (int(s) == S_ENGINE || rides(s)) : rides(s) && !h.r.has(s) && fitsSlot(k, s) && ofMake(h.r, kindOf(k))) addSpot(h, s, k, held);
+        Host h; @h.on = things[i]; @h.r = info(things[i]).eng; h.place(); hosts.insertLast(h); if (@h.r == null) { if (part && isEngine(k) && !isCradle(things[i])) addSpot(h, S_ENGINE, k, held); continue; }
+        for (uint s = 0; s < NS; s++) if (wrench ? (int(s) == S_ENGINE || rides(s) || h.r.has(S_SUBF) && dropSlot(s) && h.r.has(s)) : (rides(s) || h.r.has(S_SUBF) && dropSlot(s)) && !h.r.has(s) && fitsSlot(k, s) && ofMake(h.r, kindOf(k))) addSpot(h, s, k, held);
     }
 }
 void addSpot(Host@ h, int s, string k, ItemClass@ held)
@@ -373,18 +374,19 @@ bool wrenchAction(BeamClass@ t, string id)
 }
 void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
 {
+    if (s == S_SUBF && @t != null) { dropIt(r, t); return; }
     string k = r.kind[s], name = partName(r, s); bool heavy = heavyKind(k); vector3 at = heavy && @aim != null ? aim.h.world((aim.lo + aim.hi) * 0.5f) : pickPos;
     ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), @t != null ? truckYaw(t) - (isKumo(r) && (s == S_ENGINE || rides(s)) ? 90.f : 0.f) : 0.f, r.cond[s]); if (@a == null) return;
     Item@ it = info(a); paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); lvDressItem(a, r.deco[s]); r.deco[s] = ""; if (s == S_TANK && @t != null) { it.fuel = fuelIn(t); setFuel(t, 0.f); } if (S_WHEEL.find(s) >= 0) it.fuel = r.psi[S_WHEEL.find(s)];
     if (s == S_ENGINE) { Rig e; e.loose = true; e.frame = isKumo(r) ? KUMO : 1; moveOver(r, e, s); @it.eng = e; dressItem(a); if (@t != null) { r.oil = r.water = 0.f; r.oilLife = 1.f; } } else r.kind[s] = "";
     if (s == S_TRANS && @t != null) { r.fluid = 0.f; it.fuel = r.clutch; }                      // the clutch goes along with it
-    if (@t != null) refit(r); else { if (s == S_ENGINE) @info(stand).eng = null; dressItem(stand); }
+    if (@t != null) refit(r); else { if (s == S_ENGINE && !isCradle(stand)) @info(stand).eng = null; dressItem(stand); }
     yardOff(r, a); game.log("[RigIt] off: " + k); play("part_off", at); if (heavy) play("drop_metal", at, 0.5f); carryId = a.getId();
     if (heavy) { hoistAt = at; if (!hoistAbove(pos, true) && !hoistAbove(at, true)) theCrane.hook(a); if (@stand != null) { vector3 x = stand.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; } else hoistYaw = truckYaw(t) - (isKumo(r) && s == S_ENGINE ? 90.f : 0.f); say("The " + name + " is on the hoist. Walk it where you want it"); } else if (!yardRig(r)) say(upper1(name) + " off");
 }
 void putOn(Rig@ r, BeamClass@ t, ItemClass@ stand, int s, ItemClass@ a)
 {
-    Item@ it = info(a); string k = it.kind; float fuel = it.fuel; bool mount = @stand != null && s == S_ENGINE;
+    Item@ it = info(a); string k = it.kind; float fuel = it.fuel; bool mount = @stand != null && s == S_ENGINE && !isCradle(stand);
     Rig@ e = it.eng; if (s == S_ENGINE && @e == null) @e = bareEngine(k, it.cond);
     if (mount) { @info(stand).eng = e; @r = e; }
     else if (s == S_ENGINE) { moveOver(e, r, s); r.oil = r.water = 0.f; r.oilLife = 1.f; }

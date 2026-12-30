@@ -45,6 +45,7 @@ void RoR::RegisterLooseItem(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("ItemClass", "void setMaterial(int part, const string &in name, const string &in group)", asMETHOD(LooseItem, setMaterial), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void setVisible(bool)", asMETHOD(LooseItem, setVisible), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void attach(const string &in mesh, vector3 at)", asMETHOD(LooseItem, attach), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("ItemClass", "void attachTurned(const string &in mesh, vector3 at, float yaw, vector3 scale)", asMETHOD(LooseItem, attachTurned), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void attachScaled(const string &in mesh, vector3 at, vector3 scale)", asMETHOD(LooseItem, attachScaled), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("ItemClass", "void detachAll()", asMETHOD(LooseItem, detachAll), asCALL_THISCALL); ROR_ASSERT(r >= 0);
 }

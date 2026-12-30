@@ -255,6 +255,7 @@ float Actor::getBent(int third)
         const float x = (ar_nodes_spawn_offsets[b.p1->pos].x + ar_nodes_spawn_offsets[b.p2->pos].x) * 0.5f; if (Math::Clamp((int)((x - lo) / std::max(0.1f, hi - lo) * 3.f), 0, 2) != third) continue;
         all++; if (b.bm_broken) bent += 1.f; else bent += Math::Clamp((std::abs(b.L / b.refL - 1.f) - 0.004f) / 0.03f, 0.f, 1.f);
     }
+    if (std::getenv("RIGIT_BENT")) { float dev = 0.f, load = 0.f; int nn = 0; for (int i = 0; i < ar_num_beams; i++) { const beam_t& b = ar_beams[i]; if (b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.bm_inter_actor || b.refL < .02f) continue; nn++; dev = std::max(dev, std::abs(b.L / b.refL - 1.f)); load = std::max(load, std::abs(b.stress) / std::max(1.f, b.default_beam_deform)); } LOG("[RigIt|Bent] third " + TOSTRING(third) + " beams " + TOSTRING(all) + " of " + TOSTRING(nn) + " worst " + TOSTRING(dev) + " load " + TOSTRING(load)); }
     return all > 0 ? bent / all : 0.f;
 }
 

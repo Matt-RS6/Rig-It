@@ -1,6 +1,6 @@
 // Rig It: the parts computer, the paint shelf, the wash bucket. Included by rigit_game.as.
 
-array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "tire", "tire_wide", "tire_33", "tire_35", "air_gauge", "patch", "compressor", "drain_pan", "floor_jack", "jack_stand", "creeper", "straps", "radio", "engine_stand", "wheel_k", "wheel_ka", "tire_k", "tire_ka", "shop_hoist", "postlift", "generator", "spotlight", "body_puller"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 85, 125, 135, 180, 12, 8, 120, 18, 135, 28, 42, 22, 35, 160, 130, 230, 78, 78, 320, 2400, 480, 65, 390};
+array<string> SUPPLY = {"pads", "wheel", "wheel_wide", "wheel_33", "wheel_35", "gascan", "oil", "coolant", "atf", "clutch_kit", "tire", "tire_wide", "tire_33", "tire_35", "air_gauge", "patch", "compressor", "drain_pan", "floor_jack", "jack_stand", "creeper", "straps", "radio", "engine_stand", "wheel_k", "wheel_ka", "tire_k", "tire_ka", "shop_hoist", "postlift", "generator", "spotlight", "body_puller", "cradle"}; array<int> SUPPLY_COST = {45, 140, 230, 240, 320, 40, 18, 14, 22, 190, 85, 125, 135, 180, 12, 8, 120, 18, 135, 28, 42, 22, 35, 160, 130, 230, 78, 78, 320, 2400, 480, 65, 390, 290};
 
 array<string> PAINT_NAME = {"Barn red", "Signal orange", "Mustard", "Forest green", "Sky blue", "Midnight blue", "Plum", "Chocolate", "Bone white", "Gunmetal", "Black", "Seafoam"};
 array<color>  PAINT_COL  = {color(.62f,.10f,.09f,1), color(.90f,.36f,.06f,1), color(.84f,.62f,.10f,1), color(.09f,.30f,.15f,1), color(.30f,.55f,.78f,1), color(.07f,.12f,.32f,1),
@@ -51,8 +51,8 @@ void toShelf(ItemClass@ a)
     a.carryTo(garagePoint(-3.4f, 4.4f, h.y + 0.02f), yawQ(gYaw));       // rack full: in front of it
 }
 
-float sellValue(Item@ it) { if (it.kind == "engine_stand" && @it.eng != null) return 0.f; if (@it.eng != null) return engineCost(it.eng) * 0.45f; int c = kindCost(it.kind); return it.kind == "gascan" ? 10.f : float(c) * 0.45f * it.cond; }
-bool onFloor(string k) { return heavyKind(k) || k == "engine_stand" || k == MYHOIST || k == POSTLIFT || k == GENNY || k == SPOTLIGHT || k == PULLER; }                     // too big for the rack
+float sellValue(Item@ it) { if ((it.kind == "engine_stand" || it.kind == CRADLE) && @it.eng != null) return 0.f; if (@it.eng != null) return engineCost(it.eng) * 0.45f; int c = kindCost(it.kind); return it.kind == "gascan" ? 10.f : float(c) * 0.45f * it.cond; }
+bool onFloor(string k) { return heavyKind(k) || k == "engine_stand" || k == MYHOIST || k == POSTLIFT || k == GENNY || k == SPOTLIGHT || k == PULLER || k == CRADLE; }                     // too big for the rack
 void offerShop()
 {
     if (!shopMine() || flat(pos, gLift) > 24.f) return;

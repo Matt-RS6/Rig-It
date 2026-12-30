@@ -74,7 +74,7 @@ def clear(objs):
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 290, 193, 7
 PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand', 'floor_jack', 'jack_stand', 'creeper', 'straps')                       # items that aren't truck parts
-WORK = {'shop_hoist': 'hoist', 'postlift': 'postlift', 'generator': 'generator', 'spotlight': 'spotlight', 'body_puller': 'puller'}      # tools/build_tools.py
+WORK = {'shop_hoist': 'hoist', 'postlift': 'postlift', 'generator': 'generator', 'spotlight': 'spotlight', 'body_puller': 'puller', 'cradle': 'cradle'}      # tools/build_tools.py
 ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan', 'radio', *WORK]; SHEET = max(4096, math.ceil(math.ceil(len(ids)/COLS)*CH/128)*128); assert SHEET <= 8192, 'picture sheet is full'
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)

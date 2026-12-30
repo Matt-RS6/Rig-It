@@ -209,7 +209,8 @@ void LooseItem::setDecals(std::vector<DecalQuad> const& quads, Vector3 to_truck,
 }
 
 void LooseItem::attach(std::string const& mesh, Vector3 at) { this->attachScaled(mesh, at, Vector3::UNIT_SCALE); }
-void LooseItem::attachScaled(std::string const& mesh, Vector3 at, Vector3 scale)
+void LooseItem::attachScaled(std::string const& mesh, Vector3 at, Vector3 scale) { this->attachTurned(mesh, at, 0.f, scale); }
+void LooseItem::attachTurned(std::string const& mesh, Vector3 at, float yaw, Vector3 scale)
 {
     if (!m_entity || !m_node) return;
     try
@@ -217,7 +218,7 @@ void LooseItem::attachScaled(std::string const& mesh, Vector3 at, Vector3 scale)
         SceneManager* sm = m_entity->_getManager(); static int serial = 0;
         Entity* e = sm->createEntity("rigit_loose_" + TOSTRING(m_id) + "_x" + TOSTRING(serial++), mesh, ITEM_RG);
         e->setRenderingDistance(300.f); e->setVisibilityFlags(NEAR_SHADOW);
-        SceneNode* hung = static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at); hung->setScale(scale); hung->attachObject(e);
+        SceneNode* hung = static_cast<SceneNode*>(m_entity->getParentSceneNode())->createChildSceneNode(at); hung->setScale(scale); if (yaw != 0.f) hung->setOrientation(Quaternion(Degree(yaw), Vector3::UNIT_Y)); hung->attachObject(e);
         m_extra.push_back(e);
         if (m_dirt >= 0.f) RigItPaintEntity(e, MaterialManager::getSingleton().getByName("rigit_item_palette", ITEM_RG), "i", m_paint[0], m_paint[1], m_dirt);
     }

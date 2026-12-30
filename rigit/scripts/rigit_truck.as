@@ -30,7 +30,7 @@ void initParts()
     S_CAB = slotOf("cab"); S_SEAT = slotOf("seat"); S_HOOD = slotOf("hood"); S_BED = slotOf("bed"); S_TAILGATE = slotOf("tailgate"); S_ENGINE = slotOf("engine"); S_RADIATOR = slotOf("radiator"); S_BATTERY = slotOf("battery"); S_TANK = slotOf("fuel_tank"); S_TRANS = slotOf("trans"); S_SHAFT = slotOf("driveshaft"); S_DIFF = slotOf("diff"); S_AXLE = slotOf("axle"); S_DOOR_L = slotOf("door_FL"); S_DOOR_R = slotOf("door_FR");
     initMotor(); initKumo(); initSmall();
     S_LIFT = slotOf("lift"); for (int i = 0; i < 4; i++) { S_FLARE.insertLast(slotOf("flare_" + CORNER[i])); S_WHEEL.insertLast(slotOf("wheel_" + CORNER[i])); S_BRAKE.insertLast(slotOf("brake_" + CORNER[i])); S_PADS.insertLast(slotOf("pads_" + CORNER[i])); }
-    initInside(); initPanels();
+    initInside(); initPanels(); initDrop();
     SL_OFFI.resize(NS); SL_ONI.resize(NS); KU_OFFI.resize(NS); KU_ONI.resize(NS); KD_FIT.resize(KD_ID.length()); KD_BEDSIZE.resize(KD_ID.length());
     for (uint i = 0; i < NS; i++)
     {
@@ -58,7 +58,7 @@ class Rig
     float oil = -1.f, oilLife = 1.f, water = -1.f, fluid = -1.f, clutch = 1.f, cap = -1.f, tWater = -1.f, tOil = 20.f, tTrans = 20.f; bool wet = true;      // litres (-1 = full; fluid is the transmission's), 0..1 of its life, and temperatures; see rigit_engine.as
     // deco: the livery each part was given, see rigit_livery.as
     array<float> psi = {PSI_GOOD, PSI_GOOD, PSI_GOOD, PSI_GOOD};                                                                                 // air in the tires, by corner; see rigit_tires.as
-    array<float> adj(6, 0.f);                                                                                                               // what is set on it, see rigit_tune.as
+    array<float> adj(7, 0.f);                                                                                                               // what is set on it, see rigit_tune.as
     array<string> kind, deco; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
     array<float> gap(PN_N, 0.f), gapTo(PN_N, 0.f);                                                                                              // how far hood, hatch and so on are open, 0..1; see rigit_panels.as
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); deco.resize(NS); wipe(); }
@@ -169,7 +169,7 @@ string startProblem(Rig@ r)
     if (!r.has(S_BATTERY)) return "No battery";
     if (!r.has(S_TANK)) return "No fuel tank";
     if (!r.has(S_TRANS)) return "No transmission";
-    m = steerProblem(r); if (m != "") return m;
+    m = steerProblem(r); if (m == "") m = apartStart(r); if (m == "") m = apartSteer(r); if (m == "") m = apartDrive(r); if (m != "") return m;
     if (isKumo(r)) { m = kumoProblem(r); if (m != "") return m; }
     else if (!r.has(S_SHAFT)) return "No driveshaft";
     if (!isKumo(r) && (!r.has(S_AXLE) || !r.has(S_DIFF))) return "No differential";
@@ -302,6 +302,7 @@ string offProblem(Rig@ r, BeamClass@ t, int s)
 /// Anything else that keeps part k from going on here, "" if nothing does
 string onProblem(Rig@ r, BeamClass@ t, int s, string k)
 {
+    if (isKumo(r) && !r.has(S_SUBF) && dropSlot(s)) return "the subframe goes in first"; if (isKumo(r) && (s == S_BRAKE[0] && undone(r, 1) || s == S_BRAKE[1] && undone(r, 0))) return "bolt the strut to the knuckle first";
     if (behindSeat(s)) { string w = insideProblem(r, t, s, k); if (w != "") return w; } else if (SL_INSIDE[s]) { string w = wayIn(r, t, s); if (w != "") return w; }
     string q = bodyOn(r, s, k); if (q != "") return q;       // cab, bed, doors, fenders and wheels that go together
     return suitsMotor(r.kind[S_ENGINE], k) ? "" : "it doesn't fit the " + lower(kindTitle(r.kind[S_ENGINE]));

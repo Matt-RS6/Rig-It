@@ -52,6 +52,7 @@ bool updateLift(float dt)
             if (liftGoing > 0 && h < TRAVEL * 0.6f) l.setHookGroupLocked(PAD_HOOK_GROUP, true);
             if (liftGoing < 0 && h < 0.24f + rideOnLift()) l.setHookGroupLocked(PAD_HOOK_GROUP, false);
         }
+        if (liftGoing < 0 && cradleStops(gLift)) { runLift(l, 0); say("It sits on the cradle"); }
         if ((liftGoing > 0 && h > TRAVEL - 0.015f) || (liftGoing < 0 && h < 0.012f)) runLift(l, 0);
     }
     bool q = inputs.isKeyDown(KC_Q); bool qEdge = q && !qDown; qDown = q;

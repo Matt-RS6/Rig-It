@@ -230,7 +230,7 @@ class CoOp : Feature
     /// Wear, paint, and what is bolted to an engine or hangs on an engine stand
     void dressAs(ItemClass@ a, array<string>@ f, uint at)
     {
-        Item@ it = info(a); it.cond = parseFloat(f[at + 1]); bool stand = f[at] == "engine_stand"; if (stand || isEngine(f[at])) { bool none = f[at + 3] == "" || f[at + 3] == "none"; if (!none) @it.eng = unpackEngine(f[at + 3]); else if (stand) @it.eng = null; dressItem(a); }
+        Item@ it = info(a); it.cond = parseFloat(f[at + 1]); bool stand = f[at] == "engine_stand" || f[at] == CRADLE; if (stand || isEngine(f[at])) { bool none = f[at + 3] == "" || f[at + 3] == "none"; if (!none) @it.eng = unpackEngine(f[at + 3]); else if (stand) @it.eng = null; dressItem(a); }
         array<string>@ l = f[at + 2].split("|"); if (l.length() >= 4) { if (kindOf(f[at]) >= 0 || isRim(f[at]) || isTire(f[at])) paintItem(a, unColor(l[0]), unColor(l[1]), parseFloat(l[2])); it.fuel = parseFloat(l[3]); } if (f[at + 4] != "") lvDressItem(a, f[at + 4]);
     }
     /// f: kind, cond, look (3 bars inside), engine, livery, place on the seat, straps, beginning at `at`
@@ -368,7 +368,7 @@ class CoOp : Feature
         else if (k == "d") { if (@c == null) return; for (uint i = 0; i < its.length(); i++) if (its[i] is c) { if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); lose(i); break; } }
         else if ((k == "n" || k == "x") && f.length() >= 12)
         {
-            vector3 p = unSpot(f[3]); quaternion turn; if (f[2].substr(0, 1) == "T") { vector3 w; if (carPlace(parseInt(f[2].substr(1)), p, w, turn)) p = w; } ItemClass@ old = @c == null ? null : itemById(c.id); if (@old != null && k == "x" && info(old).kind == f[5] && (f[5] == "engine_stand" || isEngine(f[5]))) { dressAs(old, f, 5); c.txt = itemText(old); return; } if (@c != null) { byId.delete("" + c.id); if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); c.id = build(f, 5, p); byId.set("" + c.id, @c); } else { @c = CoItem(); c.uid = f[1]; c.id = build(f, 5, p); if (c.id < 0) return; keep(c); }
+            vector3 p = unSpot(f[3]); quaternion turn; if (f[2].substr(0, 1) == "T") { vector3 w; if (carPlace(parseInt(f[2].substr(1)), p, w, turn)) p = w; } ItemClass@ old = @c == null ? null : itemById(c.id); if (@old != null && k == "x" && info(old).kind == f[5] && (f[5] == "engine_stand" || f[5] == CRADLE || isEngine(f[5]))) { dressAs(old, f, 5); c.txt = itemText(old); return; } if (@c != null) { byId.delete("" + c.id); if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); c.id = build(f, 5, p); byId.set("" + c.id, @c); } else { @c = CoItem(); c.uid = f[1]; c.id = build(f, 5, p); if (c.id < 0) return; keep(c); }
             put(c, f, 2); ItemClass@ a = itemById(c.id); if (@a != null) c.txt = itemText(a);
         }
         else if (k == "r" && f.length() >= 4)

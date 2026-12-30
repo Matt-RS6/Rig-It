@@ -56,7 +56,7 @@ nd('fr_HF', -.82, .36, 0, 6); [s.beam('fr_HF', f'fr_{k}{sd}{v}', 'mount') for k 
 s.contact += [f'fr_{k}{sd}d' for k, *_ in ST for sd in 'RL']+['fr_HT','fr_HF']; s.lock[8] = ['fr_HF','fr_HT']; s.lock[7] = ['fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld']
 TUB = [f'fr_{k}{sd}{v}' for k, *_ in ST for sd in 'RL' for v in 'ud']; FRONT = [q for q in TUB if q[3:5] in ('A0','A1','A2')]; BACK = [q for q in TUB if q[3] == 'B']
 UNDER = FRONT+[f'fr_{k}{sd}' for k in ('LF','LR','RK') for sd in 'RL']
-s.body('subframe', UNDER); s.body('subframe_rear', BACK+['ax_DB']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
+section('subframe').body('subframe', UNDER); s.body('subframe_rear', BACK+['ax_DB']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
 
 # ---------------------------------------------------------------- running gear
 def travel(a, b, up, down): d = math.dist(a, b); return f'{up/d:.3f}, {down/d:.3f}'
@@ -75,7 +75,8 @@ for sd, g in SIDE:
     p = H[f'h{sd}_SA']; a, b = math.dist(p, P[f'fr_LF{sd}']), math.dist(p, P[f'fr_LR{sd}'])
     s.contact += [f'h{sd}_AO', f'h{sd}_BL']; UP = [f'h{sd}_{k}' for k in ('BL','BU','AI','AO','SA','SF')]
     s.body('arm_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL']); s.body('knuckle_'+sd, UP); section(f'hub_{sd}&rack').body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'])
-    section(f'coil_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'h{sd}_BU', f'h{sd}_AI', f'h{sd}_SA']); section(f'brake_F{sd}').body('brake_F'+sd, UP)
+    section(f'coil_{sd}&hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'h{sd}_BU', f'h{sd}_AI', f'h{sd}_SA']); section(f'coil_{sd}&!hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u', f'fr_A2{sd}d'])      # the subframe is out: the strut hangs in its tower
+    section(f'brake_F{sd}').body('brake_F'+sd, UP)
     section(f'cv_{sd}&trans').body('cv_'+sd, UP+['tr_L','tr_R','tr_T','tr_K'])
     if T_("NOFW", 0) == 0: tyre('wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_A3{sd}d', T_('KDRV', 1), T_('KGF', .74))
     # behind: every side on its own
