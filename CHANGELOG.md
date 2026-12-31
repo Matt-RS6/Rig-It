@@ -1,3 +1,8 @@
+## 0.6.4 (hotfix)
+
+### Fixed
+- Sweeping up a spill no longer leaves the sound of the brush running forever. The same went for a fish on the hook, painting a wall, hooking something onto the crane, helping somebody out of gas, and horns at an accident
+
 ## 0.6.3 (hotfix)
 
 ### Dealers

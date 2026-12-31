@@ -181,7 +181,7 @@ void pickUp(ItemClass@ a)
 {
     if (heavyKind(info(a).kind))
     {
-        if (!hoistAbove(a.getPosition(), true) && theCrane.near_(a)) { carryId = a.getId(); hoistAt = a.getPosition(); theCrane.hook(a); play("pick", pos); play("ratchet", hoistAt, 0.5f); return; }
+        if (!hoistAbove(a.getPosition(), true) && theCrane.near_(a)) { carryId = a.getId(); hoistAt = a.getPosition(); theCrane.hook(a); play("pick", pos); playFor("ratchet", 1.2f, hoistAt, 0.5f); return; }
         if (!hoistAbove(a.getPosition(), true)) { if (story) moveHeavy(a); else bad("Too heavy to carry. It takes the garage hoist"); return; }
         hoistAt = a.getPosition(); vector3 x = a.getRotation() * vector3(1, 0, 0); hoistYaw = atan2(-x.z, x.x) * 57.29578f; say("On the hoist");
     }

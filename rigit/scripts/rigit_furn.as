@@ -100,7 +100,7 @@ void dropCover(bool back) { if (cover != "" && back) closet.insertLast("cv " + c
 void putCover()
 {
     int k = CV.find(cover), part = game.roomPartAt(nestRoom, pos); if (k < 0 || part < 0 || @nest == null) return; int at = -1; for (uint i = 0; i < nest.c.length(); i++) if (nest.c[i].part == part) at = i; if (at < 0) { Cover c; c.part = part; nest.c.insertLast(c); at = int(nest.c.length()) - 1; }
-    if (CV_FLOOR[k] == 1) nest.c[at].under = cover; else nest.c[at].wall = cover; string n = lower(CV_NAME[k]); cover = ""; game.setRoomCovers(nestRoom, coverText(nest)); play("spray", pos, 0.4f); good(upper1(n) + ". Looks like a different room"); saveSoon();
+    if (CV_FLOOR[k] == 1) nest.c[at].under = cover; else nest.c[at].wall = cover; string n = lower(CV_NAME[k]); cover = ""; game.setRoomCovers(nestRoom, coverText(nest)); playFor("spray", 1.8f, pos, 0.4f); good(upper1(n) + ". Looks like a different room"); saveSoon();
 }
 string coverDeed(int k) { string n = CV_NAME[k]; return CV_FLOOR[k] == 1 ? "Lay the " + lower(n) + " in this room" : n.findFirst("paint") >= 0 ? "Paint this room: " + lower(n.substr(0, n.length() - 6)) : n.findFirst("paper") >= 0 ? "Put up the " + lower(n) : "Cover the walls: " + lower(n); }
 
