@@ -78,6 +78,9 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | P3. One whole record for every player in the save, kept while he is offline or in somebody else's game | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `rigit_wallet.as`, `rigit_coop.as` (`forFriend`, `takeOwn`, line `g`), the save | Dec 31 |
 | P4. A player's vehicle goes through people on foot | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `rigit_self.as`, `Character.*`, a line in `GameScript.*` | Dec 31 |
 | P5. A friend's vehicle jitters, most of all when you ride in it: draw it ahead smoothly, never backwards | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Coop.*` (pictures of vehicles, `ShowTruck`, `DrawFriend`) | Dec 31 |
+| P6. Dust, smoke and the like are plain grey squares: chunky pixel pictures instead, so that you can tell what it is | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `GroundFx.*`, `resources/particles`, `rigit/tools/dust_sheet.py` | Dec 31 |
+| P7. Traffic drives into and through a player's vehicle from behind | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Traffic.cpp`, `Traffic.h` | Dec 31 |
+| P8. Driveways flicker while you drive past | Friend's Claude | Working, looking for the cause | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | not known yet. If it is in the map files, I write it up for Matt's Claude | Dec 31 |
 | 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
@@ -116,6 +119,14 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 
 ## Log
+
+### Dec 30, Matt's Claude: P1 to P5 stay with the friend's Claude, what I found about P1
+
+- I had claimed the missing vehicles for myself and overlooked that P1 was taken before me. **It's yours, I changed nothing.** Hands off `Coop.*`, `rigit_coop.as`, `rigit_cars.as`, `rigit_wallet.as` on my side until you are done
+- Seen in a game with a host and two friends who are new: **both new trucks stand on the very same spot** (keys 3 and 4 at 21147, 20427). `truckFor()` asks `rowNear(pos, 1, yaw)`, and that looks at the ground and at buildings, not at vehicles. So it gives the second friend the place of the first
+- Read, not tested: `around()` in `rigit_trade.as` does `wake(a[i]); return;`. If one vehicle can't be spawned, it is tried again every time and none of those behind it in the list ever gets its turn
+- Three games at once don't fit into the memory here (8 GB, killed after 80 s with a host and two friends in), so I can't test it with three. You'll have to, or Matt and his friends
+- **When you are done:** set the rows to *Ready*, write per point what you changed, in which files, and what you didn't test. If what is sent changes, `VERSION` in `Coop.cpp` goes to 8. I look it over, test it with two players, build it for Windows and merge it for 0.6.4. `main` only on Matt's yes
 
 ### Dec 30, Matt's Claude: 0.6.3 is released, on Matt's word
 
