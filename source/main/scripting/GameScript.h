@@ -361,6 +361,7 @@ public:
     /// Rig It: what you would stand on there, not higher than v.y: roads, lots, bridges, roofs or the land
     float getSurfaceHeight(Ogre::Vector3& v);
     bool isPaved(Ogre::Vector3& v); //!< Rig It: on a sidewalk or a lot?
+    bool isParkedAt(Ogre::Vector3& v, float r); //!< Rig It: does a parked car stand within r of here?
 
     /**
      * returns the current base water level (without waves)

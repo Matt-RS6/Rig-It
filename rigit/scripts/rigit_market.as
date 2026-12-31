@@ -13,11 +13,11 @@
 //   yours no price | no no              the host's answer to buy
 //   ask  place yaw row | auc yaw row    a friend stands there and sees this much room
 //   buy  no | met no | bid lot sum      a friend wants it, is on his way to it, bids
-//   try  no who | back no               he takes it for a test drive, and brings it back
+//   try  no who offer | back no         he takes it for a test drive, and brings it back. With all there is to know about it: only who is at that dealer's has it
 
 /// A dealer's lot, made up once a day
 class DealDay { int day = -1; float yaw = 0.f; array<vector3> row; array<Ride@> has; } array<DealDay@> dealt;
-class Trying { int no = 0, who = -1; } array<Trying@> trying;                       // what the others are trying out
+class Trying { int no = 0, who = -1; Ride@ q = null; } array<Trying@> trying;       // what you all are trying out
 int offerNo = 0; Ride@ wants = null; string wantsHow = ""; float wantsPay = 0.f, wantsT = 0.f; string adsLast = ""; float tMarket = 0.f, tAsk = 0.f; string auLast = "";
 /// How far the nearest of the others is, seen from above
 float coopFlat(vector3 p) { float b = 1e6f; int n = game.coopFriends(); for (int i = 0; i < n; i++) b = min(b, flat(game.coopFriendAt(i), p)); return b; }
@@ -75,21 +75,33 @@ void closeDeal(Ride@ q, string how, float pay)
 // ---------------------------------------------------------------- between the games
 void marketLeave() { dealt.resize(0); trying.resize(0); offerNo = 0; @wants = null; @talk_ = null; adsLast = auLast = ""; tMarket = tAsk = 0.f; }
 /// Somebody came in: he has seen nothing yet
-void marketHello() { adsLast = auLast = ""; }
+void marketHello() { adsLast = auLast = ""; for (uint i = 0; i < trying.length(); i++) game.coopSend(tryText(trying[i])); if (@trial != null && !triedBy(trial.no, game.coopMe())) tellTrial(trial, true); }
 void marketGone(int who) { for (int i = int(trying.length()) - 1; i >= 0; i--) if (trying[i].who == who) { broughtBack(trying[i].no); } }
 /// Everybody sees the one that is tried out drive
 int tryKey(int who) { return 900 + who % 60; }
 void broughtBack(int no)
 {
-    for (int i = int(trying.length()) - 1; i >= 0; i--) if (trying[i].no == no) { game.coopShare(tryKey(trying[i].who), -1); bool his = trying[i].who != game.coopMe(); trying.removeAt(i); Ride@ q = offerOf(no); if (his && @q != null && q.id >= 0) doze(q); }        // fresh from where the dealer wants it
+    for (int i = int(trying.length()) - 1; i >= 0; i--) if (trying[i].no == no) { game.coopShare(tryKey(trying[i].who), -1); bool his = trying[i].who != game.coopMe(); Ride@ q = trying[i].q; trying.removeAt(i); if (his && @q != null && q.id >= 0) doze(q); }        // fresh from where the dealer wants it
 }
 void tellTrial(Ride@ q, bool on_)
 {
-    if (!coopOn || @q == null) return; if (on_) { Trying t; t.no = q.no; t.who = game.coopMe(); trying.insertLast(@t); game.coopShare(tryKey(t.who), q.id); game.coopClaim(tryKey(t.who)); game.coopSend("T" + TB + "try" + TB + q.no + TB + t.who); } else { broughtBack(q.no); game.coopSend("T" + TB + "back" + TB + q.no); }
+    if (!coopOn || @q == null) return; if (on_) { Trying t; t.no = q.no; t.who = game.coopMe(); @t.q = q; trying.insertLast(@t); game.coopShare(tryKey(t.who), q.id); game.coopClaim(tryKey(t.who)); game.coopSend(tryText(t)); } else { broughtBack(q.no); game.coopSend("T" + TB + "back" + TB + q.no); }
+}
+string tryText(Trying@ t) { return "T" + TB + "try" + TB + t.no + TB + t.who + (@t.q == null ? "" : TB + offerText(t.q)); }
+bool triedBy(int no, int who) { for (uint i = 0; i < trying.length(); i++) if (trying[i].no == no && trying[i].who == who) return true; return false; }
+/// The one that somebody else drives round the block: it's there for you, too, when he comes by
+void triedFrame()
+{
+    for (uint i = 0; i < trying.length(); i++)
+    {
+        Trying@ t = trying[i]; Ride@ q = t.q; if (@q == null) { game.coopShare(tryKey(t.who), -1); continue; } if (q.id >= 0 && @actorById(q.id) == null) { drop(q.r); q.id = -1; } vector3 p;
+        if (t.who != game.coopMe()) { bool driven = driverAt(tryKey(t.who), p); if (!driven && q.id >= 0) p = actorById(q.id).getVehiclePosition(); if (q.id < 0) { if (driven && flat(p, pos) < SEEN_FROM && now >= q.again) { vector3 home = q.at; q.at = p - yawV(q.yaw, 1.3f, 0.f); q.at.y = floorFor(p); wake(q); q.at = home; } } else if (flat(p, pos) > SEEN_FROM + 70.f) doze(q); }
+        game.coopShare(tryKey(t.who), q.id);
+    }
 }
 void marketFrame(float dt)
 {
-    if (!coopOn) return; for (uint i = 0; i < trying.length(); i++) { Ride@ q = offerOf(trying[i].no); game.coopShare(tryKey(trying[i].who), @q == null ? -1 : q.id); }
+    if (!coopOn) return; triedFrame();
     if (@wants != null) { wantsT -= dt; if (wantsT <= 0.f) { @wants = null; bad("No answer. Try again"); } }
     if (coopGuest) return; tMarket -= dt; if (tMarket > 0.f) return; tMarket = 0.5f; string s = offersText(ads); if (s != adsLast) { adsLast = s; game.coopSend("T" + TB + "ads" + s); }
     if (auAt >= 0) { s = auText(); if (s != auLast) { auLast = s; game.coopSend("T" + TB + "au" + TB + s); } }
@@ -105,7 +117,7 @@ array<Ride@> offersIn(array<string>@ f, uint from, int whose) { array<Ride@> o; 
 void marketHear(array<string>@ f, string line, int from)
 {
     if (f.length() < 2) return; string k = f[1]; int n = f.length() > 2 ? parseInt(f[2]) : 0;
-    if (k == "try" && f.length() > 3) { if (!coopGuest) game.coopPassOn(from, line); Trying t; t.no = n; t.who = parseInt(f[3]); trying.insertLast(@t); return; }
+    if (k == "try" && f.length() > 3) { if (!coopGuest) game.coopPassOn(from, line); Trying t; t.no = n; t.who = parseInt(f[3]); if (triedBy(n, t.who) || t.who == game.coopMe()) return; @t.q = offerOf(n); if (@t.q == null && f.length() > 4) @t.q = offerFrom(f[4], 1); trying.insertLast(@t); return; }
     if (k == "back") { if (!coopGuest) game.coopPassOn(from, line); broughtBack(n); return; }
     if (coopGuest)
     {

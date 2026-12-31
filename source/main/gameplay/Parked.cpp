@@ -175,7 +175,11 @@ void Parked::Vacate(unsigned k)
     Place& p = m_places[k]; if (p.full) { p.full = false; auto c = m_cells.find(p.cell); if (c != m_cells.end() && c->second.open) c->second.stale = true; } p.body = nullptr;
 }
 
-bool Parked::Solid(Vector3 const& at, float r) const { for (unsigned k : m_solid) if (m_places[k].full && Flat(m_places[k].at, at) < r && std::abs(m_places[k].at.y - at.y) < 3.f) return true; return false; }
+bool Parked::Solid(Vector3 const& at, float r) const
+{
+    for (int key : m_open) { auto c = m_cells.find(key); if (c == m_cells.end() || Flat(c->second.mid, at) > r + 64.f) continue; for (unsigned k : c->second.places) if (m_places[k].full && Flat(m_places[k].at, at) < r && std::abs(m_places[k].at.y - at.y) < 3.f) return true; }
+    return false;
+}
 
 void Parked::Update(ActorPtrVec& actors, float dt)
 {

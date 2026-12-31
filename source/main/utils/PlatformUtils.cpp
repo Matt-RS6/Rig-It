@@ -119,6 +119,12 @@ bool WriteWholeFile(std::string const& path, std::string const& text)
     return write(to);
 }
 
+bool ReadWholeFile(std::string const& path, std::string& text)
+{
+    HANDLE f = CreateFileW(MSW_Utf8ToWchar(path.c_str()).c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr); if (f == INVALID_HANDLE_VALUE) return false;
+    text.clear(); char b[16384]; DWORD n = 0; bool ok; while ((ok = ReadFile(f, b, sizeof b, &n, nullptr) != 0) && n > 0) text.append(b, n); CloseHandle(f); return ok;
+}
+
 bool FileExists(const char *path)
 {
     DWORD file_attrs = MSW_GetFileAttrs(path);
@@ -182,6 +188,12 @@ bool WriteWholeFile(std::string const& path, std::string const& text)
 {
     const std::string beside = path + ".new"; { std::ofstream f(beside, std::ios::binary); f << text; f.flush(); if (!f) return false; }
     return std::rename(beside.c_str(), path.c_str()) == 0;
+}
+
+bool ReadWholeFile(std::string const& path, std::string& text)
+{
+    std::ifstream f(path, std::ios::binary); if (!f) return false;
+    text.assign(std::istreambuf_iterator<char>(f), std::istreambuf_iterator<char>()); return !f.bad();
 }
 
 bool FileExists(const char *path)

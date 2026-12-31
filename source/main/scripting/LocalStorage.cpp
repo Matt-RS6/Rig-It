@@ -236,8 +236,12 @@ bool LocalStorage::loadDict()
 {
     try
     {
-        if (m_resource_group == RGN_SAVEGAMES) FinishWriting(); // Rig It
-        this->loadImprovedCfg(m_filename, m_resource_group);
+        if (m_resource_group == RGN_SAVEGAMES) // Rig It: from the disk. The resource system only knows the files that were there when the game started: whoever joined for the first time got no save at all
+        {
+            FinishWriting(); std::string all; if (!ReadWholeFile(PathCombine(App::sys_savegames_dir->getStr(), m_filename), all)) { RoR::LogFormat("[RigIt] no file '%s' among the saves", m_filename.c_str()); return false; }
+            Ogre::DataStreamPtr stream(new Ogre::MemoryDataStream(&all[0], all.size())); Ogre::ConfigFile::load(stream, this->separators, /*trimWhitespace*/true);
+        }
+        else this->loadImprovedCfg(m_filename, m_resource_group);
     }
     catch (std::exception& e)
     {

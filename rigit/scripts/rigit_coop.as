@@ -2,6 +2,8 @@
 //
 // The engine (source/main/network/Coop.h) carries the lines, draws the friend and moves the shared truck. Here is what the lines say, fields apart by tabs:
 //   hi                      the friend is in the world
+//   q  key sum place ...   the host, every few seconds: all the vehicles there are, a number for the parts of each, and where it stands if nobody drives it. Q  key: a friend has it differently,
+//                          he asks for all of it, and the host's answer is a Q with everything about it. So whatever went wrong before, it comes right by itself
 //   $  whom dollars giver    cash from hand to hand, by way of the host. Everybody has a wallet of his own, see rigit_wallet.as
 //   k  key                 which vehicle he uses now. V  key ...  another one is ours, and whose. v  key  it is sold
 //   T  ...                  vehicles for sale, see rigit_market.as. Y  ...  the wrecks in the junk yards, see rigit_junk.as. A  ...  animals, see rigit_wild.as. H  ...  the ball, see rigit_hoops.as
@@ -67,9 +69,12 @@ class CoOp : Feature
     CoOp() { id = "coop"; }
     void begin() override
     {
+        wrongFor.deleteAll(); listAt = -9.f; if (coopGuest && tutStep >= 0) { forget(); noWorld(); return; }
         forget(); bringT = 0.f; if (!coopGuest) return; started = friendIn = true; takeOwn(); carsFrame(false); numberThings(); worldLast = worldText(); game.coopSend("hi"); say("You are in " + game.coopName(0) + "'s game. The marked truck is yours, and you have " + cash(money) + " of your own", 9.f);
         if (coopFresh) { coopFresh = false; towns.resize(0); openMenu("coop", "WHERE DO YOU WANT TO START?"); menuNote = "Your truck comes along. You can always drive over to the others later."; menuLine("Next to " + game.coopName(0)); for (uint i = 0; i < START_TOWN.length(); i++) { int k = DEPOT_TOWN.find(START_TOWN[i]); if (k >= 0) { towns.insertLast(k); menuLine(START_TOWN[i]); } } }
     }
+    /// The host's save could not be read, so this is an empty new game: out of here before anybody hears of it
+    void noWorld() { game.log("[RigIt] the host's save could not be read"); coopOn = false; game.coopStop(""); objTitle = objText = ""; closeMenu(); bad("Your friend's game didn't arrive. Nothing is lost: join again"); out_ = 5.f; }
     array<int> towns;
     /// The first time in somebody's game: next to him, or in a town of your own
     void menu(int n) override { closeMenu(); if (n < 1 || n > int(towns.length())) return; int k = towns[n - 1]; goDark(DEPOT_TOWN[k], "town " + k, 0.f); }
@@ -89,11 +94,13 @@ class CoOp : Feature
         tItems -= dt; tText -= dt; if (tItems <= 0.f) { tItems = 0.1f; bool deep = tText <= 0.f; if (deep) tText = 0.7f; scan(deep); tellProps(); }
         tFast -= dt; if (tFast <= 0.f) { tFast = 0.3f; tellParts(); for (uint i = 0; i < cars.length(); i++) tellVals(cars[i], rigOfKey(cars[i].key), carOf(cars[i].key)); radioFrame_(); if (!coopGuest) tellJob(); if (lookText(lk) != lookLast) { lookLast = lookText(lk); game.coopSend("l" + TB + lookLast); } if (toolMesh != handLast) { handLast = toolMesh; game.coopSend("m" + TB + (toolMesh == "" ? "-" : toolMesh)); } }
         tSlow -= dt; if (tSlow <= 0.f) { tSlow = 1.f; slow(); }
+        listFrame(dt);
         clockFrame(dt); doorsFrame(dt); creepers();
     }
     /// Host: a friend knocks. The save goes over as it is this moment, and from here on he hears of every change
     void hand()
     {
+        if (@actorById(truckId) == null) { if (handSince == 0.f) handSince = now; if (now - handSince < 5.f) return; } handSince = 0.f; pullApart();      // without a truck nothing would be saved, and he'd get the one from before
         string self = game.coopWantsSave(); coopOldFriend(db, self); truckFor(self, friendCar.getSize() + 1); if (!started) { forget(); carsFrame(false); worldLast = worldText(); started = coopOn = true; }
         else { carsFrame(true); scan(true); } ::save(); if (its.length() == 0) scan(true);
         for (uint i = 0; i < its.length(); i++) { int no = -1; if (saveNo.get("" + its[i].id, no)) db.setString("item" + no + "uid", its[i].uid); } db.save(); CVarClass@ slot = console.cVarFind("rigit_slot"); game.coopSendSave(slot.getStr()); say("A friend is on the way in", 5.f);
@@ -103,6 +110,7 @@ class CoOp : Feature
     {
         for (uint i = 0; i < things.length(); i++) { int no = -1; if (!saveNo.get("" + things[i].getId(), no) || !db.exists("item" + no + "uid")) continue; CoItem c; c.uid = db.getString("item" + no + "uid"); c.id = things[i].getId(); c.txt = itemText(things[i]); note(c, things[i]); c.ours = false; c.by = 0; keep(c); }
     }
+    float handSince = 0.f;
     void keep(CoItem@ c) { its.insertLast(c); byUid.set(c.uid, @c); byId.set("" + c.id, @c); }
 
     // ---------------------------------------------------------------- the vehicles
@@ -119,6 +127,64 @@ class CoOp : Feature
         }
         for (int i = int(cars.length()) - 1; i >= 0; i--) if (!cars[i].seen) { game.coopShare(cars[i].key, -1); if (tell) game.coopSend("v" + TB + cars[i].key); cars.removeAt(i); }
         if (tell && friendIn && keyLast != rigKey) { keyLast = rigKey; game.coopSend("k" + TB + rigKey); }
+    }
+    // ---- does everybody have the same ones?
+    float tList = 2.f, listAt = -9.f; dictionary wrongFor;
+    /// A number for the parts of one, worked out again only when they have changed
+    int sumOf(CoCar@ c)
+    {
+        if (c.sumFor != c.parts) { c.sumFor = c.parts; uint h = 5381; for (uint i = 0; i < c.parts.length(); i++) h = h * 33 + c.parts[i]; c.sum = int(h & 0x3fffffff); } return c.sum;
+    }
+    /// It may just be on its way: the second time in a row it counts, and after that every now and then
+    bool stays(string what, bool wrong) { int n = 0; if (!wrongFor.get(what, n)) n = 0; n = wrong ? n + 1 : 0; wrongFor.set(what, n); return n == 2 || n == 5 || (n > 5 && n % 15 == 0); }
+    bool standsAt(int key, vector3 &out p, float &out yaw)
+    {
+        BeamClass@ t = carOf(key); Rig@ r = rigOfKey(key); Ride@ q = rideOf(key); if (@r != null && @t != null) { p = onTheFloor(t, fromTruck(t, vector3(0, -r.rideUp(), 0))); yaw = truckYaw(t); return true; } if (@q == null) return false; p = q.at; yaw = q.yaw; return true;
+    }
+    void listFrame(float dt)
+    {
+        tList -= dt; if (tList > 0.f) return; tList = 4.f; string s = "q";
+        for (uint i = 0; i < cars.length(); i++)
+        {
+            CoCar@ c = cars[i]; Rig@ r = rigOfKey(c.key); BeamClass@ t = carOf(c.key); if (@r != null && @t != null && stays("built" + c.key, t.getSectionConfig() != r.config())) { game.log("[RigIt|Coop] number " + c.key + " is built anew, it had other parts on than in its list"); refit(r); Ride@ q = rideOf(c.key); if (@q != null) q.id = r.id; game.coopShare(c.key, r.id); }
+            if (coopGuest) continue; vector3 p; float yaw; s += TB + c.key + " " + sumOf(c); if (game.coopDriver(c.key) < 0 && !(@me != null && c.key == rigKey) && standsAt(c.key, p, yaw)) s += " " + num(yaw) + " " + spot(p);
+        }
+        if (!coopGuest) game.coopSend(s);
+    }
+    void listHear(array<string>@ f)
+    {
+        if (!coopGuest || now - listAt < 2.f) return; listAt = now; for (uint i = 0; i < cars.length(); i++) cars[i].seen = false;       // while you were loading they piled up
+        for (uint i = 1; i < f.length(); i++)
+        {
+            array<string>@ a = f[i].split(" "); if (a.length() < 2) continue; int key = parseInt(a[0]); CoCar@ c = car(key); bool lack = @c == null || @rigOfKey(key) == null; if (@c != null) c.seen = true;
+            if (stays("" + key, lack || sumOf(c) != int(parseInt(a[1])))) { game.log("[RigIt|Coop] number " + key + (lack ? " is missing here" : " has other parts here") + ", asking the host"); game.coopSend("Q" + TB + key); } if (lack || a.length() < 6) continue;
+            // it stands somewhere else than here, and it isn't for this game to say where
+            vector3 h(float(parseFloat(a[3])), float(parseFloat(a[4])), float(parseFloat(a[5]))), p; float yaw = 0.f; bool still = flat(h, c.hostAt) < 0.3f; c.hostAt = h; BeamClass@ t = carOf(key); Ride@ q = rideOf(key); if (!stays("at" + key, still && standsAt(key, p, yaw) && flat(p, h) > 2.5f && (@t == null || (!game.coopIsMine(key) && game.coopRidesIn() != key)))) continue;
+            game.log("[RigIt|Coop] number " + key + " stands at " + spot(h) + ", not at " + spot(p)); yaw = float(parseFloat(a[2])); if (@t != null) moveTruck(t, h, yaw); else if (@q != null) { q.at = h; q.yaw = yaw; }
+        }
+        // and what the host doesn't have: your own was bought and he hasn't heard of it, any other is gone
+        for (int i = int(cars.length()) - 1; i >= 0; i--)
+        {
+            CoCar@ c = cars[i]; if (!stays("no" + c.key, !c.seen)) continue; Ride@ q = rideOf(c.key); game.log("[RigIt|Coop] the host has no number " + c.key); if (@q != null ? q.paid && q.friend == mySelf() : rigPaid && rigFriend == mySelf()) { if (@q == null) { @q = Ride(); @q.r = rig; q.key = rigKey; q.friend = rigFriend; q.paid = true; standsAt(rigKey, q.at, q.yaw); q.fuel = fuelIn(actorById(truckId)); } tellRide(q); }
+            else if (@q == null) rigSold(); else for (uint k = 0; k < fleet.length(); k++) if (fleet[k] is q) { dropRide(k); break; }
+        }
+    }
+    /// Host: everything about one, for the friend who has it differently
+    void tellWhole(int key, int to)
+    {
+        Rig@ r = rigOfKey(key); CoCar@ c = car(key); Ride@ q = rideOf(key); if (@r == null || @c == null) { game.coopSendTo(to, "v" + TB + key); return; } tellParts(); vector3 p; float yaw = 0.f; standsAt(key, p, yaw); BeamClass@ t = carOf(key); string whose = @q == null ? rigFriend : q.friend, props = propsOf(key);
+        game.coopSendTo(to, "Q" + TB + key + TB + rigWords(r) + TB + spot(p) + TB + num(yaw) + TB + num(@t != null ? fuelIn(t) : @q != null ? q.fuel : 0.f) + TB + (whose == "" ? "-" : whose) + TB + ((@q == null ? rigPaid : q.paid) ? "1" : "0") + TB + c.no + TB + props);
+    }
+    void hearWhole(array<string>@ f)
+    {
+        int key = parseInt(f[1]); Rig@ r = rigOfKey(key); if (@r == null) newRide(f); else { Rig n; if (!rigFrom(n, f[2])) { game.log("[RigIt|Coop] can't read number " + key); return; } CoCar@ c = car(key); if (@c == null) return; tellParts(); string s = partsText(n); if (s != partsText(r)) readParts(c, r, s, conds(n)); Ride@ q = rideOf(key); if (@q != null) { q.friend = f[6] == "-" ? "" : f[6]; q.paid = f[7] == "1"; } }
+        CoCar@ c = car(key); @r = rigOfKey(key); if (@c == null || @r == null) return; c.no = parseInt(f[8]); BeamClass@ t = carOf(key); Ride@ q = rideOf(key); if (@t != null) { if (f[9] != c.props) applyProps(r, t, f[9], false); } else if (@q != null) q.props = f[9]; c.props = propsOf(key);
+    }
+    /// Another one is ours. It comes into the world as soon as you are near it
+    void newRide(array<string>@ f)
+    {
+        Ride q; Rig r; @q.r = r; if (!rigFrom(r, f[2])) { game.log("[RigIt|Coop] can't read number " + f[1]); return; } q.key = parseInt(f[1]); q.at = unSpot(f[3]); q.yaw = parseFloat(f[4]); q.fuel = parseFloat(f[5]); q.friend = f[6] == "-" ? "" : f[6]; q.paid = f.length() > 7 && f[7] == "1"; fleet.insertLast(@q); if (@car(q.key) != null) return;
+        CoCar w; w.key = q.key; w.parts = partsText(r); w.open = openText(r); cars.insertLast(w);
     }
     array<Board@> under; string underLast = "-";
     void tellProps()
@@ -248,7 +314,8 @@ class CoOp : Feature
     }
     void readParts(CoCar@ k, Rig@ r, string s, string wear)
     {
-        array<string>@ f = s.split(";"); if (f.length() < NS + 2) return; if (f.length() > NS + 2) adjFrom(r, f[NS + 2]); r.frame = parseInt(f[0]); color trim = unColor(f[1].split("|")[0]); array<string>@ w = wear.split(" ");
+        array<string>@ f = s.split(";"); if (f.length() < NS + 2) return; Ride@ other = rideOf(k.key); if (@other != null && r.id >= 0 && (r.frame == KUMO) != (parseInt(f[0]) == KUMO)) doze(other);       // another make: it can't be built from this one
+        if (f.length() > NS + 2) adjFrom(r, f[NS + 2]); r.frame = parseInt(f[0]); color trim = unColor(f[1].split("|")[0]); array<string>@ w = wear.split(" ");
         for (uint i = 0; i < NS; i++) { array<string>@ g = f[i + 2].split("!"); if (g.length() < 3) return; array<string>@ c = g[1].split("|"); if (r.kind[i] != g[0]) { r.kind[i] = g[0]; r.cond[i] = w.length() == NS ? float(parseFloat(w[i])) : 1.f; } r.c1[i] = unColor(c[0]); r.c2[i] = unColor(c[1]); r.deco[i] = g[2]; }
         dyeRig(r, trim); if (r.id >= 0) { refit(r); if (!(r is rig)) { Ride@ q = rideOf(k.key); if (@q != null) q.id = r.id; } game.coopShare(k.key, r.id); @me = game.getCurrentTruck(); } k.parts = partsText(r); forgetSpots();
     }
@@ -386,7 +453,9 @@ class CoOp : Feature
         else if (k == "w" && f.length() >= 3) { string w = s.substr(3 + f[1].length()); int n = parseInt(f[1]); if (coopGuest) { worldNo_ = n; if (handsFull()) worldWaits = w; else if (w != worldText()) readWorld(w); } else { if (n == worldNo_ && !handsFull() && worldText() == worldLast) readWorld(w); worldNo_++; if (!handsFull()) worldLast = worldText(); game.coopSend("w" + TB + worldNo_ + TB + worldLast); } }
         else if (k == "b") { int key = parseInt(f[1]); CoCar@ q = car(key); if (@q == null || (game.coopIsMine(key) && @carOf(key) != null)) return; f.removeAt(1); Rig@ r = rigOfKey(key); if (@r == null) return; tellVals(q, r, carOf(key)); readState(q, r, f); BeamClass@ t = carOf(key); if (@t != null) q.vals = valsOf(r, t); }
         else if (k == "k") friendCar.set("" + from, parseInt(f[1]));
-        else if (k == "V" && f.length() >= 7) { int key = parseInt(f[1]); if (@rigOfKey(key) != null) return; Ride q; Rig r; @q.r = r; if (!rigFrom(r, f[2])) return; q.key = key; q.at = unSpot(f[3]); q.yaw = parseFloat(f[4]); q.fuel = parseFloat(f[5]); q.friend = f[6] == "-" ? "" : f[6]; q.paid = f.length() > 7 && f[7] == "1"; fleet.insertLast(@q); CoCar w; w.key = key; w.parts = partsText(r); w.open = openText(r); cars.insertLast(w); }
+        else if (k == "V" && f.length() >= 7) { if (@rigOfKey(parseInt(f[1])) == null) newRide(f); }
+        else if (k == "q") listHear(f);
+        else if (k == "Q") { if (!coopGuest) tellWhole(parseInt(f[1]), from); else if (f.length() >= 10) hearWhole(f); }
         else if (k == "f") { int key = parseInt(f[1]); CoCar@ q = car(key); Rig@ r = rigOfKey(key); if (@q != null && @r != null) hearVals(q, r, f); }
         else if (k == "P" && f.length() >= 3) { int key = parseInt(f[1]); CoCar@ q = car(key); Rig@ r = rigOfKey(key); if (@q == null || @r == null) return; BeamClass@ t = carOf(key); if (@t != null) applyProps(r, t, f[2], false); else { Ride@ d = rideOf(key); if (@d != null) d.props = f[2]; } q.props = propsOf(key); }
         else if (k == "u") hearCreeper(from, f[1]);

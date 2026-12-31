@@ -49,11 +49,11 @@ void lowPut(Ride@ q)
 void stockFrame(float dt)
 {
     dealIn = inDealer(dealer, dealIn ? 3.f : 0.f); lowT -= dt;
-    for (int i = int(lows.length()) - 1; i >= 0; i--) { Ride@ q = inList(stock, lows[i].no); if (@q == null) { if (@lows[i].a != null) hideNode(lows[i].a); if (@lows[i].b != null) hideNode(lows[i].b); lows.removeAt(i); continue; } bool on_ = q.id < 0; if (on_ != lows[i].on) { lows[i].on = on_; if (@lows[i].a != null) lows[i].a.setVisible(on_); if (@lows[i].b != null) lows[i].b.setVisible(on_); } }
+    for (int i = int(lows.length()) - 1; i >= 0; i--) { Ride@ q = inList(stock, lows[i].no); if (@q == null) { if (@lows[i].a != null) hideNode(lows[i].a); if (@lows[i].b != null) hideNode(lows[i].b); lows.removeAt(i); continue; } bool on_ = q.id < 0 && !tried(q.no); if (on_ != lows[i].on) { lows[i].on = on_; if (@lows[i].a != null) lows[i].a.setVisible(on_); if (@lows[i].b != null) lows[i].b.setVisible(on_); } }
     Ride@ next = null; float b = 1e9f;
     for (uint i = 0; i < stock.length(); i++)
     {
-        Ride@ q = stock[i]; bool there = false; for (uint k = 0; k < lows.length(); k++) if (lows[k].no == q.no) there = true; if (!there) lowPut(q); if (q.id >= 0 && @actorById(q.id) == null) { drop(q.r); q.id = -1; } if (@trial is q) continue;
+        Ride@ q = stock[i]; bool there = false; for (uint k = 0; k < lows.length(); k++) if (lows[k].no == q.no) there = true; if (!there) lowPut(q); if (q.id >= 0 && @actorById(q.id) == null) { drop(q.r); q.id = -1; } if (@trial is q || tried(q.no)) continue;
         if (dealIn && q.id < 0) { float d = flat(q.at, pos); if (d < b) { b = d; @next = q; } } else if (!dealIn && q.id >= 0 && lowT <= 0.f) { lowT = 0.10f; doze(q); }
     }
     if (@next != null && lowT <= 0.f) { lowT = 0.12f; wake(next); }          // one after the other, the nearest first
