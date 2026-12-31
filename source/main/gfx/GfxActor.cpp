@@ -27,7 +27,6 @@
 #include "Buoyance.h"
 #include "Collisions.h"
 #include "DashBoardManager.h"
-#include "DustPool.h" // General particle gfx
 #include "Engine.h"
 #include "GameContext.h"
 #include "GfxScene.h"
@@ -65,10 +64,6 @@ RoR::GfxActor::GfxActor(ActorPtr actor, ActorSpawner* spawner, std::string ogre_
     m_custom_resource_group(ogre_resource_group),
     m_renderdash(renderdash)
 {
-    // Setup particles
-    m_particles_drip   = App::GetGfxScene()->GetDustPool("drip");
-    m_particles_ripple = App::GetGfxScene()->GetDustPool("ripple");
-    m_particles_sparks = App::GetGfxScene()->GetDustPool("sparks");
 }
 
 std::string WhereFrom(GfxActor* gfx_actor, const std::string& doing_what)
@@ -595,6 +590,13 @@ void RoR::GfxActor::UpdateParticles(float dt)
     }
 
     GroundFx& ground_fx = App::GetGfxScene()->GetGroundFx(); ground_fx.Vehicle(m_actor.GetRef(), m_gfx_nodes, dt); // Rig It: dust, clods, spray, tire smoke, chips
+    if (m_actor->getSmokeEnabled())
+        for (size_t i = 0; i < m_exhausts.size(); i++)
+            if (m_exhausts[i].by_ground_fx)
+            {
+                const node_t& pipe = m_actor->ar_nodes[m_exhausts[i].emitterNode];
+                ground_fx.Exhaust(m_actor.GetRef(), (int)i, pipe.AbsPosition, (pipe.AbsPosition - m_actor->ar_nodes[m_exhausts[i].directionNode].AbsPosition).normalisedCopy(), dt);
+            }
 
     // Rig It: steam from under the hood of an engine that's boiling
     if (m_actor->ar_engine && m_actor->ar_engine->getCoolantTemp() > 116.f && m_actor->ar_engine->getCoolant() > 0.05f)
@@ -633,9 +635,9 @@ void RoR::GfxActor::UpdateParticles(float dt)
                 }
                 else if (nfx.nx_may_get_wet)
                 {
-                    if (m_particles_drip != nullptr)
+                    if (frand() < dt * (1.2f - nfx.nx_wet_time_sec * 0.2f))
                     {
-                        m_particles_drip->allocDrip(n.AbsPosition, n.Velocity, nfx.nx_wet_time_sec); // Dripping water particles
+                        ground_fx.Drip(n.AbsPosition, n.Velocity); // Dripping water particles
                     }
                     if (nfx.nx_is_hot && frand() < dt * 12.f)
                     {
@@ -650,9 +652,9 @@ void RoR::GfxActor::UpdateParticles(float dt)
         {
             if ((water_height - n.AbsPosition.y < 0.2f) && (n.Velocity.squaredLength() > 4.f))
             {
-                if (m_particles_ripple)
+                if (frand() < dt * 1.5f)
                 {
-                    m_particles_ripple->allocRipple(n.AbsPosition, n.Velocity);     
+                    ground_fx.Ring(Ogre::Vector3(n.AbsPosition.x, water_height + 0.03f, n.AbsPosition.z), 0.25f + 0.25f * frand());
                 }
             }
         }
@@ -676,12 +678,9 @@ void RoR::GfxActor::UpdateParticles(float dt)
                 }
                 else if (!nfx.nx_no_sparks) // Not a wheel => sparks
                 {
-                    if (m_particles_sparks != nullptr && n.nd_avg_collision_slip > 5.f)
+                    if (n.nd_avg_collision_slip > 5.f && n.nd_last_collision_slip.squaredLength() > 25.f)
                     {
-                        if (n.nd_last_collision_slip.squaredLength() > 25.f)
-                        {
-                            m_particles_sparks->allocSparks(n.AbsPosition, n.Velocity);
-                        }
+                        ground_fx.Sparks(n.AbsPosition, n.Velocity, dt * 45.f);
                     }
                 }
                 break;

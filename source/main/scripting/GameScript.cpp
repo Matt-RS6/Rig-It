@@ -246,6 +246,7 @@ void GameScript::glowMaterial(const std::string& name, float strength)
 }
 
 bool GameScript::isClear(const Vector3& from, const Vector3& to) { return this->HaveSimTerrain(__FUNCTION__) && App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(from, to) >= 1.f; }
+void GameScript::stirUp(const std::string& kind, const Vector3& at, const Vector3& speed, float strength) { if (App::gfx_particles_mode->getInt() == 1) App::GetGfxScene()->GetGroundFx().Stir(kind, at, speed, strength); }
 int GameScript::addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees)
 {
     static int counter = 0;

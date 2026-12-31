@@ -13,6 +13,7 @@
 #include "Collisions.h"
 #include "ContentManager.h"
 #include "Coop.h"
+#include "Engine.h"
 #include "GameContext.h"
 #include "GfxScene.h"
 #include "LooseItem.h"
@@ -34,10 +35,13 @@ static float To01(float x) { return Math::Clamp(x, 0.f, 1.f); }
 static float FlatLen(Vector3 const& v) { return std::hypot(v.x, v.z); }
 static Vector3 Around(float side, float up) { return Vector3(Rnd(-side, side), Rnd(0.f, up), Rnd(-side, side)); }
 
-/// Dry and finely ground, so a little paler than what it lies on. In the order of `Ground`
-static const ColourValue DUST_OF[] = { ColourValue(.50f, .45f, .33f), ColourValue(.62f, .55f, .39f), ColourValue(.52f, .48f, .42f), ColourValue(.68f, .60f, .47f), ColourValue(.84f, .85f, .87f), ColourValue(.57f, .52f, .45f), ColourValue(.62f, .53f, .41f), ColourValue(.40f, .34f, .26f) };
-static const ColourValue CLOD_OF[] = { ColourValue(.20f, .17f, .09f), ColourValue(.31f, .24f, .15f), ColourValue(.34f, .31f, .27f), ColourValue(.52f, .44f, .32f), ColourValue(.80f, .82f, .85f), ColourValue(.36f, .33f, .29f), ColourValue(.40f, .34f, .27f), ColourValue(.17f, .13f, .09f) };
+/// Dry and finely ground, so a little paler than what it lies on. In the order of `Ground`. It's the color of the lit side: a sprite's other tones are darker
+static const ColourValue DUST_OF[] = { ColourValue(.60f, .54f, .38f), ColourValue(.76f, .67f, .46f), ColourValue(.66f, .61f, .53f), ColourValue(.86f, .76f, .58f), ColourValue(.95f, .97f, 1.f), ColourValue(.70f, .65f, .57f), ColourValue(.78f, .66f, .50f), ColourValue(.48f, .41f, .31f) };
+static const ColourValue CLOD_OF[] = { ColourValue(.40f, .29f, .17f), ColourValue(.50f, .37f, .22f), ColourValue(.60f, .55f, .47f), ColourValue(.90f, .79f, .58f), ColourValue(.97f, .98f, 1.f), ColourValue(.66f, .62f, .56f), ColourValue(.62f, .54f, .44f), ColourValue(.33f, .25f, .17f) };
+static const ColourValue BLADE_OF[] = { ColourValue(.50f, .66f, .24f), ColourValue(.38f, .54f, .18f), ColourValue(.62f, .72f, .32f), ColourValue(.80f, .74f, .42f) }; // three greens and a dry one
+static const ColourValue WATER = ColourValue(.93f, .97f, 1.f);
 static const float LOOSE[]     = { .55f, .95f, .50f, 1.05f, .70f, .85f, 1.f, 0.f };     // how much dust there is in it
+static const float ROLL[]      = { .45f, .50f, .30f, .80f, .90f, .75f, .60f, .90f };     // how much a wheel throws up that only rolls
 static const float SOFT[]      = { .80f, 1.f, .20f, .90f, .90f, .35f, .35f, 1.6f };     // how much of it a spinning wheel throws
 
 /// What a tire would stand on there. For vehicles that somebody else works out: here they are only shown, and touch nothing
@@ -67,7 +71,7 @@ void GroundFx::Load(SceneManager* sm)
 
 void GroundFx::Clear()
 {
-    m_air.clear(); m_vehicles.clear(); m_items.clear(); m_walkers.clear(); m_clouds = m_bits = 0; m_filled = false;
+    m_air.clear(); m_vehicles.clear(); m_items.clear(); m_walkers.clear(); m_clouds = m_bits = 0; m_filled = false; m_near = NEAR_LEAST;
     if (m_mesh) { SceneManager* sm = m_node->getCreator(); m_node->detachAllObjects(); sm->destroyManualObject(m_mesh); sm->destroySceneNode(m_node); m_mesh = nullptr; m_node = nullptr; }
 }
 
@@ -88,12 +92,21 @@ float GroundFx::Room(Kind k) const { const float full = IsCloud(k) ? (float)m_cl
 GroundFx::Bit* GroundFx::Add(Kind k, Vector3 const& at, Vector3 const& vel, float ground)
 {
     int& n = IsCloud(k) ? m_clouds : m_bits; if (n >= (IsCloud(k) ? MAX_CLOUDS : MAX_BITS) || !m_mesh) return nullptr; n++;
-    Bit b; b.at = at; b.vel = vel; b.col = ColourValue::White; b.r = .4f; b.grow = 0.f; b.age = 0.f; b.life = 1.f; b.thick = .2f; b.turn = Rnd(0.f, Math::TWO_PI); b.ground = ground; b.slope = Vector2::ZERO; b.look = Rnd(.1f, .4f); b.kind = k;
+    Bit b; b.at = at; b.vel = vel; b.col = ColourValue::White; b.r = .3f; b.grow = 0.f; b.age = 0.f; b.life = 1.f; b.thick = 1.f; b.turn = Rnd(0.f, 3.99f); b.spin = 0.f; b.least = 0; b.down = b.wet = false; b.ground = ground; b.slope = Vector2::ZERO; b.look = Rnd(.1f, .4f); b.kind = k;
     // a road lies on top of the land: whatever drifts beside it keeps that height
     const float land = App::GetGameContext()->GetTerrain()->getGroundHeightAt(at); b.over = land > -5000.f ? Math::Clamp(ground - land, 0.f, 2.f) : 0.f;
     if (land > -5000.f && b.over < .06f) { const Vector3 up = App::GetGameContext()->GetTerrain()->GetNormalAt(at.x, land, at.z); if (up.y > .4f) b.slope = Vector2(-up.x / up.y, -up.z / up.y); }
-    b.tile = k == DUST ? (unsigned char)Rnd(0.f, 3.99f) : k == DROP ? 6 : IsCloud(k) ? (unsigned char)(4 + (Rnd(0.f, 1.f) > .5f)) : k == CHIP ? 11 : (unsigned char)(8 + Rnd(0.f, 2.99f));
+    b.tile = (unsigned char)Rnd(0.f, k == DUST || k == SMOKE ? 3.99f : IsCloud(k) ? 1.99f : 7.99f);
     m_air.push_back(b); return &m_air.back();
+}
+
+void GroundFx::Thin(Bit* b, float much) { b->least = much < .22f ? 5 : much < .45f ? 4 : much < .75f ? 3 : 2; }
+
+GroundFx::Bit* GroundFx::Fling(Ground g, Vector3 const& at, Vector3 const& vel, float ground)
+{
+    const float q = Rnd(0.f, 1.f); const Kind k = g == GRASS ? (q < .62f ? BLADE : CLOD) : g == FIELD ? (q < .30f ? BLADE : CLOD) : g == SAND ? GRAIN : g == SNOW ? FLAKE : g == WET || (g == ROAD && q < .45f) ? CLOD : q < .85f ? STONE : CLOD;
+    Bit* b = this->Add(k, at, vel, ground); if (!b) return nullptr; b->life = 3.f; b->spin = Rnd(3.f, 11.f) * (q < .5f ? 1.f : -1.f); b->col = (k == BLADE ? BLADE_OF[g == FIELD ? 3 : (int)Rnd(0.f, 3.4f)] : CLOD_OF[g]) * Rnd(.86f, 1.08f);
+    b->r = k == BLADE ? Rnd(.075f, .12f) : k == GRAIN ? Rnd(.07f, .12f) : k == STONE ? Rnd(.035f, .065f) : Rnd(.045f, .085f); return b;
 }
 
 GroundFx::Ground GroundFx::GroundAt(Vector3 const& at, const ground_model_t* gm) const
@@ -107,17 +120,63 @@ GroundFx::Ground GroundFx::GroundAt(Vector3 const& at, const ground_model_t* gm)
 void GroundFx::Steam(Vector3 const& at, Vector3 const& vel, float thick)
 {
     if (this->Share(at) <= 0.f || Rnd(0.f, 1.f) > this->Room(STEAM)) return;
-    if (Bit* b = this->Add(STEAM, at, vel, at.y - 3.f)) { b->r = Rnd(.10f, .18f); b->grow = Rnd(.35f, .6f); b->life = Rnd(1.f, 1.8f) * (.6f + .8f * thick); b->thick = .10f + .30f * thick; b->col = ColourValue(.92f, .93f, .95f); }
+    if (Bit* b = this->Add(STEAM, at, vel, at.y - 3.f)) { b->r = Rnd(.12f, .19f); b->grow = Rnd(.16f, .30f); b->life = Rnd(.9f, 1.5f) * (.6f + .8f * thick); b->thick = .60f + .30f * thick; Thin(b, thick); }
+}
+
+void GroundFx::Sparks(Vector3 const& at, Vector3 const& vel, float many)
+{
+    if (many <= 0.f || this->Share(at) < .3f) return; const float run = std::min(FlatLen(vel), 25.f);
+    for (int n = (int)(many * this->Room(SPARK) + Rnd(0.f, 1.f)); n > 0; n--) if (Bit* b = this->Add(SPARK, at + Around(.08f, .05f), vel * Rnd(.25f, .85f) + Vector3(Rnd(-1.f, 1.f), Rnd(.1f, 1.f), Rnd(-1.f, 1.f)) * (1.2f + run * .16f), at.y - .03f)) { b->r = Rnd(.035f, .06f); b->life = Rnd(.25f, .75f); }
+}
+
+void GroundFx::Drip(Vector3 const& at, Vector3 const& vel)
+{
+    if (this->Share(at) < .5f || this->Room(DROP) < .8f) return; if (Bit* b = this->Add(DROP, at, vel, App::GetGameContext()->GetTerrain()->getGroundHeightAt(at))) { b->r = Rnd(.025f, .04f); b->life = 1.2f; b->col = WATER; }
+}
+
+void GroundFx::Ring(Vector3 const& at, float r)
+{
+    if (this->Share(at) < .3f || Rnd(0.f, 1.f) > this->Room(RING)) return; if (Bit* b = this->Add(RING, at, Vector3::ZERO, at.y)) { b->tile = r < .3f ? 1 : 0; b->r = r; b->grow = r * .7f; b->life = Rnd(.7f, 1.f) + r * .5f; b->thick = .75f; b->col = WATER; }
+}
+
+/// What the scripts ask for. Goes on, called every frame: "smoke" (a wreck), "fire" (a camp fire). All at once: "hit" (a bullet, strength is what it hit: 0 dirt, 1 metal), "dust", "steam", "sparks"
+void GroundFx::Stir(std::string const& kind, Vector3 const& at, Vector3 const& vel, float strength)
+{
+    const float s = this->Share(at); if (!m_mesh || s <= 0.f) return; strength = To01(strength);
+    if (kind == "smoke" || kind == "fire")
+    {
+        const bool fire = kind == "fire"; if (Rnd(0.f, 1.f) < m_step * (fire ? 5.f : 8.f) * (.4f + .6f * strength) * s * this->Room(SMOKE)) if (Bit* b = this->Add(SMOKE, at + Around(.25f, .2f), vel * Rnd(.7f, 1.2f), at.y - 2.f)) { b->r = Rnd(.16f, .26f) + .08f * strength; b->grow = Rnd(.18f, .30f); b->life = Rnd(1.6f, 2.8f); b->thick = fire ? .55f : .85f; b->col = ColourValue(.62f, .60f, .58f) * (fire ? Rnd(.9f, 1.15f) : Rnd(.38f, .75f)); Thin(b, fire ? .5f * strength : .8f); }
+        if (fire && Rnd(0.f, 1.f) < m_step * 2.5f * strength) if (Bit* b = this->Add(SPARK, at + Around(.15f, .1f), vel * Rnd(.8f, 1.6f) + Around(.5f, .6f), at.y - 1.f)) { b->r = .03f; b->life = Rnd(.5f, 1.1f); }
+    }
+    else if (kind == "hit")
+    {
+        if (strength > .5f) this->Sparks(at, vel, 9.f); for (int i = 0; i < 7; i++) if (Bit* b = this->Add(strength > .5f ? CHIP : CLOD, at, vel * Rnd(.3f, 1.f) + Around(1.4f, 2.2f), at.y - 1.5f)) { b->r = Rnd(.02f, .045f); b->spin = Rnd(-9.f, 9.f); b->life = 1.f; b->col = strength > .5f ? ColourValue(.6f, .6f, .62f) : CLOD_OF[GRAVEL]; }
+        for (int i = 0; i < 3; i++) if (Bit* b = this->Add(DUST, at + Around(.05f, .05f), vel * Rnd(.1f, .4f) + Around(.4f, .4f), at.y - 1.5f)) { b->r = Rnd(.07f, .13f); b->grow = .25f; b->life = Rnd(.4f, .8f); b->col = DUST_OF[GRAVEL]; Thin(b, .5f); }
+    }
+    else if (kind == "dust") this->Puff(at, this->GroundAt(at, nullptr), strength); else if (kind == "steam") { for (int i = 0; i < 6; i++) this->Steam(at + Around(.2f, .2f), vel, strength); } else if (kind == "sparks") this->Sparks(at, vel, 4.f + 20.f * strength);
 }
 
 void GroundFx::Puff(Vector3 const& at, Ground g, float strength)
 {
-    strength = To01(strength); const float s = this->Share(at) * this->Room(DUST); if (s <= 0.f) return; const int n = (int)((3.f + 9.f * strength) * s * std::min(1.f, .3f + LOOSE[g]) + Rnd(0.f, 1.f));
+    strength = To01(strength); const float s = this->Share(at) * this->Room(DUST); if (s <= 0.f) return; const int n = (int)((4.f + 13.f * strength) * s * std::min(1.f, .3f + LOOSE[g]) + Rnd(0.f, 1.f));
     for (int i = 0; i < n; i++)
     {
         const float a = Rnd(0.f, Math::TWO_PI); const Vector3 out(std::cos(a), 0.f, std::sin(a));
-        if (Bit* b = this->Add(g == WET ? MIST : DUST, at + out * Rnd(.1f, .4f) + Vector3(0.f, .1f, 0.f), out * Rnd(1.f, 1.5f + 2.5f * strength) + Vector3(0.f, Rnd(.1f, .5f + .6f * strength), 0.f), at.y)) { b->r = Rnd(.18f, .3f) + .2f * strength; b->grow = Rnd(.6f, 1.f) * (.5f + strength); b->life = Rnd(1.f, 1.6f) + strength; b->thick = .12f + .20f * strength; b->col = g == WET ? ColourValue(.8f, .84f, .88f) : DUST_OF[g]; }
-        if (SOFT[g] > .3f && Rnd(0.f, 1.f) < strength * SOFT[g]) if (Bit* b = this->Add(CLOD, at + out * .2f + Vector3(0.f, .1f, 0.f), out * Rnd(.6f, 2.4f) + Vector3(0.f, Rnd(1.f, 3.f), 0.f), at.y)) { b->r = Rnd(.02f, .06f); b->life = 1.6f; b->thick = 1.f; b->col = CLOD_OF[g]; }
+        if (Bit* b = this->Add(g == WET ? MIST : DUST, at + out * Rnd(.1f, .4f) + Vector3(0.f, .1f, 0.f), out * Rnd(1.f, 1.5f + 2.5f * strength) + Vector3(0.f, Rnd(.1f, .5f + .6f * strength), 0.f), at.y)) { b->r = Rnd(.14f, .24f) + .12f * strength; b->grow = Rnd(.15f, .3f) * (.5f + strength); b->life = Rnd(.8f, 1.3f) + .7f * strength; b->thick = .85f; b->col = (g == WET ? WATER : DUST_OF[g]) * Rnd(.92f, 1.04f); Thin(b, .3f + strength); }
+        if (Rnd(0.f, 1.f) < strength * (.25f + SOFT[g])) this->Fling(g, at + out * .2f + Vector3(0.f, .1f, 0.f), out * Rnd(.6f, 2.4f) + Vector3(0.f, Rnd(1.f, 3.f), 0.f), at.y);
+    }
+}
+
+/// Idling: a thin puff now and then, more of them and white as long as it's cold, dark ones when it's worked hard. At speed the wind takes it before anybody sees it
+void GroundFx::Exhaust(Actor* a, int pipe, Vector3 const& at, Vector3 const& out, float dt)
+{
+    auto it = m_vehicles.find(a->ar_instance_id); if (dt <= 0.f || pipe >= MAX_PIPES || it == m_vehicles.end() || !a->ar_engine || !a->ar_engine->isRunning()) return; const float share = this->Share(at); if (share < .3f) return; EnginePtr e = a->ar_engine;
+    const float gas = To01(e->getSmoke()), cold = e->hasPowertrain() ? To01((62.f - e->getCoolantTemp()) / 40.f) : 0.f, hot = To01((e->getCoolantTemp() - 122.f) / 10.f), speed = FlatLen(a->ar_nodes[0].Velocity), calm = To01(1.f - speed / 8.f), work = To01((gas - .35f) * 1.6f) * To01(1.4f - speed / 16.f);
+    const float much = calm * (.22f + .45f * cold) + .8f * work + .8f * hot; float& left = it->second.pipe[pipe]; left = std::min(3.f, left + dt * 13.f * much * share * this->Room(SMOKE));
+    for (; left >= 1.f; left -= 1.f)
+    {
+        Bit* b = this->Add(cold > .3f && work < .5f ? STEAM : SMOKE, at + Around(.03f, .02f), out * Rnd(.7f, 1.3f) * (.9f + 1.8f * work) + a->ar_nodes[0].Velocity * .35f + Around(.12f, .2f), at.y - .8f); if (!b) return; b->r = Rnd(.065f, .10f) + .06f * std::max(work, hot); b->grow = Rnd(.10f, .17f) + .10f * work; b->life = Rnd(.6f, 1.f) + .5f * cold + .5f * work; b->thick = .50f + .25f * std::max(cold, std::max(work, hot));
+        const ColourValue thin(.70f, .75f, .84f), vapour(.95f, .97f, 1.f), soot(.36f, .37f, .40f); ColourValue col = thin + (vapour - thin) * cold; col = col + (soot - col) * To01(work * .8f + hot); b->col = col * Rnd(.92f, 1.06f); Thin(b, .35f + much);
     }
 }
 
@@ -140,34 +199,35 @@ void GroundFx::Vehicle(Actor* a, std::vector<NodeGfx> const& nodes, float dt)
         const float deep = water - at.y;
         if (deep > .03f && land->getGroundHeightAt(at) < water)          // through water: a sheet to either side, and mist
         {
-            o.heat = 0.f; const float hard = To01((speed + slip * .5f - 1.2f) / 11.f) * To01(1.6f - deep); o.bits += dt * 26.f * hard * share * this->Room(DROP); o.dust += dt * 9.f * hard * share * this->Room(MIST); Vector3 side = axis; side.y = 0.f; side.normalise();
-            for (; o.bits >= 1.f; o.bits -= 1.f) { const float d = Rnd(0.f, 1.f) > .5f ? 1.f : -1.f; Vector3 p = from + (at - from) * Rnd(0.f, 1.f); p.y = water + .04f; if (Bit* b = this->Add(DROP, p + side * d * .15f, side * d * Rnd(.8f, 2.f + 3.5f * hard) + go * Rnd(.25f, .6f) + Vector3(0.f, Rnd(1.f, 1.6f + 3.4f * hard), 0.f), water)) { b->r = Rnd(.16f, .3f); b->grow = Rnd(.5f, 1.1f); b->life = Rnd(.6f, 1.1f); b->thick = .35f + .35f * hard; b->col = ColourValue(.82f, .87f, .90f); } }
-            for (; o.dust >= 1.f; o.dust -= 1.f) { Vector3 p = from + (at - from) * Rnd(0.f, 1.f); p.y = water + .1f; if (Bit* b = this->Add(MIST, p, go * Rnd(.15f, .4f) + Around(.8f, .9f), water)) { b->r = Rnd(.25f, .4f); b->grow = Rnd(.7f, 1.2f); b->life = Rnd(.8f, 1.4f); b->thick = .10f + .12f * hard; b->col = ColourValue(.80f, .85f, .88f); } }
+            o.heat = 0.f; const float hard = To01((speed + slip * .5f - 1.2f) / 11.f) * To01(1.6f - deep); o.bits += dt * 34.f * hard * share * this->Room(DROP); o.dust += dt * 6.f * hard * share * this->Room(MIST); o.crown += dt * 8.f * hard * share * this->Room(CROWN); Vector3 side = axis; side.y = 0.f; side.normalise();
+            if (speed > .4f && (o.ring += dt * 2.5f * share) >= 1.f) { o.ring = 0.f; Vector3 p = at; p.y = water + .04f; this->Ring(p, Rnd(.32f, .45f)); }
+            for (; o.crown >= 1.f; o.crown -= 1.f) { const float d = Rnd(0.f, 1.f) > .5f ? 1.f : -1.f; Vector3 p = from + (at - from) * Rnd(0.f, 1.f); p.y = water; if (Bit* b = this->Add(CROWN, p + side * d * .22f, go * Rnd(.3f, .5f) + side * d * Rnd(.3f, .9f), water)) { b->vel.y = 0.f; b->r = Rnd(.22f, .32f) + .50f * hard; b->grow = .35f; b->life = Rnd(.40f, .55f) + .2f * hard; b->thick = .92f; b->col = WATER; } }
+            for (; o.bits >= 1.f; o.bits -= 1.f) { const float d = Rnd(0.f, 1.f) > .5f ? 1.f : -1.f; Vector3 p = from + (at - from) * Rnd(0.f, 1.f); p.y = water + .04f; if (Bit* b = this->Add(DROP, p + side * d * .15f, side * d * Rnd(.8f, 2.f + 3.5f * hard) + go * Rnd(.25f, .6f) + Vector3(0.f, Rnd(1.2f, 2.f + 3.6f * hard), 0.f), water)) { b->r = Rnd(.03f, .06f) + .02f * hard; b->life = 2.f; b->wet = true; b->col = WATER; } }
+            for (; o.dust >= 1.f; o.dust -= 1.f) { Vector3 p = from + (at - from) * Rnd(0.f, 1.f); p.y = water + .1f; if (Bit* b = this->Add(MIST, p, go * Rnd(.15f, .4f) + Around(.8f, .9f), water)) { b->r = Rnd(.18f, .28f); b->grow = Rnd(.3f, .5f); b->life = Rnd(.6f, 1.f); b->thick = .45f + .3f * hard; b->col = WATER; Thin(b, .2f + .5f * hard); } }
             continue;
         }
         if (before > .12f && gm && gm->fx_type == Collisions::FX_DUSTY && o.fall < -2.f) this->Puff(at, this->GroundAt(at, gm), (-o.fall - 1.5f) / 5.f);
-        o.fall = go.y; if (o.touch > .12f) { o.heat = std::max(0.f, o.heat - dt); o.dust = o.bits = o.smoke = 0.f; continue; }
+        o.fall = go.y; if (o.touch > .12f) { o.heat = std::max(0.f, o.heat - dt); o.dust = o.bits = o.smoke = o.crown = 0.f; continue; }
         if (!gm) continue;
         if (gm->fx_type == Collisions::FX_DUSTY || gm->fx_type == Collisions::FX_CLUMPY)
         {
             o.heat = std::max(0.f, o.heat - dt); const Ground g = this->GroundAt(at, gm); const float much = To01(To01((speed - 1.5f) / 17.f) * .85f + To01((slip - 1.f) / 9.f) * .9f) * LOOSE[g];
-            // the front and the rear wheel go through the same track: few clouds that grow into each other look the same as many
-            if (much > .015f) o.dust += dt * (2.f + 5.f * much) * share * this->Room(DUST); else o.dust = 0.f;
+            if (much > .015f) o.dust += dt * (3.f + 11.f * much) * share * this->Room(DUST); else o.dust = 0.f;
             for (; o.dust >= 1.f; o.dust -= 1.f)
             {
                 const float t = Rnd(0.f, 1.f); const Vector3 p = from + (at - from) * t; Bit* b = this->Add(DUST, p + Around(.12f, .1f), go * Rnd(.10f, .30f) + rub * Rnd(.02f, .12f) + Vector3(Rnd(-.5f, .5f), Rnd(.25f, .7f + 1.1f * much), Rnd(-.5f, .5f)), p.y); if (!b) break; b->age = (1.f - t) * dt;
-                b->r = Rnd(.20f, .34f) + .14f * much; b->grow = Rnd(.42f, .70f) + .45f * much; b->life = Rnd(1.3f, 2.f) + 2.2f * much; b->thick = .12f + .50f * much; b->col = DUST_OF[g] * Rnd(.94f, 1.05f);
+                b->r = Rnd(.17f, .27f) + .16f * much; b->grow = Rnd(.13f, .24f) + .16f * much; b->life = Rnd(.9f, 1.5f) + 1.5f * much; b->thick = .70f + .20f * much; b->col = DUST_OF[g] * Rnd(.90f, 1.05f); Thin(b, much * 1.5f);
             }
-            const float dig = To01((slip - 2.f) / 7.f) * SOFT[g]; o.bits = dig > 0.f ? o.bits + dt * 24.f * dig * share * this->Room(CLOD) : 0.f; const Vector3 back = slip > .1f ? rub / slip : Vector3::ZERO;
-            for (; o.bits >= 1.f; o.bits -= 1.f) { Bit* b = this->Add(CLOD, from + (at - from) * Rnd(0.f, 1.f) + Around(.1f, .1f), go * .5f + back * slip * Rnd(.2f, .65f) + Vector3(Rnd(-.8f, .8f), Rnd(1.f, 2.f + slip * .28f), Rnd(-.8f, .8f)), at.y); if (!b) break; b->r = Rnd(.018f, g == GRAVEL || g == ROAD || g == ROCK ? .035f : .075f); b->life = 2.2f; b->thick = 1.f; b->col = CLOD_OF[g] * Rnd(.8f, 1.2f); }
+            const float dig = To01((slip - 2.f) / 7.f) * (.3f + SOFT[g]), kick = To01((speed - 3.5f) / 14.f) * ROLL[g] * .30f; o.bits = dig + kick > 0.f ? o.bits + dt * 26.f * (dig + kick) * share * this->Room(CLOD) : 0.f; const Vector3 back = slip > .1f ? rub / slip : Vector3::ZERO;
+            for (; o.bits >= 1.f; o.bits -= 1.f) if (!this->Fling(g, from + (at - from) * Rnd(0.f, 1.f) + Around(.1f, .1f), go * Rnd(.35f, .6f) + back * slip * Rnd(.2f, .65f) + Vector3(Rnd(-1.f, 1.f), Rnd(1.f, 2.2f + slip * .28f + speed * .06f), Rnd(-1.f, 1.f)), at.y)) break;
         }
         else if (gm->fx_type == Collisions::FX_HARD)                      // nothing from a clean road but the tire itself, and that takes a moment to get hot
         {
             const float hot = To01((slip - 3.f) / 9.f); o.heat = slip > 3.f ? std::min(1.f, o.heat + dt * (.5f + 1.6f * hot)) : std::max(0.f, o.heat - dt * 1.4f); if (o.heat < .12f || slip < 3.f) { o.smoke = 0.f; continue; } const float much = o.heat * (.35f + .65f * hot);
-            for (o.smoke += dt * (4.f + 8.f * much) * share * this->Room(SMOKE); o.smoke >= 1.f; o.smoke -= 1.f)
+            for (o.smoke += dt * (5.f + 13.f * much) * share * this->Room(SMOKE); o.smoke >= 1.f; o.smoke -= 1.f)
             {
                 const float t = Rnd(0.f, 1.f); const Vector3 p = from + (at - from) * t; Bit* b = this->Add(SMOKE, p + Around(.10f, .08f), go * Rnd(.05f, .2f) + rub * Rnd(.04f, .14f) + Vector3(Rnd(-.35f, .35f), Rnd(.3f, .9f), Rnd(-.35f, .35f)), p.y); if (!b) break; b->age = (1.f - t) * dt;
-                b->r = Rnd(.14f, .24f); b->grow = Rnd(.55f, .9f) + .4f * much; b->life = Rnd(1.4f, 2.2f) + 1.6f * much; b->thick = .16f + .46f * much; b->col = ColourValue(.80f, .82f, .86f) * Rnd(.94f, 1.06f);
+                b->r = Rnd(.15f, .24f) + .10f * much; b->grow = Rnd(.18f, .32f) + .22f * much; b->life = Rnd(.9f, 1.5f) + 1.2f * much; b->thick = .65f + .20f * much; b->col = ColourValue(.93f, .95f, .99f) * Rnd(.90f, 1.04f); Thin(b, much * 1.5f);
             }
         }
     }
@@ -186,25 +246,26 @@ void GroundFx::Vehicle(Actor* a, std::vector<NodeGfx> const& nodes, float dt)
         else
         {
             const int n = (int)((4.f + 16.f * hard) * this->Room(CHIP)); const float floor_ = std::max(land->getGroundHeightAt(where), where.y - 1.5f);
-            for (int i = 0; i < n; i++) if (Bit* b = this->Add(CHIP, where + Around(.3f, .3f), a->ar_nodes[0].Velocity * Rnd(.2f, .7f) + Vector3(Rnd(-2.5f, 2.5f), Rnd(.5f, 3.5f), Rnd(-2.5f, 2.5f)), floor_)) { b->r = Rnd(.012f, .035f); b->life = 2.f; b->thick = 1.f; b->col = Rnd(0.f, 1.f) < .35f ? ColourValue(.75f, .8f, .82f) : ColourValue::White * Rnd(.10f, .3f); }
-            for (int i = 0; i < n / 4; i++) if (Bit* b = this->Add(SMOKE, where + Around(.3f, .2f), Around(.8f, .6f), floor_)) { b->r = .2f; b->grow = .7f; b->life = Rnd(.7f, 1.2f); b->thick = .12f + .1f * hard; b->col = ColourValue(.6f, .58f, .55f); }
+            for (int i = 0; i < n; i++) if (Bit* b = this->Add(CHIP, where + Around(.3f, .3f), a->ar_nodes[0].Velocity * Rnd(.2f, .7f) + Vector3(Rnd(-2.5f, 2.5f), Rnd(.5f, 3.5f), Rnd(-2.5f, 2.5f)), floor_)) { b->r = Rnd(.022f, .05f); b->spin = Rnd(-12.f, 12.f); b->life = 2.5f; b->col = Rnd(0.f, 1.f) < .35f ? ColourValue(.80f, .92f, .96f) : ColourValue(1.f, .98f, .96f) * Rnd(.18f, .5f); }
+            if (hard > .3f) this->Sparks(where, a->ar_nodes[0].Velocity, 14.f * hard);
+            for (int i = 0; i < n / 4; i++) if (Bit* b = this->Add(SMOKE, where + Around(.3f, .2f), Around(.8f, .6f), floor_)) { b->r = Rnd(.14f, .2f); b->grow = .3f; b->life = Rnd(.6f, 1.f); b->thick = .7f; b->col = ColourValue(.74f, .72f, .68f); Thin(b, .3f + .4f * hard); }
         }
     }
     if (!drag) { s.scrape = 0.f; return; }
-    const float fast = FlatLen(drag->Velocity); const Ground g = this->GroundAt(drag->AbsPosition, drag->nd_last_collision_gm); s.scrape = std::min(4.f, s.scrape + dt * (4.f + fast) * std::min(1.f, .2f + LOOSE[g]) * share * this->Room(DUST));
-    for (; s.scrape >= 1.f; s.scrape -= 1.f) if (Bit* b = this->Add(DUST, drag->AbsPosition - drag->Velocity * Rnd(0.f, dt) + Around(.15f, .1f), drag->Velocity * Rnd(.15f, .35f) + Around(.5f, .8f), drag->AbsPosition.y)) { const float much = To01(fast / 14.f); b->r = Rnd(.2f, .35f); b->grow = .5f + .7f * much; b->life = Rnd(1.2f, 1.8f) + 1.4f * much; b->thick = .10f + .22f * much; b->col = DUST_OF[g]; }
+    const float fast = FlatLen(drag->Velocity); const Ground g = this->GroundAt(drag->AbsPosition, drag->nd_last_collision_gm); s.scrape = std::min(4.f, s.scrape + dt * (5.f + 1.4f * fast) * std::min(1.f, .2f + LOOSE[g]) * share * this->Room(DUST));
+    for (; s.scrape >= 1.f; s.scrape -= 1.f) if (Bit* b = this->Add(DUST, drag->AbsPosition - drag->Velocity * Rnd(0.f, dt) + Around(.15f, .1f), drag->Velocity * Rnd(.15f, .35f) + Around(.5f, .8f), drag->AbsPosition.y)) { const float much = To01(fast / 14.f); b->r = Rnd(.17f, .28f); b->grow = .16f + .2f * much; b->life = Rnd(.9f, 1.4f) + 1.f * much; b->thick = .80f; b->col = DUST_OF[g] * Rnd(.90f, 1.05f); Thin(b, .2f + much); }
 }
 
 void GroundFx::Walk(size_t who, Vector3 const& at, bool on_foot, float dt)
 {
     if (m_walkers.size() <= who) m_walkers.resize(who + 1); Walker& w = m_walkers[who]; const Vector3 d = at - w.last; const float far_ = FlatLen(d); w.last = at; if (!on_foot || far_ > 3.f || far_ < 3.6f * dt) { w.left = .4f; return; }
     w.left -= far_; if (w.left > 0.f) return; w.left = 1.35f; const float s = this->Share(at); if (s < .3f) return; const ground_model_t* gm = Under(at - Vector3(0.f, .03f, 0.f)); if (!gm || gm->fx_type != Collisions::FX_DUSTY) return; const Ground g = this->GroundAt(at, gm); if (LOOSE[g] < .45f) return;
-    for (int i = 0; i < 2; i++) if (Bit* b = this->Add(DUST, at + Around(.1f, .05f), d / dt * Rnd(.05f, .2f) + Around(.25f, .35f), at.y)) { b->r = Rnd(.07f, .12f); b->grow = Rnd(.25f, .4f); b->life = Rnd(.6f, 1.1f); b->thick = .16f * LOOSE[g]; b->col = DUST_OF[g]; }
+    for (int i = 0; i < 2; i++) if (Bit* b = this->Add(DUST, at + Around(.1f, .05f), d / dt * Rnd(.05f, .2f) + Around(.25f, .35f), at.y)) { b->r = Rnd(.055f, .09f); b->grow = Rnd(.10f, .16f); b->life = Rnd(.5f, .9f); b->thick = .75f; b->col = DUST_OF[g]; Thin(b, .5f * LOOSE[g]); }
 }
 
 void GroundFx::Update(float dt)
 {
-    if (!m_mesh) return; m_frame++; for (auto it = m_vehicles.begin(); it != m_vehicles.end();) { if (it->second.seen < m_frame - 2) it = m_vehicles.erase(it); else ++it; } if (dt <= 0.f) return; dt = std::min(dt, .25f); m_clock += dt;
+    if (!m_mesh) return; m_frame++; for (auto it = m_vehicles.begin(); it != m_vehicles.end();) { if (it->second.seen < m_frame - 2) it = m_vehicles.erase(it); else ++it; } if (dt <= 0.f) { m_step = 0.f; return; } dt = std::min(dt, .25f); m_clock += dt; m_step = dt;
     Terrain* land = App::GetGameContext()->GetTerrain().GetRef(); Character* me = App::GetGameContext()->GetPlayerCharacter(); if (me) this->Walk(0, me->getPosition(), !me->isSitting() && me->getAirTime() <= 0.f && !App::GetGameContext()->GetPlayerActor(), dt);
     size_t who = 1; for (Vector3 const& p : App::GetCoop()->Friends()) this->Walk(who++, p, true, dt);
     for (LooseItemPtr& i : App::GetGameContext()->GetActorManager()->GetLooseItems().GetItems())     // an engine block off the crane, a tire over the tailgate. Asleep, driven and light ones cost nothing
@@ -218,54 +279,68 @@ void GroundFx::Update(float dt)
     for (size_t i = 0; i < m_air.size();)
     {
         Bit& b = m_air[i]; b.age += dt; if (b.age >= b.life) { (IsCloud(b.kind) ? m_clouds : m_bits)--; b = m_air.back(); m_air.pop_back(); continue; }
-        if (IsCloud(b.kind))                                              // the air stops it, then it goes with the wind
+        if (b.kind == RING) b.r += b.grow * dt;
+        else if (b.kind == CROWN) { b.vel -= b.vel * To01(dt * 2.5f); b.at += b.vel * dt; b.r += b.grow * dt; b.at.y = b.ground + b.r * .80f; }      // its lowest line stays on the water
+        else if (IsCloud(b.kind))                                         // the air stops it, then it goes with the wind
         {
-            const Vector3 want = wind + Vector3(0.f, b.kind == STEAM ? .8f : b.kind == SMOKE ? .32f : b.kind == MIST ? -.3f : .05f, 0.f); b.vel += (want - b.vel) * (1.f - std::exp(-dt * (b.kind == STEAM ? 1.2f : 1.9f))); b.at += b.vel * dt; b.r += b.grow * dt * (1.f - .55f * b.age / b.life);
-            b.ground += (b.slope.x * b.vel.x + b.slope.y * b.vel.z) * dt; if ((b.look -= dt) < 0.f) { b.look = .35f; const float h = land->getGroundHeightAt(b.at) + b.over; if (std::abs(h - b.ground) < 2.f) b.ground = h; else b.over = 0.f; } const float least = b.ground + b.r * .30f; if (b.at.y < least) b.at.y += (least - b.at.y) * To01(dt * 6.f);
+            const Vector3 want = wind + Vector3(0.f, b.kind == STEAM ? .8f : b.kind == SMOKE ? .42f : b.kind == MIST ? -.3f : .06f, 0.f); b.vel += (want - b.vel) * (1.f - std::exp(-dt * (b.kind == STEAM ? 1.2f : 1.9f))); b.at += b.vel * dt; b.r += b.grow * dt;
+            b.ground += (b.slope.x * b.vel.x + b.slope.y * b.vel.z) * dt; if ((b.look -= dt) < 0.f) { b.look = .35f; const float h = land->getGroundHeightAt(b.at) + b.over; if (std::abs(h - b.ground) < 2.f) b.ground = h; else b.over = 0.f; }
+            const float least = b.ground + b.r * (b.age < b.life * .13f ? .40f : .72f); if (b.at.y < least) b.at.y += (least - b.at.y) * To01(dt * 9.f); // it sits on the ground, a card that goes in shows a straight edge
         }
-        else
+        else if (!b.down)
         {
-            b.vel.y -= 9.81f * dt; if (b.kind == DROP) { b.vel -= b.vel * To01(dt * 1.1f); b.r += b.grow * dt; } b.at += b.vel * dt;
-            if (b.at.y < b.ground + b.r * .6f && b.vel.y < 0.f && b.kind != DROP) { b.at.y = b.ground + b.r * .6f; if (b.vel.y < -1.2f) { b.vel.y *= -.28f; b.vel.x *= .5f; b.vel.z *= .5f; } else b.vel = Vector3::ZERO; }
+            b.vel.y -= dt * (b.kind == BLADE ? 4.5f : b.kind == SPARK ? 7.f : 9.81f); b.vel -= b.vel * To01(dt * (b.kind == BLADE ? 2.2f : b.kind == GRAIN || b.kind == FLAKE ? 1.3f : b.kind == SPARK ? 1.f : b.kind == DROP ? .4f : .1f));
+            b.at += b.vel * dt; b.turn += b.spin * dt; b.ground += (b.slope.x * b.vel.x + b.slope.y * b.vel.z) * dt; const float floor_ = b.ground + b.r * .55f;
+            if (b.at.y < floor_ && b.vel.y < 0.f)                         // it lands: the hard ones hop once, a drop leaves a ring, then it's soon gone
+            {
+                b.at.y = floor_; if (b.kind == DROP) { b.age = b.life; if (b.wet && Rnd(0.f, 1.f) < .3f) this->Ring(Vector3(b.at.x, b.ground + .03f, b.at.z), Rnd(.12f, .2f)); }
+                else if (b.vel.y < -1.4f && (b.kind == STONE || b.kind == CLOD || b.kind == CHIP || b.kind == SPARK)) { b.vel.y *= b.kind == SPARK ? -.45f : -.28f; b.vel.x *= .55f; b.vel.z *= .55f; b.spin *= .5f; }
+                else { b.down = true; b.vel = Vector3::ZERO; b.life = std::min(b.life, b.age + (b.kind == SPARK ? .12f : Rnd(.25f, .8f))); }
+            }
         }
         i++;
     }
 }
 
-/// How much of it is there: comes up at once, thins out for the rest of its life
-static float Fade(float age, float life, bool cloud) { const float t = age / life; if (!cloud) return To01((1.f - t) * 4.f); const float u = 1.f - t; return To01(age * 7.f + .15f) * u * std::sqrt(u); }
+/// Which of the eight pictures: full of dust for a while, then the holes, then it breaks up. Where it's thin the full ones are left out
+static int Frame(float t, int least) { static const float UNTIL[] = { .05f, .13f, .32f, .47f, .62f, .77f, .90f }; int f = 0; while (f < 7 && t > UNTIL[f]) f++; return f < 2 ? f : std::max(f, least); }
+/// A spark cools down: nearly white, yellow, orange, dark red
+static ColourValue Glow(float t) { return t < .22f ? ColourValue(1.f, .97f, .78f) : t < .46f ? ColourValue(1.f, .80f, .30f) : t < .74f ? ColourValue(1.f, .50f, .12f) : ColourValue(.62f, .18f, .06f); }
 
 void GroundFx::Draw()
 {
     if (!m_mesh || m_air.empty()) return;
     const Camera* cam = App::GetCameraManager()->GetCamera(); const Vector3 eye = cam->getDerivedPosition(), look = cam->getDerivedDirection(), right = cam->getDerivedRight(), up = cam->getDerivedUp(); const float ty = std::tan(cam->getFOVy().valueRadians() * .5f), tx = ty * cam->getAspectRatio();
     m_order.clear(); float full = 0.f; // right in front of the eyes one of them would fill the picture: costs the most and shows nothing
-    const auto clear_ = [&](Bit const& b, float z) { return IsCloud(b.kind) || b.kind == DROP ? To01((z - m_near * .35f) / m_near) * To01(1.6f - b.r * b.r / (z * z * tx * ty * .20f)) : To01((z - .3f) * 2.f); };
+    const auto clear_ = [&](Bit const& b, float z) { return IsCloud(b.kind) ? To01((z - m_near * .35f) / m_near) * To01(1.6f - b.r * b.r / (z * z * tx * ty * .20f)) : To01((z - .3f) * 2.f); };
     for (size_t i = 0; i < m_air.size(); i++)
     {
-        Bit const& b = m_air[i]; const Vector3 d = b.at - eye; const float z = d.dotProduct(look); if (z < .3f || z > SIGHT + 60.f) continue; const float x = d.dotProduct(right), y = d.dotProduct(up); if (b.thick * Fade(b.age, b.life, IsCloud(b.kind)) * clear_(b, z) < .008f) continue;
+        Bit const& b = m_air[i]; const Vector3 d = b.at - eye; const float z = d.dotProduct(look); if (z < .3f || z > SIGHT + 60.f) continue; const float x = d.dotProduct(right), y = d.dotProduct(up); if (b.thick * clear_(b, z) < .02f) continue;
         const float w = std::min(1.f, (x + b.r) / (z * tx)) - std::max(-1.f, (x - b.r) / (z * tx)), h = std::min(1.f, (y + b.r) / (z * ty)) - std::max(-1.f, (y - b.r) / (z * ty)); if (w <= 0.f || h <= 0.f) continue; full += w * h * .25f; m_order.push_back({ z, (int)i });
     }
     const float now = (float)(Root::getSingleton().getTimer()->getMilliseconds() % 1000000u) * .001f, step = Math::Clamp(now - m_drawn, 0.f, .1f); m_drawn = now; m_near = full > MAX_SCREENS ? std::min(+NEAR_MOST, m_near + step * 6.f) : std::max(+NEAR_LEAST, m_near - step * 1.5f);     // too much of it: what is closest to the eye goes first, that is what costs
-    static const bool test = std::getenv("RIGIT_DUST") != nullptr; if (test && m_frame % 8 == 0) LOG(fmt::format("[RigIt] DUST after: {} clouds {} bits, {} in the picture, {:.2f} screens, from {:.1f} m, {} vehicles, light {:.2f}", m_clouds, m_bits, m_order.size(), full, m_near, m_vehicles.size(), Daylight().g));
+    static const bool test = std::getenv("RIGIT_DUST") != nullptr; if (test && m_frame % 8 == 0) LOG(fmt::format("[RigIt] DUST: {} clouds {} bits, {} in the picture, {:.2f} screens, from {:.1f} m, {} vehicles, light {:.2f}", m_clouds, m_bits, m_order.size(), full, m_near, m_vehicles.size(), Daylight().g));
     if (m_order.empty()) return; std::sort(m_order.begin(), m_order.end(), [](std::pair<float, int> const& a, std::pair<float, int> const& b) { return a.first > b.first; });
 
     const ColourValue light = Daylight(); const Vector3 mid = m_air[m_order[m_order.size() / 2].second].at; m_node->setPosition(mid);     // sorted against glass by where most of it is
-    if (m_mesh->getNumSections() == 0) { m_mesh->estimateVertexCount((MAX_CLOUDS + MAX_BITS) * 6); m_mesh->estimateIndexCount((MAX_CLOUDS + MAX_BITS) * 12); m_mesh->begin("rigit/GroundFx", RenderOperation::OT_TRIANGLE_LIST, ContentManager::ResourcePack::PARTICLES.resource_group_name); } else m_mesh->beginUpdate(0);
-    uint32 v = 0;
+    if (m_mesh->getNumSections() == 0) { m_mesh->estimateVertexCount((MAX_CLOUDS + MAX_BITS) * 4); m_mesh->estimateIndexCount((MAX_CLOUDS + MAX_BITS) * 6); m_mesh->begin("rigit/GroundFx", RenderOperation::OT_TRIANGLE_LIST, ContentManager::ResourcePack::PARTICLES.resource_group_name); } else m_mesh->beginUpdate(0);
+    uint32 v = 0; static const float SX[] = { -1.f, 1.f, 1.f, -1.f }, SY[] = { -1.f, -1.f, 1.f, 1.f };
     for (auto const& o : m_order)
     {
-        Bit const& b = m_air[o.second]; const bool cloud = IsCloud(b.kind); ColourValue c = b.col * light; c.saturate(); c.a = To01(b.thick * Fade(b.age, b.life, cloud) * clear_(b, o.first));
-        const float cell = b.tile < 8 ? .25f : .125f, cu = b.tile < 8 ? (b.tile % 4) * .25f : .75f + ((b.tile - 8) % 2) * .125f, ch = b.tile < 8 ? .5f : .25f, cv = b.tile < 8 ? (b.tile / 4) * .5f : .5f + ((b.tile - 8) / 2) * .25f, turn = b.turn + (cloud ? b.age * (b.turn > Math::PI ? .16f : -.16f) : b.kind == DROP ? 0.f : b.age * 9.f), co = std::cos(turn) * .70f, si = std::sin(turn) * .70f;
-        const auto put = [&](float x, float y, float a) { const Vector3 p = b.at + right * (x * b.r) + up * (y * b.r) - mid; m_mesh->position(p); m_mesh->colour(c.r, c.g, c.b, a); m_mesh->textureCoord(cu + cell * (.5f + .5f * (x * co - y * si)), cv + ch * (.5f + .5f * (x * si + y * co))); v++; };
-        // a card that goes into the ground shows a straight edge there. So it ends where the ground is, and has faded to nothing by then
-        float cut[2] = { -1.f, -1.f }; bool low = false;
-        if (cloud) for (int k = 0; k < 2; k++)
+        Bit const& b = m_air[o.second]; const float t = b.age / b.life; ColourValue c = b.kind == SPARK ? Glow(t) : b.col * light; c.saturate(); c.a = To01(b.thick * clear_(b, o.first));
+        // where in the picture, see rigit/tools/dust_sheet.py
+        float px, py, size = 16.f; int turn = 0; Vector3 ex = right * b.r, ey = up * b.r;
+        if (b.kind >= CLOD) { size = 8.f; const int n = (b.kind - CLOD) * 8 + b.tile; px = (n % 32) * 8.f; py = 112.f + (n / 32) * 8.f; if (b.kind != DROP && b.kind != SPARK) turn = (int)std::floor(b.turn) & 3; }
+        else { px = (b.tile % 2) * 128.f + (b.kind == CROWN || b.kind == RING ? std::min(7, (int)(t * 8.f)) : Frame(t, b.least)) * 16.f; py = b.kind == DUST ? (b.tile / 2) * 16.f : b.kind == SMOKE ? 32.f + (b.tile / 2) * 16.f : b.kind == CROWN ? 80.f : b.kind == RING ? 96.f : 64.f; }
+        if (b.kind == RING) { ex = Vector3(b.r, 0.f, 0.f); ey = Vector3(0.f, 0.f, -b.r); }      // lies on the water
+        else if (b.kind == SPARK && b.tile < 5) { const float x = b.vel.dotProduct(right), y = b.vel.dotProduct(up), l = std::sqrt(x * x + y * y); if (l > .5f) { ex = (right * x + up * y) * (b.r * (1.f + std::min(l, 14.f) * .10f) / l); ey = (up * x - right * y) * (b.r / l); } }    // a streak the way it flies
+        const bool flip = b.kind < CLOD && ((int)b.turn & 1);
+        for (int k = 0; k < 4; k++)
         {
-            const float x = k ? 1.f : -1.f, over = b.at.y - b.ground + (right.y - b.slope.x * right.x - b.slope.y * right.z) * x * b.r, rise = (up.y - b.slope.x * up.x - b.slope.y * up.z) * b.r; if (rise < b.r * .12f) continue; const float y = -over / rise; if (y > -1.f) { cut[k] = std::min(y, .9f); low = true; }
+            float u = SX[k], w = -SY[k]; for (int q = 0; q < turn; q++) { const float h = u; u = -w; w = h; } if (flip) u = -u;
+            m_mesh->position(b.at + ex * SX[k] + ey * SY[k] - mid); m_mesh->colour(c); m_mesh->textureCoord((px + size * .5f + u * (size * .5f - .02f)) / 256.f, (py + size * .5f + w * (size * .5f - .02f)) / 128.f);
         }
-        if (!low) { put(-1.f, -1.f, c.a); put(1.f, -1.f, c.a); put(1.f, 1.f, c.a); put(-1.f, 1.f, c.a); m_mesh->quad(v - 4, v - 3, v - 2, v - 1); continue; }
-        const float l = std::min(1.f, cut[0] + .75f), r = std::min(1.f, cut[1] + .75f); put(-1.f, cut[0], 0.f); put(1.f, cut[1], 0.f); put(1.f, r, c.a); put(-1.f, l, c.a); put(1.f, 1.f, c.a); put(-1.f, 1.f, c.a); m_mesh->quad(v - 6, v - 5, v - 4, v - 3); m_mesh->quad(v - 3, v - 4, v - 2, v - 1);
+        v += 4; m_mesh->quad(v - 4, v - 3, v - 2, v - 1);
     }
     m_mesh->end(); m_filled = true; this->Show(true);
 }

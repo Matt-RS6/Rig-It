@@ -52,11 +52,9 @@ using namespace RoR;
 void GfxScene::CreateDustPools()
 {
     ROR_ASSERT(m_dustpools.size() == 0);
-    m_dustpools["sparks"] = new DustPool(m_scene_manager, "tracks/Sparks", 10);
-    m_dustpools["drip"]   = new DustPool(m_scene_manager, "tracks/Drip",   50);
     m_dustpools["splash"] = new DustPool(m_scene_manager, "tracks/Splash", 20);
     m_dustpools["ripple"] = new DustPool(m_scene_manager, "tracks/Ripple", 20);
-    m_ground_fx.Load(m_scene_manager); // Rig It: dust, clods, spray and tire smoke come from there, not out of 60 particle systems
+    m_ground_fx.Load(m_scene_manager); // Rig It: everything but the wake of boats comes from there, not out of 160 particle systems
 }
 
 void GfxScene::ClearScene()

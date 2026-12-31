@@ -8,14 +8,15 @@ material rigit/GroundFx
 		{
 			lighting off
 			scene_blend alpha_blend
-			alpha_rejection greater 1
+			alpha_rejection greater 4
 			depth_write off
 			cull_hardware none
 			cull_software none
 
 			texture_unit
 			{
-				texture rigit_dust.png
+				texture rigit_dust.png 2d 0
+				filtering none
 				tex_address_mode clamp
 			}
 		}

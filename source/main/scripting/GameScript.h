@@ -333,6 +333,7 @@ public:
     void lightPool(const std::string& name, const std::string& material, const Ogre::Vector3& from, const Ogre::Vector3& dir, float near_dist, float far_dist, float near_width, float far_width, float strength); //!< Light laid over the ground, call every frame; strength 0 hides it
     /// Rig It: cone 0 = shines all round. Returns a number for setLamp and aimLamp.
     bool isClear(const Ogre::Vector3& from, const Ogre::Vector3& to);   //!< Rig It: no wall in between
+    void stirUp(const std::string& kind, const Ogre::Vector3& at, const Ogre::Vector3& speed, float strength); //!< Rig It: smoke, dust, sparks: see GroundFx::Stir
     int addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees);
     void setLamp(int id, bool on);
     void aimLamp(int id, const Ogre::Vector3& pos, const Ogre::Vector3& dir);

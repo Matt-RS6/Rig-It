@@ -1,40 +1,84 @@
-"""Draws resources/particles/rigit_dust.png, the one picture of everything in source/main/gfx/GroundFx: python3 rigit/tools/dust_sheet.py
-1024 x 512. Eight squares of 256: four of dust, two of smoke, one of drops, and one with four small ones: three clods and a chip.
-Everything stays inside .70 of its square: the cards turn, and a corner must not reach into the next picture. Self made, nothing in it from anywhere else."""
-import os
+"""Draws resources/particles/rigit_dust.png, the one picture of everything in source/main/gfx/GroundFx: python3 rigit/tools/dust_sheet.py [big.png]
+Pixel art, 256 x 128, shown without any smoothing: a pixel is either there or not, three or four tones each, light from above. Self made, nothing in it from anywhere else.
+Squares of 16, two times eight frames in a row, from young to old: it swells, gets holes, breaks up, a few loose pixels are left. A free pixel stays around each.
+  0, 1  dust, four kinds       2, 3  smoke, four kinds       4  steam and mist, two       5  a wheel's splash, two       6  a ring on the water, and a small one
+  7     squares of 8, eight of each: dirt, stones, blades of grass, sand / snow, drops, sparks, splinters
+[big.png]: the same enlarged on a dark ground, to look at"""
+import os, sys
 import numpy as np
 from PIL import Image
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); r = np.random.default_rng(53)
-def grid(n): c = (np.arange(n)+.5)/n*2-1; return np.meshgrid(c, c)
-def smooth(x): x = np.clip(x, 0, 1); return x*x*(3-2*x)
-def noise(n, cells, octaves=4):
-    """soft lumps of falling size, 0..1"""
-    o = np.zeros((n, n)); a = 1.; s = 0.
-    for k in range(octaves):
-        c = cells*2**k; g = r.random((c+3, c+3)); p = (np.arange(n)+.5)/n*c; i = p.astype(int); f = smooth(p-i); y, x = i[:, None], i[None, :]; fy, fx = f[:, None], f[None, :]
-        o += a*((g[y, x]*(1-fx)+g[y, x+1]*fx)*(1-fy)+(g[y+1, x]*(1-fx)+g[y+1, x+1]*fx)*fy); s += a; a *= .55
-    return o/s
-def cloud(n, lumps, size, soft, wisps):
-    """many round lumps that hide each other a little, eaten into by noise, thin towards the outside"""
-    X, Y = grid(n); left = np.ones((n, n)); tone = np.zeros((n, n))+.93
-    for _ in range(lumps):
-        a = r.random()*6.283; d = .56*np.sqrt(r.random()); x, y = np.cos(a)*d, np.sin(a)*d; q = r.uniform(*size)*(1.15-d*.8); h = 1-np.hypot(X-x, Y-y)/q; w = smooth(h)*r.uniform(.25, .6); left *= 1-w; tone = tone*(1-w)+(.84+.16*smooth(h*1.4)*r.uniform(.7, 1.))*w
-    R = np.hypot(X, Y)/.70; a = (1-left)*(1-wisps+wisps*smooth(noise(n, 5)*2.2-.6))*smooth((1-R)*soft); return tone*(.95+.1*(noise(n, 9, 3)-.5)), a
-def drops(n):
-    X, Y = grid(n); a = np.zeros((n, n))
-    for _ in range(210):
-        t = r.random()*6.283; d = .60*np.sqrt(r.random()); x, y = np.cos(t)*d, np.sin(t)*d; q = r.uniform(.008, .032)*(1.25-d); dx, dy = X-x, Y-y; a = np.maximum(a, smooth((1-np.hypot(dx/q, dy/(q*r.uniform(1., 2.2))))*1.6)*r.uniform(.5, 1.))
-    v, m = cloud(n, 50, (.15, .36), 1.6, .7); return np.ones((n, n))*.98, np.maximum(a*smooth((1-np.hypot(X, Y)/.70)*4), m*.35)
-def lump(n, edges, rough):
-    """a clod or a splinter, lit from above"""
-    X, Y = grid(n); t = np.arctan2(Y, X); R = np.full((n, n), .52)
-    for k in range(edges): R = np.minimum(R, r.uniform(.30, .52)/np.maximum(.05, np.cos(t-6.283*k/edges-r.uniform(-.3, .3))))
-    R += rough*(noise(n, 7, 3)-.5); d = np.hypot(X, Y); a = np.clip((R-d)*n/5, 0, 1); return np.clip(.75-.45*Y+.55*(noise(n, 9, 3)-.5)-.25*(d/R)**3, .2, 1), a
-S = np.zeros((512, 1024, 4))
-def put(x, y, va): v, a = va; n = v.shape[0]; S[y:y+n, x:x+n, :3] = v[..., None]; S[y:y+n, x:x+n, 3] = a
-for i in range(4): put(i*256, 0, cloud(256, 95, (.13, .36), 1.9, .55))
-for i in range(2): put(i*256, 256, cloud(256, 60, (.22, .50), 1.5, .40))
-put(512, 256, drops(256))
-for i, (e, k) in enumerate(((9, .30), (7, .34), (8, .26), (4, .05))): put(768+128*(i % 2), 256+128*(i//2), lump(128, e, k))
-Image.fromarray((np.clip(S, 0, 1)*255+.5).astype(np.uint8), 'RGBA').save(os.path.join(ROOT, 'resources', 'particles', 'rigit_dust.png'), optimize=True)
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); r = np.random.default_rng(41)
+S = np.zeros((128, 256, 4), np.uint8); Y, X = np.mgrid[0:16, 0:16]
+#        nothing  darkest          dark             light            lightest: shade is a little blue, so it doesn't look like dirt on the picture
+TONES = {'air': ((112, 112, 122), (166, 166, 172), (214, 213, 211), (255, 254, 249)), 'steam': ((176, 182, 194), (212, 217, 225), (238, 241, 244), (255, 255, 255)),
+         'water': ((82, 132, 176), (132, 182, 214), (190, 222, 238), (255, 255, 255)), 'hard': ((92, 90, 94), (146, 143, 142), (202, 199, 194), (255, 252, 244))}
+def put(x, y, a, tones):
+    """a: 0 = nothing, 1..4 from dark to light"""
+    for q in range(4): S[y:y+a.shape[0], x:x+a.shape[1]][a == q+1] = TONES[tones][q]+(255,)
+
+def puff(lumps, tones, x, y, wide, tall, size, flat):
+    """round lumps, one in front of the other, each lit from above. What goes first is decided once, in clumps: so a hole grows and doesn't flicker"""
+    L = [(0., 0., size[1])]
+    for i in range(lumps): a = 6.283*(i+r.random()*.7)/lumps; L.append((np.cos(a)*wide*r.uniform(.6, 1.), np.sin(a)*tall*r.uniform(.6, 1.), r.uniform(*size)))
+    order = r.permutation(len(L)); clump = np.kron(r.random((8, 8)), np.ones((2, 2)))*.62+r.random((16, 16))*.38
+    for f in range(8):
+        k = (.46, .70, .90, 1., 1.02, 1.04, 1.06, 1.08)[f]; cx, cy = 7.5, 8.3-(0, 0, 0, 0, .2, .5, .9, 1.4)[f]; a = np.zeros((16, 16), int); edge = np.zeros((16, 16))
+        for i in order:
+            lx, ly, q = L[i]; q *= k; u, v = (X-cx-lx*k)/q, (Y-cy-ly*k)/(q*flat); d = np.hypot(u, v); on = d < 1; tone = -.80*v-.22*u+.34*(1-d); a = np.where(on, np.digitize(tone, (-.42, -.02, .40))+1, a); edge = np.maximum(edge, 1-d)
+        a[[0, -1]] = 0; a[:, [0, -1]] = 0; on = a > 0; keep = (1, 1, 1, .90, .70, .46, .24, .10)[f]
+        if keep < 1: s = np.where(on, clump*.72+edge*.28, -1); a[s < np.sort(s[on])[::-1][max(1, int(on.sum()*keep))-1]] = 0
+        put(x+f*16, y, a, tones)
+for i in range(4): puff(7, 'air', i % 2*128, i//2*16, 4.0, 2.4, (2.2, 3.7), .92)
+for i in range(4): puff(6, 'air', i % 2*128, 32+i//2*16, 3.4, 3.4, (2.6, 3.9), 1.)
+for i in range(2): puff(5, 'steam', i*128, 64, 3.2, 3.6, (2.0, 3.2), 1.)
+
+def splash(x, y):
+    """jets that leave one spot in a fan: a sheet while they rise, then drops that fall back. The lowest line is the water"""
+    jets = [(i*1.42+r.uniform(-.25, .25), (7.2, 10.6, 12.4, 11.0, 8.6)[abs(abs(i)-4)]*r.uniform(.90, 1.08)) for i in range(-4, 5)]
+    for f in range(8):
+        a = np.zeros((16, 16), int); t = (f+1)/8*1.42; back = (.9, .9, .85, .66, .42, .22, .10, .04)[f]
+        for vx, vy in jets:
+            for q in np.linspace(max(0, t-back), t, 40):
+                u, v = int(round(7.5+vx*q)), int(round(14-(vy*q*1.62-8.4*q*q))); new = 4 if t-q < .16 else 3 if t-q < .46 else 2
+                if 1 <= u <= 14 and 1 <= v <= 14: a[v, u] = max(a[v, u], new)
+        foam = (2, 4, 5, 6, 7, 6, 4, 0)[f]
+        for u in range(8-foam, 8+foam):
+            if f < 5 or (u*5+f) % 3: a[14, u] = 3 if (u+f) % 3 else 4
+            if 0 < f < 5 and abs(u-7.5) < foam*.62: a[13, u] = max(a[13, u], 2+(u+f) % 2)
+        put(x+f*16, y, a, 'water')
+splash(0, 80); splash(128, 80)
+for n, (first, last) in enumerate(((1.6, 7.0), (.6, 4.2))):
+    for f in range(8):
+        d = np.hypot(X-7.5, Y-7.5); q = first+(last-first)*(f/7)**.75; on = abs(d-q) < .62; gone = r.random((16, 16)) < (0, 0, 0, .08, .2, .36, .55, .75)[f]; a = np.where(on & ~gone, np.where(Y < 7.5, 4, 3), 0)
+        if f > 2: a = np.where((abs(d-q*.52) < .5) & (r.random((16, 16)) > .35+.08*f), 2, a)
+        a[[0, -1]] = 0; a[:, [0, -1]] = 0; put(n*128+f*16, 96, a, 'water')
+
+SMALL = [('hard', """
+......../...43.../..34432./.334321./.233211./..2211../......../........ ......../..344.../.334432./.2333221/..222211/...111../......../........ ......../......../...44.../..3432../..2321../...11.../......../........ ......../.44...../.3443.../.23322../..12221./....11../......../........
+......../....4.../..3443../.33432../.232221./..1211../......../........ ......../......../..43..../..3324../...2132./....121./......../........ ......../...34.../..3343../..23322./.122211./...11.../......../........ ......../......../..44..../.3332.../.2221.../..11..../......../........
+......../..4444../.444433./.443322./.233221./..1111../......../........ ......../...44.../..4443../.44433../.243322./.122211./......../........ ......../......../..444.../..4433../..2321../...11.../......../........ ......../.4444.../.44433../.243322./..122211/....11../......../........
+......../....44../..44443./.444332./.233221./.11111../......../........ ......../......../...44.../..4433../..3222../..111.../......../........ ......../..444.../.44443../.343332./.123221./..1111../......../........ ......../......../..44..../..432.../..211.../......../......../........
+......4./.....43./.....3../....43../...33.../..32..../.22...../.1...... ......../.44...../...43.../....33../.....32./.....22./......1./......1. ...4..../...4..../...3..../...33.../....3.../....2.../....2.../....1... ......../......../....444./..333.../.32...../22....../1......./........
+.4....4./.43..43./..3.33../..3.3.../..222.../...2..../...1..../........ ......../......../444...../..333.../....332./......21/......../........ ......../..4...../..43..../...3..../...33.../....2.../....21../........ .....4../....43../....3.../...33.../...2..../...2..../..21..../........
+......../..4...../......4./....3.../.4...2../...3..../......1./........ ......../.....3../..4...../......../.3..4.../......2./...2..../........ ......../...4..../.....3../..4...../......../..3..2../....1.../........ ......../......../..34..../.....4../...3..../.2...3../......../........
+......../....44../....32../..4...../......3./...3..../.....2../........ ......../.4....../....3.../..3...4./......../....2.../..2...../........ ......../......../...43.../...22.../......4./..3...../......../........ ......../..4..3../......../....4.../.3....../.....2../...2..../........"""),
+('steam', """
+......../...44.../..4444../.44443../.344332./..2332../......../........ ......../..4.4.../...4..../.44444../...4..../..4.4.../......../........ ......../......../..444.../..4443../..3332../...22.../......../........ ......../...4..../...4..../.44444../...4..../...4..../......../........
+......../.44...../.444.44./..44444./..33443./...2232./......../........ ......../......../...44.../..4443../...32.../......../......../........ ......../..444.../.44444../.44443../..3332../...2..../......../........ ......../......../...4..../..444.../...4..../......../......../........"""),
+('water', """
+...4..../...4..../..443.../..4432../.443322./.433221./..2211../........ ......../...4..../..443.../..4322../..2211../......../......../........ ......../......../...4..../..432.../...2..../......../......../........ ......../..44..../.4432.../.4321.../..21..../.....4../....42../........
+......../......../...44.../..4432../..3221../...11.../......../........ ....4.../...43.../...43.../..4432../..4321../...21.../......../........ ......../.4....../42....4./.....42./..4...../.42...../......../........ ......../......../...4..../...3..../......../......../......../........"""),
+('hard', """
+......../......../......../.123444./...344../......../......../........ ......../......../......../..12344./......../......../......../........ ......../......../......../...2344./...13344/......../......../........ ......../......../......../....344./......../......../......../........
+......../......../......../..2234../....344./......../......../........ ......../......../...4..../..444.../...4..../......../......../........ ......../......../......../...44.../...44.../......../......../........ ......../......../......../...4..../......../......../......../........
+......../..4...../..44..../..443.../..4332../..32221./......../........ ......../.44444../..4333../...322../....21../......../......../........ ......../......../...44.../..433.../..32..../......../......../........ ......../.....4../...443../.44332../..3221../......../......../........
+......../..44..../..433.../...322../....21../......../......../........ ......../......../..4443../..3322../......../......../......../........ ......../...4..../..443.../.44332../.33222../......../......../........ ......../......../....4.../...43.../...32.../......../......../........""")]
+n = 0
+for tones, text in SMALL:
+    for s in text.split():
+        a = np.array([[0 if c == '.' else int(c) for c in l] for l in s.split('/')]); assert a.shape == (8, 8), s
+        put(n % 32*8, 112+n//32*8, a, tones); n += 1
+assert n == 64, n
+im = Image.fromarray(S, 'RGBA'); im.save(os.path.join(ROOT, 'resources', 'particles', 'rigit_dust.png'), optimize=True)
+if len(sys.argv) > 1: im = im.resize((256*7, 128*7), 0); b = Image.new('RGB', im.size, (74, 92, 66)); b.paste(im, (0, 0), im); b.save(sys.argv[1])

@@ -203,10 +203,7 @@ private:
     std::vector<Exhaust>        m_exhausts;
     
     // Particles
-    DustPool*                   m_particles_drip = nullptr;
     float                       m_steam_clock = 0.f;    // Rig It
-    DustPool*                   m_particles_ripple = nullptr;
-    DustPool*                   m_particles_sparks = nullptr;
 
     // Cab mesh ('submesh' in truck fileformat)
     FlexObj*                    m_cab_mesh = nullptr;

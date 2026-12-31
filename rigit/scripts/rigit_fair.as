@@ -65,13 +65,13 @@ void swingFrame(float dt)
 
 // ---------------------------------------------------------------- the demolition derby
 
-int dbState = 0, dbOut = 0; float dbT = 0.f, dbStuck = 0.f, dbLong = 0.f; array<int> dbCar; array<Ogre::SceneNode@> dbSmoke; const float DB_R = 24.f;
+int dbState = 0, dbOut = 0; float dbT = 0.f, dbStuck = 0.f, dbLong = 0.f; array<int> dbCar; const float DB_R = 24.f;
 void enterDerby(BeamClass@ t)
 {
     string w = raceProblem(); if (w != "") { bad(w); return; } if (@t == null) return; if (loadCount(t) > 0) { bad("Take everything out of the bed first. It would come out by itself"); return; } if (!spend(60, "the entry")) return; clearDerby(); dbState = 1; dbT = 0.f; dbOut = 0; const array<string> C = {"sedan", "wagon", "hatch", "coupe", "sedan", "suv"};
-    for (uint i = 0; i < C.length(); i++) { float a = 6.2832f * (i + 0.5f) / C.length(); vector3 p = DERBY_AT + FAIR_ACROSS * (cos(a) * 17.f) + fairDeep() * (sin(a) * 19.f), d = levelled(DERBY_AT - p); p.y = DERBY_AT.y + 0.12f; int id = game.addUnit(C[i], p, yawOf(d)); if (id >= 0) { dbCar.insertLast(id); dbSmoke.insertLast(null); } } good("You're in. Drive into the ring. Hit them with your back end, the radiator is in front");
+    for (uint i = 0; i < C.length(); i++) { float a = 6.2832f * (i + 0.5f) / C.length(); vector3 p = DERBY_AT + FAIR_ACROSS * (cos(a) * 17.f) + fairDeep() * (sin(a) * 19.f), d = levelled(DERBY_AT - p); p.y = DERBY_AT.y + 0.12f; int id = game.addUnit(C[i], p, yawOf(d)); if (id >= 0) dbCar.insertLast(id); } good("You're in. Drive into the ring. Hit them with your back end, the radiator is in front");
 }
-void clearDerby() { for (uint i = 0; i < dbCar.length(); i++) game.removeUnit(dbCar[i]); for (uint i = 0; i < dbSmoke.length(); i++) hideNode(dbSmoke[i]); dbCar.resize(0); dbSmoke.resize(0); dbState = 0; }
+void clearDerby() { for (uint i = 0; i < dbCar.length(); i++) game.removeUnit(dbCar[i]); dbCar.resize(0); dbState = 0; }
 void endDerby(bool won, string why) { float p = won ? 650.f : 45.f * dbOut; if (p > 0.f) { money += p; play("cash"); } if (won) good("Last one rolling! +" + cash(p)); else bad(why + (p > 0.f ? ". " + dbOut + " of them went out before you, " + cash(p) : "")); dbState = 3; dbT = 0.f; unmark(); saveSoon(); }
 void derbyFrame(BeamClass@ t, float dt)
 {
@@ -92,7 +92,7 @@ void derbyFrame(BeamClass@ t, float dt)
 }
 void smokeOver(uint i)
 {
-    vector3 p = game.unitAt(dbCar[i]); if (p.y < -500.f) return; if (@dbSmoke[i] == null) @dbSmoke[i] = spawnProp("rigit_fx_puff.mesh", p, 0.f); if (@dbSmoke[i] == null) return; float k = (now * 0.6f + i * 0.37f); k -= floor(k); float s = 0.5f + 1.7f * k; dbSmoke[i].setPosition(p + vector3(0.3f * sin(now + i), 1.1f + 2.4f * k, 0.3f * cos(now * 0.8f + i))); dbSmoke[i].setScale(vector3(s, s, s)); dbSmoke[i].setVisible(true);
+    vector3 p = game.unitAt(dbCar[i]); if (p.y > -500.f) game.stirUp("smoke", p + vector3(0, 1.1f, 0), vector3(0, 1.7f, 0), 0.8f);
 }
 
 // ---------------------------------------------------------------- the car show
@@ -136,7 +136,7 @@ void campFrame(float dt)
 {
     if (fireAt < 0 && tentAt < 0) return; vector3 c = CAMP_RING[fireAt >= 0 ? fireAt : tentAt]; if (flat(pos, c) > 450.f) { packCamp(); return; } showCamp(); if (fireAt < 0) return;
     fireLeft -= dt; bool lit = fireLeft > 0.f; if (@fireFlame != null) { fireFlame.setVisible(lit); float f = 1.f + 0.12f * sin(now * 13.f) + 0.08f * sin(now * 21.f + 1.f), die = clamp(fireLeft / 40.f, 0.25f, 1.f); fireFlame.setScale(vector3(0.95f * die, f * die, 0.95f * die)); fireFlame.setOrientation(yawQ(now * 70.f % 360.f)); }
-    if (fireLamp < 0) fireLamp = game.addLamp(c, color(0.7f, 0.42f, 0.18f, 1), 13.f); game.setLamp(fireLamp, lit); if (!lit) return; float k = (0.14f + 0.62f * darkness()) * (0.90f + 0.10f * sin(now * 11.f) * sin(now * 7.3f)); game.aimLamp(fireLamp, c + vector3(0, 0.9f, 0), vector3(0, 0, 0)); game.tintLamp(fireLamp, color(k, k * 0.60f, k * 0.26f, 1)); game.lightPool("camp", "rigit_spot", c - fwd * 6.f, fwd, 0.f, 12.f, 12.f, 12.f, darkness() * 0.5f); playLoop("campfire", c + vector3(0, 0.4f, 0), 0.7f);
+    if (fireLamp < 0) fireLamp = game.addLamp(c, color(0.7f, 0.42f, 0.18f, 1), 13.f); game.setLamp(fireLamp, lit); if (!lit) return; float k = (0.14f + 0.62f * darkness()) * (0.90f + 0.10f * sin(now * 11.f) * sin(now * 7.3f)); game.aimLamp(fireLamp, c + vector3(0, 0.9f, 0), vector3(0, 0, 0)); game.tintLamp(fireLamp, color(k, k * 0.60f, k * 0.26f, 1)); game.lightPool("camp", "rigit_spot", c - fwd * 6.f, fwd, 0.f, 12.f, 12.f, 12.f, darkness() * 0.5f); playLoop("campfire", c + vector3(0, 0.4f, 0), 0.7f); game.stirUp("fire", c + vector3(0, 1.f, 0), vector3(0, 1.2f, 0), clamp(fireLeft / 40.f, 0.25f, 1.f));
     if (byFire()) { health = min(1.f, health + dt * 0.004f); awake = max(0.f, awake - dt * 0.004f); }
 }
 void campOffers()
@@ -151,6 +151,6 @@ bool campAction(string id, BeamClass@ t)
     if (id == "camptent") { if (!spend(12, "the camp site")) return true; int p = nearSpot(CAMP_PAD, 3.8f); if (p < 0) return true; hideNode(tentNode); @tentNode = null; tentAt = p; play("bed_down", pos, 0.6f); say("It stands. Two poles left over, but it stands"); saveSoon(); return true; }
     if (id == "campsleep") { startNap(3, null); return true; } return false;
 }
-void resetFair() { flood.resize(0); crowd.resize(0); saidDay = shownDay = -1; shells.resize(0); dbCar.resize(0); dbSmoke.resize(0); swingT = -1.f; fireAt = tentAt = fireLamp = -1; @fireWood = null; @fireFlame = null; @tentNode = null; }
+void resetFair() { flood.resize(0); crowd.resize(0); saidDay = shownDay = -1; shells.resize(0); dbCar.resize(0); swingT = -1.f; fireAt = tentAt = fireLamp = -1; @fireWood = null; @fireFlame = null; @tentNode = null; }
 void saveFun(LocalStorageClass@ d) { d.setFloat("dgBest", dgBest); for (uint i = 0; i < trBest.length(); i++) d.setFloat("trial" + i, trBest[i]); d.setInt("shown", shownDay); d.setInt("tent", tentAt); d.setInt("fire", fireLeft > 0.f ? fireAt : -1); }
 void loadFun(LocalStorageClass@ d) { if (!d.exists("dgBest")) return; dgBest = d.getFloat("dgBest"); for (uint i = 0; i < trBest.length(); i++) if (d.exists("trial" + i)) trBest[i] = d.getFloat("trial" + i); shownDay = d.getInt("shown"); tentAt = d.getInt("tent"); fireAt = d.getInt("fire"); if (tentAt >= int(CAMP_PAD.length())) tentAt = -1; if (fireAt >= int(CAMP_RING.length())) fireAt = -1; if (fireAt >= 0) fireLeft = 700.f; }
