@@ -12,6 +12,7 @@
 #include "rigit_crane.as"
 #include "rigit_bare.as"
 #include "rigit_cabin.as"     // navigation unit, CB radio
+#include "rigit_rider.as"     // co-op: what you see when you ride along
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 
 void listHome()
@@ -20,6 +21,7 @@ void listHome()
     plug(Furniture());
     plug(CoOp());
     plug(Wallet());
+    plug(Rider());
     plug(Phone());
     plug(Trade()); plug(Dealers());
     plug(Shops());

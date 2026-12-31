@@ -22,6 +22,7 @@
 //   B  ask what which furnished who / yes / no   a friend buys a home (home, its id) or a shop (shop, its town). The host says who was first: nothing is sold twice
 //   Z  ...               the night that you all sleep through together, see rigit_night.as
 //   M  key at yaw       his vehicle goes there with him: he begins in another town
+//   G  at|name           where he is going, for whoever rides with him, see rigit_rider.as. -: nowhere
 //   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()
@@ -345,7 +346,7 @@ class CoOp : Feature
         array<string>@ f = s.split(TB); string k = f[0]; string who = game.coopName(from);
         if (k.findFirst("left|") == 0)
         {
-            bad(k.substr(5) + " left"); friendCar.delete("" + from); selfOf.delete("" + from); marketGone(from); noCreeper(from); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
+            bad(k.substr(5) + " left"); friendCar.delete("" + from); goalOf.delete("" + from); selfOf.delete("" + from); marketGone(from); noCreeper(from); for (uint i = 0; i < its.length(); i++) if (its[i].by == from) { CoItem@ c = its[i]; c.by = -1; c.ours = true; c.held = false; ItemClass@ a = itemById(c.id); if (@a != null) { a.carryTo(a.getPosition(), a.getRotation()); a.wakeUp(); } } if (started) ::save(); if (game.coopState() != 3) forget(); return;
         }
         if (k.findFirst("bye|") == 0) { string why = k.substr(4); coopOn = friendIn = false; if (coopGuest) { bad(why + ". The host keeps the save, back to the menu"); out_ = 4.f; game.coopStop(""); } else if (started) { bad(why); ::save(); forget(); } return; }
         if (!started) return;
@@ -356,7 +357,7 @@ class CoOp : Feature
         if (!coopGuest)
         {
             if (k == "p" && @c != null) { if (f.length() > 2 && f[2] == "H" && ((c.id == carryId) || (c.held && c.by >= 0 && c.by != from))) { game.coopSendTo(from, "t" + TB + f[1]); return; } c.by = from; }
-            if (k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "m" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f" || k == "M" || k == "W" || (k == "Z" && f[1] != "go")) game.coopPassOn(from, s);
+            if (k == "p" || k == "d" || k == "n" || k == "x" || k == "l" || k == "m" || k == "C" || k == "b" || k == "s" || k == "D" || k == "k" || k == "V" || k == "v" || k == "P" || k == "u" || k == "f" || k == "M" || k == "W" || k == "G" || (k == "Z" && f[1] != "go")) game.coopPassOn(from, s);
         }
         if (k == "$" && f.length() >= 4) walletHear(f, from);
         else if (k == "T") marketHear(f, s, from);
@@ -364,6 +365,7 @@ class CoOp : Feature
         else if (k == "A") wildHear(f, s, from);
         else if (k == "H") hoopHear(f, s, from);
         else if (k == "W") theWork.hear(f);
+        else if (k == "G") goalHear(f, from);
         else if (k == "p" && f.length() >= 5) { if (@c != null) put(c, f, 2); }
         else if (k == "d") { if (@c == null) return; for (uint i = 0; i < its.length(); i++) if (its[i] is c) { if (carryId == c.id) { carryId = -1; hideChain(); } dropItem(c.id); lose(i); break; } }
         else if ((k == "n" || k == "x") && f.length() >= 12)
