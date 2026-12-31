@@ -30,3 +30,83 @@ material rigit_sign_yard
     }
   }
 }
+material rigit_sign_dealer_m
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .25 .25 .25
+      texture_unit
+      {
+        texture rigit_sign_dealer_m.png
+      }
+    }
+  }
+}
+material rigit_sign_dealer_u0
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .25 .25 .25
+      texture_unit
+      {
+        texture rigit_sign_dealer_u0.png
+      }
+    }
+  }
+}
+material rigit_sign_dealer_u1
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .25 .25 .25
+      texture_unit
+      {
+        texture rigit_sign_dealer_u1.png
+      }
+    }
+  }
+}
+material rigit_sign_dealer_u2
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .25 .25 .25
+      texture_unit
+      {
+        texture rigit_sign_dealer_u2.png
+      }
+    }
+  }
+}
+material rigit_sign_dealer_u3
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .25 .25 .25
+      texture_unit
+      {
+        texture rigit_sign_dealer_u3.png
+      }
+    }
+  }
+}

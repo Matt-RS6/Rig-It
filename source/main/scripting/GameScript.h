@@ -326,11 +326,13 @@ public:
 
     /// Rig It: lamps light people, vehicles and loose items, not the big flat buildings; those glow by themselves
     static const uint32_t LAMP_LIGHT_MASK = 2;
+    static const uint32_t ROAD_LIGHT_MASK = 4;   //!< what lights a road: sun and moon. A road is lit at its corners only, yards apart; a beam's edge would switch whole stretches on and off. Lamps paint a pool on it instead, see lightPool()
     /// Rig It: how brightly a material shines by itself, 0 = not at all, 1 = its full colour
     void glowMaterial(const std::string& name, float strength);
     void tintLamp(int id, const Ogre::ColourValue& col);
     void lightPool(const std::string& name, const std::string& material, const Ogre::Vector3& from, const Ogre::Vector3& dir, float near_dist, float far_dist, float near_width, float far_width, float strength); //!< Light laid over the ground, call every frame; strength 0 hides it
     /// Rig It: cone 0 = shines all round. Returns a number for setLamp and aimLamp.
+    bool isClear(const Ogre::Vector3& from, const Ogre::Vector3& to);   //!< Rig It: no wall in between
     int addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees);
     void setLamp(int id, bool on);
     void aimLamp(int id, const Ogre::Vector3& pos, const Ogre::Vector3& dir);
@@ -431,6 +433,11 @@ public:
     void coopClaim(int k);
     bool coopRiding();
     int coopFriends();
+    void         voiceTalk(bool held);          //!< Rig It: the key to talk with is down
+    void         voiceGear(int gear);           //!< 1 = a CB within reach that works, 2 = a loudspeaker too, 3 = both
+    bool         voiceSends();                  //!< the others hear you right now
+    int          voiceHeard(int friend_id);     //!< 0 = quiet, 1 = through the air, 2 = over the CB, 3 = over a loudspeaker
+    bool         voiceNoMic();
     int coopFriendId(int i);
     int coopFriendMode(int i);
     int coopDriver(int k);
@@ -495,6 +502,8 @@ public:
     int  personState(int id);                      //!< 0 standing, 1 on the way, 2 there, 3 nowhere left to run
     Ogre::Vector3 findSidewalk(const Ogre::Vector3& near_, float least, float most); //!< y < -900: none
     void scarePeople(const Ogre::Vector3& at, float radius);
+    int  personAhead(const Ogre::Vector3& eye, const Ogre::Vector3& dir, float reach, Ogre::Vector3& head);   //!< Rig It: the passer-by you look at
+    int  personAnswer(int who, float seconds);
     int  peopleTalk(int n, Ogre::Vector3& head, int& kind, float& left);
     /// Where a shot goes: 0 nothing, 1 ground or wall, 2 truck (id), 3 its wheel (id, part), 4 loose item (id), 5 a person of ours (id), 6 a passer-by
     int  shoot(const Ogre::Vector3& from, const Ogre::Vector3& dir, float range, bool strike, Ogre::Vector3& at, int& id, int& part);
@@ -623,6 +632,7 @@ public:
     AngelScript::CScriptArray* lanesNear(Ogre::Vector3 const& at, float r); //!< Rig It: pairs of points
     void coverWorld();                                              //!< Rig It: for one picture, a full screen drawing hides the world, so it needn't be drawn
     void setCloseView(bool on);                                     //!< Rig It: in the city the land far out isn't drawn
+    bool padOn(); int padPocket(); void padRumble(float strength, float seconds);   //!< Rig It: the controller is in use; the pocket its D-pad points at, -1 = no controller; shake it
     std::string getPace();                                          //!< Rig It: frames per second and where the time goes, parts with | between
     int addUnit(const std::string& model, Ogre::Vector3 const& at, float yaw); //!< Rig It: police, ambulance, firetruck or any car of the traffic, standing there; see gameplay/Traffic.h
     void removeUnit(int id);

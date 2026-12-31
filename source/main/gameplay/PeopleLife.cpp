@@ -287,6 +287,26 @@ int People::Speak(int kind, int who, Vector3 const& head, float seconds, int no)
     if (App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(eye, head) < 0.98f) return 0; if (!no) no = ++m_said_no; m_said.push_back({ no, kind, who, seconds, head }); return no; // not through a wall
 }
 
+int People::LookedAt(Vector3 const& eye, Vector3 const& dir, float reach, Vector3& head) const
+{
+    int who = 0; float best = reach; for (Walker const& k : m_people)
+    {
+        if (k.fear > 0.f || k.low > 0.f || k.duck > 0.f) continue; const float top = k.doing == SEAT ? k.chair + 0.78f : 1.62f; for (float h : { top, top - 0.35f, top - 0.75f }) { const Vector3 to = k.pos + Vector3(0.f, h, 0.f) - eye; const float a = to.dotProduct(dir); if (a < 0.2f || a > 9.f || (to - dir * a).length() > 0.30f) continue; const float d = Flat(k.pos, m_you); if (d < best) { best = d; who = k.number; head = k.pos + Vector3(0.f, top + 0.13f, 0.f); } }
+    }
+    return who;
+}
+
+int People::Answer(int number, float seconds, int kind)
+{
+    for (Walker& k : m_people) if (k.number == number)
+    {
+        if (k.doing == WALK) { if (k.crossing) return 0; this->Stop(k, CURB, k.pos, YawTo(k.pos, m_you), seconds + 1.5f, true); k.stage = THERE; } else if (k.doing == CURB) { k.left = std::max(k.left, seconds + 1.5f); k.facing = YawTo(k.pos, m_you); }
+        k.mind.look = seconds + 1.f; k.mind.at_you = true; k.mind.quiet = 30.f; for (size_t i = 0; i < m_said.size();) if (m_said[i].who == number || m_said.size() >= 3) m_said.erase(m_said.begin() + i); else i++;
+        return this->Speak(kind, number, k.pos + Vector3(0.f, k.doing == SEAT ? k.chair + 0.78f : 1.75f, 0.f), seconds);
+    }
+    return 0;
+}
+
 int People::Talking(int n, Vector3& head, int& kind, float& left) const { if (n < 0 || n >= (int)m_said.size()) return 0; Said const& s = m_said[n]; head = s.head; kind = s.kind; left = s.left; return s.no; }
 
 void People::Voices(float dt)

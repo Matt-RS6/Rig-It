@@ -37,6 +37,7 @@ struct DifferentialData
     float out_torque[2];
     float in_torque;
     float dt;
+    float damp;          //!< Rig It: filled in by CalcAxleTorque()
 };
 
 class TransferCase
@@ -66,6 +67,7 @@ class Differential
 {
 public:
     Differential(): di_idx_1(0), di_idx_2(0), di_delta_rotation(0.0f) {};
+    float di_damp = 10000.f;  //!< Rig It: how hard a viscous one holds its wheels together, Nm per m/s. A driven axle that steers needs one that is nearly open
 
     int       di_idx_1;          //!< array location of wheel / axle 1
     int       di_idx_2;          //!< array location of wheel / axle 2

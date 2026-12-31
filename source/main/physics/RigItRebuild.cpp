@@ -104,12 +104,25 @@ void Actor::setSpringCondition(std::string const& a, std::string const& b, float
     }
 }
 
+void Actor::setBeamLength(std::string const& a, std::string const& b, float times)
+{
+    const int na = this->getNodeByName(a), nb = this->getNodeByName(b); if (na < 0 || nb < 0) return;
+    times = Math::Clamp(times, 0.7f, 1.4f); float& now = m_rigit_len.emplace(std::make_pair(a, b), 1.f).first->second; if (now == times) return; const float by = times / now; now = times;
+    for (int i = 0; i < ar_num_beams; i++)
+    {
+        beam_t& m = ar_beams[i]; if (!m.p1 || !m.p2 || m.bm_inter_actor || !((m.p1->pos == na && m.p2->pos == nb) || (m.p1->pos == nb && m.p2->pos == na))) continue;
+        if (m.bounded == SHOCK1 && m.k + m.d < 500.f) continue; // a bump stop: it stays where the metal is
+        m.L *= by; m.refL *= by;
+    }
+}
+
 /// Take over position, speed and damage from the vehicle this one replaces
 void Actor::rigitTakeOver(Actor& old, std::string const& fresh)
 {
     // where the old one stands: three frame nodes both share
     static const char* REF[3] = { "fr_A2Rd", "fr_A3Rd", "fr_A2Ld" };
     int o[3], n[3];
+    { const auto were = old.m_rigit_len; for (auto& l : were) old.setBeamLength(l.first.first, l.first.second, 1.f); } // the script sets them again, from scratch
     for (int i = 0; i < 3; i++) { o[i] = old.getNodeByName(REF[i]); n[i] = this->getNodeByName(REF[i]); if (o[i] < 0 || n[i] < 0) return; }
     auto basis = [](Vector3 const& a, Vector3 const& b, Vector3 const& c)
     {
@@ -173,6 +186,7 @@ void Actor::rigitTakeOver(Actor& old, std::string const& fresh)
         ar_engine->takeOver(*old.ar_engine.GetRef());
     }
     ar_parking_brake = old.ar_parking_brake; ar_brake = old.ar_brake;
+    ar_wipers = old.ar_wipers; ar_wiper_phase = old.ar_wiper_phase; ar_wiper_strokes = old.ar_wiper_strokes;
     ar_hydro_dir_state = old.ar_hydro_dir_state; ar_hydro_dir_command = old.ar_hydro_dir_command;
     this->UpdateBoundingBoxes();
     this->calculateAveragePosition();

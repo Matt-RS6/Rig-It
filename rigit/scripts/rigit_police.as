@@ -29,7 +29,7 @@ array<int> copIds;
 int newCop(vector3 at, float yaw) { int id = game.addUnit("police", at, yaw); if (id >= 0) copIds.insertLast(id); return id; }
 /// It goes about its business until nobody sees it any more
 void unitLeaves(int id) { if (id < 0) return; game.lightUnit(id, 0); game.orderUnit(id, 3, vector3(0, 0, 0), 40.f); unitsOff.insertLast(id); }
-void copLeaves() { if (copMan >= 0) { letGo(copMan); game.posePerson(copMan, -1); vector3 a = game.unitAt(copId); game.directPerson(copMan, 1, a, 1.8f); game.removePerson(copMan); goingAway.resize(goingAway.length() - 1); copMan = -1; } unitLeaves(copId); unitLeaves(backId); copId = backId = -1; poState = PO_NONE; poNext = 150.f + game.rangeRandom(0.f, 180.f); }
+void copLeaves() { if (copMan >= 0) { letGo(copMan); game.posePerson(copMan, -1); vector3 a = game.unitAt(copId); game.directPerson(copMan, 1, a, 1.8f); game.removePerson(copMan); goingAway.resize(goingAway.length() - 1); copMan = -1; } unitLeaves(copId); unitLeaves(backId); copId = backId = -1; poState = PO_NONE; poNext = 300.f + game.rangeRandom(0.f, 300.f); }
 /// Somewhere on the road ahead (or behind), a little to the right of it. dist: metres, along the way you look
 bool roadside(float dist, float side, vector3 &out at, vector3 &out along, float aim = 0.f)
 {
@@ -47,7 +47,7 @@ void seenOff(float dt) { for (int i = int(copIds.length()) - 1; i >= 0; i--) if 
 /// Somebody saw what you did
 void wanted(string why) { if (poState == PO_CHASE || poState == PO_STOP) return; for (uint i = 0; i < copIds.length(); i++) { int s = game.unitState(copIds[i]); if (s < 0 || s == 3 || flat(game.unitAt(copIds[i]), pos) > 160.f || !game.unitSees(copIds[i], pos)) continue; poWhy = why; takeOver(copIds[i]); startChase(); return; } }
 /// How far this has gone. At first one car follows you and hopes you see reason; after a while a second one comes, then they stay on your bumper, and in the end they use theirs
-float poTotal = 0.f; int poLevel = -1; const array<float> PO_AT = {0.f, 75.f, 170.f, 290.f}, PO_TOP = {82.f, 96.f, 110.f, 118.f}, PO_PATIENCE = {3.5f, 5.f, 6.f, 8.f}, PO_FAR = {260.f, 340.f, 420.f, 480.f};
+float poTotal = 0.f; int poLevel = -1; const array<float> PO_AT = {0.f, 150.f, 330.f, 600.f}, PO_TOP = {76.f, 88.f, 98.f, 106.f}, PO_PATIENCE = {2.5f, 3.5f, 4.5f, 5.5f}, PO_FAR = {200.f, 260.f, 320.f, 380.f};
 int levelNow() { float t = poTotal + 30.f * poHits; int l = 0; while (l < 3 && t >= PO_AT[l+1]) l++; return l; }
 void pressOn(int id) { if (id < 0) return; int l = levelNow(); game.orderUnit(id, 2, pos, PO_TOP[l]); game.pressUnit(id, l); }
 void hotter(float dt) { poTotal += dt; int l = levelNow(); if (l == poLevel) return; if (l > poLevel && poLevel >= 0) bad(l == 1 ? "They're calling for backup" : l == 2 ? "They're getting impatient" : "They've had enough. Hold on"); poLevel = l; pressOn(copId); pressOn(backId); }
@@ -56,15 +56,15 @@ void startChase(bool again = false)
     if (!again && poHide <= 0.f) { poTotal = 0.f; poLevel = -1; } poState = PO_CHASE; poLost = poStill = poRun = 0.f; poFled = again || poHide > 0.f; if (poFled) poRun = 12.f; pressOn(copId); game.lightUnit(copId, 2); bad(again ? "They've seen you!" : poWhy != "" ? "The police saw that. Pull over" : "Police! " + f0(poLimit + poOver) + " in a " + f0(poLimit) + " zone. Pull over");
 }
 // ---- out of sight. They look for you around the place where they lost you, and that place comes slowly after you. Any police car that gets a good look
-// at you is on you again, and then all of it starts over. Five minutes without one, and they have other things to do
-const float HIDE_FOR = 300.f; float poHide = 0.f, poSpot = 0.f, huntNext = 0.f, hideTick = 0.f; vector3 poSeen; array<int> hunters; array<float> huntStill(64, 0.f);
+// at you is on you again, and then all of it starts over. A minute without one, and they have other things to do
+const float HIDE_FOR = 60.f; float poHide = 0.f, poSpot = 0.f, huntNext = 0.f, hideTick = 0.f; vector3 poSeen; array<int> hunters; array<float> huntStill(64, 0.f);
 bool wantedNow() { return poState >= PO_CHASE || poHide > 0.f; }
 string hideText() { int s = int(ceil(poHide)); return (s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
 void lostThem()
 {
     bool again = poHide > 0.f; poHide = HIDE_FOR; poSeen = pos; poSpot = 0.f; huntNext = 8.f; poState = PO_NONE; poWhy = ""; if (copMan >= 0) { game.removePerson(copMan); copMan = -1; }
     if (copId >= 0) hunters.insertLast(copId); if (backId >= 0) hunters.insertLast(backId); copId = backId = -1; for (uint i = 0; i < hunters.length(); i++) { game.lightUnit(hunters[i], 1); huntOn(hunters[i]); }
-    good(again ? "Lost them again. The five minutes start over" : "You lost them. Stay out of sight for five minutes"); saveSoon();
+    good(again ? "Lost them again. The minute starts over" : "You lost them. Stay out of sight for a minute"); saveSoon();
 }
 /// The one behind you is out of it: is there another?
 void nextCar() { if (backId >= 0 && game.unitState(backId) == 1) { copId = backId; backId = -1; poState = PO_CHASE; poLost = poStill = 0.f; return; } backId = -1; lostThem(); }
@@ -75,7 +75,7 @@ bool huntOn(int id)
     for (int k = 0; k < 6; k++)
     {
         float a = game.rangeRandom(0.f, 6.283f), r = game.rangeRandom(110.f, 330.f); vector3 p = poSeen + vector3(cos(a) * r, 0, sin(a) * r), w, u; p.y = game.getGroundHeight(vector3(p.x, 3000.f, p.z)); float off = game.nearestLane(p, w, u);
-        if (off < 0.f || off > 150.f || flat(w, game.unitAt(id)) < 80.f || (poHide > HIDE_FOR - 45.f && flat(w, pos) < 130.f)) continue; game.orderUnit(id, 1, w, 36.f); if (game.unitState(id) == 1) return true;
+        if (off < 0.f || off > 150.f || flat(w, game.unitAt(id)) < 80.f || (poHide > HIDE_FOR - 20.f && flat(w, pos) < 130.f)) continue; game.orderUnit(id, 1, w, 36.f); if (game.unitState(id) == 1) return true;
     }
     return false;
 }
@@ -94,8 +94,8 @@ void takeOver(int id)
 void hideFrame(float dt)
 {
     float was = poHide; poHide -= dt; vector3 on = pos - poSeen; on.y = 0.f; float away = on.length(); if (away > 1.f) poSeen = poSeen + on * (min(away, 4.f * dt) / away);
-    if (poHide <= 0.f) { squareWithThem(); poNext = 60.f + game.rangeRandom(0.f, 90.f); good("They stopped looking for you"); saveSoon(); return; }
-    for (int m = 1; m < 5; m++) if (was > m * 60.f && poHide <= m * 60.f) say(m == 1 ? "One more minute out of sight" : m + " more minutes out of sight", 4.f);
+    if (poHide <= 0.f) { squareWithThem(); poNext = 240.f + game.rangeRandom(0.f, 180.f); good("They stopped looking for you"); saveSoon(); return; }
+    if (was > 20.f && poHide <= 20.f) say("Almost. Twenty more seconds out of sight", 4.f);
     hideTick -= dt; if (hideTick > 0.f) return; hideTick = 0.2f; int seen = -1;
     for (int i = int(copIds.length()) - 1; i >= 0; i--) { if (game.unitState(copIds[i]) < 0) { copIds.removeAt(i); continue; } if (seen < 0 && copSpots(copIds[i])) seen = copIds[i]; }
     if (seen >= 0) poSpot += 0.2f; else poSpot = max(0.f, poSpot - 0.1f);
@@ -119,7 +119,7 @@ void drawWanted()
     if (!on) { dl.AddRectFilled(a + vector2(0, b.y - 4 * U), a + b, rgb(0xffffff, 0.12f)); dl.AddRectFilled(a + vector2(0, b.y - 4 * U), a + vector2(b.x * clamp(1.f - poHide / HIDE_FOR, 0.f, 1.f), b.y), rgb(0x5aa0ff)); } ImGui::End();
 }
 /// Their cars on the small map, while they are after you
-void mapCops() { if (!wantedNow()) return; bool blink = int(now * 3.f) % 2 == 0; for (uint i = 0; i < copIds.length(); i++) { if (game.unitState(copIds[i]) < 0) continue; vector2 c = toMap(v2(game.unitAt(copIds[i]))); if (!inView(c, 8)) continue; dl.AddCircleFilled(c, 8.5f * U, rgb(0x14191d)); dl.AddCircleFilled(c, 6.5f * U, blink ? rgb(0xe03a2c) : rgb(0x3a7bff)); } }
+void mapCops() { if (!wantedNow() && !cbHears()) return; bool blink = int(now * 3.f) % 2 == 0; for (uint i = 0; i < copIds.length(); i++) { if (game.unitState(copIds[i]) < 0) continue; vector2 c = toMap(v2(game.unitAt(copIds[i]))); if (!inView(c, 8)) continue; dl.AddCircleFilled(c, 8.5f * U, rgb(0x14191d)); dl.AddCircleFilled(c, 6.5f * U, blink ? rgb(0xe03a2c) : rgb(0x3a7bff)); } }
 /// You touched one of their cars. Whatever it was doing, now it is after you
 float poDown = 0.f; int poHits = 0; array<int> hurtCops;
 void copBumps()
@@ -147,8 +147,8 @@ void policeFrame(float dt)
     if (s == 3) { poDown = 0.f; if (poState >= PO_CHASE && poHits > 0) { bad("You wrecked a police car. They will remember this"); poHeat = 900.f; money = max(0.f, money - 500.f); say("-$500  for the police car", 4.f); } if (menuId == "police") closeMenu(); unitsOff.insertLast(copId); copId = -1; if (copMan >= 0) { game.removePerson(copMan); copMan = -1; } bool ran = poState >= PO_CHASE; poState = PO_NONE; poNext = 100.f; if (ran) nextCar(); return; }
     if (poState == PO_WATCH)
     {
-        poT += dt; if (d > 560.f || poT > 260.f && d > 200.f) { unitLeaves(copId); copId = -1; poState = PO_NONE; poNext = 140.f + game.rangeRandom(0.f, 200.f); return; }
-        if (@me == null || d > 95.f || !isMine(me)) return; float limit = game.speedLimit(pos); if (limit < 1.f || mph < limit + (limit > 45.f ? 15.f : 12.f) || !game.unitSees(copId, pos)) return; poOver = mph - limit; poLimit = limit; if (game.rangeRandom(0.f, 1.f) < dt * 4.f) startChase(); return;
+        poT += dt; if (d > 560.f || poT > 260.f && d > 200.f) { unitLeaves(copId); copId = -1; poState = PO_NONE; poNext = 280.f + game.rangeRandom(0.f, 300.f); return; }
+        if (@me == null || d > 95.f || !isMine(me)) return; float limit = game.speedLimit(pos); if (limit < 1.f || mph < limit + (limit > 45.f ? 22.f : 18.f) || !game.unitSees(copId, pos)) return; poOver = mph - limit; poLimit = limit; if (game.rangeRandom(0.f, 1.f) < dt * 4.f) startChase(); return;
     }
     if (poState == PO_CHASE)
     {

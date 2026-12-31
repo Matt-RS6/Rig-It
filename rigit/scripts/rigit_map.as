@@ -291,7 +291,7 @@ array<vector2> plP; array<int> plI; array<string> plT;  // places with a badge
 array<uint> plNear;                                    // the ones the small map can show from here, looked up a few times a second
 void place(vector3 p, int ic, string t) { plP.insertLast(v2(p)); plI.insertLast(ic); plT.insertLast(t); }
 // ---- what you want to see: whole kinds of places, or this one and that one
-const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards", "Shops for sale"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22, 23}; const int LG_N = 12;
+const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards", "Shops for sale", "Car dealers"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22, 23, 24}; const int LG_N = 13;
 int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : ic == 21 ? 9 : ic == 22 ? 10 : ic == 23 ? 11 : 8; }
 array<bool> lgOff(LG_N, false); array<string> lgHid; int lgOpen = -1; float lgRoll = 0.f; bool lgShown = true; vector2 lgA, lgS;
 string placeKey(uint i) { return int(plP[i].x) + "_" + int(plP[i].y); }
@@ -310,7 +310,7 @@ void legend()
     for (int k = 0; k < LG_N; k++)
     {
         bool on = !lgOff[k]; if (lgBox(p + vector2(0, 5 * U), on, hid[k] > 0)) { if (on && hid[k] == 0) lgOff[k] = true; else { lgOff[k] = false; for (uint i = 0; i < plP.length(); i++) if (kindOnMap(plI[i]) == k) { int h = lgHid.find(placeKey(i)); if (h >= 0) lgHid.removeAt(h); } } saveSoon(); }
-        int ic = LG_ICON[k]; vector2 c = p + vector2(48, 17) * U; if (ic >= 16) icon(ic - 16, 2, c, 28.f); else if (ic >= 10) icon(ic - 8, 1, c, 28.f); else icon(ic, 0, c, 28.f);
+        int ic = LG_ICON[k]; vector2 c = p + vector2(48, 17) * U; if (ic >= 24) icon(ic - 24, 3, c, 28.f); else if (ic >= 16) icon(ic - 16, 2, c, 28.f); else if (ic >= 10) icon(ic - 8, 1, c, 28.f); else icon(ic, 0, c, 28.f);
         txt(F_TEXT, 21, p + vector2(72, 5) * U, on ? white : dim, LG_NAME[k]); txtRight(F_TEXT, 19, p + vector2(w - 62 * U, 6 * U), dim, "" + n[k]); bool op = lgOpen == k; vector2 m = p + vector2(w - 48 * U, 17 * U); float z = 6 * U;
         if (n[k] > 0) { if (op) dl.AddTriangleFilled(m + vector2(-z, -z * 0.6f), m + vector2(z, -z * 0.6f), m + vector2(0, z * 0.8f), white); else dl.AddTriangleFilled(m + vector2(-z * 0.6f, -z), m + vector2(z * 0.8f, 0), m + vector2(-z * 0.6f, z), dim); }
         if (n[k] > 0 && hit(p + vector2(34 * U, 0), vector2(w - 74 * U, row))) { lgOpen = op ? -1 : k; lgRoll = 0.f; } p.y += row;
@@ -330,14 +330,14 @@ void listPlaces()
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
-    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); for (uint i = 0; i < shops.length(); i++) place(shops[i].at, shops[i].mine ? 6 : 23, shops[i].mine ? "Your " + shopName(i) : "Shop in " + shops[i].town + ", " + cash(shops[i].price)); if (!story) place(gLift, 6, "Your garage");
+    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals, paint and body work"); for (uint i = 0; i < DEAL_POS.length(); i++) place(DEAL_POS[i], 24, dealName(i) + ". " + dealMeant(i)); for (uint i = 0; i < shops.length(); i++) place(shops[i].at, shops[i].mine ? 6 : 23, shops[i].mine ? whoseIs(shops[i].by) + shopName(i) : "Shop in " + shops[i].town + ", " + cash(shops[i].price)); if (!story) place(gLift, 6, "Your garage");
     for (uint i = 0; i < flats.length(); i++) place(flats[i].at, 12, (flats[i].what != "" ? "Your " + flats[i].what + " in " : flats[i].town2 ? "Your townhome in " : flats[i].up ? "Your apartment " + flats[i].id + " in " : "Your apartment in ") + flats[i].town);
     // a bed for tonight: only what is near your truck
     BeamClass@ t = actorById(truckId); vector3 near_ = @t != null ? t.getVehiclePosition() : pos; for (uint i = 0; i < MOTEL_AT.length(); i++) if (flat(MOTEL_AT[i], near_) < 3300.f || flat(MOTEL_AT[i], pos) < 3300.f) place(MOTEL_AT[i], 19, "Motel in " + whereIs(MOTEL_AT[i]) + ", $35 a night");
     for (uint i = 0; i < LEASE_AT.length(); i++) if (flat(LEASE_AT[i], pos) < 6000.f) place(LEASE_AT[i], 20, upper1(lower(LEASE_NAME[i])) + ", apartments for rent");
     for (uint i = 0; i < FURN_AT.length(); i++) { string w = whereIs(FURN_AT[i]); place(FURN_AT[i], 21, w != "" ? w + " furniture" : "Furniture store"); }
     for (uint i = 0; i < YARD_POS.length(); i++) place(YARD_POS[i], 22, YARD_NAME[i] + ", used parts");
-    for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name() + (h.town != "" ? " in " + h.town : "")); else place(h.at, h.mine ? 12 : 13, h.mine ? "Your " + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
+    for (uint i = 0; i < homes.length(); i++) { Place@ h = homes[i]; if (h.annex) continue; if (h.pub) place(h.at, h.kind == HK_OUTFIT ? 15 : 14, h.name() + (h.town != "" ? " in " + h.town : "")); else place(h.at, h.mine ? 12 : 13, h.mine ? whoseIs(h.by) + h.name() : "For sale: " + h.name() + ", " + cash(h.price)); }
 }
 
 // ---------------------------------------------------------------- the big map
@@ -371,7 +371,7 @@ void runMap(float dt)
     for (uint i = 0; i < plP.length(); i++)
     {
         if (!placeShown(i)) continue;
-        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 21 && z < 0.12f) || (plI[i] == 19 && z < 0.04f))) continue;
+        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 21 && z < 0.12f) || ((plI[i] == 19 || plI[i] == 24) && z < 0.04f))) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }
@@ -390,11 +390,12 @@ void runMap(float dt)
         vector2 c = toMap(vector2(SIGHT_U[i], SIGHT_V[i]) * WORLD); if (!inView(c, 100) || (z < 0.05f && i >= 3 && i <= 6)) continue; float s = i == 0 || i == 7 ? 25.f : 20.f; vector2 t = ImGui::TextSize(F_TEXT, s * U, SIGHT[i]);
         if (!freeSpot(c, t * 0.5f)) continue; take(c, t * 0.5f); halo(F_TEXT, s, c, SIGHT_WET[i] ? rgb(0x1f4a66) : rgb(0x5a4a3a), fade(SIGHT_WET[i] ? rgb(0xbcd8e6) : pale, 0.7f), SIGHT[i], 1.4f);
     }
-    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 16) icon(bI[i] - 16, 2, bP[i], bS[i]); else if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
+    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 24) icon(bI[i] - 24, 3, bP[i], bS[i]); else if (bI[i] >= 16) icon(bI[i] - 16, 2, bP[i], bS[i]); else if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
     numberSigns(230.f, 40.f); drawNames(z);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null && flat(t.getVehiclePosition(), pos) > 12.f) { vector2 c = toMap(v2(t.getVehiclePosition())); icon(7, 0, c, 38); if (MP.distance(c) < 20 * U) { tip = "Your truck"; tipAt = c; } }
     if (markLabel != "") { vector2 c = toMap(v2(markAt)); pin(0, c, 50); if (MP.distance(c - vector2(0, 24 * U)) < 26 * U) { tip = markLabel; tipAt = c - vector2(0, 30 * U); } }
     if (hasWay) pin(1, toMap(way), 50);
+    if (coopOn) for (int i = 0; i < game.coopFriends(); i++) { vector2 c = toMap(v2(game.coopFriendAt(i))); c.x = clamp(c.x, 14 * U, DS.x - 14 * U); c.y = clamp(c.y, 14 * U, DS.y - 70 * U); dl.AddCircleFilled(c, 12.f * U, color(1, 1, 1, 1), 24); dl.AddCircleFilled(c, 9.f * U, C_FRIEND, 24); halo(F_BOLD, 22, c - vector2(0, 25 * U), rgb(0x14507f), rgb(0xffffff, 0.95f), game.coopName(game.coopFriendId(i)), 2.4f); }
     arrow(meAt, heading(), 17.f, color(1, 1, 1, 1));
     if (tip != "")
     {
@@ -438,19 +439,25 @@ float miniS = 0.f;
 void drawMini()
 {
     if (!mapReady || (@me == null && ((shopMine() && flat(pos, gLift) < 7.f) || @homeIn != null))) return;
-    DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vA = vector2(26 * U, DS.y - 26 * U - side); vB = vA + vector2(side * 1.18f, side); vM = (vA + vB) * 0.5f; vC = v2(pos);
-    float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS;
+    DS = game.getDisplaySize(); U = DS.y / 1080.f; float side = 250.f * U; vector2 a(26 * U, DS.y - 26 * U - side); miniAt(a, a + vector2(side * 1.18f, side), false);
+}
+/// dash: on the navigation unit in the cab, without the frame and the words
+void miniAt(vector2 a_, vector2 b_, bool dash)
+{
+    vA = a_; vB = b_; vM = (vA + vB) * 0.5f; vC = v2(pos);
+    float v = @me == null ? 0.f : abs(me.getSpeed()); float want = (@me == null ? 0.72f : clamp(0.62f - (v - 15.f) * 0.016f, 0.36f, 0.62f)) * U; if (miniS <= 0.f) miniS = want; if (!dash) miniS += (want - miniS) * clamp(frameTime * 1.2f, 0.f, 1.f); vS = miniS * (dash ? 0.62f : 1.f);
     ImGui::SetNextWindowPos(vA - vector2(6, 6)); ImGui::SetNextWindowSize(vB - vA + vector2(12, 12)); bool open = true;
-    ImGui::Begin("rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
+    ImGui::Begin(dash ? "rigit_nav" : "rigit_mini", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vA, vB, false);
+    if (dash) dl.AddRectFilled(vA, vB, rgb(0x14191d));
     if (plP.length() == 0) listPlaces();
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; plNear.resize(0); for (uint i = 0; i < plP.length(); i++) if (abs(plP[i].x - vC.x) < 900.f && abs(plP[i].y - vC.y) < 900.f) plNear.insertLast(i); pickVisible(visMini, 260.f); streetFrame2(visMini); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
-    for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
-    clearTaken(); numberSigns(150.f, 30.f);
+    if (!dash) for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 24) icon(plI[i] - 24, 3, c, 26); else if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    clearTaken(); if (!dash) numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);
     if (coopOn) for (int i = 0; i < game.coopFriends(); i++) friendDot(game.coopFriendAt(i));
-    mapCops(); arrow(vM, -1.5707963f, 13.f, color(1, 1, 1, 1));
+    mapCops(); arrow(vM, -1.5707963f, dash ? 9.f : 13.f, color(1, 1, 1, 1)); if (dash) { vector2 g; if (gpsTarget(g) && routeP.length() > 1) { string d = kmText(routeKm * 1000.f); vector2 z = ImGui::TextSize(F_BOLD, 17 * U, d) + vector2(10, 4) * U; dl.AddRectFilled(vector2(vA.x, vB.y - z.y), vector2(vA.x + z.x, vB.y), rgb(0x14191d, 0.9f)); dl.AddTextSized(F_BOLD, 17 * U, vector2(vA.x + 5 * U, vB.y - z.y + 2 * U), rgb(0x7db4ff), d); } dl.PopClipRect(); ImGui::End(); vTurn = 0.f; return; }
     vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
     vector2 to; if (gpsTarget(to) && routeP.length() > 1) { string s = kmText(routeKm * 1000.f); vector2 b = ImGui::TextSize(F_BOLD, 20 * U, s) + vector2(18, 8) * U; vector2 a(vA.x + 3 * U, vB.y - b.y - 2 * U); dl.AddRectFilled(a, a + b, rgb(0x14191d, 0.92f), 4 * U); dl.AddTextSized(F_BOLD, 20 * U, a + vector2(9, 4) * U, rgb(0x7db4ff), s); }
@@ -489,10 +496,11 @@ void drawCompass()
         if (i % 3 == 0) txtMid(F_HEAD, i % 6 == 0 ? 25 : 18, p, i == 0 ? rgb(0xf4c95c, fade) : rgb(0xffffff, fade), WIND[i / 3]); else dl.AddLine(p + vector2(0, -5) * U, p + vector2(0, 5) * U, rgb(0xffffff, 0.45f * fade), 2.f * U);
     }
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) compassPin(v2(t.getVehiclePosition()), look, w, c, color(1, 1, 1, 0.9f));
-    if (markLabel != "") compassPin(v2(markAt), look, w, c, C_GOLD); if (hasWay) compassPin(way, look, w, c, rgb(0x5aa0ff));
+    if (markLabel != "") compassPin(v2(markAt), look, w, c, C_GOLD); if (hasWay) compassPin(way, look, w, c, rgb(0x5aa0ff)); if (coopOn) for (int i = 0; i < game.coopFriends(); i++) compassPin(v2(game.coopFriendAt(i)), look, w, c, C_FRIEND);
     dl.AddTriangleFilled(c + vector2(0, -14) * U, c + vector2(-6, -23) * U, c + vector2(6, -23) * U, color(1, 1, 1, 0.95f));
     ImGui::End();
 }
 /// Your friend in a co-op game: a blue dot
-void friendDot(vector3 at) { vector2 c = toMap(v2(at)); float m = 9.f * U; c.x = clamp(c.x, vA.x + m, vB.x - m); c.y = clamp(c.y, vA.y + m, vB.y - m); dl.AddCircleFilled(c, 8.f * U, color(1, 1, 1, 1), 20); dl.AddCircleFilled(c, 6.f * U, color(0.20f, 0.62f, 1.f, 1), 20); }
+void friendDot(vector3 at) { vector2 c = toMap(v2(at)); float m = 9.f * U; c.x = clamp(c.x, vA.x + m, vB.x - m); c.y = clamp(c.y, vA.y + m, vB.y - m); dl.AddCircleFilled(c, 8.f * U, color(1, 1, 1, 1), 20); dl.AddCircleFilled(c, 6.f * U, C_FRIEND, 20); }
+const color C_FRIEND(0.20f, 0.62f, 1.f, 1);
 void edgePin(vector2 w, int cx, int cy, float s) { vector2 c = toMap(w); float m = s * 0.5f * U; c.x = clamp(c.x, vA.x + m, vB.x - m); c.y = clamp(c.y, vA.y + (cy == 1 ? s * U * 0.9f : m), vB.y - m); if (cy == 1) pin(cx, c, s); else icon(cx, cy, c, s); }

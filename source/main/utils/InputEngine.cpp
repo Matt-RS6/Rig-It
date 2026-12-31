@@ -619,7 +619,7 @@ void InputEngine::setup()
     // then load device (+OS) specific mappings
     for (int i = 0; i < free_joysticks; ++i)
     {
-        this->loadConfigFile(i);
+        if (!Gamepad::IsOurs(mJoy[i]->vendor())) this->loadConfigFile(i);           // Rig It: Gamepad looks after those
     }
     completeMissingEvents();
 }
@@ -668,6 +668,7 @@ void InputEngine::Capture()
 
     m_oisworkaround_frames_since_reset++;
 }
+
 
 void InputEngine::windowResized(Ogre::RenderWindow* rw)
 {
@@ -1203,7 +1204,7 @@ bool InputEngine::isKeyDown(OIS::KeyCode key)
 {
     if (!mKeyboard)
         return false;
-    return this->mKeyboard->isKeyDown(key);
+    return this->mKeyboard->isKeyDown(key) || m_gamepad.IsKeyDown(key);
 }
 
 bool InputEngine::isKeyDownEffective(OIS::KeyCode mod)

@@ -48,6 +48,7 @@
 #include "Language.h"
 #include "MovableText.h"
 #include "Network.h"
+#include "Parked.h"
 #include "PointColDetector.h"
 #include "Replay.h"
 #include "RigDef_Validator.h"
@@ -966,6 +967,7 @@ std::pair<ActorPtr, float> ActorManager::GetNearestActor(Vector3 position)
 void ActorManager::CleanUpSimulation() // Called after simulation finishes
 {
     this->SyncWithSimThread();
+    GetParked().Clear();
     m_traffic.Clear();
     m_interiors.Clear();
     App::GetCoop()->ClearScene();
@@ -1152,6 +1154,7 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
 
     this->UpdateSleepingState(player_actor, dt);
     m_traffic.Update(m_actors, dt);
+    GetParked().Update(m_actors, dt); // Rig It
     m_interiors.Update(dt);
     App::GetCoop()->UpdateScene(dt);
     m_loose_items.PrepareFrame(m_actors, dt);
@@ -1186,7 +1189,9 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
         actor->updateFlareStates(dt);
 
         if (actor->ar_state == ActorState::LOCAL_SIMULATED)
-            actor->rigitUntangleTires(dt);
+        {
+            actor->rigitUntangleTires(dt); actor->rigitLookAtLean();
+        }
 
         if (actor->ar_state != ActorState::LOCAL_SLEEPING)
         {
@@ -1316,7 +1321,7 @@ void ActorManager::UpdatePhysicsSimulation()
                                     actor->ar_inter_collcabrate,
                                     actor->ar_nodes,
                                     actor->ar_collision_range,
-                                   *actor->ar_submesh_ground_model);
+                                   *actor->ar_submesh_ground_model, actor->ar_state == ActorState::NETWORKED_OK);
                             }
                         });
                     tasks.push_back(func);

@@ -90,7 +90,8 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
         const float sick = (1.f - 0.45f * ramp(t_block, 122.f, 140.f)) * (0.75f + 0.25f * ramp(engine_health, 0.f, 0.5f)); // pinging hot, or worn out
         // the rev limiter. Gas: the computer stops the fuel a little past the redline and lets it back a little under, so it stutters there.
         // Diesel: the governor in the pump just gives less and less
-        fuel_cut = !spec.diesel && (fuel_cut ? now > spec.max_rpm * 0.985f : now > spec.max_rpm * 1.03f);
+        const bool step = launch_rpm > 0.f && !spec.diesel && in.throttle > 0.8f && std::abs(in.road_speed) < 1.2f; const float red = step ? std::min(launch_rpm, spec.max_rpm) : spec.max_rpm;
+        fuel_cut = !spec.diesel && (fuel_cut ? now > red * 0.985f : now > red * (step ? 1.005f : 1.03f));
         const float limiter = spec.diesel ? 1.f - ramp(now, spec.max_rpm * 1.00f, spec.max_rpm * 1.06f) : fuel_cut ? 0.f : 1.f;
         engine_torque = full * mixture * sick * limiter * (1.f - spec.boost_share * (1.f - boost));
         torque += engine_torque;

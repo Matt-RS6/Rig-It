@@ -3,8 +3,8 @@
 
 const float LABOR = 50.f, HELP_HOLD = 0.6f; const float MILE = 1609.344f, WINDING = 1.3f;          // roads are never straight
 const vector3 BAY = vector3(14.8f, 0, 9.0f);                                                         // the middle parking space next to the shop, in the frame of the station
-const array<string> HR_WHAT = {"pads", "brake", "shock", "coil", "leaf", "hub", "wheel", "engine", "head", "intake", "manifold", "starter", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff", "axle", "hood", "nose", "fender", "flare", "bumper", "door", "hatch", "tailgate", "bed", "cab", "seat", "lift"};
-const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2.2f, 2.0f, 0.9f, 1.4f, 0.3f, 1.1f, 1.6f, 5.4f, 0.8f, 2.6f, 3.8f, 0.7f, 1.4f, 1.5f, 0.4f, 0.6f, 1.2f, 1.3f, 0.4f, 2.4f, 14.f, 0.6f, 4.5f};
+const array<string> HR_WHAT = {"pads", "brake", "shock", "coil", "leaf", "hub", "wheel", "engine", "head", "intake", "manifold", "starter", "radiator", "battery", "exhaust", "fuel_tank", "trans", "driveshaft", "diff", "axle", "hood", "nose", "fender", "flare", "bumper", "door", "hatch", "tailgate", "bed", "cab", "seat", "lift", "rack", "cv", "rhub", "rstrut", "trunk", "mirror", "dash", "console", "steering_wheel", "steering_column", "panel"};
+const array<float> HR = {0.7f, 1.2f, 0.7f, 1.4f, 1.8f, 1.6f, 0.4f, 9.5f, 6.5f, 2.2f, 2.0f, 0.9f, 1.4f, 0.3f, 1.1f, 1.6f, 5.4f, 0.8f, 2.6f, 3.8f, 0.7f, 1.4f, 1.5f, 0.4f, 0.6f, 1.2f, 1.3f, 0.4f, 2.4f, 14.f, 0.6f, 4.5f, 2.2f, 1.4f, 1.6f, 1.2f, 0.5f, 0.3f, 3.0f, 0.4f, 0.4f, 1.0f, 0.3f};
 const array<string> WHICH = {"front right", "front left", "rear right", "rear left"};
 
 vector3 standAt; float standIn = 0.f;      // where to put the player once he is out of his seat
@@ -23,7 +23,7 @@ void goDark(string text, string what, float cost, float long_ = 2.6f) { darkLong
 void darkFrame(float dt)
 {
     if (darkT < 0.f) return; darkT += min(dt, 0.1f); standStill();
-    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("lift") == 0) liftRide(darkDo == "lift up"); else if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else if (darkDo == "hospital") wakeUp(darkCost); else if (darkDo == "show") judge(); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
+    if (!darkDone && darkT > 0.7f) { darkDone = true; if (darkDo.findFirst("lift") == 0) liftRide(darkDo == "lift up"); else if (darkDo.findFirst("taxi") == 0) rideTaxi(darkDo, darkCost); else if (darkDo == "tow road") towToRoad(darkCost); else if (darkDo == "hospital") wakeUp(darkCost); else if (darkDo == "show") judge(); else if (darkDo.findFirst("town ") == 0) startIn(parseInt(darkDo.substr(5))); else { int s = -1; if (darkDo != "tow home") s = int(parseInt(darkDo.substr(4))); callTow(s, darkCost); } }
     float a = darkT < 0.6f ? darkT / 0.6f : darkT > darkLong ? 1.f - (darkT - darkLong) / 0.7f : 1.f; if (darkT > darkLong + 0.7f) { darkT = -1.f; return; }
     DS = game.getDisplaySize(); U = DS.y / 1080.f; ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); bool open = true; ImGui::Begin("rigit_dark", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(vector2(0, 0), DS, false);
     dl.AddRectFilled(vector2(0, 0), DS, color(0.02f, 0.025f, 0.03f, clamp(a, 0.f, 1.f))); float b = clamp(a * 1.6f - 0.6f, 0.f, 1.f); txtMid(F_HEAD, 46, DS * 0.5f, color(1, 1, 1, b), darkText);
@@ -98,12 +98,23 @@ class Fix { string what; int kind = 0, arg = 0; float hours = 0.f, parts = 0.f; 
 array<Fix@> fixes; int fixAt = -1;
 float bookHours(string slot) { for (uint i = 0; i < HR_WHAT.length(); i++) if (slot.findFirst(HR_WHAT[i]) == 0) return HR[i]; return 1.f; }
 void addFix(string what, int kind, int arg, float hours, float parts) { Fix f; f.what = what; f.kind = kind; f.arg = arg; f.hours = hours; f.parts = parts; fixes.insertLast(@f); }
+/// What it takes to get the body straight. null = it is
+Fix@ bodyFix(BeamClass@ t)
+{
+    float bent = 0.f, worst = 0.f; int where = 0; for (int i = 0; i < 3; i++) { float b = t.getBent(i); if (b > worst) { worst = b; where = i; } if (b > 0.01f) bent += min(1.f, b * 3.f); } if (bent <= 0.f) return null;
+    Fix f; f.what = "Straighten the body, mostly the " + (where == 0 ? "front" : where == 1 ? "middle" : "back"); f.hours = 1.f + floor(bent * 24.f + 0.5f) * 0.5f; f.parts = floor(40.f + bent * 420.f); return f;
+}
+/// The body work at Calder Graphics: it stays in the bay, nobody has to get out
+void bodyWork(BeamClass@ t)
+{
+    Fix@ f = bodyFix(t); if (@f == null) return; float c = f.cost(); if (money < c) { bad("That's " + cash(c) + ". You have " + cash(money)); return; }
+    money -= c; for (int n = 0; n < 24; n++) { bool done = true; for (int i = 0; i < 3; i++) if (t.getBent(i) > 0.004f) { t.pullStraight(i, 0.6f); done = false; } if (done) break; }
+    later(f.hours * 0.5f); play("cash"); play("clang", t.getVehiclePosition(), 0.6f); saveSoon(); good(cash(c) + ". Straight as the day it was built, " + hoursText(f.hours) + " of work");
+}
 /// Everything a mechanic would write down about your truck
 void lookOver(BeamClass@ t)
 {
-    fixes.resize(0); Rig@ r = rig; float bent = 0.f, worst = 0.f; int where = 0;
-    for (int i = 0; i < 3; i++) { float b = t.getBent(i); if (b > worst) { worst = b; where = i; } if (b > 0.01f) bent += min(1.f, b * 3.f); }
-    if (bent > 0.f) addFix("Straighten the body, mostly the " + (where == 0 ? "front" : where == 1 ? "middle" : "back"), 0, 0, 1.f + floor(bent * 24.f + 0.5f) * 0.5f, floor(40.f + bent * 420.f));
+    fixes.resize(0); Rig@ r = rig; Fix@ b_ = bodyFix(t); if (@b_ != null) fixes.insertLast(b_);
     for (int i = 0; i < 4; i++)
     {
         int w = S_WHEEL[i]; string c = WHICH[i];
@@ -114,8 +125,8 @@ void lookOver(BeamClass@ t)
     for (uint i = 0; i < NS; i++)
     {
         if (S_WHEEL.find(i) >= 0) continue; bool pad = SL_ID[i].findFirst("pads") == 0;
-        if (pad && !r.has(i)) { addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours("pads"), kindCost("pads")); continue; }
-        if (r.has(i) && r.cond[i] < 0.5f) addFix("New " + lower(SL_TITLE[i]), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
+        if (pad && !r.has(i)) { addFix("New " + lower(slTitle(r, i)), 1, i, bookHours("pads"), kindCost("pads")); continue; }
+        if (r.has(i) && r.cond[i] < 0.5f) addFix("New " + lower(slTitle(r, i)), 1, i, bookHours(SL_ID[i]), kindCost(r.kind[i]));
     }
     if (r.has(S_ENGINE))
     {
@@ -148,7 +159,7 @@ void repairChoice(int n)
         else if (f.kind == 1) { if (!r.has(f.arg)) r.set(f.arg, "pads", 1.f); else r.cond[f.arg] = 1.f; int w = S_WHEEL.find(f.arg); if (w >= 0) r.psi[w] = PSI_GOOD; if (f.arg == S_ENGINE) r.eKm = 0.f; }
         else if (f.kind == 2) { string k = "wheel"; for (int j = 0; j < 4; j++) if (r.has(S_WHEEL[j])) k = r.kind[S_WHEEL[j]]; r.set(S_WHEEL[f.arg], k, 1.f); r.psi[f.arg] = PSI_GOOD; whole = true; }
         else if (f.kind == 3) r.psi[f.arg] = PSI_GOOD;
-        else { setFluid(r, f.arg, fluidCap(r, f.arg)); if (f.arg == F_OIL) r.oilLife = 1.f; }
+        else { setFluid(r, f.arg, fluidCap(r, f.arg)); if (f.arg == F_OIL) { r.oilLife = 1.f; if (r.has(S_OILF)) r.cond[S_OILF] = 1.f; } }
     }
     if (whole) { vector3 at = fromTruck(t, vector3(0, -r.rideUp(), 0)); at.y = max(0.f, game.getGroundHeight(at)); @t = freshTruck(at, truckYaw(t)); if (@t == null) return; } else @t = refit(r);
     applyRig(r, t); blockStart(r, t); later(h * 0.5f); play("cash"); saveSoon(); lookOver(t);      // two men on it

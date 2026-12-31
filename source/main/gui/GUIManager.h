@@ -158,6 +158,7 @@ public:
 
     void SetGuiHidden(bool visible);
     bool IsGuiHidden() const { return App::ui_hide_gui->getBool(); }
+    bool IsPointerNeeded();         //!< Rig It: a menu or window of the engine is open, the controller moves the pointer
     bool IsBare(); //!< Rig It: nothing on the screen but the world. Whatever waits for an answer is shown all the same
 
     void SetSceneManagerForGuiRendering(Ogre::SceneManager* scene_manager);

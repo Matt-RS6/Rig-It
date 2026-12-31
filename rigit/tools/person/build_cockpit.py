@@ -82,10 +82,11 @@ def dash():
     p.loft(M, [oval(V(.160, .024, z), V(1, 0, 0), V(0, 1, 0), q, q, 12, 2.) for z, q in ((-.045, .017), (-.060, .017), (-.062, .012))], N, close1=True, auto=True); p.box(M, V(.1582, .010, -.090), V(.1618, .038, -.060), N); p.box(D, V(.1560, .008, -.104), V(.1640, .040, -.088), N)      # ignition switch with the key in it
     for x in (-.70, -.20, .70): p.box(D, V(x-.06, .100, -.046), V(x+.06, .135, -.030), N); [p.box(G, V(x-.055, y, -.050), V(x+.055, y+.004, -.040), N) for y in (.105, .114, .123)]
     p.box(G, V(-.66, -.075, -.020), V(-.26, .030, .02), N, at=(V(0, 0, .0), V(1, 0, 0), V(0, .90, .42), V(0, -.42, .90))); p.box(M, V(-.49, .010, -.034), V(-.43, .022, -.020), N, at=(V(0, 0, .0), V(1, 0, 0), V(0, .90, .42), V(0, -.42, .90)))
+    static(p, 'rigit_dash_u.mesh'); whole = p; p = Piece()
     # column with its lever, pedals, floor shifter
     ax = V(0, .515, -.857); c = V(.40, .15, -.30); u, v = V(1, 0, 0), np.cross(ax, V(1, 0, 0)); p.loft(D, [oval(c-ax*.34, u, v, .045, .045, 8), oval(c-ax*.13, u, v, .042, .042, 8), oval(c-ax*.03, u, v, .034, .034, 8)], N, auto=True)
     for x, w, y, h in ((.31, .030, -.46, .11), (.43, .045, -.42, .055), (.57, .038, -.42, .055)): p.box(D, V(x-w, 0, -.008), V(x+w, h, .008), N, at=(V(0, y, .10), V(1, 0, 0), V(0, .82, .57), V(0, -.57, .82))); p.box(M, V(x-.008, y+.05, .13), V(x+.008, y+.30, .145), N)
-    static(p, 'dashboard_rigit.mesh')
+    static(p, 'rigit_column_u.mesh'); whole.q += p.q; static(whole, 'dashboard_rigit.mesh')
 def wheel():
     p = Piece(); R, r = .190, .0145; n = 24; ring = lambda t: oval(V(R*math.sin(t), 0, R*math.cos(t)), V(math.sin(t), 0, math.cos(t)), V(0, 1, 0), r, r*1.05, 6, 2.1)
     for i in range(n): p.loft(D, [ring(2*math.pi*i/n), ring(2*math.pi*(i+1)/n)], N, auto=True)

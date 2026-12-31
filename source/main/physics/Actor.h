@@ -291,13 +291,15 @@ public:
     DecalHit          pickPaint(Ogre::Vector3 from, Ogre::Vector3 dir);                        //!< Rig It: painted panel along a ray
     // Rig It: keeps wheels from ending up inside out, see GuardSuspension()
     static constexpr float GUARD_REACH = 0.36f;
-    struct Guard { struct Pair { int a, b; Ogre::Vector3 rest; }; int frame[4]; std::vector<std::pair<int, Ogre::Vector3>> hold; std::vector<Pair> pairs; };
+    struct Guard { struct Pair { int a, b; Ogre::Vector3 rest; }; int frame[4]; std::vector<std::pair<int, Ogre::Vector3>> hold; std::vector<Pair> pairs; float reach = GUARD_REACH, turn = 0.58f; };
     void              GuardSuspension();
     void              GuardFrame(Guard const& g, Ogre::Vector3 const* from, Ogre::Vector3& o, Ogre::Vector3& x, Ogre::Vector3& y, Ogre::Vector3& z) const;
     std::vector<Guard> m_guards; int m_guard_state = 0;
     int               getNodeByName(std::string const& name);                                  //!< Rig It: -1 if this vehicle has no such node
     int               getWheelByNode(std::string const& axis_node);                            //!< Rig It: -1 if there is no wheel on that hub
     void              setSpringCondition(std::string const& a, std::string const& b, float spring, float damping); //!< Rig It: like setShockCondition(), by node names
+    void              setBeamLength(std::string const& a, std::string const& b, float times);   //!< Rig It: the beams between two nodes, times what they were built with: ride height, camber
+    std::map<std::pair<std::string, std::string>, float> m_rigit_len;
     int               getHookedActor(int group);                                              //!< Rig It: instance id of what hangs on this hook group, -1 = nothing
     bool              isHookTight(int group);                                                 //!< Rig It: pulled all the way in
     void              followPedals(Actor* leader);                                            //!< Rig It: trailers brake and light up with the vehicle in front
@@ -308,6 +310,10 @@ public:
     void              setStartBlocked(bool blocked);
     void              setParkingBrake(bool on);
     void              wakeUp();                           //!< Rig It: hooks and ramps ignore sleeping vehicles
+    void              crush(Ogre::Vector3 dv, Ogre::Vector3 world);                   //!< Rig It: it ran into something. dv: the speed it lost, m/s, in the axes of the truck file (x to the back, y up, z to the left). The metal on that side is pushed in, and it does not bounce off like a ball
+    int   ar_wipers = 0, ar_wiper_strokes = 0; float ar_wiper_phase = 0.f, ar_wiper_wait = 0.f;    //!< Rig It: 0 off, 1 now and then, 2 slow, 3 fast; how often they have crossed the glass
+    void setWipers(int m) { ar_wipers = m; ar_wiper_wait = 0.f; } int getWipers() { return ar_wipers; } int getWiperStrokes() { return ar_wiper_strokes; }
+    void              pullStraight(int third, float part);     //!< Rig It: draws the bent metal in the front (0), middle (1) or back (2) third this much of the way back to its shape
     float             getBent(int third);                     //!< Rig It: how much of the front (0), middle (1) or back (2) third is bent or broken metal, 0..1
     void              pushBy(Ogre::Vector3 const& force, float steer); //!< Rig It: somebody pushes by hand. Call it every frame, it lasts a quarter second. steer -1..1
     Ogre::Vector3     m_push = Ogre::Vector3::ZERO; float m_push_time = 0.f, m_push_steer = 0.f;
@@ -317,9 +323,17 @@ public:
     void              setProp(int i, std::string const& a, std::string const& b, float top, float below, float grip); //!< `top` = world height of the pad, `below` = how far the metal it touches is under the node. A second call for the same place only moves the pad
     void              clearProp(int i);
     float             getPropLoad(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].on ? m_props[i].load : 0.f; } //!< newtons, smoothed
+    void              setCalm(float k, float seconds) { ar_calm = k; ar_calm_left = seconds; } //!< Rig It: takes the shaking out of it, k = how much of it a second
+    float             ar_calm = 0.f, ar_calm_left = 0.f;
     bool              isPropGone(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].gone; }  //!< the vehicle slid off it
     Ogre::Vector3     getPropAt(int i) const { return i >= 0 && i < RIGIT_PROPS ? Ogre::Vector3((float)m_props[i].x, (float)m_props[i].top, (float)m_props[i].z) : Ogre::Vector3::ZERO; }
     void              rigitPropForces();
+    // Rig It: sway bars. They lean the body against its own axles, and keep a tall truck from tipping over in an ordinary turn. See ActorRigIt.cpp
+    struct RigItSway { bool on = false; int l[2] = {-1, -1}, r[2] = {-1, -1}; float ground = 0.f, most = 0.f; } m_sway;
+    Ogre::Vector3     m_net_hit = Ogre::Vector3::ZERO, m_net_hit_at = Ogre::Vector3::ZERO; float m_net_hit_sum = 0.f; //!< Rig It: another PC works this one out. What it was hit with here, N s, and where: goes over to its owner, see Coop.cpp
+    void              takeHit(Ogre::Vector3 push, Ogre::Vector3 at);                         //!< and what one of ours was hit with over there
+    void              rigitLookAtLean();                  //!< once a frame: what it stands on
+    void              rigitSwayForces();                  //!< every step
     static const int  RIGIT_PROPS = 8; RigItProp m_props[8];
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
     void              rigitStir();                         //!< Rig It: awake, so what moves on it is seen

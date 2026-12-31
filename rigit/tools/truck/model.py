@@ -140,18 +140,35 @@ def front():
         f = Soup(); letters(f, 'U1500', (.545, sd*(hw(.545,.90)+.001), .902), (-sd,0,0), (0,sd,0), .060, .185, .006, gap=.36); f.to(p)
         for x0, x1, z0, z1, a0, a1, m in ((XF-.015,XF+.03,.865,1.03,.56,.86,LM), (XF-.015,XF+.03,.775,.845,.56,.86,AM)):
             f = Soup(); f.box((x0, sd*a0, z0), (x1, sd*a1, z1), m); f.to('nose')
+            f = Soup(); f.box((x0, sd*a0, z0), (x1, sd*a1, z1), WH if m == AM else m); f.to('nose_x')
+        noses(sd)
     h = Soup()
     for a, b in ((XF,-.1),(-.1,XH)): strip(h, row(a, hood_z(a)), row(b, hood_z(b)))
     h.to('hood', solid=.018, face_dir=(0,0,1)); h = Soup(); in_ = lambda x: [(x, f*.80, hood_z(x)+r-.030) for f, r in zip((-1,-.93,-.6,.6,.93,1), RISE)]; strip(h, in_(XF+.10), in_(XH-.10), BK); h.to('hood', solid=.008, face_dir=(0,0,-1))      # and the pad under it
     s = Soup()
     for a, b, m in ((.47,.73,PB),(.73,.95,PA)): strip(s, row(XF,a,0), row(XF,b,0), m)
-    strip(s, row(XF,.95,0), row(XF,hood_z(XF))); s.to('nose', solid=.01, face_dir=(-1,0,0))
-    s = Soup(); s.box((XF-.012,-.53,.775), (XF+.03,.53,1.03), BK)
-    for z in (.80,.845,.8905,.936,.981): s.box((XF-.026,-.53,z), (XF-.012,.53,z+.02), CH)
-    s.box((XF-.030,-.014,.775), (XF-.012,.014,1.03), CH)
+    strip(s, row(XF,.95,0), row(XF,hood_z(XF))); [s.to(p, solid=.01, face_dir=(-1,0,0)) for p in NOSES]
+    grille('nose', CH, 5); grille('nose_x', CH, 9, frame=True); grille('nose_s', BK, 5, back=RB); grille('nose_r', CH, 3, frame=True); grille('nose_q', CH, 12, up=True)
+NOSES = ('nose', 'nose_x', 'nose_s', 'nose_r', 'nose_q')
+def noses(sd):
+    """Other headlights for the same hole: blackout, one round lamp, two small round ones side by side. sd = side"""
+    y0, y1 = sd*.56, sd*.86; x0, x1 = XF-.015, XF+.03; yc = sd*.71
+    def ring(p, y, z, r, rim, lens, wide=.012):
+        s = Soup(); s.tube([(x0+.004, y, z), (x0-.018, y, z)], r+wide, 20, rim); s.tube([(x0-.016, y, z), (x0-.024, y, z), (x0-.031, y, z)], [r, r*.86, r*.45], 20, lens); s.to(p)
+    s = Soup(); s.box((x0+.006, y0, .775), (x1, y1, 1.03), BK); s.box((x0-.004, sd*.585, .885), (x0+.01, sd*.835, 1.010), LM); s.box((x0-.007, sd*.575, .940), (x0-.002, sd*.845, .952), BK)
+    s.box((x0, sd*.585, .795), (x0+.01, sd*.835, .830), AM); s.to('nose_s')
+    s = Soup(); s.box((x0+.004, y0, .775), (x1, y1, 1.03), PA); s.box((x0-.004, sd*.60, .782), (x0+.01, sd*.82, .812), AM); s.to('nose_r'); ring('nose_r', yc, .925, .088, CH, LM, .014)
+    s = Soup(); s.box((x0+.004, y0, .775), (x1, y1, 1.03), BK); s.box((x0-.004, sd*.575, .785), (x0+.01, sd*.845, .840), AM); s.to('nose_q'); [ring('nose_q', sd*y, .937, .060, CH, LM) for y in (.640, .782)]
+def grille(p, bar, n, back=BK, frame=False, up=False):
+    s = Soup(); s.box((XF-.012,-.53,.775), (XF+.03,.53,1.03), back)
+    if up: [s.box((XF-.026,y-.008,.79), (XF-.012,y+.008,1.015), bar) for y in frange(-.505, .505, 2*n)]
+    else:
+        h = .226/n; [s.box((XF-.026,-.53,z), (XF-.012,.53,z+h*.44), bar) for z in ((.80,.845,.8905,.936,.981) if n == 5 else [.796+i*h for i in range(n)])]
+        s.box((XF-.030,-.014,.775), (XF-.012,.014,1.03), bar)
+    if frame: [s.box((XF-.032,-.545,z), (XF-.010,.545,z+.014), bar) for z in (.770, 1.021)]; [s.box((XF-.032,y-.008,.775), (XF-.010,y+.008,1.03), bar) for y in (-.538, .538)]
     s.box((XF-.038,-.075,.822), (XF-.012,.075,.984), BK); letters(s, 'C', (XF-.038,0,.903), (0,-1,0), (-1,0,0), .118, .21, .012)
     for sd in (-1, 1): s.box((-.66,sd*.50,.52), (-.61,sd*.54,1.04), BK)          # radiator support
-    s.box((-.66,-.54,1.02), (-.61,.54,1.05), BK); s.box((-.66,-.54,.50), (-.61,.54,.53), BK); s.to('nose')
+    s.box((-.66,-.54,1.02), (-.61,.54,1.05), BK); s.box((-.66,-.54,.50), (-.61,.54,.53), BK); s.to(p)
 
 def bumper(part, x, d, z0, z1):
     P = [(x-d*.16,-.985),(x-d*.02,-.975),(x+d*.035,-.80),(x+d*.035,.80),(x-d*.02,.975),(x-d*.16,.985)]; sec = [(0,z0),(.03*d,z0+.04),(.03*d,z1-.04),(0,z1)]
@@ -254,10 +271,11 @@ def hang(d, g, part, sd, x0, x1, mirror):
     if part in parts: return
     d.to(part, solid=.03, face_dir=(0,sd,0)); g.to(part, face_dir=(0,sd,0)); s = Soup()
     s.box((x1-.25,sd*.968-.014,1.02), (x1-.08,sd*.968+.014,1.055), CH)
-    s.box((x0+.04,sd*.885-.02,.52), (x1-.04,sd*.885+.02,1.12), IN); s.box((x0+.25,sd*.845-.025,.80), (x1-.25,sd*.845+.025,.85), IN)
+    q = Soup(); q.box((x0+.04,sd*.885-.02,.52), (x1-.04,sd*.885+.02,1.12), IN); q.box((x0+.25,sd*.845-.025,.80), (x1-.25,sd*.845+.025,.85), IN); q.to(part if 'van' in part else part.replace('door_', 'panel_'))
+    s.box((x0+.10,sd*.915-.006,.60), (x1-.10,sd*.915+.006,.64), ST); s.box((x0+.30,sd*.905-.012,.70), (x0+.55,sd*.905+.012,.96), ST)       # what the panel hides: a brace, the window winder
     s.box((x0+.38,sd*.866-.004,.91), (x0+.58,sd*.866+.004,.985), BK); s.box((x0+.42,sd*.856-.010,.932), (x0+.55,sd*.856+.010,.962), CH)      # the lever you open it with from inside (leverOf in rigit_panels.as)
     if mirror:
-        s.box((.86,sd*1.0,1.17), (.93,sd*1.2,1.34), CH); s.add([(.9305,sd*1.015,1.185),(.9305,sd*1.185,1.185),(.9305,sd*1.185,1.325),(.9305,sd*1.015,1.325)], [(0,1,2,3)], LM); s.beam((.895,sd*.91,1.19), (.895,sd*1.02,1.21), .03, .025, m=CH)
+        m = Soup(); m.box((.86,sd*1.0,1.17), (.93,sd*1.2,1.34), CH); m.add([(.934,sd*1.015,1.185),(.934,sd*1.185,1.185),(.934,sd*1.185,1.325),(.934,sd*1.015,1.325)], [(0,1,2,3)], LM); m.beam((.895,sd*.91,1.19), (.895,sd*1.02,1.21), .03, .025, m=CH); m.to(part if 'van' in part else part.replace('door_F', 'mirror_'))
     s.to(part)
 
 # ---------------------------------------------------------------- beds, measured from the tail
@@ -441,6 +459,7 @@ def rear_end():
     s.tube([(-1.75,-.36,.46),(-1.75,-.50,.60),(-1.75,-.62,.64)], .024, 6, BK); s.to('fuel_tank')
 
 def front_end():
+    r = Soup(); r.tube([(.17,-.33,.325),(.17,.33,.325)], .021, 10, AL); r.tube([(.17,-.20,.325),(.17,-.33,.325)], [.028,.024], 10, RB); r.tube([(.17,.20,.325),(.17,.33,.325)], [.028,.024], 10, RB); r.tube([(.17,-.13,.330),(.215,-.145,.420)], [.036,.026], 12, AL); [r.box((.140,y-.022,.300), (.200,y+.022,.350), ST) for y in (-.17, .15)]; r.to('rack_u', smooth=True)      # the steering rack between the tie rods
     for sd, sn in SIDES:
         s = Soup(); s.beam((-.14,sd*.36,.33), (0,sd*.70,.27), .06, .035, m=FR); s.beam((.16,sd*.36,.33), (0,sd*.70,.27), .06, .035, m=FR); s.tube([(-.17,sd*.36,.33),(.19,sd*.36,.33)], .026, 6, RB); s.to('arm_low_'+sn, smooth=True)
         s = Soup(); s.beam((-.11,sd*.46,.58), (0,sd*.68,.53), .045, .025, m=FR); s.beam((.12,sd*.46,.58), (0,sd*.68,.53), .045, .025, m=FR); s.to('arm_up_'+sn, smooth=True)
@@ -486,6 +505,8 @@ def build():
     for n in range(4): frame(n)
     import engines; engines.build(); driveline(); rear_end(); front_end(); wheel(); small()
     import model_body; model_body.build()
+    import gear; gear.make(sys.modules[__name__])
+    import cabin_mods; cabin_mods.make_truck(sys.modules[__name__], {n: XBK(k) for n, k in CABS.items()} | {n: XR(k) for n, k in SUVS.items()})
     for p in [p for p in parts if p.startswith('cab_')]:                          # dome light on the headliner; the glow comes from scripts/rigit_lights.as
         y = 2.017 if 'van' in p else 1.773; s = Soup(); s.box((1.38,-.075,y-.020), (1.54,.075,y+.004), IN); s.box((1.40,-.045,y-.032), (1.52,.045,y-.018), WH); s.box((1.45,.052,y-.028), (1.47,.066,y-.018), BK); s.to(p)
     return parts

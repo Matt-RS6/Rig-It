@@ -4,7 +4,7 @@
 */
 
 /// @file
-/// Rig It: co-op for up to three. One player hosts his own game, one or two friends join it with a code; there is no server in between.
+/// Rig It: co-op for up to four. One player hosts his own game, up to three friends join it with a code; there is no server in between.
 /// A friend gets the host's save, loads it, and from then on both games keep each other up to date, the host passing on what one friend says to the other:
 /// what a person does, where the truck is (whoever drives it works out how it moves, the other one only shows it), and lines of text for the
 /// scripts, which share everything else (rigit_coop.as). Nothing that comes in is trusted to have the right size.
@@ -13,6 +13,7 @@
 
 #include "Application.h"
 #include "ForwardDeclarations.h"
+#include "Voice.h"
 
 #include <OgreQuaternion.h>
 #include <OgreVector3.h>
@@ -86,6 +87,7 @@ public:
     bool        Ride(bool on, int actor = -1);                          //!< beside the friend who drives that one, or out again
     int         RidesIn() const { return m_ride ? m_ride_car : 0; }     //!< the vehicle
     bool        RideSeat(Ogre::Vector3& pos, Ogre::Quaternion& rot) const;      //!< riding along: where you sit
+    Voice       voice;                                                  //!< talking to each other
     void        SetSeat(int mode, Ogre::Vector3 const& hips, float facing) { m_seat = mode; m_seat_at = hips; m_seat_facing = facing; }
 
 private:

@@ -218,6 +218,7 @@ public:
     float          getTurbineRPM() const { return m_power ? m_power->w_input * 9.5492966f : 0.f; }
     float          addOil(float litres);
     /// Upgrades: torque at the bottom and at the top of the range times this, redline up by so many rpm, the turbo's lag times this
+    void           setLaunch(float rpm) { if (m_power) m_power->launch_rpm = rpm; } //!< two-step, see Powertrain
     void           setTune(float low, float top, float more_rpm, float lag);
     float          getTorqueAt(float rpm);     //!< N*m at full throttle, with full boost
     float          addCoolant(float litres);

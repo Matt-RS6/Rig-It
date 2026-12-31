@@ -54,7 +54,8 @@ void PointColDetector::UpdateInterPoint(bool ignorestate)
     std::vector<ActorInstanceID_t> collision_partners;
     for (ActorPtr& actor : App::GetGameContext()->GetActorManager()->GetActors())
     {
-        if (actor != m_actor && (ignorestate || actor->ar_update_physics) &&
+        const bool friends_ = App::mp_pseudo_collisions->getBool() && actor->ar_state == ActorState::NETWORKED_OK && m_actor->ar_update_physics; // Rig It: the truck of a friend in co-op is solid, too
+        if (actor != m_actor && (ignorestate || actor->ar_update_physics || friends_) &&
                 m_actor->ar_bounding_box.intersects(actor->ar_bounding_box))
         {
             collision_partners.push_back(actor->ar_instance_id);

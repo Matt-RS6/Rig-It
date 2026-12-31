@@ -9,10 +9,10 @@ void resetLights() { domeLamp = -1; @domeLens = null; domeK = 0.f; lampA = lampB
 
 // ---- the light on the headliner: OFF, DOOR (while one is open) or AUTO (also for a while after you got in, and when you turn the engine off)
 const array<string> DOME = {"OFF", "DOOR", "AUTO"}; int domeMode = 2, domeLamp = -1; float domeK = 0.f, domeStay = 0.f; bool domeRan = false, domeSat = false; Ogre::SceneNode@ domeLens = null;
-vector3 domePlace(Rig@ r) { return vector3(1.46f, isVan(r.kind[S_CAB]) ? 1.985f : 1.741f, 0.f); }
+vector3 domePlace(Rig@ r) { if (isKumo(r)) return vector3(1.56f, r.kind[S_CAB] == "cab_kumo_coupe" ? 1.315f : 1.355f, 0.f); return vector3(1.46f, isVan(r.kind[S_CAB]) ? 1.985f : 1.741f, 0.f); }
 bool cabDoorOpen(Rig@ r)
 {
-    for (int p = PN_DOOR; p < PN_N; p++) { if (p == PN_BED) continue; int s = PN_SLOT[p]; if (s >= 0 && r.has(s) && r.gap[p] > 0.12f) return true; }
+    for (int p = PN_DOOR; p < PN_N; p++) { if (p == PN_BED) continue; int s = pnSlot(r, p); if (s >= 0 && r.has(s) && r.gap[p] > 0.12f) return true; }
     int b = game.getPersonBoarding(); return b >= 2 || !r.has(slotOf("door_FL"));
 }
 void domeFrame(float dt)

@@ -95,6 +95,7 @@ CVar* app_custom_scripts;
 CVar* rigit_fuel_rate;
 CVar* rigit_story;
 CVar* rigit_hands;
+CVar* io_gamepad;
 CVar* rigit_screen;
 CVar* rigit_menu;
 CVar* rigit_new_game;
@@ -232,6 +233,8 @@ CVar* audio_volume_other;
               
 // Audio
 CVar* audio_master_volume;
+CVar* rigit_voice;
+CVar* rigit_voice_volume;
 CVar* audio_enable_creak;
 CVar* audio_enable_obstruction;
 CVar* audio_enable_occlusion;

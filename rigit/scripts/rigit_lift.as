@@ -10,13 +10,22 @@ bool isLift(BeamClass@ t) { return isKind(t, "rigit_lift"); }
 BeamClass@ theLift()
 {
     BeamClass@ l = actorById(liftId); if (@l != null) return l;
-    for (uint i = 0; i < actors.length(); i++) if (isLift(actors[i]) && flat(actors[i].getPosition(), gLift) < 8.f) { liftId = actors[i].getInstanceId(); return actors[i]; }
+    for (uint i = 0; i < actors.length(); i++) if (isLift(actors[i]) && !isPostLift(actors[i].getInstanceId()) && flat(actors[i].getPosition(), gLift) < 8.f) { liftId = actors[i].getInstanceId(); return actors[i]; }
     return null;
 }
 float liftHeight(BeamClass@ l) { float h = l.getNodePosition(CARRIAGE_HI).y - l.getNodePosition(RAIL_BOTTOM).y - REST_GAP; return h < 0.f ? 0.f : h; }
 /// Wheels off the ground on the pads: nobody climbs in, and nobody drives off two metres of nothing
-bool upOnLift(BeamClass@ t) { if (!shopMine()) return false; BeamClass@ l = theLift(); return @l != null && @t != null && flat(t.getVehiclePosition(), gLift) < 3.5f && liftHeight(l) > 0.15f; }
+bool upOnLift(BeamClass@ t) { if (upOnPostLift(t)) return true; if (!shopMine()) return false; BeamClass@ l = theLift(); return @l != null && @t != null && flat(t.getVehiclePosition(), gLift) < 3.5f && liftHeight(l) > 0.15f; }
 float liftSince = 0; // when it was switched
+/// What stands on the raised lift hangs on all four pads, whatever happened to it: a part changed, a friend took over, the game was loaded.
+/// Without them it only lies on the plates, and every nudge turns it a little further until it slides off.
+float holdTick = 0.f;
+void calmOn(vector3 at) { for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i]) && flat(actors[i].getVehiclePosition(), at) < 3.5f && above(actors[i].getVehiclePosition()) > 0.4f) actors[i].setCalm(14.f, 0.5f); }
+void holdOnPads(BeamClass@ l, float h, float dt)
+{
+    holdTick -= dt; if (holdTick > 0.f || h < 0.24f + rideOnLift() + 0.05f) return; holdTick = 0.1f; calmOn(gLift); if (coopOn && !game.coopIsMine(2)) return;
+    for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i]) && flat(actors[i].getVehiclePosition(), gLift) < 3.5f && above(actors[i].getVehiclePosition()) > 0.4f) { l.setHookGroupLocked(PAD_HOOK_GROUP, true); return; }
+}
 void runLift(BeamClass@ l, int dir)
 {
     if (dir != liftGoing) { liftSince = now; if (dir > 0) play("lift_on", liftBox()); else if (liftGoing > 0) play("lift_off", liftBox()); }
@@ -31,7 +40,7 @@ bool updateLift(float dt)
 {
     atControls = false;
     BeamClass@ l = theLift(); if (@l == null || !shopMine()) return false;
-    float h = liftHeight(l);
+    float h = liftHeight(l); if (liftGoing >= 0) holdOnPads(l, h, dt);
     if (liftGoing != 0)
     {
         runLift(l, liftGoing); playLoop(liftGoing > 0 ? "lift_up" : "lift_down", liftBox(), 0.65f * clamp((now - liftSince - 0.25f) / 0.45f, 0.f, 1.f)); // the motor runs up first
@@ -44,6 +53,7 @@ bool updateLift(float dt)
             if (liftGoing > 0 && h < TRAVEL * 0.6f) l.setHookGroupLocked(PAD_HOOK_GROUP, true);
             if (liftGoing < 0 && h < 0.24f + rideOnLift()) l.setHookGroupLocked(PAD_HOOK_GROUP, false);
         }
+        if (liftGoing < 0 && cradleStops(gLift)) { runLift(l, 0); say("It sits on the cradle"); }
         if ((liftGoing > 0 && h > TRAVEL - 0.015f) || (liftGoing < 0 && h < 0.012f)) runLift(l, 0);
     }
     bool q = inputs.isKeyDown(KC_Q); bool qEdge = q && !qDown; qDown = q;

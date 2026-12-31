@@ -9,11 +9,14 @@
 #include "Actor.h"
 
 #include "Application.h"
+#include "Collisions.h"
 #include "DashBoardManager.h"
 #include "Engine.h"
 #include "FlexBody.h"
+#include "GameContext.h"
 #include "GfxActor.h"
 #include "LooseItem.h"
+#include "Terrain.h"
 
 #include <OgreImage.h>
 #include <OgreMaterial.h>
@@ -255,6 +258,44 @@ float Actor::getBent(int third)
     return all > 0 ? bent / all : 0.f;
 }
 
+void Actor::crush(Vector3 dv, Vector3 world)
+{
+    const float hard = dv.length(); if (hard < 3.f || hard > 80.f) return; const bool side = std::abs(dv.z) > std::abs(dv.x); if (std::abs(dv.y) > std::max(std::abs(dv.x), std::abs(dv.z))) return;     // on its wheels: that is for the springs
+    AxisAlignedBox box; for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) box.merge(ar_nodes_spawn_offsets[i]);
+    const Vector3 lo = box.getMinimum(), hi = box.getMaximum(); const float deep = Math::Clamp((hard - 3.f) * 0.022f, 0.f, 0.42f), zone = side ? 0.70f : 0.85f; const float at = (std::rand() % 1000) / 1000.f;      // a corner more than the other
+    // where a place on the truck ends up
+    auto pushed = [&](Vector3 p)
+    {
+        const float d = side ? (dv.z < 0.f ? hi.z - p.z : p.z - lo.z) : (dv.x > 0.f ? p.x - lo.x : hi.x - p.x); if (d > zone) return p; float k = 1.f - std::max(0.f, d) / zone; k = k * std::sqrt(k) * deep;
+        if (side) { const float m = lo.x + (hi.x - lo.x) * (0.3f + 0.4f * at); k *= 0.7f * std::max(0.f, 1.f - std::abs(p.x - m) / 1.5f); p.z += dv.z < 0.f ? -k : k; } else { const float w = (p.z - lo.z) / std::max(0.1f, hi.z - lo.z); k *= 0.72f + 0.56f * (at < 0.5f ? 1.f - w : w); p.x += dv.x > 0.f ? k : -k; p.y -= k * 0.25f * Math::Clamp((p.y - lo.y - 0.35f) * 1.6f, 0.f, 1.f); }
+        return p;
+    };
+    auto running = [&](node_t const* n) { const std::string& s = ar_nodes_name[n->pos]; return s.size() > 2 && ((s[0] == 'h' && s[2] == '_') || s.compare(0, 3, "ax_") == 0); };       // hubs and axle: the parts of the running gear wear, they don't fold up
+    for (int i = 0; i < ar_num_beams; i++)
+    {
+        beam_t& b = ar_beams[i]; if (!b.p1 || !b.p2 || running(b.p1) || running(b.p2) || b.bm_inter_actor || b.bm_broken || b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.refL < 0.02f || b.p1->nd_tyre_node || b.p2->nd_tyre_node || b.p1->nd_rim_node || b.p2->nd_rim_node) continue;
+        const Vector3 p = ar_nodes_spawn_offsets[b.p1->pos], q = ar_nodes_spawn_offsets[b.p2->pos]; const float was = p.distance(q), now = pushed(p).distance(pushed(q)); if (was < 0.02f || std::abs(now - was) < 0.0005f) continue; b.L = std::max(b.refL * 0.45f, b.L * Math::Clamp(now / was, 0.6f, 1.25f));
+    }
+    // steel that gives doesn't throw it back
+    world.y = 0.f; if (world.normalise() < 0.1f) return; float away = 0.f, mass = 0.f; for (int i = 0; i < ar_num_nodes; i++) { away += ar_nodes[i].Velocity.dotProduct(world) * ar_nodes[i].mass; mass += ar_nodes[i].mass; }
+    if (mass > 0.f) away /= mass; if (away > 0.f) for (int i = 0; i < ar_num_nodes; i++) ar_nodes[i].Velocity -= world * (away * 0.72f); this->wakeUp();
+}
+
+/// The same beams as in getBent()
+void Actor::pullStraight(int third, float part)
+{
+    float lo = 1e9f, hi = -1e9f; for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) { lo = std::min(lo, ar_nodes_spawn_offsets[i].x); hi = std::max(hi, ar_nodes_spawn_offsets[i].x); }
+    part = Math::Clamp(part, 0.f, 1.f); this->wakeUp();
+    for (int i = 0; i < ar_num_beams; i++)
+    {
+        beam_t& b = ar_beams[i];
+        if (!b.p1 || !b.p2 || b.bm_inter_actor || b.bm_type != BEAM_NORMAL || b.bounded != NOSHOCK || b.refL < 0.02f || b.p1->nd_tyre_node || b.p2->nd_tyre_node || b.p1->nd_rim_node || b.p2->nd_rim_node) continue;
+        const float x = (ar_nodes_spawn_offsets[b.p1->pos].x + ar_nodes_spawn_offsets[b.p2->pos].x) * 0.5f; if (Math::Clamp((int)((x - lo) / std::max(0.1f, hi - lo) * 3.f), 0, 2) != third) continue;
+        if (b.bm_broken) { b.L = (b.p1->AbsPosition - b.p2->AbsPosition).length(); if (std::abs(b.L / b.refL - 1.f) > 0.6f) continue; b.bm_broken = b.bm_disabled = false; }      // torn off for good: that needs a new part
+        b.L += (b.refL - b.L) * part; b.maxposstress = b.default_beam_deform; b.maxnegstress = -b.default_beam_deform; b.minmaxposnegstress = b.default_beam_deform; b.strength = b.initial_beam_strength;
+    }
+}
+
 void Actor::pushBy(Vector3 const& force, float steer)
 {
     m_push = force; m_push_steer = Math::Clamp(steer, -1.f, 1.f); m_push_time = 0.25f; this->wakeUp();
@@ -300,6 +341,44 @@ void Actor::rigitPropForces()
         f.y = up; p.load += (up - p.load) * 0.004f;
         if (p.na == p.nb) a.Forces += f; else { a.Forces += f * 0.5f; b.Forces += f * 0.5f; }
     }
+}
+
+// ---------------------------------------------------------------- hit by a friend's truck
+
+void Actor::takeHit(Vector3 push, Vector3 at)
+{
+    if (ar_state == ActorState::NETWORKED_OK || ar_num_nodes < 4) return; const float kg = std::max(200.f, this->getTotalMass(false)); this->wakeUp(); ar_sleep_counter = 0.f;
+    Vector3 dv = push / kg; const float most = 14.f; if (dv.length() > most) dv *= most / dv.length();
+    Vector3 mid = Vector3::ZERO; for (int i = 0; i < ar_num_nodes; i++) mid += ar_nodes[i].AbsPosition; mid /= (float)ar_num_nodes; Vector3 arm = at - mid; if (arm.length() > 4.f) arm *= 4.f / arm.length();
+    // it turns about its middle, too: flat on the road, a truck is about 1.4 m around
+    const float spin = Math::Clamp((arm.z * dv.x - arm.x * dv.z) / 1.96f, -3.f, 3.f);
+    for (int i = 0; i < ar_num_nodes; i++) { const Vector3 r = ar_nodes[i].AbsPosition - mid; ar_nodes[i].Velocity += dv + Vector3(spin * r.z, 0.f, -spin * r.x); }
+}
+
+// ---------------------------------------------------------------- sway bars
+
+/// How the ground leans under it, and whether it stands on it at all. In the air, on its side or on the roof nothing holds it: a crash is still a crash
+void Actor::rigitLookAtLean()
+{
+    RigItSway& s = m_sway; s.on = false; static const char* AT[2] = { "fr_A3", "fr_B1" };
+    if (!ar_engine || !ar_engine->hasPowertrain()) return;
+    for (int i = 0; i < 2; i++) { s.l[i] = this->getNodeByName(std::string(AT[i]) + "Ld"); s.r[i] = this->getNodeByName(std::string(AT[i]) + "Rd"); if (s.l[i] < 0 || s.r[i] < 0) return; }
+    int down = 0; for (int i = 0; i < ar_num_wheels; i++) if (!ar_wheels[i].wh_is_detached && this->isWheelOnGround(i)) down++;
+    if (down < 1) return;
+    const Vector3 l = (ar_nodes[s.l[0]].AbsPosition + ar_nodes[s.l[1]].AbsPosition) * .5f, r = (ar_nodes[s.r[0]].AbsPosition + ar_nodes[s.r[1]].AbsPosition) * .5f, mid = (l + r) * .5f; Vector3 side = l - r; side.y = 0.f; if (side.squaredLength() < .01f) return; side.normalise();
+    Collisions* c = App::GetGameContext()->GetTerrain()->GetCollisions(); const float TRACK = .85f; const Vector3 a = mid + side * TRACK, b = mid - side * TRACK; const float ya = c->getSurfaceHeightBelow(a.x, a.z, mid.y), yb = c->getSurfaceHeightBelow(b.x, b.z, mid.y);
+    s.ground = Math::Clamp(std::atan2(ya - yb, 2.f * TRACK), -.45f, .45f);      // more than that is a wall, not a slope
+    s.most = this->getTotalMass(false) * 9.81f * TRACK * .75f; s.on = true;
+}
+
+void Actor::rigitSwayForces()
+{
+    RigItSway const& s = m_sway; if (!s.on) return; float y = 0.f, v = 0.f, w = 0.f; for (int i = 0; i < 2; i++) { const Vector3 d = ar_nodes[s.l[i]].RelPosition - ar_nodes[s.r[i]].RelPosition; w += d.length() * .5f; y += d.y * .5f; v += (ar_nodes[s.l[i]].Velocity.y - ar_nodes[s.r[i]].Velocity.y) * .5f; }
+    if (w < .2f) return; const float lean = std::asin(Math::Clamp(y / w, -1.f, 1.f)) - s.ground, rate = v / w, far_ = std::abs(lean);
+    // nothing for the first two degrees, everything it has from fourteen on, and past fifty it is lost
+    float k = Math::Clamp((far_ - .035f) / .21f, 0.f, 1.f) * Math::Clamp((.96f - far_) / .2f, 0.f, 1.f); if (k <= 0.f) return;
+    const float turn = Math::Clamp(-(lean > 0.f ? k : -k) * s.most - rate * s.most * .35f * k, -s.most, s.most), f = turn / w * .5f;
+    for (int i = 0; i < 2; i++) { ar_nodes[s.l[i]].Forces.y += f; ar_nodes[s.r[i]].Forces.y -= f; }
 }
 
 void Actor::setStartBlocked(bool blocked)

@@ -232,11 +232,11 @@ bool overLift(BeamClass@ t)
 void save()
 {
     BeamClass@ t = actorById(truckId); if (!story || @db == null || @t == null) return;
-    db.setInt("version", 2); db.setInt("world", WORLD_NO); db.setBool("goodTires", true); db.setBool("soundTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig));
+    db.setInt("version", 2); db.setInt("world", WORLD_NO); db.setBool("goodTires", true); db.setBool("soundTires", true); db.setBool("drainPan", true); db.setVector3("home", G_LIFT); db.setFloat("homeYaw", GARAGE_YAW); db.setFloat("money", money); db.setBool("keys", hasKeys); db.setInt("step", tutStep); db.setInt("frame", rig.frame); db.setInt("tipPath", tipPath); saveKm("odo", rig.odo); saveKm("engineKm", rig.eKm); db.setString("trim", num(rig.trim.r) + "," + num(rig.trim.g) + "," + num(rig.trim.b)); db.setString("panels", panelsText(rig)); db.setString("adj", adjText(rig));
     for (uint i = 0; i < NS; i++) db.setString("slot_" + SL_ID[i], (rig.kind[i] == "" ? "none" : rig.kind[i]) + "|" + look(rig.c1[i], rig.c2[i], rig.dirt[i], rig.cond[i]));
     // where its front axle stands; on the lift it goes back to its place on the floor
     vector3 axle = fromTruck(t, vector3(0, -rig.rideUp(), 0)); float turned = truckYaw(t); bool onLift = overLift(t); if (onLift) { bool nose_in = cos((turned - gYaw) * 0.0174533f) < 0.f; vector3 l = axle - garagePoint(0, 0); axle = garagePoint(nose_in ? clamp(l.dotProduct(gx()), 0.4f, 2.6f) : clamp(l.dotProduct(gx()), -2.6f, -0.4f), 0); turned = gYaw + (nose_in ? 180.f : 0.f); }
-    db.setVector3("truckPos", axle); db.setFloat("truckYaw", turned); db.setBool("truckLift", onLift);
+    db.setVector3("truckPos", onTheFloor(t, axle)); db.setFloat("truckYaw", turned); db.setBool("truckLift", onLift);
     db.setFloat("fuel", fuelIn(t)); EngineClass@ en = t.getEngine();
     db.setFloat("oil", rig.oil); db.setFloat("oilLife", rig.oilLife); db.setFloat("water", rig.water); db.setFloat("transFluid", rig.fluid); db.setFloat("clutch", rig.clutch); db.setFloat("oilCap", rig.cap);
     if (@en != null) db.setVector3("heat", vector3(en.getCoolantTemp(), en.getOilTemp(), en.getTransmissionTemp()));
@@ -253,7 +253,7 @@ void save()
         string key = "item" + n; db.setString(key, k); saveNo.set("" + things[i].getId(), n); if (leftUp(p)) p = upTower.at + vector3(0.5f, 0.3f + things[i].getHalfSize().y, 0); db.setVector3(key + "pos", p - vector3(0, things[i].getHalfSize().y, 0)); db.setFloat(key + "yaw", GARAGE_YAW); db.setFloat(key + "cond", info(things[i]).cond);
         Item@ it = info(things[i]); db.setString(key + "look", look(it.c1, it.c2, it.dirt, it.fuel)); db.setString(key + "eng", packEngine(it.eng)); db.setInt(key + "deco", lvPoolAt(it.deco)); db.setInt(key + "seat", seatPlace(things[i].getId())); db.setString(key + "tie", it.tied is rig && it.how != "" ? it.how + "|" + spot(it.ta) + "|" + spot(it.tb) + "|" + spot(it.tc) : "-"); n++;
     }
-    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); featuresSave(db); db.setBool("radio", radioOn); db.setInt("radioAt", radioAt); db.setFloat("radioVol", radioVol); db.setBool("portOn", portOn); db.setFloat("portVol", portVol); db.setVector3("portAt", portAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
+    saveProps(db); lvSave(db); saveLook(db); savePack(db); saveHouse(db); db.setInt("items", n); db.setString("about", truckLine()); db.setFloat("hour", game.getHour()); db.setBool("shopLight", shopLight); db.setInt("dome", domeMode); db.setBool("duty", duty); db.setFloat("health", health); db.setFloat("awake", awake); db.setFloat("hide", poState >= PO_CHASE ? HIDE_FOR : poHide); db.setInt("day", dayCount); saveFun(db); saveFlats(db); featuresSave(db); db.setBool("radio", radioKeys.find(rigKey) >= 0); db.setString("radioKeys", radioKeysText()); db.setInt("radioAt", radioAt); db.setFloat("radioVol", radioVol); db.setBool("portOn", portOn); db.setFloat("portVol", portVol); db.setVector3("portAt", portAt); db.setBool("yardLight", yardLight); for (int i = 0; i < BAR_N; i++) db.setString("bar" + i, bar_[i] == "" ? "-" : bar_[i]);
     db.setVector3("way", hasWay ? vector3(way.x, 0, way.y) : vector3(-1, 0, -1));
     // which map these places belong to. A game from before 0.4 that plays this file moves the player and leaves this line as it was: then they are places on its map
     db.setString("placed", spot(db.getVector3("playerPos")) + " " + WORLD_NO);
@@ -264,7 +264,7 @@ void load()
 {
     loadLook(db); loadPack(db); loadHouse(db); money = db.getFloat("money"); loadHomes(db); hasKeys = db.getBool("keys"); tutStep = db.getInt("step");
     tipPath = db.exists("tipPath") ? db.getInt("tipPath") : -1; odo = rig.odo = loadKm("odo"); rig.eKm = db.exists("engineKm") ? loadKm("engineKm") : rig.odo;
-    radioOn = false; radioName = ""; if (db.exists("radio")) { radioOn = db.getBool("radio"); radioAt = db.getInt("radioAt"); } portId = -1; portLost = 0.f; portOn = db.exists("portOn") && db.getBool("portOn"); if (db.exists("portVol")) { portVol = clamp(db.getFloat("portVol"), 0.f, 1.f); portAt = db.getVector3("portAt"); } radioVol = db.exists("radioVol") ? clamp(db.getFloat("radioVol"), 0.f, 1.f) : 1.f;
+    radioKeys.resize(0); radioName = ""; if (db.exists("radioKeys")) radioKeysFrom(db.getString("radioKeys")); else if (db.exists("radio") && db.getBool("radio")) radioKeys.insertLast(rigKey); if (db.exists("radio")) { radioAt = db.getInt("radioAt"); } portId = -1; portLost = 0.f; portOn = db.exists("portOn") && db.getBool("portOn"); if (db.exists("portVol")) { portVol = clamp(db.getFloat("portVol"), 0.f, 1.f); portAt = db.getVector3("portAt"); } radioVol = db.exists("radioVol") ? clamp(db.getFloat("radioVol"), 0.f, 1.f) : 1.f;
     if (db.exists("hide")) { poHide = clamp(db.getFloat("hide"), 0.f, HIDE_FOR); poSeen = db.getVector3("playerPos"); } loadFun(db); loadFlats(db); featuresLoad(db); if (db.exists("day")) { health = clamp(db.getFloat("health"), 0.1f, 1.f); awake = db.getFloat("awake"); dayCount = db.getInt("day"); }
     if (db.exists("duty")) duty = db.getBool("duty");
     if (db.exists("dome")) domeMode = clampI(db.getInt("dome"), 0, 2);
@@ -278,7 +278,7 @@ void load()
             if (!db.exists("slot_" + SL_ID[i])) continue; array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             f[0] = newName(f[0]); rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
-        if (!db.exists("slot_head")) dressMotor(rig);         // from when an engine was one piece
+        if (!db.exists("slot_head")) dressMotor(rig); else if (!db.exists("slot_cams")) fillSmall(rig); if (!db.exists("slot_dash")) fillCabin(rig); else if (!db.exists("slot_wipers")) fillWipers(rig); if (db.exists("adj")) adjFrom(rig, db.getString("adj"));         // from when an engine was one piece
     }
     else loadOld();
     lvLoad(db);
@@ -392,7 +392,7 @@ void frameStep(float dt)
         bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
         helpFrame(dt);
     }
-    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
+    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && screen == SCR_SHOP) runShop(dt); else if (@me != null && featuresScreen(dt)) {} else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
     else { drawTop(); if (story) { drawCompass(); drawWanted(); } drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     if (darkT < 0.f && screen == SCR_NONE && !(@me != null && bareView)) featuresDraw(dt);
     drawSelf(dt);
@@ -408,7 +408,7 @@ void adoptTruck()
 {
     if (story) return;
     float bd = 1e9f; BeamClass@ t = null;
-    for (uint i = 0; i < actors.length(); i++) if (isKind(actors[i], "rigit_pickup")) { float d = actors[i].getVehiclePosition().distance(pos); if (d < bd) { bd = d; @t = actors[i]; } }
+    for (uint i = 0; i < actors.length(); i++) if (isRig(actors[i])) { float d = actors[i].getVehiclePosition().distance(pos); if (d < bd) { bd = d; @t = actors[i]; } }
     if (@t == null) return;
     truckId = t.getInstanceId(); @rig = rigOf(t); applyRig(rig, t);
 }

@@ -69,7 +69,7 @@ void hangSpare(ItemClass@ a, Rig@ r, BeamClass@ t)
 /// A truck from the dealer has one, and so gets everybody's from before there were any
 void giveSpare(Rig@ r, BeamClass@ t)
 {
-    if (@t == null || !hasFrame(t) || @spareOf(r) != null) return; ItemClass@ a = spawnItem("wheel", fromTruck(t, sparePlace(r, "wheel")), 0.f, 0.92f); if (@a != null) { paintItem(a, r.c1[S_CAB], r.c2[S_CAB], 0.2f); hangSpare(a, r, t); }
+    if (@t == null || !hasFrame(t) || isKumo(r) || @spareOf(r) != null) return; ItemClass@ a = spawnItem("wheel", fromTruck(t, sparePlace(r, "wheel")), 0.f, 0.92f); if (@a != null) { paintItem(a, r.c1[S_CAB], r.c2[S_CAB], 0.2f); hangSpare(a, r, t); }
 }
 bool atTail(Rig@ r, vector3 l) { return l.x > r.tail() - 0.35f && l.x < r.tail() + 1.5f && abs(l.z) < 1.35f; }
 
@@ -79,7 +79,7 @@ void offerTies(BeamClass@ t)
     if (@t == null || !hasFrame(t) || abs(t.getSpeed()) > 0.4f) return; Rig@ r = rigOf(t); vector3 l = toTruck(t, pos); string k = carriedKind();
     bool near = l.x > r.tail() - 3.4f && l.x < r.tail() + 1.5f && abs(l.z) < 2.0f;
     if (near && k == "straps") { int n = countLoad(t, false); if (n > 0) { if (dotOnLoad(t)) offer("strap", "Strap the load down (" + n + ")", 0.3f, 0.7f); else if (l.x > r.tail() - 1.6f) sideHint = "Look at the load to strap it down"; } }
-    if (!atTail(r, l) || upOnLift(t)) return; vector3 at = fromTruck(t, sparePlace(r, "wheel")); if (aimOff(at) > 0.32f) return; ItemClass@ s = spareOf(r);
+    if (isKumo(r) || !atTail(r, l) || upOnLift(t)) return; vector3 at = fromTruck(t, sparePlace(r, "wheel")); if (aimOff(at) > 0.32f) return; ItemClass@ s = spareOf(r);
     if (@s == null && isWheel(k)) { Item@ it = info(carried()); offer("hang", "Hang it under the back as a spare", 0.5f, 1.2f); return; }
     if (@s == null || @carried() != null) return;
     if (tool == T_WRENCH) offer("spare", "Undo the spare (" + pct(info(s).cond) + " tread)", 0.25f, 1.6f); else sideHint = "The spare. Undo it with the wrench";
@@ -264,7 +264,7 @@ void creepFrame(float dt)
     bool space = inputs.isKeyDown(KC_SPACE); if (space && !spaceWas) getUp(); spaceWas = space;
 }
 /// Lying down you reach what lies on the floor next to you, and what comes off goes there, out from under the truck
-void offerItemsLying() {}
+void offerItemsLying() { if (@theDrop != null) theDrop.offers(workTruck()); }
 void dropAside(BeamClass@ t)
 {
     ItemClass@ c = carried(); if (@c == null) return; vector3 h = c.getHalfSize(), p = pos - creepDir * 0.6f; if (@t != null && hasFrame(t)) { vector3 l = toTruck(t, pos); p = fromTruck(t, vector3(clamp(l.x, -0.6f, rigOf(t).tail()), 0.f, (l.z >= 0.f ? 1.f : -1.f) * (1.35f + h.z))); }
@@ -273,7 +273,7 @@ void dropAside(BeamClass@ t)
 /// Can you get at the underside of it now? "" or what is missing
 string underProblem(Rig@ r, BeamClass@ t)
 {
-    if (!creep) return "Truck raised"; if (jackUnder(r) && standsUnder(r) < 2) return "Jack stands under it"; return "";
+    int n = standsUnder(r); if (n >= 2) return ""; return n > 0 || jackUnder(r) ? "Two jack stands under it" : "Truck raised";      // on stands you get at it from the side too, a creeper only makes it easier to reach the middle
 }
 
 // ---- in the save

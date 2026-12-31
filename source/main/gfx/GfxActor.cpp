@@ -2133,13 +2133,28 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
 float RoR::GfxActor::PanelSwing(std::string const& mesh)
 {
     for (FlexBody* fb : m_flexbodies)
-        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) return fb->fb_swing;
+        if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) return std::max(fb->fb_swing, std::abs(fb->fb_hinge));
     return 0.f;
 }
 
 bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
 {
     bool found = false;
+    // The panel inside a door and the mirror on it are parts of their own, so all of them turn about one line: the front edge of the door (rigit_kumo.as has the Kumo's numbers)
+    if (mesh.size() == 7 && mesh.compare(0, 5, "door_") == 0)
+    {
+        const std::string at = mesh.substr(5); const bool left = at[1] == 'L', front = at[0] == 'F';
+        for (FlexBody* fb : m_flexbodies)
+        {
+            const std::string name = fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER ? fb->getOrigMeshName() : std::string();
+            const bool kumo = name.compare(0, 9, "pickup_k_") == 0, part = name.find("panel_" + at) != std::string::npos || (front && name.find("mirror_" + at.substr(1)) != std::string::npos);
+            const bool door = kumo ? name.find(mesh) != std::string::npos : name == "pickup_" + mesh + ".mesh"; if (!door && !part && !(kumo && name.find("chrome_" + at) != std::string::npos)) continue;
+            const float turn = left ? -angle : angle; if (door) found = true; if (fb->fb_hinge == turn) continue;
+            if (fb->fb_hinge == 0.f) { const float x = kumo ? (front ? 0.555f : 1.620f) : (front ? 0.730f : 1.890f), z = kumo ? 0.850f : 0.965f; const Ogre::Vector3 a(x, 0.30f, left ? z : -z); fb->fb_hinge_a = m_actor->rigitSpot(a); fb->fb_hinge_b = m_actor->rigitSpot(a + Ogre::Vector3(0.f, 1.f, 0.f)); }
+            fb->fb_hinge = turn; m_actor->rigitStir();
+        }
+        if (found) return true;
+    }
     for (FlexBody* fb : m_flexbodies)
     {
         if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find(mesh) != std::string::npos) { if (fb->fb_swing != angle) m_actor->rigitStir(); fb->fb_swing = angle; found = true; }
@@ -2327,6 +2342,10 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
 
     NodeSB* nodes = this->GetSimNodeBuffer();
 
+    // Rig It: the hood is up, or off. From below you see the fan too, but hardly
+    bool hood = false; float up = 0.f; for (FlexBody* fb : m_flexbodies) if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find("_hood") != std::string::npos) { hood = true; up = std::max(fb->fb_swing, std::abs(fb->fb_hinge)); }
+    const bool bay_open = (!hood || up > 0.05f || App::GetCameraManager()->GetCameraNode()->getPosition().y < this->ToWorld(nodes[0].Local).y);
+
     // Update prop meshes
     for (Prop& prop: m_props)
     {
@@ -2345,7 +2364,9 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
         }
         else
         {
-            const bool mo_visible = (prop.pp_camera_mode_active == CAMERA_MODE_ALWAYS_VISIBLE || prop.pp_camera_mode_active == m_simbuf.simbuf_cur_cinecam);
+            bool mo_visible = (prop.pp_camera_mode_active == CAMERA_MODE_ALWAYS_VISIBLE || prop.pp_camera_mode_active == m_simbuf.simbuf_cur_cinecam);
+            if (prop.pp_rigit_spin < 0) prop.pp_rigit_spin = prop.pp_media[0].find("spin_") != std::string::npos ? 1 : 0;
+            if (prop.pp_rigit_spin == 1 && mo_visible) mo_visible = bay_open;
             prop.pp_mesh_obj->setVisible(mo_visible);
             if (!mo_visible)
             {
@@ -3291,6 +3312,14 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
 
     NodeSB* nodes = this->GetSimNodeBuffer();
 
+    // Rig It: how the road lies under it, by its wheels. The lamps used to look where the nose points: up under gas, down on the brakes, as if somebody played with the high beams
+    Ogre::Vector3 lie = Ogre::Vector3::ZERO;
+    if (m_actor->ar_num_wheels >= 4)
+    {
+        auto axle = [&](int w) { const wheel_t& q = m_actor->ar_wheels[w]; return (nodes[q.wh_axis_node_0->pos].Local + nodes[q.wh_axis_node_1->pos].Local) * 0.5f; };
+        const Ogre::Vector3 a = (axle(0) + axle(1)) * 0.5f, b = (axle(2) + axle(3)) * 0.5f; if (a.squaredDistance(b) > 1.f) lie = (a - b).normalisedCopy();
+    }
+
     int num_flares = static_cast<int>(m_actor->ar_flares.size());
     for (int i=0; i<num_flares; ++i)
     {
@@ -3347,7 +3376,13 @@ void RoR::GfxActor::UpdateFlares(float dt, bool is_player)
         {
             flare.light->setPosition(mposition - 0.2 * amplitude * normal);
             // point the real light towards the ground a bit
-            flare.light->setDirection(-normal - Ogre::Vector3(0, 0.2, 0));
+            Ogre::Vector3 beam = -normal;
+            if (lie != Ogre::Vector3::ZERO && Ogre::Math::Abs(normal.dotProduct(lie)) > 0.9f)      // looks ahead or back, not hanging off at some angle
+            {
+                const Ogre::Vector3 road = lie.dotProduct(beam) > 0.f ? lie : -lie; const float across = Ogre::Vector2(beam.x, beam.z).length(), level = Ogre::Vector2(road.x, road.z).length();
+                if (across > 0.3f && level > 0.3f) { beam.y = road.y / level * across; beam.normalise(); }
+            }
+            flare.light->setDirection(beam - Ogre::Vector3(0, 0.2, 0));
         }
         if (flare.intensity > 0)
         {

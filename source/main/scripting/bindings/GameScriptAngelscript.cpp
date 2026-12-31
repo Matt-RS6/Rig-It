@@ -188,6 +188,8 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "int personState(int)", asMETHOD(GameScript, personState), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 findSidewalk(vector3 &in, float, float)", asMETHOD(GameScript, findSidewalk), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void scarePeople(vector3 &in, float)", asMETHOD(GameScript, scarePeople), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int personAhead(const vector3 &in, const vector3 &in, float, vector3 &out)", asMETHOD(GameScript, personAhead), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int personAnswer(int, float)", asMETHOD(GameScript, personAnswer), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int peopleTalk(int, vector3 &out, int &out, float &out)", asMETHOD(GameScript, peopleTalk), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int shoot(vector3 &in, vector3 &in, float, bool, vector3 &out, int &out, int &out)", asMETHOD(GameScript, shoot), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void personKick(float)", asMETHOD(GameScript, personKick), asCALL_THISCALL); ROR_ASSERT(result >= 0);
@@ -225,6 +227,11 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "bool coopIsMine(int)", asMETHOD(GameScript, coopIsMine), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coopClaim(int)", asMETHOD(GameScript, coopClaim), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "bool coopRiding()", asMETHOD(GameScript, coopRiding), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void voiceTalk(bool)", asMETHOD(GameScript, voiceTalk), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void voiceGear(int)", asMETHOD(GameScript, voiceGear), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool voiceSends()", asMETHOD(GameScript, voiceSends), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int voiceHeard(int)", asMETHOD(GameScript, voiceHeard), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool voiceNoMic()", asMETHOD(GameScript, voiceNoMic), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriends()", asMETHOD(GameScript, coopFriends), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriendId(int)", asMETHOD(GameScript, coopFriendId), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int coopFriendMode(int)", asMETHOD(GameScript, coopFriendMode), asCALL_THISCALL); ROR_ASSERT(result >= 0);
@@ -252,6 +259,7 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "string seenRoomPiece(int, vector3 &in, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, seenRoomPiece), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 wallAhead(int, vector3 &in, vector3 &in, float)", asMETHOD(GameScript, wallAhead), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 wallAheadOut()", asMETHOD(GameScript, wallAheadOut), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool isClear(const vector3 &in, const vector3 &in)", asMETHOD(GameScript, isClear), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setRoomCovers(int, const string &in)", asMETHOD(GameScript, setRoomCovers), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "float roomCeiling(int, vector3 &in)", asMETHOD(GameScript, roomCeiling), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int roomPartAt(int, vector3 &in)", asMETHOD(GameScript, roomPartAt), asCALL_THISCALL); ROR_ASSERT(result >= 0);
@@ -320,6 +328,9 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("GameScriptClass", "array<vector3> @lanesNear(const vector3 &in, float)", asMETHOD(GameScript, lanesNear), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void coverWorld()", asMETHOD(GameScript, coverWorld), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void setCloseView(bool)", asMETHOD(GameScript, setCloseView), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool padOn()", asMETHOD(GameScript, padOn), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "int padPocket()", asMETHOD(GameScript, padPocket), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "void padRumble(float, float)", asMETHOD(GameScript, padRumble), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "string getPace()", asMETHOD(GameScript, getPace), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int addUnit(const string &in, const vector3 &in, float)", asMETHOD(GameScript, addUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "void removeUnit(int)", asMETHOD(GameScript, removeUnit), asCALL_THISCALL); ROR_ASSERT(result >= 0);

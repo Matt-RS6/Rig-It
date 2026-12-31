@@ -160,7 +160,7 @@ string stars(int path) { string s = ""; int l = level(path); for (int i = 0; i <
 void boardChoice(int n)
 {
     if (job.type != J_NONE) { closeMenu(); failJob("Job dropped"); return; }
-    if (n == trialsLine && n >= 0) { openTrials(); return; } if (n == dutyLine) { closeMenu(); if (coopGuest) bad("Only the host can go on taxi duty"); else setDuty(!duty); return; } if (n >= int(board.length())) return;
+    if (n == trialsLine && n >= 0) { openTrials(); return; } if (n == dutyLine) { closeMenu(); setDuty(!duty); return; } if (n >= int(board.length())) return;
     if (duty) { endFare(); waitTime = 0; }
     if (bedMissing(board[n].type) != "") { bad("That one needs a " + bedMissing(board[n].type) + " on the truck. The parts computer sells them"); return; }
     job = board[n]; stage = 1; closeMenu(); boardSeed = -3;

@@ -35,13 +35,13 @@ array<vector3> rowFrom(string s) { array<vector3> o; if (s == "-") return o; arr
 string offersText(array<Ride@>@ a) { string s = ""; for (uint i = 0; i < a.length(); i++) s += TB + offerText(a[i]); return s; }
 
 // ---------------------------------------------------------------- what there is
-DealDay@ dealtAt(int i) { while (dealt.length() < DEAL_AT.length()) dealt.insertLast(DealDay()); return dealt[i]; }
+DealDay@ dealtAt(int i) { while (dealt.length() < DEAL_POS.length()) dealt.insertLast(DealDay()); return dealt[i]; }
 /// The host's: what that dealer has today. Not changed under the nose of somebody who stands there
 DealDay@ dealDay(int i, array<vector3>@ row, float yaw, int asker)
 {
-    DealDay@ d = dealtAt(i); vector3 at = DEPOT_PARK[DEAL_AT[i]]; if (d.day == dayCount) return d; if (d.day >= 0) { if (asker >= 0 && dealer == i && flat(at, pos) < 110.f) return d; int n = game.coopFriends(); for (int k = 0; k < n && coopOn; k++) if (game.coopFriendId(k) != asker && flat(at, game.coopFriendAt(k)) < 170.f) return d; }
+    DealDay@ d = dealtAt(i); vector3 at = DEAL_POS[i]; if (d.day == dayCount) return d; if (d.day >= 0) { if (asker >= 0 && dealer == i && flat(at, pos) < 110.f) return d; int n = game.coopFriends(); for (int k = 0; k < n && coopOn; k++) if (game.coopFriendId(k) != asker && flat(at, game.coopFriendAt(k)) < 170.f) return d; }
     d.day = dayCount; d.yaw = yaw; d.row = row; d.has.resize(0); if (row.length() < 3) return d;
-    for (uint k = 1; k < row.length(); k++) { bool fresh = k <= 2; Ride q; @q.r = someRig(fresh); q.no = ++offerNo; q.whose = 1; q.at = row[k]; q.yaw = yaw; q.ask = floor(worth(q.r) * (fresh ? 1.32f : 1.18f) / 50.f + 0.5f) * 50.f; q.town = DEPOT_TOWN[DEAL_AT[i]]; d.has.insertLast(@q); } return d;
+    for (uint k = 1; k < row.length(); k++) { Ride q; @q.r = rigFor(DEAL_KIND[i]); q.no = ++offerNo; q.whose = 1; q.at = row[k]; q.yaw = dealCarYaw(i, k - 1); stickerFor(q, DEAL_KIND[i]); q.town = DEAL_TOWN[i]; d.has.insertLast(@q); } return d;
 }
 Ride@ inList(array<Ride@>@ a, int no) { for (uint i = 0; i < a.length(); i++) if (a[i].no == no) return a[i]; return null; }
 Ride@ offerOf(int no) { if (no <= 0) return null; Ride@ q = inList(stock, no); if (@q == null) @q = inList(ads, no); if (@q == null) @q = inList(lots, no); for (uint i = 0; i < dealt.length() && @q == null; i++) @q = inList(dealt[i].has, no); return q; }
@@ -67,9 +67,9 @@ void deal(Ride@ q, string how, float pay)
 void closeDeal(Ride@ q, string how, float pay)
 {
     if (pay > 0.f && !spend(pay, how == "" ? "it" : "the difference")) return; if (pay < 0.f) money -= pay; play("cash"); offerGone(q.no, false);
-    if (how == "came") { own(q); int i = parkMine(q); if (i >= 0) soldRide(i, 0.f); good("It's yours. The keys are in it"); return; }
+    if (how == "came") { own(q); int i = parkMine(q); if (i >= 0) soldRide(i, 0.f); good("It's yours. It's out front, the keys are in it"); return; }
     if (how == "spare") { Ride@ m = spareHere(); if (@m != null) for (uint i = 0; i < fleet.length(); i++) if (fleet[i] is m) { soldRide(i, 0.f); break; } }
-    own(q); good("It's yours. Get in and it's the truck you drive; your other one waits where it stands");
+    bool shop_ = q.whose == 1; own(q); good(shop_ ? "It's yours, they pulled it out front. Get in and it's the one you drive; your other one waits where it stands" : "It's yours. Get in and it's the truck you drive; your other one waits where it stands");
 }
 
 // ---------------------------------------------------------------- between the games
@@ -115,10 +115,10 @@ void marketHear(array<string>@ f, string line, int from)
         else if (k == "au" && f.length() >= 7) { auAt = n; auBid = parseFloat(f[3]); auLead = parseInt(f[4]); auT = parseFloat(f[5]); auSays = f[6] == "-" ? "" : auLead == auMine() ? "You: " + cash(auBid) : f[6]; }
         else if (k == "gone") offerGone(n, true);
         else if (k == "no") { if (@wants != null && wants.no == n) @wants = null; bad("Somebody else took it"); }
-        else if (k == "yours") { Ride@ q = wants; @wants = null; if (@q == null || q.no != n) { @q = offerOf(n); if (@q == null) return; closeDeal(q, "", f.length() > 3 ? parseFloat(f[3]) : q.ask); return; } closeDeal(q, wantsHow, wantsPay); }
+        else if (k == "yours") { Ride@ q = wants; @wants = null; if (@q == null || q.no != n) { @q = offerOf(n); if (@q == null) return; closeDeal(q, "", f.length() > 3 ? float(parseFloat(f[3])) : q.ask); return; } closeDeal(q, wantsHow, wantsPay); }
         return;
     }
-    if (k == "ask" && f.length() >= 5 && n >= 0 && n < int(DEAL_AT.length())) { DealDay@ d = dealDay(n, rowFrom(f[4]), parseFloat(f[3]), from); game.coopSendTo(from, "T" + TB + "lot" + TB + n + TB + d.day + TB + num(d.yaw) + TB + rowText(d.row) + offersText(d.has)); }
+    if (k == "ask" && f.length() >= 5 && n >= 0 && n < int(DEAL_POS.length())) { DealDay@ d = dealDay(n, rowFrom(f[4]), parseFloat(f[3]), from); game.coopSendTo(from, "T" + TB + "lot" + TB + n + TB + d.day + TB + num(d.yaw) + TB + rowText(d.row) + offersText(d.has)); }
     else if (k == "auc" && f.length() >= 4) { if (auOpen()) startAuction(rowFrom(f[3]), parseFloat(f[2])); if (lots.length() > 0) { game.coopSendTo(from, lotsText()); auLast = ""; } }
     else if (k == "met") { Ride@ q = offerOf(n); if (@q != null) q.met = true; }
     else if (k == "bid" && f.length() >= 4) bidFrom(from, n, parseFloat(f[3]));

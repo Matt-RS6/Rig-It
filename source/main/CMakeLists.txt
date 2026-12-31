@@ -41,6 +41,7 @@ set(SOURCE_FILES
         gameplay/Interiors.{h,cpp}
         gameplay/People.{h,cpp}
         gameplay/PeopleLife.cpp
+        gameplay/Parked.{h,cpp}
         gfx/AdvancedScreen.h
         gfx/ColoredTextAreaOverlayElement.{h,cpp}
         gfx/ColoredTextAreaOverlayElementFactory.h
@@ -163,6 +164,7 @@ set(SOURCE_FILES
         network/CurlHelpers.{h,cpp}
         network/Coop.{h,cpp}
         network/CoopDoor.{h,cpp}
+        network/Voice.{h,cpp}
         network/DiscordRpc.{h,cpp}
         network/Network.{h,cpp}
         network/OutGauge.{h,cpp}
@@ -245,6 +247,7 @@ set(SOURCE_FILES
         utils/ForceFeedback.{h,cpp}
         utils/GenericFileFormat.{h,cpp}
         utils/ImprovedConfigFile.h
+        utils/Gamepad.{h,cpp}
         utils/InputEngine.{h,cpp}
         utils/InterThreadStoreVector.h
         utils/Language.{h,cpp}

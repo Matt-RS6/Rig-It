@@ -51,7 +51,7 @@ void agedBy(Rig@ r, EngineClass@ e, float km)
     if (!e.isRunning()) return;
     float hot = clamp((e.getOilTemp() - 115.f) / 40.f, 0.f, 2.f); r.oilLife = clamp(r.oilLife - km * 0.0035f * (1.f + hot), 0.f, 1.f);
     float bad_ = 1.f - r.oilLife; r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - km * (0.00015f + 0.0022f * bad_ * bad_ * bad_), 0.03f, 1.f);
-    if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - km * (0.0002f + 0.0016f * bad_ * bad_ * bad_), 0.05f, 1.f);
+    smallAge(r, km); if (r.has(S_HEAD)) r.cond[S_HEAD] = clamp(r.cond[S_HEAD] - km * (0.0002f + 0.0016f * bad_ * bad_ * bad_), 0.05f, 1.f);
     if (r.has(S_MANIFOLD)) r.cond[S_MANIFOLD] = clamp(r.cond[S_MANIFOLD] - km * (isTurbo(r.kind[S_MANIFOLD]) ? 0.0004f + 0.003f * bad_ * bad_ : 0.0002f), 0.05f, 1.f);      // a turbo lives on clean oil
     if (r.has(S_RADIATOR)) r.cond[S_RADIATOR] = clamp(r.cond[S_RADIATOR] - km * 0.0002f, 0.05f, 1.f);
     if (r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - km * 0.0003f, 0.05f, 1.f);
@@ -92,7 +92,7 @@ void serviceEngine(BeamClass@ t, float dt)
         if (!e.isManual()) { sideHint = "Clutch kits are for the manual transmission"; return; }
         if (e.isRunning()) { sideHint = "Turn the engine off first"; return; }
         if (!raised(t)) { sideHint = "Clutch kit: raise the truck first"; return; }
-        if (hitTruck(t, vector3(0.35f, 0.30f, -0.32f), vector3(1.45f, 0.85f, 0.32f)) < 0.f) { sideHint = "Clutch kit: look at the transmission"; return; }
+        if (hitTruck(t, isKumo(r) ? vector3(-0.22f, 0.18f, -0.10f) : vector3(0.35f, 0.30f, -0.32f), isKumo(r) ? vector3(0.27f, 0.64f, 0.42f) : vector3(1.45f, 0.85f, 0.32f)) < 0.f) { sideHint = "Clutch kit: look at the transmission"; return; }
         offer("clutchkit", "Fit the clutch kit (clutch at " + pct(r.clutch) + ")", 0.05f, 4.f); return;
     }
     if (k != "") return;

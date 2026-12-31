@@ -79,6 +79,7 @@ bool AppContext::SetUpInput()
 
 bool AppContext::mouseMoved(const OIS::MouseEvent& arg) // overrides OIS::MouseListener
 {
+    if (std::abs(arg.state.X.rel) + std::abs(arg.state.Y.rel) > 3) App::GetInputEngine()->GetGamepad().HeardFromDesk();       // Rig It: the hints name keys again
     App::GetGuiManager()->WakeUpGUI();
     App::GetGuiManager()->GetImGui().InjectMouseMoved(arg);
     App::GetInputEngine()->processMouseMotionEvent(arg);
@@ -99,6 +100,7 @@ bool AppContext::mouseMoved(const OIS::MouseEvent& arg) // overrides OIS::MouseL
 
 bool AppContext::mousePressed(const OIS::MouseEvent& arg, OIS::MouseButtonID _id) // overrides OIS::MouseListener
 {
+    App::GetInputEngine()->GetGamepad().HeardFromDesk();       // Rig It: the hints name keys again
     App::GetGuiManager()->WakeUpGUI();
     App::GetGuiManager()->GetImGui().SetMouseButtonState(_id, /*down:*/true);
     App::GetInputEngine()->processMousePressEvent(arg, _id);
@@ -140,6 +142,7 @@ bool AppContext::mouseReleased(const OIS::MouseEvent& arg, OIS::MouseButtonID _i
 
 bool AppContext::keyPressed(const OIS::KeyEvent& arg)
 {
+    App::GetInputEngine()->GetGamepad().HeardFromDesk();       // Rig It: the hints name keys again
     App::GetGuiManager()->GetImGui().InjectKeyPressed(arg);
 
     if (!App::GetGuiManager()->IsGuiCaptureKeyboardRequested() &&

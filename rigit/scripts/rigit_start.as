@@ -6,7 +6,7 @@
 #include "rigit_shops_at.as"       // written by tools/world/shops.py
 
 const int SHOP_PRICE = 16500; const array<float> SHOP_COST = {0.85f, 1.55f, 1.30f, 1.0f, 0.95f, 1.05f};
-class Shop { vector3 at; float yaw = 0.f; string town; int price = 0; bool mine = false, built = false; array<string> store; }
+class Shop { vector3 at; float yaw = 0.f; string town; int price = 0; bool mine = false, built = false; string by; array<string> store; }
 array<Shop@> shops; int shopAt = 0; float shopTick = 0.f;
 void listShops()
 {
@@ -91,11 +91,12 @@ Prop@ startProp() { return propAt(rig, true, 2); }
 /// Which are yours and what is in their cabinets: for the save, and for the friends in co-op (saveHouse and loadHouse go through here)
 void shareShops(LocalStorageClass@ d)
 {
-    string m = ""; for (uint i = 0; i < shops.length(); i++) if (shops[i].mine) { m += (m == "" ? "" : ",") + shops[i].town; if (i == 0) continue; string k = "shops_" + i + "_"; d.setInt(k + "n", shops[i].store.length()); for (uint j = 0; j < shops[i].store.length(); j++) d.setString(k + j, shops[i].store[j]); } d.setString("shops_mine", m == "" ? "-" : m);
+    string m = ""; for (uint i = 0; i < shops.length(); i++) if (shops[i].mine) { m += (m == "" ? "" : ",") + shops[i].town; if (i == 0) continue; string k = "shops_" + i + "_"; d.setInt(k + "n", shops[i].store.length()); for (uint j = 0; j < shops[i].store.length(); j++) d.setString(k + j, shops[i].store[j]); } d.setString("shops_mine", m == "" ? "-" : m); m = ""; for (uint i = 0; i < shops.length(); i++) if (shops[i].mine && shops[i].by != "") m += (m == "" ? "" : ",") + shops[i].town + "=" + shops[i].by; d.setString("shops_by", m == "" ? "-" : m);
 }
 void takeShops(LocalStorageClass@ d)
 {
-    if (!d.exists("shops_mine")) return; array<string>@ f = d.getString("shops_mine").split(",");
+    if (!d.exists("shops_mine")) return; array<string>@ f = d.getString("shops_mine").split(","), w = d.exists("shops_by") ? d.getString("shops_by").split(",") : array<string>();
+    for (uint i = 0; i < shops.length(); i++) shops[i].by = ""; for (uint j = 0; j < w.length(); j++) { int q = w[j].findFirst("="); if (q > 0) for (uint i = 0; i < shops.length(); i++) if (shops[i].town == w[j].substr(0, q)) shops[i].by = w[j].substr(q + 1); }
     for (uint i = 0; i < shops.length(); i++) { if (f.find(shops[i].town) < 0) continue; if (!shops[i].mine) { shops[i].mine = true; showShop(i); shopK = -1.f; plP.resize(0); } if (i == 0) continue; string k = "shops_" + i + "_"; shops[i].store.resize(0); int n = d.exists(k + "n") ? d.getInt(k + "n") : 0; for (int j = 0; j < n && j < STORE_N; j++) shops[i].store.insertLast(d.getString(k + j)); }
 }
 
@@ -104,7 +105,7 @@ class Shops : Feature
 {
     Shops() { id = "shops"; }
     void begin() override { shopTick = 0.f; }
-    void leave() override { for (uint i = 0; i < shops.length(); i++) { shops[i].mine = shops[i].built = false; shops[i].store.resize(0); } shopTick = 0.f; @startHome = null; }
+    void leave() override { for (uint i = 0; i < shops.length(); i++) { shops[i].mine = shops[i].built = false; shops[i].by = ""; shops[i].store.resize(0); } shopTick = 0.f; @startHome = null; }
     void frame(float dt) override
     {
         shopTick -= dt; if (shopTick > 0.f || shops.length() == 0) return; shopTick = 0.5f; int n = nearShop(pos); if (n != shopAt && flat(shops[n].at, pos) < flat(gLift, pos) - 60.f) useShop(n);
@@ -118,8 +119,8 @@ class Shops : Feature
     }
     void action(string what, BeamClass@ t) override
     {
-        if (what != "buy" || shopMine()) return; if (coopGuest) { bad("Only the host can buy it"); return; } Shop@ s = shops[shopAt]; if (!spend(s.price, "the " + shopName(shopAt))) return;
-        s.mine = true; showShop(shopAt); shopK = -1.f; plP.resize(0); play("cash"); play("garage_door", garagePoint(9.f, 0, 2.f)); saveSoon(); good("The " + shopName(shopAt) + " is yours. The lift too");
+        if (what != "buy" || shopMine()) return; Shop@ s = shops[shopAt]; if (coopGuest) { if (money < s.price) bad("That's " + cash(s.price) + ". You have " + cash(money)); else askToBuy("shop", s.town, false, s.price); return; } if (!spend(s.price, "the " + shopName(shopAt))) return;
+        s.mine = true; s.by = mySelf(); showShop(shopAt); shopK = -1.f; plP.resize(0); play("cash"); playFor("garage_door", 2.6f, garagePoint(9.f, 0, 2.f)); saveSoon(); good("The " + shopName(shopAt) + " is yours. The lift too");
     }
     void save(LocalStorageClass@ d) override
     {

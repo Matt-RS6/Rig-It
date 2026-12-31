@@ -35,24 +35,29 @@ using namespace Ogre;
 using namespace RoR;
 
 /// Rig It: shadows were drawn three times a frame: around you, down the street and as far as 350 m. In a town that is more work than the picture itself.
-/// The far one stays the same picture as long as you look and stand about the same, and leaves out trucks, cars and people.
+/// Down the street every other frame will do, far away every fifth, as long as you look and stand about the same. The far one leaves out trucks, cars and people.
+/// Never both in one frame, so all frames take about as long.
 class TownShadows : public Ogre::PSSMShadowCameraSetup
 {
-    mutable Ogre::Affine3 m_view; mutable Ogre::Matrix4 m_proj; mutable Ogre::Vector3 m_eye = Ogre::Vector3::ZERO, m_look = Ogre::Vector3::ZERO, m_sun = Ogre::Vector3::ZERO; mutable int m_age = 1000; mutable float m_fov = 0.f;
+    struct Kept { Ogre::Affine3 view; Ogre::Matrix4 proj; Ogre::Vector3 eye = Ogre::Vector3::ZERO, look = Ogre::Vector3::ZERO, sun = Ogre::Vector3::ZERO; int age = 1000; float fov = 0.f; };
+    mutable Kept m_kept[3]; mutable bool m_drew = false;
 public:
     void getShadowCamera(const Ogre::SceneManager* sm, const Ogre::Camera* cam, const Ogre::Viewport* vp, const Ogre::Light* light, Ogre::Camera* shadow_cam, size_t iteration) const override
     {
         Ogre::Viewport* picture = shadow_cam->getViewport();
         if (picture) picture->setVisibilityMask(iteration == 2 ? ~(NEAR_SHADOW | NO_SHADOW) : ~NO_SHADOW);
-        if (iteration != 2 || !picture) { PSSMShadowCameraSetup::getShadowCamera(sm, cam, vp, light, shadow_cam, iteration); return; }
-        const bool mine = cam == App::GetCameraManager()->GetCamera(); const Ogre::Vector3 eye = cam->getDerivedPosition(), look = cam->getDerivedDirection(), sun = light->getDerivedDirection(); const float fov = cam->getFOVy().valueRadians();
-        if (mine && ++m_age < 5 && eye.squaredDistance(m_eye) < 2.5f * 2.5f && look.squaredDistance(m_look) < 0.012f * 0.012f && sun.squaredDistance(m_sun) < 1e-6f && std::abs(fov - m_fov) < 0.001f)
+        if (iteration == 0 || iteration > 2 || !picture) { m_drew = false; PSSMShadowCameraSetup::getShadowCamera(sm, cam, vp, light, shadow_cam, iteration); return; }
+        const bool mine = cam == App::GetCameraManager()->GetCamera(), far_ = iteration == 2; const Ogre::Vector3 eye = cam->getDerivedPosition(), look = cam->getDerivedDirection(), sun = light->getDerivedDirection(); const float fov = cam->getFOVy().valueRadians();
+        Kept& k = m_kept[iteration]; const float step = far_ ? 2.5f : 0.45f, turn = far_ ? 0.012f : 0.008f; const int keep = far_ ? (m_drew ? 7 : 5) : 2;
+        if (mine && ++k.age < keep && eye.squaredDistance(k.eye) < step * step && look.squaredDistance(k.look) < turn * turn && sun.squaredDistance(k.sun) < 1e-6f && std::abs(fov - k.fov) < 0.001f)
         {
-            shadow_cam->setCustomViewMatrix(true, m_view); shadow_cam->setCustomProjectionMatrix(true, m_proj); picture->setAutoUpdated(false); return;
+            shadow_cam->setCustomViewMatrix(true, k.view); shadow_cam->setCustomProjectionMatrix(true, k.proj); picture->setAutoUpdated(false); return;
         }
+        Ogre::Camera* wide = const_cast<Ogre::Camera*>(cam); if (mine) wide->setFOVy(Ogre::Radian(fov * 1.03f));       // a little more than you see, for the frames it has to last
         PSSMShadowCameraSetup::getShadowCamera(sm, cam, vp, light, shadow_cam, iteration);
-        m_view = shadow_cam->getViewMatrix(true); m_proj = shadow_cam->getProjectionMatrix(); m_age = mine ? 0 : 1000; m_eye = eye; m_look = look; m_sun = sun; m_fov = fov;
-        picture->setAutoUpdated(true);
+        if (mine) wide->setFOVy(Ogre::Radian(fov));
+        k.view = shadow_cam->getViewMatrix(true); k.proj = shadow_cam->getProjectionMatrix(); k.age = mine ? 0 : 1000; k.eye = eye; k.look = look; k.sun = sun; k.fov = fov;
+        picture->setAutoUpdated(true); m_drew = true;
     }
 };
 
@@ -163,7 +168,7 @@ void ShadowManager::processPSSM()
         Ogre::PSSMShadowCameraSetup* pssmSetup = new TownShadows();
 
         pssmSetup->setSplitPoints({ App::GetCameraManager()->GetCamera()->getNearClipDistance(), 16.f, 75.f, App::GetGfxScene()->GetSceneManager()->getShadowFarDistance() }); // Rig It: sharp around you, still there down the street. The same numbers are in rigit_lit.program
-        pssmSetup->setSplitPadding(App::GetCameraManager()->GetCamera()->getNearClipDistance());
+        pssmSetup->setSplitPadding(1.f);        // Rig It: was the near clip distance, half a yard; the middle one is kept for two frames
 
         pssmSetup->setOptimalAdjustFactor(0, -1);
         pssmSetup->setOptimalAdjustFactor(1, -1);

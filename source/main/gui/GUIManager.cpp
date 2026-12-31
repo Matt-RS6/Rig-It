@@ -295,6 +295,11 @@ void GUIManager::SetGuiHidden(bool hidden)
     }
 }
 
+bool GUIManager::IsPointerNeeded()
+{
+    return GameMainMenu.IsVisible() || RigItSettings.IsVisible() || GameSettings.IsVisible() || GameControls.IsVisible() || MessageBoxDialog.IsVisible() || BugReport.IsVisible() || ConsoleWindow.IsVisible() || MainSelector.IsVisible();
+}
+
 bool GUIManager::IsBare()
 {
     return App::ui_hide_gui->getBool() && App::rigit_story->getBool() && App::app_state->getEnum<AppState>() == AppState::SIMULATION

@@ -641,6 +641,7 @@ extern CVar* app_config_long_names;
 extern CVar* app_custom_scripts;
 extern CVar* rigit_fuel_rate; // Rig It: fuel use multiplier
 extern CVar* rigit_story;     // Rig It: single-player story running: sandbox tools and panels are off
+extern CVar* io_gamepad;      // Rig It: use an Xbox controller when there is one
 extern CVar* rigit_hands;     // Rig It: something in the hands, the wheel moves it instead of the camera
 extern CVar* rigit_screen;    // Rig It: a full screen of the scripts is open (map, computer, asleep)
 extern CVar* rigit_menu;      // Rig It: a menu of the scripts is open
@@ -779,6 +780,8 @@ extern CVar* audio_volume_other;
 
 // Audio
 extern CVar* audio_master_volume;
+extern CVar* rigit_voice;          //!< Rig It: talking in co-op. 0 = off, 1 = while a key is held, 2 = whenever you speak
+extern CVar* rigit_voice_volume;
 extern CVar* audio_enable_creak;
 extern CVar* audio_enable_obstruction;
 extern CVar* audio_force_obstruction_inside_vehicles;

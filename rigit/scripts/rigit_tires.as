@@ -6,7 +6,7 @@ const float PSI_GOOD = 35.f, PSI_POP = 62.f, HOLE = 100.f;
 bool isRim(string k) { return k == "rim" || k.findFirst("rim_") == 0; }
 bool isTire(string k) { return k == "tire" || k.findFirst("tire_") == 0; }
 string sizeOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i); }                  // "" "_wide" "_33" "_35"
-string sizeName(string k) { string z = sizeOf(k); return z == "_wide" ? "31x12.5" : z == "_33" ? "33x10" : z == "_35" ? "35x12.5" : "31x9"; }
+string sizeName(string k) { string z = sizeOf(k); return z == "_wide" ? "31x12.5" : z == "_33" ? "33x10" : z == "_35" ? "35x12.5" : z == "_k" || z == "_ka" ? (z == "_ka" ? "205/65R15 on alloy" : "205/65R15") : "31x9"; }
 float psiOf(float v) { return v >= HOLE ? v - HOLE : v; }
 bool holed(float v) { return v >= HOLE; }
 float withPsi(float v, float p) { return (holed(v) ? HOLE : 0.f) + clamp(p, 0.f, 99.f); }
@@ -53,7 +53,7 @@ bool findTire(float reach)
     @airRig = null; @airTruck = null; @airItem = null; airCorner = -1; vector3 hand = pos + fwd * 0.65f + vector3(0, 0.45f, 0); float best = 99.f;
     for (uint n = 0; n < actors.length(); n++)
     {
-        BeamClass@ t = actors[n]; if (!isKind(t, "rigit_pickup") || !hasFrame(t) || flat(t.getVehiclePosition(), pos) > 9.f) continue; Rig@ r = rigOf(t);
+        BeamClass@ t = actors[n]; if (!isRig(t) || !hasFrame(t) || flat(t.getVehiclePosition(), pos) > 9.f) continue; Rig@ r = rigOf(t);
         for (int i = 0; i < 4; i++) { if (!r.has(S_WHEEL[i])) continue; vector3 c = cornerPos(r, t, i); if (flat(c, hand) > reach || abs(c.y - hand.y) > 1.5f) continue; float s = aimOff(c) + 0.3f * flat(c, hand); if (s < best && aimOff(c) < 1.4f) { best = s; @airRig = r; @airTruck = t; airCorner = i; @airItem = null; } }
     }
     for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId || !isWheel(info(things[i]).kind)) continue; vector3 c = things[i].getPosition(); if (flat(c, hand) > reach || abs(c.y - hand.y) > 1.5f) continue; float s = aimOff(c) + 0.3f * flat(c, hand); if (s < best && aimOff(c) < 1.4f) { best = s; @airItem = things[i]; @airRig = null; @airTruck = null; } }

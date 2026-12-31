@@ -33,4 +33,35 @@ def hoop(out):
         a, b = 2*math.pi*k/14, 2*math.pi*(k+1)/14; x, z = -1.15+.23*math.cos((a+b)/2), .23*math.sin((a+b)/2); m.box(rd, x-.036, x+.036, 3.035, 3.065, z-.036, z+.036)
         for j in range(3): r = .21-.035*j; x, z = -1.15+r*math.cos(a+j*.22), r*math.sin(a+j*.22); m.box(wh, x-.009, x+.009, 3.03-.13*(j+1), 3.03-.13*j, z-.009, z+.009)
     m.box(rd, -.92, -.70, 3.03, 3.06, -.03, .03); m.write(os.path.join(out, 'rigit_hoop.mesh'))
-build(sys.argv[1]); yard(sys.argv[1]); hoop(sys.argv[1])
+def lots(out):
+    """what stands on the other dealers' lots (rigit_dealers.as): signs, a canopy over every new one, pennants over every used one"""
+    import math
+    f = os.path.join(out, 'rigit_trade.material'); base = open(f).read(); one = base[:base.index('material rigit_sign_yard')] if 'rigit_sign_yard' in base else base; more = ''
+    st, wo, dk, wh, rd, bl, ye, gl = ('rigit_pl_'+n for n in ('steel', 'wood', 'dark', 'white', 'red', 'blue', 'yellow', 'floor')); gl = 'rigit_it_glow'
+    def board(name, lines, bg, fg, frame, lamps=False):
+        nonlocal more
+        sign(os.path.join(out, f'rigit_sign_{name}.png'), lines, bg, fg, (512, 192)); more += one.replace('rigit_sign_dealer', 'rigit_sign_'+name); m = Mesh(); X = f'rigit_sign_{name}'
+        for z in (-1.35, 1.35): m.box(frame, -.08, .08, 0, 4.6, z-.08, z+.08)
+        m.box(dk, -.40, .40, 0, .12, -1.7, 1.7); m.box(dk, -.10, .10, 2.90, 4.30, -1.95, 1.95)
+        for x0, x1 in ((.10, .115), (-.115, -.10)): m.box(X, x0, x1, 2.97, 4.23, -1.88, 1.88)
+        if lamps:
+            for k in range(14): z = -1.95+k*.3; [m.box(gl, -.13, .13, y, y+.07, z-.035, z+.035) for y in (4.32, 2.81)]
+        m.box(wo, -1.75, -1.10, .72, .78, -.55, .85); m.box(dk, -1.70, -1.15, 0, .72, -.50, -.44); m.box(dk, -1.70, -1.15, 0, .72, .74, .80); m.box(wh, -1.55, -1.33, .78, .79, .10, .40); return m
+    m = board('dealer_m', ['MORIZAKI', 'NEW KUMO IN STOCK'], (24, 44, 84), (240, 242, 246), st)
+    # three clouds over a line, like on the car
+    for y, z, r in ((4.62, 0, .20), (4.55, -.26, .14), (4.55, .26, .14)): m.drum(wh, -.05, .05, y, z, r, 14)
+    m.box(wh, -.05, .05, 4.36, 4.44, -.42, .42); m.write(os.path.join(out, 'rigit_dealer_m.mesh'))
+    for i, (L, bg, fg) in enumerate(((["BIG DON'S", 'USED CARS'], (206, 44, 30), (255, 226, 60)), (['HONEST ED', 'AUTO BARN'], (250, 206, 40), (150, 24, 20)), (['CASH ONLY', "CARL'S"], (30, 96, 52), (255, 240, 170)), (["UNCLE RICK'S", 'WHEELS'], (232, 110, 24), (255, 255, 255)))): board('dealer_u%d' % i, L, bg, fg, wo, True).write(os.path.join(out, f'rigit_dealer_u{i}.mesh'))
+    for k, c in (('s', rd), ('m', bl)):                      # the canopies stand side by side, 3.6 m apart
+        m = Mesh(); m.box('rigit_pl_floor', -1.7, 5.1, -.35, .012, -1.8, 1.8); m.box(wh, -1.7, 5.1, 3.45, 3.60, -1.8, 1.8); m.box(c, -1.78, -1.70, 3.38, 3.74, -1.8, 1.8); m.box(c, 5.10, 5.18, 3.38, 3.74, -1.8, 1.8)
+        for x in (-1.45, 4.85): m.box(st, x-.05, x+.05, 0, 3.45, -1.80, -1.70); m.box(st, x-.05, x+.05, 0, 3.45, 1.70, 1.80)
+        for z in (-.8, .8): m.box(gl, -1.0, 4.4, 3.425, 3.45, z-.06, z+.06)
+        m.write(os.path.join(out, f'rigit_canopy_{k}.mesh'))
+    m = Mesh(); C = (rd, ye, bl, wh)
+    for x in (-1.5, 4.9):
+        for z in (-1.8, 1.8): m.box(st, x-.03, x+.03, 0, 3.35, z-.03, z+.03)
+        P = [(z, 3.30-.38*(1-(z/1.8)**2)) for z in (-1.8+i*.3 for i in range(13))]
+        for i, ((z0, y0), (z1, y1)) in enumerate(zip(P, P[1:])):
+            m.quad(dk, (x-.006, y0-.012, z0), (x-.006, y1-.012, z1), (x-.006, y1+.012, z1), (x-.006, y0+.012, z0)); m.quad(dk, (x-.006, y0+.012, z0), (x-.006, y1+.012, z1), (x-.006, y1-.012, z1), (x-.006, y0-.012, z0)); a, b, c_ = (x, y0, z0+.03), (x, y1, z1-.03), (x+.03, (y0+y1)/2-.30, (z0+z1)/2); m.quad(C[i % 4], a, b, c_); m.quad(C[i % 4], a, c_, b)
+    m.write(os.path.join(out, 'rigit_pennants.mesh')); open(f, 'w').write(base+more)
+build(sys.argv[1]); yard(sys.argv[1]); hoop(sys.argv[1]); lots(sys.argv[1])

@@ -27,6 +27,7 @@ LIFT = 1.75                       # travel
 PAD_X = (-0.52, 0.68)             # pads along the bay: the frame's lift points A3 and A5, truck origin at -1.42
 PAD_Z = 0.44                      # under the frame rails
 PAD_HX, PAD_HZ = 0.30, 0.22       # pad half-size
+PAD_BACK = 0.10                   # the back ones end sooner behind: a Kumo's rear wheels hang right there, and came to rest on them
 PAD_TOP = 0.15
 SINK = 0.17                       # the contact plates sit this far under the pads you see: hooked trucks hang on the hooks alone, anything else still rests on the plates
 
@@ -66,7 +67,7 @@ for side in (-1, 1):
     pads = []
     for ax in PAD_X:
         cx, cz = ax, side*PAD_Z
-        corners = [node(cx+sx*PAD_HX, PAD_TOP-SINK, cz+sz*PAD_HZ, 'c') for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        corners = [node(cx+(PAD_BACK if sx > 0 and ax > 0 else sx*PAD_HX), PAD_TOP-SINK, cz+sz*PAD_HZ, 'c') for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         keel = node(cx, PAD_TOP-SINK+0.10, cz, 'c')
         hook = node(cx, PAD_TOP, cz, 'h'); hooks.append(hook)   # locks onto the frame lift point above it
         pad = corners + [keel, hook]
@@ -101,7 +102,7 @@ L += ['Rig It 2-Post Lift', '', 'globals', '600, 0, rigit_lift_hidden', '', 'min
       'guid 8b2f6a1c-3d4e-4f50-9a61-7b8c9d0e1f23', 'fileinfo RHLIFT1, 147, 1', 'author design -1 Rig_It', '',
       'set_collision_range 0.12',                   # thick contact zone: the frame can't slip through a pad
       'set_node_defaults 40, 1, -1, -1',
-      'set_beam_defaults 2500000, 1200, 1000000000, 1000000000, 0.03', 'nodes']   # these defaults are the hooks' own: soft enough not to buzz against the light frame nodes
+      'set_beam_defaults 2500000, 5000, 1000000000, 1000000000, 0.03', 'nodes']   # these defaults are the hooks' own: soft enough not to buzz against the light frame nodes
 
 L += [f'{i}, {x:.3f}, {y:.3f}, {z:.3f}, {o}' for i, x, y, z, o in nodes]
 L += ['', 'set_beam_defaults 9000000, 6000, 1000000000, 1000000000, 0.03', 'beams']
@@ -114,9 +115,9 @@ L += ['', 'set_beam_defaults 9000000, 8000, 1000000000, 1000000000, 0.06', 'comm
 for top, hi in cmds:
     full = RAIL_TOP - CAR_HI; short = (full - LIFT)/full
     L.append(f'{top}, {hi}, 0.12, 0.12, {short:.4f}, 1.0, 1, 2, n, Lift')
-# hooks: carry the vehicle by its frame. Lock range 15 cm, only onto lockgroup 7 (frame lift points),
+# hooks: carry the vehicle by its frame. Lock range 45 cm (the arms swing: a truck that was parked crooked is pulled straight on the way up), only onto lockgroup 7 (frame lift points),
 # two-way ('norope') so the pad can push; hookgroup -5 is locked/unlocked by rigit_lift.as
-L += ['', 'hooks'] + [f'{h}, hookrange 0.15, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope' for h in hooks]
+L += ['', 'hooks'] + [f'{h}, hookrange 0.45, speedcoef 0.5, maxforce 4000000, hookgroup -5, lockgroup 7, shortlimit 0.001, norope' for h in hooks]
 L += ['', 'cameras', f'{anchor}, {cam_back}, {cam_left}', '',
       'submesh', 'texcoords'] + [f'{n}, {u:.3f}, {v:.3f}' for n, (u, v) in sorted(texc.items())]
 L += ['cab'] + [f'{a}, {b}, {c}, {o}' for a, b, c, o in cab_tris]

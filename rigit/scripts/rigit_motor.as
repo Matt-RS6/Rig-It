@@ -7,15 +7,15 @@ void initMotor() { S_HEAD = slotOf("head"); S_INTAKE = slotOf("intake"); S_MANIF
 
 /// "engine_d4" -> "d4", "manifold_v6t" -> "v6t"
 string motorOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i + 1); }
-bool isDiesel(string k) { string f = motorOf(k); return k.findFirst("engine_") == 0 && f.findFirst("d") == 0; }
-bool isTurbo(string k) { string f = motorOf(plainPart(k)); return f.length() == 3 && f.substr(2) == "t"; }
+bool isDiesel(string k) { string f = motorOf(k); return k.findFirst("engine_") == 0 && f.findFirst("d") >= 0; }
+bool isTurbo(string k) { string f = motorOf(plainPart(k)); return k.findFirst("manifold_") == 0 && f.length() > 2 && f.substr(f.length() - 1) == "t"; }
 bool turboOn(const Rig@ r) { return S_MANIFOLD >= 0 && r.has(S_MANIFOLD) && isTurbo(r.kind[S_MANIFOLD]); }
 /// Is this one of the places on the engine itself?
-bool onMotor(int s) { return s >= 0 && (s == S_HEAD || s == S_INTAKE || s == S_MANIFOLD || s == S_STARTER); }
+bool onMotor(int s) { return s >= 0 && (s == S_CAMS || s == S_INJ || s == S_HEAD || s == S_INTAKE || s == S_MANIFOLD || s == S_STARTER); }
 /// The part that belongs in such a place on this engine
 string motorPart(string engine, int s)
 {
-    if (s == S_STARTER) return "starter"; if (engine == "" || !onMotor(s)) return "";
+    if (s == S_STARTER) return kumoPart(engine) ? "k_starter" : "starter"; if (engine == "" || !onMotor(s)) return "";
     string f = motorOf(engine); if (f == "v6s") f = "v6"; return SL_ID[s] + "_" + f;
 }
 /// The better one is called the same with _s behind it
@@ -29,26 +29,28 @@ void tuneOf(Rig@ r, float &out low, float &out top, float &out revs, float &out 
     if (sporty(r, S_INTAKE)) { low *= d ? 1.02f : 0.985f; top *= d ? 1.04f : 1.05f; revs += d ? 0.f : 200.f; }
     if (sporty(r, S_MANIFOLD)) { if (t) { low *= 0.96f; top *= 1.16f; lag *= 1.55f; revs += 100.f; } else { low *= 1.02f; top *= 1.04f; } }
     if (sporty(r, slotOf("exhaust"))) { top *= t ? 1.04f : 1.02f; if (t) lag *= 0.85f; }
+    smallTune(r, low, top, revs);
 }
 void applyTune(Rig@ r, BeamClass@ t)
 {
-    EngineClass@ e = t.getEngine(); if (@e == null || !r.has(S_ENGINE)) return; float a, b, c, d; tuneOf(r, a, b, c, d); e.setTune(a, b, c, d);
+    EngineClass@ e = t.getEngine(); if (@e == null || !r.has(S_ENGINE)) return; float a, b, c, d; tuneOf(r, a, b, c, d); e.setTune(a, b, c, d); e.setLaunch(launchOf(r));
 }
 /// Does this head, intake or manifold go on this engine? Anything that isn't one fits as far as the engine is concerned
 bool suitsMotor(string engine, string k)
 {
-    int i = kindOf(k); if (i < 0 || engine == "") return true; int s = KD_FIT[i][0]; return !onMotor(s) || motorPart(engine, s) == plainPart(k) || (s == S_MANIFOLD && motorPart(engine, s) + "t" == plainPart(k));
+    int i = kindOf(k); if (i < 0 || engine == "") return true; int s = KD_FIT[i][0]; return !onMotor(s) || motorPart(engine, s) == plainPart(k) || (s == S_MANIFOLD && motorPart(engine, s) + "t" == plainPart(k)) || (s == S_INTAKE && (motorPart(engine, s) + "f" == k || motorPart(engine, s) + "c" == k));
 }
 /// Put everything on a bare engine, as worn, painted and dirty as the block: for trucks from before these were separate parts
 void dressMotor(Rig@ r)
 {
     if (!r.has(S_ENGINE)) return; array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_STARTER};
     for (uint i = 0; i < S.length(); i++) { int s = S[i]; if (s < 0 || r.has(s)) continue; r.set(s, motorPart(r.kind[S_ENGINE], s), r.cond[S_ENGINE]); r.c1[s] = r.c1[S_ENGINE]; r.c2[s] = r.c2[S_ENGINE]; r.dirt[s] = r.dirt[S_ENGINE]; }
+    fillSmall(r);
 }
 /// What keeps the engine itself from starting, "" if nothing. Without its exhaust manifold it runs, and everybody knows it
 string motorProblem(Rig@ r)
 {
-    if (!r.has(S_HEAD)) return motorOf(r.kind[S_ENGINE]).findFirst("v") == 0 || motorOf(r.kind[S_ENGINE]).findFirst("d6") == 0 ? "No cylinder heads" : "No cylinder head";
+    if (!r.has(S_HEAD)) return r.kind[S_ENGINE] == "engine_256p" || r.kind[S_ENGINE] == "engine_306p" || motorOf(r.kind[S_ENGINE]).findFirst("v") == 0 || motorOf(r.kind[S_ENGINE]).findFirst("d6") == 0 ? "No cylinder heads" : "No cylinder head";
     if (!r.has(S_INTAKE)) return "No intake manifold";
     if (!r.has(S_STARTER)) return "No starter motor";
     return "";

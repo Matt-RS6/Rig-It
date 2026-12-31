@@ -2023,6 +2023,7 @@ int main(int argc, char *argv[])
             if (dt != 0.f)
             {
                 App::GetInputEngine()->Capture();
+                App::GetInputEngine()->GetGamepad().Update(dt);       // Rig It
                 App::GetInputEngine()->UpdateMouseCage(App::app_state->getEnum<AppState>() != AppState::SIMULATION || App::sim_state->getEnum<SimState>() == SimState::PAUSED || ImGui::GetIO().WantCaptureMouse);
                 App::GetInputEngine()->updateKeyBounces(dt);
 

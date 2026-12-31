@@ -29,7 +29,7 @@ def cellmat(i, clay):
     c = pal[(i//4)*64+32, (i%4)*64+32]; return mat('p%d' % i, lin(c), .35 if i in (2, 4, 11) else .6, .55 if i in (2, 11) else 0.)
 itmat = {}
 name = None
-for l in open(os.path.join(IT, 'rigit_items.material')):
+for l in [*open(os.path.join(IT, 'rigit_items.material')), *open(os.path.join(R, 'content', 'world', 'rigit_places.material'))]:
     t = l.split()
     if t[:1] == ['material']: name = t[1]
     if t[:1] == ['diffuse'] and name: itmat[name] = tuple(float(v) for v in t[1:4])
@@ -74,23 +74,25 @@ def clear(objs):
 # ---------------------------------------------------------------- products
 CW, CH, COLS = 290, 193, 7
 PLAIN = ('gascan', 'oil', 'coolant', 'atf', 'clutch_kit', 'engine_stand', 'floor_jack', 'jack_stand', 'creeper', 'straps')                       # items that aren't truck parts
-ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan', 'radio']; SHEET = 2048 if len(ids) <= 2048//CH*COLS else 4096; assert len(ids) <= SHEET//CH*COLS, 'picture sheet is full'
+WORK = {'shop_hoist': 'hoist', 'postlift': 'postlift', 'generator': 'generator', 'spotlight': 'spotlight', 'body_puller': 'puller', 'cradle': 'cradle'}      # tools/build_tools.py
+ids = [k['id'] for k in KINDS]+[*PLAIN, 'frame_0', 'frame_1', 'frame_2', 'frame_3', 'tire', 'tire_wide', 'tire_33', 'tire_35', 'compressor', 'drain_pan', 'radio', *WORK]; SHEET = max(4096, math.ceil(math.ceil(len(ids)/COLS)*CH/128)*128); assert SHEET <= 8192, 'picture sheet is full'
 if 'layers' not in sys.argv:            # 'layers' as an argument redoes only the side view
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g)
     only = [q[5:] for q in sys.argv if q.startswith('only=')]; A = cv2.imread(os.path.join(UI, 'rigit_ui_parts.png'), cv2.IMREAD_UNCHANGED) if only else np.zeros((SHEET, 2048, 4), np.uint8)      # only=bed_ redoes the pictures of the beds
     if only:                            # new products in the list: move the old pictures to where they belong now, then run it again with 'layers'
-        import re; old = re.search(r'ART = \{(.*?)\}', open(os.path.join(R, 'scripts', 'rigit_shop_art.as')).read()).group(1).replace('"', '').split(', '); O = A.copy(); A[:] = 0
+        import re; old = re.search(r'ART = \{(.*?)\}', open(os.path.join(R, 'scripts', 'rigit_shop_art.as')).read()).group(1).replace('"', '').split(', '); O = A; A = np.zeros((SHEET, 2048, 4), np.uint8)
         for i, k in enumerate(ids):
             if k in old: j = old.index(k); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = O[(j//COLS)*CH:(j//COLS)*CH+CH, (j%COLS)*CW:(j%COLS)*CW+CW]
     fam = lambda k: k[:7] if k.startswith(('cab_suv', 'cab_van')) else k[:4]
     GROUP = {'cab_suv': 'cab_suvx', 'cab_van': 'cab_van_passx', 'whee': 'wheel_35', 'lift': 'lift_6', 'cab_': 'cab_crew', 'bed_': 'bed_xlong', 'fram': 'frame_3'}; least = {}      # cabs, beds and frames are shown to the same scale
     for i, k in sorted(enumerate(ids), key=lambda t: t[1] not in GROUP.values()):
         if only and not k.startswith(tuple(only)): continue
-        o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN or k in ('compressor', 'drain_pan', 'radio') else 'rigit_item_%s.mesh') % k))
+        o = load(os.path.join(PK, 'pickup_%s.mesh' % k) if k.startswith('frame') else os.path.join(IT, ('rigit_%s.mesh' if k in PLAIN or k in ('compressor', 'drain_pan', 'radio') else 'rigit_item_%s.mesh') % k)) if k not in WORK else load(os.path.join(IT, f'rigit_{WORK[k]}.mesh'))
         g.location.z = min(v.co.z for v in o.data.vertices)-.002
         d = (-1.0, -1.25, .85) if not k.startswith(('exhaust', 'driveshaft', 'leaf', 'frame')) else (-.55, -1.25, .9)
-        if k in ('radiator', 'nose', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)
+        if k.startswith('nose') or k in ('radiator', 'bumper_front', 'seat', 'axle', 'tailgate', 'bumper_rear') or k.startswith(('seat_', 'rear_', 'bench_')): d = (-1.5, -.8, .7)
         if k == 'hatch': d = (1.4, -.9, .6)
+        if k in ('dash_u', 'gauges', 'nav', 'cb', 'mirror_uL', 'mirror_uR', 'stickers', 'trim_wood', 'trim_silver', 'trim_black'): d = (1.4, -.7, .6)      # these look back at the driver
         if k.startswith('manifold_') and k.endswith('_s'): d = (-1.0, 1.25, .75)                # headers: the pipes, not the flange
         if k == 'sleeper': d = (.9, 1.3, 1.0)
         if k.startswith('door_B') or k == 'tailgate_step': d = (1.5, -.9, .7)                      # their good side faces back
@@ -107,7 +109,7 @@ names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4
     'cab_single', 'cab_ext', 'cab_crew', 'cab_suv2', 'cab_suv4', 'cab_suvx', 'bed_short', 'bed_long', 'bed_xlong', 'bed_flat', 'bed_tow', 'bed_fifth', 'tailgate', 'nose', 'hood', 'fender_L', 'bumper_front', 'bumper_rear', 'door_FL', 'door_RL']
 tiles = []
 for n in names:
-    ms = {'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar'], 'bed_fifth': ['bed_fifth', 'fifth_plate'], 'intake_d4': ['intake_d4', 'airfilter_d4'], 'intake_d6': ['intake_d6', 'airfilter_d6'], 'intake_d4_s': ['intake_d4_s', 'airfilter_d4'], 'intake_d6_s': ['intake_d6_s', 'airfilter_d6']}.get(n, [n])
+    ms = {**{f'engine_{f}': [f'engine_{f}', f'fan_{f}'] for f in ('i4', 'v6s', 'v6', 'v8', 'd4', 'd6')}, 'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar'], 'bed_fifth': ['bed_fifth', 'fifth_plate'], 'intake_d4': ['intake_d4', 'airfilter_d4'], 'intake_d6': ['intake_d6', 'airfilter_d6'], 'intake_d4_s': ['intake_d4_s', 'airfilter_d4'], 'intake_d6_s': ['intake_d6_s', 'airfilter_d6']}.get(n, [n])
     if n in WHEELS: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
     else: os_ = [load(os.path.join(PK, 'pickup_%s.mesh' % m), True) for m in ms]
     im, x0, y0 = shoot(os_, (0, -1, 0), None, ppm=PPM); clear(os_)

@@ -38,6 +38,7 @@
 #include "GUI_TopMenubar.h"
 #include "InputEngine.h"
 #include "OverlayWrapper.h"
+#include "Parked.h"
 #include "Replay.h"
 #include "ScrewProp.h"
 #include "ScriptEngine.h"
@@ -171,6 +172,7 @@ bool GameContext::LoadTerrain(std::string const& filename_part)
     m_actor_manager.GetTraffic().Load(m_terrain->getTerrainFileResourceGroup());
     m_actor_manager.GetInteriors().Load(m_terrain->getTerrainFileResourceGroup());
     App::GetGfxScene()->GetPeople().Load(m_terrain->getTerrainFileResourceGroup());
+    GetParked().Load(m_terrain->getTerrainFileResourceGroup());
 
     // Initialize envmap textures by rendering center of map
     Ogre::Vector3 center = m_terrain->getMaxTerrainSize() / 2;
@@ -187,7 +189,7 @@ void GameContext::UnloadTerrain()
 {
     if (m_terrain != nullptr)
     {
-        App::GetGfxScene()->GetPeople().Clear(); // Rig It: first, the map takes every model in the scene down with it
+        GetParked().Clear(); App::GetGfxScene()->GetPeople().Clear(); // Rig It: first, the map takes every model in the scene down with it
         // dispose(), do not `delete` - script may still hold reference to the object.
         m_terrain->dispose();
         // release local reference - object will be deleted when all references are released.
@@ -1023,6 +1025,10 @@ void GameContext::UpdateGlobalInputEvents()
             else if (App::GetGuiManager()->GameControls.IsVisible())
             {
                 App::GetGuiManager()->GameControls.SetVisible(false);
+            }
+            else if (App::GetGuiManager()->RigItSettings.IsVisible()) // Rig It: back to the pause menu, not into the game with the settings still up
+            {
+                App::GetGuiManager()->RigItSettings.Close();
             }
             else if (App::sim_state->getEnum<SimState>() == SimState::RUNNING)
             {

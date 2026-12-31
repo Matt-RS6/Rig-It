@@ -100,6 +100,7 @@ public:
     void               SetIndoors(bool in);                                  //!< Rig It: in a room of gameplay/Interiors, drawn along with it
     void               attach(std::string const& mesh, Ogre::Vector3 at);          //!< Hang another mesh on it (looks only); `at` is measured from the corner its own mesh is drawn from
     void               attachScaled(std::string const& mesh, Ogre::Vector3 at, Ogre::Vector3 scale);
+    void               attachTurned(std::string const& mesh, Ogre::Vector3 at, float yaw_degrees, Ogre::Vector3 scale); //!< and turned round its own corner
     void               detachAll();
 
     void               GroundContact(Ogre::Vector3 const& r, Ogre::Vector3 const& n, float depth, float grip, float dt); //!< internal

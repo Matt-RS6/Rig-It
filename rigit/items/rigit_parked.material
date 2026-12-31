@@ -1,0 +1,16 @@
+// Written by rigit/tools/traffic/build_cars.py
+material rigit_parked
+{
+  technique
+  {
+    pass
+    {
+      specular 0.2 0.2 0.2 1 30
+      texture_unit
+      {
+        texture rigit_parked.png
+        filtering none
+      }
+    }
+  }
+}

@@ -853,6 +853,22 @@ material rigit_beam
       ambient 0 0 0
       diffuse 0 0 0
       emissive vertexcolour
+      scene_blend add
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_beam_low.png
+        tex_address_mode clamp
+      }
+    }
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
       scene_blend dest_colour one
       depth_write off
       depth_bias 6 3
@@ -904,6 +920,22 @@ material rigit_spot
   receive_shadows off
   technique
   {
+    pass
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive vertexcolour
+      scene_blend add
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_spot_low.png
+        tex_address_mode clamp
+      }
+    }
     pass
     {
       ambient 0 0 0

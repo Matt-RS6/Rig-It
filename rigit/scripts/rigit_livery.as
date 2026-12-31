@@ -118,11 +118,11 @@ array<float>@ lvNumbersOf(string s)
 
 // ---------------------------------------------------------------- on the truck and on loose parts
 
-bool lvPanel(int s) { return SL_GROUP[s] <= 2 && SL_MESH[s] != "" && !SL_INSIDE[s]; }          // cab, beds, body
-float lvTail(int frame) { return 3.94f + 0.48f * frame; }
+bool lvPanel(int s) { return SL_GROUP[s] <= 2 && (SL_MESH[s] != "" || KU_MESH[s] != "") && !SL_INSIDE[s]; }          // cab, beds, body
+float lvTail(int frame) { return frame == KUMO ? 3.79f : 3.94f + 0.48f * frame; }
 void lvStickTo(Rig@ r, BeamClass@ t, int s, array<float>@ n, int frame)
 {
-    vector3 off(SL_TAIL[s] ? lvTail(frame) : 0.f, 0, 0); array<string>@ m = SL_MESH[s].split(" ");
+    vector3 off(slTail(r, s) ? lvTail(frame) : 0.f, 0, 0); array<string>@ m = slMesh(r, s).split(" ");
     for (uint i = 0; i < m.length(); i++) t.setPartDecals(swap(swap(m[i], "@", r.kind[s]), "#", "" + r.frame) + ".mesh", n, off, r.dirt[s]);
 }
 /// Decals from the list of parts onto the vehicle (after building it)
@@ -130,7 +130,7 @@ void lvDress(Rig@ r, BeamClass@ t) { for (uint s = 0; s < NS; s++) if (r.has(s) 
 void lvDressItem(ItemClass@ a, string deco)
 {
     deco = lvToday(deco); Item@ it = info(a); it.deco = deco; csDressItem(a, it.kind, deco); int k = kindOf(it.kind), c = KC_ID.find(it.kind); if (lvOnly(deco) == "" || k < 0 || c < 0) return;
-    a.setDecals(lvNumbersOf(deco), KC_LO[c] + vector3(SL_TAIL[KD_FIT[k][0]] ? lvTail(lvFrame(deco)) : 0.f, 0, 0), it.dirt);
+    a.setDecals(lvNumbersOf(deco), KC_LO[c] + vector3(SL_TAIL[KD_FIT[k][0]] && KD_FOR[k] != 2 ? lvTail(lvFrame(deco)) : 0.f, 0, 0), it.dirt);
 }
 
 // ---- saving: every different text once, parts and items refer to it by number ----
@@ -175,7 +175,7 @@ BeamClass@ lvInBay(int i)
 {
     for (uint k = 0; k < actors.length(); k++)
     {
-        BeamClass@ t = actors[k]; if (flat(t.getVehiclePosition(), lvShop[i]) > 9.f || !isKind(t, "rigit_pickup") || !hasFrame(t) || (story && t.getInstanceId() != truckId)) continue;
+        BeamClass@ t = actors[k]; if (flat(t.getVehiclePosition(), lvShop[i]) > 9.f || !isRig(t) || !hasFrame(t) || (story && t.getInstanceId() != truckId)) continue;
         vector3 l = lvLocal(i, fromTruck(t, vector3(rigOf(t).tail() * 0.5f - 0.2f, 0, 0))); if (abs(l.x) < 3.6f && abs(l.z) < 2.4f) return t;
     }
     return null;
@@ -186,13 +186,20 @@ void lvOffer()
     if (@me != null)
     {
         if (@coupled(me) != null) { if (flat(pos, lvShop[i]) < 26.f && offId == "") sideHint = "Drop the trailer first, the bay is for the truck alone"; return; }
-        if (@t == null || t.getInstanceId() != me.getInstanceId()) { if (isKind(me, "rigit_pickup") && flat(pos, lvShop[i]) < 32.f && me.getSpeed() < 9.f && offId == "") sideHint = "Calder Graphics: drive into the bay for decals, paint and extras"; return; }
-        if (me.getSpeed() > 0.6f) sideHint = "Stop here"; else offer("livery", "Decals, paint and extras", 0.1f); return;
+        if (@t == null || t.getInstanceId() != me.getInstanceId()) { if (isRig(me) && flat(pos, lvShop[i]) < 32.f && me.getSpeed() < 9.f && offId == "") sideHint = "Calder Graphics: drive into the bay for decals, paint and extras"; return; }
+        if (me.getSpeed() > 0.6f) sideHint = "Stop here"; else lvBody(t, 0.1f, "Decals, paint and extras"); return;
     }
     vector3 l = lvLocal(i, pos); if (abs(l.x) > 8.f || abs(l.z) > 7.f || carryId >= 0 || tool != T_NONE) return;
-    if (@t != null) { if (hasFrame(t) && truckEyed(t)) offer("livery", "Decals, paint and extras for the truck", 0.6f); } else if (offId == "") sideHint = "Bring your truck in for decals, paint and extras";
+    if (@t != null) { if (hasFrame(t) && truckEyed(t)) lvBody(t, 0.6f, "Decals, paint and extras for the " + carWord(rigOf(t))); } else if (offId == "") sideHint = "Bring your truck in for decals, paint and extras";
 }
-bool lvAction(string id) { if (id != "livery") return false; int i = lvNear(pos, 45.f); if (i >= 0) { BeamClass@ t = lvInBay(i); if (@t != null) lvOpen(i, t); } return true; }
+float lvBentT = 0.f; Fix@ lvFix = null;
+/// Press E for the decals. Is the body bent, hold it and they straighten that, too
+void lvBody(BeamClass@ t, float dist, string text)
+{
+    lvBentT -= frameTime; if (lvBentT <= 0.f) { lvBentT = 0.7f; @lvFix = story && tutStep < 0 ? bodyFix(t) : null; } if (@lvFix == null) { offer("livery", text, dist); return; }
+    offer("lvbody", lvFix.what + ", " + cash(lvFix.cost()), dist, 1.2f); offerTap("livery", text);
+}
+bool lvAction(string id) { if (id == "lvbody") { int k = lvNear(pos, 45.f); if (k >= 0) { BeamClass@ b = lvInBay(k); if (@b != null) bodyWork(b); lvBentT = 0.f; } return true; } if (id != "livery") return false; int i = lvNear(pos, 45.f); if (i >= 0) { BeamClass@ t = lvInBay(i); if (@t != null) lvOpen(i, t); } return true; }
 
 // ---------------------------------------------------------------- the editor
 

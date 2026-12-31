@@ -66,4 +66,6 @@ badge((.58,.36,.16), 6, 2)                                  # junk yard: cars on
 for k, (x, y) in enumerate(((30, 72), (35, 52), (31, 32))): shape((x, y+14), (x, y+7), (x+13, y+5), (x+20, y-1), (x+42, y-1), (x+49, y+5), (x+62, y+7), (x+62, y+14))
 badge((.16,.38,.66), 7, 2)                                  # shop: a car on a two-post lift
 c.rectangle(30, 32, 6, 56); c.fill(); c.rectangle(92, 32, 6, 56); c.fill(); c.rectangle(24, 85, 80, 5); c.fill(); c.rectangle(36, 60, 56, 4); c.fill(); shape((40, 57), (40, 49), (50, 47), (56, 38), (74, 38), (80, 47), (88, 49), (88, 57))
+badge((.70,.16,.20), 0, 3)                                  # car dealer: a car behind glass
+c.set_line_width(5); rr(30, 30, 68, 44, 3); c.stroke(); shape((38, 66), (38, 57), (49, 54), (56, 44), (74, 44), (81, 54), (91, 57), (91, 66)); c.set_source_rgb(.70,.16,.20); [(c.arc(x, 66, 5, 0, 7), c.fill()) for x in (51, 78)]; c.set_source_rgb(*WHITE); c.rectangle(28, 80, 72, 6); c.fill()
 srf.write_to_png(sys.argv[1]+'/rigit_ui_icons.png')

@@ -7,7 +7,7 @@ import math
 
 def make(M):
     """M = the model module, for its Soup, its colours and its body lines"""
-    Soup, V, PA, PB, CH, BK, ST, FR, IN, LM, WH, GL = M.Soup, M.V, M.PA, M.PB, M.CH, M.BK, M.ST, M.FR, M.IN, M.LM, M.WH, 'glass'
+    Soup, V, PA, PB, CH, BK, ST, FR, IN, LM, WH, GL = M.Soup, M.V, M.PA, M.PB, M.CH, M.BK, M.ST, M.FR, M.IN, M.LM, M.WH, 'glass'; WD = M.WD
     lerp = M.lerp
 
     def cushion(s, x, y, w, z, m=PA):
@@ -31,7 +31,16 @@ def make(M):
             s.add([(x+.05,a,z+k-.0007),(x+.44,a,z+k-.0202),(x+.44,b,z+k-.0202),(x+.05,b,z+k-.0007)], [(0,3,2,1)], m)
             P = [(x+.46-k,z+.05),(x+.46-k+.19*.86,z-.04+.86*h)]; dx = .19*((z+.05-(z-.04))/h)
             s.add([(P[0][0]+dx,a,P[0][1]),(P[1][0],a,P[1][1]),(P[1][0],b,P[1][1]),(P[0][0]+dx,b,P[0][1])], [(0,3,2,1)], m)
-        if cloth:                                        # wide soft panels between vinyl bolsters
+        if cloth == 'leather':                           # narrow pleats, sewn; bolsters at the edges
+            for e in ((y-w/2, y+w/2) if w < .8 else (y-w/2, y, y+w/2)):
+                d = .045 if e < y-.01 else -.045 if e > y+.01 else 0.; g = .040 if d else .030
+                s.prism([(x+.02,z-.04),(x+.05,z+.030),(x+.30,z+.026),(x+.46,z-.010),(x+.46,z-.06)], e+d-g, e+d+g, PA)
+                s.prism([(x+.46+a+u*.19,z-.04+u*h) for a, u in ((0,.10),(-.034,.16),(-.034,.72),(0,.88),(.05,.88),(.05,.10))], e+d-g, e+d+g, PA)
+            m = 1 if w < .8 else 2; c = w/m
+            for i in range(m):
+                a0, b0 = y-w/2+i*c+.090, y-w/2+(i+1)*c-.090 if m == 1 else y-w/2+(i+1)*c-(.090 if i else .035); a0 -= .055 if i else 0; n = max(5, round((b0-a0)/.058)); q_ = (b0-a0)/n
+                for j in range(n): top(a0+j*q_+.004, a0+(j+1)*q_-.004, PB)
+        elif cloth:                                      # wide soft panels between vinyl bolsters
             n = max(1, round(w/.60)); c = w/n
             for i in range(n): a = y-w/2+i*c; top(a+.07, a+c-.07, PB)
         else:                                            # pleats
@@ -51,14 +60,14 @@ def make(M):
         for y in (-.40, .40):
             seat(s, 1.33, y, .53, .805, .53, cloth, (y,), 4); legs(s, 1.33, y, .53, .47, .635)
             for d in (-.265, .265): s.prism([(1.42,.80),(1.44,.835),(1.70,.825),(1.80,.79)], y+d-.028, y+d+.028, PA)       # bolsters
-        s.prism([(1.47,.47),(1.47,.70),(1.51,.735),(1.88,.735),(1.90,.70),(1.90,.47)], -.095, .095, BK); s.box((1.64,-.085,.735), (1.87,.085,.765), PA)      # console with an armrest lid
+        s.prism([(1.47,.47),(1.47,.70),(1.51,.735),(1.88,.735),(1.90,.70),(1.90,.47)], -.095, .095, BK); s.box((1.64,-.085,.735), (1.87,.085,.765), PA); s.box((1.475,-.097,.690), (1.885,.097,.700), WD) if cloth == 'leather' else None      # console with an armrest lid
         for q in (1.53, 1.60): s.tube([(q,0,.730),(q,0,.741)], .030, 8, ST)                                                          # cup holders
         s.to(p)
-    front_bench('seat', False); front_bench('seat_cloth', True); buckets('seat_bucket', False); buckets('seat_bucket_cloth', True)
+    front_bench('seat', False); front_bench('seat_cloth', True); buckets('seat_bucket', False); buckets('seat_bucket_cloth', True); buckets('seat_leather', 'leather')
     # ---- second row, as wide as the cab
     def rear(p, cloth):
         s = Soup(); seat(s, 2.32, 0, 1.56, .805, cloth=cloth, rests=(-.40,.40) if cloth else ()); legs(s, 2.32, 0, 1.56, .47, .635); s.to(p)
-    rear('rear_bench', False); rear('rear_bench_cloth', True)
+    rear('rear_bench', False); rear('rear_bench_cloth', True); rear('rear_bench_leather', 'leather')
     s = Soup()
     for y in (-.42, .42):
         seat(s, 2.32, y, .50, .805, .53, True, (y,)); legs(s, 2.32, y, .50, .47, .635)

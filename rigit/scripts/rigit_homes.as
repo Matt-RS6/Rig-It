@@ -5,7 +5,7 @@
 class Place
 {
     int room = -1;                  // its rooms: engine, gameplay/Interiors; what stands in them: rigit_furn.as
-    int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false, guest = false, went = false; vector3 wasAt; float wasYaw = 0.f;
+    int kind = 0; vector3 at; float yaw = 0.f; string town, id; int price = 0; bool mine = false, light = true, open = false, built = false, near_ = false, inOn = false, inPut = false, annex = false, pub = false, guest = false, went = false; string by; vector3 wasAt; float wasYaw = 0.f;
     float swing = 0.f; array<float> up = {0.f, 0.f}, upTo = {0.f, 0.f}; array<Ogre::SceneNode@> pan, leaf; array<string> store;
     vector3 p(float x, float z, float h = 0.f) { float a = yaw * 0.0174533f; return vector3(at.x + x * cos(a) + z * sin(a), at.y + h, at.z - x * sin(a) + z * cos(a)); }
     vector3 p(vector3 q, float h = 0.f) { return p(q.x, q.z, h); }
@@ -202,7 +202,7 @@ void offerHomes()
         }
     }
 }
-string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, a cot, bench, shelf, cabinet, parts computer" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors, racks for a hundred parts, parts computer" : "A hall right behind the garage, with its own driveway"; }
+string aboutHome(int kind) { return kind == HK_COTTAGE ? "Living room, bedroom, kitchen, bath, one-car garage" : kind == HK_HOUSE ? "Two floors, four bedrooms, two baths, two-car garage" : kind == HK_GARAGE ? "Room for one truck, a cot, bench, shelf, cabinet, parts computer" : kind == HK_FLATS ? "Living room, bedroom, kitchen, bath. No garage" : kind == HK_WAREHOUSE ? "Two big doors with a lift behind each, racks for a hundred parts, parts computer" : "A hall right behind the garage, with its own driveway and a lift"; }
 bool homeAction(string id)
 {
     if (id.findFirst("home:") != 0) return false; array<string>@ f = id.split(":"); Place@ a = homes[parseInt(f[1])]; string w = f[2];
@@ -225,22 +225,27 @@ Place@ counterOf = null;
 void openCounter(Place@ a)
 {
     @counterOf = a; newTill(upper(HK_NAME[a.kind]), "Cash only. They buy used parts too: carry them to the counter.");
-    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand") tillAdd(SUPPLY[i], kindOf(SUPPLY[i]) >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), kindCost(SUPPLY[i]));
+    for (uint i = 0; i < SUPPLY.length(); i++) if (SUPPLY[i] != "engine_stand" && SUPPLY[i] != MYHOIST && SUPPLY[i] != PULLER && SUPPLY[i] != CRADLE && SUPPLY[i] != POSTLIFT) tillAdd(SUPPLY[i], kindOf(SUPPLY[i]) >= 0 ? kindTitle(SUPPLY[i]) : kindName(SUPPLY[i]), kindCost(SUPPLY[i]));
+    tillAdd("oil_filter", kindTitle("oil_filter"), kindCost("oil_filter")); tillAdd("air_filter", kindTitle("air_filter"), kindCost("air_filter"));
     for (uint i = 0; i < GEAR.length(); i++) tillAdd(GEAR[i], GEAR_NAME[i], GEAR_COST[i]); tillAdd("pack_trail", PACK_NAME[1], PACK_COST[1]); openScreen(SCR_TILL);
 }
 void buyHome(Place@ a)
 {
     if (a.room >= 0 && furnWant < 0) { @buyPlace = a; askFurnished(a.name(), a.price); return; } float cost = floor(a.price * (furnWant == 1 ? 1.f + FURNISHED : 1.f) + 0.5f);
     if (money < cost) { bad("That's " + cash(cost) + ". You have " + cash(money)); return; }
-    money -= cost; a.mine = true; play("cash"); saveSoon(); if (a.room >= 0) lotNest(a, furnWant == 1); buildHome(a); furnish(a); showHome(a); plP.resize(0); good(a.annex ? "Those boards come right off. The hall behind them is yours" : "It's yours. The " + a.name() + ", keys and all");
+    if (coopGuest) { askToBuy("home", a.id, furnWant == 1, cost); return; }
+    money -= cost; play("cash"); homeSold(a, furnWant == 1, mySelf()); saveSoon(); good(boughtHome(a));
 }
+string boughtHome(Place@ a) { return a.annex ? "Those boards come right off. The hall behind them is yours" : "It's yours. The " + a.name() + ", keys and all"; }
+/// It has an owner now. by: whose it is in co-op, "" for the host
+void homeSold(Place@ a, bool furnished, string by) { a.mine = true; a.by = by; if (a.room >= 0) lotNest(a, furnished); buildHome(a); furnish(a); showHome(a); plP.resize(0); }
 
 // ---------------------------------------------------------------- saved by town and kind: the lots may move when the map changes
 void saveHomes(LocalStorageClass@ d)
 {
     int n = 0; for (uint i = 0; i < homes.length(); i++) if (homes[i].mine)
     {
-        Place@ a = homes[i]; string k = "home" + n; n++; d.setString(k + "id", a.id); d.setVector3(k + "at", a.at); d.setFloat(k + "yaw", a.yaw); d.setInt(k + "price", a.price); d.setBool(k + "light", a.light); d.setBool(k + "up0", a.upTo[0] > 0.5f); d.setBool(k + "up1", a.upTo[1] > 0.5f); d.setInt(k + "stored", a.store.length());
+        Place@ a = homes[i]; string k = "home" + n; n++; d.setString(k + "id", a.id); d.setVector3(k + "at", a.at); d.setFloat(k + "yaw", a.yaw); d.setInt(k + "price", a.price); d.setString(k + "by", a.by == "" ? "-" : a.by); d.setBool(k + "light", a.light); d.setBool(k + "up0", a.upTo[0] > 0.5f); d.setBool(k + "up1", a.upTo[1] > 0.5f); d.setInt(k + "stored", a.store.length());
         for (uint j = 0; j < a.store.length(); j++) d.setString(k + "store" + j, a.store[j]);
     }
     d.setInt("homes", n);
@@ -260,7 +265,7 @@ void loadHomes(LocalStorageClass@ d)
         for (uint j = 0; j < homes.length(); j++) if (homes[j].id == id) @a = homes[j];
         if (@a == null) { money += d.getInt(k + "price"); game.log("[RigIt] " + id + " is no longer there, its price is paid back"); continue; }
         int o = OLD_LOT.find(was); if (o < 0 && id.findFirst("Ashburn/") == 0) o = OLD_LOT.find("Harbor City/" + id.substr(8)); bool said = d.exists(k + "at") && !playedOld; a.went = said || o >= 0; if (said) { a.wasAt = d.getVector3(k + "at"); a.wasYaw = d.getFloat(k + "yaw"); } else if (o >= 0) { a.wasAt = OLD_LOT_AT[o]; a.wasYaw = OLD_LOT_YAW[o]; } if (a.went && !otherWorld && flat(a.wasAt, a.at) < 0.5f && abs(a.wasYaw - a.yaw) < 0.5f && abs(a.wasAt.y - a.at.y) < 0.2f) a.went = false;
-        a.mine = true; a.light = d.getBool(k + "light"); a.up[0] = a.upTo[0] = d.getBool(k + "up0") ? 1.f : 0.f; a.up[1] = a.upTo[1] = d.getBool(k + "up1") ? 1.f : 0.f; int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j));
+        a.mine = true; a.by = d.exists(k + "by") && d.getString(k + "by") != "-" ? d.getString(k + "by") : ""; a.light = d.getBool(k + "light"); a.up[0] = a.upTo[0] = d.getBool(k + "up0") ? 1.f : 0.f; a.up[1] = a.upTo[1] = d.getBool(k + "up1") ? 1.f : 0.f; int m = d.getInt(k + "stored"); for (int j = 0; j < m && j < STORE_N; j++) a.store.insertLast(d.getString(k + "store" + j));
         buildHome(a); furnish(a);                                                    // at once: things may be lying on its shelves
     }
 }

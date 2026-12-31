@@ -106,6 +106,7 @@ float Traffic::Lanes(Car& c, int index, float dt, float free, float gap, float l
         else if (w.back_v > v + 0.5f && rem < 120.f) out = std::min(out, -0.8f);                                                         // let him go by
         return out;
     }
+    if (c.visit) { c.want = 0; return out; }                              // he knows where he is going
     if (c.changing || c.passing || c.shift_to != 0.f) return out; if (l.side[0] < 0 && l.side[1] < 0) { c.want = 0; return out; }
     if (c.think_t > 0.f) return out; c.think_t = 0.3f + 0.02f * (index % 7); if (l.cls == 2 && (q.length - c.s < 55.f || v < 4.f)) { c.want = 0; return out; } if (v < 1.5f) return out;
     const float now = std::min(out, gap < 1e3f ? Follow(v, free, gap, lead) : Follow(v, free, 1e4f, 0.f)); View w;
@@ -133,7 +134,7 @@ float Traffic::Overtake(Car& c, int index, float dt, float free, float gap, floa
     const float v = c.v, fast = std::min(free * 1.12f + 1.5f, 34.f); const Piece& q = c.way[c.at]; const bool country = q.lane >= 0 && m_lanes[q.lane].cls == 1;
     if (!c.passing)
     {
-        if (!country || c.style == 0 || !who || lead < 1.5f || lead > free - 2.2f || gap > v * 2.f + 12.f || c.shift_to != 0.f || c.changing) { c.stuck_t = std::max(0.f, c.stuck_t - 2.f * dt); return 10.f; }
+        if (!country || c.visit || c.style == 0 || !who || lead < 1.5f || lead > free - 2.2f || gap > v * 2.f + 12.f || c.shift_to != 0.f || c.changing) { c.stuck_t = std::max(0.f, c.stuck_t - 2.f * dt); return 10.f; }
         c.stuck_t += dt; if (c.stuck_t < (c.style == 2 ? 1.5f : 5.f) || c.think_t > 0.f) return 10.f; c.think_t = 0.4f;
         const float faster = std::max(2.5f, fast - lead), t = (gap + 2.f * who->half_length + 2.f * c.len + 14.f) / faster + 1.2f, need = fast * t; if (need > 430.f) return 10.f;
         bool dashed = false; std::vector<float> const& o_ = m_lanes[q.lane].over; for (size_t i = 0; i + 1 < o_.size(); i += 2) if (o_[i] <= c.s && c.s + need * 0.75f <= o_[i + 1]) dashed = true; if (!dashed) return 10.f;

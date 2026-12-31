@@ -53,6 +53,7 @@
 #include "FlexMeshWheel.h"
 #include "FlexObj.h"
 #include "GameContext.h"
+#include "GameScript.h"
 #include "GfxActor.h"
 #include "GfxScene.h"
 #include "Console.h"
@@ -505,6 +506,8 @@ void ActorSpawner::FinalizeRig()
                 diff->di_idx_2 = m_actor->m_proped_wheel_pairs[i - 0];
 
                 diff->AddDifferentialType(VISCOUS_DIFF);
+                const std::string& hub = m_actor->ar_nodes_name[m_actor->ar_wheels[diff->di_idx_1].wh_axis_node_0->pos]; if (hub.compare(0, 3, "hR_") == 0 || hub.compare(0, 3, "hL_") == 0) diff->di_damp = 140.f; // Rig It: it steers
+                if (hub.compare(0, 4, "ax_R") == 0 || hub.compare(0, 4, "ax_L") == 0) if (m_actor->ar_wheels[diff->di_idx_1].wh_radius < 0.34f) diff->di_damp = 400.f; // Rig It: small light wheels, the usual stiffness shakes them to pieces
 
                 m_actor->m_wheel_diffs[m_actor->m_num_wheel_diffs] = diff;
                 m_actor->m_num_wheel_diffs++;
@@ -533,7 +536,10 @@ void ActorSpawner::FinalizeRig()
             if (m_actor->m_has_axles_section)
                 diff->AddDifferentialType(LOCKED_DIFF);
             else
+            {
                 diff->AddDifferentialType(VISCOUS_DIFF);
+                diff->di_damp = 1500.f; // Rig It: a coupling that gives, so it doesn't bind in a turn
+            }
 
             m_actor->m_axle_diffs[m_actor->m_num_axle_diffs] = diff;
             m_actor->m_num_axle_diffs++;
@@ -2415,6 +2421,8 @@ void ActorSpawner::AddBaseFlare(RigDef::FlareBase & def)
         flare.light->setType(Ogre::Light::LT_SPOTLIGHT);
         flare.light->setSpotlightRange( Ogre::Degree(35), Ogre::Degree(45) );
         flare.light->setCastShadows(false);
+        // Rig It: things in the world take only a few lights at once, and every tap on the brakes put two more on them. So those light what is close by and small, and only the headlights reach walls. Neither lights a road, see GameScript.h
+        const bool ahead = flare.fl_type == FlareType::HEADLIGHT || flare.fl_type == FlareType::HIGH_BEAM || flare.fl_type == FlareType::FOG_LIGHT; flare.light->setLightMask(ahead ? ~GameScript::ROAD_LIGHT_MASK : GameScript::LAMP_LIGHT_MASK);
     }
     m_actor->ar_flares.push_back(flare);
 }

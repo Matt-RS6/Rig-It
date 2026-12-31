@@ -4,25 +4,30 @@
 int S_LIFT = -1; array<int> S_FLARE;                    // by corner, CORNER order
 const float TYRE_R = 0.39f;
 bool isVan(string k) { return k.findFirst("cab_van") == 0; }
-bool closedBody(string k) { return isSuv(k) || isVan(k); }
-string bodyWord(string k) { return isVan(k) ? "van body" : "SUV body"; }
+bool closedBody(string k) { return isSuv(k) || isVan(k) || (kumoBody(k) && !isUte(k)); }
+const float KUMO_R = 0.317f; bool kumoWheel(string k) { return k == "wheel_k" || k == "wheel_ka"; }
+string bodyWord(string k) { return kumoBody(k) ? "car" : isVan(k) ? "van body" : "SUV body"; }
 bool isWheel(string k) { return k == "wheel" || k.findFirst("wheel_") == 0; }
-float wheelR(string k) { return k == "wheel_33" ? 0.419f : k == "wheel_35" ? 0.4445f : TYRE_R; }
+float wheelR(string k) { return k == "wheel_33" ? 0.419f : k == "wheel_35" ? 0.4445f : kumoWheel(k) ? KUMO_R : TYRE_R; }
 bool wideWheel(string k) { return k == "wheel_wide" || k == "wheel_35"; }
 bool stepBed(string k) { return k.findFirst("bed_step") == 0; }
 /// Metres a lift kit puts between frame and axles
 float liftOf(string k) { return isLiftKit(k) ? units(k) * 0.0254f : 0.f; }
 bool isLiftKit(string k) { return k.findFirst("lift_") == 0; }
 
+/// Exhaust stacks come up where a shell or a camper would stand
+bool inTheStacks(Rig@ r, string k) { return !isKumo(r) && ((k == "exhaust_k" && (r.kind[slotOf("topper")] == "shell" || r.kind[slotOf("topper")] == "camper")) || ((k == "shell" || k == "camper") && r.kind[slotOf("exhaust")] == "exhaust_k")); }
 /// Does this part go with the cab and bed that are on? Most parts don't care
 bool suits(Rig@ r, string k)
 {
-    int i = kindOf(k); if (i < 0 || KD_NEEDS[i] == "") return true;
+    int i = kindOf(k); if (!ofMake(r, i) || inTheStacks(r, k)) return false; if (i < 0 || KD_NEEDS[i] == "") return true;
     array<string>@ a = KD_NEEDS[i].split(" "); return a.find(r.kind[S_CAB]) >= 0 || a.find(r.kind[S_BED]) >= 0;
 }
 string needText(Rig@ r, string k)
 {
-    string cab = r.kind[S_CAB], bed = r.kind[S_BED];
+    string cab = r.kind[S_CAB], bed = r.kind[S_BED]; if (!ofMake(r, kindOf(k))) return kumoPart(k) ? "it is made for a Kumo" : "it is made for a U1500"; if (isKumo(r)) return "it goes on another Kumo body";
+    if (inTheStacks(r, k)) return k == "exhaust_k" ? "the stacks would come up inside the " + (r.kind[slotOf("topper")] == "shell" ? "shell" : "camper") : "the exhaust stacks are in the way";
+    if (k == "camper") return bed == "" ? "needs the bed first" : "it takes a long or extra long bed"; if (kindOf(k) >= 0 && KD_FIT[kindOf(k)].find(slotOf("topper")) >= 0 || k == "exhaust_k") return bed == "" && !closedBody(cab) ? "needs the bed first" : "it takes a regular bed, not a step side or a flatbed";
     if (k.findFirst("door_") == 0 && k.findFirst("_van") >= 0) return "it only fits a van body";
     if (k.findFirst("door_R") == 0) return "only crew cabs and four-door SUVs have rear doors";
     if (k.findFirst("door_") == 0) return "a van body takes taller doors";
@@ -33,13 +38,13 @@ string needText(Rig@ r, string k)
 /// Is there anything over this wheel that a wide one would stick out from?
 bool coversWide(Rig@ r, int c)
 {
-    if (r.has(S_FLARE[c])) return true;
+    if (isKumo(r) || r.has(S_FLARE[c])) return true;
     if (c < 2) return !r.has(slotOf(c == 0 ? "fender_R" : "fender_L"));
     string b = r.kind[S_BED]; return !closedBody(r.kind[S_CAB]) && (b == "" || stepBed(b) || b == "bed_flat" || b == "bed_fifth");
 }
 /// Any wheel goes on any truck. This is what comes with it: "" if nothing
 float liftFor(string k) { return k == "wheel_33" ? 0.05f : k == "wheel_35" ? 0.10f : 0.f; }
-bool rubs(Rig@ r, string k) { return liftOf(r.kind[S_LIFT]) < liftFor(k); }
+bool rubs(Rig@ r, string k) { return !isKumo(r) && liftOf(r.kind[S_LIFT]) < liftFor(k); }
 string wheelCatch(Rig@ r, int c, string k)
 {
     bool bare = wideWheel(k) && !coversWide(r, c); if (rubs(r, k)) return "It rubs on hard bumps without a " + (k == "wheel_33" ? "2" : "4") + "-inch lift" + (bare ? ", and it sticks out" : "");
@@ -67,7 +72,7 @@ void rubTires(Rig@ r, BeamClass@ t, float km, float speed)
 /// More reasons why a part can't come off, "" if none
 string bodyOff(Rig@ r, BeamClass@ t, int s)
 {
-    if (s == S_CAB && closedBody(r.kind[s]))
+    if (s == S_CAB && !isKumo(r) && closedBody(r.kind[s]))
     {
         if (r.has(S_FLARE[2]) || r.has(S_FLARE[3])) return "take the rear flares off";
         if (loadCount(t) > 0) return "empty it";
@@ -77,9 +82,9 @@ string bodyOff(Rig@ r, BeamClass@ t, int s)
 /// And why this one can't go on
 string bodyOn(Rig@ r, int s, string k)
 {
-    if (s == S_BED && closedBody(r.kind[S_CAB])) return "the " + bodyWord(r.kind[S_CAB]) + " takes the whole frame, take it off to fit a bed";
+    if (!ofMake(r, kindOf(k))) return needText(r, k); if (s == S_BED && closedBody(r.kind[S_CAB])) return "the " + bodyWord(r.kind[S_CAB]) + " takes the whole frame, take it off to fit a bed";
     if (!suits(r, k)) return needText(r, k);
-    if (s == S_CAB || s == S_BED)
+    if (!isKumo(r) && (s == S_CAB || s == S_BED))
     {
         string cab = s == S_CAB ? k : r.kind[S_CAB], b = s == S_BED ? k : r.kind[S_BED]; int u = units(cab) + units(b);
         if (closedBody(cab)) { if (b != "") return "it takes the whole frame, take the bed off first"; if (u != r.frame) return "this body only fits the " + lower(FRAME_TITLE[u]) + " frame"; }
@@ -90,6 +95,7 @@ string bodyOn(Rig@ r, int s, string k)
 /// Does this truck have the place at all? An SUV or van body is one part: no bed, no tailgate
 bool hasPlace(Rig@ r, int s)
 {
+    if (!motorHas(r, s)) return r.has(s); if (isKumo(r)) { if (!KU_HAS[s]) return false; if (behindSeat(s)) return roomFor(r.kind[S_CAB], s).length() > 0; string id = SL_ID[s], b = r.kind[S_CAB]; return !((id.findFirst("door_R") == 0 && !fourDoors(b)) || (id.findFirst("panel_R") == 0 && isUte(b))); }
     if (s == S_BED) return !closedBody(r.kind[S_CAB]);
     if (s == S_TAILGATE && !r.has(S_BED)) return !closedBody(r.kind[S_CAB]);
     if (behindSeat(s)) return roomFor(r.kind[S_CAB], s).length() > 0;

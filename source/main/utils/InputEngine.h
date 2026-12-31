@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "Gamepad.h"
 #include "Application.h"
 #include "ForceFeedback.h"
 
@@ -471,6 +472,8 @@ public:
     /// @{
     void                SetKeyboardListener(OIS::KeyListener* obj);
     OIS::Keyboard*      GetOisKeyboard() { return mKeyboard; }
+    OIS::Mouse*         GetOisMouse() { return mMouse; }
+    Gamepad&            GetGamepad() { return m_gamepad; }     //!< Rig It
     void                SetMouseListener(OIS::MouseListener* obj);
     void                SetJoystickListener(OIS::JoyStickListener* obj);
     void                destroy();
@@ -573,6 +576,7 @@ protected:
 
     //OIS Input devices
     OIS::InputManager* mInputManager;
+    Gamepad m_gamepad;             //!< Rig It
     OIS::Mouse* mMouse;
     OIS::Keyboard* mKeyboard;
     OIS::JoyStick* mJoy[MAX_JOYSTICKS];

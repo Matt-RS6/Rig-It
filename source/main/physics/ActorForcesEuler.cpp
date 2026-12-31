@@ -53,7 +53,7 @@ void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
         for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) body++;
         if (body > 0) for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) ar_nodes[i].Forces += m_push / (float)body;
     }
-    this->rigitPropForces(); // Rig It
+    this->rigitPropForces(); this->rigitSwayForces(); // Rig It
     this->GuardSuspension(); // Rig It
     this->UpdateBoundingBoxes();
     this->CalcEventBoxes();
@@ -92,6 +92,7 @@ void Actor::GuardSuspension()
                 for (int n : { in, out, low, up }) { bool had = false; for (auto const& q : g.hold) had = had || q.first == n; if (!had) g.hold.push_back({ n, rest(n) }); }
                 g.pairs.push_back({ in, out, rest(out) - rest(in) }); g.pairs.push_back({ low, up, rest(up) - rest(low) });
             }
+            if (id("ax_LP") >= 0) { g.reach = 0.25f; g.turn = 0.66f; }                    // the Kumo: shorter arms, less travel than the truck
             if (!g.hold.empty()) { m_guards.push_back(g); m_guard_state = 1; }
         }
     }
@@ -101,13 +102,13 @@ void Actor::GuardSuspension()
         Vector3 o, x, y, z, v = Vector3::ZERO, back = Vector3::ZERO; for (int k = 0; k < 4; k++) v += ar_nodes[g.frame[k]].Velocity * 0.25f; this->GuardFrame(g, nullptr, o, x, y, z);
         for (auto const& h : g.hold)
         {
-            node_t& n = ar_nodes[h.first]; const Vector3 off = n.RelPosition - (o + x * h.second.x + y * h.second.y + z * h.second.z); const float d2 = off.squaredLength(); if (d2 < GUARD_REACH * GUARD_REACH) continue;
-            const float d = std::sqrt(d2); const Vector3 dir = off / d; const Vector3 f = dir * -Math::Clamp((d - GUARD_REACH) * 4.0e5f + (n.Velocity - v).dotProduct(dir) * 1500.f, 0.f, 60000.f); n.Forces += f; back -= f;
+            node_t& n = ar_nodes[h.first]; const Vector3 off = n.RelPosition - (o + x * h.second.x + y * h.second.y + z * h.second.z); const float d2 = off.squaredLength(); if (d2 < g.reach * g.reach) continue;
+            const float d = std::sqrt(d2); const Vector3 dir = off / d; const Vector3 f = dir * -Math::Clamp((d - g.reach) * 4.0e5f + (n.Velocity - v).dotProduct(dir) * 1500.f, 0.f, 60000.f); n.Forces += f; back -= f;
         }
         for (auto const& p : g.pairs)
         {
-            node_t &a = ar_nodes[p.a], &b = ar_nodes[p.b]; const float len = p.rest.length(); const Vector3 dir = (x * p.rest.x + y * p.rest.y + z * p.rest.z) / len; const float c = (b.RelPosition - a.RelPosition).dotProduct(dir) / len; if (c > 0.58f) continue;
-            const Vector3 f = dir * Math::Clamp((0.58f - c) * len * 5.0e5f - (b.Velocity - a.Velocity).dotProduct(dir) * 900.f, 0.f, 40000.f); b.Forces += f; a.Forces -= f;
+            node_t &a = ar_nodes[p.a], &b = ar_nodes[p.b]; const float len = p.rest.length(); const Vector3 dir = (x * p.rest.x + y * p.rest.y + z * p.rest.z) / len; const float c = (b.RelPosition - a.RelPosition).dotProduct(dir) / len; if (c > g.turn) continue;
+            const Vector3 f = dir * Math::Clamp((g.turn - c) * len * 5.0e5f - (b.Velocity - a.Velocity).dotProduct(dir) * 900.f, 0.f, 40000.f); b.Forces += f; a.Forces -= f;
         }
         if (back != Vector3::ZERO) for (int k = 0; k < 4; k++) ar_nodes[g.frame[k]].Forces += back * 0.25f;
     }
@@ -428,7 +429,7 @@ void Actor::CalcWheels(bool doUpdate, int num_steps)
         // to a wheel that is rolling along with the road.
         if (curspeed > 4.f && wheel_slip < 0.12f && ar_wheels[i].wh_num_nodes > 0)
         {
-            const float give = 0.225f * curspeed * curspeed * ar_wheels[i].wh_radius;
+            const float give = (ar_wheels[i].wh_radius < 0.35f ? 0.52f : 0.225f) * curspeed * curspeed * ar_wheels[i].wh_radius;      // a car's small wheels slap more often, and it weighs less: 1550 N at 58 mph where 550 is right
             ar_wheels[i].wh_torque += relspeed > 0.f ? give : -give;
         }
 
@@ -1697,6 +1698,9 @@ void Actor::CalcNodes()
         for (NodeNum_t i = 0; i < ar_num_nodes; i++) body_velocity += ar_nodes[i].Velocity;
         body_velocity /= static_cast<float>(ar_num_nodes);
     }
+    // Rig It: hanging on the pads of a lift it would rock on its own springs for seconds after every part that comes off. Arms and pads take that out of it
+    float calm = 0.f; if (ar_calm_left > 0.f) { calm = std::min(0.5f, ar_calm * PHYSICS_DT); ar_calm_left -= PHYSICS_DT; }
+    Vector3 calm_velocity = Vector3::ZERO; if (calm > 0.f) { float m = 0.f; for (NodeNum_t i = 0; i < ar_num_nodes; i++) { calm_velocity += ar_nodes[i].Velocity * ar_nodes[i].mass; m += ar_nodes[i].mass; } calm_velocity /= std::max(1.f, m); }   // by weight, or it would push
     const Vector3 ground_drag = -body_velocity * (0.80f * body_velocity.length() / std::max(1.f, ar_total_mass));
     for (NodeNum_t i = 0; i < ar_num_nodes; i++)
     {
@@ -1727,6 +1731,7 @@ void Actor::CalcNodes()
         if (!ar_nodes[i].nd_immovable)
         {
             ar_nodes[i].Velocity += ar_nodes[i].Forces / ar_nodes[i].mass * PHYSICS_DT;
+            if (calm > 0.f) ar_nodes[i].Velocity -= (ar_nodes[i].Velocity - calm_velocity) * calm;
             ar_nodes[i].RelPosition += ar_nodes[i].Velocity * PHYSICS_DT;
             ar_nodes[i].AbsPosition = ar_origin;
             ar_nodes[i].AbsPosition += ar_nodes[i].RelPosition;

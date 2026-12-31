@@ -18,6 +18,7 @@
     along with Rigs of Rods. If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include "GameScript.h"
 #include "ProceduralRoad.h"
 
 #include "Actor.h"
@@ -139,7 +140,7 @@ static int MakeRoadPiece(String const& name, RoadTile& t, SceneNode* parent, boo
     const AxisAlignedBox local(box.getMinimum() - mid_, box.getMaximum() - mid_); mesh->_setBounds(local, false); mesh->_setBoundingSphereRadius(local.getHalfSize().length());
     if (lod) { mesh->_setLodInfo(2); MeshLodUsage usage; usage.userValue = ROAD_FAR; usage.value = mesh->getLodStrategy()->transformUserValue(ROAD_FAR); usage.edgeData = nullptr; mesh->_setLodUsage(1, usage); mesh->_setSubMeshLodFaceList(0, 1, RoadIndex(t.far_, t.corners.size())); }
     mesh->load();
-    Entity* e = App::GetGfxScene()->GetSceneManager()->createEntity(name, mesh); e->setCastShadows(lod && t.bridge); SceneNode* node = parent->createChildSceneNode(); node->setPosition(mid_); node->attachObject(e); s_pieces.push_back({ e, node, mesh });
+    Entity* e = App::GetGfxScene()->GetSceneManager()->createEntity(name, mesh); e->setLightMask(GameScript::ROAD_LIGHT_MASK); e->setCastShadows(lod && t.bridge); SceneNode* node = parent->createChildSceneNode(); node->setPosition(mid_); node->attachObject(e); s_pieces.push_back({ e, node, mesh });
     return (int)s_pieces.size() - 1;
 }
 
@@ -221,7 +222,7 @@ void ProceduralRoad::finish(Ogre::SceneNode* groupingSceneNode)
     createMesh();
     String entity_name = String("RoadSystem_Instance-").append(StringConverter::toString(mid));
     String mesh_name = String("RoadSystem-").append(StringConverter::toString(mid));
-    Entity* ec = App::GetGfxScene()->GetSceneManager()->createEntity(entity_name, mesh_name);
+    Entity* ec = App::GetGfxScene()->GetSceneManager()->createEntity(entity_name, mesh_name); ec->setLightMask(GameScript::ROAD_LIGHT_MASK);
     snode = groupingSceneNode->createChildSceneNode();
     snode->attachObject(ec);
 

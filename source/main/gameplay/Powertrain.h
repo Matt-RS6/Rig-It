@@ -89,6 +89,7 @@ public:
     float engine_torque = 0.f;  //!< combustion
     float mixture = 0.f;        //!< throttle including the idle governor
     float boost = 0.f;          //!< turbo, 0..1
+    float launch_rpm = 0.f;     //!< two-step: standing with the pedal down it is held here, 0 = none
     bool  fuel_cut = false;     //!< the rev limiter is holding it back right now
     float glow = 0.f;           //!< diesel: glow plugs, 0 = cold, 1 = hot
     float idle_now = 700.f;     //!< what the idle governor is holding, rpm

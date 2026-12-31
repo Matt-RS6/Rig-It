@@ -18,15 +18,15 @@ bool isDoor(int p) { return p >= PN_DOOR && p < PN_DOOR + 4; }
 bool backDoor(int p) { return p == PN_BL || p == PN_BR; }
 /// A van's right side door runs on a rail instead of a hinge
 bool slides(Rig@ r, int p) { return p == PN_SIDE && isVan(r.kind[S_CAB]); }
-string panelName(Rig@ r, int p) { return slides(r, p) ? "side door" : PN_NAME[p]; }
+string panelName(Rig@ r, int p) { if (isKumo(r)) return kumoPanelName(r, p); return slides(r, p) ? "side door" : PN_NAME[p]; }
 vector3 slideBy(float k) { k = ease(k); return vector3(0.98f * clamp((k - 0.12f) / 0.88f, 0.f, 1.f), 0, -0.085f * clamp(k / 0.12f, 0.f, 1.f)); }
 
 /// It is on the vehicle and it stands open
-bool panelOpen(BeamClass@ t, string slot) { int p = panelNo(slot); if (@t == null || p < 0) return false; Rig@ r = rigOf(t); return r.has(PN_SLOT[p]) && r.gap[p] > 0.6f; }
+bool panelOpen(BeamClass@ t, string slot) { int p = panelNo(slot); if (@t == null || p < 0) return false; Rig@ r = rigOf(t); return r.has(pnSlot(r, p)) && r.gap[p] > 0.6f; }
 /// Can cargo and seats go through the back?
-bool backClear(BeamClass@ t) { string c = rigOf(t).kind[S_CAB]; return isSuv(c) ? panelClear(t, "hatch") : isVan(c) && (panelClear(t, "door_BL") || panelClear(t, "door_BR")); }
+bool backClear(BeamClass@ t) { string c = rigOf(t).kind[S_CAB]; return isSuv(c) || (kumoBody(c) && !isUte(c)) ? panelClear(t, "hatch") : isVan(c) && (panelClear(t, "door_BL") || panelClear(t, "door_BR")); }
 /// Open, or not there
-bool panelClear(BeamClass@ t, string slot) { int p = panelNo(slot); if (@t == null || p < 0) return true; return !rigOf(t).has(PN_SLOT[p]) || rigOf(t).gap[p] > 0.6f; }
+bool panelClear(BeamClass@ t, string slot) { int p = panelNo(slot); if (@t == null || p < 0) return true; return !rigOf(t).has(pnSlot(rigOf(t), p)) || rigOf(t).gap[p] > 0.6f; }
 
 // ---------------------------------------------------------------- moving them
 
@@ -36,7 +36,7 @@ float ease(float t) { t = clamp(t, 0.f, 1.f); return t * t * (3.f - 2.f * t); }
 /// Two points on the hinge and the angle, for this vehicle; k = 0 shut .. 1 open
 void hingeOf(Rig@ r, int p, float k, vector3 &out a, vector3 &out b, float &out turn)
 {
-    float e = r.tail(); k = ease(k);
+    float e = r.tail(); k = ease(k); if (isKumo(r)) { kumoHinge(r, p, k, a, turn); b = a + vector3(0, 0, 1.f); return; }
     if (p == PN_HOOD)       { a = vector3(0.55f, 1.150f, -0.5f); turn = -0.93f * k; }
     else if (p == PN_GATE)  { a = vector3(e - 0.030f, 0.695f, -0.5f); turn = -1.5708f * k; }
     else if (p == PN_HATCH) { a = vector3(e - 0.156f, 1.690f, -0.5f); turn = 1.72f * k; }
@@ -47,7 +47,7 @@ void hingeOf(Rig@ r, int p, float k, vector3 &out a, vector3 &out b, float &out 
 /// Where to take hold of it, truck coordinates
 vector3 handleOf(Rig@ r, int p)
 {
-    float e = r.tail(); vector3 a, b; float turn;
+    if (isKumo(r)) return kumoHandle(r, p); float e = r.tail(); vector3 a, b; float turn;
     if (slides(r, p)) return vector3(2.06f, 1.04f, -0.98f) + slideBy(r.gap[p]);
     if (isDoor(p)) { float s = PN_ID[p].substr(6) == "L" ? 1.f : -1.f, x = p < PN_DOOR + 2 ? 1.70f : 2.55f; float w = 1.12f * ease(r.gap[p]), l = p < PN_DOOR + 2 ? 0.90f : 0.70f; return vector3(x - l + l * cos(w), 1.04f, s * (0.95f + l * sin(w))); }
     hingeOf(r, p, r.gap[p], a, b, turn);
@@ -58,7 +58,7 @@ vector3 handleOf(Rig@ r, int p)
 /// The lever on the inside of a door, truck coordinates
 vector3 leverOf(Rig@ r, int p)
 {
-    if (slides(r, p)) return vector3(2.00f, 1.14f, -0.83f) + slideBy(r.gap[p]); float s = PN_ID[p].substr(6) == "L" ? 1.f : -1.f, x = p < PN_DOOR + 2 ? DOOR_X : DOOR_X + 1.155f, w = 1.12f * ease(r.gap[p]), l = 0.48f, n = -0.085f;      // l along the door from its hinge, n into the cab
+    if (isKumo(r)) return kumoLever(r, p); if (slides(r, p)) return vector3(2.00f, 1.14f, -0.83f) + slideBy(r.gap[p]); float s = PN_ID[p].substr(6) == "L" ? 1.f : -1.f, x = p < PN_DOOR + 2 ? DOOR_X : DOOR_X + 1.155f, w = 1.12f * ease(r.gap[p]), l = 0.48f, n = -0.085f;      // l along the door from its hinge, n into the cab
     return vector3(x + l * cos(w) - n * sin(w), 0.947f, s * (0.95f + l * sin(w) + n * cos(w)));
 }
 const float DOOR_X = 0.71f;
@@ -70,17 +70,19 @@ float panelEyed(BeamClass@ t, Rig@ r, int p)
     if (backDoor(p)) return on(h, 0.13f) ? d : -1.f;
     if (p == PN_BED) return on(h, 0.40f) ? d : -1.f;
     if (up) return p == PN_GATE ? hitTruck(t, vector3(e - 0.05f, 0.60f, -0.82f), vector3(e + 0.50f, 0.76f, 0.82f)) : on(h, 0.40f) ? d : -1.f;
+    if (isKumo(r)) { vector3 lo, hi; kumoShut(r, p, lo, hi); return hitTruck(t, lo, hi); }
     if (p == PN_HOOD) return hitTruck(t, vector3(-0.84f, 0.94f, -0.85f), vector3(0.60f, 1.20f, 0.85f));
     return hitTruck(t, vector3(e - (p == PN_HATCH ? 0.22f : 0.07f), 0.66f, -0.82f), vector3(e + 0.05f, p == PN_HATCH ? 1.72f : 1.17f, 0.82f));
 }
 /// Draw it where it is and tell loose items about it
 void placePanel(Rig@ r, BeamClass@ t, int p)
 {
-    if (!r.has(PN_SLOT[p])) return; float k = r.gap[p]; string mesh = "pickup_" + r.kind[PN_SLOT[p]] + ".mesh";
+    int s_ = pnSlot(r, p); if (!r.has(s_)) return; float k = r.gap[p]; string mesh = (isKumo(r) ? slMesh(r, s_) : "pickup_" + r.kind[s_]) + ".mesh";
     if (slides(r, p)) { t.slidePanel(mesh, vector3(2.4f, 1.f, -0.95f), slideBy(k)); return; }
     if (isDoor(p)) { t.swingDoor(PN_ID[p], 1.12f * ease(k)); return; }
     vector3 a, b; float turn; hingeOf(r, p, k, a, b, turn); t.setPanel(mesh, a, b, turn);
-    if (p == PN_GATE)
+    if (p == PN_GATE && isKumo(r)) { t.muteCabs("cb_E0R cb_E0L cb_E1L cb_E1R", k > 0.02f); if (k <= 0.02f) t.removeWall("gate"); else t.setWall("gate", turnZ(vector3(3.74f, 0.58f, -0.62f), a, turn), turnZ(vector3(3.74f, 0.58f, 0.62f), a, turn), turnZ(vector3(3.74f, 0.98f, 0.62f), a, turn), turnZ(vector3(3.74f, 0.98f, -0.62f), a, turn), k > 0.9f); }
+    else if (p == PN_GATE)
     {
         string n = "bd_" + (r.kind[S_BED].findFirst("xlong") >= 0 ? 3 : 2); t.muteCabs(n + "0R " + n + "0L " + n + "1L " + n + "1R", k > 0.02f);
         if (k <= 0.02f) { t.removeWall("gate"); return; }
@@ -100,6 +102,7 @@ void placePanel(Rig@ r, BeamClass@ t, int p)
 /// The back of a closed body: solid while everything is shut; else each half that is still shut holds on its own
 void openBack(Rig@ r, BeamClass@ t)
 {
+    if (isKumo(r)) { if (!isUte(r.kind[S_CAB])) t.muteCabs("cb_E0R cb_E0L cb_E1L cb_E1R cb_R1R cb_R1L cb_TRR cb_TRL", !r.has(S_TRUNK) || r.gap[PN_HATCH] > 0.02f); return; }
     bool van = isVan(r.kind[S_CAB]); if (!van && !isSuv(r.kind[S_CAB])) return; bool any_ = !van && (!r.has(S_HATCH) || r.gap[PN_HATCH] > 0.02f);
     for (int p = PN_BL; van && p <= PN_BR; p++) if (!r.has(PN_SLOT[p]) || r.gap[p] > 0.02f) any_ = true;
     t.muteCabs("cb_R0R cb_R0L cb_R1L cb_R1R cb_TRL cb_TRR", any_); float x = r.tail() - 0.04f;
@@ -112,7 +115,7 @@ void openBack(Rig@ r, BeamClass@ t)
 void applyPanels(Rig@ r, BeamClass@ t)
 {
     if (!hasFrame(t)) return; t.removeWall("");
-    for (int p = 0; p < PN_N; p++) { if (!r.has(PN_SLOT[p])) r.gap[p] = r.gapTo[p] = 0.f; else if (r.gap[p] > 0.f || p == PN_BED) placePanel(r, t, p); }
+    for (int p = 0; p < PN_N; p++) { if (!r.has(pnSlot(r, p))) r.gap[p] = r.gapTo[p] = 0.f; else if (r.gap[p] > 0.f || p == PN_BED) placePanel(r, t, p); }
     openBack(r, t); holdWalls(r, t);
 }
 string panelSound(Rig@ r, int p, bool shut) { return slides(r, p) ? (shut ? "slide_shut" : "slide_open") : p == PN_HOOD ? (shut ? "hood_shut" : "hood_open") : p == PN_GATE ? (shut ? "gate_shut" : "gate_open") : p == PN_HATCH ? (shut ? "hatch_shut" : "hatch_open") : p == PN_BED ? (shut ? "bed_up" : "bed_down") : shut ? "door_shut" : "door_open"; }
@@ -171,14 +174,14 @@ void offerPanels(BeamClass@ t)
     Rig@ r = rigOf(t); vector3 l = toTruck(t, pos); int best = -1, near = -1; float bd = 9.f; bool q = inputs.isKeyDown(KC_Q), edge = q && !qPanel; qPanel = q;
     for (int p = 0; p < PN_N; p++)
     {
-        if (!r.has(PN_SLOT[p]) || !panelReach(r, p, l) || (p == PN_BED && !backClear(t))) continue;
+        if (!r.has(pnSlot(r, p)) || !panelReach(r, p, l) || (p == PN_BED && !backClear(t))) continue;
         bool door = isDoor(p) || backDoor(p); if (!door && p != PN_BED && r.gapTo[p] > 0.5f) near = p;
         if (@c != null && !door && r.gapTo[p] > 0.5f) continue;                       // something in your hands: a tailgate that is down is a place to put it
         float d = panelEyed(t, r, p); if (d < 0.f) continue; d = ord(d); if (d < bd) { bd = d; best = p; }
     }
     if (tool == T_WRENCH)                                                              // the wrench takes parts off when you hold E; a tap works the hinge
     {
-        int p = @aim != null && aim.h.t is t && aim.s < 1000 && offId != "" && offId == askId ? panelNo(SL_ID[aim.s]) : -1; if (p >= 0 && p != PN_BED && panelReach(r, p, l)) offerTap("panel:" + p, panelText(r, p));
+        int p = @aim != null && aim.h.t is t && aim.s < 1000 && offId != "" && offId == askId ? panelAt(r, aim.s) : -1; if (p >= 0 && p != PN_BED && panelReach(r, p, l)) offerTap("panel:" + p, panelText(r, p));
         else if (best >= 0 && offId == "") offer("panel:" + best, panelText(r, best), bd);
         return;
     }

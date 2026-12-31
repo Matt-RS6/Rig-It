@@ -7,7 +7,7 @@
 // Whoever does a job or sells something keeps what it brings, whoever buys pays. Homes and garages are open to all of you. A lease is paid by the one who signed it, and only
 // he can end it. A friend who stands beside you can be handed cash.
 
-const float NEW_PLAYER = 400.f;                          // what somebody has on him who comes to a save for the first time: as much as after the tour
+const float NEW_PLAYER = 800.f;                          // what somebody has on him who comes to a save for the first time (Matt, Dec 28)
 const array<string> OWN = {"paths", "fish", "wild", "tavern", "hoops", "bench", "junk", "phone", "metal", "horseshoe"};      // features that are about the player. Their save keys begin with their names
 dictionary selfOf;                                       // host: a player's number in this session -> the one that stays the same
 
@@ -31,7 +31,7 @@ class Wallet : Feature
     LocalStorageClass@ box; float told = -1.f, tMoney = 0.f, tOwn = 0.f; string ownLast = ""; int whom = -1;
     Wallet() { id = "wallet"; }
     void begin() override { told = -1.f; ownLast = ""; tOwn = 0.f; whom = -1; selfOf.deleteAll(); }
-    void leave() override { selfOf.deleteAll(); }
+    void leave() override { selfOf.deleteAll(); if (buyWhat != "") money += buyCost; buyWhat = buyWhich = ""; buyCost = 0.f; }
     /// A friend's game tells the host what to write down: the money at once, the rest every few seconds
     void frame(float dt) override
     {
@@ -58,7 +58,7 @@ class Wallet : Feature
     }
     void menu(int n) override
     {
-        if (n < 0 || n >= int(menuItems.length())) { closeMenu(); return; } string l = menuItems[n]; closeMenu(); if (l == "Never mind") return; float sum = l == "All of it" ? floor(money) : parseFloat(join(l.substr(1).split(","), "")); int i = friendAt(whom);
+        if (n < 0 || n >= int(menuItems.length())) { closeMenu(); return; } string l = menuItems[n]; closeMenu(); if (l == "Never mind") return; float sum = l == "All of it" ? floor(money) : float(parseFloat(join(l.substr(1).split(","), ""))); int i = friendAt(whom);
         if (i < 0 || !beside(i)) { bad("Too far away"); return; } if (sum < 1.f || money < sum) return;
         money -= sum; play("cash"); say("-" + cash(sum) + "  for " + game.coopName(whom), 4.f); saveSoon(); string s = "$" + TB + whom + TB + num(sum) + TB + game.coopMe(); if (coopGuest) game.coopSend(s); else { inBook(whom, sum); game.coopSendTo(whom, s); }
     }
@@ -72,3 +72,45 @@ class Wallet : Feature
     }
 }
 void walletHear(array<string>@ f, int from) { Wallet@ w = cast<Wallet>(featureOf("wallet")); if (@w != null) w.hear(f, from); }
+
+// ---------------------------------------------------------------- a friend buys a place
+// Both of you may stand in front of the same house with the money in hand. So a friend asks the host, who says who was first. Until he has, the money is put aside
+string buyWhat = "", buyWhich = ""; float buyCost = 0.f;
+string whoseIs(string by) { return by == mySelf() ? "Your " : ownerOf(by) + " "; }
+void askToBuy(string what, string which, bool furnished, float cost)
+{
+    if (buyWhat != "") { bad("One at a time. They are still looking for the keys"); return; }
+    buyWhat = what; buyWhich = which; buyCost = cost; money -= cost; play("cash"); game.coopSend("B" + TB + "ask" + TB + what + TB + which + TB + (furnished ? "1" : "0") + TB + mySelf());
+}
+void buyHear(array<string>@ f, int from)
+{
+    if (f[1] == "ask")
+    {
+        if (coopGuest || f.length() < 6) return; bool ok = false;
+        if (f[2] == "home") { Place@ a = homeOf(f[3]); if (@a != null && !a.mine && !a.pub) { homeSold(a, f[4] == "1", f[5]); ok = true; say(game.coopName(from) + " bought the " + a.name(), 5.f); } }
+        else for (uint i = 0; i < shops.length(); i++) if (shops[i].town == f[3] && !shops[i].mine) { shops[i].mine = true; shops[i].by = f[5]; showShop(i); shopK = -1.f; plP.resize(0); ok = true; say(game.coopName(from) + " bought the " + shopName(i), 5.f); }
+        if (ok) saveSoon(); game.coopSendTo(from, "B" + TB + (ok ? "yes" : "no") + TB + f[2] + TB + f[3]); return;
+    }
+    if (buyWhat == "" || f[2] != buyWhat || f[3] != buyWhich) return; float back = buyCost; buyWhat = buyWhich = ""; buyCost = 0.f;
+    if (f[1] == "no") { money += back; bad("Somebody was faster. You have your " + cash(back) + " back"); return; }
+    if (f[2] == "home") { Place@ a = homeOf(f[3]); if (@a != null) good(boughtHome(a)); } else { for (uint i = 0; i < shops.length(); i++) if (shops[i].town == f[3]) good("The " + shopName(i) + " is yours. The lift too"); playFor("garage_door", 2.6f, garagePoint(9.f, 0, 2.f)); } saveSoon();
+}
+
+vector3 bringTo; float bringYaw = 0.f, bringT = 0.f, bringAsk = 0.f;
+/// Over there nobody of the others is near it any more: now it can be his, and here it goes along, too
+void bringFrame(float dt)
+{
+    if (bringT <= 0.f) return; bringT -= dt; BeamClass@ t = actorById(truckId); if (@t == null) return; if (flat(t.getVehiclePosition(), bringTo) < 30.f) { bringT = 0.f; return; }
+    if (game.coopIsMine(rigKey)) { moveTruck(t, bringTo, bringYaw); bringT = 0.f; saveSoon(); return; } bringAsk -= dt; if (bringAsk <= 0.f) { bringAsk = 0.5f; game.coopClaim(rigKey); }
+}
+/// Whoever works out how it moves puts it there: that is still the host when a friend has only just come in
+void bringCar(int key, vector3 p, float yaw)
+{
+    BeamClass@ t = carOf(key); if (@t != null && game.coopIsMine(key)) moveTruck(t, p, yaw); Ride@ q = rideOf(key); if (@q != null && @t == null) { q.at = p; q.yaw = yaw; }
+}
+/// Begin somewhere else than next to the host: he and his truck, on the lot of the depot there
+void startIn(int k)
+{
+    if (k < 0 || k >= int(DEPOT_PARK.length())) return; float a = DEPOT_YAW[k] * 0.0174533f; vector3 side(sin(a), 0, cos(a)), p = DEPOT_PARK[k] + side * (4.f * (game.coopMe() % 4)); bringCar(rigKey, p, DEPOT_YAW[k]); bringTo = p; bringYaw = DEPOT_YAW[k]; bringT = 30.f; bringAsk = 1.5f; if (coopOn) game.coopSend("M" + TB + rigKey + TB + spot(p) + TB + num(DEPOT_YAW[k]));
+    p += side * 2.2f; p.y = game.getSurfaceHeight(p + vector3(0, 3.f, 0)) + 0.1f; standThere(p); hasWay = false; saveSoon();
+}

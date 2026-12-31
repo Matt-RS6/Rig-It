@@ -47,6 +47,7 @@
 #include "CurlHelpers.h"
 #include "Engine.h"
 #include "GameContext.h"
+#include "InputEngine.h"
 #include "GUI_BugReport.h"
 #include "GfxScene.h"
 #include "GUIManager.h"
@@ -244,6 +245,7 @@ void GameScript::glowMaterial(const std::string& name, float strength)
     }
 }
 
+bool GameScript::isClear(const Vector3& from, const Vector3& to) { return this->HaveSimTerrain(__FUNCTION__) && App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(from, to) >= 1.f; }
 int GameScript::addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, float range, float cone_degrees)
 {
     static int counter = 0;
@@ -260,7 +262,7 @@ int GameScript::addLamp(const Ogre::Vector3& pos, const Ogre::ColourValue& col, 
     l->setSpecularColour(col * 0.4f);
     l->setAttenuation(range, 0.75f, 0.6f / range, 3.0f / (range * range));
     l->setCastShadows(false);
-    l->setLightMask(cone_degrees > 0.f ? 0xFFFFFFFF : LAMP_LIGHT_MASK);
+    l->setLightMask(cone_degrees > 0.f ? ~ROAD_LIGHT_MASK : LAMP_LIGHT_MASK);
     Ogre::SceneNode* node = sm->getRootSceneNode()->createChildSceneNode(name, pos);
     l->setDirection(Ogre::Vector3::NEGATIVE_UNIT_Z);
     node->attachObject(l);
@@ -691,6 +693,11 @@ void GameScript::coopShare(int k, int a) { Coop& c = *App::GetCoop(); c.Share(k,
 bool GameScript::coopIsMine(int k) { Coop& c = *App::GetCoop(); return c.IsMine(k); }
 void GameScript::coopClaim(int k) { Coop& c = *App::GetCoop(); c.Claim(k); }
 bool GameScript::coopRiding() { Coop& c = *App::GetCoop(); return c.IsRiding(); }
+void GameScript::voiceTalk(bool held) { App::GetCoop()->voice.SetTalk(held); }
+void GameScript::voiceGear(int gear) { App::GetCoop()->voice.SetGear(gear & 3); }
+bool GameScript::voiceSends() { return App::GetCoop()->voice.IsSending(); }
+int  GameScript::voiceHeard(int friend_id) { return App::GetCoop()->voice.Heard(friend_id); }
+bool GameScript::voiceNoMic() { return App::GetCoop()->voice.HasNoMic(); }
 int GameScript::coopFriends() { return (int)App::GetCoop()->Others().size(); }
 int GameScript::coopFriendId(int i) { const std::vector<int> o = App::GetCoop()->Others(); return i >= 0 && i < (int)o.size() ? o[i] : -1; }
 int GameScript::coopFriendMode(int i) { Coop::Body const* b = App::GetCoop()->BodyAt(i); return b ? b->now.mode : -1; }
@@ -791,6 +798,8 @@ Vector3 GameScript::personAt(int id) { return App::GetGfxScene()->GetPeople().Wh
 int GameScript::personState(int id) { return App::GetGfxScene()->GetPeople().State(id); }
 Vector3 GameScript::findSidewalk(const Vector3& near_, float least, float most) { return App::GetGfxScene()->GetPeople().Sidewalk(near_, least, most); }
 void GameScript::scarePeople(const Vector3& at, float radius) { App::GetGfxScene()->GetPeople().Scare(at, radius); }
+int GameScript::personAhead(const Vector3& eye, const Vector3& dir, float reach, Vector3& head) { return App::GetGfxScene()->GetPeople().LookedAt(eye, dir, reach, head); }
+int GameScript::personAnswer(int who, float seconds) { return App::GetGfxScene()->GetPeople().Answer(who, seconds); }
 int GameScript::peopleTalk(int n, Vector3& head, int& kind, float& left) { return App::GetGfxScene()->GetPeople().Talking(n, head, kind, left); }
 void GameScript::personKick(float k) { if (Person* p = ThePerson()) p->Kick(k); }
 
@@ -1620,6 +1629,9 @@ AngelScript::CScriptArray* GameScript::lanesNear(Vector3 const& at, float r)
 
 void GameScript::coverWorld() { App::GetGfxScene()->CoverWorld(); }
 void GameScript::setCloseView(bool on) { if (App::GetGameContext()->GetTerrain()) App::GetGameContext()->GetTerrain()->SetCloseView(on); }
+bool GameScript::padOn() { return App::GetInputEngine()->GetGamepad().IsOn(); }
+int GameScript::padPocket() { return App::GetInputEngine()->GetGamepad().Pocket(); }
+void GameScript::padRumble(float strength, float seconds) { App::GetInputEngine()->GetGamepad().Rumble(strength, seconds); }
 std::string GameScript::getPace() { return GUI::BugReport::LiveText(); }
 
 int GameScript::addUnit(const std::string& model, Vector3 const& at, float yaw) { return App::GetGameContext()->GetActorManager()->GetTraffic().AddUnit(model, at, yaw); }
