@@ -1,0 +1,186 @@
+material rigit_low_p0
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.702 0.165 0.133
+      diffuse 0.702 0.165 0.133
+      specular .35 .35 .35 40
+      emissive 0.070 0.016 0.013
+    }
+  }
+}
+
+material rigit_low_p1
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.165 0.290 0.471
+      diffuse 0.165 0.290 0.471
+      specular .35 .35 .35 40
+      emissive 0.016 0.029 0.047
+    }
+  }
+}
+
+material rigit_low_p2
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.184 0.353 0.235
+      diffuse 0.184 0.353 0.235
+      specular .35 .35 .35 40
+      emissive 0.018 0.035 0.024
+    }
+  }
+}
+
+material rigit_low_p3
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.910 0.894 0.847
+      diffuse 0.910 0.894 0.847
+      specular .35 .35 .35 40
+      emissive 0.091 0.089 0.085
+    }
+  }
+}
+
+material rigit_low_p4
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.165 0.173 0.188
+      diffuse 0.165 0.173 0.188
+      specular .35 .35 .35 40
+      emissive 0.016 0.017 0.019
+    }
+  }
+}
+
+material rigit_low_p5
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.553 0.576 0.604
+      diffuse 0.553 0.576 0.604
+      specular .35 .35 .35 40
+      emissive 0.055 0.058 0.060
+    }
+  }
+}
+
+material rigit_low_p6
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.788 0.541 0.173
+      diffuse 0.788 0.541 0.173
+      specular .35 .35 .35 40
+      emissive 0.079 0.054 0.017
+    }
+  }
+}
+
+material rigit_low_p7
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.416 0.227 0.157
+      diffuse 0.416 0.227 0.157
+      specular .35 .35 .35 40
+      emissive 0.042 0.023 0.016
+    }
+  }
+}
+
+material rigit_low_p8
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.247 0.498 0.525
+      diffuse 0.247 0.498 0.525
+      specular .35 .35 .35 40
+      emissive 0.025 0.050 0.053
+    }
+  }
+}
+
+material rigit_low_p9
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.851 0.788 0.627
+      diffuse 0.851 0.788 0.627
+      specular .35 .35 .35 40
+      emissive 0.085 0.079 0.063
+    }
+  }
+}
+
+material rigit_low_palette
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .06 .06 .06
+      texture_unit
+      {
+        texture rigit_low_palette.png
+      }
+    }
+  }
+}
+
+material rigit_low_kpal
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      emissive .06 .06 .06
+      texture_unit
+      {
+        texture rigit_low_kpal.png
+      }
+    }
+  }
+}
+
+material rigit_low_glass
+{
+  technique
+  {
+    pass
+    {
+      ambient .10 .12 .13
+      diffuse .12 .14 .15
+      specular .5 .5 .5 60
+    }
+  }
+}

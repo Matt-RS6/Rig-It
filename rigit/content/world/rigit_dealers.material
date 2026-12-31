@@ -1,0 +1,275 @@
+material rigit_dl_tile
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.240 0.243 0.246
+      diffuse 0.096 0.097 0.098
+      emissive 0.448 0.454 0.459
+    }
+  }
+}
+
+material rigit_dl_tile2
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.210 0.213 0.219
+      diffuse 0.084 0.085 0.088
+      emissive 0.378 0.383 0.394
+    }
+  }
+}
+
+material rigit_dl_worn
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.156 0.150 0.138
+      diffuse 0.062 0.060 0.055
+      emissive 0.260 0.250 0.230
+    }
+  }
+}
+
+material rigit_dl_stain
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.102 0.096 0.090
+      diffuse 0.041 0.038 0.036
+      emissive 0.156 0.147 0.138
+    }
+  }
+}
+
+material rigit_dl_panel
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.150 0.102 0.060
+      diffuse 0.050 0.034 0.020
+      emissive 0.240 0.163 0.096
+    }
+  }
+}
+
+material rigit_dl_old
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.240 0.225 0.186
+      diffuse 0.080 0.075 0.062
+      emissive 0.440 0.413 0.341
+    }
+  }
+}
+
+material rigit_dl_shabby
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.198 0.186 0.162
+      diffuse 0.066 0.062 0.054
+      emissive 0.330 0.310 0.270
+    }
+  }
+}
+
+material rigit_dl_carpet
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.066 0.090 0.126
+      diffuse 0.022 0.030 0.042
+      emissive 0.132 0.180 0.252
+    }
+  }
+}
+
+material rigit_dl_white
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.900 0.910 0.920
+      diffuse 0.900 0.910 0.920
+      emissive 0.054 0.055 0.055
+    }
+  }
+}
+
+material rigit_dl_frame
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.200 0.210 0.230
+      diffuse 0.200 0.210 0.230
+      emissive 0.008 0.008 0.009
+    }
+  }
+}
+
+material rigit_dl_alu
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.660 0.680 0.700
+      diffuse 0.660 0.680 0.700
+      emissive 0.040 0.041 0.042
+    }
+  }
+}
+
+material rigit_dl_brick
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.500 0.260 0.200
+      diffuse 0.500 0.260 0.200
+      emissive 0.020 0.010 0.008
+    }
+  }
+}
+
+material rigit_dl_tin
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.620 0.600 0.540
+      diffuse 0.620 0.600 0.540
+      emissive 0.031 0.030 0.027
+    }
+  }
+}
+
+material rigit_dl_rust
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.460 0.300 0.220
+      diffuse 0.460 0.300 0.220
+      emissive 0.018 0.012 0.009
+    }
+  }
+}
+
+material rigit_dl_line
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.860 0.860 0.820
+      diffuse 0.860 0.860 0.820
+      emissive 0.086 0.086 0.082
+    }
+  }
+}
+
+material rigit_dl_redband
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.660 0.140 0.110
+      diffuse 0.660 0.140 0.110
+      emissive 0.079 0.017 0.013
+    }
+  }
+}
+
+material rigit_dl_blueband
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.120 0.220 0.440
+      diffuse 0.120 0.220 0.440
+      emissive 0.014 0.026 0.053
+    }
+  }
+}
+
+material rigit_dl_yellowband
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.900 0.700 0.140
+      diffuse 0.900 0.700 0.140
+      emissive 0.108 0.084 0.017
+    }
+  }
+}
+
+material rigit_dl_greenband
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.140 0.420 0.240
+      diffuse 0.140 0.420 0.240
+      emissive 0.017 0.050 0.029
+    }
+  }
+}
+
+material rigit_dl_orangeband
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.900 0.440 0.120
+      diffuse 0.900 0.440 0.120
+      emissive 0.108 0.053 0.014
+    }
+  }
+}
+
+material rigit_dl_glass
+{
+  technique
+  {
+    pass
+    {
+      ambient .55 .66 .72 .16
+      diffuse .55 .66 .72 .16
+      specular .6 .6 .6 .3 50
+      scene_blend alpha_blend
+      depth_write off
+      cull_hardware none
+    }
+  }
+}

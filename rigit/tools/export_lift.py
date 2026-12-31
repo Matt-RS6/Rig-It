@@ -27,6 +27,7 @@ LIFT = 1.75                       # travel
 PAD_X = (-0.52, 0.68)             # pads along the bay: the frame's lift points A3 and A5, truck origin at -1.42
 PAD_Z = 0.44                      # under the frame rails
 PAD_HX, PAD_HZ = 0.30, 0.22       # pad half-size
+PAD_BACK = 0.10                   # the back ones end sooner behind: a Kumo's rear wheels hang right there, and came to rest on them
 PAD_TOP = 0.15
 SINK = 0.17                       # the contact plates sit this far under the pads you see: hooked trucks hang on the hooks alone, anything else still rests on the plates
 
@@ -66,7 +67,7 @@ for side in (-1, 1):
     pads = []
     for ax in PAD_X:
         cx, cz = ax, side*PAD_Z
-        corners = [node(cx+sx*PAD_HX, PAD_TOP-SINK, cz+sz*PAD_HZ, 'c') for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        corners = [node(cx+(PAD_BACK if sx > 0 and ax > 0 else sx*PAD_HX), PAD_TOP-SINK, cz+sz*PAD_HZ, 'c') for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         keel = node(cx, PAD_TOP-SINK+0.10, cz, 'c')
         hook = node(cx, PAD_TOP, cz, 'h'); hooks.append(hook)   # locks onto the frame lift point above it
         pad = corners + [keel, hook]

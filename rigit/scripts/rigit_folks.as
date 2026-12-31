@@ -100,7 +100,7 @@ class Folks : Feature
     {
         float d = 1e9f; name = ""; if (what == "gas") { for (uint i = 0; i < GAS_STATIONS.length(); i++) { float e = flat(GAS_STATIONS[i], pos); if (e < d) { d = e; at = GAS_STATIONS[i]; name = "gas station"; } } }
         else if (what == "parts" || what == "food") { int k = what == "parts" ? HK_SUPPLY : HK_DINER; for (uint i = 0; i < homes.length(); i++) if (homes[i].kind == k) { float e = flat(homes[i].at, pos); if (e < d) { d = e; at = homes[i].at; name = k == HK_SUPPLY ? "Corner Supply" : "Blue Heron Diner"; } } }
-        else if (what == "cars") { for (uint i = 0; i < DEAL_AT.length(); i++) { float e = flat(DEPOT_PARK[DEAL_AT[i]], pos); if (e < d) { d = e; at = DEPOT_PARK[DEAL_AT[i]]; name = dealName(i); } } }
+        else if (what == "cars") { for (uint i = 0; i < DEAL_POS.length(); i++) { float e = flat(DEAL_POS[i], pos); if (e < d) { d = e; at = dealPoint(i, vector3(21.f, 0, 0)); name = dealName(i); } } }
         else for (uint i = 0; i < YARD_POS.length(); i++) { float e = flat(YARD_POS[i], pos); if (e < d) { d = e; at = YARD_POS[i]; name = YARD_NAME[i]; } }
         return d < 1e8f;
     }

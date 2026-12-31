@@ -291,7 +291,7 @@ array<vector2> plP; array<int> plI; array<string> plT;  // places with a badge
 array<uint> plNear;                                    // the ones the small map can show from here, looked up a few times a second
 void place(vector3 p, int ic, string t) { plP.insertLast(v2(p)); plI.insertLast(ic); plT.insertLast(t); }
 // ---- what you want to see: whole kinds of places, or this one and that one
-const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards", "Shops for sale"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22, 23}; const int LG_N = 12;
+const array<string> LG_NAME = {"Yours", "Jobs", "Gas stations", "Stores", "Motels", "Apartments for rent", "Homes for sale", "Decals and paint", "Camps and events", "Furniture stores", "Junk yards", "Shops for sale", "Car dealers"}; const array<int> LG_ICON = {6, 5, 4, 14, 19, 20, 13, 11, 18, 21, 22, 23, 24}; const int LG_N = 13;
 int kindOnMap(int ic) { return ic == 6 || ic == 12 ? 0 : ic == 5 || ic == 10 ? 1 : ic == 4 ? 2 : ic == 14 || ic == 15 ? 3 : ic == 19 ? 4 : ic == 20 ? 5 : ic == 13 ? 6 : ic == 11 ? 7 : ic == 21 ? 9 : ic == 22 ? 10 : ic == 23 ? 11 : 8; }
 array<bool> lgOff(LG_N, false); array<string> lgHid; int lgOpen = -1; float lgRoll = 0.f; bool lgShown = true; vector2 lgA, lgS;
 string placeKey(uint i) { return int(plP[i].x) + "_" + int(plP[i].y); }
@@ -310,7 +310,7 @@ void legend()
     for (int k = 0; k < LG_N; k++)
     {
         bool on = !lgOff[k]; if (lgBox(p + vector2(0, 5 * U), on, hid[k] > 0)) { if (on && hid[k] == 0) lgOff[k] = true; else { lgOff[k] = false; for (uint i = 0; i < plP.length(); i++) if (kindOnMap(plI[i]) == k) { int h = lgHid.find(placeKey(i)); if (h >= 0) lgHid.removeAt(h); } } saveSoon(); }
-        int ic = LG_ICON[k]; vector2 c = p + vector2(48, 17) * U; if (ic >= 16) icon(ic - 16, 2, c, 28.f); else if (ic >= 10) icon(ic - 8, 1, c, 28.f); else icon(ic, 0, c, 28.f);
+        int ic = LG_ICON[k]; vector2 c = p + vector2(48, 17) * U; if (ic >= 24) icon(ic - 24, 3, c, 28.f); else if (ic >= 16) icon(ic - 16, 2, c, 28.f); else if (ic >= 10) icon(ic - 8, 1, c, 28.f); else icon(ic, 0, c, 28.f);
         txt(F_TEXT, 21, p + vector2(72, 5) * U, on ? white : dim, LG_NAME[k]); txtRight(F_TEXT, 19, p + vector2(w - 62 * U, 6 * U), dim, "" + n[k]); bool op = lgOpen == k; vector2 m = p + vector2(w - 48 * U, 17 * U); float z = 6 * U;
         if (n[k] > 0) { if (op) dl.AddTriangleFilled(m + vector2(-z, -z * 0.6f), m + vector2(z, -z * 0.6f), m + vector2(0, z * 0.8f), white); else dl.AddTriangleFilled(m + vector2(-z * 0.6f, -z), m + vector2(z * 0.8f, 0), m + vector2(-z * 0.6f, z), dim); }
         if (n[k] > 0 && hit(p + vector2(34 * U, 0), vector2(w - 74 * U, row))) { lgOpen = op ? -1 : k; lgRoll = 0.f; } p.y += row;
@@ -330,7 +330,7 @@ void listPlaces()
     for (uint i = 0; i < GAS_STATIONS.length(); i++) place(GAS_STATIONS[i], 4, "Gas station");
     for (uint i = 0; i < DEPOT_BOARD.length(); i++) place(DEPOT_BOARD[i], 5, DEPOT_TOWN[i] + " depot, job board");
     for (uint i = 0; i < VENUE.length(); i++) place(VENUE_AT[i], i == 0 ? 16 : i == 1 ? 17 : 18, VENUE[i]);
-    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals and paint"); for (uint i = 0; i < shops.length(); i++) place(shops[i].at, shops[i].mine ? 6 : 23, shops[i].mine ? whoseIs(shops[i].by) + shopName(i) : "Shop in " + shops[i].town + ", " + cash(shops[i].price)); if (!story) place(gLift, 6, "Your garage");
+    place(FARM_ZONE, 10, "Halvorsen Farm"); for (uint i = 0; i < LV_SHOP.length(); i++) place(LV_SHOP[i], 11, "Calder Graphics, decals, paint and body work"); for (uint i = 0; i < DEAL_POS.length(); i++) place(DEAL_POS[i], 24, dealName(i) + ". " + dealMeant(i)); for (uint i = 0; i < shops.length(); i++) place(shops[i].at, shops[i].mine ? 6 : 23, shops[i].mine ? whoseIs(shops[i].by) + shopName(i) : "Shop in " + shops[i].town + ", " + cash(shops[i].price)); if (!story) place(gLift, 6, "Your garage");
     for (uint i = 0; i < flats.length(); i++) place(flats[i].at, 12, (flats[i].what != "" ? "Your " + flats[i].what + " in " : flats[i].town2 ? "Your townhome in " : flats[i].up ? "Your apartment " + flats[i].id + " in " : "Your apartment in ") + flats[i].town);
     // a bed for tonight: only what is near your truck
     BeamClass@ t = actorById(truckId); vector3 near_ = @t != null ? t.getVehiclePosition() : pos; for (uint i = 0; i < MOTEL_AT.length(); i++) if (flat(MOTEL_AT[i], near_) < 3300.f || flat(MOTEL_AT[i], pos) < 3300.f) place(MOTEL_AT[i], 19, "Motel in " + whereIs(MOTEL_AT[i]) + ", $35 a night");
@@ -371,7 +371,7 @@ void runMap(float dt)
     for (uint i = 0; i < plP.length(); i++)
     {
         if (!placeShown(i)) continue;
-        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 21 && z < 0.12f) || (plI[i] == 19 && z < 0.04f))) continue;
+        if (!few && ((plI[i] == 4 && z < 0.085f) || (plI[i] == 5 && z < 0.05f) || (plI[i] >= 10 && plI[i] != 12 && plI[i] < 16 && z < 0.05f) || (plI[i] == 13 && z < 0.085f) || (plI[i] == 20 && z < 0.42f) || (plI[i] == 21 && z < 0.12f) || ((plI[i] == 19 || plI[i] == 24) && z < 0.04f))) continue;
         vector2 c = toMap(plP[i]); if (!inView(c, 20)) continue; float s = plI[i] == 6 ? 40.f : z < 0.085f ? 26.f : 34.f; bP.insertLast(c); bI.insertLast(plI[i]); bS.insertLast(s); take(c, vector2(s, s) * U * 0.5f);
         if (!onPanel && MP.distance(c) < s * U * 0.55f) { tip = plT[i]; tipAt = c; snap = i; }
     }
@@ -390,7 +390,7 @@ void runMap(float dt)
         vector2 c = toMap(vector2(SIGHT_U[i], SIGHT_V[i]) * WORLD); if (!inView(c, 100) || (z < 0.05f && i >= 3 && i <= 6)) continue; float s = i == 0 || i == 7 ? 25.f : 20.f; vector2 t = ImGui::TextSize(F_TEXT, s * U, SIGHT[i]);
         if (!freeSpot(c, t * 0.5f)) continue; take(c, t * 0.5f); halo(F_TEXT, s, c, SIGHT_WET[i] ? rgb(0x1f4a66) : rgb(0x5a4a3a), fade(SIGHT_WET[i] ? rgb(0xbcd8e6) : pale, 0.7f), SIGHT[i], 1.4f);
     }
-    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 16) icon(bI[i] - 16, 2, bP[i], bS[i]); else if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
+    for (uint i = 0; i < bP.length(); i++) { if (bI[i] >= 24) icon(bI[i] - 24, 3, bP[i], bS[i]); else if (bI[i] >= 16) icon(bI[i] - 16, 2, bP[i], bS[i]); else if (bI[i] >= 10) icon(bI[i] - 8, 1, bP[i], bS[i]); else icon(bI[i], 0, bP[i], bS[i]); }
     numberSigns(230.f, 40.f); drawNames(z);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null && flat(t.getVehiclePosition(), pos) > 12.f) { vector2 c = toMap(v2(t.getVehiclePosition())); icon(7, 0, c, 38); if (MP.distance(c) < 20 * U) { tip = "Your truck"; tipAt = c; } }
     if (markLabel != "") { vector2 c = toMap(v2(markAt)); pin(0, c, 50); if (MP.distance(c - vector2(0, 24 * U)) < 26 * U) { tip = markLabel; tipAt = c - vector2(0, 30 * U); } }
@@ -452,7 +452,7 @@ void miniAt(vector2 a_, vector2 b_, bool dash)
     if (plP.length() == 0) listPlaces();
     visT -= frameTime; if (visT <= 0.f) { visT = 0.4f; plNear.resize(0); for (uint i = 0; i < plP.length(); i++) if (abs(plP[i].x - vC.x) < 900.f && abs(plP[i].y - vC.y) < 900.f) plNear.insertLast(i); pickVisible(visMini, 260.f); streetFrame2(visMini); }
     float h = heading(), a = -h - 1.5707963f; int v0 = dl.VtxCount(); vTurn = 0.f; drawView(visMini, true); dl.Turn(v0, vM, a); vTurn = a;      // what lies ahead of you is up; badges and numbers stay upright
-    if (!dash) for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
+    if (!dash) for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 24) icon(plI[i] - 24, 3, c, 26); else if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     clearTaken(); if (!dash) numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
     if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34);

@@ -1,0 +1,192 @@
+rigit_deal_m.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -9.00, 9.00, -0.40, 0.02, -15.00, 15.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 24.00, -0.40, 0.02, -15.30, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.30, -9.00, 0.00, 5.20, -15.30, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, 3.60, 0.00, 5.20, -15.30, -15.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.60, 9.30, 4.10, 5.20, -15.30, -15.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.60, 9.30, 0.00, 0.28, -15.30, -15.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.60, 9.30, 0.00, 4.10, -15.30, -15.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 0.00, 0.28, -15.30, -1.35
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 0.00, 4.10, -15.30, -1.35
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.00, 3.60, 0.00, 5.20, 15.00, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.60, 9.30, 4.10, 5.20, 15.00, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.60, 9.30, 0.00, 0.28, 15.00, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 3.60, 9.30, 0.00, 4.10, 15.00, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 0.00, 0.28, 1.35, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 0.00, 4.10, 1.35, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 2.75, 4.10, -1.35, 1.35
+stdfriction concrete
+endbox
+beginbox
+boxcoords 9.00, 9.30, 4.10, 5.20, -15.30, 15.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords -9.60, 11.40, 5.20, 5.55, -15.80, 15.80
+stdfriction concrete
+endbox
+beginbox
+boxcoords 11.00, 11.20, 0.00, 5.20, -14.70, -14.50
+stdfriction concrete
+endbox
+beginbox
+boxcoords 11.00, 11.20, 0.00, 5.20, -5.30, -5.10
+stdfriction concrete
+endbox
+beginbox
+boxcoords 11.00, 11.20, 0.00, 5.20, 5.10, 5.30
+stdfriction concrete
+endbox
+beginbox
+boxcoords 11.00, 11.20, 0.00, 5.20, 14.50, 14.70
+stdfriction concrete
+endbox
+beginbox
+boxcoords 22.51, 22.69, 0.00, 5.20, 11.16, 11.34
+stdfriction concrete
+endbox
+beginbox
+boxcoords 22.51, 22.69, 0.00, 5.20, 13.86, 14.04
+stdfriction concrete
+endbox
+beginbox
+boxcoords -5.60, -4.90, 0.02, 1.05, -1.60, 1.60
+stdfriction concrete
+endbox
+beginbox
+boxcoords -5.70, -4.80, 1.05, 1.10, -1.70, 1.70
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.05, -5.15, 0.72, 0.78, 3.75, 5.45
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.00, -5.20, 0.02, 0.72, 3.80, 3.88
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.00, -5.20, 0.02, 0.72, 5.32, 5.40
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.84, -6.36, 0.42, 0.50, 4.36, 4.84
+stdfriction concrete
+endbox
+beginbox
+boxcoords -4.89, -4.41, 0.42, 0.50, 4.36, 4.84
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.05, -5.15, 0.72, 0.78, 7.35, 9.05
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.00, -5.20, 0.02, 0.72, 7.40, 7.48
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.00, -5.20, 0.02, 0.72, 8.92, 9.00
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.84, -6.36, 0.42, 0.50, 7.96, 8.44
+stdfriction concrete
+endbox
+beginbox
+boxcoords -4.89, -4.41, 0.42, 0.50, 7.96, 8.44
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.05, -5.15, 0.72, 0.78, 10.95, 12.65
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.00, -5.20, 0.02, 0.72, 11.00, 11.08
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.00, -5.20, 0.02, 0.72, 12.52, 12.60
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.84, -6.36, 0.42, 0.50, 11.56, 12.04
+stdfriction concrete
+endbox
+beginbox
+boxcoords -4.89, -4.41, 0.42, 0.50, 11.56, 12.04
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.60, -7.85, 0.02, 0.46, 13.00, 14.70
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.58, -8.22, 0.02, 0.42, 2.12, 2.48
+stdfriction concrete
+endbox
+beginbox
+boxcoords -8.58, -8.22, 0.02, 0.42, -2.58, -2.22
+stdfriction concrete
+endbox
+beginbox
+boxcoords 8.02, 8.38, 0.02, 0.42, 14.12, 14.48
+stdfriction concrete
+endbox
+beginbox
+boxcoords 8.02, 8.38, 0.02, 0.42, -14.48, -14.12
+stdfriction concrete
+endbox
+beginbox
+boxcoords -6.20, -1.00, 0.02, 0.10, -10.80, -7.60
+stdfriction concrete
+endbox
+end

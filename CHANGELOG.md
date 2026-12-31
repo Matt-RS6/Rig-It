@@ -1,8 +1,17 @@
 ## 0.6.3 (hotfix)
 
-- **There is more under the Kumo's hood:** coolant hoses, fuel line and cables, engine harness, top engine mount, brake booster and brake lines, fuse box, battery cables, washer bottle and coolant tank
-- What you undo before a subframe drop is a piece you can see and point at, and it comes off when you do
-- The Kumo wagon's hatch has a frame around the glass, an inner panel with a handle, and a latch. The strip under the glass goes up with it instead of staying on the car
+### Dealers
+- **Car dealers have real buildings now:** bright showrooms with glass all around for new ones, worn halls with a string of flags for used ones. 18 of them instead of 11, in Ashburn, Westfield, Northshore, Fairhaven, Southport, Redfield, Pinecrest, Millbrook, Elk Ridge and Dunmore, with a sign on the map
+- From the street you see the cars behind the glass as simple shapes. The real ones are there when you walk in
+- What you buy, order or take for a test drive is pulled out front for you
+
+### Kumo
+- **There is more under the hood:** coolant hoses, fuel line and cables, engine harness, top engine mount, brake booster and brake lines, fuse box, battery cables, washer bottle and coolant tank
+- What you undo before a subframe drop is a piece you can see, and the dot can be anywhere on it. The harness can be plugged in with the battery in the car
+- On a lift the rear wheels hang down, and count as off the ground. They came to rest on the arms of the lift
+- The wagon's hatch has a frame around the glass, an inner panel with a handle, and a latch. The strip under the glass goes up with it instead of staying on the car
+
+Everybody who plays together needs this version.
 
 ## 0.6.2 (hotfix)
 

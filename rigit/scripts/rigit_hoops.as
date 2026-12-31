@@ -4,6 +4,7 @@
 Hoops@ theHoops = null;
 /// Co-op, one ball for all of you:  H place state at   state 1: he has it, 2: he threw it, 0: it lies there
 void hoopHear(array<string>@ f, string line, int from) { if (!coopGuest) game.coopPassOn(from, line); if (@theHoops != null && f.length() > 3) theHoops.hear(parseInt(f[1]), parseInt(f[2]), unSpot(f[3]), from); }
+const array<int> NO_HOOP = {0, 1, 4, 8, 9, 7, 19, 10, 3, 6, 5};      // where dealers and the auction had their rows
 class Hoops : Feature
 {
     int whose = -1; float heard = 0.f, tTell = 0.f; bool told = false; vector3 there;
@@ -23,7 +24,7 @@ class Hoops : Feature
     void open(int i) { array<vector3> r = rowNear(DEPOT_PARK[i] + vector3(0, 0, 0), 3, yaw); at = i; if (r.length() < 3) return; foot = r[1]; @post = spawnProp("rigit_hoop.mesh", foot, yaw); face = yawV(yaw, -1.f, 0.f); hoop = foot + face * 1.15f + vector3(0, 3.05f, 0); ball = foot + face * 3.4f + vector3(0, 0.12f, 0); ball.y = game.getSurfaceHeight(ball + vector3(0, 1.f, 0)) + 0.12f; @sphere = spawnProp("rigit_ball.mesh", ball, 0.f); }
     void frame(float dt) override
     {
-        if (tutStep >= 0) return; tryT -= dt; if (tryT <= 0.f) { tryT = 1.5f; int n = -1; for (uint i = 1; i < DEPOT_PARK.length(); i += 2) if (YARD_AT.find(i) < 0 && DEAL_AT.find(i) < 0 && flat(DEPOT_PARK[i], pos) < 150.f) n = i; if (n >= 0 && at < 0) open(n); else if (at >= 0 && flat(DEPOT_PARK[at], pos) > 220.f) shut(); } if (at < 0 || @sphere == null || dt <= 0.f || dt > 0.2f) return;
+        if (tutStep >= 0) return; tryT -= dt; if (tryT <= 0.f) { tryT = 1.5f; int n = -1; for (uint i = 1; i < DEPOT_PARK.length(); i += 2) if (YARD_AT.find(i) < 0 && NO_HOOP.find(i) < 0 && flat(DEPOT_PARK[i], pos) < 150.f) n = i; if (n >= 0 && at < 0) open(n); else if (at >= 0 && flat(DEPOT_PARK[at], pos) > 220.f) shut(); } if (at < 0 || @sphere == null || dt <= 0.f || dt > 0.2f) return;
         tell(dt); if (whose >= 0) { heard += dt; if (heard > 1.5f) { whose = -1; flying = true; vel = vector3(0, 0, 0); counted = true; } else { vector3 g = there - ball; ball = g.length() > 4.f ? there : ball + g * min(1.f, dt * 14.f); spin += dt * 6.f; sphere.setPosition(ball); return; } }
         if (has_) { if (@me != null || flat(pos, hoop) > 22.f || carryId >= 0 || tool != T_NONE) { has_ = false; flying = true; vel = vector3(0, 0, 0); } else { hold(dt); return; } } if (!flying) return;
         for (int s = 0; s < 4; s++)

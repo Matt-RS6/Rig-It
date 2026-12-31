@@ -11,6 +11,14 @@ const array<bool> DROP_LOW = {true, true, true, false, false, false, false};    
 const vector3 CRADLE_ZERO(-0.525f, -0.445f, -0.45f); const float SUBF_LOW = 0.175f, CRADLE_TOP = 0.62f;       // turns places on the car into places on the cradle
 /// High enough to get at the low ones: on a lift, on two stands, or lying under it on the creeper
 bool dropUp(Rig@ r, BeamClass@ t) { float h = above(nodeAt(t, "fr_A4Rd")); return h > 0.85f || (h > 0.38f && (creep || standsUnder(r) >= 2 || @cradleUnder(t) != null)); }
+/// The rest of each piece: the dot may be anywhere on it. In fours: which one, x, y, z. Undone, only the end that has to go back on counts
+const array<float> DROP_MORE = {0, 0.01f, 0.51f, 0.60f, 1, 0.01f, 0.51f, -0.60f, 2, 0.30f, 0.50f, 0.29f, 2, 0.36f, 0.57f, 0.32f, 3, 0.36f, 0.75f, -0.20f, 3, 0.23f, 0.74f, -0.23f, 3, 0.27f, 0.80f, -0.02f, 3, 0.18f, 0.63f, 0.15f, 3, 0.04f, 0.605f, 0.185f,
+    4, 0.24f, 0.79f, -0.425f, 4, 0.15f, 0.81f, -0.42f, 4, 0.085f, 0.815f, -0.35f, 4, 0.05f, 0.815f, -0.21f, 4, 0.03f, 0.81f, -0.07f, 4, -0.02f, 0.71f, 0.06f, 5, -0.53f, 0.645f, -0.285f, 5, -0.33f, 0.715f, -0.06f, 5, -0.22f, 0.70f, 0.02f, 5, -0.10f, 0.67f, 0.03f, 5, 0.14f, 0.70f, 0.09f, 5, 0.28f, 0.70f, 0.12f, 6, -0.085f, 0.81f, -0.37f, 6, -0.085f, 0.82f, -0.51f};
+/// How far the dot is off this piece, and which spot on it is nearest
+float dropOff(const Rig@ r, BeamClass@ t, int i, vector3 &out at)
+{
+    at = fromTruck(t, DROP_AT[i]); float b = aimOff(at); for (uint k = 0; k + 3 < DROP_MORE.length(); k += 4) { if (int(DROP_MORE[k]) != i) continue; vector3 p = fromTruck(t, vector3(DROP_MORE[k + 1], DROP_MORE[k + 2], DROP_MORE[k + 3])); float o = aimOff(p); if (o < b) { b = o; at = p; } } return b;
+}
 bool undone(const Rig@ r, int i) { return (int(r.adj[6]) & (1 << i)) != 0; }
 void setUndone(Rig@ r, int i, bool on_) { int b = int(r.adj[6]); r.adj[6] = float(on_ ? b | (1 << i) : b & ~(1 << i)); }
 /// What you see of it: a piece is on the car as long as it isn't undone. Undone, its other end lies aside
@@ -80,8 +88,8 @@ class SubframeDrop : Feature
             string left = ""; int m_ = 0; for (uint i = 0; i < n.length(); i++) if (!n[i].done) { m_++; if (m_ < 4) left += (left == "" ? "" : ", ") + lower(n[i].what); } if (sideHint == "") sideHint = "Before the subframe comes out: " + left + (m_ > 3 ? " and " + (m_ - 3) + " more" : "");
         }
         // everything else that has to come apart, or go together again. Nobody undoes these for fun: only once the battery is out
-        bool work = !r.has(S_BATTERY) || r.adj[6] != 0.f; if (!work) return; int best = -1; float b = 0.16f; for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (i == 2 && !r.has(S_RACK)) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; float o = aimOff(fromTruck(t, DROP_AT[i])); vector3 p = fromTruck(t, DROP_AT[i]); if (flat(p, pos) < 1.7f && o < b) { b = o; best = i; } }
-        if (best < 0) return; bool u = undone(r, best); if (!u && best == 5 && !drained(r, F_WATER)) { sideHint = "Drain the coolant before you take off the hoses"; return; } if (u && r.has(S_BATTERY) && best == 4) { sideHint = "Battery off first"; return; }
+        bool work = !r.has(S_BATTERY) || r.adj[6] != 0.f; if (!work) return; int best = -1; float b = 0.13f; for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (i == 2 && !r.has(S_RACK)) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; vector3 p; float o = dropOff(r, t, i, p); if (flat(p, pos) < 1.9f && o < b) { b = o; best = i; } }
+        if (best < 0) return; bool u = undone(r, best); if (!u && best == 5 && !drained(r, F_WATER)) { sideHint = "Drain the coolant before you take off the hoses"; return; } if (!u && r.has(S_BATTERY) && best == 4) { sideHint = "Battery off first"; return; }
         offer("drop:" + (u ? "on:" : "off:") + best, u ? DROP_ON[best] : DROP_OFF[best], 0.02f, 1.1f);
     }
     void action(string what, BeamClass@ t) override
