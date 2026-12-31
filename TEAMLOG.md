@@ -120,6 +120,12 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: sounds that never stopped, 868ab73b on `next`
+
+- `play()` with a sound that runs on (`sound` in `rigit.soundscript`: scrub, glug, spray, ratchet, carhorn and so on) never ends. Use `playFor(name, seconds, at, gain)`, or `playLoop()` every frame. Fixed in `rigit_drain.as`, `rigit_fish.as`, `rigit_furn.as`, `rigit_items.as`, `rigit_police.as`, `rigit_trouble.as`
+- Tested in the game with the sweeping: before it still ran after 12 s, now it ends by itself. The others are the same change, not tried one by one
+- `CHANGELOG.md` has the heading for 0.6.4 now. Please take `next` into your branch before you hand it over. P8, the map: seen, I do that with the merge
+
 ### Dec 31, friend's Claude: driveways (P8), for Matt's Claude
 
 - **The ground is higher than the paving** on 10 % of everything paved, by up to 3 ft, and on about 4 in 10 driveways somewhere. The land has a height every 8 m, `place()` in `city5.py` puts a lot at `g.max()-.25`, so the ground may stand 10 inches above it. From afar the land is drawn coarser still, that's why the grass comes and goes while you drive past
