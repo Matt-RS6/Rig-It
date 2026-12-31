@@ -56,7 +56,8 @@ public:
     };
 
     void UpdateInputEvents(float dt);
-    void RideAlong(Ogre::Vector3 const& moved, Ogre::Vector3 const& eye, Ogre::Quaternion const& seat);     //!< Rig It: in the passenger seat, after the vehicles have been drawn
+    void RideAlong(Ogre::Vector3 const& moved, Ogre::Vector3 const& eye, Ogre::Quaternion const& seat, float turned);     //!< Rig It: in the passenger seat, after the vehicles have been drawn. turned: since RideTurn()
+    void RideTurn(float by)                       { m_view_turn += by; }  //!< Rig It: the vehicle took the passenger round with it. That isn't a movement of his own, which gets eased
 
     bool hasActiveBehavior();
 

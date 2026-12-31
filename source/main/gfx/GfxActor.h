@@ -144,6 +144,7 @@ public:
     bool                 IsActorInitialized() const  { return m_initialized; } //!< Temporary TODO: Remove once the spawn routine is fixed
     void                 InitializeActor() { m_initialized = true; } //!< Temporary TODO: Remove once the spawn routine is fixed
     void                 CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot);
+    void                 CalculateDriverSeat(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot, bool now); //!< Rig It: the same as `Local`, exact. now: where the vehicle has got to, not what is on the screen
     int                  GetActorId() const;
     int                  GetActorState() const;
     VideoCamState        GetVideoCamState() const { return m_vidcam_state; }

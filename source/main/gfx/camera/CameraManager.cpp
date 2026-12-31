@@ -324,11 +324,11 @@ void CameraManager::UpdateCurrentBehavior()
     }
 }
 
-void CameraManager::RideAlong(Vector3 const& moved, Vector3 const& eye, Quaternion const& seat)
+void CameraManager::RideAlong(Vector3 const& moved, Vector3 const& eye, Quaternion const& seat, float turned)
 {
     if (m_charactercam_is_3rdperson) { this->GetCameraNode()->setPosition(this->GetCameraNode()->getPosition() + moved); return; }
     const Vector3 ahead = seat * Vector3::UNIT_X; const Quaternion level(-Radian(std::atan2(ahead.z, ahead.x)), Vector3::UNIT_Y), lean = seat * level.Inverse(); // the cab's pitch and roll; where he looks is up to him
-    this->GetCameraNode()->setPosition(eye); this->GetCameraNode()->setOrientation(lean * this->GetCameraNode()->getOrientation());
+    this->GetCameraNode()->setPosition(eye); this->GetCameraNode()->setOrientation(lean * Quaternion(-Radian(turned), Vector3::UNIT_Y) * this->GetCameraNode()->getOrientation());
 }
 
 void CameraManager::UpdateInputEvents(float dt) // Called every frame
