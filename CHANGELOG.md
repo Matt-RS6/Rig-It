@@ -1,3 +1,13 @@
+## 0.6.6 (hotfix)
+
+### Added
+- **Sway bars for the Kumo,** front and rear, each in three thicknesses. Every Kumo has the factory ones now, also the ones you already own. Two thick ones cut the lean in corners by about a third. A thick one in front makes it push wide, a thick one in the back makes the tail step out. They're at Hollis Chassis, and bolt on from below
+- **Three louder exhausts for the Kumo:** sport, dual with a tip on each side, and a straight pipe without a muffler. They add 5 to 9 horsepower on the V6 cars. They're at Torque Barn
+
+### Changed
+- The coupe's twin exhaust tips belong to its exhaust instead of its bumper, so they go when you fit another one
+- Both players need this version to play together
+
 ## 0.6.5 (hotfix)
 
 ### Fixed

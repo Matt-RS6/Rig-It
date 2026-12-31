@@ -28,7 +28,7 @@ void tuneOf(Rig@ r, float &out low, float &out top, float &out revs, float &out 
     if (sporty(r, S_HEAD)) { low *= d ? 1.05f : 1.02f; top *= d ? 1.05f : 1.06f; revs += d ? 100.f : 450.f; }
     if (sporty(r, S_INTAKE)) { low *= d ? 1.02f : 0.985f; top *= d ? 1.04f : 1.05f; revs += d ? 0.f : 200.f; }
     if (sporty(r, S_MANIFOLD)) { if (t) { low *= 0.96f; top *= 1.16f; lag *= 1.55f; revs += 100.f; } else { low *= 1.02f; top *= 1.04f; } }
-    if (sporty(r, slotOf("exhaust"))) { top *= t ? 1.04f : 1.02f; if (t) lag *= 0.85f; }
+    if (isKumo(r)) { pipeTune(r, t, low, top); if (t && sporty(r, slotOf("exhaust"))) lag *= 0.85f; } else if (sporty(r, slotOf("exhaust"))) { top *= t ? 1.04f : 1.02f; if (t) lag *= 0.85f; }
     smallTune(r, low, top, revs);
 }
 void applyTune(Rig@ r, BeamClass@ t)

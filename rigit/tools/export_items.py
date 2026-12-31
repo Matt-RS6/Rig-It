@@ -395,6 +395,7 @@ def kumo_tables():
         if i == 'topper': return ['topper_ute'] if b == 'ute' else []
         if i == 'chrome': return [f'chrome_FL_{b}']
         if i == 'oil_filter': return ['oilfilter_4']
+        if i[:5] == 'sway_': return ['sway_'+i[5].lower()]
         if i in ('air_filter', 'wipers'): return []
         return [i]
     for b in KU.BODIES:
@@ -402,6 +403,7 @@ def kumo_tables():
             i = s['id']; n = names(b, i) if i in T else []
             if i == 'steering_wheel': lo, hi = (.90, .675, .165), (1.09, 1.015, .555)
             elif i[:6] == 'wheel_': c = (0. if i[6] == 'F' else 2.67, .317, .755*(1 if i[-1] == 'L' else -1)); lo, hi = tuple(a-d for a, d in zip(c, (.317, .317, .10))), tuple(a+d for a, d in zip(c, (.317, .317, .10)))
+            elif i[:5] == 'sway_': lo, hi = ((.32,.34,-.48), (.42,.43,.48)) if i[5] == 'F' else ((2.86,.27,-.50), (2.95,.35,.50))           # the bar itself, not its arms
             elif i == 'air_filter': lo, hi = (.14, .80, -.44), (.34, .90, -.24)
             elif i == 'wipers': lo, hi = (.32, .97, -.54), (.58, 1.05, .60)               # they lie along the foot of the windshield
             elif n: lo, hi = bounds(kumo(n))

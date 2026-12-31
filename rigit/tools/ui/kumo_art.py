@@ -16,12 +16,13 @@ if 'layers' not in sys.argv:
         if k.startswith('k_panel'): d = (-.5, 1.4, .5)
         if k.startswith(('k_door_FR', 'k_door_RR', 'k_fender_R', 'k_mirror_R')): d = (-.8, 1.35, .7)
         if k.startswith('wheel'): d = (1.1, -1.0, .75)
-        if k == 'k_exhaust': d = (-.55, -1.25, .9)
+        if k.startswith('k_exhaust'): d = (-.55, -1.25, .9) if k == 'k_exhaust' else (.95, -1.15, .75)                  # from the end with the tips
+        if k.startswith('k_sway'): d = (-1.35, .55, 1.0)
         im, _, _ = shoot([o], d, (CW, CH), .07); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = lift(im); clear([o]); print(k, flush=True)
     cv2.imwrite(os.path.join(UI, 'rigit_ui_parts_k.png'), A); bpy.data.objects.remove(g)
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = {f'{b}_{p}': [f'{b}_{p}'] for b in KU.BODIES for p in ('shell', 'door_FL', 'trunk')}; names.update({f'{b}_door_RL': [f'{b}_door_RL'] for b in ('sedan', 'wagon')})
-names.update({n: [n] for n in ('hood', 'nose', 'fender_L', 'bumper_front', 'bumper_rear', 'bumper_rear_sport', 'mirror_L', 'radiator', 'battery', 'starter', 'exhaust', 'fuel_tank', 'trans_a4', 'trans_m5', 'rack', 'cv_L', 'brake_FL', 'brake_RL', *[f'{p}_{e}' for p in ('engine', 'head', 'intake', 'manifold') for e in KU.ENGINES])})
+names.update({n: [n] for n in ('hood', 'nose', 'fender_L', 'bumper_front', 'bumper_rear', 'bumper_rear_sport', 'mirror_L', 'radiator', 'battery', 'starter', 'exhaust', 'sway_f', 'sway_r', 'fuel_tank', 'trans_a4', 'trans_m5', 'rack', 'cv_L', 'brake_FL', 'brake_RL', *[f'{p}_{e}' for p in ('engine', 'head', 'intake', 'manifold') for e in KU.ENGINES])})
 names.update(hub=['arm_L', 'knuckle_L'], coil=['strut_L'], rhub=['links_L', 'rhub_L'], rstrut=['rstrut_L'], seat=['seat_FL_cloth'], seat_rear=['seat_rear_cloth'], dash=['dash_cloth'], console=['console_cloth'], steering_column=['column_cloth'], subframe=['subframe', 'subframe_rear'], wheel_k=None, wheel_ka=None)
 tiles = []
 for n, ms in names.items():

@@ -129,9 +129,6 @@ def bumper(front):
         c = Col(y=0); p = c.at(.47, -.100); s.box((p[0]-.004, -.155, .405), (p[0]+.02, .155, .485), BK)
     if BODY == 'coupe':
         if front: s.to(part); s = Soup(); D = [c for c in C if c.X < -.42]; grid(s, [[c.at(z, puff(.36)+out(c)*.86-d) for z, d in ((foot_f(c.X)+.012, .002), (foot_f(c.X)-.014, .020), (foot_f(c.X)-.020, -.004), (foot_f(c.X)+.004, -.034))] for c in D], BK)
-        else:
-            c = Col(y=.50, front=False); x = c.at(.34, out(c))[0]-.045
-            for y in (.455, .535): s.tube([(x-.20, y, .262), (x-.004, y, .262)], .034, 18, CH); s.tube([(x-.0038, y, .262), (x-.0036, y, .262)], .029, 18, BK)
     s.to(part)
 
 # ---------------------------------------------------------------- doors

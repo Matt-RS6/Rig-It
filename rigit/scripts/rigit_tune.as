@@ -69,6 +69,17 @@ void springOf(string k, float &out spring, float &out damp, float &out up)
     else if (e == "_o") { spring = 1.55f; damp = 1.65f; up = rear ? -0.040f : car ? -0.037f : -0.022f; }
     else if (e == "_t") { spring = 1.6f; damp = 1.25f; up = -0.007f; }
 }
+/// Sway bars, by their thickness in inches: how stiff a round bar is against twisting goes with the fourth power of it. N per metre one wheel is higher than the other
+float swayInch(string k) { string e = k.substr(k.length() - 2); return e == "_f" ? 0.9f : e == "f1" ? 1.06f : e == "f2" ? 1.25f : e == "_r" ? 0.65f : e == "r1" ? 0.87f : e == "r2" ? 1.0f : 0.f; }
+float swayOf(const Rig@ r, string slot_) { int s = slotOf(slot_); if (!r.has(s)) return 0.f; float d = swayInch(r.kind[s]) / (slot_ == "sway_F" ? 0.9f : 0.65f); return d * d * d * d * (slot_ == "sway_F" ? 6000.f : 3500.f) * (0.7f + 0.3f * r.cond[s]); }
+void swaySet(Rig@ r, BeamClass@ t) { if (isKumo(r)) t.setSway(swayOf(r, "sway_F"), swayOf(r, "sway_R")); }
+/// From before the Kumo had them: every car left the factory with both
+void fillSway(Rig@ r) { if (r.loose || !isKumo(r) || !r.has(S_CAB)) return; int f = slotOf("sway_F"), b = slotOf("sway_R"); if (!r.has(f)) r.set(f, "k_sway_f", 0.8f); if (!r.has(b)) r.set(b, "k_sway_r", 0.8f); }
+/// The Kumo's louder exhausts: what they are worth down low and up top
+void pipeTune(const Rig@ r, bool turbo, float &inout low, float &inout top)
+{
+    int s = slotOf("exhaust"); if (!r.has(s)) return; string k = r.kind[s]; if (k == "k_exhaust_s" || k == "k_exhaust_d") top *= turbo ? 1.05f : 1.03f; else if (k == "k_exhaust_x") { top *= turbo ? 1.07f : 1.045f; low *= 0.99f; }
+}
 bool isCoilover(string k) { return k.length() > 2 && k.substr(k.length() - 2) == "_o"; }
 bool isCamber(string k) { return k.length() > 2 && k.substr(k.length() - 2) == "_x" && k.findFirst("hub") >= 0; }
 void springSet(Rig@ r, BeamClass@ t, string a, string b, int s, float wearK, float wearD, float len, int axle)

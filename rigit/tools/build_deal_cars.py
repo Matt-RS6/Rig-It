@@ -13,7 +13,7 @@ for f in ('load_mesh', 'write_mesh'): exec(src[src.index(f'def {f}('):].split('\
 load_mesh, write_mesh = ns['load_mesh'], ns['write_mesh']
 import bpy
 TRADE = [0, 1, 2, 3, 4, 9, 10, 11, 13, 14, 15, 16, 6]                      # TRADE_KIND in rigit_trade.as
-INSIDE = re.compile(r'^(frame|axle|engine|head_|intake|manifold|starter|trans|shaft|driveshaft|diff|exhaust|fuel|radiator|battery|brake|coil|leaf|shock|arm|knuckle|tie|hub|cv|oilfilter|airfilter|inj|ecu|spin|props|carpet|gauges|panel_|k_(engine|head_|intake|manifold|starter|trans|driveshaft|diff|coupler|exhaust|fuel|radiator|battery|brake|strut|rstrut|arm|knuckle|tierod|links|rhub|rcv|cv|rack|subframe|oilfilter|inj|ecu|spin|bay|hoses|harness|top_mount|steer|carpet|panel|headliner|console|swheel|column)|k_\w+_(carpet|panel|headliner))')
+INSIDE = re.compile(r'^(frame|axle|engine|head_|intake|manifold|starter|trans|shaft|driveshaft|diff|exhaust|fuel|radiator|battery|brake|coil|leaf|shock|arm|knuckle|tie|hub|cv|oilfilter|airfilter|inj|ecu|spin|props|carpet|gauges|panel_|k_(engine|sway|head_|intake|manifold|starter|trans|driveshaft|diff|coupler|exhaust|fuel|radiator|battery|brake|strut|rstrut|arm|knuckle|tierod|links|rhub|rcv|cv|rack|subframe|oilfilter|inj|ecu|spin|bay|hoses|harness|top_mount|steer|carpet|panel|headliner|console|swheel|column)|k_\w+_(carpet|panel|headliner))')
 def simple(tris, target):
     """[(3 points, 3 normals)] -> fewer of them"""
     if len(tris) <= target: return tris

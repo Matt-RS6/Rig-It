@@ -11,11 +11,12 @@ for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6
     t(f'rigit/{k}_off', *eng, f'gain_factors {.55*d:.3f} {-.38*d:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{b}_off_{r}.wav' for r in pts))
     t(f'rigit/{k}_open', *eng, f'gain_factors {.75*d:.3f} {.60*d:.3f}', 'near 4', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))
     t(f'rigit/{k}_in', *eng, 'gain_factors '+('0.06 0.80' if q[0] != 'd' else '0.07 0.34'), 'near 1.4', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))   # at the intake
-    t(f'rigit/{k}_sport', *eng, f'gain_factors {.30*d:.3f} {.42*d:.3f}', 'near 3.6', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))        # on top of the other one, with the sport exhaust
-    if k[0] != 'k':                                        # the other exhausts of the truck, on top of the plain one: dual = deeper, side = sharp and close, stack = the open pipe, low
-        t(f'rigit/{k}_dual', *eng, f'gain_factors {.20*d:.3f} {.26*d:.3f}', 'near 3.6', *(f'sound {round(r*1.16)}.0 rigit_{b}_on_{r}.wav' for r in pts))
-        t(f'rigit/{k}_side', *eng, f'gain_factors {.34*d:.3f} {.50*d:.3f}', 'near 3.4', *(f'sound {round(r*.97)}.0 rigit_{b}_open_{r}.wav' for r in pts))
-        t(f'rigit/{k}_stack', *eng, f'gain_factors {.34*d:.3f} {.46*d:.3f}', 'near 5', *(f'sound {round(r*1.10)}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    ku = k[0] == 'k'                                       # the Kumo's are made to be heard: 3 to 5 dB more than the plain one. More than 1 in all is cut off by the sound system, so the straight pipe plays two
+    t(f'rigit/{k}_sport', *eng, f'gain_factors {(.48 if ku else .30)*d:.3f} {(.52 if ku else .42)*d:.3f}', 'near 3.6', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))        # on top of the other one, with the sport exhaust
+    # the other exhausts, on top of the plain one: dual = deeper, side = sharp and close (on the Kumo: no muffler at all), stack = the open pipe, low
+    t(f'rigit/{k}_dual', *eng, f'gain_factors {(.45 if ku else .20)*d:.3f} {(.55 if ku else .26)*d:.3f}', 'near 3.6', *(f'sound {round(r*1.16)}.0 rigit_{b}_on_{r}.wav' for r in pts))
+    t(f'rigit/{k}_side', *eng, f'gain_factors {(.55 if ku else .34)*d:.3f} {(.45 if ku else .50)*d:.3f}', 'near 3.4', *(f'sound {round(r*.97)}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    if not ku: t(f'rigit/{k}_stack', *eng, f'gain_factors {.34*d:.3f} {.46*d:.3f}', 'near 5', *(f'sound {round(r*1.10)}.0 rigit_{b}_open_{r}.wav' for r in pts))
     t(f'rigit/{k}_in2', *eng, 'gain_factors '+('0.05 0.62' if q[0] != 'd' else '0.05 0.30'), 'near 1.6', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))
     if q[0] != 'd': t(f'rigit/{k}_mech', *eng, 'gain_factors 0.34 0.10', 'near 1.2', *(f'sound {r}.0 rigit_{k}_mech_{r}.wav' for r in pts))
     t(f'rigit/starter_{k}', 'trigger_source starter', f'start_sound unpitched rigit_starter_{q}_in.wav', f'sound unpitched rigit_starter_{q}.wav', f'stop_sound unpitched rigit_starter_{q}_out.wav')

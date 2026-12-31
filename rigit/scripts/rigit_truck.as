@@ -195,6 +195,7 @@ void applyWheel(Rig@ r, BeamClass@ t, int i)
 }
 void applySprings(Rig@ r, BeamClass@ t)
 {
+    swaySet(r, t);
     for (int k = 0; k < 2; k++)
     {
         string s = k == 0 ? "L" : "R"; int f = slotOf("coil_" + s), b = slotOf(isKumo(r) ? "rstrut_" + s : "leaf_" + s); float c = r.cond[f], l = r.cond[b];

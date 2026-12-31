@@ -139,10 +139,30 @@ def gearbox():
         else: s.box((-.05,-.24,.48), (.05,-.12,.52), ST); s.tube([(0,-.18,.52), (0,-.18,.55)], .018, 8, BK)
         s.to('trans_'+k, smooth=True)
     s = Soup(); s.tube([(-.13,.03,.47), (-.13,-.12,.47)], .040, 14, BK); s.tube([(-.13,-.02,.515), (-.13,-.11,.515)], .022, 10, ST); s.to('starter', smooth=True)
+def tail(d): return lambda *P: [(x if x <= 2.95 else 2.95+(x-2.95)*(.85-d)/.85, y, z) for x, y, z in P]              # d: how much shorter, for the coupe
+FRONT_PIPE = [(.30,.12,.185), (.60,.05,.200), (1.70,.04,.202), (2.05,.22,.202), (2.50,.38,.204), (2.86,.436,.212)]     # under the rear links and the sway bar, then up
 def exhaust(name='exhaust', d=0.):
-    """d: how much shorter, for the tail of the coupe"""
-    s = Soup(); L = [(.30,.12,.185), (.60,.05,.200), (1.70,.04,.205), (2.05,.22,.215), (2.62,.42,.260), (2.95-d,.44,.300)]; s.tube(L, .025, 12, ST); s.tube([(.75,.05,.198), (1.02,.05,.198)], [.055,.055], 16, ST); s.tube([(2.98-d,.44,.300), (3.36-d,.44,.310)], .085, 18, ST)
-    s.tube([(2.93-d,.44,.300), (3.00-d,.44,.300)], [.03,.085], 16, ST); s.tube([(3.36-d,.44,.310), (3.42-d,.44,.300), (3.80-d,.46,.262)], .022, 12, ST); s.to(name, smooth=True)
+    s = Soup(); t = tail(d); s.tube(FRONT_PIPE+t((2.98,.44,.292)), .025, 12, ST); s.tube([(.75,.05,.198), (1.02,.05,.198)], [.055,.055], 16, ST); s.tube(t((3.00,.44,.300), (3.36,.44,.310)), .085, 18, ST)
+    s.tube(t((2.96,.44,.292), (3.02,.44,.300)), [.03,.085], 16, ST); s.tube(t((3.36,.44,.310), (3.42,.44,.300), (3.80,.46,.262)), .022, 12, ST)
+    for y in (.425, .505) if d else (): s.tube([(3.44,.455,.278), (3.52,y,.268), (3.56,y,.262)], .020, 10, ST); s.tube([(3.52,y,.264), (3.664,y,.264)], .034, 18, CH); s.tube([(3.660,y,.264), (3.665,y,.264)], .029, 18, BK)       # the coupe left the factory with two
+    s.to(name, smooth=True)
+def tip(s, t, y, r, n=.14): z = .322-r; s.tube(t((3.90-n,y,z+.004), (3.90,y,z)), r, 18, CH); s.tube(t((3.896,y,z), (3.901,y,z)), r*.86, 18, BK)        # just past the bumper, right under it
+def loud_exhausts(d=0.):
+    """What you can hang under it instead: sport (one small muffler, big tip), dual (one on each side), straight (none)"""
+    t = tail(d); cat = lambda s: s.tube([(.75,.05,.198), (1.00,.05,.198)], .052, 16, ST)
+    s = Soup(); s.tube(FRONT_PIPE+t((2.98,.44,.292)), .031, 14, ST); cat(s); s.tube(t((2.96,.44,.290), (3.03,.44,.300), (3.26,.44,.306), (3.32,.44,.304)), [.031,.068,.068,.031], 18, CH); s.tube(t((3.30,.44,.304), (3.45,.445,.290), (3.79,.46,.278)), .031, 14, ST); tip(s, t, .46, .046); s.to('exhaust_s', smooth=True)
+    s = Soup(); s.tube(FRONT_PIPE+t((2.98,.44,.288)), .028, 14, ST); cat(s); s.tube(t((2.970,.43,.280), (3.02,.34,.290), (3.02,-.36,.296), (3.09,-.44,.298)), .024, 12, ST)
+    for g in (1, -1): s.tube(t((2.97 if g > 0 else 3.07,g*(.44 if g > 0 else .425),.290 if g > 0 else .298), (3.08,g*.44,.300), (3.13,g*.44,.300), (3.36,g*.44,.306), (3.42,g*.44,.302)), [.026,.030,.070,.070,.026], 18, ST); s.tube(t((3.40,g*.44,.302), (3.79,g*.46,.286)), .026, 12, ST); tip(s, t, g*.46, .038)
+    s.to('exhaust_d', smooth=True)
+    s = Soup(); s.tube(FRONT_PIPE+t((2.98,.44,.292), (3.40,.44,.290), (3.82,.46,.272)), .034, 14, ST); [s.tube([(x,y,z), (x+.012,y,z)], .044, 14, FR) for x, y, z in ((1.20,.045,.203), (3.02,.44,.293))]; tip(s, t, .46, .052, .10); s.to('exhaust_x', smooth=True)
+def sway_bars():
+    """A bent rod from wheel to wheel, two clamps on the body, a link up to each strut. Thicker ones are painted, so that you see what is on"""
+    for q, r, m in (('f', .0114, BK), ('f1', .0135, RD), ('f2', .0159, WH), ('r', .0083, BK), ('r1', .0110, RD), ('r2', .0127, WH)):
+        s = Soup(); f = q[0] == 'f'; X, Z, Y = (.372, .380, .42) if f else (WB+.235, .314, .47); ax, az = (.075, .372) if f else (WB+.045, .385); sx, sy, sz = (.008, .590, .490) if f else (WB+.004, .592, .500)
+        q_ = (X-.045, Y+.045 if f else .545)                 # the arm stays clear of a tire on full lock
+        s.tube([(ax,-.560,az), (q_[0],-q_[1],Z+.004), (X,-Y-.012,Z), (X,-Y+.05,Z), (X,Y-.05,Z), (X,Y+.012,Z), (q_[0],q_[1],Z+.004), (ax,.560,az)], r, 12, m)
+        for g in (1, -1): c = .30 if f else .36; s.box((X-.026, g*c-.024, Z-.022), (X+.026, g*c+.024, Z+.024), RB); s.box((X-.034, g*c-.016, Z-.028), (X+.034, g*c+.016, Z-.018), ST); s.tube([(ax,g*.572,az-.012), (sx,g*sy,sz)], .0065, 8, ST); s.tube([(ax,g*.556,az), (ax,g*.584,az)], .013, 10, RB); s.tube([(sx,g*(sy-.012),sz), (sx,g*(sy+.012),sz)], .013, 10, RB)
+        s.to('sway_'+q, smooth=True)
 def under():
     s = Soup()                                             # the front subframe: a cradle that carries engine, rack and arms
     for sd in (-1, 1): L = [V(p) for p in ((-.42,sd*.40,.225), (-.20,sd*.40,.200), (.22,sd*.38,.200), (.40,sd*.44,.255))]; [s.beam(a, b, .070, .050, m=FR) for a, b in zip(L, L[1:])]; [s.tube([(x,sd*y,z-.005), (x,sd*y,z+.055)], .030, 12, ST) for x, y, z in ((-.42,.40,.225), (.40,.44,.255))]
@@ -166,7 +186,7 @@ def under():
     s = Soup(); s.box((-.640,-.36,.270), (-.600,.36,.640), BK); s.box((-.645,-.39,.265), (-.595,-.36,.645), AL); s.box((-.645,.36,.265), (-.595,.39,.645), AL); s.beam((-.62,-.36,.655), (-.62,.36,.655), .045, .030, m=BK); s.tube([(-.62,.28,.665), (-.62,.28,.690)], .022, 12, CH)
     for y in (-.17,.17): s.tube([(-.575,y,.455), (-.572,y,.455)], .150, 20, BK); s.tube([(-.590,y,.455), (-.555,y,.455)], .040, 12, BK)
     s.to('radiator'); s = Soup(); s.box((-.52,-.52,.56), (-.34,-.29,.745), BK); s.box((-.525,-.525,.550), (-.335,-.285,.575), FR); [s.tube([(-.43,y,.745), (-.43,y,.762)], .010, 8, ST) for y in (-.47,-.34)]; s.box((-.525,-.42,.747), (-.335,-.40,.753), ST); s.to('battery')
-    exhaust()
+    exhaust(); loud_exhausts(); sway_bars()
     s = Soup(); s.box((2.02,-.60,.205), (2.44,.10,.375), FR); [s.beam((2.00,y,.200), (2.46,y,.200), .04, .006, m=ST) for y in (-.45,-.05)]; s.to('fuel_tank')
 def smooth(P, n=5):
     """A hose through these points, without corners"""

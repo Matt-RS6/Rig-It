@@ -110,6 +110,11 @@ for e, kg in KG.items():
     for k in KU.KINDS:
         if k['slots'][0] in ('head', 'intake', 'manifold') and re.fullmatch(r'\w+_'+f+r'(c|t)?(_s)?', k['id']): section(IS(k['slots'][0], k['id'])+'&engine').body(k['mesh'][0], list(EN)+(UNDER if k['slots'][0] == 'manifold' else []))
     if f != '256p': section('oil_filter&'+(IS('engine', e) if f != '306p' else 'engine&!engine.engine_224p&!engine.engine_214d')).body('oilfilter_'+('6' if f == '306p' else '4'), list(EN)) if f != '214d' else section('oil_filter&engine.engine_214d').body('oilfilter_4', list(EN))
+# sway bars: the bar is on the body, its ends hang on the wheels. What they do is worked out by the engine, see Actor::setSway and swayOf() in rigit_tune.as
+for v, hub, on, own in (('f', 'hub_', FRONT, 'h{}_BL h{}_BU h{}_AI'), ('r', 'rhub_', BACK, 'ax_{}I ax_{}P ax_{}Q ax_{}U')):
+    for t in ('', '1', '2'):
+        both = f'&{hub}L&{hub}R'; slot_ = 'sway_'+v.upper(); section(IS(slot_, f'k_sway_{v}{t}')+both).body(f'sway_{v}{t}', on+[q.format(sd) for q in own.split() for sd in 'RL'])
+        for no in (f'&!{hub}L', f'&{hub}L&!{hub}R'): section(IS(slot_, f'k_sway_{v}{t}')+no).body(f'sway_{v}{t}', on)
 section('starter&engine').body('starter', list(EN)); section('inj_pump&engine').body('inj_pump', list(EN)); section('ecu').body('ecu', FRONT); section('fuel_pump').body('fuel_pump', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
 UPR = [f'fr_ST{sd}' for sd in 'RL']                         # what connects engine and car. rigit_drop.as hides a piece as soon as it is undone, and shows the other end of it (_off)
 section('kumo').body('bay', FRONT+UPR); section('engine&radiator').body('hoses', list(EN)+['ra_TR','ra_TL','ra_BR','ra_BL','fr_A2Ru','fr_A2Lu']); section('battery').body('battery_cables', FRONT); section('rack').body('steer_shaft', FRONT+['fr_RKR','fr_RKL'])
@@ -118,7 +123,7 @@ for k in ('harness_off', 'fuel_line_off', 'steer_shaft_off'): section('kumo').bo
 section('coupler&trans').body('coupler', list(TR)+UNDER); section('driveshaft').body('driveshaft', TUB+['ax_DB']); section('diff').body('diff', BACK+['ax_DB','ax_DT']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
 bay('trans', TR, 58, 'mount', 'mount', ('A0','A1','A2')); section('trans.k_a4').body('trans_a4', list(TR)); section('trans.k_m5').body('trans_m5', list(TR))
 bay('radiator', {f'ra_{v}{sd}': (-.62, y, .36*g) for v, y in (('B',.27),('T',.64)) for sd, g in SIDE}, 11, 'light', 'light', ('A0','A1'), ('radiator',)); section('battery').body('battery', FRONT)
-s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); section('exhaust&!cab.cab_kumo_coupe').body('exhaust', TUB); section('exhaust&cab.cab_kumo_coupe').body('coupe_exhaust', TUB); section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
+s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); [section(IS('exhaust', 'k_exhaust'+v)+c).body(m+'exhaust'+v, TUB) for v in ('', '_s', '_d', '_x') for c, m in (('&!cab.cab_kumo_coupe', ''), ('&cab.cab_kumo_coupe', 'coupe_'))]; section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
 
 # ---------------------------------------------------------------- sheet metal in front
 N_ = {f'ns_{v}{sd}': (-.80, y, .62*g) for v, y in (('0',.42),('1',.74)) for sd, g in SIDE}; s = bay('nose', N_, 13, 'panel', 'light', ('A0','A1'), ()); [section('nose.k_nose'+q).body('nose'+q, list(N_)) for q in ('', '_x', '_s')]; s.quad('ns_0R','ns_0L','ns_1L','ns_1R')
@@ -225,6 +230,7 @@ for e, (q, snd, fa, fm) in ENG.items():
     if q['turbo']: t = section(IS('engine', e)+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', 'en_T, rigit/k214t_whistle')
     if not q['diesel']: section(IS('engine', e)+f'&intake.intake_{e[7:]}c').line('soundsources', 'en_T, rigit/blower')
     section(IS('engine', e)+f"&intake.intake_{e[7:11]}_s").line('soundsources', f'en_T, rigit/{snd}_in2')
+    for v, w in (('_s', 'sport'), ('_d', 'dual'), ('_x', 'side'), ('_x', 'sport')): section(IS('engine', e)+f'&exhaust.k_exhaust{v}&manifold').line('soundsources', f'ex_T, rigit/{snd}_{w}')      # on top of the plain one
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')): section(IS('engine', e)+c).line('soundsources', f'{at}, rigit/{snd}_{w}')
 section('!engine').line('engine', f'1500, 6000, 50.0, 3.94, {A4}')
 

@@ -43,6 +43,7 @@ slot('coupler', 'Coupling box', 'Drivetrain', 'driveshaft', 'trans', 'up', opt=T
 slot('diff', 'Rear differential', 'Drivetrain', 'driveshaft rcv_L rcv_R', '', 'up', opt=True, use='Splits the power between the rear wheels.')
 for s, n in (('L','left'),('R','right')): slot('rcv_'+s, 'Rear axle shaft, '+n, 'Drivetrain', f'wheel_R{s}', f'diff rhub_{s}', 'up', opt=True, use='Drives the rear wheel.')
 slot('subframe', 'Front subframe', 'Suspension', 'hood? coolant fluid battery air_filter exhaust brake_FL brake_FR driveshaft', '', 'up', use='Carries engine, gearbox, rack and arms. All of it comes out of the bottom on this.')
+slot('sway_F', 'Front sway bar', 'Suspension', '', '', 'up', opt=True, use='Ties the two front wheels together, so the car leans less in a corner.'); slot('sway_R', 'Rear sway bar', 'Suspension', '', '', 'up', opt=True, use='The same behind. More of it helps the nose turn in, and lets the tail step out sooner.')
 def check():
     S = {s['id']: s for s in SLOTS}; after = {i: set() for i in S}
     for i, s in S.items():
@@ -82,7 +83,7 @@ kind('k_hood', 'Kumo hood', 'hood', 16, 190, 'hood', 'One piece.'); kind('k_nose
 for s, n in (('L','left'),('R','right')): kind('k_fender_'+s, f'Kumo {n} fender', 'fender_'+s, 9, 130, 'fender_'+s, 'Bolts on behind the bumper.')
 for b, t in (('sedan','trunk lid'),('coupe','trunk lid, coupe'),('wagon','tailgate, wagon'),('ute','tailgate, ute')): kind('k_trunk_'+b, 'Kumo '+t, 'trunk', 16 if b != 'wagon' else 30, 200 if b != 'wagon' else 320, b+'_trunk', 'Lamps included.' if b != 'ute' else 'Folds down.', 'cab_kumo_'+b)
 kind('k_bumper_front', 'Kumo front bumper', 'bumper_front', 13, 150, 'bumper_front', 'Fog lamps included.'); kind('k_bumper_front_s', 'Kumo sport front bumper', 'bumper_front', 13, 290, 'bumper_front_sport', 'With a lip. Standard on the coupe.')
-kind('k_bumper_rear', 'Kumo rear bumper', 'bumper_rear', 12, 140, 'bumper_rear', 'Plain and square.', FOUR+' cab_kumo_ute'); kind('k_bumper_rear_s', 'Kumo coupe rear bumper', 'bumper_rear', 12, 260, 'bumper_rear_sport', 'Rounder, with a twin exhaust tip. For the coupe only.', 'cab_kumo_coupe')
+kind('k_bumper_rear', 'Kumo rear bumper', 'bumper_rear', 12, 140, 'bumper_rear', 'Plain and square.', FOUR+' cab_kumo_ute'); kind('k_bumper_rear_s', 'Kumo coupe rear bumper', 'bumper_rear', 12, 260, 'bumper_rear_sport', 'Rounder. For the coupe only.', 'cab_kumo_coupe')
 EKG = {'224p': (92, 16, 5, 7, 690), '256p': (108, 24, 7, 9, 1080), '306p': (116, 25, 8, 9, 1390), '214d': (126, 22, 6, 8, 940)}; EAB = {'224p': 'Twin cam, 16 valves. Happy, light, hard to kill.', '256p': 'Small, smooth, and it likes to rev.', '306p': 'The big one. Quiet until you ask.', '214d': 'Slow to wake up, easy on fuel.'}
 for f, n in ENGINES.items():
     e, h, i, m, p = EKG[f]; v = f in ('256p', '306p'); c = f.upper()
@@ -111,12 +112,18 @@ for a in (('k_coupler','Kumo coupling box','coupler',14,430,'coupler','Bolts to 
 WHEELS = {'wheel_k': (.317, .205, 'rim'), 'wheel_ka': (.317, .205, 'rim_alloy'), 'wheel_kt': (.317, .205, 'rim_ten'), 'wheel_ks': (.317, .205, 'rim_steel')}
 kind('wheel_kt', 'Kumo wheel, ten spokes', 'wheel_FR wheel_FL wheel_RR wheel_RL', 14, 270, '', 'Thin spokes, light, easy to scratch.'); kind('wheel_ks', 'Kumo wheel, bare steel', 'wheel_FR wheel_FL wheel_RR wheel_RL', 17, 95, '', 'Black, with a chrome cap. What the cover was hiding.')
 kind('wheel_k', 'Kumo wheel, steel with cover', 'wheel_FR wheel_FL wheel_RR wheel_RL', 18, 130, '', '205/65 R15. Fits a Kumo, nothing else.'); kind('wheel_ka', 'Kumo wheel, alloy', 'wheel_FR wheel_FL wheel_RR wheel_RL', 15, 230, '', 'Five split spokes, a little lighter.')
+# sway bars: thickness in inches. How stiff they are goes with the fourth power of it, see swayOf() in scripts/rigit_tune.as
+for e, S_ in (('F', (('f', '0.9', 5, 70, 'Factory size.'), ('f1', '1.06', 7, 160, 'Twice as stiff as the factory one. Leans less, pushes a little wide.'), ('f2', '1.25', 10, 230, 'For the track. Nearly four times as stiff: flat, and every pothole on one side is felt on both.'))),
+              ('R', (('r', '0.65', 3, 60, 'Factory size.'), ('r1', '0.87', 5, 150, 'Three times as stiff as the factory one. The nose turns in better.'), ('r2', '1.0', 6, 210, 'For the track. The tail comes around if you ask for it, and sometimes if you do not.')))):
+    for q, inch, kg, price, about in S_: kind('k_sway_'+q, f"Kumo {'front' if e == 'F' else 'rear'} sway bar, {inch} in", 'sway_'+e, kg, price, 'sway_'+q, about)
+kind('k_exhaust_s', 'Kumo sport exhaust', 'exhaust', 14, 380, 'exhaust_s', 'Wider pipe, small muffler, big tip. Louder, and a bit more power up top.'); kind('k_exhaust_d', 'Kumo dual exhaust', 'exhaust', 19, 460, 'exhaust_d', 'A muffler and a tip on each side. Deep, and a bit more power up top.')
+kind('k_exhaust_x', 'Kumo straight pipe', 'exhaust', 9, 290, 'exhaust_x', 'No muffler at all. The most power of the three, and the whole street knows it.')
 SHARED = dict(swheel_sport='swheel_sport', swheel_wood='swheel_wood', trim_wood='trim_wood', trim_silver='trim_silver', trim_black='trim_black', headliner_soft='headliner_soft_sedan', headliner_quilt='headliner_quilt_sedan', gauges='gauges', nav='nav', cb='cb', antenna='antenna', pa_horn='pa_horn', stickers='stickers', battery='battery', pads='pads', oil_filter='oil_filter', air_filter='air_filter', ecu='ecu', fuel_pump='fuel_pump', ecu_x='ecu_x', wipers='wipers')                                              # the truck's fit here too
 KIND = {k['id']: k for k in KINDS}
 def stock(body='sedan', engine='224p', trans='k_a4', trim='cloth', alloy=False, awd=False):
     """slot -> kind for a complete car"""
     d = {'sedan': '', 'wagon': '', 'coupe': '_c', 'ute': '_u'}[body]; four = body in ('sedan', 'wagon'); sport = '_s' if body == 'coupe' else ''
-    o = dict(cab='cab_kumo_'+body, seat='k_seat_'+trim if trim != 'bench' else 'k_bench', dash='k_dash_'+trim, steering_column='k_column', steering_wheel='k_swheel_'+trim, hood='k_hood', trunk='k_trunk_'+body, bumper_front='k_bumper_front'+sport, bumper_rear='k_bumper_rear'+sport, nose='k_nose', engine='engine_'+engine, head='head_'+engine, intake='intake_'+engine, manifold='manifold_'+engine, starter='k_starter', subframe='k_subframe', radiator='k_radiator', battery='battery', exhaust='k_exhaust', fuel_tank='k_tank', trans=trans, rack='k_rack')
+    o = dict(cab='cab_kumo_'+body, seat='k_seat_'+trim if trim != 'bench' else 'k_bench', dash='k_dash_'+trim, steering_column='k_column', steering_wheel='k_swheel_'+trim, hood='k_hood', trunk='k_trunk_'+body, bumper_front='k_bumper_front'+sport, bumper_rear='k_bumper_rear'+sport, nose='k_nose', engine='engine_'+engine, head='head_'+engine, intake='intake_'+engine, manifold='manifold_'+engine, starter='k_starter', subframe='k_subframe', radiator='k_radiator', battery='battery', exhaust='k_exhaust', fuel_tank='k_tank', trans=trans, rack='k_rack', sway_F='k_sway_f', sway_R='k_sway_r')
     o.update(cams='cams_'+engine, oil_filter='oil_filter', air_filter='air_filter', wipers='wipers'); o.update(dict(inj_pump='inj_pump_'+engine) if engine[-1] == 'd' else dict(ecu='ecu', fuel_pump='fuel_pump')); o['seat_pass'] = o['seat']
     if awd: o.update(coupler='k_coupler', driveshaft='k_shaft', diff='k_diff', rcv_L='k_rcv', rcv_R='k_rcv')
     if trim != 'bench': o['console'] = 'k_console_'+trim
