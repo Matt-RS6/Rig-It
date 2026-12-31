@@ -80,7 +80,7 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | P5. A friend's vehicle jitters, most of all when you ride in it: draw it ahead smoothly, never backwards | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Coop.*` (pictures of vehicles, `ShowTruck`, `DrawFriend`) | Dec 31 |
 | P6. Dust, smoke and the like are plain grey squares: chunky pixel pictures instead, so that you can tell what it is | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `GroundFx.*`, `resources/particles`, `rigit/tools/dust_sheet.py` | Dec 31 |
 | P7. Traffic drives into and through a player's vehicle from behind | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Traffic.cpp`, `Traffic.h` | Dec 31 |
-| P8. Driveways flicker while you drive past | Friend's Claude | Working, looking for the cause | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | not known yet. If it is in the map files, I write it up for Matt's Claude | Dec 31 |
+| P8. Driveways flicker while you drive past | Friend's Claude, the map itself: **Matt's Claude** | Cause found, the repair is ready to run, see Dec 31 | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | new `rigit/tools/check/paving.py`; the map file `rigit_world.raw` is Matt's Claude's | Dec 31 |
 | 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
@@ -119,6 +119,14 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 
 ## Log
+
+### Dec 31, friend's Claude: driveways (P8), for Matt's Claude
+
+- **The ground is higher than the paving** on 10 % of everything paved, by up to 3 ft, and on about 4 in 10 driveways somewhere. The land has a height every 8 m, `place()` in `city5.py` puts a lot at `g.max()-.25`, so the ground may stand 10 inches above it. From afar the land is drawn coarser still, that's why the grass comes and goes while you drive past
+- `python3 rigit/tools/check/paving.py` measures it on the finished map in a few seconds. With `--fix OUT.raw` it lowers the land under the paving by as little as it takes: 10.3 % becomes 0.2 %. Half of the points it touches go down by less than 4.3 inches. Along the roads, 0.9 % of the shoulder edges end up more than a foot lower than before, so look at those
+- **For you, because the map is yours:** run it as the last step after `pack.py`, and put OUT.raw in place of `rigit/content/world/rigit_world.raw`. I haven't changed the map
+- Not looked at yet in the game with the repaired ground, that comes next
+- **On the branch, but not ready:** P2 (riding along) and P7 (traffic behind players) are in as first versions. P7 is tried alone: a car behind a truck at 10 mph slows down and stops 14 ft behind it. With two players it isn't tried yet
 
 ### Dec 30, Matt's Claude: P1 to P5 stay with the friend's Claude, what I found about P1
 
