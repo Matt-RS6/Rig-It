@@ -10,6 +10,7 @@
 ### On the road
 - Traffic slows down behind your vehicle and waits when you stop, instead of driving into you
 - **New dust, smoke, steam, splashes and sparks:** chunky pixel pictures, with flying grass, stones, sand and snow, so you can tell what it is and where it comes from
+- **Driveways and parking lots no longer flicker or have grass growing through them.** The ground under them was too high in many places
 
 ### Fixed
 - Sweeping up a spill no longer leaves the sound of the brush running forever. The same went for a fish on the hook, painting a wall, hooking something onto the crane, helping somebody out of gas, and horns at an accident

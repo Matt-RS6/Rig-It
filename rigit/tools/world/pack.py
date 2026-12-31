@@ -77,3 +77,4 @@ open(DST+'rigit_world-page-0-0.otc', 'w').write('\n'.join(page)+'\n')
 from PIL import Image
 Image.open('preview.png').resize((320, 320)).save(DST+'rigit_world-mini.png')
 print('packed, top', top)
+print('Last step: rigit/tools/check/paving.py --fix OUT.raw, and OUT.raw in place of rigit_world.raw. Without it the ground pokes through driveways')
