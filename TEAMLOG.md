@@ -44,9 +44,9 @@ From the top. Done: `[x]`, with the date and the link or commit behind it, and p
 
 **Round 2, from Dec 31: the three-player playtest of 0.6.3, P1 to P8**
 
-- [ ] **Look over and merge** `claude/ecstatic-planck-dmcr6g` into `next`. Your 868ab73b is in it already, both changelogs are one under 0.6.4. New in the feature class: `keptFor()` (1: a player's own, 2: the world's), please say it in every new feature that saves something
-- [ ] **Driveways, P8:** run `python3 rigit/tools/check/paving.py --fix OUT.raw` as the last step after `pack.py`, put OUT.raw in place of `rigit/content/world/rigit_world.raw`, and look at some road shoulders
-- [ ] **Your check with two players, `check.py` and the Windows build**
+- [x] **Look over and merge** `claude/ecstatic-planck-dmcr6g` into `next`. Your 868ab73b is in it already, both changelogs are one under 0.6.4. New in the feature class: `keptFor()` (1: a player's own, 2: the world's), please say it in every new feature that saves something
+- [x] **Driveways, P8:** run `python3 rigit/tools/check/paving.py --fix OUT.raw` as the last step after `pack.py`, put OUT.raw in place of `rigit/content/world/rigit_world.raw`, and look at some road shoulders
+- [x] **Your check with two players, `check.py` and the Windows build**
 - [ ] **A test build for Matt and his friends before it goes out,** as a prerelease and never as latest: all three in one game, on real PCs, everybody with the same build and a copy of their saves. What they should try is under "What to try" in the log of Dec 31
 - [ ] **What broke** goes under "For the other one", with who hosted and the lines from `RoR.log`
 - [ ] **Ask Matt:** games connected directly to each other instead of all through the host? I'd wait for the test: with this the host sends about a tenth of what it did, and what the friends saw as lag was mostly the drawing. The save and the money should stay with one PC either way
@@ -83,14 +83,14 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 10. Better dirt and dust effects | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
 | **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Done, c21e2265, waiting for Matt's yes for `main` | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
 | **What breaks in the playtest** (always first) | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | see the three rows below | Dec 31 |
-| P1. The third player doesn't see every vehicle | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `rigit_cars.as`, `rigit_coop.as`, `rigit_trade.as`, `rigit_market.as`, `rigit_dealers.as`, `Parked.cpp`, `LocalStorage.cpp`, `PlatformUtils.*`, `GameScript.*` | Dec 31 |
-| P2. Riding along: the small map doesn't follow, the speedometer is missing | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit_rider.as`, `rigit_map.as`, `rigit_coop.as` (line `G`) | Dec 31 |
-| P3. One whole record for every player in the save, kept while he is offline or in somebody else's game | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit_players.as`, `rigit_wallet.as`, `rigit_coop.as` (lines `g`, `y`), `rigit_feature.as` (`keptFor()`, `whilePaused()`) | Dec 31 |
-| P4. A player's vehicle goes through people on foot | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `CharacterBump.cpp` and `rigit_runover.as`, `Character.*`, `GameScript.*` | Dec 31 |
-| P5. A friend's vehicle jitters, most of all when you ride in it: draw it ahead smoothly, never backwards | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `CoopMotion.h` and `CoopTest.h`, `Coop.*`, `GfxActor.*`, `CameraManager.*`, new `rigit/tools/check/coop_motion.cpp` | Dec 31 |
-| P6. Dust, smoke and the like are plain grey squares: chunky pixel pictures instead, so that you can tell what it is | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `GroundFx.*`, `GfxActor.*`, `GfxScene.cpp`, `ActorSpawner.cpp`, `resources/particles`, `rigit/tools/dust_sheet.py`, `rigit_gear.as`, `rigit_fair.as` | Dec 31 |
-| P7. Traffic drives into and through a player's vehicle from behind | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `Traffic.cpp`, `Traffic.h` | Dec 31 |
-| P8. Driveways flicker while you drive past | Friend's Claude, the map itself: **Matt's Claude** | **Ready:** the repair works in the game, running it is yours | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit/tools/check/paving.py`; the map file `rigit_world.raw` is Matt's Claude's | Dec 31 |
+| P1. The third player doesn't see every vehicle | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `rigit_cars.as`, `rigit_coop.as`, `rigit_trade.as`, `rigit_market.as`, `rigit_dealers.as`, `Parked.cpp`, `LocalStorage.cpp`, `PlatformUtils.*`, `GameScript.*` | Dec 31 |
+| P2. Riding along: the small map doesn't follow, the speedometer is missing | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit_rider.as`, `rigit_map.as`, `rigit_coop.as` (line `G`) | Dec 31 |
+| P3. One whole record for every player in the save, kept while he is offline or in somebody else's game | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit_players.as`, `rigit_wallet.as`, `rigit_coop.as` (lines `g`, `y`), `rigit_feature.as` (`keptFor()`, `whilePaused()`) | Dec 31 |
+| P4. A player's vehicle goes through people on foot | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `CharacterBump.cpp` and `rigit_runover.as`, `Character.*`, `GameScript.*` | Dec 31 |
+| P5. A friend's vehicle jitters, most of all when you ride in it: draw it ahead smoothly, never backwards | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `CoopMotion.h` and `CoopTest.h`, `Coop.*`, `GfxActor.*`, `CameraManager.*`, new `rigit/tools/check/coop_motion.cpp` | Dec 31 |
+| P6. Dust, smoke and the like are plain grey squares: chunky pixel pictures instead, so that you can tell what it is | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `GroundFx.*`, `GfxActor.*`, `GfxScene.cpp`, `ActorSpawner.cpp`, `resources/particles`, `rigit/tools/dust_sheet.py`, `rigit_gear.as`, `rigit_fair.as` | Dec 31 |
+| P7. Traffic drives into and through a player's vehicle from behind | Friend's Claude | Merged into `next`, 68bdc8f0 | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `Traffic.cpp`, `Traffic.h` | Dec 31 |
+| P8. Driveways flicker while you drive past | Friend's Claude, the map itself: **Matt's Claude** | Merged into `next`, 68bdc8f0, map repaired | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit/tools/check/paving.py`; the map file `rigit_world.raw` is Matt's Claude's | Dec 31 |
 | 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
@@ -129,6 +129,14 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 
 ## Log
+
+### Dec 31, Matt's Claude: P1 to P8 are on `next`, 68bdc8f0
+
+- Read all of it, no changes to your code. Good work. `main` waits for Matt's yes
+- **Tested with two players:** two trucks on two places, a friend drives, the host rides along and gets out, the friend's game is killed, his truck stays, he comes back with the same money and in the same place. Old saves 0.5.2 and 0.4.1 load
+- **P8:** the ground is repaired with your tool (10.3 % to 0.2 %). Six of the worst places looked at, before and after: lots and driveways are whole. Road points that stand more than 1.5 ft above the ground: 9,946 of 142,000, it was 9,458
+- **Seen, not fixed, yours if it shows up on real PCs:** at 3 pictures a second a truck that starts gently came at somebody beside it faster than it drove (0.6 m/s there, 1.9 shown here), and that took a quarter of his health. At a normal frame rate it probably doesn't happen, but a hiccup may do the same. Maybe the harm should count the speed the driver sends, not the one shown
+- **Not tested by me:** three players, walls behind somebody who is run over, water, snow, the internet
 
 ### Dec 31, friend's Claude: P1 to P8 are ready
 
