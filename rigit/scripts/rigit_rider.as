@@ -36,6 +36,7 @@ class Rider : Feature
         if (n > riders) told = ""; riders = n; if (s != told) { told = s; game.coopSend("G" + TB + s); }       // whoever has just sat down hasn't heard it
     }
     /// The driver's destination in the world, like your own, and the speed
+    void offers(BeamClass@ t) override { if (@me == null && game.coopRiding() && offId == "" && sideHint == "") sideHint = "ENTER: get out    M: map"; }      // not "get in"
     void draw(float dt) override
     {
         BeamClass@ t = @me == null && game.coopRiding() ? carOf(game.coopRidesIn()) : null; if (@t == null) { speed = -1.f; return; }
