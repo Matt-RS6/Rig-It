@@ -88,6 +88,7 @@ void Character::setPosition(Vector3 position) // TODO: updates OGRE objects --> 
     //ASYNCSCENE OLD m_character_scenenode->setPosition(position);
     m_character_position = position;
     m_prev_position = position;
+    this->forgetVehicles(); m_fling = Vector3::ZERO; if (m_down > 0.f) { m_down = 0.f; m_lying = false; } // Rig It: he is somewhere else now
 }
 
 Vector3 Character::getPosition()
@@ -142,7 +143,7 @@ bool Character::doorSpot(ActorPtr const& actor, Vector3& spot, Vector3& handle, 
 
 void Character::startBoarding(ActorPtr actor)
 {
-    if (m_board != BOARD_NONE) return;
+    if (m_board != BOARD_NONE || m_down > 0.f) return;
     Vector3 spot, handle; float facing;
     if (!this->doorSpot(actor, spot, handle, facing)) { App::GetGameContext()->PushMessage(Message(MSG_SIM_SEAT_PLAYER_REQUESTED, static_cast<void*>(new ActorPtr(actor)))); return; }
     m_board = BOARD_WALK; m_board_t = 0.f; m_board_actor = actor; m_board_from = m_character_position; m_board_yaw = m_character_rotation.valueRadians(); m_board_len = Math::Clamp((spot - m_character_position).length() / 2.3f, 0.12f, 1.5f);
@@ -202,8 +203,8 @@ void Character::updateBoarding(float dt)
 void Character::update(float dt)
 {
     this->updateBoarding(dt);
-    if (m_board != BOARD_NONE && !m_actor_coupling) { m_air_time = 0.f; m_character_v_speed = 0.f; return; } // busy with a door
-    if (m_sit && !m_actor_coupling && !m_is_remote) { m_character_position = m_sit_pos - Vector3(0.f, 0.90f, 0.f); m_prev_position = m_character_position; m_character_v_speed = 0.f; m_air_time = 0.f; m_crouch = 0.f; return; } // Rig It: his eyes are as high as those of somebody who sits, the mouse still looks around
+    if (m_board != BOARD_NONE && !m_actor_coupling) { m_air_time = 0.f; m_character_v_speed = 0.f; this->forgetVehicles(); return; } // busy with a door
+    if (m_sit && !m_actor_coupling && !m_is_remote) { m_character_position = m_sit_pos - Vector3(0.f, 0.90f, 0.f); m_prev_position = m_character_position; m_character_v_speed = 0.f; m_air_time = 0.f; m_crouch = 0.f; this->forgetVehicles(); return; } // Rig It: his eyes are as high as those of somebody who sits, the mouse still looks around
 
     if (!m_is_remote && (m_actor_coupling == nullptr) && (App::sim_state->getEnum<SimState>() != SimState::PAUSED))
     {
@@ -219,10 +220,17 @@ void Character::update(float dt)
         m_air_time += dt; // Rig It: back to zero whenever the feet touch something
 
         // Rig It: crouch for as long as left Ctrl is held
-        m_prone = Math::Clamp(m_prone + (m_prone_want ? dt : -dt) / 0.55f, 0.f, 1.f);
-        const float down = !m_prone_want && RoR::App::GetInputEngine()->isKeyDown(OIS::KC_LCONTROL) ? 1.f : 0.f;
+        m_prone = Math::Clamp(m_prone + (m_prone_want || m_down > 0.5f ? dt : -dt) / 0.55f, 0.f, 1.f);
+        const float down = m_down > 0.5f || (!m_prone_want && RoR::App::GetInputEngine()->isKeyDown(OIS::KC_LCONTROL)) ? 1.f : 0.f; // friends see one who was knocked over crouch
         m_crouch += (down - m_crouch) * (1.f - std::exp(-dt / 0.09f));
         const float pace = m_pace * (1.f - 0.58f * m_crouch);
+
+        // Rig It: vehicles that came at him, and the one he stands on. Under one on his back, or asleep in one, they leave him alone
+        const bool meets = !m_prone_want && (m_prone < 0.12f || m_down > 0.f) && (!m_lying || m_down > 0.f);
+        if (meets) this->meetVehicles(position, position, dt); else this->forgetVehicles();
+        const Vector3 stood = position;
+        if (m_down > 0.f) { position.x += m_fling.x * dt; position.z += m_fling.z * dt; if (m_air_time < 0.1f) { const float len = m_fling.length(), left = std::max(0.f, len - 7.f * dt); if (len > 0.f) m_fling *= left / len; } }
+        bool on_ground = false;
 
         // gravity force is always on
         const float fall = std::min(dt, 0.05f); // Rig It: in a slow picture he sank into the road and got thrown back out
@@ -240,7 +248,7 @@ void Character::update(float dt)
             m_can_jump = true;
             if (m_character_v_speed < 1.f) m_air_time = 0.f;
             m_character_v_speed = std::max(0.0f, m_character_v_speed);
-            position.y += std::min(depth, 2.0f * dt);
+            position.y += std::min(depth, 2.0f * dt); on_ground = true;
         }
 
         // Submesh "collision"
@@ -250,11 +258,12 @@ void Character::update(float dt)
             {
                 if (m_prone < 0.01f && actor->ar_bounding_box.contains(position))
                 {
-                    const float climb = actor->ar_filename.find("rigit_lift") != std::string::npos ? 0.45f : 1.8f; // Rig It: step over the arms of the lift, but don't get carried up by them when they hang overhead
+                    const float climb = actor->ar_filename.find("rigit_lift") != std::string::npos ? 0.45f : 0.6f; // Rig It: step over the arms of the lift, but don't get carried up by them when they hang overhead. Onto a vehicle as high as it lets him, see CharacterBump.cpp
                     for (RigItWall const& w : actor->rigitWalls()) if (w.floor) // Rig It
                     {
                         Vector3 q[4]; for (int k = 0; k < 4; k++) q[k] = w.p[k].Where([&](int n) { return actor->ar_nodes[n].AbsPosition; });
-                        for (int k = 1; k < 3; k++) { auto up = Math::intersects(Ray(position, Vector3::UNIT_Y), q[0], q[k], q[k + 1]); if (up.first && up.second < 1.8f) depth = std::max(depth, up.second); }
+                        Vector3 toe = actor->ar_nodes[0].AbsPosition - position; toe.y = 0.f; toe.normalise(); // the bumper keeps him from standing right under it
+                        for (float reach : { 0.f, 0.2f }) for (int k = 1; k < 3; k++) { auto up = Math::intersects(Ray(position + toe * reach, Vector3::UNIT_Y), q[0], q[k], q[k + 1]); if (up.first && up.second < 1.8f) { depth = std::max(depth, up.second); m_on = actor->ar_instance_id; } }
                     }
                     for (int i = 0; i < actor->ar_num_collcabs; i++)
                     {
@@ -266,14 +275,14 @@ void Character::update(float dt)
                         auto result = Math::intersects(Ray(position, Vector3::UNIT_Y), a, b, c);
                         if (result.first && result.second < climb)
                         {
-                            depth = std::max(depth, result.second);
+                            depth = std::max(depth, result.second); if (climb > 0.5f) m_on = actor->ar_instance_id;
                         }
                     }
                 }
             }
             if (depth > 0.0f)
             {
-                m_can_jump = true;
+                m_can_jump = true; on_ground = false;
                 if (m_character_v_speed < 1.f) m_air_time = 0.f;
                 m_character_v_speed = std::max(0.0f, m_character_v_speed);
                 position.y += std::min(depth, 0.05f);
@@ -291,7 +300,7 @@ void Character::update(float dt)
                 Vector3 query_ = base + diff * ((float)i / numstep);
                 if (App::GetGameContext()->GetTerrain()->GetCollisions()->collisionCorrect(&query_, false))
                 {
-                    m_character_v_speed = std::max(0.0f, m_character_v_speed);
+                    m_character_v_speed = std::max(0.0f, m_character_v_speed); m_fling *= 0.5f;
                     position = m_prev_position + diff * ((float)(i - 1) / numstep);
                     position.y += 0.025f;
                     break;
@@ -310,8 +319,9 @@ void Character::update(float dt)
             position.y = step > 0.06f && step < 0.7f && m_character_v_speed > -2.f ? position.y + std::max(0.03f, 3.f * dt) : pheight;
             if (m_character_v_speed < 1.f) m_air_time = 0.f;
             m_character_v_speed = 0.0f;
-            m_can_jump = true;
+            m_can_jump = true; on_ground = true;
         }
+        if (on_ground) this->landed();
 
         // water stuff
         bool isswimming = false;
@@ -469,6 +479,7 @@ void Character::update(float dt)
             }
         }
 
+        if (m_down > 0.f) m_led = std::max(m_led, dt + 0.001f), m_led_speed = 0.f; // Rig It: nobody walks lying down
         if (m_led > 0.f) // whatever the keys said
         {
             m_led -= dt; position.x = led_from.x; position.z = led_from.z; m_character_rotation = led_facing; m_anim_name = led_anim; m_anim_time = led_anim_time;
@@ -482,6 +493,7 @@ void Character::update(float dt)
             Collisions* walls = App::GetGameContext()->GetTerrain()->GetCollisions(); const float up = 1.35f - 0.55f * m_crouch;
             for (float h : { 0.5f, up }) { const Vector3 p = position + Vector3(0.f, h, 0.f), q = walls->keepOff(p, 0.27f, false); position.x += q.x - p.x; position.z += q.z - p.z; }
         }
+        if (meets) { this->meetVehicles(position, stood, 0.f); this->noteVehicles(position); this->lieAfterFall(position, dt); }
         m_character_position = position;
     }
     else if (m_actor_coupling) // The character occupies a vehicle or machine
@@ -498,7 +510,7 @@ void Character::update(float dt)
         {
             anim_time_pos = m_driving_anim_length - 0.01f;
         }
-        m_anim_name = "Driving";
+        m_anim_name = "Driving"; this->forgetVehicles();
         m_anim_time = anim_time_pos;
         m_net_last_anim_time = 0.0f;
     }

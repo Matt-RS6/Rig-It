@@ -22,7 +22,7 @@
 //   B  ask what which furnished who / yes / no   a friend buys a home (home, its id) or a shop (shop, its town). The host says who was first: nothing is sold twice
 //   Z  ...               the night that you all sleep through together, see rigit_night.as
 //   M  key at yaw       his vehicle goes there with him: he begins in another town
-//   G  at|name           where he is going, for whoever rides with him, see rigit_rider.as. -: nowhere
+//   G  x z  w|m  name    where he is going, for whoever rides with him, see rigit_rider.as. -: nowhere
 //   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()

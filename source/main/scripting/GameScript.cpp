@@ -151,6 +151,9 @@ int GameScript::getPersonJumps()
     return c ? c->getJumps() : 0;
 }
 
+float GameScript::getPersonHit() { Character* c = App::GetGameContext()->GetPlayerCharacter(); return c ? c->takeHit() : 0.f; }
+bool GameScript::isPersonDown() { Character* c = App::GetGameContext()->GetPlayerCharacter(); return c && c->isDown(); }
+
 static Person* ThePerson()
 {
     Character* c = App::GetGameContext()->GetPlayerCharacter();

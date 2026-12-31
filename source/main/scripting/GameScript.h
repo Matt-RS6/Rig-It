@@ -548,6 +548,9 @@ public:
     float getPersonAirTime();
     /// Rig It: how many times the player has jumped so far
     int getPersonJumps();
+    /// Rig It: metres per second of the vehicle that struck him since this was asked last, 0 = none did. And whether it threw him off his feet
+    float getPersonHit();
+    bool isPersonDown();
     /// Rig It: clothes and colours, "piece,rrggbb,rrggbb;..." (see gfx/Person.h)
     void setPersonLook(const std::string& look);
     void setPersonGlow(float glow);

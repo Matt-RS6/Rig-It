@@ -14,6 +14,7 @@
 #include "rigit_cabin.as"     // navigation unit, CB radio
 #include "rigit_rider.as"     // co-op: what you see when you ride along
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
+#include "rigit_runover.as"   // vehicles run into people on foot
 
 void listHome()
 {
@@ -26,5 +27,5 @@ void listHome()
     plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning()); plug(Cabin());
+    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(RunOver());
 }
