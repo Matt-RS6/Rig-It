@@ -33,7 +33,7 @@ class PostLift
     void frame(float dt)
     {
         BeamClass@ l = it(); if (@l == null) return; float h = liftHeight(l); hold -= dt; bool mine = !coopOn || game.coopIsMine(key);
-        if (going >= 0 && hold <= 0.f) { hold = 0.1f; if (mine && h > 0.29f + ride() && @guest() != null) l.setHookGroupLocked(PAD_HOOK_GROUP, true); }
+        if (going >= 0 && hold <= 0.f) { hold = 0.1f; if (h > 0.29f + ride()) calmOn(at); if (mine && h > 0.29f + ride() && @guest() != null) l.setHookGroupLocked(PAD_HOOK_GROUP, true); }
         if (going == 0) return;
         run(l, going); playLoop(going > 0 ? "lift_up" : "lift_down", p(0.65f, 2.05f, 1.2f), 0.65f * clamp((now - since - 0.25f) / 0.45f, 0.f, 1.f)); hook -= dt;
         if (hook <= 0.f) { hook = 0.25f; for (uint i = 0; i < actors.length(); i++) if (!isLift(actors[i]) && flat(actors[i].getVehiclePosition(), at) < 5.f) actors[i].wakeUp(); if (going > 0 && h < TRAVEL * 0.6f) l.setHookGroupLocked(PAD_HOOK_GROUP, true); if (going < 0 && h < 0.24f + ride()) l.setHookGroupLocked(PAD_HOOK_GROUP, false); }

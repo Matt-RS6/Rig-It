@@ -109,16 +109,16 @@ class Phone : Feature
     // ---- drawing helpers for every app
     void screen_(float dt) override
     {
-        if (!beginScreen(dt, false)) { endScreen(); return; } standStill(); slide += (1.f - slide) * clamp(dt * 12.f, 0.f, 1.f);
+        keysHere(); if (!beginScreen(dt, false)) { endScreen(); return; } standStill(); slide += (1.f - slide) * clamp(dt * 12.f, 0.f, 1.f);
         S = vector2(404, 820) * U; A = vector2(DS.x - S.x - 92 * U, DS.y - S.y - 70 * U + (1.f - slide) * 900.f * U); fillBox(A - vector2(16, 18) * U, S + vector2(32, 36) * U, rgb(0x0c0d0f), 46); edgeBox(A - vector2(16, 18) * U, S + vector2(32, 36) * U, rgb(0x3a3d42), 46, 2.f);
         dl.PushClipRect(A, A + S, true); fillBox(A, S, rgb(0x14181d), 30); if (page == "") { fillBox(A, S, rgb(0x22405a), 30); fillBox(A + vector2(0, 410 * U), vector2(S.x, 410 * U), rgb(0x1a2c3c), 30); }
         color w(1, 1, 1, 1); txt(F_BOLD, 19, A + vector2(26, 12) * U, w, phoneTime(game.getHour())); for (int i = 0; i < 4; i++) fillBox(A + vector2(318 + i * 8, 27 - 4 * i - 2) * U, vector2(5, 5 + 4 * i) * U, w, 1); edgeBox(A + vector2(356, 14) * U, vector2(26, 14) * U, w, 3); fillBox(A + vector2(358, 16) * U, vector2(18, 10) * U, w, 1);
-        bool back = screenTime > 0.25f && (ImGui::IsKeyPressed(KC_ESCAPE, false) || ImGui::IsKeyPressed(KC_BACKSPACE, false)); if (hit(A + vector2(130, 794) * U, vector2(144, 26) * U)) back = true; fillBox(A + vector2(140, 804) * U, vector2(124, 5) * U, color(1, 1, 1, 0.6f), 3);
-        float wh = ImGui::GetMouseWheel(); if (wh != 0.f) scrollTo_ = max(0.f, scrollTo_ - wh * 90.f); scroll += (scrollTo_ - scroll) * clamp(dt * 14.f, 0.f, 1.f);
+        bool back = screenTime > 0.25f && (ImGui::IsKeyPressed(KC_ESCAPE, false) || ImGui::IsKeyPressed(KC_BACKSPACE, false)); if (!keyOn && hit(A + vector2(130, 794) * U, vector2(144, 26) * U)) back = true; fillBox(A + vector2(140, 804) * U, vector2(124, 5) * U, color(1, 1, 1, 0.6f), 3);
+        float wh = ImGui::GetMouseWheel(); if (wh != 0.f) scrollTo_ = max(0.f, scrollTo_ - wh * 90.f); if (page != "") { float more = keyScroll(scroll * U, A.y + 130 * U, A.y + S.y - 80 * U) / U; if (more != 0.f) scrollTo_ = max(0.f, scroll + more); if (keyPan != 0.f) scrollTo_ = max(0.f, scrollTo_ + keyPan / U); } scroll += (scrollTo_ - scroll) * clamp(dt * 14.f, 0.f, 1.f);
         if (page == "") home(); else { dl.PushClipRect(A + vector2(0, 92 * U), A + S - vector2(0, 32 * U), true); Y = 104.f - scroll; body(dt); scrollTo_ = clamp(scrollTo_, 0.f, max(0.f, Y + scroll - 770.f)); dl.PopClipRect(); }
-        dl.PopClipRect(); if (back) { play("click"); if (page == "" ) closeScreen(); else { if (open_ >= 0) open_ = -1; else page = ""; scrollTo_ = scroll = 0.f; } } keyWas = true; endScreen();
+        dl.PopClipRect(); if (back) { play("click"); if (page == "" ) closeScreen(); else { if (open_ >= 0) open_ = -1; else page = ""; scrollTo_ = scroll = 0.f; keyFresh(); } } keyWas = true; endScreen(); if (@me != null && abs(me.getSpeed()) > 2.5f) { closeScreen(); bad("Eyes on the road"); }
     }
-    void go(string p) { page = p; open_ = -1; scroll = scrollTo_ = 0.f; }
+    void go(string p) { page = p; open_ = -1; scroll = scrollTo_ = 0.f; keyFresh(); }
     void home()
     {
         color w(1, 1, 1, 1); txtMid(F_HEAD, 62, A + vector2(202, 96) * U, w, phoneTime(game.getHour())); txtMid(F_TEXT, 21, A + vector2(202, 140) * U, color(1, 1, 1, 0.75f), weekday() + ", day " + (dayCount + 1)); int unread = 0; for (uint i = 0; i < notes.length(); i++) if (!notes[i].read) unread++;
@@ -145,7 +145,7 @@ class Phone : Feature
     {
         float wr = right == "" ? 330.f : 250.f; float h1 = ImGui::TextSize(F_BOLD, 21 * U, a, wr * U).y / U, h2 = b == "" ? 0.f : ImGui::TextSize(F_TEXT, 18 * U, b, wr * U).y / U + 2.f, h = h1 + h2 + 24.f; vector2 p = A + vector2(14, Y) * U, s(376 * U, h * U); bool o = on && over(p, s); fillBox(p, s, o ? rgb(0x2c3640) : rgb(0x1f262d), 12);
         color w = on ? color(1, 1, 1, 1) : color(1, 1, 1, 0.45f); if (dot != 0) dl.AddCircleFilled(p + vector2(8, h * 0.5f) * U, 4 * U, rgb(dot), 10); txt(F_BOLD, 21, p + vector2(16, 12) * U, w, a, wr * U); if (b != "") txt(F_TEXT, 18, p + vector2(16, 14 + h1) * U, fade(rgb(0xa9b2b9), w.a), b, wr * U); if (right != "") txtRight(F_BOLD, 21, p + vector2(362, h * 0.5f - 12) * U, on ? rgb(0x7fd69a) : rgb(0x8d979f), right);
-        Y += h + 8.f; vector2 top = A + vector2(0, 92 * U); return on && MP.y > top.y && MP.y < A.y + S.y - 32 * U && hit(p, s);
+        Y += h + 8.f; vector2 top = A + vector2(0, 92 * U); if (on && (MP.y <= top.y || MP.y >= A.y + S.y - 32 * U)) { hotA.insertLast(p); hotS.insertLast(s); } return on && MP.y > top.y && MP.y < A.y + S.y - 32 * U && hit(p, s);
     }
     void body(float dt)
     {
@@ -177,12 +177,14 @@ class Phone : Feature
     // ---- parts
     void parts()
     {
-        title("Parts"); words("A van brings it to whichever of your garages is nearest. $6 a part, $25 for the heavy ones."); initComputer();
+        title("Parts"); words("A van brings it to whichever of your garages is nearest. $6 a part, $25 for the heavy ones.");
+        array<Rig@>@ mine_ = myRigs(); if (mine_.length() > 1) { head("For which one"); for (uint i = 0; i < mine_.length(); i++) if (row(carName(mine_[i]), "", mine_[i] is pcCar() ? "this one" : "")) @pcRig = mine_[i]; head("Stores"); }
+        Rig@ was_ = rig; @rig = pcCar(); initComputer(); @rig = was_;
         for (uint i = 0; i < stores.length(); i++) { if (stores[i].iconKind == "truck" || stores[i].iconKind == "") continue; if (row(stores[i].name, stores[i].sub, "")) { closeScreen(); openScreen(SCR_SHOP); inStore = -1; phoneShop = true; goSite(i); return; } }
         if (orders.length() > 0) head("On the way"); for (uint i = 0; i < orders.length(); i++) { int m = int(orders[i].left * 24.f / 60.f) + 1; row(kindName(orders[i].kind), "", m > 60 ? "1 h " + (m - 60) + " min" : m + " min", false); }
     }
     // ---- camera
-    void startCamera() { closeScreen(); camera_ = true; game.personHide(true); zoom = 0.f; clickWait = 0.4f; CVarClass@ f = console.cVarFind("gfx_fov_external"); if (@f != null) fovWas = f.getInt(); tool = T_NONE; }
+    void startCamera() { if (@me != null) { bad("Get out to take a picture"); return; } closeScreen(); camera_ = true; game.personHide(true); zoom = 0.f; clickWait = 0.4f; CVarClass@ f = console.cVarFind("gfx_fov_external"); if (@f != null) fovWas = f.getInt(); tool = T_NONE; }
     void stopCamera() { if (!camera_) return; camera_ = false; game.personHide(false); console.cVarSet("gfx_fov_external", "" + int(fovWas)); console.cVarSet("gfx_fov_internal", "" + int(fovWas)); }
     void cameraFrame()
     {

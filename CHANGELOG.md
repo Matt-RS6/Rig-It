@@ -1,3 +1,14 @@
+## 0.6.2 (hotfix)
+
+- The last step of dropping the Kumo's subframe works: with the car sitting on the cradle, the subframe could not be selected. It now shows from every side, with the wrench or with empty hands, and tells you what is still attached
+- Strut and steering shaft can be undone lying on the creeper or with the car on two jack stands, too
+- Cars on a lift no longer rock and shake after every part you take off
+- The phone works in a parked car. It puts itself away when you drive off
+- Phone and parts computer can be used with the arrow keys, Enter and Backspace
+- Parts computer and phone know every car you own: pick the one you are shopping for. The computer shows your own car in its colors instead of always the same truck
+- Nine more Calder Graphics shops: Westfield, Pinecrest, Millbrook, Northshore, Elk Ridge, Dunmore, Fairhaven, Southport and a second one in Ashburn
+- Calder Graphics straightens a bent body: drive into the bay and hold E
+
 ## 0.6.1 (hotfix)
 
 - **The Kumo's front suspension stays together** at full steering lock and over hard bumps

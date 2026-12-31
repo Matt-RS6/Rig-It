@@ -392,7 +392,7 @@ void frameStep(float dt)
         bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
         helpFrame(dt);
     }
-    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
+    if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && screen == SCR_SHOP) runShop(dt); else if (@me != null && featuresScreen(dt)) {} else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened
     else { drawTop(); if (story) { drawCompass(); drawWanted(); } drawMark(); drawPrompt(); drawMini(); if (story) drawClock(); }
     if (darkT < 0.f && screen == SCR_NONE && !(@me != null && bareView)) featuresDraw(dt);
     drawSelf(dt);

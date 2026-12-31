@@ -323,6 +323,8 @@ public:
     void              setProp(int i, std::string const& a, std::string const& b, float top, float below, float grip); //!< `top` = world height of the pad, `below` = how far the metal it touches is under the node. A second call for the same place only moves the pad
     void              clearProp(int i);
     float             getPropLoad(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].on ? m_props[i].load : 0.f; } //!< newtons, smoothed
+    void              setCalm(float k, float seconds) { ar_calm = k; ar_calm_left = seconds; } //!< Rig It: takes the shaking out of it, k = how much of it a second
+    float             ar_calm = 0.f, ar_calm_left = 0.f;
     bool              isPropGone(int i) const { return i >= 0 && i < RIGIT_PROPS && m_props[i].gone; }  //!< the vehicle slid off it
     Ogre::Vector3     getPropAt(int i) const { return i >= 0 && i < RIGIT_PROPS ? Ogre::Vector3((float)m_props[i].x, (float)m_props[i].top, (float)m_props[i].z) : Ogre::Vector3::ZERO; }
     void              rigitPropForces();

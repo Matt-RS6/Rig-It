@@ -256,7 +256,7 @@ void truckSpots(Host@ h, string k, ItemClass@ held, bool wrench)
         if (wrench && (hiddenBehind(r, s) || (int(s) == S_CAB && isKumo(r)))) continue;                                                                // and a Kumo's body stays where it is
         if (wrench && below && slReach(r, s) == 0 && !bayPart(r, s) && SL_ID[s].findFirst("bumper") != 0) continue;                                          // body panels, from underneath
         if (wrench && bayPart(r, s) && !open && (have ? eye.y > 0.85f || !up : true)) continue;                                                           // under a closed hood
-        if (wrench && !up && slReach(r, s) == 1 && coveredBy(r, s)) continue;                                                                        // under the truck, and the truck is on the floor
+        if (wrench && !up && slReach(r, s) == 1 && int(s) != S_SUBF && coveredBy(r, s)) continue;                                                                        // under the truck, and the truck is on the floor
         addSpot(h, s, k, held); Spot@ p = spots[spots.length() - 1];
         float mz = (p.lo.z + p.hi.z) * 0.5f; if (!below && abs(mz) > 0.40f && mz * me_.z < 0.f && abs(me_.z) > 0.9f && (r.has(S_CAB) || r.has(S_BED))) spots.removeLast();      // round the other side
     }

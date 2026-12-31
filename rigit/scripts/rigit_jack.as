@@ -264,7 +264,7 @@ void creepFrame(float dt)
     bool space = inputs.isKeyDown(KC_SPACE); if (space && !spaceWas) getUp(); spaceWas = space;
 }
 /// Lying down you reach what lies on the floor next to you, and what comes off goes there, out from under the truck
-void offerItemsLying() {}
+void offerItemsLying() { if (@theDrop != null) theDrop.offers(workTruck()); }
 void dropAside(BeamClass@ t)
 {
     ItemClass@ c = carried(); if (@c == null) return; vector3 h = c.getHalfSize(), p = pos - creepDir * 0.6f; if (@t != null && hasFrame(t)) { vector3 l = toTruck(t, pos); p = fromTruck(t, vector3(clamp(l.x, -0.6f, rigOf(t).tail()), 0.f, (l.z >= 0.f ? 1.f : -1.f) * (1.35f + h.z))); }

@@ -98,12 +98,23 @@ class Fix { string what; int kind = 0, arg = 0; float hours = 0.f, parts = 0.f; 
 array<Fix@> fixes; int fixAt = -1;
 float bookHours(string slot) { for (uint i = 0; i < HR_WHAT.length(); i++) if (slot.findFirst(HR_WHAT[i]) == 0) return HR[i]; return 1.f; }
 void addFix(string what, int kind, int arg, float hours, float parts) { Fix f; f.what = what; f.kind = kind; f.arg = arg; f.hours = hours; f.parts = parts; fixes.insertLast(@f); }
+/// What it takes to get the body straight. null = it is
+Fix@ bodyFix(BeamClass@ t)
+{
+    float bent = 0.f, worst = 0.f; int where = 0; for (int i = 0; i < 3; i++) { float b = t.getBent(i); if (b > worst) { worst = b; where = i; } if (b > 0.01f) bent += min(1.f, b * 3.f); } if (bent <= 0.f) return null;
+    Fix f; f.what = "Straighten the body, mostly the " + (where == 0 ? "front" : where == 1 ? "middle" : "back"); f.hours = 1.f + floor(bent * 24.f + 0.5f) * 0.5f; f.parts = floor(40.f + bent * 420.f); return f;
+}
+/// The body work at Calder Graphics: it stays in the bay, nobody has to get out
+void bodyWork(BeamClass@ t)
+{
+    Fix@ f = bodyFix(t); if (@f == null) return; float c = f.cost(); if (money < c) { bad("That's " + cash(c) + ". You have " + cash(money)); return; }
+    money -= c; for (int n = 0; n < 24; n++) { bool done = true; for (int i = 0; i < 3; i++) if (t.getBent(i) > 0.004f) { t.pullStraight(i, 0.6f); done = false; } if (done) break; }
+    later(f.hours * 0.5f); play("cash"); play("clang", t.getVehiclePosition(), 0.6f); saveSoon(); good(cash(c) + ". Straight as the day it was built, " + hoursText(f.hours) + " of work");
+}
 /// Everything a mechanic would write down about your truck
 void lookOver(BeamClass@ t)
 {
-    fixes.resize(0); Rig@ r = rig; float bent = 0.f, worst = 0.f; int where = 0;
-    for (int i = 0; i < 3; i++) { float b = t.getBent(i); if (b > worst) { worst = b; where = i; } if (b > 0.01f) bent += min(1.f, b * 3.f); }
-    if (bent > 0.f) addFix("Straighten the body, mostly the " + (where == 0 ? "front" : where == 1 ? "middle" : "back"), 0, 0, 1.f + floor(bent * 24.f + 0.5f) * 0.5f, floor(40.f + bent * 420.f));
+    fixes.resize(0); Rig@ r = rig; Fix@ b_ = bodyFix(t); if (@b_ != null) fixes.insertLast(b_);
     for (int i = 0; i < 4; i++)
     {
         int w = S_WHEEL[i]; string c = WHICH[i];

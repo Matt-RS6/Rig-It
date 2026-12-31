@@ -20,9 +20,10 @@ float liftSince = 0; // when it was switched
 /// What stands on the raised lift hangs on all four pads, whatever happened to it: a part changed, a friend took over, the game was loaded.
 /// Without them it only lies on the plates, and every nudge turns it a little further until it slides off.
 float holdTick = 0.f;
+void calmOn(vector3 at) { for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i]) && flat(actors[i].getVehiclePosition(), at) < 3.5f && above(actors[i].getVehiclePosition()) > 0.4f) actors[i].setCalm(14.f, 0.5f); }
 void holdOnPads(BeamClass@ l, float h, float dt)
 {
-    holdTick -= dt; if (holdTick > 0.f || h < 0.24f + rideOnLift() + 0.05f) return; holdTick = 0.1f; if (coopOn && !game.coopIsMine(2)) return;
+    holdTick -= dt; if (holdTick > 0.f || h < 0.24f + rideOnLift() + 0.05f) return; holdTick = 0.1f; calmOn(gLift); if (coopOn && !game.coopIsMine(2)) return;
     for (uint i = 0; i < actors.length(); i++) if (hasFrame(actors[i]) && flat(actors[i].getVehiclePosition(), gLift) < 3.5f && above(actors[i].getVehiclePosition()) > 0.4f) { l.setHookGroupLocked(PAD_HOOK_GROUP, true); return; }
 }
 void runLift(BeamClass@ l, int dir)

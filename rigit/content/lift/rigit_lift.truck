@@ -12,7 +12,7 @@ author design -1 Rig_It
 
 set_collision_range 0.12
 set_node_defaults 40, 1, -1, -1
-set_beam_defaults 2500000, 1200, 1000000000, 1000000000, 0.03
+set_beam_defaults 2500000, 5000, 1000000000, 1000000000, 0.03
 nodes
 0, 0.000, 0.000, 0.000, n
 1, 1.000, 0.000, 0.000, c

@@ -101,7 +101,7 @@ L += ['Rig It 2-Post Lift', '', 'globals', '600, 0, rigit_lift_hidden', '', 'min
       'guid 8b2f6a1c-3d4e-4f50-9a61-7b8c9d0e1f23', 'fileinfo RHLIFT1, 147, 1', 'author design -1 Rig_It', '',
       'set_collision_range 0.12',                   # thick contact zone: the frame can't slip through a pad
       'set_node_defaults 40, 1, -1, -1',
-      'set_beam_defaults 2500000, 1200, 1000000000, 1000000000, 0.03', 'nodes']   # these defaults are the hooks' own: soft enough not to buzz against the light frame nodes
+      'set_beam_defaults 2500000, 5000, 1000000000, 1000000000, 0.03', 'nodes']   # these defaults are the hooks' own: soft enough not to buzz against the light frame nodes
 
 L += [f'{i}, {x:.3f}, {y:.3f}, {z:.3f}, {o}' for i, x, y, z, o in nodes]
 L += ['', 'set_beam_defaults 9000000, 6000, 1000000000, 1000000000, 0.03', 'beams']

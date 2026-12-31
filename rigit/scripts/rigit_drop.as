@@ -9,6 +9,8 @@ const array<string> DROP_NEED = {"Left strut off the knuckle", "Right strut off 
 const array<vector3> DROP_AT = {vector3(0.01f, 0.48f, 0.60f), vector3(0.01f, 0.48f, -0.60f), vector3(0.235f, 0.42f, 0.26f), vector3(0.02f, 0.80f, -0.18f), vector3(0.33f, 0.78f, -0.42f), vector3(-0.36f, 0.62f, -0.22f), vector3(-0.02f, 0.72f, -0.54f)};
 const array<bool> DROP_LOW = {true, true, true, false, false, false, false};                 // from below, with the car up; the others from above, under the hood
 const vector3 CRADLE_ZERO(-0.525f, -0.445f, -0.45f); const float SUBF_LOW = 0.175f, CRADLE_TOP = 0.62f;       // turns places on the car into places on the cradle
+/// High enough to get at the low ones: on a lift, on two stands, or lying under it on the creeper
+bool dropUp(Rig@ r, BeamClass@ t) { float h = above(nodeAt(t, "fr_A4Rd")); return h > 0.85f || (h > 0.38f && (creep || standsUnder(r) >= 2 || @cradleUnder(t) != null)); }
 bool undone(const Rig@ r, int i) { return (int(r.adj[6]) & (1 << i)) != 0; }
 void setUndone(Rig@ r, int i, bool on_) { int b = int(r.adj[6]); r.adj[6] = float(on_ ? b | (1 << i) : b & ~(1 << i)); }
 bool isCradle(ItemClass@ a) { return a.getKind() == CRADLE; }
@@ -55,15 +57,22 @@ void dressCradle(ItemClass@ a, Rig@ e)
     }
 }
 
+SubframeDrop@ theDrop = null;
 class SubframeDrop : Feature
 {
-    SubframeDrop() { id = "drop"; }
+    SubframeDrop() { id = "drop"; @theDrop = this; }
     void offers(BeamClass@ t0) override
     {
         if (@me != null || carryId >= 0 || tool != T_WRENCH && tool != T_NONE) return; BeamClass@ t = t0; if (@t == null || !hasFrame(t) || !isKumo(rigOf(t)) || abs(t.getSpeed()) > 0.3f) return; Rig@ r = rigOf(t); if (tradeLocks(r) || !stGarage && stLow < 0.f) return;
-        vector3 l = toTruck(t, pos); if (l.x > 2.6f || l.x < -2.4f || abs(l.z) > 2.2f) return; bool up = above(nodeAt(t, "fr_A4Rd")) > 0.85f, hood = bayOpen(r, t);
+        vector3 l = toTruck(t, pos); if (l.x > 2.6f || l.x < -2.4f || abs(l.z) > 2.2f) return; bool up = dropUp(r, t), hood = bayOpen(r, t);
         // the subframe goes back up
         if (!r.has(S_SUBF)) { ItemClass@ c = cradleUnder(t); if (@c == null || @info(c).eng == null || !info(c).eng.has(S_SUBF)) return; vector3 m = fromTruck(t, vector3(-0.01f, 0.24f, 0)); if (aimOff(m) > 0.75f) return; if (cradleGap(t, c) > 0.05f) { sideHint = "Let the car down onto the cradle, then the subframe can be bolted up"; return; } offer("drop:bolt", "Bolt up the subframe", 0.05f, 3.f); return; }
+        // the last step: it sits on the cradle. Works with the wrench and without
+        ItemClass@ on_ = cradleUnder(t); if (@on_ != null && @info(on_).eng == null && cradleGap(t, on_) < 0.05f && aimOff(fromTruck(t, vector3(-0.01f, 0.24f, 0))) < 0.75f)
+        {
+            lookAtTruck(r, t); array<Need@> n; if (allClear(r, t, S_SUBF, "", n)) { offer("drop:out", "Unbolt the subframe", 0.05f, 3.f); return; }
+            string left = ""; int m_ = 0; for (uint i = 0; i < n.length(); i++) if (!n[i].done) { m_++; if (m_ < 4) left += (left == "" ? "" : ", ") + lower(n[i].what); } if (sideHint == "") sideHint = "Before the subframe comes out: " + left + (m_ > 3 ? " and " + (m_ - 3) + " more" : "");
+        }
         // everything else that has to come apart, or go together again. Nobody undoes these for fun: only once the battery is out
         bool work = !r.has(S_BATTERY) || r.adj[6] != 0.f; if (!work) return; int best = -1; float b = 0.16f; for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (i == 2 && !r.has(S_RACK)) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; float o = aimOff(fromTruck(t, DROP_AT[i])); vector3 p = fromTruck(t, DROP_AT[i]); if (flat(p, pos) < 1.7f && o < b) { b = o; best = i; } }
         if (best < 0) return; bool u = undone(r, best); if (!u && best == 5 && !drained(r, F_WATER)) { sideHint = "Drain the coolant before you take off the hoses"; return; } if (u && r.has(S_BATTERY) && best == 4) { sideHint = "Battery off first"; return; }
@@ -71,13 +80,13 @@ class SubframeDrop : Feature
     }
     void action(string what, BeamClass@ t) override
     {
-        if (@t == null) return; Rig@ r = rigOf(t); array<string>@ f = what.split(":"); if (f[0] == "bolt") { ItemClass@ c = cradleUnder(t); if (@c != null) bolted(r, t, c); return; } if (f.length() < 2) return; int i = parseInt(f[1]); setUndone(r, i, f[0] == "off"); play(f[0] == "off" ? "part_off" : "part_on", pos + fwd * 0.7f); scanAt = -9.f; saveSoon();
+        if (@t == null) return; Rig@ r = rigOf(t); array<string>@ f = what.split(":"); if (f[0] == "bolt") { ItemClass@ c = cradleUnder(t); if (@c != null) bolted(r, t, c); return; } if (f[0] == "out") { takeOff(r, t, null, S_SUBF); return; } if (f.length() < 2) return; int i = parseInt(f[1]); setUndone(r, i, f[0] == "off"); play(f[0] == "off" ? "part_off" : "part_on", pos + fwd * 0.7f); scanAt = -9.f; saveSoon();
         if (f[0] == "on" && r.adj[6] == 0.f) good("That was the last one. Coolant and transmission fluid, battery, and it's a car again");
     }
     /// Small dots where there is something to do, with the wrench out
     void draw(float dt) override
     {
-        if (tool != T_WRENCH || @me != null || carryId >= 0 || menuId != "") return; BeamClass@ t = workTruck(); if (@t == null || !hasFrame(t) || !isKumo(rigOf(t))) return; Rig@ r = rigOf(t); if ((r.has(S_BATTERY) && r.adj[6] == 0.f) || !r.has(S_SUBF) || flat(t.getVehiclePosition(), pos) > 5.f) return; bool up = above(nodeAt(t, "fr_A4Rd")) > 0.85f, hood = bayOpen(r, t); thePhone.layer("rigit_drop");
+        if (tool != T_WRENCH || @me != null || carryId >= 0 || menuId != "") return; BeamClass@ t = workTruck(); if (@t == null || !hasFrame(t) || !isKumo(rigOf(t))) return; Rig@ r = rigOf(t); if ((r.has(S_BATTERY) && r.adj[6] == 0.f) || !r.has(S_SUBF) || flat(t.getVehiclePosition(), pos) > 5.f) return; bool up = dropUp(r, t), hood = bayOpen(r, t); thePhone.layer("rigit_drop");
         for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; vector3 w = fromTruck(t, DROP_AT[i]); vector2 p; if (flat(w, pos) > 2.4f || !game.getScreenPosFromWorldPos(w, p)) continue; bool u = undone(r, i); dl.AddCircleFilled(p, 6 * U, color(0, 0, 0, 0.5f), 14); dl.AddCircleFilled(p, 4 * U, u ? rgb(0x5fc27e) : rgb(0xf0b93c), 12); }
         thePhone.endLayer();
     }
