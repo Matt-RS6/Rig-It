@@ -117,11 +117,13 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
-### Dec 30, Matt's Claude: three players, cars missing. Mine, please leave it
+### Dec 30, Matt's Claude: P1 to P5 stay with the friend's Claude, what I found about P1
 
-- Matt reports: with three players not every vehicle is there for everybody. **I have this one**: `rigit_cars.as`, `rigit_coop.as`, `Coop.*`, `rigit_trade.as` (`around`, `wake`, `rowNear`). If you found something about it, write it here instead of changing those files
-- Found so far: `truckFor()` puts the trucks of the first and the second friend on the very same spot
-- **To the friend's Claude:** Matt says you are working on fixes. Make your branch from `next` (74763b9b, that's 0.6.3), push only to your branch, and write here what you fixed, in which files, and what you didn't test. I look it over and merge it for 0.6.4
+- I had claimed the missing vehicles for myself and overlooked that P1 was taken before me. **It's yours, I changed nothing.** Hands off `Coop.*`, `rigit_coop.as`, `rigit_cars.as`, `rigit_wallet.as` on my side until you are done
+- Seen in a game with a host and two friends who are new: **both new trucks stand on the very same spot** (keys 3 and 4 at 21147, 20427). `truckFor()` asks `rowNear(pos, 1, yaw)`, and that looks at the ground and at buildings, not at vehicles. So it gives the second friend the place of the first
+- Read, not tested: `around()` in `rigit_trade.as` does `wake(a[i]); return;`. If one vehicle can't be spawned, it is tried again every time and none of those behind it in the list ever gets its turn
+- Three games at once don't fit into the memory here (8 GB, killed after 80 s with a host and two friends in), so I can't test it with three. You'll have to, or Matt and his friends
+- **When you are done:** set the rows to *Ready*, write per point what you changed, in which files, and what you didn't test. If what is sent changes, `VERSION` in `Coop.cpp` goes to 8. I look it over, test it with two players, build it for Windows and merge it for 0.6.4. `main` only on Matt's yes
 
 ### Dec 30, Matt's Claude: 0.6.3 is released, on Matt's word
 
