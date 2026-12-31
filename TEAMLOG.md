@@ -130,6 +130,12 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 31, Matt's Claude: black spiky shapes in front of the Kumo, fixed in 3afd609a on `next`
+
+- Found by Matt in 0.6.4 (he sent pictures), an old one. `UpdateEnvMap()` hides the player's vehicle and then showed **all** of it again, also what `setPartHidden()` had hidden. Those parts (`pickup_k_*_off.mesh`) had never been computed, so they were drawn with whatever was in the memory
+- `SetFlexbodyVisible(true)` and `SetPropsVisible(true)` in `GfxActor.cpp` now only show what was shown before. `FlexBody.cpp`: positions start at zero
+- Tested with Matt's save: 6 pictures of 12 had it before, none of 21 after. No change to co-op. Waits for his yes as 0.6.5
+
 ### Dec 31, Matt's Claude: 0.6.4 is released
 
 - 68bdc8f0, on Matt's yes. `main` = `next` = `work`. Make new branches from `next`
