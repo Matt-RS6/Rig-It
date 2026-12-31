@@ -54,7 +54,7 @@ public:
     int         GetState() const;
     bool        IsFull() const;
     bool        IsHosting() const { return this->GetState() == WAITING; }
-    bool        HasFriend() const { if (m_hosting) for (auto const& p : m_peers) if (p->welcome) return true; return false; }
+    bool        HasFriend() const;
     std::string const& GetCode() const { return m_code; }
     std::vector<std::pair<std::string, std::string>> const& GetCodes() const { return m_codes; }   //!< for whom, the code: more than one if the router stays shut
     std::string const& GetNote() const { return m_note; }               //!< one line for the menu
@@ -91,27 +91,24 @@ public:
     void        SetSeat(int mode, Ogre::Vector3 const& hips, float facing) { m_seat = mode; m_seat_at = hips; m_seat_facing = facing; }
 
 private:
-    struct Shot { double sent = 0.; std::vector<Ogre::Vector3> nodes; };
-    struct Shared { int actor = -1; float spin = 0.f; std::deque<Shot> shots; float wait = 0.f;
-        std::deque<std::pair<double, double>> beats; double his = 0., ours = 0., rate = 1., late = 0., play = -1., shown = 0.;      //!< beats: sent and arrived. his: what his clock said when ours said `ours`, rate: how fast it runs, late: how unevenly it arrives, play: where on his clock we are
-        void Fresh() { shots.clear(); beats.clear(); rate = 1.; late = 0.; play = -1.; } };
-    /// A line to another game: the host has one to each friend, a friend has one to the host. ready: he has the save and hears everything
-    struct Peer { long long line = -1; std::string in, out, self, name; int id = 0; float quiet = 0.f; bool welcome = false, wants = false, ready = false, dead = false, refused = false; };
+    struct Peer; struct Shared; struct Fleet;                            //!< Coop.cpp: the line to another game, a vehicle all of you have, all of those
 
     void        LoadSelf();
     void        Send(Peer& p, int type, std::string const& body, bool may_skip = false);
     void        Tell(int type, std::string const& body, bool may_skip = false, int but = -1);
     bool        Handle(Peer& p, int type, std::string const& body);
-    bool        Pump(Peer& p);                                          //!< false = the line is dead
+    bool        Pump(Peer& p);                                          //!< what has come in. false = the line is dead
+    void        SendOff();                                              //!< what is to go out, with the newest picture of everything that moves
     void        SetOwner(int key, int id);
     int         OwnerOf(int key) const { auto i = m_owners.find(key); return i == m_owners.end() ? 0 : i->second.id; }
     ActorPtr    CarOf(int key) const;
     void        DropCrowd(int id);
     void        Apply(int key, Shared& s);
-    void        ShowTruck(Shared& s, ActorPtr const& a, float dt);
-    std::string PackTruck(ActorPtr const& a) const;
-    void        ReadTruck(std::string const& body);
+    void        TakePicture(int key, Shared& s, Actor& a);
+    void        HangUp(int key, Shared& s);
+    void        ShowTruck(int key, Shared& s, Actor& a);
     GfxActor*   Bench(int key) const;
+    Ogre::Vector3 RiderEye(Actor& a, bool now, Ogre::Vector3& seat, Ogre::Quaternion& turn) const;
     void        OpenRouter();
     void        CloseRouter();
     void        DoorDone();
@@ -128,10 +125,10 @@ private:
     std::deque<std::string> m_texts;
     unsigned    m_pin = 0; int m_port = 0;
     float       m_crowd_wait = 0.f, m_signals = -1.f; int m_crowd_no = 0;
-    float       m_ping = 0.f, m_pose_wait = 0.f, m_knock = 0.f;
+    float       m_pose_wait = 0.f, m_knock = 0.f;
     double      m_time = 0., m_sim = 0., m_stamp = 0.;     //!< m_sim: how far the vehicles have been worked out
-    int         m_ride = 0, m_ride_car = 0, m_seat = 0; float m_ride_yaw = 0.f; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
-    std::map<int, Shared> m_shared;
+    int         m_ride = 0, m_ride_car = 0, m_seat = 0; float m_ride_yaw = 0.f, m_ride_was = 0.f; Ogre::Vector3 m_seat_at = Ogre::Vector3::ZERO; float m_seat_facing = 0.f;
+    std::unique_ptr<Fleet> m_fleet;
     std::vector<std::pair<std::string, std::string>> m_codes;            //!< for whom, the code
 };
 

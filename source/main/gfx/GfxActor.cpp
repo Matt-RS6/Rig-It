@@ -2101,14 +2101,20 @@ void RoR::GfxActor::UpdateNetLabels(float dt)
 
 void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot)
 {
+    this->CalculateDriverSeat(out_pos, out_rot, false); out_pos = this->ToWorld(out_pos);
+}
+
+void RoR::GfxActor::CalculateDriverSeat(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot, bool now)
+{
     ROR_ASSERT(m_driverseat_prop_index != -1);
     Prop* driverseat_prop = &m_props[m_driverseat_prop_index];
 
     NodeSB* nodes = this->GetSimNodeBuffer();
+    auto at = [&](NodeNum_t n) { return now ? m_actor->ar_nodes[n].RelPosition : nodes[n].Local; }; // Rig It
 
-    const Ogre::Vector3 x_pos = nodes[driverseat_prop->pp_node_x].Local;
-    const Ogre::Vector3 y_pos = nodes[driverseat_prop->pp_node_y].Local;
-    const Ogre::Vector3 center_pos = nodes[driverseat_prop->pp_node_ref].Local;
+    const Ogre::Vector3 x_pos = at(driverseat_prop->pp_node_x);
+    const Ogre::Vector3 y_pos = at(driverseat_prop->pp_node_y);
+    const Ogre::Vector3 center_pos = at(driverseat_prop->pp_node_ref);
 
     const Ogre::Vector3 x_vec = x_pos - center_pos;
     const Ogre::Vector3 y_vec = y_pos - center_pos;
@@ -2119,7 +2125,7 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
     pos += (driverseat_prop->pp_offset.x * x_vec);
     pos += (driverseat_prop->pp_offset.y * y_vec);
     pos += (driverseat_prop->pp_offset.z * normal);
-    out_pos = this->ToWorld(pos);
+    out_pos = pos;
 
     // Output orientation
     const Ogre::Vector3 x_vec_norm = x_vec.normalisedCopy();
