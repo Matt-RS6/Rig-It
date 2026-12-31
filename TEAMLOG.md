@@ -143,7 +143,7 @@ Tested here with three games at once, on a 0.6.3 co-op save, on Linux without a 
 - **P7, traffic.** `Traffic.cpp`: cars slow down behind every player's vehicle and stop behind it. *Tested* alone and behind a friend's truck: they stay about 10 ft back, the next one queues up. *Not tested:* a friend's truck that is missing in the other game
 - **P8, driveways.** Looked at in the game with the repaired ground: the driveway that was in pieces is whole. The map file itself is unchanged, that's yours
 - **Co-op `VERSION` is 8,** so nobody can join from 0.6.3
-- `check.py`: the five saves from 0.4.4 and 0.5.2 are OK, the five older ones are still running. Windows build: f671a787 is green, be8c4188 (with your 868ab73b) is running
+- `check.py`: OK for all ten saves (its frame rate part, `fps.py`, I didn't run). Windows build of be8c4188, your 868ab73b included: green, run 52915144779, artifact `RigIt-0.6.4`. It still has the old ground under the driveways
 
 **What to try,** all three together: join while two are already in; buy a truck and drive it to the others; ride along for a few miles, town and highway; get run over; brake in front of traffic; leave, come back, look at money and gear
 
