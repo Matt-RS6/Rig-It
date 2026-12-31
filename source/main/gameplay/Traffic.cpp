@@ -491,10 +491,39 @@ void Traffic::Shown(Car& c, float dt)
     c.net_age += dt; if (!c.body || c.body->isRemoved()) return;
     if (!c.body->isDriven() && c.loose_t < .7f && c.crashed >= 0.f) { c.loose_t += dt; c.pos = c.body->getPosition(); return; }         // you ran into it: it flies the way it looks here, until its owner has had his say
     if (!c.body->isDriven() && c.crashed < 0.f && c.loose_t == 0.f && c.went > 0.f) { c.crashed = 0.f; return; }
-    const Vector3 dir = c.net_q * Vector3::UNIT_X, want = c.net_pos + dir * (c.net_wreck ? 0.f : c.v * std::min(c.net_age, .4f)); const Vector3 at = c.body->getPosition(); const float k = 1.f - std::exp(-dt * 9.f); Vector3 p = at + dir * (c.net_wreck ? 0.f : c.v * dt); p = p.squaredDistance(want) > 64.f ? want : p + (want - p) * k;
+    const Vector3 dir = c.net_q * Vector3::UNIT_X, want = c.net_pos + dir * (c.net_wreck ? 0.f : c.v * std::min(c.net_age, .4f)); const Vector3 at = c.body->getPosition(); const float k = 1.f - std::exp(-dt * 9.f); Vector3 p = at + dir * (c.net_wreck ? 0.f : c.v * dt); const bool far_ = p.squaredDistance(want) > 64.f; float theirs = 0.f;
+    const float room = c.net_wreck ? -1.f : this->Room(at, dir, c.len, c.wid, theirs), goes = room < 0.f ? 0.f : (want - at).dotProduct(dir);       // somebody's vehicle is in front of it, and it would be drawn inside or beyond
+    const bool held = room >= 0.f && goes > room - 1.2f && goes < 45.f; if (held) { const float v = std::min(c.v, std::max(theirs, 1.4f * std::max(0.f, room - 1.2f))); c.held = std::min(c.held < 0.f ? c.v : c.held + 3.f * dt, v); p = at + dir * std::min(c.held * dt, std::max(0.f, room - 0.4f)); Vector3 rest = want - p; rest -= dir * rest.dotProduct(dir); p += rest * k; }
+    else { c.held = -1.f; p = far_ ? want : p + (want - p) * k; }
     const Quaternion q = Quaternion::Slerp(k, c.body->getRotation(), c.net_q, true); const Vector3 d = q * Vector3::UNIT_X; const float yaw = dt > 1e-4f ? std::remainder(std::atan2(c.dir.z, c.dir.x) - std::atan2(d.z, d.x), Math::TWO_PI) / dt : 0.f; c.dir = d; c.pos = p - q * Vector3::UNIT_Y * c.body->getHalfSize().y; c.crashed = -1.f; c.loose_t = 0.f;
-    c.body->Drive(p, q, d * c.v, Math::Clamp(yaw, -2.f, 2.f)); if (c.net_wreck) { c.went += dt; if (CarLooks* l = c.body->GetCar()) l->Rest(); } else this->Ride(c, dt, Math::Clamp(yaw, -1.5f, 1.5f), (p - m_eye).length());
+    const float told = c.v; if (held) c.v = c.held; c.body->Drive(p, q, d * c.v, Math::Clamp(yaw, -2.f, 2.f)); if (c.net_wreck) { c.went += dt; if (CarLooks* l = c.body->GetCar()) l->Rest(); } else this->Ride(c, dt, Math::Clamp(yaw, -1.5f, 1.5f), (p - m_eye).length()); c.v = told;
 }
+/// The others count wherever they are, on foot too. And if somebody drives a vehicle that isn't here, or not where he is, then he still takes up the room of one:
+/// the cars around him are often ours, and he sees them drive straight through him
+void Traffic::Partners(float dt)
+{
+    Coop const& coop = *App::GetCoop(); const std::vector<int> ids = coop.Others(); for (auto i = m_partners.begin(); i != m_partners.end();) if (std::find(ids.begin(), ids.end(), i->first) == ids.end()) i = m_partners.erase(i); else ++i;
+    for (int i = 0; i < (int)ids.size(); i++)
+    {
+        Coop::Body const* b = coop.BodyAt(i); if (!b) continue; Partner& p = m_partners[ids[i]]; const Vector3 at(b->now.x, b->now.y, b->now.z);
+        if (at != p.at) { const Vector3 v = p.age > 0.02f && p.age < 1.f ? (at - p.at) / p.age : Vector3::ZERO; p.vel = v.squaredLength() > 80.f * 80.f ? Vector3::ZERO : p.vel + (v - p.vel) * 0.4f; p.at = at; p.age = 0.f; } else if ((p.age += dt) > 0.5f) p.vel = Vector3::ZERO;
+        if (b->now.mode == 0) { m_obstacles.push_back({ at, Vector3::UNIT_X, p.vel, 0.45f, 0.45f, -1 }); continue; } if (b->now.mode != 1) continue;
+        bool here = false; for (Obstacle const& o : m_obstacles) here = here || (o.car < -2 && Flat(o.at, at) < 6.f && std::abs(o.at.y - at.y) < 4.f); if (here) continue;
+        Vector3 d = p.vel; d.y = 0.f; if (d.normalise() > 1.f) p.dir = d; m_obstacles.push_back({ at + p.vel * std::min(p.age, 0.3f) - Vector3(0.f, 0.6f, 0.f), p.dir, p.vel, 2.8f, 1.f, -1 });
+    }
+}
+
+/// A car that a friend's game moves knows your vehicle only from where it was a moment ago. Here it never drives into it: it waits behind. -1: nothing there, else how far it can go
+float Traffic::Room(Vector3 const& at, Vector3 const& dir, float len, float wid, float& theirs) const
+{
+    float room = -1.f; for (Obstacle const& o : m_obstacles)
+    {
+        if (o.car >= 0) continue; const Vector3 to = o.at - at; const float ah = to.dotProduct(dir); if (ah < 0.f || ah > 40.f || std::abs(to.y) > 3.f) continue; const float same = std::abs(o.dir.x * dir.x + o.dir.z * dir.z), aside = std::sqrt(std::max(0.f, 1.f - same * same));
+        if (std::abs(to.x * dir.z - to.z * dir.x) > wid + o.half_width * same + o.half_length * aside) continue; const float r = std::max(0.f, ah - len - o.half_length * same - o.half_width * aside); if (room < 0.f || r < room) { room = r; theirs = std::max(0.f, o.vel.dotProduct(dir)); }
+    }
+    return room;
+}
+
 float Traffic::LightPhase()
 {
     MaterialPtr m = MaterialManager::getSingleton().getByName("rigit_b_siga"); if (!m || m->getNumTechniques() == 0) return -1.f; Pass* p = m->getTechnique(0)->getPass(0); if (!p || p->getNumTextureUnitStates() == 0) return -1.f;
@@ -530,9 +559,10 @@ void Traffic::Update(ActorPtrVec& actors, float dt)
         const AxisAlignedBox& b = a->ar_bounding_box; Vector3 d = a->getDirection(); d.y = 0.f; if (d.normalise() < 0.1f) d = Vector3::UNIT_X; const Vector3 mid = b.getCenter(), s = b.getHalfSize(); if (s.x + s.z > 14.f) continue;
         // its box lies along the map; the car in it lies along its own direction
         const float cx = std::abs(d.x), cz = std::abs(d.z), den = std::max(0.2f, std::abs(cx * cx - cz * cz)); float hl, hw; if (std::abs(cx - cz) > 0.35f) { hl = (s.x * cx - s.z * cz) / (cx * cx - cz * cz); hw = (s.z * cx - s.x * cz) / (cx * cx - cz * cz); } else { hl = std::max(s.x, s.z) * 0.95f; hw = 1.0f; } (void)den;
-        m_obstacles.push_back({ Vector3(mid.x, b.getMinimum().y, mid.z), d, a->ar_nodes[0].Velocity, Math::Clamp(hl, 0.6f, 9.f), Math::Clamp(hw, 0.6f, 1.5f), a == mine ? -2 : -1 });
+        m_obstacles.push_back({ Vector3(mid.x, b.getMinimum().y, mid.z), d, a->ar_nodes[0].Velocity, Math::Clamp(hl, 0.6f, 9.f), Math::Clamp(hw, 0.6f, 1.5f), a == mine ? -2 : -10 - a->ar_instance_id });
     }
     if (person && !mine) m_obstacles.push_back({ person->getPosition(), Vector3::UNIT_X, Vector3::ZERO, 0.45f, 0.45f, -2 });
+    this->Partners(dt);
 
     if (!within) this->PlayerSignals(mine, dt); this->Units(mine, me, dt);
     // drive

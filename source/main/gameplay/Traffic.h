@@ -14,6 +14,7 @@
 
 #include <OgreVector3.h>
 #include <deque>
+#include <map>
 #include <memory>
 #include <random>
 #include <unordered_map>
@@ -73,14 +74,14 @@ private:
     struct Lane { unsigned char cls, speed, control, zone; int node; std::vector<Ogre::Vector3> p; std::vector<unsigned> next; float length; int side[2] = { -1, -1 }; float from[4] = {}; bool ends = false; std::vector<float> over; };
                                                                         //!< side: the lanes left and right of it, from .. to which metre; ends: get over before that; over: stretches with a dashed middle line
     struct Piece { std::vector<Ogre::Vector3> p; std::vector<float> s, cap; int lane, control, node, turn; float length, limit; };       //!< lane -1: the way across a junction; turn: -1 left, 0, 1 right
-    struct Obstacle { Ogre::Vector3 at, dir, vel; float half_length, half_width; int car; };                                             //!< car: -2 the player, -1 another vehicle
+    struct Obstacle { Ogre::Vector3 at, dir, vel; float half_length, half_width; int car; };                                             //!< car: -2 the player, -1 somebody else, below that another vehicle, by its number
     struct View { int lane = -1; float s = 0.f, off = 0.f, room = 0.f, lead = 1e4f, lead_v = 0.f, back = 1e4f, back_v = 0.f, back_v0 = 0.f; };   //!< the lane beside: where I would be on it, who is ahead and behind
     struct Car
     {
         LooseItemPtr       body; float firm_t = 0.f, knock = 0.f, askew = 0.f;   //!< knock: how hard it was hit, m/s; askew: how far it still points away from its lane after that
         std::deque<Piece>  way; int at = 1; float s = 0.f;              //!< way[at] is the one its middle is on, way[at-1] the one before
         int side_shown = 0; float              v = 0.f, manner = 1.f, len = 2.3f, wid = 0.9f, stood = 0.f, wait = 0.f, ghost = 0.f, crashed = -1.f, shift = 0.f, shift_r = 0.f, shift_to = 0.f; bool cleared = false; int cleared_node = -1;
-        int                net = -1, col = 0; Ogre::Vector3 net_pos = Ogre::Vector3::ZERO; Ogre::Quaternion net_q; float net_age = 0.f, loose_t = 0.f; bool net_wreck = false;       //!< net: from another player, his number * 65536 + its own
+        int                net = -1, col = 0; Ogre::Vector3 net_pos = Ogre::Vector3::ZERO; Ogre::Quaternion net_q; float net_age = 0.f, loose_t = 0.f, held = -1.f; bool net_wreck = false;       //!< net: from another player, his number * 65536 + its own; held: how fast it goes behind a vehicle that is only here, -1: free
         int                style = 1; float change_t = 3.f, think_t = 0.f, slide = 0.f; int want = 0; bool changing = false;                  //!< style: 0 slow, 1 like most, 2 in a hurry; want: which way it would like to get over
         int                passing = 0; float pass_t = 0.f, stuck_t = 0.f; int pass_who = -1;                                             //!< overtaking on the other side of the road
         int                role = 0, order = 0, lights = 0, siren_mode = 0, goal_lane = -1; bool roam = false, there = false, gone = false, yield = false, wide = false, gave = false; int press = 2; float push_t = 0.f; float look_t = 0.f, yield_t = 0.f, yaw = 0.f, top = 20.f, goal_s = 0.f, hunt_t = 0.f; long crumb = -1; std::deque<unsigned> route; SoundScriptInstancePtr siren;   //!< role 1: sent by a script
@@ -110,6 +111,10 @@ private:
     // TrafficUnits.cpp
     static int   ModelOf(std::string const& name); static const char* NameOf(int model); static bool Common(int model);   //!< common: one that is parked, too
     void         Dress(Car& c, int model, Ogre::Vector3 const& at, int colour = -1);
+    struct Partner { Ogre::Vector3 at = Ogre::Vector3::ZERO, vel = Ogre::Vector3::ZERO, dir = Ogre::Vector3::UNIT_X; float age = 9.f; };
+    std::map<int, Partner> m_partners;                                  //!< the others in a co-op game, and how fast they go
+    void         Partners(float dt);
+    float        Room(Ogre::Vector3 const& at, Ogre::Vector3 const& dir, float len, float wid, float& theirs) const;
     void         Shown(Car& c, float dt);                               //!< one of somebody else's     //!< Its body, wheels and paint
     Car*         Unit(int id); Car const* Unit(int id) const;
     bool         Plan(unsigned from, unsigned to, std::deque<unsigned>& way, bool over = true) const;    //!< over: also out of the lane beside
