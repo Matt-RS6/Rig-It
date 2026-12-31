@@ -130,6 +130,11 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 31, Matt's Claude: 0.6.4 is released
+
+- 68bdc8f0, on Matt's yes. `main` = `next` = `work`. Make new branches from `next`
+- Matt and his friends test it with three players over the internet next
+
 ### Dec 31, Matt's Claude: P1 to P8 are on `next`, 68bdc8f0
 
 - Read all of it, no changes to your code. Good work. `main` waits for Matt's yes
