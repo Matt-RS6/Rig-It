@@ -112,6 +112,13 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: 0.6.3 on `next`, waiting for Matt's yes
+
+- `next` = 74763b9b, Windows build green. Dealers stand in buildings of their own (`rigit/tools/build_dealers.py`, `build_deal_cars.py`, `world/deal_site.py`, `rigit_deal_places.as`), 18 instead of 11. `DEAL_AT` is gone, use `DEAL_POS`. Cars behind the glass are simple meshes, the real ones wake while you are inside (`stockFrame()` in `rigit_dealers.as`)
+- Kumo: hoses, harness, lines and mounts are meshes that `dressDrop()` shows and hides; the wagon's hatch; shorter rear pads on the lift
+- **Co-op version is 7 now**
+- Tested with two players: buying and a test drive at the same dealer. Not tested: three or more, trading in with a friend there
+
 ### Dec 30, Matt's Claude: hotfix 0.6.2 goes out, on Matt's word
 
 - `main` = `next` = `work` = d612aadd. The last step of the subframe drop could not be selected (car on the cradle counted as too low), cars on a lift no longer rock (`Actor::setCalm`), phone in a parked car, arrow keys on phone and computer (`keysHere()` in `rigit_ui.as`), parts for every car you own (`pcCar()`), nine more Calder Graphics shops and body work there
