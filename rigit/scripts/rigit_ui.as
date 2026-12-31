@@ -24,10 +24,13 @@ void keysHere() { keyWant = true; }
 void keyFresh() { keyNew = true; keyFree = false; keyA = keyB = vector2(0, 0); keyAt = vector2(-1e6f, -1e6f); keyScrollWas = 0.f; }
 /// The page moved under the pointer (`now` in pixels). Returns how far it should go on so that you see where you are
 float keyScroll(float now, float top, float bottom) { if (keyOn) keyAt.y -= now - keyScrollWas; keyScrollWas = now; if (!keyOn || keyFree || keyAt.y < -1e5f) return 0.f; return keyAt.y > bottom ? keyAt.y - bottom : keyAt.y < top ? keyAt.y - top : 0.f; }
+array<float> keyHeld(4);
+/// 1 when the key goes down, and again and again while it stays down, but not before half a second and not faster than you can follow
+int keyTap(int i, int k) { if (!ImGui::IsKeyDown(k)) { keyHeld[i] = 0.f; return 0; } float was = keyHeld[i]; keyHeld[i] += max(0.001f, frameTime); return was == 0.f || (was > 0.45f && floor((was - 0.45f) / 0.13f) != floor((keyHeld[i] - 0.45f) / 0.13f)) ? 1 : 0; }
 void keyFrame()
 {
     hotA0 = hotA; hotS0 = hotS; hotA.resize(0); hotS.resize(0); keyGo = false; keyPan = 0.f; if (keyNew) { keyNew = false; hotA0.resize(0); hotS0.resize(0); } if (!keyWant) { keyOn = false; return; } keyWant = false; vector2 m = ImGui::GetMousePos();
-    if (keyOn && (m.distance(keyMouse) > 5.f || ImGui::IsMouseClicked(0))) keyOn = false; int x = (ImGui::IsKeyPressed(KC_RIGHT, true) ? 1 : 0) - (ImGui::IsKeyPressed(KC_LEFT, true) ? 1 : 0), y = (ImGui::IsKeyPressed(KC_DOWN, true) ? 1 : 0) - (ImGui::IsKeyPressed(KC_UP, true) ? 1 : 0);
+    if (keyOn && (m.distance(keyMouse) > 5.f || ImGui::IsMouseClicked(0))) keyOn = false; int x = keyTap(0, KC_RIGHT) - keyTap(1, KC_LEFT), y = keyTap(2, KC_DOWN) - keyTap(3, KC_UP);
     if (!keyOn && (x != 0 || y != 0)) { keyOn = true; keyMouse = m; keyAt = vector2(-1e6f, -1e6f); x = y = 0; }
     if (!keyOn) return; int at = -1, best = -1; float b = 1e12f;
     for (uint i = 0; i < hotA0.length(); i++) if (keyAt.x >= hotA0[i].x && keyAt.y >= hotA0[i].y && keyAt.x <= hotA0[i].x + hotS0[i].x && keyAt.y <= hotA0[i].y + hotS0[i].y) at = i;

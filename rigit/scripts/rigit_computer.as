@@ -27,9 +27,9 @@ void initComputer()
     stores.insertLast(Store("My U1500", "What is on your truck, and what it needs", "garage/mine", rgb(0x1f3a44), w, rgb(0xcfdde2), g, "truck"));
 }
 // ---------------------------------------------------------------- which of your cars you shop for
-Rig@ pcRig = null, pcWas = null;
+Rig@ pcRig = null, pcWas = null, pcReal = null;      // pcReal: the one you drive, while the shop is on the screen and `rig` is the one you picked
 /// All that are yours, the one you drive first
-array<Rig@>@ myRigs() { array<Rig@> a; a.insertLast(rig); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].friend == "" || !coopOn || fleet[i].friend == game.coopSelf()) a.insertLast(fleet[i].r); return a; }
+array<Rig@>@ myRigs() { array<Rig@> a; a.insertLast(@pcReal != null ? pcReal : rig); for (uint i = 0; i < fleet.length(); i++) if (fleet[i].friend == "" || !coopOn || fleet[i].friend == game.coopSelf()) a.insertLast(fleet[i].r); return a; }
 Rig@ pcCar() { if (!(pcWas is rig)) { @pcWas = rig; @pcRig = null; } if (@pcRig != null) { array<Rig@>@ a = myRigs(); for (uint i = 0; i < a.length(); i++) if (a[i] is pcRig) return pcRig; @pcRig = null; } return rig; }
 string carName(const Rig@ r) { if (r.kind[S_CAB] == "") return "U1500, bare frame"; string c = kindTitle(r.kind[S_CAB]); return isKumo(r) ? c.substr(0, c.length() - 5) : "U1500, " + lower(c); }
 void openComputer() { @pcRig = null; inStore = -1; emptyCart(); initComputer(); openScreen(SCR_SHOP); goSite(-1); }
@@ -124,7 +124,7 @@ void siteIcon(int i, vector2 a, float s)                 // rounded tile in the 
     fillBox(a, vector2(s, s) * U, stores[i].bg, 13); string k = stores[i].iconKind; vector2 z(s * U, s * U);
     if (k == "truck") icon(7, 0, a + z * 0.5f, s * 0.92f); else if (k == "") sprayCan(a + z * 0.5f, s * 0.74f, rgb(0xf09a3e)); else artPic(k, a - z * 0.10f, z * 1.2f);
 }
-void runShop(float dt) { Rig@ was = rig, at = pcCar(); @rig = at; initComputer(); shopScreen(dt); if (rig is at) @rig = was; }      // for as long as the screen takes, the car you picked is the car
+void runShop(float dt) { Rig@ was = rig, at = pcCar(); @pcReal = was; @rig = at; initComputer(); shopScreen(dt); if (rig is at) @rig = was; @pcReal = null; }      // for as long as the screen takes, the car you picked is the car
 void shopScreen(float dt)
 {
     keysHere(); if (!beginScreen(dt)) { endScreen(); return; }
