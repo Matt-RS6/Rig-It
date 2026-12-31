@@ -78,6 +78,7 @@ void Actor::setOdometer(double miles)
     {
         const double own = std::fmod(std::floor(miles / unit), 10.0) + std::max(0.0, below - 9.0);
         ar_dashboard->setFloat(DD_ODOMETER_0 + i, (float)own); below = own;
+        ar_dashboard->setFloat(DD_ODOMETER_LCD_0 + i, (float)std::fmod(std::floor(miles / unit), 10.0));
     }
 }
 

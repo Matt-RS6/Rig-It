@@ -13,6 +13,7 @@
 #include "rigit_crane.as"
 #include "rigit_bare.as"
 #include "rigit_cabin.as"     // navigation unit, CB radio
+#include "rigit_dash.as"      // the Kumo's instruments light up
 #include "rigit_rider.as"     // co-op: what you see when you ride along
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 #include "rigit_runover.as"   // vehicles run into people on foot
@@ -29,5 +30,5 @@ void listHome()
     plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(RunOver());
+    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(DashLight()); plug(RunOver());
 }

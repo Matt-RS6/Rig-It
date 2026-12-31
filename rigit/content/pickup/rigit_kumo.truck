@@ -3028,14 +3028,51 @@ end_section
 
 section -1 cab.cab_kumo_sedan&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.78224, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho8, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.69309, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed140, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.84803, 0.5930, -140, 0, 16, pickup_k_needle_small.mesh
+add_animation 100, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.62566, 0.5930, 140, 0, 16, pickup_k_needle_small.mesh
+add_animation -100, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69783, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_0, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69388, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_1, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68993, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_2, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68599, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_3, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68204, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_4, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.67809, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_5, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.75000, 0.6378, 0, 0, 16, pickup_k_lamp_left.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnleft, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnleft, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.72368, 0.6378, 0, 0, 16, pickup_k_lamp_right.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnright, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnright, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.66776, 0.5417, 0, 0, 16, pickup_k_lamp_high.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: highbeams, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: highbeams, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80855, 0.5417, 0, 0, 16, pickup_k_lamp_battery.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80000, 0.5417, 0, 0, 16, pickup_k_lamp_oil.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.76447, 0.5417, 0, 0, 16, pickup_k_lamp_brake.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: parkingbrake, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: parkingbrake, mode: z-offset
+end_section
+
+section -1 cab.cab_kumo_sedan&dash&trans.k_a4
+props
+cb_F0R, cb_R0R, cb_F0L, 0.17469, 0.73684, 0.6144, 0, 0, 16, pickup_k_gear_mark.mesh
+add_animation 0.002160, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-offset
+add_animation -0.013938, 0, 0, source: dashboard, link: engine_auto_gear, mode: z-offset
 end_section
 
 section -1 trunk&cab.cab_kumo_sedan
@@ -3679,14 +3716,51 @@ end_section
 
 section -1 cab.cab_kumo_coupe&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.78224, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho8, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.69309, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed140, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.84803, 0.5930, -140, 0, 16, pickup_k_needle_small.mesh
+add_animation 100, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.62566, 0.5930, 140, 0, 16, pickup_k_needle_small.mesh
+add_animation -100, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69783, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_0, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69388, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_1, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68993, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_2, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68599, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_3, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68204, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_4, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.67809, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_5, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.75000, 0.6378, 0, 0, 16, pickup_k_lamp_left.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnleft, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnleft, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.72368, 0.6378, 0, 0, 16, pickup_k_lamp_right.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnright, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnright, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.66776, 0.5417, 0, 0, 16, pickup_k_lamp_high.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: highbeams, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: highbeams, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80855, 0.5417, 0, 0, 16, pickup_k_lamp_battery.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80000, 0.5417, 0, 0, 16, pickup_k_lamp_oil.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.76447, 0.5417, 0, 0, 16, pickup_k_lamp_brake.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: parkingbrake, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: parkingbrake, mode: z-offset
+end_section
+
+section -1 cab.cab_kumo_coupe&dash&trans.k_a4
+props
+cb_F0R, cb_R0R, cb_F0L, 0.17469, 0.73684, 0.6144, 0, 0, 16, pickup_k_gear_mark.mesh
+add_animation 0.002160, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-offset
+add_animation -0.013938, 0, 0, source: dashboard, link: engine_auto_gear, mode: z-offset
 end_section
 
 section -1 trunk&cab.cab_kumo_coupe
@@ -4302,14 +4376,51 @@ end_section
 
 section -1 cab.cab_kumo_wagon&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.78224, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho8, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.69309, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed140, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.84803, 0.5930, -140, 0, 16, pickup_k_needle_small.mesh
+add_animation 100, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.62566, 0.5930, 140, 0, 16, pickup_k_needle_small.mesh
+add_animation -100, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69783, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_0, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69388, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_1, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68993, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_2, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68599, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_3, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68204, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_4, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.67809, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_5, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.75000, 0.6378, 0, 0, 16, pickup_k_lamp_left.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnleft, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnleft, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.72368, 0.6378, 0, 0, 16, pickup_k_lamp_right.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnright, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnright, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.66776, 0.5417, 0, 0, 16, pickup_k_lamp_high.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: highbeams, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: highbeams, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80855, 0.5417, 0, 0, 16, pickup_k_lamp_battery.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80000, 0.5417, 0, 0, 16, pickup_k_lamp_oil.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.76447, 0.5417, 0, 0, 16, pickup_k_lamp_brake.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: parkingbrake, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: parkingbrake, mode: z-offset
+end_section
+
+section -1 cab.cab_kumo_wagon&dash&trans.k_a4
+props
+cb_F0R, cb_R0R, cb_F0L, 0.17469, 0.73684, 0.6144, 0, 0, 16, pickup_k_gear_mark.mesh
+add_animation 0.002160, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-offset
+add_animation -0.013938, 0, 0, source: dashboard, link: engine_auto_gear, mode: z-offset
 end_section
 
 section -1 trunk&cab.cab_kumo_wagon
@@ -4951,14 +5062,51 @@ end_section
 
 section -1 cab.cab_kumo_ute&dash
 props
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.71711, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_speed, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.77763, 0.5947, 120.0, 0, 0, rigit_needle_big.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_tacho, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.82895, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
-cb_F0R, cb_R0R, cb_F0L, 0.17605, 0.66579, 0.5947, 120.0, 0, 0, rigit_needle_small.mesh
-add_animation -240, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.78224, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_tacho8, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17618, 0.69309, 0.5939, 120, 0, 16, pickup_k_needle_big.mesh
+add_animation -240, 0, 0, source: dashboard, link: engine_speed140, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.84803, 0.5930, -140, 0, 16, pickup_k_needle_small.mesh
+add_animation 100, 0, 0, source: dashboard, link: engine_water, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17633, 0.62566, 0.5930, 140, 0, 16, pickup_k_needle_small.mesh
+add_animation -100, 0, 0, source: dashboard, link: engine_fuel, mode: x-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69783, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_0, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.69388, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_1, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68993, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_2, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68599, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_3, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.68204, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_4, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.17616, 0.67809, 0.5502, 0, 0, 16, pickup_k_lcd_drum.mesh
+add_animation 36, 0, 0, source: dashboard, link: odometer_lcd_5, mode: z-rotation
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.75000, 0.6378, 0, 0, 16, pickup_k_lamp_left.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnleft, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnleft, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.16094, 0.72368, 0.6378, 0, 0, 16, pickup_k_lamp_right.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: signal_turnright, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: signal_turnright, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.66776, 0.5417, 0, 0, 16, pickup_k_lamp_high.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: highbeams, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: highbeams, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80855, 0.5417, 0, 0, 16, pickup_k_lamp_battery.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.80000, 0.5417, 0, 0, 16, pickup_k_lamp_oil.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: engine_battery, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: engine_battery, mode: z-offset
+cb_F0R, cb_R0R, cb_F0L, 0.17584, 0.76447, 0.5417, 0, 0, 16, pickup_k_lamp_brake.mesh
+add_animation 0.009353, 0, 0, source: dashboard, link: parkingbrake, mode: x-offset
+add_animation 0.004961, 0, 0, source: dashboard, link: parkingbrake, mode: z-offset
+end_section
+
+section -1 cab.cab_kumo_ute&dash&trans.k_a4
+props
+cb_F0R, cb_R0R, cb_F0L, 0.17469, 0.73684, 0.6144, 0, 0, 16, pickup_k_gear_mark.mesh
+add_animation 0.002160, 0, 0, source: dashboard, link: engine_auto_gear, mode: x-offset
+add_animation -0.013938, 0, 0, source: dashboard, link: engine_auto_gear, mode: z-offset
 end_section
 
 section -1 trunk&cab.cab_kumo_ute
@@ -5168,6 +5316,12 @@ end_section
 section -1 console&!trans.k_m5&!trans.k_m6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_selector_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 dash&!trans.k_m5&!trans.k_m6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_gears.mesh
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
 end_section
 

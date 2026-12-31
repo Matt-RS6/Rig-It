@@ -4030,6 +4030,8 @@ void Actor::updateDashBoards(float dt)
             needle(DD_ENGINE_BOOST, on ? Math::Clamp(0.08f + ar_engine->getBoost() * 0.78f, 0.f, 1.f) : 0.f);
             needle(DD_ENGINE_FUEL, on ? Math::Clamp(ar_engine->getFuel() / ar_engine->getFuelCapacity(), 0.f, 1.f) : 0.f);
             ar_dashboard->setFloat(DD_ENGINE_TACHO, Math::Clamp(rpm / 6000.f, 0.f, 1.f));
+            ar_dashboard->setFloat(DD_ENGINE_TACHO8, Math::Clamp(rpm / 8000.f, 0.f, 1.f));
+            ar_dashboard->setFloat(DD_ENGINE_SPEED140, Math::Clamp(std::fabs(ar_wheel_speed) * 2.23694f / 140.f, 0.f, 1.f));
             ar_dashboard->setFloat(DD_ENGINE_SPEED, Math::Clamp(std::fabs(ar_wheel_speed) * 2.23694f / 100.f, 0.f, 1.f));
         }
 

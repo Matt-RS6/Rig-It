@@ -152,9 +152,16 @@ def cockpit(s, low=0.):
     for t in ('sport','wood'): section(f'{s.cond}&dash&steering_wheel.swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, pickup_swheel_{t}.mesh, 0.36, -0.155, -0.06, -420')
     import cabin_mods as CM, extras_at as EX; q = section(s.cond+'&dash&gauges'); w = 240
     for dy, link in CM.POD: q.line('props', at(EX.POD[0]+.0050, EX.POD[2], -EX.POD[1]-dy)+f", {w/2}, 0, 0, rigit_needle_small.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
-    q = section(s.cond+'&dash'); X, w = .9222+.0035, 240; tilt = 11
-    for z, r, link in ((.330,.0415,'engine_speed'),(.422,.0415,'engine_tacho'),(.500,.023,'engine_water'),(.252,.023,'engine_fuel')):
-        q.line('props', at(X, .8947, z)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
+    import cluster_at as CL; q = section(s.cond+'&dash')                     # the cluster (cluster.py): its axes lean back, so what turns about x is tilted about z after that
+    def hang(u, w, d, turn, mesh): x, y, z = CL.spot(u, w, d); q.line('props', at(x, z, -y)+f', {turn:g}, 0, {CL.TILT:g}, {PFX}{mesh}.mesh')
+    def turn(by, link, axle='x'): q.line('props', f'add_animation {by:g}, 0, 0, source: dashboard, link: {link}, mode: {axle}-rotation')
+    def move(u, w, d, link):                                              # an offset, in shares of the frame at() counts in
+        a, b = CL.spot(0, 0, 0), CL.spot(u, w, d); q.line('props', f'add_animation {(b[0]-a[0])/(2.45-.60):.6f}, 0, 0, source: dashboard, link: {link}, mode: x-offset'); q.line('props', f'add_animation {b[2]-a[2]:.6f}, 0, 0, source: dashboard, link: {link}, mode: z-offset')
+    for c, link in ((CL.TACH, 'engine_tacho8'), (CL.SPEED, 'engine_speed140')): hang(*c, .0015, CL.SWEEP/2, 'needle_big'); turn(-CL.SWEEP, link)
+    hang(*CL.WATER, .0015, -90-CL.ARC, 'needle_small'); turn(2*CL.ARC, 'engine_water'); hang(*CL.FUEL, .0015, 90+CL.ARC, 'needle_small'); turn(-2*CL.ARC, 'engine_fuel')
+    for i in range(6): hang(CL.LCD[0]+CL.LCD[2]/2-.0042-(5-i)*CL.DIG_STEP, CL.LCD[1], CL.OUT-CL.AP, 0, 'lcd_drum'); turn(36, f'odometer_lcd_{i}', 'z')
+    for name, link, u, w in CL.LAMPS: hang(u, w, CL.OUT-CL.LAMP_D, 0, 'lamp_'+name); move(0, 0, CL.LAMP_D, link)
+    q = section(s.cond+'&dash&trans.k_a4'); hang(0, CL.GTOP-CL.GSTEP, CL.OUT, 0, 'gear_mark'); move(0, -CL.GSTEP, 0, 'engine_auto_gear')          # PARK is -1, reverse 0
 for b, q in BODY.items():
     x1, x2 = q['roof']; tail = q['tail']; C = {}
     for sd, g in SIDE:
@@ -194,7 +201,7 @@ for p in ('dash','console','seat_FL','seat_FR','seat_rear'):
         k = 'k_bench' if t == 'bench' and p[:6] == 'seat_F' else f"k_{ {'dash': 'dash', 'console': 'console', 'seat_rear': 'rear'}.get(p, 'seat')}_{t}"
         if p != 'console' or t != 'bench': section(IS({'seat_FL': 'seat', 'seat_FR': 'seat_pass'}.get(p, p), k)).body(f'{p}_{t}', CB)
 section('steering_column').body('column_cloth', CB)
-section('console&!trans.k_m5&!trans.k_m6').body('selector_cloth', CB)
+section('console&!trans.k_m5&!trans.k_m6').body('selector_cloth', CB); section('dash&!trans.k_m5&!trans.k_m6').body('gears', CB)
 for t in ('k_m5', 'k_m6'): section(f'console&trans.{t}').body('boot_cloth', CB)
 for b in BODY:                                              # the lever of a manual goes where the gear is
     for t in ('k_m5', 'k_m6'):
