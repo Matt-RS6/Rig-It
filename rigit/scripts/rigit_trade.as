@@ -4,7 +4,7 @@
 // The one you drove last is `rig` and `truckId`, as everywhere in the game. The others are Rides: they stand where you left them, and are only in the
 // world while you are near. Get into one and it becomes `rig`, and the one before becomes a Ride.
 
-class Ride { Rig@ r; int id = -1; vector3 at; float yaw = 0.f, fuel = 20.f; int whose = 0, key = 0, no = 0; bool paid = false; string friend = "", props = ""; float ask = 0.f, least = 0.f; string seller = "", town = "", says = ""; int man = -1; bool haggled = false, met = false; }      // whose: 0 yours, 1 a dealer's, 2 a private seller's, 3 at the auction. no: its number while it is for sale. friend: whose it is, if not the host's. paid: he bought it himself
+class Ride { Rig@ r; int id = -1; vector3 at; float yaw = 0.f, fuel = 20.f; int whose = 0, key = 0, no = 0; bool paid = false; string friend = "", props = ""; float ask = 0.f, least = 0.f, again = 0.f; string seller = "", town = "", says = ""; int man = -1; bool haggled = false, met = false; }      // whose: 0 yours, 1 a dealer's, 2 a private seller's, 3 at the auction. no: its number while it is for sale. friend: whose it is, if not the host's. paid: he bought it himself. again: it couldn't be put into the world, the next try is then
 array<Ride@> fleet, stock, ads, lots; float auAway = 99.f;      // auAway: how long nobody has been at the auction
 
 // ---------------------------------------------------------------- a vehicle as text, and what it is worth
@@ -40,35 +40,58 @@ Rig@ someRig(bool fresh)
 }
 
 // ---------------------------------------------------------------- where they stand
-void wake(Ride@ q)
+bool wake(Ride@ q)
 {
-    if (q.id >= 0) return; vector3 at = q.at; if (q.whose != 1) at.y = game.getGroundHeight(at); BeamClass@ t = spawnRigAt(q.r, at, q.yaw); if (@t == null) return; q.id = q.r.id; setFuel(t, q.fuel); t.setParkingBrake(true); lockDoors(q.r, t); if (q.props != "" && q.props != "-") applyProps(q.r, t, q.props, true);
+    if (q.id >= 0) return true; vector3 at = q.at; if (q.whose != 1) at.y = floorFor(at); BeamClass@ t = spawnRigAt(q.r, at, q.yaw); if (@t == null) { q.again = now + 6.f; game.log("[RigIt] number " + q.key + " can't be put at " + spot(at)); return false; } q.again = 0.f;
+    q.id = q.r.id; setFuel(t, q.fuel); t.setParkingBrake(true); lockDoors(q.r, t); if (q.props != "" && q.props != "-") applyProps(q.r, t, q.props, true); return true;
 }
+/// The ground, or the deck of a garage or a bridge if that's where it was left
+float floorFor(vector3 at) { float g = game.getGroundHeight(at); if (at.y < g + 1.5f) return g; float s = game.getSurfaceHeight(at + vector3(0, 0.8f, 0)); return abs(s - at.y) < 0.8f ? s : g; }
 void doze(Ride@ q) { BeamClass@ t = actorById(q.id); if (@t != null) { if (q.whose == 0) keepPlace(q, t); unhitch(t); removeActor(q.id); } drop(q.r); q.id = -1; q.r.id = -1; }
 void drop(Rig@ r) { for (int i = int(rigs.length()) - 1; i >= 0; i--) if (rigs[i] is r) rigs.removeAt(i); }
 void keepPlace(Ride@ q, BeamClass@ t) { q.at = onTheFloor(t, fromTruck(t, vector3(0, -q.r.rideUp(), 0))); q.yaw = truckYaw(t); q.fuel = fuelIn(t); }
 /// Those that aren't yours are locked, unless you're trying one out
-bool tradeLocks(Rig@ r) { if (@trial != null && trial.r is r) return false; for (uint i = 0; i < stock.length(); i++) if (stock[i].r is r) return true; for (uint i = 0; i < ads.length(); i++) if (ads[i].r is r) return true; for (uint i = 0; i < lots.length(); i++) if (lots[i].r is r) return true; return false; }
+bool tradeLocks(Rig@ r) { if (@trial != null && trial.r is r) return false; for (uint i = 0; i < stock.length(); i++) if (stock[i].r is r) return true; for (uint i = 0; i < ads.length(); i++) if (ads[i].r is r) return true; for (uint i = 0; i < lots.length(); i++) if (lots[i].r is r) return true; for (uint i = 0; i < trying.length(); i++) if (@trying[i].q != null && trying[i].q.r is r) return true; return false; }
+const float FLEET_FROM = 300.f; const int FLEET_UP = 8;      // yours that are parked: there from this far away, unless that many are already
 const float SEEN_FROM = 805.f;      // half a mile: a truck that a friend drives is there from this far away
-void around(array<Ride@>@ a, float near__, float far__) { for (uint i = 0; i < a.length(); i++) { bool driven = coopOn && a[i].key > 0 && game.coopDriver(a[i].key) >= 0; float near_ = driven ? SEEN_FROM : near__, far_ = driven ? SEEN_FROM + 70.f : far__; BeamClass@ t = a[i].id >= 0 ? actorById(a[i].id) : null; vector3 p = a[i].at; if (@t != null) p = t.getVehiclePosition(); float d = flat(p, pos); if (a[i].id < 0) { if (d < near_ && game.getGroundHeight(a[i].at) > -50.f) { wake(a[i]); return; } } else if (@t == null) { drop(a[i].r); a[i].id = -1; } else if (d > far_) doze(a[i]); else if (a[i].whose == 0) keepPlace(a[i], t); } }
+/// One comes into the world at a time: first one that a friend drives, at the place where he is, then the nearest. One that can't is tried again later and doesn't hold up the others
+void around(array<Ride@>@ a, float near__, float far__)
+{
+    Ride@ next = null; float best = 1e9f; vector3 to; bool his = false;
+    for (uint i = 0; i < a.length(); i++)
+    {
+        Ride@ q = a[i]; vector3 p = q.at, w; bool driven = q.key > 0 && driverAt(q.key, w); float near_ = driven ? SEEN_FROM : near__, far_ = driven ? SEEN_FROM + 70.f : far__; BeamClass@ t = q.id >= 0 ? actorById(q.id) : null;
+        if (@t == null && q.id >= 0 && q.r.id != q.id && @actorById(q.r.id) != null) { q.id = q.r.id; @t = actorById(q.id); }        // it was built anew
+        if (@t != null) p = t.getVehiclePosition(); else if (driven) p = w; float d = flat(p, pos);
+        if (q.id < 0) { if (d < near_ && now >= q.again && (driven ? d - 1e4f : d) < best && game.getGroundHeight(p) > -50.f) { best = driven ? d - 1e4f : d; @next = q; to = p; his = driven; } }
+        else if (@t == null) { drop(q.r); q.id = -1; } else if (d > far_) doze(q); else if (q.whose == 0) keepPlace(q, t);
+    }
+    if (@next == null) return; if (his) { next.at = to - yawV(next.yaw, 1.3f, 0.f); next.at.y = to.y; } wake(next);
+}
 /// You got into another one of yours: that's the truck now
 void switchTo(Ride@ q, bool quiet = false)
 {
-    BeamClass@ old = actorById(truckId); Ride o; @o.r = rig; o.id = truckId; o.key = rigKey; o.friend = rigFriend; o.paid = rigPaid; rigKey = q.key; rigFriend = q.friend; rigPaid = q.paid; if (@old != null) keepPlace(o, old); Rig@ was = rig;
+    BeamClass@ old = actorById(truckId); Ride o; @o.r = rig; o.id = truckId; o.key = rigKey; o.friend = rigFriend; o.paid = rigPaid; rigKey = q.key; rigFriend = q.friend; rigPaid = q.paid; if (@old != null) keepPlace(o, old); else { float y = 0.f; o.at = placeFor(pos, y, rig); o.yaw = y; o.id = rig.id = -1; } Rig@ was = rig;
     for (int i = int(fleet.length()) - 1; i >= 0; i--) if (fleet[i] is q) { fleet.removeAt(i); for (int k = int(sales.length()) - 1; k >= 0; k--) { if (sales[k].ride == i) sales.removeAt(k); else if (sales[k].ride > i) sales[k].ride--; } }
    
     drop(q.r); @rig = q.r; truckId = q.id; rig.id = q.id; rigs.insertLast(was); fleet.insertLast(@o); lastPosOk = false; forgetSpots(); hasKeys = true; odo = rig.odo; if (!quiet) good("The " + lower(rigName(rig)) + " is your truck now"); saveSoon();
 }
 void own(Ride@ q) { if (q.whose == 1) pullOut(q); q.whose = q.no = 0; q.friend = mySelf(); q.paid = coopGuest; q.key = newKey(); if (coopOn) tellRide(q); q.seller = q.says = ""; if (q.man >= 0) { game.removePerson(q.man); q.man = -1; } fleet.insertLast(@q); BeamClass@ t = actorById(q.id); if (@t != null) lockDoors(q.r, t); saveSoon(); }
-/// Level, empty ground for a row of vehicles somewhere around here; 0 if there is none
-array<vector3> rowNear(vector3 mid, int want, float &out yaw)
+/// Level ground with nothing over it, and off the road
+bool levelAt(vector3 p, float ya)
+{
+    vector3 side(cos((ya + 90.f) * 0.0174533f), 0, -sin((ya + 90.f) * 0.0174533f)), along(-cos(ya * 0.0174533f), 0, sin(ya * 0.0174533f)); float y0 = game.getGroundHeight(p); if (y0 < 1.f) return false;
+    for (int u = -1; u <= 1; u++) for (int v = -1; v <= 1; v++) { vector3 q = p - along * 1.6f + along * (3.4f * u) + side * (1.4f * v); q.y = y0; if (abs(game.getGroundHeight(q) - y0) > 0.35f || game.getSurfaceHeight(q + vector3(0, 6.f, 0)) > y0 + 0.4f) return false; }
+    vector3 l, d; float o = game.nearestLane(p, l, d); return o < 0.f || o >= 7.f;
+}
+/// Level, empty ground for a row of vehicles somewhere around here; 0 if there is none. free_: 1 nothing may stand there, 2 only what the auction had before; 0 the same place in every game, whatever stands there
+array<vector3> rowNear(vector3 mid, int want, float &out yaw, int free_ = 0, Rig@ but = null)
 {
     array<vector3> best; yaw = 0.f; for (float r = 26.f; r < 84.f; r += 5.f) for (int a = 0; a < 6; a++) for (int k = 0; k < 16; k++)
     {
-        float w = k * 0.3927f, ya = a * 30.f; vector3 c = mid + vector3(cos(w) * r, 0, sin(w) * r), side(cos((ya + 90.f) * 0.0174533f), 0, -sin((ya + 90.f) * 0.0174533f)), along(-cos(ya * 0.0174533f), 0, sin(ya * 0.0174533f)); array<vector3> row; for (int i = 0; i < want; i++)
+        float w = k * 0.3927f, ya = a * 30.f; vector3 c = mid + vector3(cos(w) * r, 0, sin(w) * r), side(cos((ya + 90.f) * 0.0174533f), 0, -sin((ya + 90.f) * 0.0174533f)); array<vector3> row; for (int i = 0; i < want; i++)
         {
-            vector3 p = c + side * (3.6f * (i - (want - 1) * 0.5f)); bool ok = true; float y0 = game.getGroundHeight(p); for (int u = -1; u <= 1 && ok; u++) for (int v = -1; v <= 1 && ok; v++) { vector3 q = p - along * 1.6f + along * (3.4f * u) + side * (1.4f * v); q.y = y0; if (abs(game.getGroundHeight(q) - y0) > 0.35f || y0 < 1.f || game.getSurfaceHeight(q + vector3(0, 6.f, 0)) > y0 + 0.4f) ok = false; }
-            vector3 l, d; float o = game.nearestLane(p, l, d); if (o >= 0.f && o < 7.f) ok = false; if (!ok) break; p.y = y0; row.insertLast(p);
+            vector3 p = c + side * (3.6f * (i - (want - 1) * 0.5f)); if (!levelAt(p, ya)) break; p.y = game.getGroundHeight(p); if (free_ > 0 && takenAt(p, ya, but, free_ == 1)) break; row.insertLast(p);
         }
         if (row.length() > best.length()) { best = row; yaw = ya; if (int(best.length()) == want) return best; }
     }
@@ -93,7 +116,7 @@ void dealerFrame(float dt)
         t.setParkingBrake(true); EngineClass@ e = t.getEngine(); if (@e != null && e.isRunning()) e.switchOff(); moveTruck(t, trial.at, trial.yaw); Ride@ q = trial; @trial = null; lockDoors(q.r, t); tellTrial(q, false);
     }
 }
-void clearLot() { for (uint i = 0; i < stock.length(); i++) if (stock[i].id >= 0) doze(stock[i]); stock.resize(0); lowClear(); if (dealMan >= 0) { game.removePerson(dealMan); dealMan = -1; } }
+void clearLot() { for (uint i = 0; i < stock.length(); i++) if (stock[i].id >= 0 && !tried(stock[i].no)) doze(stock[i]); stock.resize(0); lowClear(); if (dealMan >= 0) { game.removePerson(dealMan); dealMan = -1; } }
 void openLot(DealDay@ d)
 {
     if (d.row.length() < 3) return; stock = d.has; vector3 m = dealPoint(dealer, vector3(1.6f, 0, 0.6f)); dealMan = game.addPerson(dealerLook(DEAL_KIND[dealer]), m, DEAL_YAW[dealer]);
@@ -108,7 +131,7 @@ void addAd()
     for (int n = 0; n < 12; n++)
     {
         int d = int(roll(0.f, DEPOT_PARK.length() - 0.01f)); if (flat(DEPOT_PARK[d], pos) > 14000.f) continue; float a = roll(0.f, 6.28f), r = roll(90.f, 420.f); vector3 p = DEPOT_PARK[d] + vector3(cos(a) * r, 0, sin(a) * r), w, u; float o = game.nearestLane(p, w, u); if (o < 0.f || o > 80.f) continue; vector3 out_(-u.z, 0, u.x), at = w + out_ * 5.6f; at.y = game.getGroundHeight(at); if (abs(at.y - w.y) > 0.9f || game.speedLimit(w) > 46.f) continue;
-        vector3 w2, u2; if (game.nearestLane(at, w2, u2) < 3.6f) continue; Ride q; @q.r = someRig(false); q.whose = 2; q.at = at; q.yaw = atan2(-u.z, u.x) * 57.29578f + 180.f; q.seller = SELLERS[int(roll(0.f, SELLERS.length() - 0.01f))]; q.town = DEPOT_TOWN[d]; q.says = SAYS[int(roll(0.f, SAYS.length() - 0.01f))];
+        vector3 w2, u2; if (game.nearestLane(at, w2, u2) < 3.6f || takenAt(at, atan2(-u.z, u.x) * 57.29578f + 180.f)) continue; Ride q; @q.r = someRig(false); q.whose = 2; q.at = at; q.yaw = atan2(-u.z, u.x) * 57.29578f + 180.f; q.seller = SELLERS[int(roll(0.f, SELLERS.length() - 0.01f))]; q.town = DEPOT_TOWN[d]; q.says = SAYS[int(roll(0.f, SAYS.length() - 0.01f))];
         float v = worth(q.r); q.ask = floor(v * roll(0.85f, 1.35f) / 50.f + 0.5f) * 50.f; q.least = floor(min(q.ask, v * roll(0.72f, 1.02f)) / 10.f) * 10.f; if (state(q.r) < 0.6f && roll(0.f, 1.f) < 0.6f) q.says += " Nothing wrong with it."; q.no = ++offerNo; ads.insertLast(@q); return;
     }
 }
@@ -133,7 +156,7 @@ void auctionFrame(float dt)
     if (auStep <= 0.f) { auStep = roll(1.6f, 3.8f); int i = int(roll(0.f, 2.99f)); float next = auBid + bidStep(); if (i != auLead && auPurse[i] >= next) { auBid = next; auLead = i; auT = 9.f; auSays = AU_WHO[i] + ": " + cash(auBid); } }
     if (auT > 0.f) return; if (auLead == auMine()) { if (money >= auBid) { money -= auBid; play("cash"); good("Sold! It's yours for " + cash(auBid)); if (coopOn) game.coopSend("T" + TB + "gone" + TB + q.no); offerGone(q.no, false); own(q); auAt--; } else bad("You bid more than you have. Everybody saw that"); } else if (auLead >= 10) { say("Sold to " + game.coopName(auLead - 10) + " for " + cash(auBid), 4.f); giveTo(auLead - 10, q.no, auBid); auAt--; } else say(auLead < 0 ? "No takers" : "Sold to " + lower(AU_WHO[auLead].substr(0, 1)) + AU_WHO[auLead].substr(1) + " for " + cash(auBid), 4.f); auAt++; auBid = 0.f; auT = 8.f; auSays = "";
 }
-array<vector3> auSpots(float &out yaw) { return rowNear(DEPOT_PARK[AU_DEPOT] + yawV(DEPOT_YAW[AU_DEPOT], 0.f, 24.f), 4, yaw); }
+array<vector3> auSpots(float &out yaw) { return rowNear(DEPOT_PARK[AU_DEPOT] + yawV(DEPOT_YAW[AU_DEPOT], 0.f, 24.f), 4, yaw, 2); }
 /// Every two hours. The host's: what is up, and in which row
 void startAuction(array<vector3>@ row, float yaw)
 {
@@ -182,14 +205,16 @@ class Trade : Feature
 {
     float tick = 0.f;
     Trade() { id = "trade"; }
-    void begin() override { phoneAdd("market", "Market", 0x8a4fb0); phoneAdd("cars", "Garage", 0x2f6f7a); }
+    void begin() override { pullApart(); phoneAdd("market", "Market", 0x8a4fb0); phoneAdd("cars", "Garage", 0x2f6f7a); }
     void leave() override { lowClear(); fleet.resize(0); stock.resize(0); ads.resize(0); lots.resize(0); sales.resize(0); rigKey = 1; rigFriend = ""; rigPaid = false; marketLeave(); dealer = stockDay = dealMan = auDay = auAt = -1; @trial = null; adT = 5.f; }
     void frame(float dt) override
     {
-        if (coopOn) carsHere(dt); if (tutStep >= 0) return; tick -= dt; if (tick <= 0.f) { tick = 0.5f; around(fleet, 130.f, 230.f); }
+        if (coopOn) carsHere(dt); if (coopOn || tutStep < 0) fleetFrame(dt); if (tutStep >= 0) return;
         if (@me != null && !coopOn) for (uint i = 0; i < fleet.length(); i++) if (fleet[i].id == me.getInstanceId()) { if (job.type != J_NONE && job.cargo != "" && stage == 2) { sideHint = "The cargo is on the other truck"; } switchTo(fleet[i]); break; }
         marketFrame(dt); dealerFrame(dt); sellersFrame(dt); auctionFrame(dt); salesFrame(dt); if (dayCount >= 1 && game.getHour() >= 8.f && thePhone.once("auc3")) phoneText("Calder Wholesale Auction", "We run every day now, 8 to 8, at the Redfield depot. Four vehicles every two hours. Bring cash.", "way " + int(DEPOT_PARK[AU_DEPOT].x) + " " + int(DEPOT_PARK[AU_DEPOT].z));
     }
+    /// Also while you are still learning how it all works: your friends have theirs
+    void fleetFrame(float dt) { tick -= dt; if (tick > 0.f) return; tick = 0.5f; int up = 0; for (uint i = 0; i < fleet.length(); i++) if (fleet[i].id >= 0) up++; around(fleet, up < FLEET_UP ? FLEET_FROM : 130.f, up <= FLEET_UP ? FLEET_FROM + 80.f : 230.f); }
     Ride@ seen(array<Ride@>@ a, float reach = 3.6f) { Ride@ b = null; float bd = 9.f; for (uint i = 0; i < a.length(); i++) { BeamClass@ t = actorById(a[i].id); if (@t == null) continue; float h = hitTruck(t, vector3(-1.0f, 0.3f, -1.0f), vector3(a[i].r.tail() + 0.1f, 2.0f, 1.0f)); if (h >= 0.f && h < bd && h < reach + 3.f && flat(fromTruck(t, vector3(1.8f, 0, 0)), pos) < reach + 1.6f) { bd = h; @b = a[i]; } } return b; }
     void offers(BeamClass@ t) override
     {

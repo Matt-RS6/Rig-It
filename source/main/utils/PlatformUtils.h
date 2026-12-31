@@ -42,6 +42,7 @@ bool WriteWholeFile(std::string const& path, std::string const& text);
 /// Rig It: the same on a thread of its own: a save took 60 ms on a disk that is being watched (OneDrive, virus scanner), and the picture stood still for it.
 /// Returns false if the last try to write this file went wrong. Whoever reads such a file calls FinishWriting() first.
 bool WriteWholeFileLater(std::string const& path, std::string const& text);
+bool ReadWholeFile(std::string const& path, std::string& text); //!< Rig It: straight from the disk, also one that wasn't there when the game started. false: it can't be read. Path in UTF-8
 void FinishWriting(); //!< Rig It: waits until everything is on the disk; costs nothing when it is
 bool FileExists(const char* path);   //!< Path must be UTF-8 encoded.
 bool FolderExists(const char* path); //!< Path must be UTF-8 encoded.

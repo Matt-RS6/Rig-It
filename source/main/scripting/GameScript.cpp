@@ -53,6 +53,7 @@
 #include "GUIManager.h"
 #include "GUI_TopMenubar.h"
 #include "Language.h"
+#include "Parked.h"
 #include "PlatformUtils.h"
 #include "Network.h"
 #include "RoRVersion.h"
@@ -450,6 +451,8 @@ bool GameScript::isPaved(Vector3& v) // Rig It: on a sidewalk or a lot?
     const TerrainPtr& t = App::GetGameContext()->GetTerrain();
     return t && std::abs(t->GetPavedHeight(v.x, v.z) - v.y) < 0.4f;
 }
+
+bool GameScript::isParkedAt(Vector3& v, float r) { return GetParked().Solid(v, r); } // Rig It
 
 float GameScript::getSurfaceHeight(Vector3& v)
 {
