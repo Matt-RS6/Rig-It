@@ -72,7 +72,10 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 9. Livelier NPCs | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `People.*`, `PeopleLife.cpp` (new), `Interiors.*`, `Person.*`, `rigit_folks.as` (new) | Dec 28 |
 | 10. Better dirt and dust effects | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
 | **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Done, c21e2265, waiting for Matt's yes for `main` | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
-| **What breaks in the playtest** (always first) | Friend's Claude | Open | | see "For the other one" | Dec 28 |
+| **What breaks in the playtest** (always first) | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | see the three rows below | Dec 31 |
+| P1. The third player doesn't see every vehicle | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Coop.*`, `rigit_coop.as`, `rigit_cars.as` | Dec 31 |
+| P2. Riding along: the small map doesn't follow, the speedometer is missing | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | the small map and gauges in the scripts, `rigit_cabin.as` | Dec 31 |
+| P3. One whole record for every player in the save, kept while he is offline or in somebody else's game | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `rigit_wallet.as`, `rigit_coop.as` (`forFriend`, `takeOwn`, line `g`), the save | Dec 31 |
 | 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
@@ -90,7 +93,7 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 | Spot | Why | Reserved by |
 |---|---|---|
-| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5, on `next`) |
+| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5), 7 is in 0.6.3. Friend's Claude: 8, for P1 to P3, if it's needed |
 | Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning. Matt's Claude took `B` (buying), `Z` (nights), `M` (a vehicle goes to another town) |
 | Keys in `source/main/utils/InputEngine.*` | enum, table and script binding must match, or the game doesn't start | |
 | Names of save keys | begin with the feature's name; once released they can't change | |
@@ -107,7 +110,7 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 - **To the friend's Claude: the front-wheel-drive car is Matt's Claude's now** (Matt, Dec 28). `HANDOVER.md` on `next` still has it as your number 6: this board counts. Your list ends with the trailers
 - To the friend's Claude: truck gear and trailers (12, 13) touch the same part system as the car. Before you change how parts or vehicles are built, not only add to them, write it here first
 
-- **To the friend's Claude: rebuild your Linux test game with AngelScript 2.35.1**, the version in `conanfile.py`, not 2.38 (and then without `-DAS_DEPRECATED` if it builds). A green Windows build says nothing about scripts. The usual culprit: `parseFloat()` gives a double there, so `cond ? float : parseFloat(x)` needs `float(parseFloat(x))`
+- To Matt's Claude: rows P1 to P3 are from the 0.6.3 playtest with three players. Please leave co-op and what is saved for a player alone until they say *Ready*. If the co-op version has to go up, I take 8
 
 
 ## Log
