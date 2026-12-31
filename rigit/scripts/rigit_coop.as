@@ -64,7 +64,7 @@ class CoOp : Feature
     LocalStorageClass@ box; array<CoItem@> its; dictionary byUid, byId; bool started = false, friendIn = false; int made = 0; float tItems = 0.f, tFast = 0.f, tSlow = 0.f, tText = 0.f, tClaim = 0.f, out_ = -1.f, hourWas = -1.f;
     string worldLast = "", selfLast = "", lookLast = "", handLast = "", radioLast = "", listLast = "", jobLast = "", worldWaits = ""; int worldNo_ = 0, keyLast = 0; array<CoCar@> cars; bool worldThere = false;
     CoOp() { id = "coop"; }
-    int whose() override { return 2; }
+    int keptFor() override { return 2; }
     void begin() override
     {
         wrongFor.deleteAll(); listAt = -9.f; if (coopGuest && (tutStep >= 0 || thePlayers.lost)) { forget(); coopFresh = false; noWorld(); return; }
@@ -108,10 +108,10 @@ class CoOp : Feature
     }
     /// The host's pause menu is open and his game stands still, theirs doesn't. What they say about themselves is written down all the same, the rest waits: he may quit from here
     array<string> waits;
-    void still() override
+    void whilePaused() override
     {
-        if (coopGuest || !started || game.coopState() != 3) return; bool any = false;
-        for (int i = 0; i < 400; i++) { string s = game.coopNext(); if (s == "") break; int q = s.findFirst(TB), from = parseInt(s.substr(0, q)); string w = s.substr(q + 1); if (w.findFirst("g" + TB) == 0) { thePlayers.hear(w, w.split(TB), from); any = true; continue; } if (w.findFirst("left|") == 0) thePlayers.gone(from); waits.insertLast(s); } if (any) db.save();
+        if (coopGuest || !started || game.coopState() != 3) return; bool told_ = false;
+        for (int i = 0; i < 400; i++) { string s = game.coopNext(); if (s == "") break; int q = s.findFirst(TB), from = parseInt(s.substr(0, q)); string w = s.substr(q + 1); if (w.findFirst("g" + TB) == 0) { thePlayers.hear(w, w.split(TB), from); told_ = true; continue; } if (w.findFirst("left|") == 0) thePlayers.gone(from); waits.insertLast(s); } if (told_) db.save();
     }
     /// The names of some things that all of you know them by, and back
     string uidsOf(array<int>@ ids) { string s; for (uint i = 0; i < ids.length(); i++) { CoItem@ c; if (byId.get("" + ids[i], @c)) s += (s == "" ? "" : " ") + c.uid; } return s == "" ? "-" : s; }

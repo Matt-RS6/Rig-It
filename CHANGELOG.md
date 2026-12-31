@@ -1,3 +1,18 @@
+## Next
+
+### Co-op
+- **Everybody sees every vehicle.** The games compare what they have every few seconds, and what's missing comes back by itself. Two vehicles never appear in the same spot any more, and one that a friend gets into stays in sight
+- **A friend's vehicle moves smoothly,** most of all when you ride in it. When the connection stumbles, it goes on the way it was going instead of jerking back, and it needs about a tenth of the upload it did
+- **Riding along:** the small map turns and moves with the vehicle, shows where the driver is going, and you see the speedometer
+- **The host's save keeps a whole record of every player who was ever there:** money, clothes, what you carry, best scores, the map, your camp and more. It's there again when you come back, and the one before it is kept as a reserve. Friends from older saves are carried over
+- **Vehicles are solid to people on foot.** One that hits you pushes you aside or knocks you over, and hurts more the faster it goes
+
+### On the road
+- Traffic slows down behind your vehicle and waits when you stop, instead of driving into you
+- **New dust, smoke, steam, splashes and sparks:** chunky pixel pictures, with flying grass, stones, sand and snow, so you can tell what it is and where it comes from
+
+Everybody who plays together needs this version.
+
 ## 0.6.3 (hotfix)
 
 ### Dealers

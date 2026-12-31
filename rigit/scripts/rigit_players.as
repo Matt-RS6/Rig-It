@@ -12,7 +12,7 @@
 //   the player's    everything in PL_TABLE, look_, and the features in PL_HIS
 //   a vehicle's     PL_CAR: the one the host drives; all the others, the friends' too, with number and owner in trade_
 //   the world's     PL_WORLD: garage, things lying about, clock, radios, homes, shops and flats (with whose they are), and the features in PL_ALL
-// A new feature says it itself with whose(): 1 the player's, 2 the world's. Who says nothing counts as the player's, and the log says so.
+// A new feature says it itself with keptFor(): 1 the player's, 2 the world's. Who says nothing counts as the player's, and the log says so.
 
 const string PL = "players", PL_PREV = "players_prev"; const int PL_V = 1;
 /// The name in the save, the part of the record, what it is (f number, i whole number, b yes or no, v place, s text), and what a newcomer has. *: many of them, numbered
@@ -46,7 +46,7 @@ PlRow@ plRow(string key)
     plTable(); PlRow@ r = null; if (plOf.get(key, @r)) return r;
     for (uint i = 0; i < plRows.length(); i++) if (plRows[i].many && key.findFirst(plRows[i].key) == 0) { string n = key.substr(plRows[i].key.length()); if (plNumber(n, true) && n.substr(0, 1) != "-") return plRows[i]; } return null;
 }
-int plWhose(Feature@ f) { int w = f.whose(); return w != 0 ? w : PL_HIS.find(f.id) >= 0 ? 1 : PL_ALL.find(f.id) >= 0 ? 2 : 0; }
+int plWhose(Feature@ f) { int w = f.keptFor(); return w != 0 ? w : PL_HIS.find(f.id) >= 0 ? 1 : PL_ALL.find(f.id) >= 0 ? 2 : 0; }
 /// The name in the save -> its place in the tree, "" if it isn't about a player. And back
 string plPath(string key)
 {
@@ -121,7 +121,7 @@ void plHand(LocalStorageClass@ d, string id)
     plCarry(d, id); string why, w2, h = PL + "." + id + "."; int s = plState(d, PL, id, why), p = plState(d, PL_PREV, id, w2);
     if (s != 1 && p == 1) { plCopy(d, PL_PREV, PL, id); game.log("[RigIt] player " + id + ": his record is damaged (" + why + "), the one before it is used"); phoneText("Co-op", "What your save says about " + (d.exists(h + "meta.name") ? d.getString(h + "meta.name") : "a friend") + " was damaged. He gets what he had the time before."); }
     else if (s == 2) { game.log("[RigIt] player " + id + ": his record is damaged (" + why + "), what can be read of it is used"); array<string>@ l = plPack(d, PL, id + ".").split("\n"); for (uint i = 0; i < l.length(); i++) { int q = l[i].findFirst("="); if (q > 0 && l[i].findFirst("meta.") != 0 && !plGood(l[i].substr(0, q), l[i].substr(q + 1))) d.delete(h + l[i].substr(0, q)); } }
-    int visits = d.exists(h + "meta.visits") ? d.getInt(h + "meta.visits") + 1 : 1; plFill(d, id, s == 0 ? plAll(d, PL).length() + 1 : 1); int packs = d.getInt(h + "inventory.packs"); for (int i = 0; i < packs; i++) if (!d.exists(h + "inventory.pack" + i)) { d.setInt(h + "inventory.packs", i); break; }
+    int visits = d.exists(h + "meta.visits") ? d.getInt(h + "meta.visits") + 1 : 1; plFill(d, id, s == 0 ? int(plAll(d, PL).length()) + 1 : 1); int packs = d.getInt(h + "inventory.packs"); for (int i = 0; i < packs; i++) if (!d.exists(h + "inventory.pack" + i)) { d.setInt(h + "inventory.packs", i); break; }
     d.setInt(h + "meta.visits", visits); d.setString(h + "meta.ticket", visits + "-" + int(game.rangeRandom(100000.f, 999999.f))); plCopy(d, PL, PL_PREV, id); game.log("[RigIt] player " + id + ": handed over, number " + d.getInt(h + "meta.no") + ", $" + num(d.getFloat(h + "body.money")));
 }
 
@@ -130,7 +130,7 @@ class Players : Feature
 {
     LocalStorageClass@ book, box; dictionary told; array<string> mine; string ticket = "", last = "", quick = "", why = ""; int no = 0, car = 0; float tQuick = 0.f, tAll = 0.f, tMinute = 60.f; bool lost = false, fresh = false, crates = false; vector3 wayWas;
     Players() { id = "players"; @thePlayers = this; }
-    int whose() override { return 2; }
+    int keptFor() override { return 2; }
 
     // ---------------------------------------------------------------- a friend's game
     /// Before anything is read: what is about the host goes out of the save, and his own record comes in its place

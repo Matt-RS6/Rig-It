@@ -28,8 +28,8 @@ class Feature
     void menu(int line) { closeMenu(); }
     void save(LocalStorageClass@ d) {}
     void load(LocalStorageClass@ d) {}
-    int whose() { return 0; }
-    void still() {}
+    int keptFor() { return 0; }
+    void whilePaused() {}
     bool busy() { return false; }
 }
 const int SCR_FEATURE = 100; array<Feature@> features;
@@ -40,7 +40,7 @@ void featuresList() { if (features.length() > 0) return; listHome(); listPlay();
 void featuresBegin() { if (story) for (uint i = 0; i < features.length(); i++) features[i].begin(); }
 void featuresLeave() { for (uint i = 0; i < features.length(); i++) features[i].leave(); }
 void featuresFrame(float dt) { if (story) for (uint i = 0; i < features.length(); i++) features[i].frame(dt); }
-void featuresStill() { if (story) for (uint i = 0; i < features.length(); i++) features[i].still(); }
+void featuresStill() { if (story) for (uint i = 0; i < features.length(); i++) features[i].whilePaused(); }
 void featuresOffer(BeamClass@ t) { if (story && tutStep < 0) for (uint i = 0; i < features.length(); i++) features[i].offers(t); }
 bool featuresAction(string what, BeamClass@ t) { int c = what.findFirst(":"); if (c < 1) return false; Feature@ f = featureOf(what.substr(0, c)); if (@f == null) return false; f.action(what.substr(c + 1), t); return true; }
 void featuresDraw(float dt) { if (story) for (uint i = 0; i < features.length(); i++) features[i].draw(dt); }
