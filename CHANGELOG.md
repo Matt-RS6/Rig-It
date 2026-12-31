@@ -1,4 +1,4 @@
-## Next
+## 0.6.4 (hotfix)
 
 ### Co-op
 - **Everybody sees every vehicle.** The games compare what they have every few seconds, and what's missing comes back by itself. Two vehicles never appear in the same spot any more, and one that a friend gets into stays in sight
@@ -10,6 +10,9 @@
 ### On the road
 - Traffic slows down behind your vehicle and waits when you stop, instead of driving into you
 - **New dust, smoke, steam, splashes and sparks:** chunky pixel pictures, with flying grass, stones, sand and snow, so you can tell what it is and where it comes from
+
+### Fixed
+- Sweeping up a spill no longer leaves the sound of the brush running forever. The same went for a fish on the hook, painting a wall, hooking something onto the crane, helping somebody out of gas, and horns at an accident
 
 Everybody who plays together needs this version.
 

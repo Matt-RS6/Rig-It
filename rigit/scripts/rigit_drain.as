@@ -77,7 +77,7 @@ void drainOffers()
 const array<string> DUMPED = {"The grass here won't need mowing for a while", "Nobody saw that. Probably", "Somewhere, a frog just moved out"};
 bool drainAction(string id)
 {
-    if (id.findFirst("pool:") == 0) { int i = parseInt(id.substr(5)); if (i >= 0 && i < int(pools.length())) { mopUp(i); play("scrub", pos, 0.5f); good("Like it never happened"); } return true; }
+    if (id.findFirst("pool:") == 0) { int i = parseInt(id.substr(5)); if (i >= 0 && i < int(pools.length())) { mopUp(i); playFor("scrub", 1.6f, pos, 0.5f); good("Like it never happened"); } return true; }
     if (id.findFirst("pan:") != 0) return false; ItemClass@ c = carried(); if (@c == null) return true; string w = id.substr(4); Item@ it = info(c);
     if (w == "drum" || w == "dump") { playFor("glug", 1.4f, pos + fwd * 0.6f, 0.6f); if (w == "dump") { spill(pos + fwd * 0.75f + vector3(0, 0.4f, 0), wetIn(it), it.fuel); say(DUMPED[int(game.rangeRandom(0, 2.99f))], 3.f); } else good("Into the drum it goes"); it.fuel = 0.f; dressPan(c); saveSoon(); return true; }
     BeamClass@ t = workTruck(); if (@t == null) return true; vector3 p = plugAt(t, parseInt(w)); float h = c.getHalfSize().y; p.y = game.getSurfaceHeight(vector3(p.x, p.y - 0.02f, p.z)) + h + 0.005f; carryId = -1; c.carryTo(p, yawQ(truckYaw(t))); play("drop_can", p, 0.6f); scanAt = -9.f; saveSoon(); return true;

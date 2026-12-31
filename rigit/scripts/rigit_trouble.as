@@ -77,7 +77,7 @@ class Trouble : Feature
     void action(string what, BeamClass@ t_) override
     {
         if (what == "grab") { runs(men[0], 2.f); game.posePerson(men[0].id, 9); good("Got him. He drops everything and swears he was only looking"); money += 150; phoneText("Sheriff's office", "Good catch. There's " + cash(150) + " on that fellow, it's yours. Get an alarm, hardware stores have them."); saveSoon(); end(); }
-        else if (what == "help") { if (carriedKind() == "gascan") { int r = 60 + int(roll(0.f, 5.f)) * 10; money += r; play("glug", at, 0.8f); good("\"You saved my night.\" +" + cash(r)); } else { int r = 10 + int(roll(0.f, 4.f)) * 5; money += r; good("\"Just the engine, a friend is coming. Here, for stopping.\" +" + cash(r)); } saveSoon(); game.directPerson(men[0].id, 1, at, 1.4f); letGo(men[0].id); men.resize(0); end(); }
+        else if (what == "help") { if (carriedKind() == "gascan") { int r = 60 + int(roll(0.f, 5.f)) * 10; money += r; playFor("glug", 1.6f, at, 0.8f); good("\"You saved my night.\" +" + cash(r)); } else { int r = 10 + int(roll(0.f, 4.f)) * 5; money += r; good("\"Just the engine, a friend is coming. Here, for stopping.\" +" + cash(r)); } saveSoon(); game.directPerson(men[0].id, 1, at, 1.4f); letGo(men[0].id); men.resize(0); end(); }
     }
     void buyAlarm() { alarm_ = true; good("The alarm goes up today. Nobody will touch your garages now"); saveSoon(); }
     void save(LocalStorageClass@ d) override { d.setBool("trouble_alarm", alarm_); d.setInt("trouble_day", thiefDay); }
