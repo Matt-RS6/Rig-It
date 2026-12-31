@@ -3,6 +3,7 @@
 #include "rigit_furn.as"
 #include "rigit_cars.as"      // co-op: whose vehicle is which
 #include "rigit_wallet.as"    // co-op: everybody his own
+#include "rigit_players.as"   // co-op: what a save knows about everybody
 #include "rigit_night.as"     // co-op: one night for everybody
 #include "rigit_coop.as"
 #include "rigit_phone.as"
@@ -21,6 +22,7 @@ void listHome()
     plug(Furniture());
     plug(CoOp());
     plug(Wallet());
+    plug(Players());
     plug(Rider());
     plug(Phone());
     plug(Trade()); plug(Dealers());
