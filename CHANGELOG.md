@@ -1,3 +1,8 @@
+## 0.6.5 (hotfix)
+
+### Fixed
+- **No more black, spiky shapes in front of a Kumo that flicker and block the view.** They were the unplugged wiring harness, fuel line and steering shaft from the cradle job. They showed for a moment every time the reflections were drawn, mostly after switching between two vehicles
+
 ## 0.6.4 (hotfix)
 
 ### Co-op

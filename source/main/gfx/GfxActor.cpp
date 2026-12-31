@@ -2373,6 +2373,7 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
             if (prop.pp_rigit_spin < 0) prop.pp_rigit_spin = prop.pp_media[0].find("spin_") != std::string::npos ? 1 : 0;
             if (prop.pp_rigit_spin == 1 && mo_visible) mo_visible = bay_open;
             prop.pp_mesh_obj->setVisible(mo_visible);
+            prop.pp_rigit_shown = mo_visible;
             if (!mo_visible)
             {
                 continue; // No need to update hidden meshes
@@ -2427,7 +2428,7 @@ void RoR::GfxActor::SetPropsVisible(bool visible)
 {
     for (Prop& prop: m_props)
     {
-        prop.setPropMeshesVisible(visible);
+        prop.setPropMeshesVisible(visible && prop.pp_rigit_shown);
     }
 }
 
@@ -3275,7 +3276,8 @@ void RoR::GfxActor::SetFlexbodyVisible(bool visible)
 {
     for (FlexBody* fb: m_flexbodies)
     {
-        fb->setVisible(visible);
+        // Rig It: the reflections hide the vehicle and show it again. What was hidden before stays hidden: it has no shape worked out
+        fb->setVisible(visible && (fb->fb_camera_mode_active == CAMERA_MODE_ALWAYS_VISIBLE || fb->fb_camera_mode_active == m_simbuf.simbuf_cur_cinecam));
     }
 }
 

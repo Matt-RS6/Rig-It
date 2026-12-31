@@ -252,7 +252,7 @@ FlexBody::FlexBody(
         m_dst_pos     = preloaded_from_cache->dst_pos;
         m_src_normals = preloaded_from_cache->src_normals;
         m_locators    = preloaded_from_cache->locators;
-        m_dst_normals = (Vector3*)malloc(sizeof(Vector3)*m_vertex_count); // Use malloc() for compatibility
+        m_dst_normals = (Vector3*)calloc(m_vertex_count, sizeof(Vector3)); // Use malloc() for compatibility
 
         if (m_has_texture_blend)
         {
@@ -303,9 +303,9 @@ FlexBody::FlexBody(
     else
     {
         vertices=(Vector3*)malloc(sizeof(Vector3)*m_vertex_count);
-        m_dst_pos=(Vector3*)malloc(sizeof(Vector3)*m_vertex_count);
+        m_dst_pos=(Vector3*)calloc(m_vertex_count, sizeof(Vector3)); // Rig It: nothing at all until it is worked out, not whatever was in the memory before
         m_src_normals=(Vector3*)malloc(sizeof(Vector3)*m_vertex_count);
-        m_dst_normals=(Vector3*)malloc(sizeof(Vector3)*m_vertex_count);
+        m_dst_normals=(Vector3*)calloc(m_vertex_count, sizeof(Vector3));
         if (m_has_texture_blend)
         {
             m_src_colors=(ARGB*)malloc(sizeof(ARGB)*m_vertex_count);

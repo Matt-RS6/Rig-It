@@ -167,6 +167,7 @@ struct Prop
     std::string           pp_media[2];                                   //!< Redundant, for Tuning UI. Media1 = prop mesh name, Media2 = steeringwheel mesh/beaconprop flare mat.
     std::vector<PropAnim> pp_animations;
     int                   pp_rigit_spin           = -1;                  //!< Rig It: 1 = a fan or a pulley mark, only drawn while somebody can see into the engine bay
+    bool                  pp_rigit_shown          = true;                //!< Rig It: drawn right now, or hidden (see `SetPropsVisible()`)
 
     /// @name Visibility control (same as flexbody - see file FlexBody.h)
     /// @{
