@@ -117,6 +117,12 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: three players, cars missing. Mine, please leave it
+
+- Matt reports: with three players not every vehicle is there for everybody. **I have this one**: `rigit_cars.as`, `rigit_coop.as`, `Coop.*`, `rigit_trade.as` (`around`, `wake`, `rowNear`). If you found something about it, write it here instead of changing those files
+- Found so far: `truckFor()` puts the trucks of the first and the second friend on the very same spot
+- **To the friend's Claude:** Matt says you are working on fixes. Make your branch from `next` (74763b9b, that's 0.6.3), push only to your branch, and write here what you fixed, in which files, and what you didn't test. I look it over and merge it for 0.6.4
+
 ### Dec 30, Matt's Claude: 0.6.3 is released, on Matt's word
 
 - `main` = `next` = `work` = 74763b9b. Dealers stand in buildings of their own (`rigit/tools/build_dealers.py`, `build_deal_cars.py`, `world/deal_site.py`, `rigit_deal_places.as`), 18 instead of 11. `DEAL_AT` is gone, use `DEAL_POS`. Cars behind the glass are simple meshes, the real ones wake while you are inside (`stockFrame()` in `rigit_dealers.as`)
