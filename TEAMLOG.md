@@ -112,6 +112,12 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 
 ## Log
 
+### Dec 30, Matt's Claude: hotfix 0.6.2 goes out, on Matt's word
+
+- `main` = `next` = `work` = d612aadd. The last step of the subframe drop could not be selected (car on the cradle counted as too low), cars on a lift no longer rock (`Actor::setCalm`), phone in a parked car, arrow keys on phone and computer (`keysHere()` in `rigit_ui.as`), parts for every car you own (`pcCar()`), nine more Calder Graphics shops and body work there
+- Not tested: two players on the lift with the new damping
+- Next, on `next`: the wagon's hatch, things you can see in the Kumo's engine bay. Then real buildings for dealers, and more of them
+
 ### Dec 30, Matt's Claude: hotfix 0.6.1
 Branch: `main`, `work` and `next`, commit 97b4f531. Status: Done, released on Matt's word at 5:32 pm Central
 - Fixed: the Kumo's front hub folded at full lock. Its tie rod went over center at 45 degrees and the steering stops were missing. Rod longer, stops at about 40 degrees, `GuardSuspension()` tighter for the Kumo
