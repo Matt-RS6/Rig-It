@@ -123,7 +123,7 @@ void clearWay() { hasWay = false; routeP.resize(0); routeFor = vector2(-1, -1); 
 /// Where the line on the map leads: your waypoint, or the job if you set none
 bool gpsTarget(vector2 &out to)
 {
-    string who_; if (driversGoal(to, who_)) return true;      // you ride along: where the driver is going
+    Goal@ his = driversGoal(); if (@his != null) { to = his.at; return his.isWay || to.distance(v2(pos)) > 90.f; }      // you ride along: where the driver is going
     if (hasWay) { to = way; return true; }
     if (markLabel != "" && flat(markAt, pos) > 90.f) { to = v2(markAt); return true; }
     return false;
@@ -134,10 +134,10 @@ void runGps(float dt)
     if (!mapReady) return;
     vector2 to, p = v2(pos); routeWait -= dt;
     BeamClass@ in_ = seatedIn(); if (hasWay && p.distance(way) < (@in_ == null ? 8.f : 22.f)) { good("You're at your waypoint"); clearWay(); }
-    if (hasWay)
+    Goal@ his = driversGoal(); if (@his != null ? his.isWay : hasWay)
     {
-        if (@wayNode == null) @wayNode = spawnProp("rigit_marker_way.mesh", wayPoint(), 0.f);
-        if (@wayNode != null) { wayNode.setPosition(wayPoint()); wayNode.setVisible(true); }
+        vector3 wp = @his != null ? his.ground() : wayPoint(); if (@wayNode == null) @wayNode = spawnProp("rigit_marker_way.mesh", wp, 0.f);
+        if (@wayNode != null) { wayNode.setPosition(wp); wayNode.setVisible(true); }
     }
     if (!gpsTarget(to)) { if (routeP.length() > 0) routeP.resize(0); routeFor = vector2(-1, -1); return; }
     if (to.distance(routeFor) > 25.f && routeWait <= 0.f) { routeWait = 1.5f; findWay(p, to); }
@@ -152,13 +152,13 @@ void runGps(float dt)
     routeAt = bi; routeKm = (routeL[bi+1] + routeP[bi+1].distance(p)) / 1000.f;
     routeOff = bd > 45.f ? routeOff + dt : 0.f; if (routeOff > 1.2f && routeWait <= 0.f) { routeOff = 0.f; routeWait = 3.f; findWay(p, to); }
     // the right road, the wrong way: turn round where you may, or go another way
-    if (@me != null && me.getSpeed() > 5.f) { vector3 v = me.getNodeVelocity(0); vector2 u = routeP[bi+1] - routeP[bi]; float l = u.length() * sqrt(v.x * v.x + v.z * v.z); routeBack = l > 0.1f && (u.x * v.x + u.y * v.z) / l < -0.6f ? routeBack + dt : 0.f; if (routeBack > 2.5f && routeWait <= 0.f) { routeBack = 0.f; routeWait = 4.f; findWay(p, to); } } else routeBack = 0.f;
+    if (@in_ != null && in_.getSpeed() > 5.f) { vector3 v = in_.getNodeVelocity(0); vector2 u = routeP[bi+1] - routeP[bi]; float l = u.length() * sqrt(v.x * v.x + v.z * v.z); routeBack = l > 0.1f && (u.x * v.x + u.y * v.z) / l < -0.6f ? routeBack + dt : 0.f; if (routeBack > 2.5f && routeWait <= 0.f) { routeBack = 0.f; routeWait = 4.f; findWay(p, to); } } else routeBack = 0.f;
 }
 /// The way a driver may take: on his own side, along one-way streets, over no median, and rather on a fast road than on a short one
 float routeBack = 0.f;
 void findWay(vector2 a, vector2 b)
 {
-    vector3 h(0, 0, 0); if (@me != null) { h = me.getNodeVelocity(0); h.y = 0.f; if (h.length() < 2.f) { h = hasFrame(me) ? fromTruck(me, vector3(0, 0, 0)) - fromTruck(me, vector3(1, 0, 0)) : vector3(0, 0, 0); h.y = 0.f; } }
+    BeamClass@ in_ = seatedIn(); vector3 h(0, 0, 0); if (@in_ != null) { h = in_.getNodeVelocity(0); h.y = 0.f; if (h.length() < 2.f) { h = hasFrame(in_) ? fromTruck(in_, vector3(0, 0, 0)) - fromTruck(in_, vector3(1, 0, 0)) : vector3(0, 0, 0); h.y = 0.f; } }
     vector3 to(b.x, 0.f, b.y); to.y = game.getGroundHeight(vector3(b.x, 3000.f, b.y)); array<vector3>@ r = game.roadRoute(pos, h, to); if (r.length() < 2) { findRoute(a, b); return; }
     routeFor = b; routeAt = 0; int m = r.length() + 2; routeP.resize(m); routeS.resize(m); routeP[0] = a; routeS[0] = 6.f; for (int i = 0; i < m - 2; i++) { routeP[i+1] = vector2(r[i].x, r[i].z); routeS[i+1] = i == 0 ? 6.f : r[i].y; } routeP[m-1] = b; routeS[m-1] = 6.f;
     routeL.resize(m); routeL[m-1] = 0.f; for (int i = m - 2; i >= 0; i--) routeL[i] = routeL[i+1] + routeP[i].distance(routeP[i+1]);
@@ -396,7 +396,8 @@ void runMap(float dt)
     BeamClass@ t = actorById(truckId); if (@t != null && @me == null && flat(t.getVehiclePosition(), pos) > 12.f) { vector2 c = toMap(v2(t.getVehiclePosition())); icon(7, 0, c, 38); if (MP.distance(c) < 20 * U) { tip = "Your truck"; tipAt = c; } }
     if (markLabel != "") { vector2 c = toMap(v2(markAt)); pin(0, c, 50); if (MP.distance(c - vector2(0, 24 * U)) < 26 * U) { tip = markLabel; tipAt = c - vector2(0, 30 * U); } }
     if (hasWay) pin(1, toMap(way), 50);
-    if (coopOn) for (int i = 0; i < game.coopFriends(); i++) { vector2 c = toMap(v2(game.coopFriendAt(i))); c.x = clamp(c.x, 14 * U, DS.x - 14 * U); c.y = clamp(c.y, 14 * U, DS.y - 70 * U); dl.AddCircleFilled(c, 12.f * U, color(1, 1, 1, 1), 24); dl.AddCircleFilled(c, 9.f * U, C_FRIEND, 24); halo(F_BOLD, 22, c - vector2(0, 25 * U), rgb(0x14507f), rgb(0xffffff, 0.95f), game.coopName(game.coopFriendId(i)), 2.4f); }
+    Goal@ his = driversGoal(); if (@his != null) { vector2 c = toMap(his.at); pin(his.isWay ? 1 : 0, c, 50); halo(F_BOLD, 22, c - vector2(0, 62 * U), rgb(0x14507f), rgb(0xffffff, 0.95f), his.name, 2.4f); }
+    if (coopOn) for (int i = 0; i < game.coopFriends(); i++) if (!besideMe(i)) { vector2 c = toMap(v2(game.coopFriendAt(i))); c.x = clamp(c.x, 14 * U, DS.x - 14 * U); c.y = clamp(c.y, 14 * U, DS.y - 70 * U); dl.AddCircleFilled(c, 12.f * U, color(1, 1, 1, 1), 24); dl.AddCircleFilled(c, 9.f * U, C_FRIEND, 24); halo(F_BOLD, 22, c - vector2(0, 25 * U), rgb(0x14507f), rgb(0xffffff, 0.95f), game.coopName(game.coopFriendId(i)), 2.4f); }
     arrow(meAt, heading(), 17.f, color(1, 1, 1, 1));
     if (tip != "")
     {
@@ -421,8 +422,8 @@ void mapPanel(vector2 a, vector2 s)
 {
     fillBox(a, s, rgb(0x1b2025, 0.94f), 10); vector2 p = a + vector2(24, 18) * U; color dim = rgb(0xa9b2ba), gold = rgb(0xf5bd3a);
     txt(F_HEAD, 40, p, color(1, 1, 1, 1), "Calder County"); p.y += 54 * U;
-    vector2 to; bool on = gpsTarget(to); string name = hasWay ? "Your waypoint" : on ? markLabel : "No destination";
-    txt(F_BOLD, 24, p, on ? (hasWay ? rgb(0x6aa8ff) : gold) : dim, name); p.y += 33 * U;
+    vector2 to; bool on = gpsTarget(to); Goal@ his = driversGoal(); string name = !on ? "No destination" : @his != null ? his.name : hasWay ? "Your waypoint" : markLabel;
+    txt(F_BOLD, 24, p, on ? ((@his != null ? his.isWay : hasWay) ? rgb(0x6aa8ff) : gold) : dim, name); p.y += 33 * U;
     if (on && routeP.length() > 1) txt(F_TEXT, 21, p, dim, kmText(routeKm * 1000.f) + " by road, about " + f0(routeMinutes() < 1.f ? 1.f : routeMinutes()) + " min");
     else txt(F_TEXT, 21, p, dim, on ? kmText(v2(pos).distance(to)) + " away" : "Click anywhere to set one");
     p.y += 44 * U; vector2 b(170 * U, 44 * U); color grey = rgb(0x39424b), w(1, 1, 1, 1);
@@ -456,8 +457,8 @@ void miniAt(vector2 a_, vector2 b_, bool dash)
     if (!dash) for (uint j = 0; j < plNear.length(); j++) { uint i = plNear[j]; vector2 c = toMap(plP[i]); if (inView(c, 14) && placeShown(i)) { if (plI[i] >= 24) icon(plI[i] - 24, 3, c, 26); else if (plI[i] >= 16) icon(plI[i] - 16, 2, c, 26); else if (plI[i] >= 10) icon(plI[i] - 8, 1, c, 26); else icon(plI[i], 0, c, 26); } }
     clearTaken(); if (!dash) numberSigns(150.f, 30.f);
     BeamClass@ t = actorById(truckId); if (@t != null && @in_ == null) edgePin(v2(t.getVehiclePosition()), 7, 0, 28);
-    vector2 his; string hisName; if (driversGoal(his, hisName)) edgePin(his, 1, 1, 34); else { if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34); }
-    if (coopOn) for (int i = 0; i < game.coopFriends(); i++) if (@in_ == null || in_.getInstanceId() != carId(game.coopFriendCar(i))) friendDot(game.coopFriendAt(i));      // whoever sits next to you is where you are
+    Goal@ his = driversGoal(); if (@his != null) edgePin(his.at, his.isWay ? 1 : 0, 1, 34); else { if (markLabel != "") edgePin(v2(markAt), 0, 1, 34); if (hasWay) edgePin(way, 1, 1, 34); }
+    if (coopOn) for (int i = 0; i < game.coopFriends(); i++) if (!besideMe(i)) friendDot(game.coopFriendAt(i));
     mapCops(); arrow(vM, -1.5707963f, dash ? 9.f : 13.f, color(1, 1, 1, 1)); if (dash) { vector2 g; if (gpsTarget(g) && routeP.length() > 1) { string d = kmText(routeKm * 1000.f); vector2 z = ImGui::TextSize(F_BOLD, 17 * U, d) + vector2(10, 4) * U; dl.AddRectFilled(vector2(vA.x, vB.y - z.y), vector2(vA.x + z.x, vB.y), rgb(0x14191d, 0.9f)); dl.AddTextSized(F_BOLD, 17 * U, vector2(vA.x + 5 * U, vB.y - z.y + 2 * U), rgb(0x7db4ff), d); } dl.PopClipRect(); ImGui::End(); vTurn = 0.f; return; }
     vector2 nd = turned(vector2(0, -1)), hb = (vB - vA) * 0.5f - vector2(15, 15) * U; float out_ = min(abs(nd.x) < 0.001f ? 1e6f : hb.x / abs(nd.x), abs(nd.y) < 0.001f ? 1e6f : hb.y / abs(nd.y)); vector2 np = vM + nd * out_; dl.AddCircleFilled(np, 11.f * U, rgb(0x14191d, 0.85f)); txtMid(F_HEAD, 16, np, rgb(0xf4c95c), "N");
     dl.PopClipRect(); dl.PushClipRect(vector2(0, 0), DS, false); dl.AddRect(vA, vB, rgb(0x14191d, 0.95f), 5 * U, 15, 5 * U);
@@ -497,7 +498,8 @@ void drawCompass()
         if (i % 3 == 0) txtMid(F_HEAD, i % 6 == 0 ? 25 : 18, p, i == 0 ? rgb(0xf4c95c, fade) : rgb(0xffffff, fade), WIND[i / 3]); else dl.AddLine(p + vector2(0, -5) * U, p + vector2(0, 5) * U, rgb(0xffffff, 0.45f * fade), 2.f * U);
     }
     BeamClass@ t = actorById(truckId); if (@t != null && @seatedIn() == null) compassPin(v2(t.getVehiclePosition()), look, w, c, color(1, 1, 1, 0.9f));
-    if (markLabel != "") compassPin(v2(markAt), look, w, c, C_GOLD); vector2 his; string hisName; if (driversGoal(his, hisName)) compassPin(his, look, w, c, rgb(0x5aa0ff)); else if (hasWay) compassPin(way, look, w, c, rgb(0x5aa0ff)); if (coopOn) for (int i = 0; i < game.coopFriends(); i++) compassPin(v2(game.coopFriendAt(i)), look, w, c, C_FRIEND);
+    Goal@ his = driversGoal(); if (@his != null) compassPin(his.at, look, w, c, his.isWay ? rgb(0x5aa0ff) : C_GOLD); else { if (markLabel != "") compassPin(v2(markAt), look, w, c, C_GOLD); if (hasWay) compassPin(way, look, w, c, rgb(0x5aa0ff)); }
+    if (coopOn) for (int i = 0; i < game.coopFriends(); i++) compassPin(v2(game.coopFriendAt(i)), look, w, c, C_FRIEND);
     dl.AddTriangleFilled(c + vector2(0, -14) * U, c + vector2(-6, -23) * U, c + vector2(6, -23) * U, color(1, 1, 1, 0.95f));
     ImGui::End();
 }
