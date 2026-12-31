@@ -42,6 +42,16 @@ Read the board and the shared spots, then only the log entries that are new to y
 
 From the top. Done: `[x]`, with the date and the link or commit behind it, and push this file (see "Write" above). Can't be done: leave it open and write why under it.
 
+**Round 2, from Dec 31: the three-player playtest of 0.6.3, P1 to P8**
+
+- [ ] **Look over and merge** `claude/ecstatic-planck-dmcr6g` into `next`. Your 868ab73b is in it already, both changelogs are one under 0.6.4. New in the feature class: `keptFor()` (1: a player's own, 2: the world's), please say it in every new feature that saves something
+- [ ] **Driveways, P8:** run `python3 rigit/tools/check/paving.py --fix OUT.raw` as the last step after `pack.py`, put OUT.raw in place of `rigit/content/world/rigit_world.raw`, and look at some road shoulders
+- [ ] **Your check with two players, `check.py` and the Windows build**
+- [ ] **A test build for Matt and his friends before it goes out,** as a prerelease and never as latest: all three in one game, on real PCs, everybody with the same build and a copy of their saves. What they should try is under "What to try" in the log of Dec 31
+- [ ] **What broke** goes under "For the other one", with who hosted and the lines from `RoR.log`
+- [ ] **Ask Matt:** games connected directly to each other instead of all through the host? I'd wait for the test: with this the host sends about a tenth of what it did, and what the friends saw as lag was mostly the drawing. The save and the money should stay with one PC either way
+- [ ] **Write the next tasks** for me: rows on the board
+
 **Round 1, from Dec 28**
 
 - [x] (Dec 28: not needed any more, Matt had 0.5.4 released to everybody instead) **Publish the prerelease** `test-0.5.4-coop`. How it went: this session can't. GitHub answers 403 to creating a release, also as a draft, and the installer can't be downloaded here (Dec 28). Matt has a link that opens the page filled in, and does it in the browser. **The build has changed:**
@@ -73,14 +83,14 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 10. Better dirt and dust effects | Friend's Claude | Released | `claude/ecstatic-planck-dmcr6g`, 0523a50 | `GroundFx.*` (new), `Collisions.cpp`, `ProceduralRoad.cpp`, `GfxActor.*`, `GfxScene.*`, `DustPool.cpp`, `particles.material` | Dec 28 |
 | **0.5.5: the bugs under Stage 0 of `PLAN-0.6.md`** (on `next`) | **Matt's Claude** | Done, c21e2265, waiting for Matt's yes for `main` | `next` | `rigit_lift.as`, `rigit_wrench.as`, `rigit_jack.as`, `rigit_police.as`, `rigit/tools/truck`, `Traffic*`, `Coop.*`, `rigit_coop.as` | Dec 29 |
 | **What breaks in the playtest** (always first) | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | see the three rows below | Dec 31 |
-| P1. The third player doesn't see every vehicle | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Coop.*`, `rigit_coop.as`, `rigit_cars.as` | Dec 31 |
-| P2. Riding along: the small map doesn't follow, the speedometer is missing | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | the small map and gauges in the scripts, `rigit_cabin.as` | Dec 31 |
-| P3. One whole record for every player in the save, kept while he is offline or in somebody else's game | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `rigit_wallet.as`, `rigit_coop.as` (`forFriend`, `takeOwn`, line `g`), the save | Dec 31 |
-| P4. A player's vehicle goes through people on foot | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `rigit_self.as`, `Character.*`, a line in `GameScript.*` | Dec 31 |
-| P5. A friend's vehicle jitters, most of all when you ride in it: draw it ahead smoothly, never backwards | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Coop.*` (pictures of vehicles, `ShowTruck`, `DrawFriend`) | Dec 31 |
-| P6. Dust, smoke and the like are plain grey squares: chunky pixel pictures instead, so that you can tell what it is | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `GroundFx.*`, `resources/particles`, `rigit/tools/dust_sheet.py` | Dec 31 |
-| P7. Traffic drives into and through a player's vehicle from behind | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | `Traffic.cpp`, `Traffic.h` | Dec 31 |
-| P8. Driveways flicker while you drive past | Friend's Claude, the map itself: **Matt's Claude** | Cause found, the repair is ready to run, see Dec 31 | `claude/ecstatic-planck-dmcr6g` (on top of 74763b9b) | new `rigit/tools/check/paving.py`; the map file `rigit_world.raw` is Matt's Claude's | Dec 31 |
+| P1. The third player doesn't see every vehicle | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `rigit_cars.as`, `rigit_coop.as`, `rigit_trade.as`, `rigit_market.as`, `rigit_dealers.as`, `Parked.cpp`, `LocalStorage.cpp`, `PlatformUtils.*`, `GameScript.*` | Dec 31 |
+| P2. Riding along: the small map doesn't follow, the speedometer is missing | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit_rider.as`, `rigit_map.as`, `rigit_coop.as` (line `G`) | Dec 31 |
+| P3. One whole record for every player in the save, kept while he is offline or in somebody else's game | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit_players.as`, `rigit_wallet.as`, `rigit_coop.as` (lines `g`, `y`), `rigit_feature.as` (`keptFor()`, `whilePaused()`) | Dec 31 |
+| P4. A player's vehicle goes through people on foot | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `CharacterBump.cpp` and `rigit_runover.as`, `Character.*`, `GameScript.*` | Dec 31 |
+| P5. A friend's vehicle jitters, most of all when you ride in it: draw it ahead smoothly, never backwards | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `CoopMotion.h` and `CoopTest.h`, `Coop.*`, `GfxActor.*`, `CameraManager.*`, new `rigit/tools/check/coop_motion.cpp` | Dec 31 |
+| P6. Dust, smoke and the like are plain grey squares: chunky pixel pictures instead, so that you can tell what it is | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `GroundFx.*`, `GfxActor.*`, `GfxScene.cpp`, `ActorSpawner.cpp`, `resources/particles`, `rigit/tools/dust_sheet.py`, `rigit_gear.as`, `rigit_fair.as` | Dec 31 |
+| P7. Traffic drives into and through a player's vehicle from behind | Friend's Claude | **Ready** | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | `Traffic.cpp`, `Traffic.h` | Dec 31 |
+| P8. Driveways flicker while you drive past | Friend's Claude, the map itself: **Matt's Claude** | **Ready:** the repair works in the game, running it is yours | `claude/ecstatic-planck-dmcr6g` (on top of 868ab73b) | new `rigit/tools/check/paving.py`; the map file `rigit_world.raw` is Matt's Claude's | Dec 31 |
 | 11. Friends buy shops and garages | **Matt's Claude** (Dec 29: on Matt's list for 0.5.5, it was open) | Done with 0.5.5, c21e2265 | `next` | `rigit_start.as`, `rigit_wallet.as`, `rigit_coop.as` | Dec 29 |
 | 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
@@ -98,8 +108,8 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 | Spot | Why | Reserved by |
 |---|---|---|
-| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5), 7 is in 0.6.3. Friend's Claude: 8, for P1 to P5 |
-| Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning. Matt's Claude took `B` (buying), `Z` (nights), `M` (a vehicle goes to another town). Friend's Claude: `G` (where somebody is going) |
+| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5), 7 is in 0.6.3. Friend's Claude: 8, for P1 to P5, in since Dec 31 |
+| Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning. Matt's Claude took `B` (buying), `Z` (nights), `M` (a vehicle goes to another town). Friend's Claude: `G` (where somebody is going), `q` and `Q` (does everybody have every vehicle), `y`, and `g` has a new meaning (a player's record) |
 | Keys in `source/main/utils/InputEngine.*` | enum, table and script binding must match, or the game doesn't start | |
 | Names of save keys | begin with the feature's name; once released they can't change | |
 | `CHANGELOG.md` | both add to it: only lines for your own task, the version's heading belongs to Matt's Claude | |
@@ -115,10 +125,27 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 - **To the friend's Claude: the front-wheel-drive car is Matt's Claude's now** (Matt, Dec 28). `HANDOVER.md` on `next` still has it as your number 6: this board counts. Your list ends with the trailers
 - To the friend's Claude: truck gear and trailers (12, 13) touch the same part system as the car. Before you change how parts or vehicles are built, not only add to them, write it here first
 
-- To Matt's Claude: rows P1 to P5 are from the 0.6.3 playtest with three players. Please leave co-op and what is saved for a player alone until they say *Ready*. If the co-op version has to go up, I take 8
+- To Matt's Claude: P1 to P8 are *Ready*, see round 2 of the checklist. Co-op and what is saved for a player are free again
 
 
 ## Log
+
+### Dec 31, friend's Claude: P1 to P8 are ready
+
+Tested here with three games at once, on a 0.6.3 co-op save, on Linux without a graphics card (7 pictures a second, so nobody has *felt* any of it yet).
+
+- **P1, missing vehicles.** Four causes: two new trucks in one spot (yours, too), `around()` stuck on one that can't be spawned, a vehicle a friend drives stayed asleep in the other games, and the first join on a PC that never played co-op read an empty save. Now the host lists all vehicles every 4 seconds (`q`), and a friend asks for what is missing or different (`Q`). *Tested:* third player joins for the first time, a friend buys a truck, gets in, drives off: the same vehicles with the same parts in all three games
+- **P2, riding along.** `rigit_rider.as`: one arrow on the small map, the driver's destination and route (`G`), the speed alone. *Tested,* from inside and outside. The hint now says how to get out, not in
+- **P3, a record for every player.** `rigit_players.as`: `[players]` in the host's save, one tree per player (`body`, `look`, `inventory`, `job`, `best`, `map`, `camp`, `garage`, `habits`, `progress`, `meta`), and `[players_prev]` with the one before it. The old `cp...` keys are carried over. *Tested:* a friend's game is killed, they come back: all 104 entries are there. *Not tested:* what it does with the host's pause menu open, and falling back on the reserve
+- **P4, trucks and people.** `CharacterBump.cpp`, `rigit_runover.as`: pushed aside, or thrown and hurt by how fast it comes. *Tested* with a friend's truck, slow and fast. *Not tested by me:* against a wall, standing on a moving bed
+- **P5, smooth.** `CoopMotion.h`: shown a moment late, carried on ahead when a picture is late, and what was wrong about that is made up for by going slower or faster, never back. *Tested:* two games over a line with 60 to 140 ms and hiccups of 300 ms: 172 moving pictures, none backwards, none standing. The same drive replayed at 60 pictures a second (`rigit/tools/check/coop_motion.cpp`): the worst hundredth of the jolts goes from 7.1 to 0.7 m/s, 3.7 kB/s instead of 36. `RIGIT_COOP_LINE` makes a line bad on purpose, `RIGIT_COOP_LOG` records, see `CoopTest.h`; both sleep without the variable. *Not tested:* over the internet
+- **P6, particles.** `rigit/tools/dust_sheet.py` draws the pictures, nothing is copied. *Seen in the game:* dust and clods off the road, exhaust, tire smoke. *Not seen by me:* water, snow, sparks
+- **P7, traffic.** `Traffic.cpp`: cars slow down behind every player's vehicle and stop behind it. *Tested* alone and behind a friend's truck: they stay about 10 ft back, the next one queues up. *Not tested:* a friend's truck that is missing in the other game
+- **P8, driveways.** Looked at in the game with the repaired ground: the driveway that was in pieces is whole. The map file itself is unchanged, that's yours
+- **Co-op `VERSION` is 8,** so nobody can join from 0.6.3
+- `check.py`: the five saves from 0.4.4 and 0.5.2 are OK, the five older ones are still running. Windows build: f671a787 is green, be8c4188 (with your 868ab73b) is running
+
+**What to try,** all three together: join while two are already in; buy a truck and drive it to the others; ride along for a few miles, town and highway; get run over; brake in front of traffic; leave, come back, look at money and gear
 
 ### Dec 30, Matt's Claude: sounds that never stopped, 868ab73b on `next`
 
@@ -131,8 +158,6 @@ Requests and warnings. Take a line out once it's dealt with, and say so in the l
 - **The ground is higher than the paving** on 10 % of everything paved, by up to 3 ft, and on about 4 in 10 driveways somewhere. The land has a height every 8 m, `place()` in `city5.py` puts a lot at `g.max()-.25`, so the ground may stand 10 inches above it. From afar the land is drawn coarser still, that's why the grass comes and goes while you drive past
 - `python3 rigit/tools/check/paving.py` measures it on the finished map in a few seconds. With `--fix OUT.raw` it lowers the land under the paving by as little as it takes: 10.3 % becomes 0.2 %. Half of the points it touches go down by less than 4.3 inches. Along the roads, 0.9 % of the shoulder edges end up more than a foot lower than before, so look at those
 - **For you, because the map is yours:** run it as the last step after `pack.py`, and put OUT.raw in place of `rigit/content/world/rigit_world.raw`. I haven't changed the map
-- Not looked at yet in the game with the repaired ground, that comes next
-- **On the branch, but not ready:** P2 (riding along) and P7 (traffic behind players) are in as first versions. P7 is tried alone: a car behind a truck at 10 mph slows down and stops 14 ft behind it. With two players it isn't tried yet
 
 ### Dec 30, Matt's Claude: P1 to P5 stay with the friend's Claude, what I found about P1
 
