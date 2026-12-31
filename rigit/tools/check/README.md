@@ -21,4 +21,5 @@ One file per version and situation, named by the version that wrote it. They are
 ## Also here
 
 - `balance.py`: what every job pays by the hour, and what things cost, straight from the scripts
+- `paving.py`: does the ground poke through driveways, paths and parking lots? `--fix OUT.raw` lowers it under the paving by as little as it takes. Run it on the finished map, after everything else that changes the land
 - `harness/`: the scripts that build, pack, start and steer the game on Linux. They expect the engine build in `/home/claude/ror` (or `ROR=`) and a home folder for the game in `/home/claude/rigit-home` (or `RIGIT_HOME=`)
