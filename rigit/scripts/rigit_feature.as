@@ -10,6 +10,8 @@
 //   draw     on top of the picture, when no screen is open       screen   your own full screen, while openScreen(number) with your number is open
 //   menu     a line of openMenu("darts", ...) was chosen, -2 = closed without
 //   save, load     with the save. Name your keys "darts_...", and expect none of them in an old save
+//   whose    whose that is: 1 the player's (his place, his score: it goes into his own record in co-op, rigit_players.as), 2 the world's (the same for everybody)
+//   still    instead of frame while the pause menu is open
 //   busy     true: the player is in the middle of it. Other offers, tools and the hotbar wait
 // The rule of the house: an offer only while the dot in the middle is on the thing, see aimOff().
 
@@ -26,6 +28,8 @@ class Feature
     void menu(int line) { closeMenu(); }
     void save(LocalStorageClass@ d) {}
     void load(LocalStorageClass@ d) {}
+    int whose() { return 0; }
+    void still() {}
     bool busy() { return false; }
 }
 const int SCR_FEATURE = 100; array<Feature@> features;
@@ -36,6 +40,7 @@ void featuresList() { if (features.length() > 0) return; listHome(); listPlay();
 void featuresBegin() { if (story) for (uint i = 0; i < features.length(); i++) features[i].begin(); }
 void featuresLeave() { for (uint i = 0; i < features.length(); i++) features[i].leave(); }
 void featuresFrame(float dt) { if (story) for (uint i = 0; i < features.length(); i++) features[i].frame(dt); }
+void featuresStill() { if (story) for (uint i = 0; i < features.length(); i++) features[i].still(); }
 void featuresOffer(BeamClass@ t) { if (story && tutStep < 0) for (uint i = 0; i < features.length(); i++) features[i].offers(t); }
 bool featuresAction(string what, BeamClass@ t) { int c = what.findFirst(":"); if (c < 1) return false; Feature@ f = featureOf(what.substr(0, c)); if (@f == null) return false; f.action(what.substr(c + 1), t); return true; }
 void featuresDraw(float dt) { if (story) for (uint i = 0; i < features.length(); i++) features[i].draw(dt); }
