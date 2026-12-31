@@ -624,6 +624,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_str
 forset names fr_STR fr_A1Ru fr_A2Ru fr_A2Rd
 end_section
 
+section -1 coil_R&hub_R
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_strut_bolts_R.mesh
+forset names hR_BL hR_BU hR_AI hR_AO hR_SA hR_SF
+end_section
+
 section -1 brake_FR
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_brake_FR.mesh
@@ -858,6 +864,12 @@ section -1 coil_L&!hub_L
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_strut_L.mesh
 forset names fr_STL fr_A1Lu fr_A2Lu fr_A2Ld
+end_section
+
+section -1 coil_L&hub_L
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_strut_bolts_L.mesh
+forset names hL_BL hL_BU hL_AI hL_AO hL_SA hL_SF
 end_section
 
 section -1 brake_FL
@@ -1481,6 +1493,66 @@ section -1 fuel_pump
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_fuel_pump.mesh
 forset names fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld
+end_section
+
+section -1 kumo
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_bay.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_STR fr_STL
+end_section
+
+section -1 engine&radiator
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_hoses.mesh
+forset names en_FL en_FR en_RL en_RR en_T ra_TR ra_TL ra_BR ra_BL fr_A2Ru fr_A2Lu
+end_section
+
+section -1 battery
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_battery_cables.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
+end_section
+
+section -1 rack
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_steer_shaft.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_RKR fr_RKL
+end_section
+
+section -1 engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_harness.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A1Ru fr_A1Lu fr_A2Ru fr_A2Lu fr_STR fr_STL
+end_section
+
+section -1 engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_fuel_line.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A1Ru fr_A1Lu fr_A2Ru fr_A2Lu fr_STR fr_STL
+end_section
+
+section -1 engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_top_mount.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A1Ru fr_A1Lu fr_A2Ru fr_A2Lu fr_STR fr_STL
+end_section
+
+section -1 kumo
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_harness_off.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
+end_section
+
+section -1 kumo
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_fuel_line_off.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
+end_section
+
+section -1 kumo
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_steer_shaft_off.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
 end_section
 
 section -1 coupler&trans

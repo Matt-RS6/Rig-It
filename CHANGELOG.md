@@ -1,3 +1,9 @@
+## 0.6.3 (hotfix)
+
+- **There is more under the Kumo's hood:** coolant hoses, fuel line and cables, engine harness, top engine mount, brake booster and brake lines, fuse box, battery cables, washer bottle and coolant tank
+- What you undo before a subframe drop is a piece you can see and point at, and it comes off when you do
+- The Kumo wagon's hatch has a frame around the glass, an inner panel with a handle, and a latch. The strip under the glass goes up with it instead of staying on the car
+
 ## 0.6.2 (hotfix)
 
 - The last step of dropping the Kumo's subframe works: with the car sitting on the cradle, the subframe could not be selected. It now shows from every side, with the wrench or with empty hands, and tells you what is still attached

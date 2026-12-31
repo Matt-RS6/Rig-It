@@ -242,7 +242,7 @@ void defineItems()
     game.defineItem("k_fender_R", "rigit_item_k_fender_R.mesh", vector3(1.292, 0.713, 0.393), 0, 9);
     game.defineItem("k_trunk_sedan", "rigit_item_k_trunk_sedan.mesh", vector3(0.803, 0.433, 1.309), 0, 16);
     game.defineItem("k_trunk_coupe", "rigit_item_k_trunk_coupe.mesh", vector3(0.600, 0.419, 1.290), 0, 16);
-    game.defineItem("k_trunk_wagon", "rigit_item_k_trunk_wagon.mesh", vector3(0.403, 0.798, 1.344), 0, 30);
+    game.defineItem("k_trunk_wagon", "rigit_item_k_trunk_wagon.mesh", vector3(0.426, 0.800, 1.344), 0, 30);
     game.defineItem("k_trunk_ute", "rigit_item_k_trunk_ute.mesh", vector3(0.108, 0.418, 1.286), 0, 16);
     game.defineItem("k_bumper_front", "rigit_item_k_bumper_front.mesh", vector3(0.713, 0.343, 1.769), 0, 13);
     game.defineItem("k_bumper_front_s", "rigit_item_k_bumper_front_s.mesh", vector3(0.713, 0.363, 1.769), 0, 13);

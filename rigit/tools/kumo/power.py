@@ -168,8 +168,53 @@ def under():
     s.to('radiator'); s = Soup(); s.box((-.52,-.52,.56), (-.34,-.29,.745), BK); s.box((-.525,-.525,.550), (-.335,-.285,.575), FR); [s.tube([(-.43,y,.745), (-.43,y,.762)], .010, 8, ST) for y in (-.47,-.34)]; s.box((-.525,-.42,.747), (-.335,-.40,.753), ST); s.to('battery')
     exhaust()
     s = Soup(); s.box((2.02,-.60,.205), (2.44,.10,.375), FR); [s.beam((2.00,y,.200), (2.46,y,.200), .04, .006, m=ST) for y in (-.45,-.05)]; s.to('fuel_tank')
+def smooth(P, n=5):
+    """A hose through these points, without corners"""
+    P = [V(p) for p in P]; o = []; Q = [P[0]*2-P[1]]+P+[P[-1]*2-P[-2]]
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        for i in range(n): t = i/n; o.append(((b*2)+(c-a)*t+(a*2-b*5+c*4-d)*t*t+(b*3-a-c*3+d)*t**3)*.5)
+    return o+[P[-1]]
+def hose(s, P, r, m=RB, n=9, clamps=True):
+    L = smooth(P); s.tube(L, r, n, m)
+    for a, b in ((L[0], L[1]), (L[-1], L[-2])) if clamps else (): d = (b-a).normalized(); s.tube([a+d*.012, a+d*.022], r*1.18, 10, ST)
+def cap(s, c, r, m=BK): c = V(c); s.tube([c, c+V((0,0,.016))], r, 14, m); s.tube([c+V((0,0,.016)), c+V((0,0,.022))], [r*.7, r*.6], 12, m)
+def small_things():
+    """What the subframe hangs on besides bolts (rigit_drop.as takes it off step by step), and what else is under the hood"""
+    # coolant: to the radiator and back, and two for the heater
+    s = Soup(); hose(s, [(-.597,.30,.605), (-.53,.285,.645), (-.43,.19,.705), (-.34,.07,.715), (-.23,-.015,.700), (-.12,-.030,.670), (-.055,.010,.655)], .0185); hose(s, [(-.597,-.33,.315), (-.50,-.31,.312), (-.38,-.17,.310), (-.27,-.02,.335), (-.15,.045,.385)], .0185)
+    for d in (0, .042): hose(s, [(.045,-.030-d*.4,.655-d*.3), (.14,-.075-d*.6,.700), (.28,-.100-d,.705), (.405,-.110-d,.690)], .0105)
+    s.tube([(-.075,.030,.655), (-.040,.010,.655)], .030, 12, AL); s.to('hoses', smooth=True)
+    # fuel: two hard lines up the firewall, rubber from there to the rail. And the cables for throttle and gears
+    s = Soup(); [s.tube([(.40,y,.28), (.392,y,.40), (.388,y,.690)], .0048, 6, ST) for y in (.185,.215)]; [s.box((.383,.172,z), (.396,.228,z+.012), BK) for z in (.44,.60)]; s.to('bay')
+    s = Soup(); [hose(s, [(.388,y,.690), (.380,y,.735), (.330,y+.004,.768), (.270,y+.010,.765), (.215,y+.030,.735)], .0072) for y in (.185,.215)]; [s.tube([(.300,y+.006,.769), (.276,y+.008,.767)], .0115, 8, CH) for y in (.185,.215)]
+    hose(s, [(.400,.090,.735), (.345,.080,.785), (.270,.020,.800), (.215,-.035,.780)], .0045, BK, 6, False); hose(s, [(.400,-.045,.560), (.330,-.090,.610), (.180,-.150,.630), (.040,-.185,.605), (-.010,-.200,.565)], .0062, BK, 6, False); s.to('fuel_line', smooth=True)
+    s = Soup(); [hose(s, [(.388,y,.690), (.378,y,.735), (.364,y+.020,.760), (.352,y+.060,.745)], .0072, RB, 8, False) for y in (.185,.215)]; hose(s, [(.400,.090,.735), (.372,.060,.770), (.362,.000,.765)], .0045, BK, 6, False); s.to('fuel_line_off', smooth=True)
+    # the engine's harness: from the computer over the engine to everything that has a plug
+    s = Soup(); s.box((.352,.352,.674), (.380,.448,.728), BK); s.box((.346,.362,.684), (.353,.438,.718), WH); hose(s, [(.350,.400,.702), (.310,.408,.752), (.235,.425,.792), (.150,.420,.806), (.085,.350,.812), (.050,.210,.814), (.030,.070,.806), (-.005,-.025,.745), (-.040,-.110,.660), (-.070,-.170,.600)], .0125, BK, 8, False)
+    for P in ([(.110,.390,.809), (.020,.425,.790), (-.080,.425,.700), (-.135,.400,.590)], [(.045,.180,.813), (.110,.160,.800), (.175,.160,.760)], [(.040,.120,.812), (.110,.090,.800), (.180,.075,.760)]): hose(s, P, .0065, BK, 6, False); q = V(P[-1]); s.box(q-V((.012,.012,.010)), q+V((.012,.012,.010)), WH)
+    [s.tube([V(p)-V((0,.006,0)), V(p)+V((0,.006,0))], .0142, 8, ER) for p in ((.050,.210,.814), (.066,.290,.814), (.036,.110,.810))]; s.to('harness', smooth=True)
+    s = Soup(); s.box((.336,.420,.752), (.364,.512,.796), BK); hose(s, [(.350,.415,.774), (.365,.330,.790), (.372,.230,.800), (.366,.130,.798), (.360,.050,.785)], .0125, BK, 8, False); s.to('harness_off', smooth=True)
+    # a rod between the top of the engine and the strut tower keeps it from rocking
+    s = Soup(); a, b = V((-.085,.350,.800)), V((-.085,.520,.812)); s.beam(a, b, .030, .018, m=AL); [(s.tube([p-V((0,0,.018)), p+V((0,0,.018))], .030, 14, AL), s.tube([p-V((0,0,.020)), p+V((0,0,.020))], .020, 12, RB), s.tube([p-V((0,0,.024)), p+V((0,0,.026))], .009, 6, ST)) for p in (a, b)]; s.to('top_mount')
+    s = Soup(); s.box((-.125,.495,.735), (-.045,.560,.792), FR); s.to('bay')
+    # steering shaft with its joint on the rack
+    s = Soup(); j = V((.238,-.262,.405)); s.tube([j-V((.004,-.002,.030)), j], .017, 10, ST); s.beam(j-V((0,.024,0)), j+V((0,.024,0)), .012, .030, m=ST); s.beam(j-V((.020,0,-.012)), j+V((.020,0,.012)), .012, .030, m=ST); s.tube([j-V((.030,0,.012)), j-V((-.030,0,.012))], .007, 6, CH); s.tube([j+V((.006,-.004,.016)), (.415,-.340,.640)], .0105, 10, ST); s.to('steer_shaft', smooth=True)
+    s = Soup(); s.tube([(.285,-.283,.468), (.415,-.340,.640)], .0105, 10, ST); s.beam((.285,-.303,.468), (.285,-.263,.468), .012, .030, m=ST); s.to('steer_shaft_off', smooth=True)
+    for sd, n in SIDES:                      # strut to knuckle: a bracket, two big bolts
+        s = Soup(); [s.beam((x,sd*.602,.440), (x+.006,sd*.594,.532), .055, .005, up=(1,0,0), m=BK) for x in (-.030,.036)]; s.to('strut_'+n)
+        s = Soup()
+        for z in (.462,.508): y = sd*(.625-.03*(z-.462)/.046); s.tube([(-.050,y,z), (.058,y,z)], .0075, 8, CH); s.tube([(-.058,y,z), (-.046,y,z)], .0145, 6, CH); s.tube([(.046,y,z), (.060,y,z)], .0145, 6, CH)
+        s.to('strut_bolts_'+n)
+    # ---- the rest of the bay
+    s = Soup(); s.tube([(.405,-.385,.700), (.385,-.385,.700), (.335,-.385,.700), (.300,-.385,.700)], [.060,.098,.098,.045], 22, BK); s.tube([(.300,-.385,.700), (.165,-.385,.696)], .020, 12, AL); s.tube([(.165,-.385,.696), (.150,-.385,.696)], .024, 10, ST); s.box((.175,-.415,.718), (.285,-.355,.762), WH); cap(s, (.230,-.385,.762), .022); s.to('bay', smooth=True)     # brake booster, master cylinder and its tank
+    s = Soup(); L = [(.200,-.385,.678), (.200,-.340,.650), (.340,-.320,.630), (.388,-.300,.620)]; s.tube(smooth(L+[(.390,-.05,.622), (.390,.24,.622), (.385,.50,.622), (.300,.555,.600), (.150,.565,.560), (.130,.590,.470)], 4), .0036, 5, ST); s.tube(smooth([(.250,-.385,.678), (.250,-.430,.650), (.240,-.520,.610), (.160,-.560,.560), (.130,-.590,.470)], 4), .0036, 5, ST); s.tube(smooth([(.225,-.385,.678), (.235,-.330,.640), (.350,-.310,.612), (.388,-.300,.590), (.392,-.290,.300)], 4), .0036, 5, ST)      # brake lines
+    [s.box((.382,y-.010,.612), (.398,y+.010,.632), BK) for y in (-.20,.0,.32)]; s.to('bay')
+    s = Soup(); s.box((-.325,-.555,.640), (-.160,-.450,.706), BK); s.box((-.330,-.560,.706), (-.155,-.445,.730), BK); s.box((-.300,-.535,.730), (-.190,-.470,.7325), WH); hose(s, [(-.16,-.50,.67), (-.10,-.44,.66), (-.02,-.40,.64), (.20,-.44,.60), (.39,-.46,.60)], .011, BK, 7, False); s.to('bay', smooth=True); s = Soup(); hose(s, [(-.40,-.47,.762), (-.36,-.50,.770), (-.31,-.51,.745), (-.28,-.505,.72)], .0068, ER, 7, False); hose(s, [(-.44,-.34,.762), (-.46,-.40,.785), (-.50,-.53,.745), (-.52,-.57,.66)], .0068, BK, 7, False); s.to('battery_cables', smooth=True)       # fuse box, battery cables
+    s = Soup(); s.box((-.565,.420,.430), (-.430,.545,.640), WH); s.tube([(-.500,.485,.640), (-.505,.480,.705)], [.030,.022], 12, WH); cap(s, (-.505,.480,.705), .027, 'lamp_amber' if 'lamp_amber' in T.MATS else RD); s.tube([(-.440,.470,.455), (-.415,.470,.455)], .016, 10, BK); s.to('bay')                    # washer bottle
+    s = Soup(); s.box((-.400,.455,.560), (-.275,.555,.680), WH); s.box((-.392,.4535,.570), (-.283,.4552,.612), RD); cap(s, (-.337,.505,.680), .026); s.to('bay'); s = Soup(); hose(s, [(-.400,.500,.665), (-.450,.440,.690), (-.560,.340,.692), (-.618,.285,.676)], .0058, RB, 6, False); s.to('hoses')                                              # what the radiator pushes over
+    s = Soup(); s.box((-.690,-.050,.690), (-.640,.050,.722), ST); s.box((-.676,-.012,.722), (-.654,.012,.734), BK); [(s.tube([(-.655,y,.545), (-.672,y,.545)], [.016,.050], 16, BK)) for y in (.455,-.455)]; s.tube([(.402,.13,.735), (.372,.13,.735)], .040, 14, AL); s.box((.352,.10,.715), (.374,.20,.755), ST); s.to('bay')        # hood latch, horns, wiper motor
 def build():
     for k in ('224p', '214d'): four(k, k[-1] == 'd')
     for k in ('256p', '306p'): six(k)
-    gearbox(); under(); upgrades(); all_wheel_drive()
+    gearbox(); under(); small_things(); upgrades(); all_wheel_drive()
     import json, os; from engines import spin_marks; [spin_marks(q[4], 'y').to('spin_'+q[0]) for q in {q[0]: q for l in SPIN.values() for q in l}.values()]; json.dump(SPIN, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spin.json'), 'w'), indent=0); return B.parts

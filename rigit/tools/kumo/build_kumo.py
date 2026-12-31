@@ -81,7 +81,7 @@ for sd, g in SIDE:
     s.contact += [f'h{sd}_AO', f'h{sd}_BL']; UP = [f'h{sd}_{k}' for k in ('BL','BU','AI','AO','SA','SF')]
     s.body('arm_'+sd, [f'fr_LF{sd}', f'fr_LR{sd}', f'h{sd}_BL']); s.body('knuckle_'+sd, UP); section(f'hub_{sd}&rack').body('tierod_'+sd, [f'fr_RK{sd}', f'h{sd}_SA', f'h{sd}_BL', f'fr_LR{sd}'])
     section(f'coil_{sd}&hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'h{sd}_BU', f'h{sd}_AI', f'h{sd}_SA']); section(f'coil_{sd}&!hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u', f'fr_A2{sd}d'])      # the subframe is out: the strut hangs in its tower
-    section(f'brake_F{sd}').body('brake_F'+sd, UP)
+    section(f'coil_{sd}&hub_{sd}').body('strut_bolts_'+sd, UP); section(f'brake_F{sd}').body('brake_F'+sd, UP)
     section(f'cv_{sd}&trans').body('cv_'+sd, UP+['tr_L','tr_R','tr_T','tr_K'])
     if T_("NOFW", 0) == 0: tyre('wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_A3{sd}d', T_('KDRV', 1), T_('KGF', .74))
     # behind: every side on its own
@@ -111,6 +111,10 @@ for e, kg in KG.items():
         if k['slots'][0] in ('head', 'intake', 'manifold') and re.fullmatch(r'\w+_'+f+r'(c|t)?(_s)?', k['id']): section(IS(k['slots'][0], k['id'])+'&engine').body(k['mesh'][0], list(EN)+(UNDER if k['slots'][0] == 'manifold' else []))
     if f != '256p': section('oil_filter&'+(IS('engine', e) if f != '306p' else 'engine&!engine.engine_224p&!engine.engine_214d')).body('oilfilter_'+('6' if f == '306p' else '4'), list(EN)) if f != '214d' else section('oil_filter&engine.engine_214d').body('oilfilter_4', list(EN))
 section('starter&engine').body('starter', list(EN)); section('inj_pump&engine').body('inj_pump', list(EN)); section('ecu').body('ecu', FRONT); section('fuel_pump').body('fuel_pump', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
+UPR = [f'fr_ST{sd}' for sd in 'RL']                         # what connects engine and car. rigit_drop.as hides a piece as soon as it is undone, and shows the other end of it (_off)
+section('kumo').body('bay', FRONT+UPR); section('engine&radiator').body('hoses', list(EN)+['ra_TR','ra_TL','ra_BR','ra_BL','fr_A2Ru','fr_A2Lu']); section('battery').body('battery_cables', FRONT); section('rack').body('steer_shaft', FRONT+['fr_RKR','fr_RKL'])
+for k in ('harness', 'fuel_line', 'top_mount'): section('engine').body(k, list(EN)+['fr_A1Ru','fr_A1Lu','fr_A2Ru','fr_A2Lu']+UPR)
+for k in ('harness_off', 'fuel_line_off', 'steer_shaft_off'): section('kumo').body(k, FRONT)
 section('coupler&trans').body('coupler', list(TR)+UNDER); section('driveshaft').body('driveshaft', TUB+['ax_DB']); section('diff').body('diff', BACK+['ax_DB','ax_DT']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
 bay('trans', TR, 58, 'mount', 'mount', ('A0','A1','A2')); section('trans.k_a4').body('trans_a4', list(TR)); section('trans.k_m5').body('trans_m5', list(TR))
 bay('radiator', {f'ra_{v}{sd}': (-.62, y, .36*g) for v, y in (('B',.27),('T',.64)) for sd, g in SIDE}, 11, 'light', 'light', ('A0','A1'), ('radiator',)); section('battery').body('battery', FRONT)

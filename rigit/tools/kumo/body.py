@@ -234,6 +234,20 @@ def trunk():
     s = Soup(); D = [Col(y=y, front=False) for y in (-.325, -.24, -.16, -.08, 0, .08, .16, .24, .325)]; grid(s, [[c.at(z, -.003) for z in (LZ0, LZ1-.03)] for c in D], BK); grid(s, [[c.at(z, -.016) for z in (LZ1-.032, LZ1)] for c in D], CH); s.to('trunk', solid=.006, face_dir=(1,0,0))
     c = Col(y=0, front=False); p = c.at(.74, -.012); s = Soup(); s.box((p[0], -.152, .672), (p[0]+.006, .152, .800), LM); emblem(s, c.at(.905, -.004), (1,0,.35), .028)
     q = Col(y=.47, front=False).at(.905, -.002); word(s, 'KUMO', q, (-.10,1,0), (1,0,.2), .030); s.to('trunk')
+    if BODY == 'wagon': hatch()
+def hatch():
+    """The rest of the wagon's: a frame round the glass that holds it to the lid, and the panel you look at when it is open"""
+    def at(f, v, d):                         # d behind the glass
+        p = V(screen(f, v, True)); e = .004; n = (V(screen(f, min(1, v+e), True))-V(screen(f, max(0, v-e), True))).cross(V(screen(f+e, v, True))-V(screen(f-e, v, True))); n.normalize(); n = n if n.x > 0 else -n; return tuple(p-n*d)
+    m = 14; ring_ = [(lerp(-1, 1, i/m), 0) for i in range(m)]+[(1, i/8) for i in range(8)]+[(lerp(1, -1, i/m), 1) for i in range(m)]+[(-1, 1-i/8) for i in range(8)]; ring_ += ring_[:1]; q = lambda f, v, a, b: (f*(1-a), lerp(b, 1-b, v)); s = Soup()
+    grid(s, [[at(f, v, .001), at(*q(f, v, .012, .012), .038), at(*q(f, v, .075, .075), .040), at(*q(f, v, .088, .092), .006)] for f, v in ring_], lambda i, j: PB if j == 0 else INT); s.to('trunk', smooth=False)
+    F = [-.965, -.90, -.75, -.5, -.25, 0, .25, .5, .75, .90, .965]; rows = []
+    for f in F:
+        c = Col(y=f*YD, front=False); lo = bump_r(c.X)+.012; k = 1 if abs(f) < .93 else 0; b = back_x(f*YD_); z = lambda t: lerp(lo, c.h-.030, t); y = c.at(c.h)[1]
+        rows.append([c.at(lo, .012), c.at(lo+.006, .026+.010*k), c.at(z(.12), .034+.018*k), c.at(z(.50), .034+.022*k), c.at(z(.86), .034+.022*k), (lerp(b, c.at(c.h)[0], .55), y, deck_z(b, f*YD_)-.044), (b+.016, f*YD_, deck_z(b, f*YD_)-.036), (b-.010, f*YD_, deck_z(b, f*YD_)-.012)])
+    s = Soup(); grid(s, rows, INT); s.to('trunk', solid=.004, face_dir=(-1,0,-.3), smooth=False)
+    c = Col(y=0, front=False); lo = bump_r(c.X); s = Soup(); p = V(c.at(lo+.10, .060)); s.box((p.x-.010, -.115, p.z-.022), (p.x+.006, .115, p.z+.022), BK); s.beam((p.x-.018, -.100, p.z+.008), (p.x-.018, .100, p.z+.008), .012, .014, m=BK)       # the strap to pull it shut
+    p = V(c.at(lo+.020, .040)); s.box((p.x-.012, -.040, p.z-.016), (p.x+.022, .040, p.z+.018), ST); [s.tube([(p.x-.014, y, p.z+.055), (p.x+.004, y, p.z+.055)], .008, 8, BK) for y in (-.42, -.21, .21, .42)]; s.to('trunk')
 STROKE = dict(K=[((0,0),(0,1)), ((0,.42),(.56,1)), ((.16,.56),(.60,0))], U=[((0,1),(0,.14)), ((0,.14),(.12,0)), ((.12,0),(.46,0)), ((.46,0),(.58,.14)), ((.58,.14),(.58,1))], M=[((0,0),(0,1)), ((0,1),(.37,.30)), ((.37,.30),(.74,1)), ((.74,1),(.74,0))],
     O=[((.12,0),(0,.14)), ((0,.14),(0,.86)), ((0,.86),(.12,1)), ((.12,1),(.50,1)), ((.50,1),(.62,.86)), ((.62,.86),(.62,.14)), ((.62,.14),(.50,0)), ((.50,0),(.12,0))])
 def word(s, text, at, u, n, h, m=CH, w=.17, gap=.32):
@@ -304,7 +318,8 @@ def shell():
         if BODY in ('coupe', 'wagon'): window('shell', False, sd, D1+GAP if BODY == 'coupe' else D2+GAP)
         s = Soup(); grid(s, mir([[(D1+x, side_y(D1, lerp(belt(D1), min(1.29, TOP(D1)-.012), v))-.030, lerp(belt(D1), min(1.29, TOP(D1)-.012), v)) for x in (-.045, .045)] for v in (0, .33, .66, 1)], sd), BK); grid(s, mir([[(D1+x, Col(x=D1).at(z)[1]-.062, z) for x in (-.06, .06)] for z in (DOOR_LO, .5, .7, belt(D1))], sd), PB); s.to('shell', solid=.02, face_dir=(0,sd,0))
     s = Soup(); grid(s, [[(cowl_x(f*YB)-.045+d, f*YB, hood_z(cowl_x(f*YB)-.045+d, f*.69)-(.010 if d < .03 else .001)) for f in FR_] for d in (0, .025, .046)], BK)
-    grid(s, [[(back_x(f*YD_)+d, f*YD_*(1+.02*d/.04), deck_z(back_x(f*YD_)+d, f*YD_)-(.008 if d > .01 else -.003)) for f in FR_] for d in (-.002, .022, .044)], BK)
+    if BODY != 'wagon': grid(s, [[(back_x(f*YD_)+d, f*YD_*(1+.02*d/.04), deck_z(back_x(f*YD_)+d, f*YD_)-(.008 if d > .01 else -.003)) for f in FR_] for d in (-.002, .022, .044)], BK)
+    if BODY == 'wagon': q = Soup(); grid(q, [[(back_x(f*YD_)+d, f*YD_*(1+.02*d/.04), deck_z(back_x(f*YD_)+d, f*YD_)-(.008 if d > .01 else -.003)) for f in FR_[1:-1]] for d in (-.002, .022, .044)], BK); q.to('trunk')      # it goes up with the glass
     s.to('shell'); structure()
 def structure():
     """What the panels hang on: floor, aprons, firewall, trunk"""

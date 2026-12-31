@@ -6,13 +6,19 @@ int S_SUBF = -1; const int DROP_N = 7;
 const array<string> DROP_OFF = {"Unbolt the left strut from the knuckle", "Unbolt the right strut from the knuckle", "Undo the steering shaft at the rack", "Undo the fuel line and the cables", "Unplug the engine harness", "Take off the coolant hoses", "Undo the top engine mount"};
 const array<string> DROP_ON = {"Bolt the left strut to the knuckle", "Bolt the right strut to the knuckle", "Bolt the steering shaft to the rack", "Connect the fuel line and the cables", "Plug in the engine harness", "Put on the coolant hoses", "Bolt up the top engine mount"};
 const array<string> DROP_NEED = {"Left strut off the knuckle", "Right strut off the knuckle", "Steering shaft undone", "Fuel line and cables undone", "Engine harness unplugged", "Coolant hoses off", "Top engine mount undone"};
-const array<vector3> DROP_AT = {vector3(0.01f, 0.48f, 0.60f), vector3(0.01f, 0.48f, -0.60f), vector3(0.235f, 0.42f, 0.26f), vector3(0.02f, 0.80f, -0.18f), vector3(0.33f, 0.78f, -0.42f), vector3(-0.36f, 0.62f, -0.22f), vector3(-0.02f, 0.72f, -0.54f)};
+const array<vector3> DROP_AT = {vector3(0.01f, 0.48f, 0.60f), vector3(0.01f, 0.48f, -0.60f), vector3(0.235f, 0.42f, 0.26f), vector3(0.29f, 0.765f, -0.205f), vector3(0.33f, 0.74f, -0.405f), vector3(-0.40f, 0.71f, -0.15f), vector3(-0.085f, 0.82f, -0.44f)};
 const array<bool> DROP_LOW = {true, true, true, false, false, false, false};                 // from below, with the car up; the others from above, under the hood
 const vector3 CRADLE_ZERO(-0.525f, -0.445f, -0.45f); const float SUBF_LOW = 0.175f, CRADLE_TOP = 0.62f;       // turns places on the car into places on the cradle
 /// High enough to get at the low ones: on a lift, on two stands, or lying under it on the creeper
 bool dropUp(Rig@ r, BeamClass@ t) { float h = above(nodeAt(t, "fr_A4Rd")); return h > 0.85f || (h > 0.38f && (creep || standsUnder(r) >= 2 || @cradleUnder(t) != null)); }
 bool undone(const Rig@ r, int i) { return (int(r.adj[6]) & (1 << i)) != 0; }
 void setUndone(Rig@ r, int i, bool on_) { int b = int(r.adj[6]); r.adj[6] = float(on_ ? b | (1 << i) : b & ~(1 << i)); }
+/// What you see of it: a piece is on the car as long as it isn't undone. Undone, its other end lies aside
+const array<string> DROP_MESH = {"strut_bolts_L", "strut_bolts_R", "steer_shaft", "fuel_line", "harness", "hoses", "top_mount"};
+void dressDrop(const Rig@ r, BeamClass@ t)
+{
+    if (!isKumo(r)) return; bool e = r.has(S_ENGINE); for (int i = 0; i < DROP_N; i++) { bool off = undone(r, i); t.setPartHidden("pickup_k_" + DROP_MESH[i] + ".mesh", off); if (i >= 2 && i <= 4) t.setPartHidden("pickup_k_" + DROP_MESH[i] + "_off.mesh", !(off || (i == 2 ? !r.has(S_RACK) : !e))); }
+}
 bool isCradle(ItemClass@ a) { return a.getKind() == CRADLE; }
 void initDrop() { S_SUBF = slotOf("subframe"); }
 /// Between the wheels and the steering wheel, between the key and the engine: what is still apart. "" = nothing
@@ -80,7 +86,7 @@ class SubframeDrop : Feature
     }
     void action(string what, BeamClass@ t) override
     {
-        if (@t == null) return; Rig@ r = rigOf(t); array<string>@ f = what.split(":"); if (f[0] == "bolt") { ItemClass@ c = cradleUnder(t); if (@c != null) bolted(r, t, c); return; } if (f[0] == "out") { takeOff(r, t, null, S_SUBF); return; } if (f.length() < 2) return; int i = parseInt(f[1]); setUndone(r, i, f[0] == "off"); play(f[0] == "off" ? "part_off" : "part_on", pos + fwd * 0.7f); scanAt = -9.f; saveSoon();
+        if (@t == null) return; Rig@ r = rigOf(t); array<string>@ f = what.split(":"); if (f[0] == "bolt") { ItemClass@ c = cradleUnder(t); if (@c != null) bolted(r, t, c); return; } if (f[0] == "out") { takeOff(r, t, null, S_SUBF); return; } if (f.length() < 2) return; int i = parseInt(f[1]); setUndone(r, i, f[0] == "off"); dressDrop(r, t); play(f[0] == "off" ? "part_off" : "part_on", pos + fwd * 0.7f); scanAt = -9.f; saveSoon();
         if (f[0] == "on" && r.adj[6] == 0.f) good("That was the last one. Coolant and transmission fluid, battery, and it's a car again");
     }
     /// Small dots where there is something to do, with the wrench out
