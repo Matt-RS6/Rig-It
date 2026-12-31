@@ -13,6 +13,7 @@
 #include "rigit_bare.as"
 #include "rigit_cabin.as"     // navigation unit, CB radio
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
+#include "rigit_runover.as"   // vehicles run into people on foot
 
 void listHome()
 {
@@ -24,5 +25,5 @@ void listHome()
     plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning()); plug(Cabin());
+    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(RunOver());
 }

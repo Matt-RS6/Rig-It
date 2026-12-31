@@ -204,6 +204,8 @@ void RoR::RegisterGameScript(asIScriptEngine *engine)
     // > Character
     result = engine->RegisterObjectMethod("GameScriptClass", "float getPersonAirTime()", asMETHOD(GameScript, getPersonAirTime), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int getPersonJumps()", asMETHOD(GameScript, getPersonJumps), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "float getPersonHit()", asMETHOD(GameScript, getPersonHit), asCALL_THISCALL); ROR_ASSERT(result >= 0);
+    result = engine->RegisterObjectMethod("GameScriptClass", "bool isPersonDown()", asMETHOD(GameScript, isPersonDown), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "vector3 getPersonPosition()", asMETHOD(GameScript, getPersonPosition), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int nearRoomDoor(vector3 &in, vector3 &in)", asMETHOD(GameScript, nearRoomDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);
     result = engine->RegisterObjectMethod("GameScriptClass", "int seenRoomDoor(vector3 &in, vector3 &in, vector3 &in)", asMETHOD(GameScript, seenRoomDoor), asCALL_THISCALL); ROR_ASSERT(result >= 0);

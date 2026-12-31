@@ -19,6 +19,7 @@ set(SOURCE_FILES
         audio/SoundScriptManager.{h,cpp}
         gameplay/AutoPilot.{h,cpp}
         gameplay/Character.{h,cpp}
+        gameplay/CharacterBump.cpp
         gameplay/CharacterFactory.{h,cpp}
         gameplay/ChatSystem.{h,cpp}
         gameplay/CruiseControl.cpp

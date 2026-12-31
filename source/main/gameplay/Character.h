@@ -30,6 +30,7 @@
 #include <OgreMeshManager.h>
 #include <OgreTimer.h>
 #include <string>
+#include <vector>
 
 namespace RoR {
 
@@ -79,6 +80,10 @@ public:
     bool           m_prone_want = false; float m_prone = 0.f;
     bool           m_sit = false; Ogre::Vector3 m_sit_pos = Ogre::Vector3::ZERO; float m_sit_facing = 0.f;
     bool           m_lying = false; Ogre::Vector3 m_lie_pos = Ogre::Vector3::ZERO; Ogre::Quaternion m_lie_rot = Ogre::Quaternion::IDENTITY;
+    // Rig It: vehicles and people on foot, see CharacterBump.cpp
+    float          takeHit()                           { const float h = m_hit; m_hit = 0.f; return h; }       //!< How fast the vehicle came that struck him since this was asked last, m/s. 0 = none did
+    bool           isDown() const                      { return m_down > 0.f; } //!< Thrown off his feet, and not up again yet
+    bool           isCarried() const                   { return m_on >= 0; }    //!< Stands on a vehicle, and goes where it goes
     std::string const& getLook() const                  { return m_look; }
     void           setLook(std::string const& look)     { m_look = look; }
     void           update(float dt);
@@ -91,6 +96,12 @@ public:
 private:
 
     void           updateBoarding(float dt);
+    void           meetVehicles(Ogre::Vector3& position, Ogre::Vector3 from, float dt);
+    void           noteVehicles(Ogre::Vector3 const& position);
+    void           forgetVehicles();
+    void           knockOver(Ogre::Vector3 const& way, float speed);
+    void           landed();
+    void           lieAfterFall(Ogre::Vector3 const& position, float dt);
     bool           doorSpot(ActorPtr const& actor, Ogre::Vector3& spot, Ogre::Vector3& handle, float& facing);
     void           ReportError(const char* detail);
     void           SendStreamData();
@@ -112,6 +123,9 @@ private:
     float            m_pace = 1.f;
     int              m_jumps = 0;
     int              m_board = BOARD_NONE; float m_board_t = 0.f, m_board_len = 0.f; ActorPtr m_board_actor; bool m_board_door = false; Ogre::Vector3 m_board_from = Ogre::Vector3::ZERO; float m_board_yaw = 0.f;
+    struct Met { int actor; Ogre::Vector3 at, world, vel; float yaw; };        //!< Where he was when he was last looked at: in the frame of a vehicle near him, and in the world; and how fast that spot of it moves
+    std::vector<Met> m_met; int m_on = -1; float m_hit = 0.f, m_hit_rest = 0.f; //!< m_on: the vehicle he stands on
+    Ogre::Vector3    m_fling = Ogre::Vector3::ZERO, m_down_head = Ogre::Vector3::UNIT_X; float m_down = 0.f, m_down_t = 0.f; //!< How he flies, which way his head comes down, how long he stays there
     std::string      m_look;
     bool             m_is_remote;
     std::string      m_anim_name;

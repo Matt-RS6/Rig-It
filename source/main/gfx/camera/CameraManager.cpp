@@ -216,7 +216,7 @@ void CameraManager::UpdateCurrentBehavior()
         const Vector3 moved = m_cam_look_at - m_view_from; m_view_from = m_cam_look_at;
         if (m_view_fresh || moved.squaredLength() > 4.f) m_view_trail = Vector3::ZERO;
         else { m_view_trail -= moved; m_view_trail *= Vector3(1.f - follow, std::exp(-m_cct_dt / STEP_EASE), 1.f - follow); }
-        if (App::GetCoop()->IsRiding()) m_view_trail = Vector3::ZERO; // there are no steps in the air, and at 60 mph this would be a yard
+        if (App::GetCoop()->IsRiding() || App::GetGameContext()->GetPlayerCharacter()->isCarried()) m_view_trail = Vector3::ZERO; // there are no steps in the air, and at 60 mph this would be a yard
         m_view_fresh = false;
         if (!m_charactercam_is_3rdperson)
         {
