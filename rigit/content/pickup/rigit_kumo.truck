@@ -1147,6 +1147,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_int
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 manifold.manifold_224pt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_224pt.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 manifold.manifold_224pt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_224pt_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
 section -1 oil_filter&engine.engine_224p
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_oilfilter_4.mesh
@@ -1253,6 +1265,18 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_int
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 manifold.manifold_256pt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_v6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 manifold.manifold_256pt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_v6t_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
 section -1 engine.engine_306p
 nodes2
 en_FL, -0.150, 0.400, -0.030, lc, 31.6
@@ -1351,6 +1375,18 @@ section -1 intake.intake_306pc&engine
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_intake_306pc.mesh
 forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_306pt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_v6t.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 manifold.manifold_306pt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_v6t_s.mesh
+forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
 end_section
 
 section -1 oil_filter&engine&!engine.engine_224p&!engine.engine_214d
@@ -1579,6 +1615,240 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_swa
 forset names fr_B0Ru fr_B0Rd fr_B0Lu fr_B0Ld fr_B1Ru fr_B1Rd fr_B1Lu fr_B1Ld fr_B2Ru fr_B2Rd fr_B2Lu fr_B2Ld fr_B3Ru fr_B3Rd fr_B3Lu fr_B3Ld
 end_section
 
+section -1 air_filter
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_airlid.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_224p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_224p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_224p_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_itb.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_224p_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_itb.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_224pc
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_i4c.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_224pc
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_i4c.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_214d
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_214d
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_214d_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_214d_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_256p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_v6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_256p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_v6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_256p_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_256p_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_256pc
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_256pc
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_306p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_v6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_306p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_v6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_306p_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_306p_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&!turbo&intake.intake_306pc
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 turbo&engine&manifold&intake.intake_306pc
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boost_v6h.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_224pt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_224pt
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_ti4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_224pt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_i4_s.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_224pt_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_ti4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_214dt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_i4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_214dt
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_ti4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_214dt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_i4_s.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_214dt_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_ti4.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_256pt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_v6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_256pt
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_tv6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_256pt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_v6_s.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_256pt_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_tv6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_306pt&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_v6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_306pt
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_tv6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 manifold.manifold_306pt_s&engine
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_ic_v6_s.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 air_filter&engine&manifold.manifold_306pt_s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_air_tv6.mesh
+forset names fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 starter&engine
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_starter.mesh
@@ -1736,6 +2006,12 @@ end_section
 section -1 trans.k_m5
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trans_m5.mesh
+forset names tr_L tr_K tr_T tr_R
+end_section
+
+section -1 trans.k_m6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_trans_m6.mesh
 forset names tr_L tr_K tr_T tr_R
 end_section
 
@@ -4889,6 +5165,80 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_col
 forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
 end_section
 
+section -1 console&!trans.k_m5&!trans.k_m6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_selector_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 console&trans.k_m5
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boot_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 console&trans.k_m6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_boot_cloth.mesh
+forset names cb_F0R cb_F0L cb_F1R cb_F1L cb_M0R cb_M0L cb_M1R cb_M1L cb_R0R cb_R0L cb_R1R cb_R1L fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_A3Ru fr_A3Rd fr_A3Lu fr_A3Ld fr_A4Ru fr_A4Rd fr_A4Lu fr_A4Ld fr_A5Ru fr_A5Rd fr_A5Lu fr_A5Ld
+end_section
+
+section -1 console&trans.k_m5&cab.cab_kumo_sedan
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m6&cab.cab_kumo_sedan
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m5&cab.cab_kumo_coupe
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m6&cab.cab_kumo_coupe
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m5&cab.cab_kumo_wagon
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m6&cab.cab_kumo_wagon
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m5&cab.cab_kumo_ute
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
+section -1 console&trans.k_m6&cab.cab_kumo_ute
+props
+cb_F0R, cb_R0R, cb_F0L, 0.26757, 0.50000, 0.1800, 8, 0, -12, pickup_k_lever_cloth.mesh
+add_animation 7, 0, 0, source: shifterman1, mode: x-rotation
+add_animation 24, 0, 0, source: shifterman2, mode: z-rotation
+end_section
+
 section -1 gauges&dash
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_gauges.mesh
@@ -5123,7 +5473,7 @@ en_FR, en_RR, en_FL, 0.5357, -0.1946, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
 add_animation 648.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
 end_section
 
-section -1 engine.engine_214d&turbo&!trans.k_m5
+section -1 engine.engine_214d&turbo&!trans.k_m5&!trans.k_m6
 engine
 1150, 4500, 372.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
 engoption
@@ -5133,6 +5483,13 @@ end_section
 section -1 engine.engine_214d&turbo&trans.k_m5
 engine
 1150, 4500, 372.0, 3.42, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.26, m, 0, 0, 5.4, 9.0, 420, 820, 0.12, 0.06, 46, 1, 1450
+end_section
+
+section -1 engine.engine_214d&turbo&trans.k_m6
+engine
+1150, 4500, 372.0, 3.42, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
 engoption
 0.26, m, 0, 0, 5.4, 9.0, 420, 820, 0.12, 0.06, 46, 1, 1450
 end_section
@@ -5223,34 +5580,41 @@ soundsources
 en_T, rigit/k214t_off
 end_section
 
-section -1 engine.engine_224p&!trans.k_m5
+section -1 engine.engine_224p&turbo&!trans.k_m5&!trans.k_m6
 engine
-1500, 6200, 197.0, 3.94, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+1500, 6100, 286.0, 3.94, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
 engoption
-0.14, a, 2300, 2.0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+0.15, a, 2450, 2.0, 3.9, 7.0, 400, 750, 0.12, 0.06, 39, 0, 1450
 end_section
 
-section -1 engine.engine_224p&trans.k_m5
+section -1 engine.engine_224p&turbo&trans.k_m5
 engine
-1500, 6200, 197.0, 4.1, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+1500, 6100, 286.0, 4.1, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
 engoption
-0.16, m, 0, 0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+0.17, m, 0, 0, 3.9, 7.0, 400, 750, 0.12, 0.06, 39, 0, 1450
 end_section
 
-section -1 engine.engine_224p
+section -1 engine.engine_224p&turbo&trans.k_m6
+engine
+1500, 6100, 286.0, 4.1, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
+engoption
+0.17, m, 0, 0, 3.9, 7.0, 400, 750, 0.12, 0.06, 39, 0, 1450
+end_section
+
+section -1 engine.engine_224p&turbo
 torquecurve
-0, 0.50
-500, 0.62
-1000, 0.74
-1500, 0.83
-2000, 0.90
-2500, 0.95
-3000, 0.98
+0, 0.38
+500, 0.48
+1000, 0.60
+1500, 0.76
+2000, 0.91
+2500, 0.98
+3000, 1.00
 3500, 1.00
-4000, 1.00
-4500, 0.97
+4000, 0.99
+4500, 0.96
 5000, 0.91
-5500, 0.82
+5500, 0.84
 6000, 0.70
 soundsources
 en_T, rigit/starter_k224
@@ -5258,273 +5622,311 @@ en_T, rigit/k224_turn
 en_T, rigit/k224_mech
 end_section
 
-section -1 engine.engine_224p&intake.intake_224pc
+section -1 engine.engine_224p&turbo&manifold
+engturbo
+3, 0.8, 1, 0.36, 2500
+soundsources
+en_T, rigit/kt_whistle
+en_T, rigit/blowoff
+end_section
+
+section -1 engine.engine_224p&turbo&intake.intake_224pc
 soundsources
 en_T, rigit/blower
 end_section
 
-section -1 engine.engine_224p&intake.intake_224p_s
+section -1 engine.engine_224p&turbo&intake.intake_224p_s
 soundsources
 en_T, rigit/k224_in2
 end_section
 
-section -1 engine.engine_224p&exhaust.k_exhaust_s&manifold
+section -1 engine.engine_224p&turbo&exhaust.k_exhaust_s&manifold
 soundsources
 ex_T, rigit/k224_sport
 end_section
 
-section -1 engine.engine_224p&exhaust.k_exhaust_d&manifold
+section -1 engine.engine_224p&turbo&exhaust.k_exhaust_d&manifold
 soundsources
 ex_T, rigit/k224_dual
 end_section
 
-section -1 engine.engine_224p&exhaust.k_exhaust_x&manifold
+section -1 engine.engine_224p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
 ex_T, rigit/k224_side
 end_section
 
-section -1 engine.engine_224p&exhaust.k_exhaust_x&manifold
+section -1 engine.engine_224p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
 ex_T, rigit/k224_sport
 end_section
 
-section -1 engine.engine_224p&exhaust&manifold
+section -1 engine.engine_224p&turbo&exhaust&manifold
 soundsources
 ex_T, rigit/k224_on
 end_section
 
-section -1 engine.engine_224p&exhaust&manifold
+section -1 engine.engine_224p&turbo&exhaust&manifold
 soundsources
 ex_T, rigit/k224_off
 end_section
 
-section -1 engine.engine_224p&intake
+section -1 engine.engine_224p&turbo&intake
 soundsources
 en_T, rigit/k224_in
 end_section
 
-section -1 engine.engine_224p&!exhaust
+section -1 engine.engine_224p&turbo&!exhaust
 soundsources
 en_T, rigit/k224_open
 end_section
 
-section -1 engine.engine_224p&!exhaust
+section -1 engine.engine_224p&turbo&!exhaust
 soundsources
 en_T, rigit/k224_off
 end_section
 
-section -1 engine.engine_224p&exhaust&!manifold
+section -1 engine.engine_224p&turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k224_open
 end_section
 
-section -1 engine.engine_224p&exhaust&!manifold
+section -1 engine.engine_224p&turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k224_off
 end_section
 
-section -1 engine.engine_256p&!trans.k_m5
+section -1 engine.engine_256p&turbo&!trans.k_m5&!trans.k_m6
 engine
-1480, 6500, 232.0, 3.62, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+1480, 6400, 334.0, 3.62, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
 engoption
-0.16, a, 2350, 1.9, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+0.17, a, 2450, 1.9, 4.7, 8.5, 380, 750, 0.12, 0.06, 45, 0, 1450
 end_section
 
-section -1 engine.engine_256p&trans.k_m5
+section -1 engine.engine_256p&turbo&trans.k_m5
 engine
-1480, 6500, 232.0, 3.94, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+1480, 6400, 334.0, 3.94, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
 engoption
-0.18, m, 0, 0, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+0.19, m, 0, 0, 4.7, 8.5, 380, 750, 0.12, 0.06, 45, 0, 1450
 end_section
 
-section -1 engine.engine_256p
+section -1 engine.engine_256p&turbo&trans.k_m6
+engine
+1480, 6400, 334.0, 3.94, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
+engoption
+0.19, m, 0, 0, 4.7, 8.5, 380, 750, 0.12, 0.06, 45, 0, 1450
+end_section
+
+section -1 engine.engine_256p&turbo
 torquecurve
-0, 0.48
-500, 0.60
-1000, 0.71
-1500, 0.81
-2000, 0.88
-2500, 0.93
-3000, 0.97
-3500, 0.99
-4000, 1.00
-4500, 0.99
-5000, 0.96
-5500, 0.90
-6000, 0.81
-6500, 0.68
+0, 0.38
+500, 0.48
+1000, 0.60
+1500, 0.75
+2000, 0.90
+2500, 0.98
+3000, 1.00
+3500, 1.00
+4000, 0.99
+4500, 0.97
+5000, 0.93
+5500, 0.87
+6000, 0.77
+6500, 0.62
 soundsources
 en_T, rigit/starter_k256
 en_T, rigit/k256_turn
 en_T, rigit/k256_mech
 end_section
 
-section -1 engine.engine_256p&intake.intake_256pc
+section -1 engine.engine_256p&turbo&manifold
+engturbo
+3, 0.85, 1, 0.34, 2450
+soundsources
+en_T, rigit/kt_whistle
+en_T, rigit/blowoff
+end_section
+
+section -1 engine.engine_256p&turbo&intake.intake_256pc
 soundsources
 en_T, rigit/blower
 end_section
 
-section -1 engine.engine_256p&intake.intake_256p_s
+section -1 engine.engine_256p&turbo&intake.intake_256p_s
 soundsources
 en_T, rigit/k256_in2
 end_section
 
-section -1 engine.engine_256p&exhaust.k_exhaust_s&manifold
+section -1 engine.engine_256p&turbo&exhaust.k_exhaust_s&manifold
 soundsources
 ex_T, rigit/k256_sport
 end_section
 
-section -1 engine.engine_256p&exhaust.k_exhaust_d&manifold
+section -1 engine.engine_256p&turbo&exhaust.k_exhaust_d&manifold
 soundsources
 ex_T, rigit/k256_dual
 end_section
 
-section -1 engine.engine_256p&exhaust.k_exhaust_x&manifold
+section -1 engine.engine_256p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
 ex_T, rigit/k256_side
 end_section
 
-section -1 engine.engine_256p&exhaust.k_exhaust_x&manifold
+section -1 engine.engine_256p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
 ex_T, rigit/k256_sport
 end_section
 
-section -1 engine.engine_256p&exhaust&manifold
+section -1 engine.engine_256p&turbo&exhaust&manifold
 soundsources
 ex_T, rigit/k256_on
 end_section
 
-section -1 engine.engine_256p&exhaust&manifold
+section -1 engine.engine_256p&turbo&exhaust&manifold
 soundsources
 ex_T, rigit/k256_off
 end_section
 
-section -1 engine.engine_256p&intake
+section -1 engine.engine_256p&turbo&intake
 soundsources
 en_T, rigit/k256_in
 end_section
 
-section -1 engine.engine_256p&!exhaust
+section -1 engine.engine_256p&turbo&!exhaust
 soundsources
 en_T, rigit/k256_open
 end_section
 
-section -1 engine.engine_256p&!exhaust
+section -1 engine.engine_256p&turbo&!exhaust
 soundsources
 en_T, rigit/k256_off
 end_section
 
-section -1 engine.engine_256p&exhaust&!manifold
+section -1 engine.engine_256p&turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k256_open
 end_section
 
-section -1 engine.engine_256p&exhaust&!manifold
+section -1 engine.engine_256p&turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k256_off
 end_section
 
-section -1 engine.engine_306p&!trans.k_m5
+section -1 engine.engine_306p&turbo&!trans.k_m5&!trans.k_m6
 engine
-1420, 6300, 290.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+1420, 6200, 412.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
 engoption
-0.18, a, 2250, 1.9, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+0.19, a, 2350, 1.9, 4.7, 9.0, 380, 750, 0.12, 0.06, 51, 0, 1450
 end_section
 
-section -1 engine.engine_306p&trans.k_m5
+section -1 engine.engine_306p&turbo&trans.k_m5
 engine
-1420, 6300, 290.0, 3.62, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+1420, 6200, 412.0, 3.62, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
 engoption
-0.20, m, 0, 0, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+0.21, m, 0, 0, 4.7, 9.0, 380, 750, 0.12, 0.06, 51, 0, 1450
 end_section
 
-section -1 engine.engine_306p
+section -1 engine.engine_306p&turbo&trans.k_m6
+engine
+1420, 6200, 412.0, 3.62, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
+engoption
+0.21, m, 0, 0, 4.7, 9.0, 380, 750, 0.12, 0.06, 51, 0, 1450
+end_section
+
+section -1 engine.engine_306p&turbo
 torquecurve
-0, 0.52
-500, 0.65
-1000, 0.77
-1500, 0.86
-2000, 0.92
-2500, 0.97
+0, 0.42
+500, 0.53
+1000, 0.66
+1500, 0.81
+2000, 0.94
+2500, 1.00
 3000, 1.00
-3500, 1.00
-4000, 0.99
-4500, 0.96
-5000, 0.91
-5500, 0.83
-6000, 0.71
+3500, 0.99
+4000, 0.97
+4500, 0.93
+5000, 0.87
+5500, 0.79
+6000, 0.66
 soundsources
 en_T, rigit/starter_k306
 en_T, rigit/k306_turn
 en_T, rigit/k306_mech
 end_section
 
-section -1 engine.engine_306p&intake.intake_306pc
+section -1 engine.engine_306p&turbo&manifold
+engturbo
+3, 0.9, 1, 0.33, 2350
+soundsources
+en_T, rigit/kt_whistle
+en_T, rigit/blowoff
+end_section
+
+section -1 engine.engine_306p&turbo&intake.intake_306pc
 soundsources
 en_T, rigit/blower
 end_section
 
-section -1 engine.engine_306p&intake.intake_306p_s
+section -1 engine.engine_306p&turbo&intake.intake_306p_s
 soundsources
 en_T, rigit/k306_in2
 end_section
 
-section -1 engine.engine_306p&exhaust.k_exhaust_s&manifold
+section -1 engine.engine_306p&turbo&exhaust.k_exhaust_s&manifold
 soundsources
 ex_T, rigit/k306_sport
 end_section
 
-section -1 engine.engine_306p&exhaust.k_exhaust_d&manifold
+section -1 engine.engine_306p&turbo&exhaust.k_exhaust_d&manifold
 soundsources
 ex_T, rigit/k306_dual
 end_section
 
-section -1 engine.engine_306p&exhaust.k_exhaust_x&manifold
+section -1 engine.engine_306p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
 ex_T, rigit/k306_side
 end_section
 
-section -1 engine.engine_306p&exhaust.k_exhaust_x&manifold
+section -1 engine.engine_306p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
 ex_T, rigit/k306_sport
 end_section
 
-section -1 engine.engine_306p&exhaust&manifold
+section -1 engine.engine_306p&turbo&exhaust&manifold
 soundsources
 ex_T, rigit/k306_on
 end_section
 
-section -1 engine.engine_306p&exhaust&manifold
+section -1 engine.engine_306p&turbo&exhaust&manifold
 soundsources
 ex_T, rigit/k306_off
 end_section
 
-section -1 engine.engine_306p&intake
+section -1 engine.engine_306p&turbo&intake
 soundsources
 en_T, rigit/k306_in
 end_section
 
-section -1 engine.engine_306p&!exhaust
+section -1 engine.engine_306p&turbo&!exhaust
 soundsources
 en_T, rigit/k306_open
 end_section
 
-section -1 engine.engine_306p&!exhaust
+section -1 engine.engine_306p&turbo&!exhaust
 soundsources
 en_T, rigit/k306_off
 end_section
 
-section -1 engine.engine_306p&exhaust&!manifold
+section -1 engine.engine_306p&turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k306_open
 end_section
 
-section -1 engine.engine_306p&exhaust&!manifold
+section -1 engine.engine_306p&turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k306_off
 end_section
 
-section -1 engine.engine_214d&!turbo&!trans.k_m5
+section -1 engine.engine_214d&!turbo&!trans.k_m5&!trans.k_m6
 engine
 1150, 4600, 214.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
 engoption
@@ -5534,6 +5936,13 @@ end_section
 section -1 engine.engine_214d&!turbo&trans.k_m5
 engine
 1150, 4600, 214.0, 3.42, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.24, m, 0, 0, 5.0, 8.0, 420, 820, 0.12, 0.06, 42, 1, 1450
+end_section
+
+section -1 engine.engine_214d&!turbo&trans.k_m6
+engine
+1150, 4600, 214.0, 3.42, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
 engoption
 0.24, m, 0, 0, 5.0, 8.0, 420, 820, 0.12, 0.06, 42, 1, 1450
 end_section
@@ -5615,6 +6024,328 @@ end_section
 section -1 engine.engine_214d&!turbo&exhaust&!manifold
 soundsources
 en_T, rigit/k214_off
+end_section
+
+section -1 engine.engine_224p&!turbo&!trans.k_m5&!trans.k_m6
+engine
+1500, 6200, 197.0, 3.94, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.14, a, 2300, 2.0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+end_section
+
+section -1 engine.engine_224p&!turbo&trans.k_m5
+engine
+1500, 6200, 197.0, 4.1, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.16, m, 0, 0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+end_section
+
+section -1 engine.engine_224p&!turbo&trans.k_m6
+engine
+1500, 6200, 197.0, 4.1, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
+engoption
+0.16, m, 0, 0, 3.9, 7.0, 400, 750, 0.12, 0.06, 38, 0, 1450
+end_section
+
+section -1 engine.engine_224p&!turbo
+torquecurve
+0, 0.50
+500, 0.62
+1000, 0.74
+1500, 0.83
+2000, 0.90
+2500, 0.95
+3000, 0.98
+3500, 1.00
+4000, 1.00
+4500, 0.97
+5000, 0.91
+5500, 0.82
+6000, 0.70
+soundsources
+en_T, rigit/starter_k224
+en_T, rigit/k224_turn
+en_T, rigit/k224_mech
+end_section
+
+section -1 engine.engine_224p&!turbo&intake.intake_224pc
+soundsources
+en_T, rigit/blower
+end_section
+
+section -1 engine.engine_224p&!turbo&intake.intake_224p_s
+soundsources
+en_T, rigit/k224_in2
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust.k_exhaust_s&manifold
+soundsources
+ex_T, rigit/k224_sport
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust.k_exhaust_d&manifold
+soundsources
+ex_T, rigit/k224_dual
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust.k_exhaust_x&manifold
+soundsources
+ex_T, rigit/k224_side
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust.k_exhaust_x&manifold
+soundsources
+ex_T, rigit/k224_sport
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust&manifold
+soundsources
+ex_T, rigit/k224_on
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust&manifold
+soundsources
+ex_T, rigit/k224_off
+end_section
+
+section -1 engine.engine_224p&!turbo&intake
+soundsources
+en_T, rigit/k224_in
+end_section
+
+section -1 engine.engine_224p&!turbo&!exhaust
+soundsources
+en_T, rigit/k224_open
+end_section
+
+section -1 engine.engine_224p&!turbo&!exhaust
+soundsources
+en_T, rigit/k224_off
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust&!manifold
+soundsources
+en_T, rigit/k224_open
+end_section
+
+section -1 engine.engine_224p&!turbo&exhaust&!manifold
+soundsources
+en_T, rigit/k224_off
+end_section
+
+section -1 engine.engine_256p&!turbo&!trans.k_m5&!trans.k_m6
+engine
+1480, 6500, 232.0, 3.62, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.16, a, 2350, 1.9, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+end_section
+
+section -1 engine.engine_256p&!turbo&trans.k_m5
+engine
+1480, 6500, 232.0, 3.94, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.18, m, 0, 0, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+end_section
+
+section -1 engine.engine_256p&!turbo&trans.k_m6
+engine
+1480, 6500, 232.0, 3.94, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
+engoption
+0.18, m, 0, 0, 4.7, 8.5, 380, 750, 0.12, 0.06, 44, 0, 1450
+end_section
+
+section -1 engine.engine_256p&!turbo
+torquecurve
+0, 0.48
+500, 0.60
+1000, 0.71
+1500, 0.81
+2000, 0.88
+2500, 0.93
+3000, 0.97
+3500, 0.99
+4000, 1.00
+4500, 0.99
+5000, 0.96
+5500, 0.90
+6000, 0.81
+6500, 0.68
+soundsources
+en_T, rigit/starter_k256
+en_T, rigit/k256_turn
+en_T, rigit/k256_mech
+end_section
+
+section -1 engine.engine_256p&!turbo&intake.intake_256pc
+soundsources
+en_T, rigit/blower
+end_section
+
+section -1 engine.engine_256p&!turbo&intake.intake_256p_s
+soundsources
+en_T, rigit/k256_in2
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust.k_exhaust_s&manifold
+soundsources
+ex_T, rigit/k256_sport
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust.k_exhaust_d&manifold
+soundsources
+ex_T, rigit/k256_dual
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust.k_exhaust_x&manifold
+soundsources
+ex_T, rigit/k256_side
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust.k_exhaust_x&manifold
+soundsources
+ex_T, rigit/k256_sport
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust&manifold
+soundsources
+ex_T, rigit/k256_on
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust&manifold
+soundsources
+ex_T, rigit/k256_off
+end_section
+
+section -1 engine.engine_256p&!turbo&intake
+soundsources
+en_T, rigit/k256_in
+end_section
+
+section -1 engine.engine_256p&!turbo&!exhaust
+soundsources
+en_T, rigit/k256_open
+end_section
+
+section -1 engine.engine_256p&!turbo&!exhaust
+soundsources
+en_T, rigit/k256_off
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust&!manifold
+soundsources
+en_T, rigit/k256_open
+end_section
+
+section -1 engine.engine_256p&!turbo&exhaust&!manifold
+soundsources
+en_T, rigit/k256_off
+end_section
+
+section -1 engine.engine_306p&!turbo&!trans.k_m5&!trans.k_m6
+engine
+1420, 6300, 290.0, 3.42, 2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0
+engoption
+0.18, a, 2250, 1.9, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+end_section
+
+section -1 engine.engine_306p&!turbo&trans.k_m5
+engine
+1420, 6300, 290.0, 3.62, 3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0
+engoption
+0.20, m, 0, 0, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+end_section
+
+section -1 engine.engine_306p&!turbo&trans.k_m6
+engine
+1420, 6300, 290.0, 3.62, 3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0
+engoption
+0.20, m, 0, 0, 4.7, 9.0, 380, 750, 0.12, 0.06, 50, 0, 1450
+end_section
+
+section -1 engine.engine_306p&!turbo
+torquecurve
+0, 0.52
+500, 0.65
+1000, 0.77
+1500, 0.86
+2000, 0.92
+2500, 0.97
+3000, 1.00
+3500, 1.00
+4000, 0.99
+4500, 0.96
+5000, 0.91
+5500, 0.83
+6000, 0.71
+soundsources
+en_T, rigit/starter_k306
+en_T, rigit/k306_turn
+en_T, rigit/k306_mech
+end_section
+
+section -1 engine.engine_306p&!turbo&intake.intake_306pc
+soundsources
+en_T, rigit/blower
+end_section
+
+section -1 engine.engine_306p&!turbo&intake.intake_306p_s
+soundsources
+en_T, rigit/k306_in2
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust.k_exhaust_s&manifold
+soundsources
+ex_T, rigit/k306_sport
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust.k_exhaust_d&manifold
+soundsources
+ex_T, rigit/k306_dual
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust.k_exhaust_x&manifold
+soundsources
+ex_T, rigit/k306_side
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust.k_exhaust_x&manifold
+soundsources
+ex_T, rigit/k306_sport
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust&manifold
+soundsources
+ex_T, rigit/k306_on
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust&manifold
+soundsources
+ex_T, rigit/k306_off
+end_section
+
+section -1 engine.engine_306p&!turbo&intake
+soundsources
+en_T, rigit/k306_in
+end_section
+
+section -1 engine.engine_306p&!turbo&!exhaust
+soundsources
+en_T, rigit/k306_open
+end_section
+
+section -1 engine.engine_306p&!turbo&!exhaust
+soundsources
+en_T, rigit/k306_off
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust&!manifold
+soundsources
+en_T, rigit/k306_open
+end_section
+
+section -1 engine.engine_306p&!turbo&exhaust&!manifold
+soundsources
+en_T, rigit/k306_off
 end_section
 
 section -1 !engine

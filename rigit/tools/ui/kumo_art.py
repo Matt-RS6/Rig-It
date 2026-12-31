@@ -22,7 +22,7 @@ if 'layers' not in sys.argv:
     cv2.imwrite(os.path.join(UI, 'rigit_ui_parts_k.png'), A); bpy.data.objects.remove(g)
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = {f'{b}_{p}': [f'{b}_{p}'] for b in KU.BODIES for p in ('shell', 'door_FL', 'trunk')}; names.update({f'{b}_door_RL': [f'{b}_door_RL'] for b in ('sedan', 'wagon')})
-names.update({n: [n] for n in ('hood', 'nose', 'fender_L', 'bumper_front', 'bumper_rear', 'bumper_rear_sport', 'mirror_L', 'radiator', 'battery', 'starter', 'exhaust', 'sway_f', 'sway_r', 'fuel_tank', 'trans_a4', 'trans_m5', 'rack', 'cv_L', 'brake_FL', 'brake_RL', *[f'{p}_{e}' for p in ('engine', 'head', 'intake', 'manifold') for e in KU.ENGINES])})
+names.update({n: [n] for n in ('hood', 'nose', 'fender_L', 'bumper_front', 'bumper_rear', 'bumper_rear_sport', 'mirror_L', 'radiator', 'battery', 'starter', 'exhaust', 'sway_f', 'sway_r', 'fuel_tank', 'trans_a4', 'trans_m5', 'trans_m6', 'rack', 'cv_L', 'brake_FL', 'brake_RL', *[f'{p}_{e}' for p in ('engine', 'head', 'intake', 'manifold') for e in KU.ENGINES])})
 names.update(hub=['arm_L', 'knuckle_L'], coil=['strut_L'], rhub=['links_L', 'rhub_L'], rstrut=['rstrut_L'], seat=['seat_FL_cloth'], seat_rear=['seat_rear_cloth'], dash=['dash_cloth'], console=['console_cloth'], steering_column=['column_cloth'], subframe=['subframe', 'subframe_rear'], wheel_k=None, wheel_ka=None)
 tiles = []
 for n, ms in names.items():

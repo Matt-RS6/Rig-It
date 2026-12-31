@@ -1004,6 +1004,78 @@ material rigit_lamp_pool
       fog_override true none
       texture_unit
       {
+        texture rigit_lamp_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass glow1
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_lamp_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass glow2
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_lamp_spot.png
+        tex_address_mode clamp
+      }
+    }
+    pass glow3
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_lampglow.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+
+material rigit_gas_pool
+{
+  receive_shadows off
+  technique
+  {
+    pass glow0
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend dest_colour one
+      depth_write off
+      depth_bias 6 3
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
         texture rigit_spot.png
         tex_address_mode clamp
       }
@@ -1052,7 +1124,30 @@ material rigit_lamp_pool
       fog_override true none
       texture_unit
       {
-        texture rigit_lampglow.png
+        texture rigit_gasglow.png
+        tex_address_mode clamp
+      }
+    }
+  }
+}
+
+material rigit_lamp_halo
+{
+  receive_shadows off
+  technique
+  {
+    pass glow0
+    {
+      ambient 0 0 0
+      diffuse 0 0 0
+      emissive 0 0 0
+      scene_blend add
+      depth_write off
+      cull_hardware none
+      fog_override true none
+      texture_unit
+      {
+        texture rigit_lamp_halo.png
         tex_address_mode clamp
       }
     }

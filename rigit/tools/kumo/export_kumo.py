@@ -71,6 +71,7 @@ def main(body_name):
         cabin.build(t)
         for p, obs in P.items():
             if p.startswith(OWN): out(f'{body_name}_{p}_{t}', obs) if p[:5] == 'panel' or t == 'cloth' else None
+            elif p in ('selector', 'boot', 'lever') and t != 'cloth': continue
             elif body_name == 'sedan': out(f'{p}_{t}', obs, wheel if p == 'steering_wheel' else None)
         P.clear()
     if body_name == 'sedan': X.write(os.path.join(OUT, 'dashboard_k.mesh'), {'kpal': [{(0.,0.,0., 0.,1.,0., .06,.06): 0, (.0005,0.,0., 0.,1.,0., .06,.06): 1, (0.,0.,.0005, 0.,1.,0., .06,.06): 2}, [[0,1,2]]]})            # the engine wants a dashboard to hang the wheel on; ours is a part

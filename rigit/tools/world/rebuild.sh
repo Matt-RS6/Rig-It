@@ -8,4 +8,5 @@ if [ $T -ge 4 ]; then at city; cp height_before_city.npy height_roads.npy; pytho
 if [ $T -ge 3 ]; then at late; python3 finish5.py late; python3 tunnels.py; python3 late5.py; fi
 if [ $T -ge 2 ]; then at street; rm -f out/rigit_bld_* out/rigit_det_* out/rigit_glow_* out/rigit_gas_lot_*; python3 names.py; python3 street5.py; fi; python3 venues.py build; python3 traffic.py; python3 paint.py
 at ground; mkdir -p /tmp/ui5; python3 forests.py; python3 textures.py; python3 places.py; python3 preview.py; python3 mapdata.py /tmp/ui5; python3 map_names.py /tmp/ui5; python3 pack.py
+python3 halos.py                      # the shine around the street lamps, and where they hang
 cp rigit_street_names.as rigit_sites.as rigit_places.as rigit_lots.as rigit_venues.as $S/rigit/scripts/; cp /tmp/ui5/* $S/rigit/ui/; python3 $S/rigit/tools/world/livery_site.py; python3 $S/rigit/tools/build_livery.py $S/rigit/content/world; at done

@@ -95,8 +95,9 @@ def materials(out):
         sign(os.path.join(out, f'rigit_sign_{n}.png'), t, bg, fg)
         M.append(f'material rigit_sign_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient 1 1 1\n      diffuse 1 1 1\n      emissive 0.15 0.15 0.15\n      texture_unit\n      {{\n        texture rigit_sign_{n}.png\n      }}\n    }}\n  }}\n}}\n')
     P = 'pass%s\n    {\n      ambient 0 0 0\n      diffuse 0 0 0\n      emissive %s\n      scene_blend dest_colour one\n      depth_write off\n      depth_bias 6 3\n      cull_hardware none\n      fog_override true none\n      texture_unit\n      {\n        texture %s\n        tex_address_mode clamp\n      }\n    }\n'
-    for n, tex, em in (('beam', 'rigit_beam.png', 'vertexcolour'), ('spot', 'rigit_spot.png', 'vertexcolour'), ('lamp_pool', 'rigit_spot.png', '0 0 0')):
-        M.append(f'material rigit_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n' + (('    '+P % ('', em, tex.replace('.png', '_low.png'))).replace('dest_colour one', 'add') if em[0] == 'v' else '') + ''.join('    '+P % ('' if em[0] == 'v' else ' glow%d' % i, em, tex) for i in range(3)) + ('    '+(P % (' glow3', em, 'rigit_lampglow.png')).replace('dest_colour one', 'add') if n == 'lamp_pool' else '') + '  }\n}\n')
+    for n, tex, em in (('beam', 'rigit_beam.png', 'vertexcolour'), ('spot', 'rigit_spot.png', 'vertexcolour'), ('lamp_pool', 'rigit_lamp_spot.png', '0 0 0'), ('gas_pool', 'rigit_spot.png', '0 0 0')):               # street lamps are sodium: orange. Under a gas station's roof it is white
+        M.append(f'material rigit_{n}\n{{\n  receive_shadows off\n  technique\n  {{\n' + (('    '+P % ('', em, tex.replace('.png', '_low.png'))).replace('dest_colour one', 'add') if em[0] == 'v' else '') + ''.join('    '+P % ('' if em[0] == 'v' else ' glow%d' % i, em, tex) for i in range(3)) + ('    '+(P % (' glow3', em, 'rigit_lampglow.png' if n == 'lamp_pool' else 'rigit_gasglow.png')).replace('dest_colour one', 'add') if n[-5:] == '_pool' else '') + '  }\n}\n')
+    M.append('material rigit_lamp_halo\n{\n  receive_shadows off\n  technique\n  {\n    '+(P % (' glow0', '0 0 0', 'rigit_lamp_halo.png')).replace('dest_colour one', 'add').replace('      depth_bias 6 3\n', '')+'  }\n}\n')           # the shine around the lamp itself, see world/halos.py
     pools(out)
     M.append('material rigit_marker\n{\n  technique\n  {\n    pass\n    {\n      lighting off\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n      texture_unit\n      {\n        colour_op_ex source1 src_manual src_current 1.0 0.80 0.25\n        alpha_op_ex source1 src_manual src_current 0.35\n      }\n    }\n  }\n}\n')
     M.append('material rigit_marker_way\n{\n  technique\n  {\n    pass\n    {\n      lighting off\n      scene_blend alpha_blend\n      depth_write off\n      cull_hardware none\n      texture_unit\n      {\n        colour_op_ex source1 src_manual src_current 0.25 0.55 1.0\n        alpha_op_ex source1 src_manual src_current 0.35\n      }\n    }\n  }\n}\n')
@@ -111,7 +112,9 @@ def pools(out):
     r = np.sqrt(sx**2+((y-0.5)*2)**2); b = np.clip(1-r, 0, 1); b = b*b*(3-2*b)
     for n, k in (('beam', a), ('spot', b)):
         k = np.clip(k, 0, 1); Image.fromarray((np.dstack([k, k*0.96, k*0.86])*255).astype('uint8')).save(os.path.join(out, f'rigit_{n}.png'))
-    b = np.clip(1-r, 0, 1)**1.6; Image.fromarray((np.dstack([b*.40, b*.30, b*.17])*255).astype('uint8')).save(os.path.join(out, 'rigit_lampglow.png'))
+    save = lambda n, *c: Image.fromarray((np.clip(np.dstack(c), 0, 1)*255).astype('uint8')).save(os.path.join(out, n+'.png')); save('rigit_lamp_spot', b, b*.60, b*.17)
+    b = np.clip(1-r, 0, 1)**1.6; save('rigit_gasglow', b*.40, b*.30, b*.17); save('rigit_lampglow', b*.46, b*.225, b*.045)
+    q = np.clip(1-r, 0, 1); w = np.exp(-(r/.085)**2); g = .50*q**2.6+.55*np.exp(-(r/.20)**2)*q; save('rigit_lamp_halo', w+g, w*.86+g*.50, w*.52+g*.10)
 
 def compressor(m, C, IN, x, z):
     """1.5 m long, 0.6 deep, its back against a wall at z"""

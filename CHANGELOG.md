@@ -4,7 +4,12 @@
 - **Sway bars for the Kumo,** front and rear, each in three thicknesses. Every Kumo has the factory ones now, also the ones you already own. Two thick ones cut the lean in corners by about a third. A thick one in front makes it push wide, a thick one in the back makes the tail step out. They're at Hollis Chassis, and bolt on from below
 - **Three louder exhausts for the Kumo:** sport, dual with a tip on each side, and a straight pipe without a muffler. They add 5 to 9 horsepower on the V6 cars. They're at Torque Barn
 
+- **Turbo kits for every Kumo engine,** a street one and a big one, with an intercooler behind the bumper. The street kit is worth about 40 percent more power, for 185 to 265 horsepower on the gasoline engines. It takes a moment to spool, whistles, and lets off with a whoosh when your foot comes up. They're at Torque Barn
+- **A 6-speed manual for the Kumo,** also at Torque Barn. With a manual there's a real gear lever between the seats now, and it moves
+- **Street lights burn sodium:** warm orange on the ground, a glow around the lamp, and the light falls on vehicles and people under it, too
+
 ### Changed
+- **The Kumo's air filter sits in a box at the front left of the engine bay,** with a duct from there to the intake manifold. That's where you change it now. It used to hide back at the firewall
 - The coupe's twin exhaust tips belong to its exhaust instead of its bumper, so they go when you fit another one
 - Both players need this version to play together
 

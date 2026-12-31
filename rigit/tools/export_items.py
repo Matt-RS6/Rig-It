@@ -404,7 +404,7 @@ def kumo_tables():
             if i == 'steering_wheel': lo, hi = (.90, .675, .165), (1.09, 1.015, .555)
             elif i[:6] == 'wheel_': c = (0. if i[6] == 'F' else 2.67, .317, .755*(1 if i[-1] == 'L' else -1)); lo, hi = tuple(a-d for a, d in zip(c, (.317, .317, .10))), tuple(a+d for a, d in zip(c, (.317, .317, .10)))
             elif i[:5] == 'sway_': lo, hi = ((.32,.34,-.48), (.42,.43,.48)) if i[5] == 'F' else ((2.86,.27,-.50), (2.95,.35,.50))           # the bar itself, not its arms
-            elif i == 'air_filter': lo, hi = (.14, .80, -.44), (.34, .90, -.24)
+            elif i == 'air_filter': lo, hi = (-.506, .672, .039), (-.264, .752, .251)                     # the air box, in front on the left
             elif i == 'wipers': lo, hi = (.32, .97, -.54), (.58, 1.05, .60)               # they lie along the foot of the windshield
             elif n: lo, hi = bounds(kumo(n))
             else: lo, hi = (0., 0., 0.), (0., 0., 0.)

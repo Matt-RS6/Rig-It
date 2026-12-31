@@ -1,11 +1,12 @@
 // Rig It: lamps and their switches, the flashlight, and what lights up by itself after dark. Included by rigit_game.as.
+#include "rigit_lamp_defs.as"      // where the street lamps hang (generated)
 
 bool shopLight = true, yardLight = false, torchOn = false, fWas = false, qSwitch = false;
 int lampA = -1, lampB = -1, lampYard = -1, torch = -1; float flicker = 0.f, shopK = -1.f, yardK = -1.f; int nightWas = -1;
 const array<string> GI = {"wall", "trim", "roof", "floor", "wood", "dark", "yellow", "red", "steel", "asphalt", "green", "blue", "white", "skin", "siding", "oldwall", "oldfloor", "oldroof"};
 const array<string> SIGNS = {"garage", "shop", "depot", "jobs", "parts", "paint", "supply", "outfit", "flats"};
 vector3 switchPos() { return garagePoint(8.4f, 3.68f); }
-void resetLights() { domeLamp = -1; @domeLens = null; domeK = 0.f; lampA = lampB = lampYard = torch = -1; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
+void resetLights() { domeLamp = -1; @domeLens = null; domeK = 0.f; lampA = lampB = lampYard = torch = lampRoad = -1; roadOn = false; roadAge = 0.f; shopK = yardK = -1.f; nightWas = -1; torchOn = false; flicker = 0.f; }
 
 // ---- the light on the headliner: OFF, DOOR (while one is open) or AUTO (also for a while after you got in, and when you turn the engine off)
 const array<string> DOME = {"OFF", "DOOR", "AUTO"}; int domeMode = 2, domeLamp = -1; float domeK = 0.f, domeStay = 0.f; bool domeRan = false, domeSat = false; Ogre::SceneNode@ domeLens = null;
@@ -70,7 +71,7 @@ void lightsFrame(float dt)
         vector3 ahead = t.getOrientation() * vector3(0, 0, -1); game.lightPool("beam" + n, "rigit_beam", t.getPosition() + ahead * 2.2f, ahead, 0.6f, 60.f, 3.4f, 30.f, dark * 0.85f); beams[n] = true; n++;
     }
     for (uint i = 0; i < beams.length(); i++) if (!beams[i]) game.lightPool("beam" + i, "rigit_beam", pos, fwd, 0, 1, 1, 1, 0.f);
-    trafficBeams(dark);
+    trafficBeams(dark); roadLamp(dark, dt);
     if (torchOn) { vector3 d = game.getCameraDirection(); game.aimLamp(torch, pos + vector3(0, 1.35f, 0) + fwd * 0.35f, d); }
 }
 /// The four nearest cars of the traffic throw light on the road as well
@@ -96,6 +97,29 @@ void trafficBeams(float dark)
 float glowAge = 0.f; array<bool> beams(6); float lampTint = -1.f;
 vector3 gx() { vector3 d = garagePoint(1, 0) - garagePoint(0, 0); d.y = 0; return d; }
 /// 0 by day, 1 at night, in between at dawn and dusk
+/// The street lamps burn sodium, warm and orange. The pools on the ground are in the map; the nearest lamp lights what stands or drives under it, too
+int lampRoad = -1; bool roadOn = false; float roadAge = 0.f; array<int> lampRow; const float LAMP_TILE = 512.f; const int LAMP_WIDE = 128;
+void sortLamps()        // which ones are on which tile, so that nobody has to look through fifteen thousand
+{
+    uint n = LAMP_AT.length() / 3; lampRow.resize(LAMP_WIDE * LAMP_WIDE + 1); for (uint i = 0; i < lampRow.length(); i++) lampRow[i] = 0; lampNo.resize(n);
+    for (uint i = 0; i < n; i++) lampRow[lampTile(LAMP_AT[i*3] * 0.1f, LAMP_AT[i*3+2] * 0.1f) + 1]++; for (uint i = 1; i < lampRow.length(); i++) lampRow[i] += lampRow[i-1];
+    array<int> at = lampRow; for (uint i = 0; i < n; i++) { int k = lampTile(LAMP_AT[i*3] * 0.1f, LAMP_AT[i*3+2] * 0.1f); lampNo[at[k]] = i; at[k]++; }
+}
+array<int> lampNo;
+int lampTile(float x, float z) { int a = int(x / LAMP_TILE), b = int(z / LAMP_TILE); a = a < 0 ? 0 : a > LAMP_WIDE - 1 ? LAMP_WIDE - 1 : a; b = b < 0 ? 0 : b > LAMP_WIDE - 1 ? LAMP_WIDE - 1 : b; return a * LAMP_WIDE + b; }
+void roadLamp(float dark, float dt)
+{
+    if (dark < 0.03f) { if (roadOn) { roadOn = false; game.setLamp(lampRoad, false); } return; }
+    roadAge -= dt; if (roadAge > 0.f) return; roadAge = 0.1f; if (lampRow.length() == 0) sortLamps();
+    vector3 p = @me != null ? me.getPosition() : pos; float best = 24.f; vector3 at; int last = -1;
+    for (int c = 0; c < 4; c++)
+    {
+        int k = lampTile(p.x + (c < 2 ? -24.f : 24.f), p.z + (c % 2 == 0 ? -24.f : 24.f)); if (k == last) continue; last = k;
+        for (int i = lampRow[k]; i < lampRow[k+1]; i++) { int j = lampNo[i] * 3; vector3 q(LAMP_AT[j] * 0.1f, LAMP_AT[j+1] * 0.1f, LAMP_AT[j+2] * 0.1f); float d = flat(p, q); if (d < best && abs(q.y - p.y) < 14.f) { best = d; at = q; } }
+    }
+    bool on_ = best < 23.9f; if (on_ != roadOn) { roadOn = on_; if (lampRoad >= 0) game.setLamp(lampRoad, on_); } if (!on_) return;
+    if (lampRoad < 0) lampRoad = game.addLamp(at, color(1, 1, 1, 1), 15.f); game.aimLamp(lampRoad, at, vector3(0, 0, 0)); game.tintLamp(lampRoad, color(1.05f * dark, 0.58f * dark, 0.17f * dark, 1));
+}
 float darkness() { float h = game.getHour(); return clamp(h < 12.f ? (5.6f - h) / 1.8f : (h - 18.8f) / 1.8f, 0.f, 1.f); }
 void toggleTorch() { torchOn = !torchOn; game.setLamp(torch, torchOn); play("switch", pos + vector3(0, 1.2f, 0), 0.6f); }
 void nightTown(bool on)
@@ -103,8 +127,8 @@ void nightTown(bool on)
     for (uint i = 0; i < NIGHT_MATS.length() && i < NIGHT_GLOW.length(); i++) game.glowMaterial(NIGHT_MATS[i], on ? NIGHT_GLOW[i] : 0.f);
 }
 // the towns' windows, shop signs, street lamps and the light they throw on the ground
-const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_b_roads", "rigit_b_guide", "rigit_b_names", "rigit_lamp_pool", "rigit_car_rest", "rigit_b_v"};
-const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f, 1.f, 0.95f, 0.9f, 1.f, 0.95f};
+const array<string> NIGHT_MATS = {"rigit_b_wbrick", "rigit_b_wtan", "rigit_b_wstone", "rigit_b_wconc", "rigit_b_wglass", "rigit_b_parts", "rigit_b_signs", "rigit_b_roads", "rigit_b_guide", "rigit_b_names", "rigit_lamp_pool", "rigit_gas_pool", "rigit_lamp_halo", "rigit_car_rest", "rigit_b_v"};
+const array<float> NIGHT_GLOW = {0.8f, 0.8f, 0.8f, 0.8f, 0.7f, 0.85f, 0.9f, 0.9f, 1.f, 0.95f, 0.9f, 0.9f, 0.8f, 1.f, 0.95f};
 /// The two switches beside the garage door
 void offerSwitches()
 {

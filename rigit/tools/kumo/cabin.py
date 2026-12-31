@@ -96,7 +96,10 @@ def console():
     if KIND == 'bench': return
     s = Soup(); P = [(1.00,.555), (1.10,.485), (1.22,.455), (1.40,.440), (1.44,.450), (1.47,.560), (1.80,.560), (1.86,.52), (1.88,.40)]
     grid(s, [[(x, y*k, z-(0 if k < 1 else .012)) for x, z in P] for y, k in ((-.105, 1), (-.105, .88), (.105, .88), (.105, 1))], TR); [grid(s, [[(x, y, z-.012) for x, z in P], [(x, y*1.06, .262) for x, z in P]], TR) for y in (-.105, .105)]; s.to('console', solid=.004, face_dir=(0,0,1), smooth=True)
-    s = Soup(); s.box((1.12, -.052, .440), (1.33, .052, .466), TD); wood(s) if KIND == 'leather' else None; s.beam((1.145, .0, .475), (1.31, .0, .458), .012, .006, m=BK); a = V((1.20, 0, .465)); b = V((1.215, 0, .565)); s.tube([a, b], .006, 8, CH); s.tube([b-V((0,0,.004)), b+V((0,0,.012)), b+V((-.004,0,.040)), b+V((-.006,0,.050))], [.015,.022,.024,.012], 12, TD)       # the selector
+    s = Soup(); s.box((1.12, -.052, .440), (1.33, .052, .466), TD); wood(s) if KIND == 'leather' else None; s.to('console', smooth=True); s = Soup(); s.beam((1.145, .0, .475), (1.31, .0, .458), .012, .006, m=BK); a = V((1.20, 0, .465)); b = V((1.215, 0, .565)); s.tube([a, b], .006, 8, CH); s.tube([b-V((0,0,.004)), b+V((0,0,.012)), b+V((-.004,0,.040)), b+V((-.006,0,.050))], [.015,.022,.024,.012], 12, TD); s.to('selector', smooth=True)       # the selector
+    s = Soup(); s.box((1.155,-.046,.462), (1.265,.046,.472), BK); s.tube([(1.205,0,.468), (1.206,0,.486), (1.208,0,.504), (1.211,0,.524), (1.213,0,.538)], [.042,.036,.026,.014,.009], 14, "rubber"); s.to('boot', smooth=True)
+    s = Soup(); s.tube([(0,0,0), (.012,0,.125)], .0055, 10, CH); s.tube([(.011,0,.112), (.0115,0,.120), (.013,0,.134), (.0145,0,.150), (.015,0,.158)], [.009,.017,.0225,.018,.008], 14, BK); s.tube([(.0148,0,.1565), (.0151,0,.1592)], .010, 12, CH); s.to('lever', smooth=True)       # turns around its own foot, see build_kumo.py
+    s = Soup()
     for y in (-.046, .046): s.tube([(1.385, y, .43), (1.385, y, .452)], .038, 16, BK); s.tube([(1.385, y, .4525), (1.385, y, .453)], .034, 16, DI)
     rbox(s, (1.655, 0, .578), (.175, .088, .024), CD, axis=0); s.tube([(1.50, -.075, .50), (1.34, -.082, .56)], [.012, .013], 10, TD); s.to('console', smooth=True)
 
@@ -164,4 +167,4 @@ def build(kind='cloth'):
     if kind == 'bench': bench()
     else: [seat(p, y) for p, y in (('seat_FL', YD_), ('seat_FR', -YD_))]
     if B.BODY != 'ute': rear_seat()
-    ceiling(); [panel(r, sd, n) for r in ('F' if B.BODY == 'ute' else 'FR') for sd, n in B.SIDES]; shift([n for n in ('dash', 'column', 'steering_wheel', 'console', 'seat_FL', 'seat_FR') if n in B.parts], -.105); shift([n for n in ('seat_rear',) if n in B.parts], -.085); return B.parts
+    ceiling(); [panel(r, sd, n) for r in ('F' if B.BODY == 'ute' else 'FR') for sd, n in B.SIDES]; shift([n for n in ('dash', 'column', 'steering_wheel', 'console', 'selector', 'boot', 'seat_FL', 'seat_FR') if n in B.parts], -.105); shift([n for n in ('seat_rear',) if n in B.parts], -.085); return B.parts

@@ -1790,6 +1790,25 @@ rigit/k214t_whistle
 	sound 90.0 rigit_k214t_whistle_90.wav
 }
 
+rigit/kt_whistle
+{
+	trigger_source engine
+	pitch_source turbo_rpm
+	gain_source turbo_rpm
+	gain_factors 0 0 0.000052
+	near 1.8
+	sound 45.0 rigit_kt_whistle_45.wav
+	sound 90.0 rigit_kt_whistle_90.wav
+}
+
+rigit/blowoff
+{
+	trigger_source turbo_BOV
+	gain_source none
+	near 2.6
+	start_sound unpitched rigit_blowoff.wav
+}
+
 rigit/blower
 {
 	trigger_source engine

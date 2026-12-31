@@ -161,7 +161,12 @@ def wipers():
         r = seed(name); N = int(.74*SR); t = np.arange(N)/SR; e = np.sin(np.pi*np.clip(t/.70, 0, 1))**.7; x = filt(r.normal(0, 1, N), bp(500, 2600, 1)); a = .55*x/np.std(x)*e*(1+.25*np.sin(2*np.pi*23*t)); m = np.sin(2*np.pi*87*t+.4*np.sin(2*np.pi*11*t))+.5*np.sin(2*np.pi*174*t); a += .30*m*e
         if worn: f = 760+190*np.sin(np.pi*t/.70); g = (np.sin(2*np.pi*17*t) > -.2)*e; ph = 2*np.pi*np.cumsum(f)/SR; a += 1.1*g*(np.sin(ph)+.5*np.sin(2*ph)+.3*np.sin(3*ph))
         k = np.arange(int(.05*SR)); a[int(.66*SR):int(.66*SR)+len(k)] += 1.3*np.exp(-k/SR/.010)*np.sin(2*np.pi*150*k/SR); save(name, a*np.minimum(1, (N/SR-t)/.04)*np.minimum(1, t/.02), .40)
+def blowoff():
+    """the valve in the boost pipe opens: a sharp breath of air that falls in pitch, with a little flutter at the end"""
+    r = seed('blowoff'); N = int(.62*SR); t = np.arange(N)/SR; x = r.normal(0, 1, N); hi = filt(x, bp(2600, 9000, 1)); lo = filt(x, bp(700, 2600, 1)); hi /= np.std(hi); lo /= np.std(lo)
+    e = np.minimum(1, t/.006)*np.exp(-t/.13); f = 1+.55*np.clip((t-.12)/.10, 0, 1)*np.sign(np.sin(2*np.pi*(31*t-9*t*t))); save('rigit_blowoff', (hi*np.exp(-t/.09)+.75*lo)*e*f*np.clip((N/SR-t)/.08, 0, 1), .80)
 def kumo_engines():
+    blowoff(); [whistle(f'rigit_kt_whistle_{w}', 7400*w/100, .15) for w in (45, 90)]
     for rpm in (1200, 2600, 4800): blower(f'rigit_blower_{rpm}', rpm, .17)
     for kind, v in VOICE.items():
         d = v['base'][0] == 'd'

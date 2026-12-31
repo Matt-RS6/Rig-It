@@ -280,6 +280,7 @@ private:
     bool           m_engine_is_running;     //!< Engine state
     bool           m_start_blocked = false; //!< Rig It
     bool           m_key_pressed = false;   //!< Rig It
+    bool           m_blow_ready = false;     //!< Rig It: boost in the pipes, waiting for the foot to come off
     float          m_fuel_capacity = 60.f;  //!< Rig It: tank size, litres
     float          m_fuel = 60.f;           //!< Rig It: litres in the tank
     float          m_fuel_rate = 0.f;       //!< Rig It: current use, litres per hour

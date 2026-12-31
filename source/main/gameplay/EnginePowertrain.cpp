@@ -148,7 +148,13 @@ void Engine::StepPowertrain(float dt, int doUpdate)
     if (doUpdate)
     {
         SOUND_MODULATE(m_actor, SS_MOD_INJECTOR, p.fuel_cut ? 0.f : p.mixture);
-        if (p.spec.boost_share > 0.f) SOUND_MODULATE(m_actor, SS_MOD_TURBO, 100.f * p.turboSpeed());
+        if (p.spec.boost_share > 0.f)
+        {
+            SOUND_MODULATE(m_actor, SS_MOD_TURBO, 100.f * p.turboSpeed());
+            // foot off with the pipes full: the blow-off valve. Only what has a sound for it makes one, a diesel has no such valve
+            if (in.throttle > 0.6f && p.boost > 0.45f) m_blow_ready = true;
+            if (m_blow_ready && in.throttle < 0.12f) { m_blow_ready = false; if (p.running && p.boost > 0.3f) SOUND_PLAY_ONCE(m_actor, SS_TRIG_TURBOBOV); }
+        }
     }
 }
 

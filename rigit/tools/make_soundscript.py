@@ -23,6 +23,8 @@ for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6
     t(f'rigit/{k}_turn', 'trigger_source engine', 'gain_source none', f'start_sound unpitched rigit_{k}_catch.wav', f'stop_sound unpitched rigit_{k}_stop.wav')
 for k in ('d4', 'd6', 'k214'): t(f'rigit/{k}_clatter', 'trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio', 'gain_factors 0.19 0.13', 'near 1.8', *(f'sound {r}.0 rigit_{k}_clatter_{r}.wav' for r in CLATTER))
 for k in ('d4t', 'd6t', 'k214t'): t(f'rigit/{k}_whistle', 'trigger_source engine', 'pitch_source turbo_rpm', 'gain_source turbo_rpm', 'gain_factors 0 0 0.000042', 'near 1.8', *(f'sound {v}.0 rigit_{k}_whistle_{v}.wav' for v in (45, 90)))
+t('rigit/kt_whistle', 'trigger_source engine', 'pitch_source turbo_rpm', 'gain_source turbo_rpm', 'gain_factors 0 0 0.000052', 'near 1.8', *(f'sound {v}.0 rigit_kt_whistle_{v}.wav' for v in (45, 90)))
+t('rigit/blowoff', 'trigger_source turbo_BOV', 'gain_source none', 'near 2.6', 'start_sound unpitched rigit_blowoff.wav')       # foot off with boost in the pipes
 t('rigit/blower', 'trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio', 'gain_factors 0.05 0.46', 'near 1.8', *(f'sound {r}.0 rigit_blower_{r}.wav' for r in (1200, 2600, 4800)))      # supercharger
 t('rigit/key', 'trigger_source ignition', 'start_sound unpitched rigit_key_on.wav', 'stop_sound unpitched rigit_key_off.wav')
 t('rigit/tyres', 'trigger_source always_on', 'pitch_source wheel_speed_kmph', 'pitch_factors 34 0.42', 'gain_source wheel_speed_kmph', 'gain_factors 0 0.0036', 'sound 60 rigit_tyres.wav')
