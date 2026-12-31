@@ -7,10 +7,10 @@ bool gearKind(string h) { return h == "cuffs" || h == "bat" || h == "revolver" |
 int gunHolds(string h) { return h == "shotgun" ? 4 : 6; }
 bool isGun(string h) { return h == "revolver" || h == "shotgun"; }
 
-int gunAt = -1; float gunWait = 0.f, gunLoad = 0.f, raisedFor = 0.f, swing = -1.f, flashFor = 0.f, puffFor = 0.f, fineWait = 0.f; bool swung = false, lmbWas = false, rmbHeld = false, aiming = false; vector3 aimAtP;
-Ogre::SceneNode@ flashNode = null; Ogre::SceneNode@ puffNode = null;
+int gunAt = -1; float gunWait = 0.f, gunLoad = 0.f, raisedFor = 0.f, swing = -1.f, flashFor = 0.f, fineWait = 0.f; bool swung = false, lmbWas = false, rmbHeld = false, aiming = false; vector3 aimAtP;
+Ogre::SceneNode@ flashNode = null;
 string gunHeld() { return gunAt >= 0 && tool == T_GUN ? barHead(bar_[gunAt]) : ""; }
-void forgetGear() { @flashNode = null; @puffNode = null; gunAt = -1; swing = -1.f; gunLoad = 0.f; aiming = false; }
+void forgetGear() { @flashNode = null; gunAt = -1; swing = -1.f; gunLoad = 0.f; aiming = false; }
 
 /// Bought over the counter
 bool gearToPocket(string k)
@@ -35,7 +35,6 @@ vector3 strayed(vector3 dir, float deg) { float a = game.rangeRandom(-deg, deg) 
 void gearFrame(float dt)
 {
     if (flashFor > 0.f) { flashFor -= dt; if (flashFor <= 0.f && @flashNode != null) flashNode.setVisible(false); }
-    if (puffFor > 0.f) { puffFor -= dt; if (@puffNode != null) { if (puffFor <= 0.f) puffNode.setVisible(false); else puffNode.setPosition(puffNode.getPosition() + vector3(0, dt * 0.5f, 0)); } }
     if (gunWait > 0.f) gunWait -= dt; if (raisedFor > 0.f) raisedFor -= dt; if (fineWait > 0.f) fineWait -= dt;
     aiming = false; bool busy = @me != null || carryId >= 0 || screen != SCR_NONE || menuId != "" || game.getPersonBoarding() != 0;
     if (busy) { if (tool == T_BAT || tool == T_GUN || tool == T_CUFFS || tool == T_WIRE || tool == T_KEY) { if (@me != null || carryId >= 0) tool = T_NONE; } swing = -1.f; lmbWas = true; return; }
@@ -62,7 +61,7 @@ void gunFrame(float dt, bool edge)
     game.scarePeople(pos, 48.f); int n = h == "revolver" ? 1 : 6; float far_ = h == "revolver" ? 70.f : 32.f; bool fined = false; dictionary told;
     for (int i = 0; i < n; i++)
     {
-        vector3 hit; int id, part; int what = game.shoot(from, strayed(dir, h == "revolver" ? 0.35f : 1.9f), far_, true, hit, id, part); if (what == 0) continue; if (i == 0 || what != 1) showPuff(hit);
+        vector3 hit; int id, part; int what = game.shoot(from, strayed(dir, h == "revolver" ? 0.35f : 1.9f), far_, true, hit, id, part); if (what == 0) continue; if (i == 0 || what != 1) game.stirUp("hit", hit, dir * -0.8f, what == 2 ? 1.f : 0.f);
         if (what == 6) fined = true; else if (what == 5) lawHit(id, true); else if (what == 4) knock(id, dir, h == "revolver" ? 1.6f : 1.1f); else if (what == 3) shotWheel(id, part, hit); else if (what == 2 && !told.exists("" + id)) { told.set("" + id, 1); play("clang", hit, 0.8f); }
     }
     wildNoise(pos, 220.f); if (fined) fine("shooting at people"); lawBang(); if (h == "shotgun") play("gun_pump", chest, 0.5f); saveSoon();
@@ -83,7 +82,6 @@ void showFlash(vector3 at, vector3 dir)
     if (@flashNode == null) @flashNode = spawnProp("rigit_fx_flash.mesh", at, 0); if (@flashNode == null) return; vector3 z = cross(vector3(0, 1, 0), dir); if (z.length() < 0.01f) z = vector3(0, 0, 1); z = z.normalisedCopy(); vector3 x = cross(dir, z);
     flashNode.setPosition(at); flashNode.setOrientation(quaternion(x, dir, z)); flashNode.setVisible(true); flashFor = 0.05f;
 }
-void showPuff(vector3 at) { if (@puffNode == null) @puffNode = spawnProp("rigit_fx_puff.mesh", at, 0); if (@puffNode == null) return; puffNode.setPosition(at); puffNode.setVisible(true); puffFor = 0.18f; }
 /// The law does see you
 void fine(string why) { if (fineWait > 0.f) return; wanted(why); fineWait = 6.f; float f = money < 250.f ? money : 250.f; money -= f > 0.f ? f : 0.f; bad("A " + cash(f > 0.f ? f : 0.f) + " fine for " + why); saveSoon(); }
 

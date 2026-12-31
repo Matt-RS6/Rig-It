@@ -337,6 +337,7 @@ struct Exhaust
     Ogre::SceneNode *smokeNode = nullptr;
     Ogre::ParticleSystem* smoker = nullptr; //!< This remains `nullptr` if removed via `addonpart_unwanted_exhaust` or Tuning UI.
     std::string particleSystemName; //!< Name in .particle file ~ for display in Tuning UI.
+    bool by_ground_fx = false; //!< Rig It: the usual smoke comes from GroundFx and has no particle system of its own.
 };
 
 struct CParticle

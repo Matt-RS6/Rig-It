@@ -1318,7 +1318,13 @@ void ActorSpawner::ProcessExhaust(RigDef::Exhaust & def)
     }
     exhaust.particleSystemName = template_name;
 
-    if (!TuneupUtil::isExhaustAnyhowRemoved(m_actor->getWorkingTuneupDef(), exhaust_id))
+    if (!TuneupUtil::isExhaustAnyhowRemoved(m_actor->getWorkingTuneupDef(), exhaust_id) && template_name == "tracks/Smoke")
+    {
+        exhaust.by_ground_fx = true; // Rig It
+        m_actor->m_gfx_actor->SetNodeHot(exhaust.emitterNode, true);
+        m_actor->m_gfx_actor->SetNodeHot(exhaust.directionNode, true);
+    }
+    else if (!TuneupUtil::isExhaustAnyhowRemoved(m_actor->getWorkingTuneupDef(), exhaust_id))
     {
         std::string name = this->ComposeName(template_name.c_str(), (int)m_actor->m_gfx_actor->m_exhausts.size());
         exhaust.smoker = this->CreateParticleSystem(name, template_name);
