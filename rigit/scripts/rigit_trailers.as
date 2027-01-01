@@ -103,6 +103,7 @@ class Trailers : Feature
         Haul@ next = null; float best = HAUL_FROM; for (uint i = 0; i < hauls.length(); i++)
         {
             Haul@ h = hauls[i]; BeamClass@ t = h.it(); if (@t == null && h.id >= 0) h.id = -1; vector3 p = h.at; if (@t != null) { p = t.getVehiclePosition(); keepHaul(h, t); } float d = flat(p, pos);
+            d = haulFar(h, t, d);
             if (@t == null) { if (d < best && now >= h.again && game.getGroundHeight(p) > -50.f) { best = d; @next = h; } } else if (d > HAUL_FROM + 50.f) dozeHaul(h);
         }
         if (@next != null) wakeHaul(next);
@@ -117,6 +118,7 @@ class Trailers : Feature
             if (k != 0) h.behind = k; t.setCommandScriptInput(TJ_DOWN, 0.f); t.setCommandScriptInput(TJ_UP, tight && h.held < 6.f ? 1.f : 0.f); return;
         }
         t.setCommandScriptInput(TJ_UP, 0.f); h.letGo = false;
+        if (haulTaken(h)) return;                              // he hooks it up at his place
         if (h.behind != 0)                                     // it should hang on one: again, or it was left behind
         {
             BeamClass@ c = carOf(h.behind); if (@rigOfKey(h.behind) == null) { h.behind = 0; return; } if (@c == null) return; h.want -= dt; float d = (nodeAt(c, "fr_HT") - nodeAt(t, "tl_C")).length();
@@ -128,7 +130,7 @@ class Trailers : Feature
     void seated_(BeamClass@ t, float dt)
     {
         BeamClass@ on = haulBehind(t); bool stopped = abs(t.getSpeed()) < 0.5f; if (@on != null) { Haul@ h = haulOf(on); if (@h != null && h.letGo) sideHint = "Jack going down..."; else if (stopped && @coupledBed(t) == null) offer("trailers:drop", "Drop the trailer", 0.f, 0.8f); return; }
-        vector3 ball = nodeAt(t, "fr_HT"), eye; Haul@ w = null; float bd = 14.f; for (uint i = 0; i < hauls.length(); i++) { BeamClass@ a = hauls[i].it(); if (@a == null || a.getHookedActor(BALL) >= 0) continue; vector3 e = nodeAt(a, "tl_C"); float d = flat(e, ball); if (d < bd) { bd = d; eye = e; @w = hauls[i]; } }
+        vector3 ball = nodeAt(t, "fr_HT"), eye; Haul@ w = null; float bd = 14.f; for (uint i = 0; i < hauls.length(); i++) { BeamClass@ a = hauls[i].it(); if (@a == null || a.getHookedActor(BALL) >= 0 || haulTaken(hauls[i])) continue; vector3 e = nodeAt(a, "tl_C"); float d = flat(e, ball); if (d < bd) { bd = d; eye = e; @w = hauls[i]; } }
         if (@w == null) return; BeamClass@ a = w.it(); if (bd < BALL_REACH + 0.8f) a.wakeUp();
         if (bd < BALL_REACH && stopped) { offer("trailers:hitch", "Hitch the trailer", 0.f); return; }
         vector3 o, x, y, z; frameOf(t, o, x, y, z); vector3 to = eye - ball; float side = to.dotProduct(z), back = to.dotProduct(x); if (back > -1.5f && abs(side) < 5.f) sideHint = "Hitch ball to the coupler: " + feet1(back > 0 ? back : 0) + " back, " + (abs(side) < 0.15f ? "lined up" : feet1(abs(side)) + " to the " + (side > 0 ? "left" : "right")) + (bd < BALL_REACH ? ". Stop" : "");
@@ -140,7 +142,7 @@ class Trailers : Feature
     {
         if (what == "hitch" && @me != null)
         {
-            vector3 ball = nodeAt(me, "fr_HT"); Haul@ w = null; float bd = BALL_REACH + 0.1f; for (uint i = 0; i < hauls.length(); i++) { BeamClass@ a = hauls[i].it(); if (@a == null || a.getHookedActor(BALL) >= 0) continue; float d = flat(nodeAt(a, "tl_C"), ball); if (d < bd) { bd = d; @w = hauls[i]; } }
+            vector3 ball = nodeAt(me, "fr_HT"); Haul@ w = null; float bd = BALL_REACH + 0.1f; for (uint i = 0; i < hauls.length(); i++) { BeamClass@ a = hauls[i].it(); if (@a == null || a.getHookedActor(BALL) >= 0 || haulTaken(hauls[i])) continue; float d = flat(nodeAt(a, "tl_C"), ball); if (d < bd) { bd = d; @w = hauls[i]; } }
             if (@w == null) return; if (coopOn) game.coopClaim(w.key); BeamClass@ a = w.it(); a.wakeUp(); a.setHookGroupLocked(BALL, true); w.behind = keyOf(rigOf(me)); w.want = 1.f; w.held = 0.f; good("Hitched. Jack coming up"); saveSoon(); return;
         }
         if (what == "drop") { BeamClass@ a = haulBehind(me); Haul@ h = haulOf(a); if (@h != null) { h.letGo = true; h.want = 0.f; } return; }

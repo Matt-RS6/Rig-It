@@ -49,7 +49,7 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const unsigned VERSION = 9;                                       // goes up whenever two games of different age would not understand each other
+static const unsigned VERSION = 10;                                      // goes up whenever two games of different age would not understand each other
 static const int PORT = 27516;
 static const size_t MOST = 64u << 20, CROWDED = 200u << 10;
 static CoopTest::Line s_line;                                          // a bad one, for trying out
@@ -71,6 +71,7 @@ struct Coop::Shared
     int actor = -1, shown = -1; float wait = 0.f; double seen = 0.;      //!< shown: the one that hangs on `track` now
     CoopMotion::Track track; std::deque<CoopMotion::Picture> looks; std::vector<Vector3> shape, put; std::vector<float> turn;     //!< somebody else's: the way it goes, how it looked on it, its shape as shown, how far each wheel has turned
     std::vector<Vector3> base; std::vector<float> weight, hubs; int fit = -1;                                                     //!< ours: the shape its frame is found by, how far each node is to be trusted, its wheels while they roll
+    int tow = 0, ball = -1, nose = -1, load = 0; float hung = 0.f;                                                                //!< a trailer: the truck it hangs on, the two nodes that meet, what stands on it, how firmly it is held there by now
     void Fresh() { track.Fresh(); looks.clear(); }
 };
 struct Coop::Fleet { std::map<int, Shared> shared; std::map<int, CoopMotion::Picture> newest; std::map<int, CoopMotion::Clock> clocks; float wait = 0.f; unsigned no = 0; bool ran = false; };      //!< clocks: by the number of the friend
@@ -308,6 +309,7 @@ bool Coop::SeatBeside(int id, Vector3& pos, Quaternion& rot) const { auto b = m_
 // ---------------------------------------------------------------- the shared vehicles
 
 void Coop::Share(int key, int actor) { Shared& s = m_fleet->shared[key]; const bool other = s.actor != actor; if (other) { s.actor = actor; s.Fresh(); if (actor < 0 && this->IsMine(key)) m_fleet->newest.erase(key); } this->Apply(key, s); if (other && actor >= 0) this->HangUp(key, s); }
+void Coop::Tow(int key, int truck, int ball, int nose, int load) { auto f = m_fleet->shared.find(key); if (f == m_fleet->shared.end()) return; Shared& s = f->second; if (s.tow != truck) s.hung = 0.f; s.tow = truck; s.ball = ball; s.nose = nose; s.load = load; }
 int  Coop::KeyOf(int actor) const { if (actor >= 0) for (auto const& e : m_fleet->shared) if (e.second.actor == actor) return e.first; return 0; }
 ActorPtr Coop::CarOf(int key) const { auto f = m_fleet->shared.find(key); return f == m_fleet->shared.end() || f->second.actor < 0 ? ActorPtr() : App::GetGameContext()->GetActorManager()->GetActorById(f->second.actor); }
 void Coop::Claim(int key) { if (key < 1 || this->IsMine(key)) return; m_owners[key].claimed = m_time; if (m_hosting) { this->SetOwner(key, 0); return; } m_owners[key].id = m_me; auto f = m_fleet->shared.find(key); if (f != m_fleet->shared.end()) this->Apply(key, f->second); if (!m_peers.empty()) this->Send(*m_peers[0], M_OWNER, std::string((const char*)&key, 4)); }
@@ -320,6 +322,8 @@ bool Coop::PartnerDrives(int actor) const { const int key = this->KeyOf(actor); 
 void Coop::Apply(int key, Shared& s)
 {
     ActorPtr a = App::GetGameContext()->GetActorManager()->GetActorById(s.actor); if (!a) return; const bool shown = a->ar_state == ActorState::NETWORKED_OK; if (this->IsMine(key) != shown) return; App::GetGameContext()->GetActorManager()->SyncWithSimThread(); s.Fresh(); s.shown = -1;
+    // a trailer's coupler and what ties a vehicle down on it: where the two are only shown nothing holds them together, and whoever takes over can hook up at once
+    for (hook_t& h : a->ar_hooks) if (h.hk_group == -8 || h.hk_group == -9) { if (shown) h.hk_timer = 0.f; else if (h.hk_locked != UNLOCKED && a->ar_state != ActorState::DISPOSED) { a->hookToggle(h.hk_group, ActorLinkingRequestType::HOOK_UNLOCK); h.hk_timer = 0.f; } }
     if (!this->IsMine(key)) { if (a->ar_state != ActorState::DISPOSED) a->ar_state = ActorState::NETWORKED_OK; return; }
     a->ar_state = ActorState::LOCAL_SIMULATED; a->ar_sleep_counter = 0.f; for (int i = 0; i < a->ar_num_nodes; i++) a->ar_nodes[i].Forces = Vector3::ZERO;         // it goes on as fast as it was seen to go
     for (int i = 0; i < a->ar_num_beams; i++) { beam_t& b = a->ar_beams[i]; if ((b.bm_type != BEAM_NORMAL && b.bm_type != BEAM_HYDRO) || b.bounded != NOSHOCK || b.bm_disabled || b.bm_broken) continue; const float l = b.p1->RelPosition.distance(b.p2->RelPosition); if (l > .01f && std::abs(l - b.L) > b.L * (b.bm_type == BEAM_HYDRO ? .002f : .05f)) b.L = l; }        // the dents he drove into it stay
@@ -411,6 +415,16 @@ void Coop::ShowTruck(int key, Shared& s, Actor& a)
     if (s_record.On()) { const Vector3 at = a.ar_nodes[0].RelPosition, c = a.ar_origin, d = -a.GetCameraDir(); s_record.Moves(m_me, 's', key, play, (double)c.x + at.x, (double)c.y + at.y, (double)c.z + at.z, d.x, d.y, d.z, now.speed.length()); }
 }
 
+/// Each vehicle finds its own way back when it was shown wrong, so a truck and its trailer could be wrong by different amounts. What is only shown hangs where the coupler meets the ball, and what stands on it comes along
+void Coop::HangOn(Shared& s, Actor& a, float dt)
+{
+    ActorPtr t = this->CarOf(s.tow); if (!t || s.ball < 0 || s.nose < 0 || s.ball >= t->ar_num_nodes || s.nose >= a.ar_num_nodes) return;
+    const Vector3 d = (t->ar_origin - a.ar_origin) + (t->ar_nodes[s.ball].RelPosition - a.ar_nodes[s.nose].RelPosition); const float l = d.length(); if (l > 6.f) { s.hung = 0.f; return; }
+    s.hung = std::min(s.hung + dt * 2.f, 1.f); if (l < .03f) return; const Vector3 by = d * (s.hung * (1.f - .03f / l));
+    auto move = [&by](Actor& b) { for (int i = 0; i < b.ar_num_nodes; i++) { node_t& k = b.ar_nodes[i]; k.RelPosition += by; k.AbsPosition = b.ar_origin + k.RelPosition; } b.UpdateBoundingBoxes(); b.calculateAveragePosition(); b.m_avg_node_position_prev = b.m_avg_node_position; };
+    move(a); ActorPtr on = s.load > 0 && !this->IsMine(s.load) ? this->CarOf(s.load) : ActorPtr(); if (on && on->ar_state == ActorState::NETWORKED_OK) move(*on.GetRef());
+}
+
 /// From the driver's hips to the other places on the bench: by the door, and in the middle
 static Vector3 Beside(int mode) { return Vector3(0.f, 0.f, mode == 4 ? .37f : .72f); }
 GfxActor* Coop::Bench(int key) const { ActorPtr a = this->CarOf(key); return a && a->GetGfxActor() && a->GetGfxActor()->HasDriverSeatProp() ? a->GetGfxActor() : nullptr; }
@@ -439,6 +453,12 @@ void Coop::UpdateScene(float dt)
         }
         if (s_record.On() && a->ar_state == ActorState::LOCAL_SIMULATED) { const Vector3 at = a->ar_nodes[0].RelPosition, o = a->ar_origin, d = -a->GetCameraDir(); s_record.Moves(m_me, 'o', e.first, m_stamp, (double)o.x + at.x, (double)o.y + at.y, (double)o.z + at.z, d.x, d.y, d.z, a->m_avg_node_velocity.length()); }
         s.wait -= dt; if (!tick || (a->ar_state != ActorState::LOCAL_SIMULATED && s.wait > 0.f)) continue; s.wait = .5f; this->TakePicture(e.first, s, *a.GetRef());
+    }
+    const int pulls = together && mine ? this->KeyOf(mine->ar_instance_id) : 0;
+    if (together) for (auto& e : m_fleet->shared)                                                       // once all of them are where they belong by themselves
+    {
+        Shared& s = e.second; if (s.tow <= 0 || s.actor < 0) continue; if (s.tow == pulls) { if (!this->IsMine(e.first)) this->Claim(e.first); continue; }        // whoever takes the truck has the trailer at the same moment
+        ActorPtr a = this->IsMine(e.first) ? ActorPtr() : am->GetActorById(s.actor); if (a && a->ar_state == ActorState::NETWORKED_OK && !s.looks.empty()) this->HangOn(s, *a.GetRef(), dt);
     }
     if (together && !App::mp_pseudo_collisions->getBool()) App::mp_pseudo_collisions->setVal(true);      // their trucks are as solid as yours
     if (!together) { for (auto& b : m_bodies) b.second.person.reset(); if (state != JOINING) m_bodies.clear(); if (m_ride) this->Ride(false); return; }
