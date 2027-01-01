@@ -19,22 +19,25 @@ using namespace RoR;
 /// Which frame nodes hold this place, and where it is between them
 RigItSpot Actor::rigitSpot(Vector3 const& local)
 {
-    RigItSpot s; const int a3r = this->getNodeByName("fr_A3Rd"), a5r = this->getNodeByName("fr_A5Rd"), a3l = this->getNodeByName("fr_A3Ld");
+    // a trailer has rails of its own (rigit/tools/trailer/common.py): 'tl_r0R' is at (1.50, 0.48, -0.45), tl_r1 to tl_r5 behind it
+    const bool haul = this->getNodeByName("fr_A3Rd") < 0 && this->getNodeByName("tl_C") >= 0;
+    const Vector3 first = haul ? Vector3(1.50f, 0.48f, -0.45f) : Vector3(0.90f, 0.305f, -0.44f);
+    RigItSpot s; const int a3r = this->getNodeByName(haul ? "tl_r0R" : "fr_A3Rd"), a5r = this->getNodeByName(haul ? "tl_r4R" : "fr_A5Rd"), a3l = this->getNodeByName(haul ? "tl_r0L" : "fr_A3Ld");
     if (a3r < 0 || a5r < 0 || a3l < 0) { s.at = Vector3::ZERO; return s; }
     // the truck file's axes as the vehicle was built: 'fr_A3Rd' is at (0.90, 0.305, -0.44), A5 is behind it, L to its left
     const Vector3 r = ar_nodes_spawn_offsets[a3r]; const Vector3 x = (ar_nodes_spawn_offsets[a5r] - r).normalisedCopy(), z = (ar_nodes_spawn_offsets[a3l] - r).normalisedCopy(), y = z.crossProduct(x);
-    const Vector3 want = r + x * (local.x - 0.90f) + y * (local.y - 0.305f) + z * (local.z + 0.44f);
+    const Vector3 want = r + x * (local.x - first.x) + y * (local.y - first.y) + z * (local.z - first.z);
     // the two cross-sections of the frame nearest to it
     int k0 = -1, k1 = -1; float d0 = 1e9f, d1 = 1e9f;
     for (auto& it : m_rigit_node_index)
     {
-        const std::string& n = it.first; if (n.size() != 7 || n.compare(0, 3, "fr_") != 0 || n.compare(5, 2, "Rd") != 0) continue;
-        if (this->getNodeByName(n.substr(0, 5) + "Ld") < 0) continue;
+        const std::string& n = it.first; if (haul ? n.size() != 6 || n.compare(0, 4, "tl_r") != 0 || n[5] != 'R' : n.size() != 7 || n.compare(0, 3, "fr_") != 0 || n.compare(5, 2, "Rd") != 0) continue;
+        if (this->getNodeByName(haul ? n.substr(0, 5) + "L" : n.substr(0, 5) + "Ld") < 0) continue;
         const float d = std::abs((ar_nodes_spawn_offsets[it.second] - want).dotProduct(x));
         if (d < d0) { k1 = k0; d1 = d0; k0 = it.second; d0 = d; } else if (d < d1) { k1 = it.second; d1 = d; }
     }
     if (k0 < 0 || k1 < 0) { k0 = a3r; k1 = a5r; }
-    s.n[0] = k0; s.n[1] = this->getNodeByName(ar_nodes_name[k0].substr(0, 5) + "Ld"); s.n[2] = k1;
+    s.n[0] = k0; s.n[1] = this->getNodeByName(ar_nodes_name[k0].substr(0, 5) + (haul ? "L" : "Ld")); s.n[2] = k1;
     const Vector3 o = ar_nodes_spawn_offsets[s.n[0]], a = ar_nodes_spawn_offsets[s.n[1]] - o, b = ar_nodes_spawn_offsets[s.n[2]] - o, c = a.crossProduct(b).normalisedCopy();
     Matrix3 m; m.FromAxes(a, b, c); s.at = m.Inverse() * (want - o);
     return s;

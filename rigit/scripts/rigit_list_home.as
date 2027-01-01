@@ -18,6 +18,12 @@
 #include "rigit_rider.as"     // co-op: what you see when you ride along
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 #include "rigit_runover.as"   // vehicles run into people on foot
+#include "rigit_trailer_data.as"
+#include "rigit_trailers.as"  // trailers behind the hitch ball
+#include "rigit_trailer_load.as"
+#include "rigit_trailer_car.as"
+#include "rigit_trailer_shop.as"
+#include "rigit_trailer_coop.as"
 
 void listHome()
 {
@@ -32,4 +38,5 @@ void listHome()
     plug(Shops());
     plug(YardHoist());
     plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver());
+    plug(Trailers());
 }

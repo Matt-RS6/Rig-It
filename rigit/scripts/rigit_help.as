@@ -71,7 +71,7 @@ void moveTruck(BeamClass@ t, vector3 at, float yaw, float drop = 0.f)
     at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f + drop, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
     for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
 }
-void unhitch(BeamClass@ t) { t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); }
+void unhitch(BeamClass@ t) { dropHaul(t); t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); }
 void towToRoad(float cost)
 {
     BeamClass@ t = actorById(truckId); if (@t == null) return; vector3 road, along; if (game.nearestLane(t.getVehiclePosition(), road, along) < 0.f) return; float paid = min(money, cost); money -= paid; bool seated = @me != null; unhitch(t);
