@@ -22,6 +22,7 @@
 - **No more see-through gaps:** door jambs, trunk, and the cowl under the windshield on the Kumo, the cowl and doors on the U1500
 - The Kumo wagon's hatch runs smoothly into its window, without the ledge
 - Universal steering wheels sit the right way round
+- The navigation unit shows your destination on the last stretch. It got stuck on "Working out the way" there
 - The shop computer's side view shows wheels from the outside
 
 ## 0.6.6 (hotfix)
