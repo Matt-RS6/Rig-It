@@ -67,8 +67,12 @@ class HaulCar : HaulPart
         if (cgId != c.getInstanceId()) { cgId = c.getInstanceId(); vector3 s(0, 0, 0); float m = 0.f; for (int i = 0; i < c.getNodeCount(); i++) { float k = c.getNodeMass(i); s += c.getNodePosition(i) * k; m += k; } cg = toTruck(c, s * (1.f / max(1.f, m))); }
         return toHaul(t, fromTruck(c, cg)).x;
     }
-    /// How far it is from where it should stand, more than 0: further up
-    float toGo(Haul@ h, BeamClass@ t, BeamClass@ c, float lead) { float g = weightAt(t, c), a = axles(t); return g - max(a * (1.f - TONGUE), TRL_LO[h.kind].x + 0.5f + g - lead); }
+    /// How far it is from where it should stand, more than 0: further up. Its last wheels on the boards, its first ones clear of the wedge, and between that so that the hitch gets its share
+    float toGo(Haul@ h, BeamClass@ t, BeamClass@ c)
+    {
+        float g = weightAt(t, c), a = 1e9f, b = 0.f; for (int i = 0; i < c.getWheelCount(); i++) { float x = toHaul(t, c.getWheelCentre(i)).x; a = min(a, x); b = max(b, x); }
+        return min(max(g - axles(t) * (1.f - TONGUE), b - TRL_HI[h.kind].x + 0.05f), a - TRL_LO[h.kind].x - 0.5f);
+    }
 
     // ---- on foot
     float rampAt(BeamClass@ t)                                 // the dot on the ramps, how far away, -1: not on them
@@ -84,7 +88,7 @@ class HaulCar : HaulPart
             float s = rampAt(t); if (s >= 0.f && s < 2.9f && abs(t.getSpeed()) < 0.5f) { @at_ = h; if (h.open && @standsOn(h, t, true) != null && @standsOn(h, t) == null) sideHint = "Something stands on the ramps"; else offer("trailers:ramps", h.open ? "Put the ramps up" : "Let the ramps down", 0.05f, 0.5f); return; }
             BeamClass@ c = carOnHaul(h); if (@c == null) { @c = standsOn(h, t, true); if (@c != null && side_(h, t)) sideHint = "All four wheels have to be on the deck before you can tie it down"; continue; } if (!side_(h, t)) continue;
             @at_ = h; if (tiedOn(h) != 0) { offer("trailers:untie", "Untie the " + nameOf(c), 0.3f, 1.f); return; } if (abs(c.getSpeed()) > 0.4f) return; offer("trailers:tie", "Tie the " + nameOf(c) + " down", 0.3f, 1.5f);
-            float g = toGo(h, t, c, lead_(t, c)); sideHint = g > 0.5f ? "It stands too far back: the trailer will sway. " + feet1(g) + " further up" : g < -0.6f ? "It stands too far forward, a lot of weight on the hitch" : "Well balanced"; return;
+            float g = toGo(h, t, c); sideHint = g > 0.5f ? "It stands too far back: the trailer will sway. " + feet1(g) + " further up" : g < -0.6f ? "It stands too far forward, a lot of weight on the hitch" : "Well balanced"; return;
         }
     }
     /// The dot on the side of the deck or on the lower part of what stands on it
@@ -113,7 +117,7 @@ class HaulCar : HaulPart
             bool left = nose == (z > 0.f); string side = abs(z) < 0.11f ? "" : feet1(abs(z)) + " too far " + (left ? "left" : "right"), on_ = nose ? "forward" : "back", off_ = nose ? "back" : "forward";
             EngineClass@ e = t.getEngine(); if (@e != null && (nose ? e.getGear() < 0 : e.getGear() > 0)) { if (lead < toe) sideHint = side == "" ? "Straight down the ramps" : side; return; }      // on its way down
             if (lead > hinge) { sideHint = (lead > toe ? "Ramps: " + feet1(lead - toe - 0.3f > 0.f ? lead - toe - 0.3f : 0.f) + " " + on_ : "Up the ramps") + ", " + (side == "" ? "lined up" : side); return; }
-            float g = toGo(h, a, t, lead); sideHint = (g > 0.12f ? feet1(g) + " " + on_ : g > -0.30f ? "Stop. Balanced over the axles" : "Too far: " + feet1(-g) + " " + off_) + (side == "" ? "" : ", " + side); return;
+            float g = toGo(h, a, t); sideHint = (g > 0.12f ? feet1(g) + " " + on_ : g > -0.30f ? "Stop. Balanced over the axles" : "Too far: " + feet1(-g) + " " + off_) + (side == "" ? "" : ", " + side); return;
         }
     }
 }

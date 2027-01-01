@@ -35,7 +35,7 @@ def build():
     BT.BLOCKS['ramp_stop'] = 'beams'
     for i in range(5):
         for sd, g in SIDE: s.quad(f'tl_e{i}{sd}', f'tl_g{i}{sd}', f'tl_g{i+1}{sd}', f'tl_e{i+1}{sd}')
-    s.quad('tl_v0R', 'tl_v0L', 'tl_w0L', 'tl_w0R')
+    s.quad('tl_v0R', 'tl_v0L', 'tl_w0L', 'tl_w0R'); s.quad('tl_e0R', 'tl_e0L', 'tl_w0L', 'tl_w0R')      # two of them: at more than 4 mph a tire goes through one
     s.quad('tl_e5R', 'tl_e5L', 'tl_hL', 'tl_hR'); s.tris += [('tl_e5R', 'tl_hR', 'tl_g5R'), ('tl_e5L', 'tl_g5L', 'tl_hL')]; s.quad('tl_hR', 'tl_hL', 'tl_mL', 'tl_mR')
     # what ties a vehicle down: hooks all along the edge, those that reach its frame take it. Softer than the engine's own, its frame is light where they pull; and when something pulls 30 tons they
     # break (a hundredth of that is written here), or a vehicle that is towed away from the trailer would be shot across the map
