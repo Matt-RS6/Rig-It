@@ -291,6 +291,7 @@ void offerItems()
         if (dist > REACH) continue; float hit = hitItem(things[i]); if (hit < 0.f) continue; dist = ord(hit);                 // only what the dot is on, and of those the nearest
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
+    if (@best != null && haulTied(best)) @best = null;                                                                       // strapped on a trailer: rigit_trailer_load.as
     if (@best != null && isTied(best)) { offer("unstrap", "Take the straps off the load", bd, 0.7f); @best = null; }
     offerTies(t);
     if (@best != null)

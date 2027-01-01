@@ -196,14 +196,14 @@ void spawnCargo(bool inTruck)
 }
 vector3 yawV(float yaw, float x, float z) { float a = yaw * 0.0174533f; return vector3(x*cos(a) + z*sin(a), 0, -x*sin(a) + z*cos(a)); }
 
-int cargoInBed(BeamClass@ t) { int n = 0; for (uint i = 0; i < cargoIds.length(); i++) { ItemClass@ a = itemById(cargoIds[i]); if (@a != null && cargoIds[i] != carryId && inBed(t, a.getPosition())) n++; } return n; }
+int cargoInBed(BeamClass@ t) { int n = 0; for (uint i = 0; i < cargoIds.length(); i++) { ItemClass@ a = itemById(cargoIds[i]); if (@a != null && cargoIds[i] != carryId && onRig(t, a.getPosition())) n++; } return n; }
 int cargoInZone(BeamClass@ t)
 {
     int n = 0;
     for (uint i = 0; i < cargoIds.length(); i++)
     {
         ItemClass@ a = itemById(cargoIds[i]); if (@a == null || cargoIds[i] == carryId) continue;
-        vector3 p = a.getPosition(); if (flat(p, dstPoint()) < 5.5f && !inBed(t, p)) n++;
+        vector3 p = a.getPosition(); if (flat(p, dstPoint()) < 5.5f && !onRig(t, p)) n++;
     }
     return n;
 }
@@ -399,7 +399,7 @@ bool jobAction(string id)
         if (!spend(10, "the dock crew")) return true;
         for (uint i = 0; i < cargoIds.length(); i++)
         {
-            ItemClass@ a = itemById(cargoIds[i]); vector3 w; if (@a == null || inBed(t, a.getPosition())) continue;
+            ItemClass@ a = itemById(cargoIds[i]); vector3 w; if (@a == null || onRig(t, a.getPosition())) continue;
             carryId = cargoIds[i]; if (freeSlot(t, a.getHalfSize().y, w)) a.carryTo(w, truckTurn(t)); carryId = -1;
         }
         return true;
