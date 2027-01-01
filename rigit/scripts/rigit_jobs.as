@@ -400,7 +400,7 @@ bool jobAction(string id)
         for (uint i = 0; i < cargoIds.length(); i++)
         {
             ItemClass@ a = itemById(cargoIds[i]); vector3 w; if (@a == null || onRig(t, a.getPosition())) continue;
-            carryId = cargoIds[i]; if (freeSlot(t, a.getHalfSize().y, w)) a.carryTo(w, truckTurn(t)); carryId = -1;
+            carryId = cargoIds[i]; if (freeSlot(t, a.getHalfSize().y, w)) a.carryTo(w, truckTurn(t)); else if (haulSlot(t, a.getHalfSize(), w)) a.carryTo(w, haulTurn(haulBehind(t))); carryId = -1;
         }
         return true;
     }

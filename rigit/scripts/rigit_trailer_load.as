@@ -14,6 +14,16 @@ int haulCount(Haul@ h, bool tied_ = false) { int n = 0; for (uint i = 0; i < hau
 float haulKg(Haul@ h) { float kg = 0.f; for (uint i = 0; i < haulLoad.length(); i++) if (haulLoad[i].key == h.key) { ItemClass@ a = itemById(haulLoad[i].item); if (@a != null) kg += a.getMass(); } return kg; }
 /// On the vehicle, or on the trailer behind it: for the jobs
 bool onRig(BeamClass@ t, vector3 p) { if (@t == null) return false; if (inBed(t, p)) return true; BeamClass@ b = haulBehind(t); Haul@ h = haulOf(b); return @h != null && onHaul(h, b, p); }
+/// A free place on the trailer behind the vehicle, for the dock crew
+bool haulSlot(BeamClass@ t, vector3 s, vector3 &out w)
+{
+    BeamClass@ b = haulBehind(t); Haul@ h = haulOf(b); if (@h == null || TRL_ID[h.kind] == "car") return false; vector3 a = TRL_LO[h.kind], z = TRL_HI[h.kind]; float r = max(s.x, s.z) + 0.06f;
+    for (float x = a.x + r; x <= z.x - r; x += 2.f * r) for (float y = a.z + r; y <= z.z - r + 0.01f; y += 2.f * r)
+    {
+        w = fromHaul(b, vector3(x, a.y + s.y + 0.03f, y)); bool taken = false; for (uint i = 0; i < things.length() && !taken; i++) { vector3 o = things[i].getHalfSize(); taken = things[i].getId() != carryId && flat(things[i].getPosition(), w) < r + max(o.x, o.z) - 0.05f && abs(things[i].getPosition().y - w.y) < s.y + o.y; } if (!taken) return true;
+    }
+    return false;
+}
 string q4(quaternion q) { return num(q.w) + ":" + num(q.x) + ":" + num(q.y) + ":" + num(q.z); }
 
 class HaulLoad : HaulPart
