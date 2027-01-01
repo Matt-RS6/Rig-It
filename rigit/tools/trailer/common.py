@@ -72,7 +72,9 @@ def save(name, title, s, guid, brakes, ref=None):
     BT.PFX = PFX; BT.FLEXREF = ref or ('tl_r0R, tl_r1R, tl_r0L', R0[0], s.nodes['tl_r1R'][0]-R0[0], R0[1])
     L = [title,'','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','',f'guid {guid}','fileinfo RITRL2, 151, 1','author chassis -1 Rig_It','','brakes',f'{brakes}','','AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE','',
          'cameras','tl_r0R, tl_r1R, tl_r0L','','managedmaterials','set_managedmaterials_options 1','pickup_palette flexmesh_standard pickup_palette.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
-    open(os.path.join(OUT, name+'.truck'), 'w').write('\n'.join(L+BT.write(s)+['','end','']))
+    T = BT.write(s); n = len(s.nodes)+1; own = getattr(s, 'ties', None)
+    if own: q = [l for l in T[1:n] if l.split(',')[0] in own[1]]; T = T[:1]+[l for l in T[1:n] if l not in q]+[own[0]]+q+T[n:]      # a hook gets its stiffness and strength from the defaults its node is written with: (defaults, nodes), car.py
+    open(os.path.join(OUT, name+'.truck'), 'w').write('\n'.join(L+T+['','end','']))
     k = collections.Counter(); d = collections.Counter()
     for (a, b), g in s.beams.items():
         for q in (a, b): k[q] += G[g][0]; d[q] += G[g][1]
