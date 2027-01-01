@@ -49,7 +49,7 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const unsigned VERSION = 9;                                       // goes up whenever two games of different age would not understand each other
+static const unsigned VERSION = 10;                                      // goes up whenever two games of different age would not understand each other
 static const int PORT = 27516;
 static const size_t MOST = 64u << 20, CROWDED = 200u << 10;
 static CoopTest::Line s_line;                                          // a bad one, for trying out
