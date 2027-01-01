@@ -283,7 +283,6 @@ void Actor::setPartPaint(std::string const& mesh, ColourValue main, ColourValue 
 {
     if (!m_gfx_actor) return;
     MaterialPtr base = this->getManagedMaterialInstance("pickup_palette");
-    if (!base) base = this->getManagedMaterialInstance("trailer_palette");
     try
     {
         for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
