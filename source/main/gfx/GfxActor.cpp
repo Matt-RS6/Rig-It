@@ -1759,7 +1759,7 @@ void RoR::GfxActor::RigItMotorShake()
         for (FlexBody* f : m_flexbodies) { const std::string m = f->getOrigMeshName(); if (m.find("engine_") == std::string::npos) continue; m_shake_rate = m.find("_i4") != std::string::npos || m.find("_224") != std::string::npos ? 8.f : m.find("_v8") != std::string::npos ? 13.f : m.find("_d4") != std::string::npos || m.find("_214") != std::string::npos ? 6.5f : m.find("_d6") != std::string::npos ? 9.f : 11.f; }
     }
     const float now = (float)(Ogre::Root::getSingleton().getTimer()->getMilliseconds() % 3600000) * .001f; float dt = now - m_shake_last; m_shake_last = now; dt = Ogre::Math::Clamp(dt, 0.f, .1f);
-    Engine* e = m_actor->ar_engine; if (!e) return; const bool cranks = e->isStarterOn() && e->hasContact() && !e->isRunning(), runs = e->isRunning();
+    Engine* e = m_actor->ar_engine.GetRef(); if (!e) return; const bool cranks = e->isStarterOn() && e->hasContact() && !e->isRunning(), runs = e->isRunning();
     if (runs != m_shake_ran) { m_shake_kick = runs ? 1.f : .7f; m_shake_kick_t = 0.f; m_shake_ran = runs; }
     m_shake_amp += ((cranks ? 1.f : 0.f) - m_shake_amp) * std::min(1.f, dt * 14.f); m_shake_phase += dt * m_shake_rate; m_shake_kick_t += dt; m_shake_kick *= std::exp(-dt * 5.5f);
     if (m_shake_amp < .01f && m_shake_kick < .01f) return;
