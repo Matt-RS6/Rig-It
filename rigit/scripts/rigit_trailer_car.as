@@ -28,7 +28,7 @@ BeamClass@ carOnHaul(Haul@ h) { BeamClass@ t = h.it(); if (@t == null || !hasRam
 /// The trailer this vehicle is on, null if it stands on its own wheels
 Haul@ haulCarrying(BeamClass@ car) { if (@car == null) return null; for (uint i = 0; i < hauls.length(); i++) if (hasRamps(hauls[i])) { BeamClass@ c = carOnHaul(hauls[i]); if (@c != null && c.getInstanceId() == car.getInstanceId()) return hauls[i]; } return null; }
 
-class CarMemo { int key = 0, car = -1; bool open = false, through = false; float press = 0.f, wait = 0.f; }      // of the moment: which ramps are moving, which actor was put where it belongs
+class CarMemo { int key = 0, car = -1; bool open = false, through = false, braked = false; float press = 0.f, wait = 0.f; }      // of the moment: which ramps are moving, which actor was put where it belongs
 class HaulCar : HaulPart
 {
     array<CarMemo@> memos; Haul@ at_ = null; int cgId = -1; vector3 cg;
@@ -129,7 +129,9 @@ class HaulCar : HaulPart
             bool left = nose == (z > 0.f); string side = abs(z) < 0.11f ? "" : feet1(abs(z)) + " too far " + (left ? "left" : "right"), on_ = nose ? "forward" : "back", off_ = nose ? "back" : "forward";
             EngineClass@ e = t.getEngine(); if (@e != null && (nose ? e.getGear() < 0 : e.getGear() > 0)) { if (lead < toe) sideHint = side == "" ? "Straight down the ramps" : side; return; }      // on its way down
             if (lead > hinge) { sideHint = (lead > toe ? "Ramps: " + feet1(lead - toe - 0.3f > 0.f ? lead - toe - 0.3f : 0.f) + " " + on_ : "Up the ramps") + ", " + (side == "" ? "lined up" : side); return; }
-            float g = toGo(h, a, t); sideHint = (g > 0.12f ? feet1(g) + " " + on_ : g > -0.30f ? "Stop. Balanced over the axles" : "Too far: " + feet1(-g) + " " + off_) + (side == "" ? "" : ", " + side); return;
+            float g = toGo(h, a, t); CarMemo@ m = memo(h); if (g > 0.5f) m.braked = false;
+            else if (g < 0.05f && !m.braked && abs(t.getSpeed()) < 4.5f) { m.braked = true; t.setParkingBrake(true); say("In place. Parking brake on, P lets it go"); }      // the wedge in front alone doesn't hold every truck
+            sideHint = (g > 0.12f ? feet1(g) + " " + on_ : g > -0.30f ? "Stop. Balanced over the axles" : "Too far: " + feet1(-g) + " " + off_) + (side == "" ? "" : ", " + side); return;
         }
     }
 }
