@@ -17,7 +17,7 @@ def main(body_name):
         im = Image.new('RGB', (256, 256))
         for i, m in enumerate(KPAL): im.paste(tuple(X.srgb(c) for c in T.MATS[m]), ((i%8)*32, (i//8)*32, (i%8)*32+32, (i//8)*32+32))
         im.save(os.path.join(OUT, 'pickup_kpal.png')); Image.new('RGBA', (8, 8), (225, 232, 238, 46)).save(os.path.join(OUT, 'pickup_klens.png'))
-        lin = lambda c: ' '.join(f'{X.srgb(a)/255:.3f}' for a in c)          # what lights up has materials of its own: rigit_dash.as switches them
+        lin = lambda c: ' '.join(f'{X.srgb(a)/255:.3f}' for a in c)          # what lights up has materials of its own: GfxActor::UpdateProps switches them
         open(os.path.join(OUT, 'pickup_klit.material'), 'w').write(''.join('material pickup_%s\n{\n\ttechnique\n\t{\n\t\tpass\n\t\t{\n\t\t\tambient %s\n\t\t\tdiffuse %s\n\t\t}\n\t}\n}\n' % (m, lin(c), lin(c)) for m, c in T.MATS.items() if m[:4] == 'lit_')+'material pickup_kface\n{\n\ttechnique\n\t{\n\t\tpass\n\t\t{\n\t\t\ttexture_unit\n\t\t\t{\n\t\t\t\ttexture pickup_kface.png 2d unlimited\n\t\t\t\ttex_address_mode clamp\n\t\t\t\tfiltering anisotropic\n\t\t\t\tmax_anisotropy 8\n\t\t\t\tmipmap_bias -0.6\n\t\t\t}\n\t\t}\n\t}\n}\n'); cluster.paint(os.path.join(OUT, 'pickup_kface.png'))
     from collections import defaultdict
     def gather(objects, xf=None, skip=(), own_side=False, remap={}):

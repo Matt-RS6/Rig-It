@@ -51,4 +51,5 @@ t('rigit/city_music', 'trigger_source repair', 'near 5', 'sound unpitched rigit_
 t('rigit/carhorn', 'trigger_source repair', 'near 6', 'sound 60 rigit_horn.wav')
 t('rigit/detector', 'trigger_source repair', 'near 3', 'start_sound 1 rigit_detector.wav')                       # its pitch comes from the script
 for n in 'dig_1 dig_2 dig_3 shoe_ring shoe_land'.split(): t(f'rigit/{n}', 'trigger_source repair', 'near 4', f'start_sound unpitched rigit_{n}.wav')
+for n in sorted(f[10:-4] for f in os.listdir(OUT) if f.startswith('rigit_nav_')): t(f'rigit/nav_{n}', 'trigger_source repair', 'near 8', f'start_sound unpitched rigit_nav_{n}.wav')          # the voice of the navigation unit, nav_voice.py
 open(os.path.join(OUT, 'rigit.soundscript'), 'w').write('\n'.join(o)+'\n'); print(sum(l == '{' for l in o), 'sounds')

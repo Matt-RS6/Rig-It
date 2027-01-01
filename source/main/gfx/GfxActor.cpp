@@ -2351,6 +2351,13 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
     bool hood = false; float up = 0.f; for (FlexBody* fb : m_flexbodies) if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find("_hood") != std::string::npos) { hood = true; up = std::max(fb->fb_swing, std::abs(fb->fb_hinge)); }
     const bool bay_open = (!hood || up > 0.05f || App::GetCameraManager()->GetCameraNode()->getPosition().y < this->ToWorld(nodes[0].Local).y);
 
+    // Rig It: the key is turned and there is power: the instruments light up
+    if (!m_dash_mats.empty())
+    {
+        const int lit = m_actor->ar_engine && m_actor->ar_engine->hasContact() ? 1 : 0;
+        if (lit != m_dash_lit) { m_dash_lit = lit; for (Ogre::MaterialPtr& m : m_dash_mats) for (Ogre::Technique* t : m->getTechniques()) for (Ogre::Pass* p : t->getPasses()) { const ColourValue c = p->getAmbient() * (lit * 0.9f); p->setSelfIllumination(c.r, c.g, c.b); } }
+    }
+
     // Update prop meshes
     for (Prop& prop: m_props)
     {

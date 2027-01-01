@@ -108,6 +108,83 @@ material rigit_it_orange
     }
   }
 }
+material rigit_it_lit_w
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.91 0.91 0.89
+      diffuse 0.91 0.91 0.89
+    }
+  }
+}
+material rigit_it_lit_o
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.81 0.3 0.1
+      diffuse 0.81 0.3 0.1
+    }
+  }
+}
+material rigit_it_lit_l
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.77 0.75 0.49
+      diffuse 0.77 0.75 0.49
+    }
+  }
+}
+material rigit_it_lit_k
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.15 0.16 0.1
+      diffuse 0.15 0.16 0.1
+    }
+  }
+}
+material rigit_it_lit_g
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.35 0.8 0.42
+      diffuse 0.35 0.8 0.42
+    }
+  }
+}
+material rigit_it_lit_b
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.35 0.54 0.95
+      diffuse 0.35 0.54 0.95
+    }
+  }
+}
+material rigit_it_lit_f
+{
+  technique
+  {
+    pass
+    {
+      ambient 0.49 0.49 0.48
+      diffuse 0.49 0.49 0.48
+    }
+  }
+}
 material rigit_item_palette
 {
   technique
@@ -136,6 +213,22 @@ material rigit_item_kpal
       texture_unit
       {
         texture pickup_kpal.png
+      }
+    }
+  }
+}
+material rigit_item_kface
+{
+  technique
+  {
+    pass
+    {
+      ambient 1 1 1
+      diffuse 1 1 1
+      specular 0.05 0.05 0.05 24
+      texture_unit
+      {
+        texture pickup_kface.png
       }
     }
   }

@@ -2,7 +2,7 @@
   ui/rigit_ui_parts_k.png, ui/rigit_ui_layers_k.png, scripts/rigit_kumo_art.as"""
 import os, sys, math
 HERE = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(HERE, 'shop_art.py')).read(); src = src[:src.index('# ---------------------------------------------------------------- products')]
-src = src.replace("            else: m = mat(mn, itmat", "            elif mn.endswith('kpal'): cc_ = kpal[int(v*8)*32+16, int(u*8)*32+16]; m = mat('clay', (.47,.47,.47), .8) if clay else mat('k%d_%d' % (int(u*8), int(v*8)), lin(cc_), .7)\n            elif mn.endswith('klens'): m = mat('clay2', (.16,.16,.16), .8) if clay else mat('glass', (.05,.08,.10), .1, 0, .55)\n            else: m = mat(mn, itmat")
+src = src.replace("            else: m = mat(mn, itmat", "            elif 'kface' in mn or '_lit_' in mn: m = mat('clay', (.47,.47,.47), .8) if clay else mat('dark_face', (.008,.008,.010), .35) if 'kface' in mn else mat('lit_face', (.75,.75,.72), .6)\n            elif mn.endswith('kpal'): cc_ = kpal[int(v*8)*32+16, int(u*8)*32+16]; m = mat('clay', (.47,.47,.47), .8) if clay else mat('k%d_%d' % (int(u*8), int(v*8)), lin(cc_), .7)\n            elif mn.endswith('klens'): m = mat('clay2', (.16,.16,.16), .8) if clay else mat('glass', (.05,.08,.10), .1, 0, .55)\n            else: m = mat(mn, itmat")
 exec(compile(src, 'shop_art.py', 'exec')); kpal = cv2.imread(os.path.join(PK, 'pickup_kpal.png'))[..., ::-1]
 sys.path.insert(0, os.path.join(HERE, '..', 'kumo')); import catalogue_kumo as KU
 CW, CH, COLS = 290, 193, 7; ids = [k['id'] for k in KU.KINDS if not k['id'].startswith('cab_')]+['tire_k', 'tire_ka']; rows = math.ceil(len(ids)/COLS); SHEET = math.ceil(rows*CH/128)*128

@@ -1,7 +1,7 @@
 """The Kumo's instrument cluster: one wide black face behind a hood. From the left: water, engine speed, a column with the gears, speed with the odometer under it, fuel.
 Everything is drawn in the face's own axes: u to the driver's right, w up, d towards him; the middle is C. Numbers are real outlines (Inter, SIL Open Font License), not strokes.
 The faces are pictures (paint() draws them with the same calls as a mesh: a line a millimetre thick would crumble in the distance, a picture stays smooth), the needles, lamps and the hood are meshes.
-What is lit has materials of its own (pickup_lit_*, pickup_kface, in pickup_klit.material): rigit_dash.as switches them on with the ignition."""
+What is lit has materials of its own (pickup_lit_*, pickup_kface, in pickup_klit.material): the game switches them on with the ignition (GfxActor::UpdateProps)."""
 import math, os
 import bpy
 import body as B, model as T
