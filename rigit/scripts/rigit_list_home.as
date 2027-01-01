@@ -18,6 +18,7 @@
 #include "rigit_rider.as"     // co-op: what you see when you ride along
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 #include "rigit_runover.as"   // vehicles run into people on foot
+#include "rigit_radio.as"     // the window of the car radio
 #include "rigit_hubcap.as"    // covers on steel rims
 #include "rigit_roofbox.as"   // things in the box on the roof
 
@@ -33,5 +34,5 @@ void listHome()
     plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver()); plug(HubCaps()); plug(RoofBox());
+    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver()); plug(RadioWindow()); plug(HubCaps()); plug(RoofBox());
 }

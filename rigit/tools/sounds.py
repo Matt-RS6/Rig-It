@@ -59,11 +59,14 @@ def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2, part='exha
             for q, g in ((0,1.),(.24,.7),(.5,.8),(.73,.6)):          # valves and lifters tapping
                 k = np.arange(150); i = int((t0+q*T+r.normal(0, .0002))*SR); tick[(i+k) % N] += g*trim[cyl]*r.normal(1, .25)*np.exp(-k/22)*np.sin(k*(.52+.09*cyl/8))
     pipe = lambda L, loss: (lambda f: 1/abs(1+loss*np.exp(-(f/900)**1.2)*np.exp(-2j*np.pi*f*2*L*V['pipe']/520)))
+    raw6 = kind == 'v6' and not muffled                     # a V6 through nothing but pipe: both banks meet late and never quite alike, so there is a growl between the firings
+    if raw6: bank[1] = bank[1]*.74
     A = filt(bank[0], pipe(3.1, .55)); B = filt(bank[1], pipe(3.9, .55)) if kind == 'v8' else filt(bank[1], pipe(*((3.6, .50) if kind == 'v6' else (3.2, .54)))) if not four else 0
     ex = A+B; gas = filt(r.normal(0, 1, N), bp(180, 2600, 1))*filt(gate, lp(400, 1))
     ex = ex/np.std(ex); gas = gas/np.std(gas)
     if turbo: ex = filt(ex, lp(170, 1)); ex = ex/np.std(ex); gas = filt(gas, bp(300, 1800, 1)); gas = gas/np.std(gas)*1.9     # the turbine smooths the pulses into a rush
     if muffled: ex = filt(ex, lp((420 if load else 330)*V['dull'], 1)); ex = filt(ex, peak(V['body'][0], 2.2, .9)); ex = filt(ex, peak(V['body'][1], 3, .7)); g = .16
+    elif raw6: n_ = V['note']; ex = filt(ex, peak(188*n_, 2.4, 2.2)); ex = filt(ex, peak(330*n_, 2.6, 1.8)); ex = filt(ex, peak(520*n_, 3., 1.5)); ex = ex/np.std(ex); ex = np.tanh(ex*(1.5+.9*rpm/4000)+.25); ex = filt(ex, lp(1500+rpm*.45, 1)); g = .22+.16*rpm/5000
     else: ex = np.tanh(ex*1.5); ex = filt(ex, lp(2300, 1)); g = .4
     iv = filt(intake, bp(90, 700, 1)); iv = filt(iv, peak(320, 3, 1.5)); hiss = filt(r.normal(0, 1, N), bp(900, 5000, 1))*(1+.6*np.clip(-intake, 0, 1))
     fan = filt(r.normal(0, 1, N), bp(250, 1800, 1)); ph = 2*np.pi*round(rpm/60*.95*7*N/SR)*t/(N/SR); fan = fan*(1+.35*np.sin(ph))
@@ -72,7 +75,7 @@ def engine(name, kind, rpm, load, target, rms, muffled=True, sec=2.2, part='exha
         runner = filt(iv, peak(dict(i4=300, v6=260, v8=215, d4=190, d6=165)[kind]*V['runner']*(.8+.2*rpm/2500), 4, 2.2)); s = unit(runner)+(.55 if turbo else .30 if diesel else .22)*unit(hiss)*(1+.4*rpm/3000)
     elif part == 'mech': s = V['tap']*unit(tick)+.55*(rpm/2000)**1.1*unit(fan)
     else: s = unit(ex)+g*gas*(1.3 if load else .7)+(0 if muffled else .35*unit(iv)+.05*unit(hiss))
-    save(name, balance(s, target, .8 if part != 'mech' else 0), rms=rms)
+    save(name, balance(s, target, (.95 if raw6 and part == 'exhaust' else .8) if part != 'mech' else 0), rms=rms)
 def env_in(rpm, kind):
     """the intake: a honk a bit above the firing note, then air"""
     turbo = kind.endswith('t'); kind, V = voice(kind); f0 = rpm/{'4': 30, '6': 20, '8': 15}[kind[1]]; main = min(max(f0*(2.1 if kind[1] == '4' else 1.6)*V['runner'], 120), 420*V['runner']); o = []
@@ -80,9 +83,12 @@ def env_in(rpm, kind):
         x = np.log2(c/main); y = -1-7*x*x if x < 0 else -1-min(4.5*x*x, 8+3.2*x)
         o.append(max(y+(4 if turbo and c >= 1000 else 0), -45))
     return o
+# a V6 with a straight pipe, as measured on a real one (a recording Matt sent; only its balance is used, octave by octave): at idle it sits at 250, and the more it turns, the more it barks at 500 to 1000
+RAW6 = ((750, 1500, 2700, 3900, 5400), ((-26,-7,-6,-3,-11,-20,-29,-35,-35), (-29,-12,-8,-3,-7,-15,-25,-31,-33), (-36,-20,-11,-5,-3,-9,-20,-25,-31), (-37,-26,-15,-7,-4,-5,-13,-15,-19), (-38,-29,-18,-9,-5,-4,-10,-12,-17)))
 def env(rpm, kind, load, muffled):
     """octave levels: a hump round the firing note, a plateau a dozen dB down, then falling away"""
     turbo = kind.endswith('t'); kind, V = voice(kind); f0 = rpm/{'4': 30, '6': 20, '8': 15}[kind[1]]; o = []
+    if kind == 'v6' and not muffled: d = np.log2(V['note']); L = [np.interp(rpm, RAW6[0], q) for q in zip(*RAW6[1])]; return [float(np.interp(k-d, range(9), L)) for k in range(9)]
     main = f0*dict(i4=1.6, v6=1.15, v8=.85, d4=1.25, d6=.95)[kind]*V['note'] if rpm > 1000 else max(f0*1.4, 78 if kind[0] != 'd' else 66)
     for c in OCT:
         x = np.log2(c/main); y = -1-9*x*x if x < 0 else -1-min(6.5*x*x, 12+1.2*x)
@@ -165,6 +171,11 @@ def blowoff():
     """the valve in the boost pipe opens: a sharp breath of air that falls in pitch, with a little flutter at the end"""
     r = seed('blowoff'); N = int(.62*SR); t = np.arange(N)/SR; x = r.normal(0, 1, N); hi = filt(x, bp(2600, 9000, 1)); lo = filt(x, bp(700, 2600, 1)); hi /= np.std(hi); lo /= np.std(lo)
     e = np.minimum(1, t/.006)*np.exp(-t/.13); f = 1+.55*np.clip((t-.12)/.10, 0, 1)*np.sign(np.sin(2*np.pi*(31*t-9*t*t))); save('rigit_blowoff', (hi*np.exp(-t/.09)+.75*lo)*e*f*np.clip((N/SR-t)/.08, 0, 1), .80)
+def raw6():
+    """just the V6s without a muffler, and the Kumo's starters"""
+    for kind, pts, sec in (('v6', V6, 1.7), ('k256', VOICE['k256']['pts'], 1.5), ('k306', VOICE['k306']['pts'], 1.5)):
+        for rpm in pts: engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False, sec=sec)
+    for kind in ('k224', 'k256', 'k306'): gear_starter(kind)
 def kumo_engines():
     blowoff(); [whistle(f'rigit_kt_whistle_{w}', 7400*w/100, .15) for w in (45, 90)]
     for rpm in (1200, 2600, 4800): blower(f'rigit_blower_{rpm}', rpm, .17)
@@ -174,6 +185,7 @@ def kumo_engines():
             for load in (1, 0): engine(f'rigit_{kind}_{"on" if load else "off"}_{rpm}', kind, rpm, load, env(rpm, kind, load, True), .29 if load else .23, sec=1.5)
             engine(f'rigit_{kind}_open_{rpm}', kind, rpm, 1, env(rpm, kind, 1, False), .36, muffled=False, sec=1.5); near(kind, rpm)
             if d: engine(f'rigit_{kind}t_on_{rpm}', kind+'t', rpm, 1, env(rpm, kind+'t', 1, True), .28, sec=1.5); near(kind+'t', rpm)
+        if not d: gear_starter(kind)
         turn(kind)
         if d:
             turn(kind+'t'); [clatter(f'rigit_{kind}_clatter_{rpm}', kind, rpm, .20) for rpm in CLATTER]
@@ -190,6 +202,19 @@ def starter(kind):
     s = (m*.5+grind*.42)*(1+(.62 if diesel else .42)*lab)+(3.0 if diesel else 2.1)*thump; save('rigit_starter_'+kind, s, rms=.2)
     a = click(r, 1., .16, ((410,.02,1),(880,.012,.7),(2300,.006,.6)), .5); q = np.arange(int(.1*SR))/SR; w = np.sin(2*np.pi*(90*q+600*q*q))*np.exp(-((q-.07)/.03)**2)*.5; a[:len(w)] += w[:len(a)]; save('rigit_starter_%s_in' % kind, a, .6)
     k = np.arange(int(.35*SR))/SR; w = np.sin(2*np.pi*(158*deep*k-140*k*k))*np.exp(-k/.09)+.5*np.sin(2*np.pi*(1200*k-1200*k*k))*np.exp(-k/.07); save('rigit_starter_%s_out' % kind, w+.25*r.normal(0, 1, len(k))*np.exp(-k/.03), .35)
+
+def gear_starter(kind):
+    """The Kumo's: a small fast motor behind a gear. It whines more than it growls, and the whine dips every time a cylinder comes up. Measured on a real one: eleven
+    compressions a second on a V6, the gears at 1250 to 1700, a note at 640 under it"""
+    base, V = voice(kind); cyls = int(base[1]); rate = 11. if cyls == 6 else 8.; r = seed('gst'+kind); n = 12 if cyls == 6 else 9; N = int(n/rate*SR); t = np.arange(N)/SR; each = 1+r.normal(0, .10, n); w = 2*np.pi*rate*t; lift = np.interp(t*rate, np.arange(n+1)-.5, [*each, each[0]])
+    lab = np.cos(w); slow = 1-.13*lab*lift+.03*np.cos(2*w+.7); top = 1450*V['note']**.3; cyc = lambda f: round(f*N/SR)*2*np.pi*np.cumsum(slow)/slow.sum(); am = (.22+.78*(.5-.5*np.cos(w+.5))**1.4)*lift
+    jit = .35*filt(r.normal(0, 1, N), lp(60, 1)); jit /= max(1e-9, np.std(jit))*3; m = np.sin(cyc(top)+jit)+.55*np.sin(cyc(top*.442)+1)+.42*np.sin(cyc(top*1.16)+2*jit)+.30*np.sin(cyc(top*2)+1.4*jit)+.16*np.sin(cyc(top*3.02)+jit)
+    grit = filt(r.normal(0, 1, N), bp(900, 5200, 1)); grit = grit/np.std(grit)*(.6+.4*np.sin(cyc(top)+.8)); q = np.arange(int(.11*SR))/SR; thump = np.zeros(N)
+    for k in range(n): i = int((k+.80)/rate*SR); thump[(i+np.arange(len(q))) % N] += each[k]*np.exp(-q/.026)*np.sin(2*np.pi*(84+34*np.exp(-q/.018))*q)
+    s = (m*.36+grit*.70)*am+1.35*thump; s = balance(s, (-28,-10,-9,-19,-13,-8,-5,-6,-12), .75); save(f'rigit_starter_{kind}', s, rms=.20)
+    M = int(.26*SR); q = np.arange(M)/SR; run = np.minimum(1, q/.07); f = top*(.35+.95*run)*(1-.10*np.maximum(0, q-.10)/.16); a = np.sin(2*np.pi*np.cumsum(f)/SR)*.5*run*np.exp(-np.maximum(0, q-.10)/.07); x = filt(r.normal(0, 1, M), bp(700, 4800, 1)); a += .75*x/np.std(x)*np.exp(-((q-.055)/.045)**2)           # the pinion jumps in and the motor shoots up
+    c = click(r, 1., .14, ((640,.016,1),(1320,.010,.8),(2450,.006,.6)), .5); a[:len(c)] += 1.5*c[:M]; save(f'rigit_starter_{kind}_in', a*np.minimum(1, (M/SR-q)/.05), .78)
+    k = np.arange(int(.42*SR))/SR; g = np.sin(2*np.pi*np.cumsum(top*1.25*np.exp(-k/.20))/SR)*np.exp(-k/.12)*.30; x = filt(r.normal(0, 1, len(k)), bp(600, 3600, 1)); save(f'rigit_starter_{kind}_out', g+.30*x/np.std(x)*np.exp(-k/.07), .34)
 
 # ---------------------------------------------------------------- things being hit, dropped, turned
 def click(r, amp, sec, modes, noise, nb=(800, 7000), nt=.004):

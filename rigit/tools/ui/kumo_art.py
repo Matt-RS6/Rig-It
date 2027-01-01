@@ -26,7 +26,7 @@ names.update({n: [n] for n in ('hood', 'nose', 'fender_L', 'bumper_front', 'bump
 names.update(hub=['arm_L', 'knuckle_L'], coil=['strut_L'], rhub=['links_L', 'rhub_L'], rstrut=['rstrut_L'], seat=['seat_FL_cloth'], seat_rear=['seat_rear_cloth'], dash=['dash_cloth'], console=['console_cloth'], steering_column=['column_cloth'], subframe=['subframe', 'subframe_rear'], **{w: None for w in WHL.WHEELS if WHL.native(w) and w[:7] == 'wheel_k'})
 tiles = []
 for n, ms in names.items():
-    if ms is None: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
+    if ms is None: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = -math.pi/2; bpy.context.view_layer.update()
     else: os_ = [load(os.path.join(PK, f'pickup_k_{m}.mesh'), True) for m in ms]
     im, x0, y0 = shoot(os_, (0, -1, 0), None, ppm=PPM); clear(os_); a = im[..., 3]; e = cv2.subtract(a, cv2.erode(a, np.ones((3, 3), np.uint8))).astype(np.float32)[..., None]/255; im[..., :3] = (im[..., :3]*(1-.6*e)).astype(np.uint8); tiles.append((n, im, x0, y0)); print(n, im.shape, flush=True)
 AW, AH = 2048, 4096; B = np.zeros((AH, AW, 4), np.uint8); x = y = rowh = 0; out = {}

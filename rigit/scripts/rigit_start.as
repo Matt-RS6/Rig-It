@@ -5,7 +5,7 @@
 // gLift and gYaw are always those of the shop nearest to you, so everything that stands in a shop is where garagePoint() says, whichever shop it is.
 #include "rigit_shops_at.as"       // written by tools/world/shops.py
 
-const int SHOP_PRICE = 16500; const array<float> SHOP_COST = {0.85f, 1.55f, 1.30f, 1.0f, 0.95f, 1.05f};
+const int SHOP_PRICE = 16500; const array<float> SHOP_COST = {0.85f, 1.55f, 1.30f, 1.0f, 0.95f, 1.05f, 1.40f, 1.10f, 1.25f, 0.95f, 0.90f, 0.85f, 0.90f, 0.95f};
 class Shop { vector3 at; float yaw = 0.f; string town; int price = 0; bool mine = false, built = false; string by; array<string> store; }
 array<Shop@> shops; int shopAt = 0; float shopTick = 0.f;
 void listShops()

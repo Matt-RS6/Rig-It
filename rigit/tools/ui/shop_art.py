@@ -111,7 +111,7 @@ names = ['frame_%d' % n for n in range(4)]+['driveshaft_%d' % n for n in range(4
 tiles = []
 for n in names:
     ms = {**{f'engine_{f}': [f'engine_{f}', f'fan_{f}'] for f in ('i4', 'v6s', 'v6', 'v8', 'd4', 'd6')}, 'hub': ['arm_low_L', 'arm_up_L', 'knuckle_L', 'tierod_L'], 'bed_tow': ['bed_tow', 'tow_bar'], 'bed_fifth': ['bed_fifth', 'fifth_plate'], 'intake_d4': ['intake_d4', 'airfilter_d4'], 'intake_d6': ['intake_d6', 'airfilter_d6'], 'intake_d4_s': ['intake_d4_s', 'airfilter_d4'], 'intake_d6_s': ['intake_d6_s', 'airfilter_d6']}.get(n, [n])
-    if n in WN: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()
+    if n in WN: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = -math.pi/2; bpy.context.view_layer.update()
     else: os_ = [load(os.path.join(PK, 'pickup_%s.mesh' % m), True) for m in ms]
     im, x0, y0 = shoot(os_, (0, -1, 0), None, ppm=PPM); clear(os_)
     a = im[..., 3]; e = cv2.subtract(a, cv2.erode(a, np.ones((3, 3), np.uint8))).astype(np.float32)[..., None]/255; im[..., :3] = (im[..., :3]*(1-.6*e)).astype(np.uint8)      # a darker rim so parts read apart

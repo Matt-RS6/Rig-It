@@ -386,6 +386,11 @@ void runMap(float dt)
         if (dot) { dl.AddCircleFilled(c, 6.5f * U, ink, 20); dl.AddCircleFilled(c, 4.f * U, i == 1 ? rgb(0xf5bd3a) : pale, 20); }
         halo(F_HEAD, s, at, fade(ink, a), fade(pale, a * 0.8f), TOWN[i], 2.2f); take(at, t * 0.5f);
     }
+    if (z < 0.34f) for (uint i = 0; i < 4; i++)             // Highway 1 has a name: out on the water beside it, along the way it runs
+    {
+        const array<vector2> P = {vector2(20900, 3950), vector2(31100, 17200), vector2(22700, 28500), vector2(15300, 30700)}; const array<float> A = {0.21f, -1.35f, -0.90f, 0.13f};
+        vector2 c = toMap(P[i]); if (!inView(c, 200) || (z < 0.05f && i == 2)) continue; float s = z < 0.05f ? 21.f : z < 0.12f ? 27.f : 34.f; int v0 = dl.VtxCount(); halo(F_HEAD, s, c, rgb(0x6b3f1d), fade(rgb(0xbcd8e6), 0.75f), "The Calder Coastal", 1.8f); dl.Turn(v0, c, A[i] + vTurn);
+    }
     for (uint i = 0; i < SIGHT.length(); i++)
     {
         vector2 c = toMap(vector2(SIGHT_U[i], SIGHT_V[i]) * WORLD); if (!inView(c, 100) || (z < 0.05f && i >= 3 && i <= 6)) continue; float s = i == 0 || i == 7 ? 25.f : 20.f; vector2 t = ImGui::TextSize(F_TEXT, s * U, SIGHT[i]);

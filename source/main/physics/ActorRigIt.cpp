@@ -387,7 +387,7 @@ void Actor::rigitBars()
 /// twisted against the body. How fast it turns is all that counts here, where it points is up to the links.
 void Actor::rigitBushings()
 {
-    static const float K = getenv("RIGIT_BUSH") ? (float)atof(getenv("RIGIT_BUSH")) : 400.f;      // Nm for one radian a second
+    const float K = 400.f;      // Nm for one radian a second
     if (ar_num_wheels == 0 || K <= 0.f || ar_main_camera_node_dir == ar_main_camera_node_roll) return;
     node_t const& o = ar_nodes[ar_main_camera_node_pos]; node_t const& d = ar_nodes[ar_main_camera_node_dir]; node_t const& r = ar_nodes[ar_main_camera_node_roll];
     Vector3 e[3] = { o.RelPosition - d.RelPosition, o.RelPosition - r.RelPosition, Vector3::ZERO }, v[3] = { o.Velocity - d.Velocity, o.Velocity - r.Velocity, Vector3::ZERO };

@@ -1165,9 +1165,9 @@ rigit/k224_mech
 rigit/starter_k224
 {
 	trigger_source starter
-	start_sound unpitched rigit_starter_i4_in.wav
-	sound unpitched rigit_starter_i4.wav
-	stop_sound unpitched rigit_starter_i4_out.wav
+	start_sound unpitched rigit_starter_k224_in.wav
+	sound unpitched rigit_starter_k224.wav
+	stop_sound unpitched rigit_starter_k224_out.wav
 }
 
 rigit/k224_turn
@@ -1307,9 +1307,9 @@ rigit/k256_mech
 rigit/starter_k256
 {
 	trigger_source starter
-	start_sound unpitched rigit_starter_v6_in.wav
-	sound unpitched rigit_starter_v6.wav
-	stop_sound unpitched rigit_starter_v6_out.wav
+	start_sound unpitched rigit_starter_k256_in.wav
+	sound unpitched rigit_starter_k256.wav
+	stop_sound unpitched rigit_starter_k256_out.wav
 }
 
 rigit/k256_turn
@@ -1449,9 +1449,9 @@ rigit/k306_mech
 rigit/starter_k306
 {
 	trigger_source starter
-	start_sound unpitched rigit_starter_v6_in.wav
-	sound unpitched rigit_starter_v6.wav
-	stop_sound unpitched rigit_starter_v6_out.wav
+	start_sound unpitched rigit_starter_k306_in.wav
+	sound unpitched rigit_starter_k306.wav
+	stop_sound unpitched rigit_starter_k306_out.wav
 }
 
 rigit/k306_turn

@@ -2,6 +2,7 @@
 // The shells stand in the world (rigit_lots.as says where, tools/build_homes.py builds them, rigit_home_kinds.as knows their inside).
 // What is inside only exists once it's yours, and is only drawn when you are there or near enough to look in.
 
+#include "rigit_lots_more.as"      // warehouses that came later (generated)
 class Place
 {
     int room = -1;                  // its rooms: engine, gameplay/Interiors; what stands in them: rigit_furn.as
@@ -25,6 +26,7 @@ void listHomes()
 {
     homes.resize(0); @homeIn = null; @homeNear = null; @clerkAt = null; lampN.resize(0); @lampAt2 = null; glowK = -1.f;
     if (story) for (uint i = 0; i < LOT_KIND.length(); i++) addHome(LOT_KIND[i], LOT_AT[i], LOT_YAW[i], LOT_TOWN[i], int(HK_PRICE[LOT_KIND[i]] * LOT_COST[i] / 50.f + 0.5f) * 50, "rigit_lot_" + i);
+    if (story) for (uint i = 0; i < STORE_AT.length(); i++) addHome(HK_WAREHOUSE, STORE_AT[i], STORE_YAW[i], STORE_TOWN[i], int(HK_PRICE[HK_WAREHOUSE] * STORE_COST[i] / 50.f + 0.5f) * 50, "");      // rigit_lots_more.as
     if (story) listMarts();
     else if (gLift.x != 0.f) { addHome(HK_COTTAGE, vector3(430, 0.05f, 462), 0, "the test yard", 850, ""); addHome(HK_GARAGE, vector3(430, 0.05f, 485), 0, "the test yard", 280, ""); addHome(HK_HOUSE, vector3(430, 0.05f, 430), 0, "the test yard", 1950, ""); addHome(HK_WAREHOUSE, vector3(430, 0.05f, 395), 0, "the test yard", 4800, ""); addHome(HK_SUPPLY, vector3(430, 0.05f, 360), 0, "the test yard", 0, ""); addHome(HK_OUTFIT, vector3(430, 0.05f, 340), 0, "the test yard", 0, ""); addHome(HK_FLATS, vector3(430, 0.05f, 315), 0, "the test yard", 460, ""); addHome(HK_BARN, vector3(430, 0.05f, 290), 0, "the test yard", 0, ""); addHome(HK_DINER, vector3(430, 0.05f, 265), 0, "the test yard", 0, ""); addHome(HK_SHERIFF, vector3(430, 0.05f, 243), 0, "the test yard", 0, ""); addHome(HK_MART, vector3(560, 0.14f, 506), 90, "the test yard", 0, ""); }
     if (gLift.x != 0.f) { Place a; a.kind = HK_ANNEX; a.at = gLift - vector3(0, 0.02f, 0); a.yaw = gYaw; a.town = "Redfield"; a.price = HK_PRICE[HK_ANNEX]; a.annex = true; a.id = "annex"; homes.insertLast(a); }

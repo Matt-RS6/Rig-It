@@ -161,7 +161,7 @@ def parts_pc(i, c, z0):
 def shed(out, kind, x0, x1, z0, z1, H, rolls, siding, roof, price, racks, frame_door=None, D=13., rise=1.2, side_roll=False):
     """a hall with doors that go up. rolls = [(middle, width, height)] in the front wall (side_roll: in the wall at z1)"""
     s, k, i = Part(), Part(), Part(); S = HX(siding); gd = [(c-w/2, c+w/2, 0, h) for c, w, h in rolls]; gi = 'corr_d'
-    s.sol(P('wall'), x0-T, x1, -.5, FLOOR, z0-T, z1+T)
+    s.sol(P('floor'), x0-T, x1, -.5, FLOOR, z0-T, z1+T)
     front = [] if side_roll else gd; hole = [frame_door] if frame_door else []
     if not frame_door: s.wall('z', x1, x1+T, z0-T, z1+T, front, S, H, tile=2.4)
     s.wall('z', x0-T, x0, z0-T, z1+T, [], S, H, tile=2.4); s.wall('x', z0-T, z0, x0, x1, [], S, H, tile=2.4); s.wall('x', z1, z1+T, x0, x1, gd if side_roll else [], S, H, tile=2.4)

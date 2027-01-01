@@ -1,0 +1,16 @@
+rigit_coast_gate_m.mesh
+1, 1, 1
+standard
+beginbox
+boxcoords -1.05, 1.05, -2.00, 6.30, -8.15, -6.05
+stdfriction concrete
+endbox
+beginbox
+boxcoords -1.05, 1.05, -2.00, 6.30, 6.05, 8.15
+stdfriction concrete
+endbox
+beginbox
+boxcoords -0.20, 0.20, 5.18, 7.60, -6.40, 6.40
+stdfriction concrete
+endbox
+end

@@ -19,6 +19,7 @@ for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6
     if not ku: t(f'rigit/{k}_stack', *eng, f'gain_factors {.34*d:.3f} {.46*d:.3f}', 'near 5', *(f'sound {round(r*1.10)}.0 rigit_{b}_open_{r}.wav' for r in pts))
     t(f'rigit/{k}_in2', *eng, 'gain_factors '+('0.05 0.62' if q[0] != 'd' else '0.05 0.30'), 'near 1.6', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))
     if q[0] != 'd': t(f'rigit/{k}_mech', *eng, 'gain_factors 0.34 0.10', 'near 1.2', *(f'sound {r}.0 rigit_{k}_mech_{r}.wav' for r in pts))
+    if k[0] == 'k' and q[0] != 'd': q = b                   # a gear starter, whines
     t(f'rigit/starter_{k}', 'trigger_source starter', f'start_sound unpitched rigit_starter_{q}_in.wav', f'sound unpitched rigit_starter_{q}.wav', f'stop_sound unpitched rigit_starter_{q}_out.wav')
     t(f'rigit/{k}_turn', 'trigger_source engine', 'gain_source none', f'start_sound unpitched rigit_{k}_catch.wav', f'stop_sound unpitched rigit_{k}_stop.wav')
 for k in ('d4', 'd6', 'k214'): t(f'rigit/{k}_clatter', 'trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio', 'gain_factors 0.19 0.13', 'near 1.8', *(f'sound {r}.0 rigit_{k}_clatter_{r}.wav' for r in CLATTER))

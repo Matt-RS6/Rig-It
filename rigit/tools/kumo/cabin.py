@@ -30,25 +30,41 @@ def dash(): import dashboard; dashboard.dash(globals_())
 def globals_():
     import sys; return sys.modules[__name__]
 def STACK(z): return lerp(1.010, 1.056, max(0, min(1, (z-.50)/.36)))
+# the airbag pad from the front, right half, in parts of the wheel's radius: round shoulders that run into the upper spokes, a waist, corners for the lower ones
+PAD = [(0, .270), (.12, .266), (.25, .250), (.38, .220), (.50, .178), (.60, .126), (.652, .078), (.668, .018), (.660, -.050), (.634, -.096), (.584, -.126), (.540, -.172), (.506, -.240), (.489, -.315), (.489, -.380), (.506, -.428), (.530, -.462), (.524, -.500), (.488, -.552), (.450, -.574), (.400, -.576), (.280, -.556), (.14, -.542), (0, -.538)]
+def steering_wheel(u, w):
+    """Four spokes and a soft pad in the middle, as Japanese cars had them in the nineties. u to the right, w up, the driver along SWN"""
+    R_ = .186; r_ = .0158; at = lambda a, b, h=0.: SW+u*(a*R_)+w*(b*R_)+SWN*h; on = lambda g, r=1., h=0.: at(r*math.cos(math.radians(g)), r*math.sin(math.radians(g)), h); LE = CD if KIND != 'leather' else TR; s = Soup(); k = 84; ring = [on(360*i/k) for i in range(k)]
+    s.tube(ring+ring[:2], r_, 14, LE, cap=False); wood = ((31, 149), (243, 297)) if KIND == 'leather' else ()
+    for a, b in wood: s.tube([on(g) for g in frange(a, b, 40 if b-a > 90 else 20)], r_+.0008, 16, WD); [s.tube([on(g-.35), on(g+.35)], r_+.0013, 16, TD) for g in (a, b)]
+    def spoke(L, n=18):
+        """through sections: middle, half width across, which way across, thickness"""
+        v = []
+        for c, hw, d, th in L: v += [c+d*(hw*math.copysign(abs(math.cos(t))**.62, math.cos(t)))+SWN*(th*math.copysign(abs(math.sin(t))**.8, math.sin(t))) for t in (2*math.pi*(i+.5)/n for i in range(n))]
+        s.add(v, [(q*n+i, q*n+(i+1)%n, (q+1)*n+(i+1)%n, (q+1)*n+i) for q in range(len(L)-1) for i in range(n)]+[tuple(range(n))], LE)
+    for sd in (-1, 1):
+        spoke([(at(sd*x, y, h), hw*R_, w, th) for x, y, hw, h, th in ((.600, .008, .078, -.006, .0120), (.700, .006, .079, -.005, .0125), (.780, .002, .086, -.004, .0130), (.850, -.004, .108, -.003, .0135), (.905, -.008, .146, -.0015, .0138), (.950, -.010, .196, 0., .0130), (.985, -.010, .232, 0., .0100))])
+        g = math.radians(-51.5); D = (math.cos(g), math.sin(g)); d = (u*(sd*D[0])+w*D[1]); a = (u*(sd*-D[1])+w*D[0]); o = (.500, -.505); e = (D[0]*.985, D[1]*.985)
+        spoke([(at(sd*lerp(o[0], e[0], t), lerp(o[1], e[1], t), h), hw*R_, a, th) for t, hw, h, th in ((-.12, .052, -.008, .0110), (.16, .055, -.006, .0120), (.42, .062, -.004, .0128), (.64, .086, -.002, .0134), (.82, .128, -.001, .0134), (1., .178, 0., .0100))])
+        for a_, b_ in ((31 if wood else 20, 16), (-17, -38), (-65, -90 if not wood else -62)):    # stitches on the inside of the rim, where there is leather
+            n = int(abs(a_-b_)*math.pi/180*R_/.0085)
+            for i in range(n if a_ > b_ else 0): q = lerp(a_, b_, (i+.5)/n); q = q if sd > 0 else 180-q; p = on(q, 1-r_*.80/R_, r_*.63); z = on(q+.9, 1-r_*.80/R_, r_*.63); s.beam(p, z, .0012, .0012, up=tuple(SWN), m=TD)
+    s.to('steering_wheel', smooth=True)
+    s = Soup(); O = PAD+[(-a, b) for a, b in PAD[-2:0:-1]]; m = len(O); c = (0, -.135); rows = []      # the pad: a dark seam round it, a soft edge, a low dome
+    for f, h in ((.985, -.020), (1.012, -.008), (1.012, .0072), (1.0, .0078), (.990, .0118), (.965, .0148), (.90, .0180), (.78, .0208), (.60, .0234), (.38, .0250), (.18, .0257)): rows.append([at(c[0]+(a-c[0])*f, c[1]+(b-c[1])*f, h) for a, b in O])
+    v = sum(rows, []); s.add(v, [(q*m+i, q*m+(i+1)%m, (q+1)*m+(i+1)%m, (q+1)*m+i) for q in range(3) for i in range(m)], TD); s.add(v, [(q*m+i, q*m+(i+1)%m, (q+1)*m+(i+1)%m, (q+1)*m+i) for q in range(3, len(rows)-1) for i in range(m)]+[tuple(range((len(rows)-1)*m, len(rows)*m))], LE); s.to('steering_wheel', smooth=True)
+    s = Soup(); top = lambda a: .0266-.0050*(a/.45)**2
+    for sd in (-1, 1): L = [at(sd*x, -.085, top(x)) for x in (.205, .27, .34, .40)]; [s.beam(p, q, .0024, .0012, up=tuple(SWN), m=TD) for p, q in zip(L, L[1:])]                                             # the two pressed lines beside the badge
+    n = len(s.m); B.emblem(s, at(0, -.085, .0262), tuple(SWN), .0200); s.m[n:] = [CH if KIND == 'leather' else ST]*(len(s.m)-n)
+    if KIND == 'leather': p, q = at(.50, -.20, -.034), at(.66, -.245, -.030); s.tube([p, q], .0060, 10, BK); s.beam(q, at(.80, -.285, -.026), .024, .014, up=tuple(SWN), m=BK)                                       # cruise control
+    s.to('steering_wheel', smooth=True)
 def column():
     s = Soup(); b = SW-SWN*.075; a = SW-SWN*.27; s.tube([a, a+(b-a)*.5, b, b+SWN*.012], [.036, .050, .046, .030], 28, TD); u = V((0,1,0)); w = SWN.cross(u).normalized(); w = w if w.z > 0 else -w
     for sd, m in ((-1, BK), (1, BK)): p = b-SWN*.018; s.tube([p+u*sd*.03, p+u*sd*.11+w*.012, p+u*sd*.165+w*.020], [.006, .0065, .009], 14, m); s.tube([p+u*sd*.165+w*.020, p+u*sd*.170+w*.0208, p+u*sd*.196+w*.0238, p+u*sd*.200+w*.0242], [.0095, .0105, .0100, .0070], 14, TD)
     s.tube([b-SWN*.05+u*.045-w*.01, b-SWN*.05+u*.062-w*.01], .014, 12, ST)
     if KIND == 'bench': p = b-SWN*.075; s.tube([p+u*.03+w*.035, p+u*.12+w*.075+SWN*.012, p+u*.215+w*.085+SWN*.020], [.0085, .0080, .0075], 10, CH); q = p+u*.215+w*.085+SWN*.020; d = (u+SWN*.3).normalized(); s.tube([q-d*.004, q+d*.006, q+d*.040, q+d*.050], [.008, .0125, .0140, .008], 12, TD)
     s.to('column', smooth=True)
-    s = Soup(); R_ = .184; k = 72; ring = [SW+u*math.cos(t)*R_+w*math.sin(t)*R_ for t in (2*math.pi*i/k for i in range(k))]; s.tube(ring+ring[:2], .0150, 14, TD, cap=False); [s.tube([SW+u*math.cos(t)*R_+w*math.sin(t)*R_ for t in (math.radians(g+e) for e in frange(-15, 15, 8))], .0172, 14, BK) for g in (28, 152)]
-    if KIND == 'leather':
-        for g0, g1 in ((50, 130), (230, 310)): s.tube([SW+u*math.cos(t)*R_+w*math.sin(t)*R_ for t in (math.radians(g) for g in frange(g0, g1, 24))], .0158, 14, WD)
-    s.to('steering_wheel', smooth=True)
-    s = Soup(); hub = SW-SWN*.012; n = 56; f = lambda t, r, d: hub+u*(r*1.10*math.copysign(abs(math.cos(t))**.72, math.cos(t)))+w*(r*.80*math.copysign(abs(math.sin(t))**.72, math.sin(t))-.008)+SWN*d
-    loop = lambda L, m: grid(s, [[f(2*math.pi*i/n, r, d) for i in range(n+1)] for r, d in L], m)
-    loop(((.060, -.045), (.074, -.034), (.0765, .000), (.0745, .0065)), TD); loop(((.0745, .0065), (.0735, .0050), (.0728, .0050), (.0718, .0085)), BK); loop(((.0718, .0085), (.0700, .0125), (.066, .0165), (.055, .0220), (.035, .0265), (.001, .0280)), TD)          # the airbag's lid in its gap
-    for y, z, bw in ((-1, -.10, .036), (1, -.10, .036), (-.42, -.95, .026), (.42, -.95, .026)):          # spokes: flat bars with round edges, wider at the hub
-        d = u*y+w*z; d.normalize(); e = SWN.cross(d).normalized(); L = []
-        for r, wd, up in ((.050, 1.25, -.010), (.090, 1.10, -.006), (.130, .92, .000), (R_*.985, .80, .002)): L.append([SW-w*.004+d*r+e*(math.cos(t)*bw/2*wd)+SWN*(up+.0075*math.copysign(abs(math.sin(t))**.6, math.sin(t))) for t in (2*math.pi*i/16 for i in range(17))])
-        grid(s, L, TD)
-    for sd in (-1, 1): c = SW-w*.012+u*sd*.108; s.tube([c+SWN*.0040, c+SWN*.0105, c+SWN*.0118], [.0105, .0105, .0085], 20, BK)          # cruise and horn
-    B.emblem(s, hub+SWN*.0285-w*.004, tuple(SWN), .015); s.to('steering_wheel', smooth=True)
+    steering_wheel(u, w)
     s = Soup()                               # pedals: gas, brake
     for y, w_, z, x in ((-.215, .028, .335, .74), (-.355, .052, .395, .755)): s.beam((x, y, z-.045 if w_ < .04 else z-.028), (x-.035, y, z+.055 if w_ < .04 else z+.030), w_*2, .012, up=(1,0,0), m=BK); s.beam((x-.02, y, z+.02), (.655, y, .60), .010, .016, m=ST)
     s.beam((.74, -.60, .30), (.66, -.60, .42), .07, .02, up=(1,0,0), m=BK); s.to('column')

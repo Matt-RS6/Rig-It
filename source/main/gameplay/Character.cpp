@@ -725,6 +725,7 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
             if (actor->ar_engine) now.gas = actor->ar_engine->getAcc();
             now.brake = actor->ar_brake;
             now.inside_view = !xc_simbuf.simbuf_is_remote && App::GetCameraManager()->GetCurrentBehavior() == CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM;
+            if (now.wheel && now.inside_view) { const Ogre::Vector3 d = now.rot.Inverse() * (App::GetCameraManager()->GetCameraNode()->getOrientation() * Ogre::Vector3::NEGATIVE_UNIT_Z); const float yaw = std::atan2(d.z, d.x); now.aside = d.y < -.06f && yaw > .25f && yaw < 1.3f ? Ogre::Math::Clamp((yaw - .25f) / .10f, 0.f, 1.f) : 0.f; }
         }
     }
     else

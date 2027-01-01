@@ -309,6 +309,11 @@ void Person::Update(Moment const& now, float dt)
             V3 face = now.wheel_face, up = now.wheel_up, right = up.crossProduct(face); m_step = 0.f; const float ang = held; // 0 = top, clockwise seen by the driver
             const V3 rad = up * std::cos(ang) + right * std::sin(ang); want.at = now.wheel_pos + rad * (now.wheel_radius + 0.004f); want.dir = (-face * 0.86f + (up * std::cos(ang) + V3(0, 0.25f, 0)) * 0.30f).normalisedCopy();
             const V3 palm = -rad; want.thumb = s == R ? want.dir.crossProduct(palm) : palm.crossProduct(want.dir); want.curl = 1.30f; set = true; w = 1.f; pole = V3(-0.10f, -1.f, 0.10f * g); // elbows down
+            if (s == R)
+            {
+                m_aside += (now.aside - m_aside) * (1.f - std::exp(-dt / 0.09f)); const float k = m_aside < 0.01f ? 0.f : Soft(0.f, 1.f, m_aside);
+                if (k > 0.f) { const V3 lap(0.30f, 1.075f, 0.155f); want.at = Mix(want.at, lap, k) + V3(-0.04f, 0.05f, 0.f) * (4.f * k * (1.f - k)); want.dir = Mix(want.dir, V3(0.93f, -0.20f, -0.10f), k).normalisedCopy(); want.thumb = Mix(want.thumb, V3(0.25f, 0.20f, -0.95f), k).normalisedCopy(); want.curl = Mix(1.30f, 0.35f, k); }
+            }
         }
         else if (gw[s] > 0.01f)
         {

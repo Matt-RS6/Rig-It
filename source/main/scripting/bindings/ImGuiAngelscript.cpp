@@ -89,6 +89,12 @@ static void RigItAddPath(ImDrawList* dl, CScriptArray const& pts, int first, int
 }
 
 /// Rig It: everything drawn since vertex number `from` turns round `centre`
+// Rig It: lays what was drawn since `from` in the rectangle a to b onto the four-cornered surface p (top left, top right, bottom left, bottom right), as if it were printed there
+static void RigItLayOn(ImDrawList* dl, int from, Vector2 const& a, Vector2 const& b, Vector2 const& p0, Vector2 const& p1, Vector2 const& p2, Vector2 const& p3)
+{
+    const float w = b.x - a.x, h = b.y - a.y; if (w < 1.f || h < 1.f) return;
+    for (int i = std::max(0, from); i < dl->VtxBuffer.Size; i++) { ImVec2& v = dl->VtxBuffer[i].pos; const float x = (v.x - a.x) / w, y = (v.y - a.y) / h; const Vector2 q = (p0 * (1.f - x) + p1 * x) * (1.f - y) + (p2 * (1.f - x) + p3 * x) * y; v = ImVec2(q.x, q.y); }
+}
 static void RigItTurn(ImDrawList* dl, int from, Ogre::Vector2 const& centre, float angle)
 {
     const float c = std::cos(angle), n = std::sin(angle);
@@ -250,6 +256,7 @@ void RoR::RegisterImGuiBindings(AngelScript::asIScriptEngine* engine)
     engine->RegisterObjectMethod("ImDrawList", "void PushClipRect(const vector2&in p_min, const vector2&in p_max, bool intersect = true)", asFUNCTIONPR([](ImDrawList* dl, Vector2 const& a, Vector2 const& b, bool i) { dl->PushClipRect(ImVec2(a.x, a.y), ImVec2(b.x, b.y), i); }, (ImDrawList*, Vector2 const&, Vector2 const&, bool), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void PopClipRect()", asFUNCTIONPR([](ImDrawList* dl) { dl->PopClipRect(); }, (ImDrawList*), void), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "int VtxCount()", asFUNCTIONPR([](ImDrawList* dl) { return dl->VtxBuffer.Size; }, (ImDrawList*), int), asCALL_CDECL_OBJFIRST);
+    engine->RegisterObjectMethod("ImDrawList", "void LayOn(int from, const vector2&in a, const vector2&in b, const vector2&in topLeft, const vector2&in topRight, const vector2&in bottomLeft, const vector2&in bottomRight)", asFUNCTION(RigItLayOn), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void Turn(int from, const vector2&in centre, float angle)", asFUNCTION(RigItTurn), asCALL_CDECL_OBJFIRST);
     engine->RegisterObjectMethod("ImDrawList", "void AddPath(const array<vector2>&in world, int first, int count, const vector2&in origin, float scale, const vector2&in offset, const color&in col, float thickness)", asFUNCTIONPR(RigItAddPath, (ImDrawList*, CScriptArray const&, int, int, Vector2 const&, float, Vector2 const&, ColourValue const&, float), void), asCALL_CDECL_OBJFIRST);
 

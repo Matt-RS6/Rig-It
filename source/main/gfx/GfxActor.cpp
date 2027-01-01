@@ -1747,6 +1747,28 @@ void RoR::GfxActor::SetRodsVisible(bool visible)
     }
 }
 
+/// Rig It: the starter pulls the engine over one compression after another, and on its rubber mounts it rocks with each of them; when it catches it jumps once, and when it is
+/// switched off it shudders to a stop. Only what you see moves: engine and gearbox, about the crankshaft. The Kumo's lies across the car, the U1500's along it
+void RoR::GfxActor::RigItMotorShake()
+{
+    if (m_shake_state < 0) return;
+    if (m_shake_state == 0)
+    {
+        m_shake_state = -1; if (!m_actor->ar_engine) return; for (const char* n : { "en_FL", "en_FR", "en_RL", "en_RR", "en_T", "tr_L", "tr_K", "tr_T", "tr_R" }) { int k = m_actor->getNodeByName(n); if (k >= 0) m_shake_nodes.push_back(k); }
+        if (m_shake_nodes.size() < 5) return; m_shake_across = m_actor->getNodeByName("fr_TPL") >= 0; m_shake_state = 1; m_shake_rate = 11.f; m_shake_ran = m_actor->ar_engine->isRunning();
+        for (FlexBody* f : m_flexbodies) { const std::string m = f->getOrigMeshName(); if (m.find("engine_") == std::string::npos) continue; m_shake_rate = m.find("_i4") != std::string::npos || m.find("_224") != std::string::npos ? 8.f : m.find("_v8") != std::string::npos ? 13.f : m.find("_d4") != std::string::npos || m.find("_214") != std::string::npos ? 6.5f : m.find("_d6") != std::string::npos ? 9.f : 11.f; }
+    }
+    const float now = (float)(Ogre::Root::getSingleton().getTimer()->getMilliseconds() % 3600000) * .001f; float dt = now - m_shake_last; m_shake_last = now; dt = Ogre::Math::Clamp(dt, 0.f, .1f);
+    Engine* e = m_actor->ar_engine; if (!e) return; const bool cranks = e->isStarterOn() && e->hasContact() && !e->isRunning(), runs = e->isRunning();
+    if (runs != m_shake_ran) { m_shake_kick = runs ? 1.f : .7f; m_shake_kick_t = 0.f; m_shake_ran = runs; }
+    m_shake_amp += ((cranks ? 1.f : 0.f) - m_shake_amp) * std::min(1.f, dt * 14.f); m_shake_phase += dt * m_shake_rate; m_shake_kick_t += dt; m_shake_kick *= std::exp(-dt * 5.5f);
+    if (m_shake_amp < .01f && m_shake_kick < .01f) return;
+    const float w = 6.2832f * m_shake_phase, a = m_shake_amp * (.0085f * std::sin(w) + .0035f * std::sin(.5f * w + 1.f) + .0028f * std::sin(2.f * w)) + m_shake_kick * .022f * std::sin(6.2832f * 6.f * m_shake_kick_t) * (runs ? 1.f : -1.f);
+    NodeSB* N = m_simbuf.simbuf_nodes.data(); const NodeSB &l = N[m_shake_nodes[0]], &r = N[m_shake_nodes[1]], &b = N[m_shake_nodes[2]];
+    Ogre::Vector3 axis = m_shake_across ? l.Local - r.Local : b.Local - l.Local; if (axis.normalise() < 1e-3f) return; const Ogre::Quaternion q(Ogre::Radian(a), axis);
+    const Ogre::Vector3 c = (r.Local + b.Local) * .5f; for (int k : m_shake_nodes) { const Ogre::Vector3 d = N[k].Local - c, m = q * d - d; N[k].Local += m; N[k].AbsPosition += m; }
+}
+
 void RoR::GfxActor::UpdateSimDataBuffer()
 {
     // PLEASE maintain the same order as in `struct ActorSB`
@@ -1784,6 +1806,7 @@ void RoR::GfxActor::UpdateSimDataBuffer()
         m_simbuf.simbuf_nodes[i].Local = node.RelPosition + eye_shift;
         m_simbuf.simbuf_nodes[i].nd_has_contact = node.nd_has_ground_contact || node.nd_has_mesh_contact;
     }
+    this->RigItMotorShake();
 
     for (NodeGfx& nx: m_gfx_nodes)
     {
