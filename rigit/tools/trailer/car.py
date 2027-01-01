@@ -15,7 +15,7 @@ def build():
     for i, x in enumerate(X):
         for sd, g in SIDE: E[f'tl_u{i}{sd}'] = (x, KEEL, .62*g); E[f'tl_g{i}{sd}'] = (x, DECK+.05, WIDE*g)
     for sd, g in SIDE: E['tl_h'+sd] = (HX, HY, WIDE*g); E['tl_p5'+sd] = (B, DECK+POST, HALF*g); E['tl_w0'+sd] = (R0[0], DECK+STOP, HALF*g); E['tl_v0'+sd] = (R0[0]+STOP*.325, DECK, HALF*g)
-    for k, p in E.items(): s.node(k, *p, {'u': 9, 'g': 6, 'h': 18, 'p': 9, 'w': 10, 'v': 10}[k[3]], 'c' if k[3] in 'upwv' else '')
+    for k, p in E.items(): s.node(k, *p, {'u': 15, 'g': 6, 'h': 18, 'p': 9, 'w': 10, 'v': 10}[k[3]], 'c' if k[3] in 'upwv' else '')
     A = {**P, **E}; near = lambda a, b: math.dist(A[a], A[b])
     for a in E:
         for b in A:
