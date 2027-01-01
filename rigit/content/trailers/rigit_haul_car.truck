@@ -23,32 +23,19 @@ set_managedmaterials_options 1
 trailer_palette flexmesh_standard trailer_palette.png - -
 trailer_tire mesh_standard trailer_tire.png -
 
-set_beam_defaults 1500000, 12000, 1000000000, 1000000000, 0.03
 nodes2
 tl_r0R, 1.500, 0.480, -0.450, lc, 20.0
-tl_e0R, 1.500, 0.600, -1.060, lh, 16.0
 tl_r0L, 1.500, 0.480, 0.450, lc, 20.0
-tl_e0L, 1.500, 0.600, 1.060, lh, 16.0
 tl_r1R, 2.500, 0.480, -0.450, lc, 20.0
-tl_e1R, 2.500, 0.600, -1.060, lh, 16.0
 tl_r1L, 2.500, 0.480, 0.450, lc, 20.0
-tl_e1L, 2.500, 0.600, 1.060, lh, 16.0
 tl_r2R, 3.500, 0.480, -0.450, lc, 20.0
-tl_e2R, 3.500, 0.600, -1.060, lh, 16.0
 tl_r2L, 3.500, 0.480, 0.450, lc, 20.0
-tl_e2L, 3.500, 0.600, 1.060, lh, 16.0
 tl_r3R, 4.500, 0.480, -0.450, lc, 20.0
-tl_e3R, 4.500, 0.600, -1.060, lh, 16.0
 tl_r3L, 4.500, 0.480, 0.450, lc, 20.0
-tl_e3L, 4.500, 0.600, 1.060, lh, 16.0
 tl_r4R, 5.500, 0.480, -0.450, lc, 20.0
-tl_e4R, 5.500, 0.600, -1.060, lh, 16.0
 tl_r4L, 5.500, 0.480, 0.450, lc, 20.0
-tl_e4L, 5.500, 0.600, 1.060, lh, 16.0
 tl_r5R, 6.500, 0.480, -0.450, lc, 20.0
-tl_e5R, 6.500, 0.600, -1.060, lh, 16.0
 tl_r5L, 6.500, 0.480, 0.450, lc, 20.0
-tl_e5L, 6.500, 0.600, 1.060, lh, 16.0
 tl_C, 0.000, 0.500, 0.000, lhc, 30.0
 tl_q, 1.500, 0.600, 0.000, l, 14.0
 tl_aR, 0.550, 0.480, -0.170, lc, 20.0
@@ -98,16 +85,29 @@ tl_u5L, 6.500, 0.250, 0.620, lc, 9.0
 tl_g5L, 6.500, 0.650, 1.220, l, 6.0
 tl_hR, 7.000, 0.460, -1.220, l, 18.0
 tl_p5R, 6.500, 1.060, -1.060, lc, 9.0
-tl_w0R, 1.500, 1.100, -1.060, lc, 10.0
-tl_v0R, 1.500, 1.100, -0.620, lc, 10.0
+tl_w0R, 1.500, 0.930, -1.060, lc, 10.0
+tl_v0R, 1.607, 0.600, -1.060, lc, 10.0
 tl_hL, 7.000, 0.460, 1.220, l, 18.0
 tl_p5L, 6.500, 1.060, 1.060, lc, 9.0
-tl_w0L, 1.500, 1.100, 1.060, lc, 10.0
-tl_v0L, 1.500, 1.100, 0.620, lc, 10.0
+tl_w0L, 1.500, 0.930, 1.060, lc, 10.0
+tl_v0L, 1.607, 0.600, 1.060, lc, 10.0
 tl_mR, 7.174, 2.452, -1.220, l, 20.0
 tl_kR, 7.436, 0.521, -0.800, l, 14.0
 tl_mL, 7.174, 2.452, 1.220, l, 20.0
 tl_kL, 7.436, 0.521, 0.800, l, 14.0
+set_beam_defaults 1500000, 12000, 1000000000, 3000, 0.03
+tl_e0R, 1.500, 0.600, -1.060, lh, 16.0
+tl_e0L, 1.500, 0.600, 1.060, lh, 16.0
+tl_e1R, 2.500, 0.600, -1.060, lh, 16.0
+tl_e1L, 2.500, 0.600, 1.060, lh, 16.0
+tl_e2R, 3.500, 0.600, -1.060, lh, 16.0
+tl_e2L, 3.500, 0.600, 1.060, lh, 16.0
+tl_e3R, 4.500, 0.600, -1.060, lh, 16.0
+tl_e3L, 4.500, 0.600, 1.060, lh, 16.0
+tl_e4R, 5.500, 0.600, -1.060, lh, 16.0
+tl_e4L, 5.500, 0.600, 1.060, lh, 16.0
+tl_e5R, 6.500, 0.600, -1.060, lh, 16.0
+tl_e5L, 6.500, 0.600, 1.060, lh, 16.0
 beams
 set_beam_defaults 10000000, 1200, 220000, 2500000, 0.02
 tl_r0R, tl_r1R, i
@@ -274,6 +274,8 @@ tl_u1R, tl_r1L, i
 tl_u1R, tl_r2R, i
 tl_u1R, tl_e2R, i
 tl_u1R, tl_u1L, i
+tl_u1R, tl_w0R, i
+tl_u1R, tl_v0R, i
 tl_u1L, tl_r0L, i
 tl_u1L, tl_e0L, i
 tl_u1L, tl_r1R, i
@@ -281,6 +283,8 @@ tl_u1L, tl_r1L, i
 tl_u1L, tl_e1L, i
 tl_u1L, tl_r2L, i
 tl_u1L, tl_e2L, i
+tl_u1L, tl_w0L, i
+tl_u1L, tl_v0L, i
 tl_u2R, tl_r1R, i
 tl_u2R, tl_e1R, i
 tl_u2R, tl_r2R, i
@@ -354,12 +358,12 @@ tl_p5R, tl_e5R, i
 tl_p5R, tl_p5L, i
 tl_w0R, tl_r0R, i
 tl_w0R, tl_e0R, i
+tl_w0R, tl_r1R, i
 tl_w0R, tl_e1R, i
 tl_w0R, tl_v0R, i
 tl_w0R, tl_w0L, i
 tl_v0R, tl_r0R, i
 tl_v0R, tl_e0R, i
-tl_v0R, tl_r0L, i
 tl_v0R, tl_r1R, i
 tl_v0R, tl_e1R, i
 tl_v0R, tl_v0L, i
@@ -374,9 +378,9 @@ tl_p5L, tl_r5L, i
 tl_p5L, tl_e5L, i
 tl_w0L, tl_r0L, i
 tl_w0L, tl_e0L, i
+tl_w0L, tl_r1L, i
 tl_w0L, tl_e1L, i
 tl_w0L, tl_v0L, i
-tl_v0L, tl_r0R, i
 tl_v0L, tl_r0L, i
 tl_v0L, tl_e0L, i
 tl_v0L, tl_r1L, i
@@ -680,8 +684,6 @@ tl_hL, 0, 0
 tl_hR, 0, 0
 tl_mL, 0, 0
 tl_mR, 0, 0
-tl_r0L, 0, 0
-tl_r0R, 0, 0
 tl_v0L, 0, 0
 tl_v0R, 0, 0
 tl_w0L, 0, 0
@@ -717,10 +719,8 @@ tl_e4R, tl_g4R, tl_g5R, c
 tl_e4R, tl_g5R, tl_e5R, c
 tl_e4L, tl_g4L, tl_g5L, c
 tl_e4L, tl_g5L, tl_e5L, c
-tl_e0R, tl_w0R, tl_v0R, c
-tl_e0R, tl_v0R, tl_r0R, c
-tl_e0L, tl_w0L, tl_v0L, c
-tl_e0L, tl_v0L, tl_r0L, c
+tl_v0R, tl_v0L, tl_w0L, c
+tl_v0R, tl_w0L, tl_w0R, c
 tl_e5R, tl_e5L, tl_hL, c
 tl_e5R, tl_hL, tl_hR, c
 tl_e5R, tl_hR, tl_g5R, c

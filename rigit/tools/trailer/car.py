@@ -6,7 +6,7 @@ wherever that is. Their feet turn down with them and carry the tail while a vehi
 """
 from common import *
 NAME, TITLE, LEN, HALF, DECK, AXLES = 'rigit_haul_car', 'Solide 18 ft Car Hauler', 5.00, 1.06, .60, (4.32, 5.16)
-TAIL, DROP, WIDE, RAMP, UP, FOOT, POST, KEEL, BAR, STOP = .50, .14, 1.22, 2.00, math.radians(85), .44, .46, .25, .28, .50      # dovetail, how much it drops, half the solid width, the ramps and how they stand, their feet, the corner posts, height of the lower rails, of the bar in front and of what stops the wheels there: lower than their middle and they roll through it
+TAIL, DROP, WIDE, RAMP, UP, FOOT, POST, KEEL, BAR, STOP = .50, .14, 1.22, 2.00, math.radians(85), .44, .46, .25, .28, .33      # dovetail, how much it drops, half the solid width, the ramps and how they stand, their feet, the corner posts, height of the lower rails, of the bar in front and of the wedge that stops the wheels: steep enough that they don't climb it, low enough for bumpers
 B = R0[0]+LEN; HX, HY = B+TAIL, DECK-DROP
 def ramp(along, off=0., a=UP): return HX+along*math.cos(a)-off*math.sin(a), HY+along*math.sin(a)+off*math.cos(a)      # a place on the ramps: from the hinge, and above the side you drive on
 TIES = 'hookrange 1.15, speedcoef 0.2, maxforce 5000, timer 0.5, hookgroup -9, lockgroup 7, shortlimit 0.05, nodisable, norope, visible'
@@ -14,7 +14,7 @@ def build():
     s, P = chassis(LEN, HALF, DECK, AXLES, kg=(20, 16), springs=105000, damp=5600); X = [P[f'tl_r{i}R'][0] for i in range(6)]; E = {}
     for i, x in enumerate(X):
         for sd, g in SIDE: E[f'tl_u{i}{sd}'] = (x, KEEL, .62*g); E[f'tl_g{i}{sd}'] = (x, DECK+.05, WIDE*g)
-    for sd, g in SIDE: E['tl_h'+sd] = (HX, HY, WIDE*g); E['tl_p5'+sd] = (B, DECK+POST, HALF*g); E['tl_w0'+sd] = (R0[0], DECK+STOP, HALF*g); E['tl_v0'+sd] = (R0[0], DECK+STOP, .62*g)
+    for sd, g in SIDE: E['tl_h'+sd] = (HX, HY, WIDE*g); E['tl_p5'+sd] = (B, DECK+POST, HALF*g); E['tl_w0'+sd] = (R0[0], DECK+STOP, HALF*g); E['tl_v0'+sd] = (R0[0]+STOP*.325, DECK, HALF*g)
     for k, p in E.items(): s.node(k, *p, {'u': 9, 'g': 6, 'h': 18, 'p': 9, 'w': 10, 'v': 10}[k[3]], 'c' if k[3] in 'upwv' else '')
     A = {**P, **E}; near = lambda a, b: math.dist(A[a], A[b])
     for a in E:
@@ -35,10 +35,11 @@ def build():
     BT.BLOCKS['ramp_stop'] = 'beams'
     for i in range(5):
         for sd, g in SIDE: s.quad(f'tl_e{i}{sd}', f'tl_g{i}{sd}', f'tl_g{i+1}{sd}', f'tl_e{i+1}{sd}')
-    for sd in 'RL': s.quad('tl_e0'+sd, 'tl_w0'+sd, 'tl_v0'+sd, 'tl_r0'+sd)      # only where the wheels are: bumper and frame reach further out
+    s.quad('tl_v0R', 'tl_v0L', 'tl_w0L', 'tl_w0R')
     s.quad('tl_e5R', 'tl_e5L', 'tl_hL', 'tl_hR'); s.tris += [('tl_e5R', 'tl_hR', 'tl_g5R'), ('tl_e5L', 'tl_g5L', 'tl_hL')]; s.quad('tl_hR', 'tl_hL', 'tl_mL', 'tl_mR')
-    # what ties a vehicle down: hooks all along the edge, those that reach its frame take it. Softer than the engine's own, its frame is light where they pull
-    s.first = ['set_beam_defaults 1500000, 12000, 1000000000, 1000000000, 0.03']
+    # what ties a vehicle down: hooks all along the edge, those that reach its frame take it. Softer than the engine's own, its frame is light where they pull; and when something pulls 30 tons they
+    # break (a hundredth of that is written here), or a vehicle that is towed away from the trailer would be shot across the map
+    s.ties = ('set_beam_defaults 1500000, 12000, 1000000000, 3000, 0.03', [f'tl_e{i}{sd}' for i in range(6) for sd in 'RL'])
     for i in range(6):
         for sd in 'RL': k = f'tl_e{i}{sd}'; s.nodes[k] = s.nodes[k][:4]+('h',); s.line('hooks', f'{k}, {TIES}')
     s.body('car', [k for k in P if k[3] in 'erCaqs']+['tl_p5R', 'tl_p5L']); s.body('tail', [f'tl_{k}{sd}' for k in ('e4', 'e5', 'r5', 'u5', 'h') for sd in 'RL']); s.body('ramps', R); lights(s, 'tl_e5R', 'tl_e5L', 'tl_p5', -.019, .60)
@@ -56,6 +57,7 @@ def model(m, V):
         for x in m.frange(F+.45, B-.45, 6): s.box((x-.045, sd*H, D-.07), (x+.045, sd*(H+.02), D-.01), ST); s.box((x-.02, sd*(H+.018), D-.055), (x+.02, sd*(H+.022), D-.025), BK)       # stake pockets, where the chains go
         s.box((B-.07, sd*(H+.005), D-.10), (B, sd*(H+.075), D+POST), PA); s.box((B, sd*(H+.01), D+.20), (B+.02, sd*(H+.07), D+.35), RD); s.box((B, sd*(H+.01), D+.12), (B+.02, sd*(H+.07), D+.19), LM); s.box((B-.06, sd*(H+.075), D+.24), (B-.01, sd*(H+.085), D+.31), AM)
     s.box((F, -H, D-.10), (F+.05, H, D+.012), PA); s.tube([(F+.025, -H+.02, D+BAR-.03), (F+.025, H-.02, D+BAR-.03)], .025, 8, PA)
+    for y in (-.78, .78): s.prism([(F+.05, D), (F+STOP*.325, D), (F+.05, D+STOP*.72)], y-.20, y+.20, BK)
     for y in (-.5, 0, .5): s.tube([(F+.025, y, D), (F+.025, y, D+BAR-.03)], .018, 6, PA)
     s.to('car')
     s = m.Soup()

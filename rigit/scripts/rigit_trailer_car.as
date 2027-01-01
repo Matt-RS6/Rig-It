@@ -111,6 +111,7 @@ class HaulCar : HaulPart
             vector3 f = toHaul(a, fromTruck(t, vector3(0, 0, 0))), r = toHaul(a, fromTruck(t, vector3(2.5f, 0, 0))); bool nose = f.x < r.x; float wry = abs(f.z - r.z), hinge = toHaul(a, nodeAt(a, "tl_hR")).x, toe = toHaul(a, nodeAt(a, "tl_mR")).x, lead = lead_(a, t); if (wry > 1.3f || lead > max(toe, hinge + 2.f) + 8.f || lead < TRL_LO[h.kind].x - 1.f) continue;
             float z = nose ? f.z : r.z + (r.z - f.z) * 0.3f; if (abs(z) > 2.6f) continue; if (!h.open) { if (lead > hinge && lead < hinge + 7.f) sideHint = "Let the ramps down first"; return; }
             bool left = nose == (z > 0.f); string side = abs(z) < 0.11f ? "" : feet1(abs(z)) + " too far " + (left ? "left" : "right"), on_ = nose ? "forward" : "back", off_ = nose ? "back" : "forward";
+            EngineClass@ e = t.getEngine(); if (@e != null && (nose ? e.getGear() < 0 : e.getGear() > 0)) { if (lead < toe) sideHint = side == "" ? "Straight down the ramps" : side; return; }      // on its way down
             if (lead > hinge) { sideHint = (lead > toe ? "Ramps: " + feet1(lead - toe - 0.3f > 0.f ? lead - toe - 0.3f : 0.f) + " " + on_ : "Up the ramps") + ", " + (side == "" ? "lined up" : side); return; }
             float g = toGo(h, a, t, lead); sideHint = (g > 0.12f ? feet1(g) + " " + on_ : g > -0.30f ? "Stop. Balanced over the axles" : "Too far: " + feet1(-g) + " " + off_) + (side == "" ? "" : ", " + side); return;
         }
