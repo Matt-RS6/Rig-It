@@ -63,9 +63,9 @@ def cyl(sub, mat, r, prof, seg=20, axis='y', uv=(.5, .5), c=(0, 0, 0)):
 DEFS = []
 BOX, DRUM, WHEEL = 0, 1, 2
 def item(key, mesh, size, kg, shape=BOX): DEFS.append((key, mesh, tuple(size), shape, kg))
-REMAP = {'pickup_kpal': 'rigit_item_kpal', 'pickup_klens': 'rigit_item_glass', 'pickup_palette': 'rigit_item_palette', 'pickup_glass': 'rigit_item_glass', 'pickup_tire': 'rigit_item_tire', 'rigit_gascan_paint': 'rigit_item_gascan'}
+REMAP = {'pickup_kpal': 'rigit_item_kpal', 'pickup_klens': 'rigit_item_glass', 'pickup_palette': 'rigit_item_palette', 'pickup_glass': 'rigit_item_glass', 'pickup_tire': 'rigit_item_tire', 'rigit_gascan_paint': 'rigit_item_gascan', 'pickup_kface': 'rigit_item_kface', **{f'pickup_lit_{k}': f'rigit_it_lit_{k}' for k in 'wolkgbf'}}
 def own(sub): return {REMAP.get(m, m): v for m, v in sub.items()}
-for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png', 'pickup_kpal.png'): shutil.copy(os.path.join(PK, f), IT)
+for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png', 'pickup_kpal.png', 'pickup_kface.png'): shutil.copy(os.path.join(PK, f), IT)
 
 # every truck part, from the same list the truck itself is built from
 sys.path.insert(0, os.path.join(HERE, 'truck'))
@@ -131,7 +131,7 @@ def mats(L):
     s = ''
     for n, (r, g, b) in L.items(): s += f'material rigit_it_{n}\n{{\n  technique\n  {{\n    pass\n    {{\n      ambient {r} {g} {b}\n      diffuse {r} {g} {b}\n    }}\n  }}\n}}\n'
     return s
-open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.45,.26), slat=(.50,.35,.19), steel=(.6,.62,.65), blue=(.12,.28,.60), red=(.78,.12,.10), yellow=(.95,.76,.1), dark=(.16,.16,.18), white=(.9,.9,.88), green=(.2,.45,.25), orange=(.90,.34,.06)))
+open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.45,.26), slat=(.50,.35,.19), steel=(.6,.62,.65), blue=(.12,.28,.60), red=(.78,.12,.10), yellow=(.95,.76,.1), dark=(.16,.16,.18), white=(.9,.9,.88), green=(.2,.45,.25), orange=(.90,.34,.06), lit_w=(.91,.91,.89), lit_o=(.81,.30,.10), lit_l=(.77,.75,.49), lit_k=(.15,.16,.10), lit_g=(.35,.80,.42), lit_b=(.35,.54,.95), lit_f=(.49,.49,.48)))
   + ''.join(f'''material rigit_item_{n}
 {{
   technique
@@ -148,7 +148,7 @@ open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.4
     }}
   }}
 }}
-''' for n, t, sp in (('palette', 'pickup_palette.png', .25), ('kpal', 'pickup_kpal.png', .10), ('tire', 'pickup_tire.png', .05), ('gascan', 'rigit_gascan.png', .2)))
+''' for n, t, sp in (('palette', 'pickup_palette.png', .25), ('kpal', 'pickup_kpal.png', .10), ('kface', 'pickup_kface.png', .05), ('tire', 'pickup_tire.png', .05), ('gascan', 'rigit_gascan.png', .2)))
   + '''material rigit_item_glass
 {
   technique
@@ -395,6 +395,7 @@ def kumo_tables():
         if i == 'topper': return ['topper_ute'] if b == 'ute' else []
         if i == 'chrome': return [f'chrome_FL_{b}']
         if i == 'oil_filter': return ['oilfilter_4']
+        if i[:5] == 'sway_': return ['sway_'+i[5].lower()]
         if i in ('air_filter', 'wipers'): return []
         return [i]
     for b in KU.BODIES:
@@ -402,7 +403,8 @@ def kumo_tables():
             i = s['id']; n = names(b, i) if i in T else []
             if i == 'steering_wheel': lo, hi = (.90, .675, .165), (1.09, 1.015, .555)
             elif i[:6] == 'wheel_': c = (0. if i[6] == 'F' else 2.67, .317, .755*(1 if i[-1] == 'L' else -1)); lo, hi = tuple(a-d for a, d in zip(c, (.317, .317, .10))), tuple(a+d for a, d in zip(c, (.317, .317, .10)))
-            elif i == 'air_filter': lo, hi = (.14, .80, -.44), (.34, .90, -.24)
+            elif i[:5] == 'sway_': lo, hi = ((.32,.34,-.48), (.42,.43,.48)) if i[5] == 'F' else ((2.86,.27,-.50), (2.95,.35,.50))           # the bar itself, not its arms
+            elif i == 'air_filter': lo, hi = (-.506, .672, .039), (-.264, .752, .251)                     # the air box, in front on the left
             elif i == 'wipers': lo, hi = (.32, .97, -.54), (.58, 1.05, .60)               # they lie along the foot of the windshield
             elif n: lo, hi = bounds(kumo(n))
             else: lo, hi = (0., 0., 0.), (0., 0., 0.)

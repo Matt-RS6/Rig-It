@@ -1,0 +1,94 @@
+material pickup_lit_w
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.906 0.906 0.890
+			diffuse 0.906 0.906 0.890
+		}
+	}
+}
+material pickup_lit_o
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.808 0.302 0.098
+			diffuse 0.808 0.302 0.098
+		}
+	}
+}
+material pickup_lit_l
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.769 0.749 0.486
+			diffuse 0.769 0.749 0.486
+		}
+	}
+}
+material pickup_lit_k
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.153 0.161 0.098
+			diffuse 0.153 0.161 0.098
+		}
+	}
+}
+material pickup_lit_g
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.349 0.796 0.424
+			diffuse 0.349 0.796 0.424
+		}
+	}
+}
+material pickup_lit_b
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.349 0.537 0.953
+			diffuse 0.349 0.537 0.953
+		}
+	}
+}
+material pickup_lit_f
+{
+	technique
+	{
+		pass
+		{
+			ambient 0.486 0.486 0.475
+			diffuse 0.486 0.486 0.475
+		}
+	}
+}
+material pickup_kface
+{
+	technique
+	{
+		pass
+		{
+			texture_unit
+			{
+				texture pickup_kface.png 2d unlimited
+				tex_address_mode clamp
+				filtering anisotropic
+				max_anisotropy 8
+				mipmap_bias -0.6
+			}
+		}
+	}
+}

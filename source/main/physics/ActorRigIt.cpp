@@ -78,6 +78,7 @@ void Actor::setOdometer(double miles)
     {
         const double own = std::fmod(std::floor(miles / unit), 10.0) + std::max(0.0, below - 9.0);
         ar_dashboard->setFloat(DD_ODOMETER_0 + i, (float)own); below = own;
+        ar_dashboard->setFloat(DD_ODOMETER_LCD_0 + i, (float)std::fmod(std::floor(miles / unit), 10.0));
     }
 }
 
@@ -371,8 +372,27 @@ void Actor::rigitLookAtLean()
     s.most = this->getTotalMass(false) * 9.81f * TRACK * .75f; s.on = true;
 }
 
+void Actor::rigitBars()
+{
+    static const char* AT[2][2][2] = { { { "hL_BL", "fr_STL" }, { "hR_BL", "fr_STR" } }, { { "ax_LI", "fr_RTL" }, { "ax_RI", "fr_RTR" } } };
+    for (int i = 0; i < 2; i++)
+    {
+        RigItBar& b = m_bars[i]; b.on = b.k > 0.f; if (!b.on) continue;
+        for (int s = 0; s < 2; s++) { b.hub[s] = this->getNodeByName(AT[i][s][0]); b.body[s] = this->getNodeByName(AT[i][s][1]); if (b.hub[s] < 0 || b.body[s] < 0) b.on = false; }
+    }
+}
+
 void Actor::rigitSwayForces()
 {
+    // the real bars: the wheel that is pushed up further takes the other one along. Between hub and tower on each side, so it pushes nothing around by itself
+    for (RigItBar const& b : m_bars)
+    {
+        if (!b.on) continue; Vector3 dir[2]; float len[2], rate[2];
+        for (int s = 0; s < 2; s++) { const node_t& h = ar_nodes[b.hub[s]]; const node_t& t = ar_nodes[b.body[s]]; dir[s] = t.RelPosition - h.RelPosition; len[s] = dir[s].normalise(); rate[s] = (t.Velocity - h.Velocity).dotProduct(dir[s]); }
+        const float far_ = len[0] - len[1]; if (len[0] < .1f || len[1] < .1f || len[0] > 1.5f || len[1] > 1.5f) continue;      // torn off
+        const float f = b.k * Math::Clamp(far_, -.16f, .16f) + b.k * .012f * Math::Clamp(rate[0] - rate[1], -3.f, 3.f);
+        for (int s = 0; s < 2; s++) { const Vector3 p = dir[s] * (s == 0 ? f : -f); ar_nodes[b.hub[s]].Forces += p; ar_nodes[b.body[s]].Forces -= p; }
+    }
     RigItSway const& s = m_sway; if (!s.on) return; float y = 0.f, v = 0.f, w = 0.f; for (int i = 0; i < 2; i++) { const Vector3 d = ar_nodes[s.l[i]].RelPosition - ar_nodes[s.r[i]].RelPosition; w += d.length() * .5f; y += d.y * .5f; v += (ar_nodes[s.l[i]].Velocity.y - ar_nodes[s.r[i]].Velocity.y) * .5f; }
     if (w < .2f) return; const float lean = std::asin(Math::Clamp(y / w, -1.f, 1.f)) - s.ground, rate = v / w, far_ = std::abs(lean);
     // nothing for the first two degrees, everything it has from fourteen on, and past fifty it is lost

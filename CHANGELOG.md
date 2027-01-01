@@ -1,3 +1,28 @@
+## 0.6.6 (hotfix)
+
+### Added
+- **Sway bars for the Kumo,** front and rear, each in three thicknesses. Every Kumo has the factory ones now, also the ones you already own. Two thick ones cut the lean in corners by about a third. A thick one in front makes it push wide, a thick one in the back makes the tail step out. They're at Hollis Chassis, and bolt on from below
+- **Three louder exhausts for the Kumo:** sport, dual with a tip on each side, and a straight pipe without a muffler. They add 5 to 9 horsepower on the V6 cars. They're at Torque Barn
+- **Turbo kits for every Kumo engine,** a street one and a big one, with an intercooler behind the bumper. The street kit is worth about 40 percent more power, for 185 to 265 horsepower on the gasoline engines. It takes a moment to spool, whistles, and lets off with a whoosh when your foot comes up. They're at Torque Barn
+- **A 6-speed manual for the Kumo,** also at Torque Barn. With a manual there's a real gear lever between the seats now, and it moves
+- **Street lights burn sodium:** warm orange on the ground, a glow around the lamp, and the light falls on vehicles and people under it, too
+- **The navigation unit navigates.** Park, look at it and press E (or just press E), and type where you want to go: an address like "240 Main St, Westfield", a street, a town or a place. Or pick from gas stations, stores, motels, body shops, dealers and more, or from your last destinations
+  - It shows the whole route first, then the next turn with street name and distance, the one after that, and when you get there. Exits and ramps too
+  - A voice tells you in time, and it works out a new way when you miss a turn. You can switch the voice off on the unit
+  - From outside, the next turn stands above the small map. The unit itself has a bigger screen, in the U1500 too, and every street has house numbers now
+
+### Changed
+- **The Kumo has a new dash,** much more detailed, with a real gauge cluster: temperature, revs up to 8,000, the gear you're in, speed in mph and km/h, fuel, a digital odometer and warning lamps. It all lights up when you turn the key. New vents, radio, heater, glove box and steering wheel, in all three interiors
+- The driver holds the wheel at nine and three, so his hands don't cover the gauges
+- **The Kumo's air filter sits in a box at the front left of the engine bay,** with a duct from there to the intake manifold. That's where you change it now. It used to hide back at the firewall
+- The coupe's twin exhaust tips belong to its exhaust instead of its bumper, so they go when you fit another one
+- Both players need this version to play together
+
+## 0.6.5 (hotfix)
+
+### Fixed
+- **No more black, spiky shapes in front of a Kumo that flicker and block the view.** They were the unplugged wiring harness, fuel line and steering shaft from the cradle job. They showed for a moment every time the reflections were drawn, mostly after switching between two vehicles
+
 ## 0.6.4 (hotfix)
 
 ### Co-op
@@ -10,6 +35,7 @@
 ### On the road
 - Traffic slows down behind your vehicle and waits when you stop, instead of driving into you
 - **New dust, smoke, steam, splashes and sparks:** chunky pixel pictures, with flying grass, stones, sand and snow, so you can tell what it is and where it comes from
+- **Driveways and parking lots no longer flicker or have grass growing through them.** The ground under them was too high in many places
 
 ### Fixed
 - Sweeping up a spill no longer leaves the sound of the brush running forever. The same went for a fish on the hook, painting a wall, hooking something onto the crane, helping somebody out of gas, and horns at an accident

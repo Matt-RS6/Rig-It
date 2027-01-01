@@ -328,6 +328,7 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void setProp(int, const string &in, const string &in, float, float, float)", asMETHOD(Actor,setProp), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void clearProp(int)", asMETHOD(Actor,clearProp), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "float getPropLoad(int)", asMETHOD(Actor,getPropLoad), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setSway(float, float)", asMETHOD(Actor,setSway), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setCalm(float, float)", asMETHOD(Actor,setCalm), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isPropGone(int)", asMETHOD(Actor,isPropGone), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "vector3 getPropAt(int)", asMETHOD(Actor,getPropAt), asCALL_THISCALL); ROR_ASSERT(result>=0);

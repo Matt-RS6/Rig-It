@@ -1,17 +1,7 @@
-// Rig It: what the extras in the cab do. The navigation unit shows the small map on the dash, the CB tells where a patrol car is.
+// Rig It: what the extras in the cab do: the CB tells where a patrol car is. The navigation unit has a file of its own, rigit_nav.as.
 // And talking to each other in co-op: hold Caps Lock. The engine does the sound (source/main/network/Voice.cpp), here is who has what to be heard with.
 // Included by rigit_list_home.as.
 
-/// Corners of the navigation unit's screen in the picture, while you look out of your own eyes and can see it
-bool navScreen(vector2 &out a, vector2 &out b)
-{
-    if (@me == null || !ownEyes(me)) return false; Rig@ r = rigOf(me); int s = slotOf("nav"); if (!r.has(s) || !r.has(S_BATTERY)) return false; EngineClass@ e = me.getEngine(); if (@e == null || !e.hasContact()) return false;
-    vector3 c = isKumo(r) ? vector3(0.8705f, 1.022f, 0.f) : vector3(1.0375f, 1.222f, -0.020f); float x0, y0, x1, y1; array<vector2> p; vector2 D = game.getDisplaySize();
-    for (int i = 0; i < 4; i++) { vector2 q; if (!game.getScreenPosFromWorldPos(fromTruck(me, c + vector3(0, i < 2 ? 0.050f : -0.050f, i % 2 == 0 ? 0.078f : -0.078f)), q)) return false; p.insertLast(q); }
-    // the biggest upright rectangle inside the four corners
-    x0 = max(min(p[0].x, p[1].x), min(p[2].x, p[3].x)); x1 = min(max(p[0].x, p[1].x), max(p[2].x, p[3].x)); y0 = max(p[0].y, p[1].y); y1 = min(p[2].y, p[3].y); if (x1 - x0 < 30.f || y1 - y0 < 20.f || x1 < 0.f || y1 < 0.f || x0 > D.x || y0 > D.y) return false;
-    a = vector2(x0, y0); b = vector2(x1, y1); return true;
-}
 /// What you sit in, at the wheel or beside a friend
 BeamClass@ seatedIn() { return @me != null ? me : game.coopRiding() ? carOf(game.coopRidesIn()) : null; }
 /// You sit in a truck whose CB is on: radio, antenna, battery, key turned
@@ -33,7 +23,6 @@ class Cabin : Feature
     /// Who is talking, and whether you are
     void draw(float dt) override
     {
-        vector2 na, nb; if (mapReady && navScreen(na, nb)) { DS = game.getDisplaySize(); U = DS.y / 1080.f; miniAt(na, nb, true); }
         if (!coopOn) return; vector2 D = game.getDisplaySize(); float u = D.y / 1080.f; bool mine = game.voiceSends(); array<string> L; array<color> C; if (mine) { L.insertLast(cbHears() ? "You, on the CB" : "You"); C.insertLast(rgb(0xe8543a)); }
         for (int i = 0; i < game.coopFriends(); i++) { int f = game.coopFriendId(i), h = game.voiceHeard(f); if (h == 0) continue; L.insertLast(game.coopName(f) + (h == 2 ? ", CB" : h == 3 ? ", loudspeaker" : "")); C.insertLast(C_FRIEND); } if (L.length() == 0) return;
         U = u; DS = D; ImGui::SetNextWindowPos(vector2(D.x - 420.f * u, D.y * 0.36f)); ImGui::SetNextWindowSize(vector2(420.f * u, 46.f * u * L.length() + 10.f * u)); bool open = true; ImGui::Begin("rigit_voice", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();

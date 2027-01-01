@@ -1190,7 +1190,7 @@ void ActorManager::UpdateActors(ActorPtr player_actor)
 
         if (actor->ar_state == ActorState::LOCAL_SIMULATED)
         {
-            actor->rigitUntangleTires(dt); actor->rigitLookAtLean();
+            actor->rigitUntangleTires(dt); actor->rigitLookAtLean(); actor->rigitBars();
         }
 
         if (actor->ar_state != ActorState::LOCAL_SLEEPING)

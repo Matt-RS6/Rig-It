@@ -12,7 +12,9 @@
 #include "rigit_market.as"    // co-op: the same for sale for everybody
 #include "rigit_crane.as"
 #include "rigit_bare.as"
-#include "rigit_cabin.as"     // navigation unit, CB radio
+#include "rigit_cabin.as"     // CB radio, talking in co-op
+#include "rigit_nav.as"       // navigation unit: finds the way, shows and says it
+#include "rigit_nav_ui.as"    // and where you type it in
 #include "rigit_rider.as"     // co-op: what you see when you ride along
 #include "rigit_tune.as"      // settings: engine computer, coilovers, camber
 #include "rigit_runover.as"   // vehicles run into people on foot
@@ -29,5 +31,5 @@ void listHome()
     plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(RunOver());
+    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver());
 }

@@ -9,13 +9,11 @@ def shapes(T):
     S = S()
     def ring(c, r, n=18): return [(c[0], c[1]+r*math.cos(t), c[2]+r*math.sin(t)) for t in (2*math.pi*i/n for i in range(n))]
     def disc(s, c, r, m, n=18): s.add(ring(c, r, n), [tuple(range(n))], m)
-    def nav(part, c, k=1.):
+    def nav(part, c, k=1.2):
         """a screen on a foot; the map on it is drawn in the script when you sit behind it"""
         s = Soup(); x, y, z = c; w, h = .078*k, .050*k; s.box((x-.018, y-w-.008, z-h-.008), (x, y+w+.008, z+h+.008), BK); s.box((x-.001, y-w, z-h), (x+.0012, y+w, z+h), T.FR)
-        P = [(-.9,-.55),(-.30,-.40),(-.10,.15),(.45,.35),(.9,.80)]; s_ = [(-.60,.9),(-.42,.1),(-.20,-.9)]; t = [(.15,-.9),(.30,.32),(.20,.9)]
-        for L, m, b in ((s_, ST, .0035), (t, ST, .0035), (P, YE, .0055)): [s.beam((x+.0016, y+p[0]*w*.95, z+p[1]*h*.9), (x+.0016, y+q[0]*w*.95, z+q[1]*h*.9), b, .0006, up=(1,0,0), m=m) for p, q in zip(L, L[1:])]
-        s.add([(x+.0026, y-.10*w-.006, z+.10*h-.006), (x+.0026, y-.10*w+.006, z+.10*h-.006), (x+.0026, y-.10*w, z+.10*h+.010)], [(0,1,2)], RD)
-        s.beam((x-.010, y, z-h-.005), (x-.030, y, z-h-.045), .022, .012, up=(1,0,0), m=BK); s.box((x-.060, y-.035, z-h-.052), (x+.004, y+.035, z-h-.040), BK); [s.box((x, y+w+.0015, z+q-.004), (x+.0025, y+w+.0065, z+q+.004), LM) for q in (-.02, 0, .02)]; s.to(part)
+        s.box((x+.0012, y-w+.004, z-h+.004), (x+.0016, y+w-.004, z+h-.004), T.BK)            # dark until it has power, then the script draws on it
+        s.beam((x-.010, y, z-h-.005), (x-.030, y, z-h-.045), .022, .012, up=(1,0,0), m=BK); s.box((x-.060, y-.035, z-h-.052), (x+.004, y+.035, z-h-.040), BK); [s.box((x, y+w+.0015, z+q-.004), (x+.0025, y+w+.0065, z+q+.004), LM) for q in (-.024, 0, .024)]; [s.box((x, y+q-.007, z-h-.0066), (x+.0022, y+q+.007, z-h-.0022), T.ST) for q in (-.054, -.018, .018, .054)]; s.to(part)
     def cb(part, c):
         """hangs under the dash; c = the middle of its face"""
         s = Soup(); x, y, z = c; s.box((x-.150, y-.082, z-.024), (x, y+.082, z+.024), BK); s.box((x, y-.080, z-.022), (x+.003, y+.080, z+.022), ST); s.box((x+.003, y-.018, z-.006), (x+.0045, y+.030, z+.014), BK); [s.box((x+.0045, y-.012+i*.018, z-.001), (x+.0052, y-.000+i*.018, z+.010), RD) for i in range(2)]
@@ -76,7 +74,7 @@ def shapes(T):
         c, u, w = plate(P(.285, .003), .045, .016, BK, -.07); word(c, u, w, 'NO CRASH', .0115, YE); s.to(part)
     S.__dict__.update(nav=nav, cb=cb, antenna=antenna, horn=horn, pod=pod, wheels=wheels, quilt=quilt, smooth=smooth, stickers=stickers, disc=disc); return S
 # where the needles of the three gauges turn, in both cars (model coordinates; build_truck.py and build_kumo.py hang them there)
-POD_TRUCK, NAV_TRUCK = (1.020, .240, 1.182), (1.035, .020, 1.222)
+POD_TRUCK, NAV_TRUCK = (1.020, .240, 1.182), (1.035, .020, 1.232)
 def make_truck(T, cabs):
     """cabs: {name: x of the cab's back} for the headliners"""
     S = shapes(T); Soup, V = T.Soup, T.V; S.wheels(); S.nav('nav', NAV_TRUCK); S.cb('cb', (1.030, .270, .848)); S.pod('gauges', POD_TRUCK); S.antenna('antenna', (.600, .800, 1.135)); S.horn('pa_horn', (-.40, .620, .860))

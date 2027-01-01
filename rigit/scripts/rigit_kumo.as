@@ -30,7 +30,7 @@ bool slTail(const Rig@ r, int s) { return !isKumo(r) && SL_TAIL[s]; }
 void kumoBox(const Rig@ r, int s, vector3 &out lo, vector3 &out hi) { int i = bodyNo(r) * NS + s; lo = KU_LO[i]; hi = lo + KU_SIZE[i]; }
 /// The first kind that goes there on this vehicle
 string firstFor(Rig@ r, int s) { for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && suits(r, KD_ID[k])) return KD_ID[k]; for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && ofMake(r, k)) return KD_ID[k]; return KD_ID[SL_FIRST[s]]; }
-bool isManual(string k) { return k == "trans_m5" || k == "k_m5"; }
+bool isManual(string k) { return k == "trans_m5" || k == "k_m5" || k == "k_m6"; }
 string makeName(const Rig@ r) { return isKumo(r) ? "Kumo" : "U1500"; }
 string carWord(const Rig@ r) { return isKumo(r) ? "car" : "truck"; }
 
@@ -107,7 +107,7 @@ void kumoRoll(Rig@ r)
 {
     array<string> e = {"engine_224p", "engine_224p", "engine_256p", "engine_306p", "engine_214d"};
     if (roll(0.f, 1.f) < 0.5f) { string k = e[int(roll(0.f, 4.99f))]; if (k != r.kind[S_ENGINE]) { r.set(S_ENGINE, k); array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_CAMS}; for (uint i = 0; i < 4; i++) r.set(S[i], motorPart(k, S[i])); array<int> Z = {S_INJ, S_ECU, S_PUMP}; for (uint i = 0; i < 3; i++) r.kind[Z[i]] = ""; fillSmall(r); } }
-    if (roll(0.f, 1.f) < 0.3f && r.kind[slotOf("console")] != "") r.set(S_TRANS, r.kind[S_TRANS] == "k_a4" ? "k_m5" : "k_a4");
+    if (roll(0.f, 1.f) < 0.3f && r.kind[slotOf("console")] != "") r.set(S_TRANS, r.kind[S_TRANS] != "k_a4" ? "k_a4" : r.kind[S_CAB] == "cab_kumo_coupe" && roll(0.f, 1.f) < 0.5f ? "k_m6" : "k_m5");
 }
 
 // ---------------------------------------------------------------- the shops
@@ -118,7 +118,7 @@ int makeOf(string k) { int i = kindOf(k); if (i >= 0) return KD_FOR[i]; if (!isT
 bool ownsMake(int m) { if (m == 0 || !story || (m == 2) == isKumo(rig)) return true; for (uint i = 0; i < fleet.length(); i++) if ((m == 2) == isKumo(fleet[i].r)) return true; return false; }
 void kumoPieces()
 {
-    array<string> L = {"subframe", "", "", "0", "exhaust", "exhaust", "", "0", "fuel_tank", "fuel_tank", "", "0", "rack", "rack", "", "0", "@", "trans", "", "0", "@", "engine", "", "0", "@", "head", "", "0", "@", "manifold", "", "0", "@", "intake", "", "0", "starter", "starter", "", "0", "radiator", "radiator", "", "0", "battery", "battery", "", "0",
+    array<string> L = {"subframe", "", "", "0", "exhaust", "exhaust", "", "0", "fuel_tank", "fuel_tank", "", "0", "rack", "rack", "", "0", "sway_f", "sway_F", "", "0", "sway_r", "sway_R", "", "0", "@", "trans", "", "0", "@", "engine", "", "0", "@", "head", "", "0", "@", "manifold", "", "0", "@", "intake", "", "0", "starter", "starter", "", "0", "radiator", "radiator", "", "0", "battery", "battery", "", "0",
         "cv_L", "cv_L", "cv_R", "0", "hub", "hub_L", "hub_R", "0", "coil", "coil_L", "coil_R", "0", "rhub", "rhub_L", "rhub_R", "0", "rstrut", "rstrut_L", "rstrut_R", "0", "brake_FL", "brake_FL", "brake_FR", "0", "brake_RL", "brake_RL", "brake_RR", "0",
         "steering_column", "steering_column", "", "1", "dash", "dash", "", "1", "console", "console", "", "1", "seat", "seat", "seat_pass", "1", "seat_rear", "seat_rear", "", "1", "%shell", "cab", "", "1", "nose", "nose", "", "1", "hood", "hood", "", "1", "%trunk", "trunk", "", "1", "fender_L", "fender_L", "fender_R", "1", "@", "bumper_front", "", "1", "@", "bumper_rear", "", "1",
         "%door_FL", "door_FL", "door_FR", "1", "%door_RL", "door_RL", "door_RR", "1", "mirror_L", "mirror_L", "mirror_R", "1", "wheel", "wheel_FL", "wheel_FR", "0", "wheel", "wheel_RL", "wheel_RR", "0"};
@@ -128,7 +128,7 @@ void kumoPieces()
 string kumoLay(Piece@ p, string body)
 {
     string k = p.lay; if (k.substr(0, 1) == "%") return body + "_" + k.substr(1); if (k != "@" && k != "wheel") return k; string on_ = rig.has(p.s) ? rig.kind[p.s] : wantFor(p.s);
-    if (p.s == S_TRANS) return isManual(on_) ? "trans_m5" : "trans_a4"; if (on_ == "k_bumper_rear_s") return "bumper_rear_sport"; if (on_.findFirst("k_bumper_front") == 0) return "bumper_front"; if (on_ == "k_bumper_rear") return "bumper_rear"; return on_;
+    if (p.s == S_TRANS) return on_ == "k_m6" ? "trans_m6" : isManual(on_) ? "trans_m5" : "trans_a4"; if (on_ == "k_bumper_rear_s") return "bumper_rear_sport"; if (on_.findFirst("k_bumper_front") == 0) return "bumper_front"; if (on_ == "k_bumper_rear") return "bumper_rear"; return on_;
 }
 
 // ---------------------------------------------------------------- in the driver's seat (rigit_cab.as): the same things, somewhere else

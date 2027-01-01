@@ -301,8 +301,8 @@ void Person::Update(Moment const& now, float dt)
         Goal want; want.dir = d2; bool set = false; float w = 0.f; float curl = Mix(0.35f, 1.0f, run * going), thumb = 0.25f; V3 pole(-0.75f, -0.75f, 0.45f * g);
         if (now.seated && now.wheel)
         {
-            // hands at ten and two; they go along with the rim for a bit, and past that it runs through them. No letting go, no new hold: that looked frantic
-            const float turn = now.wheel_turn, rest = s == R ? 0.98f : -0.98f;
+            // hands at nine and three, clear of the gauges; they go along with the rim for a bit, and past that it runs through them. No letting go, no new hold: that looked frantic
+            const float turn = now.wheel_turn, rest = s == R ? 1.46f : -1.46f;
             if (sat) m_hand_at[s] = turn;
             m_hand_at[s] += (turn - m_hand_at[s]) * (1.f - std::exp(-dt / 0.06f));
             const float held = rest + 0.62f * std::tanh(m_hand_at[s] / 0.62f); m_goal_w[s] = 0.f;

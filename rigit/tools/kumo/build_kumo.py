@@ -110,15 +110,25 @@ for e, kg in KG.items():
     for k in KU.KINDS:
         if k['slots'][0] in ('head', 'intake', 'manifold') and re.fullmatch(r'\w+_'+f+r'(c|t)?(_s)?', k['id']): section(IS(k['slots'][0], k['id'])+'&engine').body(k['mesh'][0], list(EN)+(UNDER if k['slots'][0] == 'manifold' else []))
     if f != '256p': section('oil_filter&'+(IS('engine', e) if f != '306p' else 'engine&!engine.engine_224p&!engine.engine_214d')).body('oilfilter_'+('6' if f == '306p' else '4'), list(EN)) if f != '214d' else section('oil_filter&engine.engine_214d').body('oilfilter_4', list(EN))
+# sway bars: the bar is on the body, its ends hang on the wheels. What they do is worked out by the engine, see Actor::setSway and swayOf() in rigit_tune.as
+for v, hub, on, own in (('f', 'hub_', FRONT, 'h{}_BL h{}_BU h{}_AI'), ('r', 'rhub_', BACK, 'ax_{}I ax_{}P ax_{}Q ax_{}U')):
+    for t in ('', '1', '2'):
+        both = f'&{hub}L&{hub}R'; slot_ = 'sway_'+v.upper(); section(IS(slot_, f'k_sway_{v}{t}')+both).body(f'sway_{v}{t}', on+[q.format(sd) for q in own.split() for sd in 'RL'])
+        for no in (f'&!{hub}L', f'&{hub}L&!{hub}R'): section(IS(slot_, f'k_sway_{v}{t}')+no).body(f'sway_{v}{t}', on)
+# the way of the air: half of the box belongs to the car (it is in 'bay'), lid and ducts come with the filter. With a turbo there are an intercooler and its pipes, too
+WAY = {'224p': 'i4', '224p_s': 'itb', '224pc': 'i4c', '214d': 'i4', '214d_s': 'i4', **{v+q: w for v in ('256p', '306p') for q, w in (('', 'v6'), ('_s', 'v6h'), ('c', 'v6h'))}}; section('air_filter').body('airlid', FRONT)
+for k, w in WAY.items(): section(f'air_filter&engine&!turbo&intake.intake_{k}').body('air_'+w, FRONT+list(EN)); section(f'turbo&engine&manifold&intake.intake_{k}').body('boost_'+w, FRONT+list(EN))
+for f, w in (('224p', 'i4'), ('214d', 'i4'), ('256p', 'v6'), ('306p', 'v6')):
+    for q in ('', '_s'): section(f'manifold.manifold_{f}t{q}&engine').body(f'ic_{w}{q}', FRONT+list(EN)); section(f'air_filter&engine&manifold.manifold_{f}t{q}').body('air_t'+w, FRONT+list(EN))
 section('starter&engine').body('starter', list(EN)); section('inj_pump&engine').body('inj_pump', list(EN)); section('ecu').body('ecu', FRONT); section('fuel_pump').body('fuel_pump', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
 UPR = [f'fr_ST{sd}' for sd in 'RL']                         # what connects engine and car. rigit_drop.as hides a piece as soon as it is undone, and shows the other end of it (_off)
 section('kumo').body('bay', FRONT+UPR); section('engine&radiator').body('hoses', list(EN)+['ra_TR','ra_TL','ra_BR','ra_BL','fr_A2Ru','fr_A2Lu']); section('battery').body('battery_cables', FRONT); section('rack').body('steer_shaft', FRONT+['fr_RKR','fr_RKL'])
 for k in ('harness', 'fuel_line', 'top_mount'): section('engine').body(k, list(EN)+['fr_A1Ru','fr_A1Lu','fr_A2Ru','fr_A2Lu']+UPR)
 for k in ('harness_off', 'fuel_line_off', 'steer_shaft_off'): section('kumo').body(k, FRONT)
 section('coupler&trans').body('coupler', list(TR)+UNDER); section('driveshaft').body('driveshaft', TUB+['ax_DB']); section('diff').body('diff', BACK+['ax_DB','ax_DT']+[f'fr_{k}{sd}' for k in ('RS','RQ') for sd in 'RL'])
-bay('trans', TR, 58, 'mount', 'mount', ('A0','A1','A2')); section('trans.k_a4').body('trans_a4', list(TR)); section('trans.k_m5').body('trans_m5', list(TR))
+bay('trans', TR, 58, 'mount', 'mount', ('A0','A1','A2')); section('trans.k_a4').body('trans_a4', list(TR)); section('trans.k_m5').body('trans_m5', list(TR)); section('trans.k_m6').body('trans_m6', list(TR))
 bay('radiator', {f'ra_{v}{sd}': (-.62, y, .36*g) for v, y in (('B',.27),('T',.64)) for sd, g in SIDE}, 11, 'light', 'light', ('A0','A1'), ('radiator',)); section('battery').body('battery', FRONT)
-s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); section('exhaust&!cab.cab_kumo_coupe').body('exhaust', TUB); section('exhaust&cab.cab_kumo_coupe').body('coupe_exhaust', TUB); section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
+s = section('exhaust'); q = {'ex_T': (3.78,.262,-.46), 'ex_D': (3.40,.300,-.44)}; [s.node(k, *p, 3) for k, p in q.items()]; s.beam('ex_T','ex_D','mount'); [tie(s, k, p, 'light', only=('B2','B3')) for k, p in q.items()]; s.line('exhausts', 'ex_T, ex_D, 1, default'); [section(IS('exhaust', 'k_exhaust'+v)+c).body(m+'exhaust'+v, TUB) for v in ('', '_s', '_d', '_x') for c, m in (('&!cab.cab_kumo_coupe', ''), ('&cab.cab_kumo_coupe', 'coupe_'))]; section('fuel_tank').body('fuel_tank', [q for q in TUB if q[3:5] in ('A4','A5','B0','B1')])
 
 # ---------------------------------------------------------------- sheet metal in front
 N_ = {f'ns_{v}{sd}': (-.80, y, .62*g) for v, y in (('0',.42),('1',.74)) for sd, g in SIDE}; s = bay('nose', N_, 13, 'panel', 'light', ('A0','A1'), ()); [section('nose.k_nose'+q).body('nose'+q, list(N_)) for q in ('', '_x', '_s')]; s.quad('ns_0R','ns_0L','ns_1L','ns_1R')
@@ -142,9 +152,16 @@ def cockpit(s, low=0.):
     for t in ('sport','wood'): section(f'{s.cond}&dash&steering_wheel.swheel_{t}').line('props', at(1.0, 1.0, 0)+f', 0, -90, 0, dashboard_k.mesh, pickup_swheel_{t}.mesh, 0.36, -0.155, -0.06, -420')
     import cabin_mods as CM, extras_at as EX; q = section(s.cond+'&dash&gauges'); w = 240
     for dy, link in CM.POD: q.line('props', at(EX.POD[0]+.0050, EX.POD[2], -EX.POD[1]-dy)+f", {w/2}, 0, 0, rigit_needle_small.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
-    q = section(s.cond+'&dash'); X, w = .9222+.0035, 240; tilt = 11
-    for z, r, link in ((.330,.0415,'engine_speed'),(.422,.0415,'engine_tacho'),(.500,.023,'engine_water'),(.252,.023,'engine_fuel')):
-        q.line('props', at(X, .8947, z)+f", {w/2}, 0, 0, rigit_needle_{'big' if r > .03 else 'small'}.mesh"); q.line('props', f'add_animation {-w}, 0, 0, source: dashboard, link: {link}, mode: x-rotation')
+    import cluster_at as CL; q = section(s.cond+'&dash')                     # the cluster (cluster.py): its axes lean back, so what turns about x is tilted about z after that
+    def hang(u, w, d, turn, mesh): x, y, z = CL.spot(u, w, d); q.line('props', at(x, z, -y)+f', {turn:g}, 0, {CL.TILT:g}, {PFX}{mesh}.mesh')
+    def turn(by, link, axle='x'): q.line('props', f'add_animation {by:g}, 0, 0, source: dashboard, link: {link}, mode: {axle}-rotation')
+    def move(u, w, d, link):                                              # an offset, in shares of the frame at() counts in
+        a, b = CL.spot(0, 0, 0), CL.spot(u, w, d); q.line('props', f'add_animation {(b[0]-a[0])/(2.45-.60):.6f}, 0, 0, source: dashboard, link: {link}, mode: x-offset'); q.line('props', f'add_animation {b[2]-a[2]:.6f}, 0, 0, source: dashboard, link: {link}, mode: z-offset')
+    for c, link in ((CL.TACH, 'engine_tacho8'), (CL.SPEED, 'engine_speed140')): hang(*c, .0015, CL.SWEEP/2, 'needle_big'); turn(-CL.SWEEP, link)
+    hang(*CL.WATER, .0015, -90-CL.ARC, 'needle_small'); turn(2*CL.ARC, 'engine_water'); hang(*CL.FUEL, .0015, 90+CL.ARC, 'needle_small'); turn(-2*CL.ARC, 'engine_fuel')
+    for i in range(6): hang(CL.LCD[0]+CL.LCD[2]/2-.0042-(5-i)*CL.DIG_STEP, CL.LCD[1], CL.OUT-CL.AP, 0, 'lcd_drum'); turn(36, f'odometer_lcd_{i}', 'z')
+    for name, link, u, w in CL.LAMPS: hang(u, w, CL.OUT-CL.LAMP_D, 0, 'lamp_'+name); move(0, 0, CL.LAMP_D, link)
+    q = section(s.cond+'&dash&trans.k_a4'); hang(0, CL.GTOP-CL.GSTEP, CL.OUT, 0, 'gear_mark'); move(0, -CL.GSTEP, 0, 'engine_auto_gear')          # PARK is -1, reverse 0
 for b, q in BODY.items():
     x1, x2 = q['roof']; tail = q['tail']; C = {}
     for sd, g in SIDE:
@@ -184,6 +201,11 @@ for p in ('dash','console','seat_FL','seat_FR','seat_rear'):
         k = 'k_bench' if t == 'bench' and p[:6] == 'seat_F' else f"k_{ {'dash': 'dash', 'console': 'console', 'seat_rear': 'rear'}.get(p, 'seat')}_{t}"
         if p != 'console' or t != 'bench': section(IS({'seat_FL': 'seat', 'seat_FR': 'seat_pass'}.get(p, p), k)).body(f'{p}_{t}', CB)
 section('steering_column').body('column_cloth', CB)
+section('console&!trans.k_m5&!trans.k_m6').body('selector_cloth', CB); section('dash&!trans.k_m5&!trans.k_m6').body('gears', CB)
+for t in ('k_m5', 'k_m6'): section(f'console&trans.{t}').body('boot_cloth', CB)
+for b in BODY:                                              # the lever of a manual goes where the gear is
+    for t in ('k_m5', 'k_m6'):
+        q = section(f'console&trans.{t}&cab.cab_kumo_{b}'); q.line('props', f'cb_F0R, cb_R0R, cb_F0L, {(1.095-.60)/1.85:.5f}, {.76/1.52:.5f}, {.480-.30:.4f}, 8, 0, -12, {PFX}lever_cloth.mesh'); q.line('props', 'add_animation 7, 0, 0, source: shifterman1, mode: x-rotation'); q.line('props', 'add_animation 24, 0, 0, source: shifterman2, mode: z-rotation')
 for m in ('gauges','nav','cb','stickers'): section(f'{m}&dash').body(m, CB)
 for m in ('wood','silver','black'): section(f'trim.trim_{m}&dash').body('trim_'+m, CB)
 import wipers as WI                                         # they turn on their spindles as far as the engine says (Actor::ar_wipers): 102 degrees there, a bit less on this glass
@@ -209,22 +231,26 @@ for sd, g in SIDE:
     section(f'coil_{sd}').line('shocks', f'h{sd}_BL, fr_ST{sd}, {KF}, {T_("KDF", 2300)}, 0.60, 0.60, {pf:.3f}, i'); section(f'rstrut_{sd}').line('shocks', f'ax_{sd}I, fr_RT{sd}, {KR}, {T_("KDR", 2000)}, 0.60, 0.60, {pr:.3f}, i')
 
 # ---------------------------------------------------------------- engines. DOHC, so they breathe up top: other numbers than the truck's
-A4, M5 = '2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0', '3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0'
-ENG = {'engine_214d&turbo': (bt.eng(1150, 4500, 372, 46, .24, 2000, 2.0, 5.4, 9.0, 420, (.38,.55,.82,.98,1.,.97,.91,.82,.66,.42,.12), 1, (1.0, .46, 1600)), 'k214t', 3.42, 3.42)}; ENG.update(
+A4, M5, M6 = '2.30, 0.0, 2.81, 1.55, 1.00, 0.70, -1.0', '3.17, 0.0, 3.54, 1.96, 1.26, 0.97, 0.76, -1.0', '3.17, 0.0, 3.54, 2.13, 1.52, 1.16, 0.91, 0.69, -1.0'
+ENG = {'engine_214d&turbo': (bt.eng(1150, 4500, 372, 46, .24, 2000, 2.0, 5.4, 9.0, 420, (.38,.55,.82,.98,1.,.97,.91,.82,.66,.42,.12), 1, (1.0, .46, 1600)), 'k214t', 3.42, 3.42)}; ENG.update({
+    'engine_224p&turbo': (bt.eng(1500, 6100, 286, 39, .15, 2450, 2.0, 3.9, 7.0, 400, (.38,.48,.60,.76,.91,.98,1.,1.,.99,.96,.91,.84,.70), 0, (.80, .36, 2500)), 'k224', 3.94, 4.10),
+    'engine_256p&turbo': (bt.eng(1480, 6400, 334, 45, .17, 2450, 1.9, 4.7, 8.5, 380, (.38,.48,.60,.75,.90,.98,1.,1.,.99,.97,.93,.87,.77,.62), 0, (.85, .34, 2450)), 'k256', 3.62, 3.94),
+    'engine_306p&turbo': (bt.eng(1420, 6200, 412, 51, .19, 2350, 1.9, 4.7, 9.0, 380, (.42,.53,.66,.81,.94,1.,1.,.99,.97,.93,.87,.79,.66), 0, (.90, .33, 2350)), 'k306', 3.42, 3.62)}); ENG.update(
     engine_224p = (bt.eng(1500, 6200, 197, 38, .14, 2300, 2.0, 3.9, 7.0, 400, (.50,.62,.74,.83,.90,.95,.98,1.,1.,.97,.91,.82,.70)), 'k224', 3.94, 4.10),
     engine_256p = (bt.eng(1480, 6500, 232, 44, .16, 2350, 1.9, 4.7, 8.5, 380, (.48,.60,.71,.81,.88,.93,.97,.99,1.,.99,.96,.90,.81,.68)), 'k256', 3.62, 3.94),
     engine_306p = (bt.eng(1420, 6300, 290, 50, .18, 2250, 1.9, 4.7, 9.0, 380, (.52,.65,.77,.86,.92,.97,1.,1.,.99,.96,.91,.83,.71)), 'k306', 3.42, 3.62),
     engine_214d = (bt.eng(1150, 4600, 214, 42, .22, 1900, 2.1, 5.0, 8.0, 420, (.50,.70,.88,.98,1.,.98,.93,.86,.76,.55,.20)  , 1), 'k214', 3.42, 3.42))
-ENG['engine_214d&!turbo'] = ENG.pop('engine_214d')
+for e in ('214d', '224p', '256p', '306p'): ENG[f'engine_{e}&!turbo'] = ENG.pop('engine_'+e)
 for k, l in __import__('json').load(open(os.path.join(HERE, 'spin.json'))).items():      # pulleys turn with the crank
     for q, x, y, z, r in l: t = section(IS('engine', 'engine_'+k)); t.line('props', f'en_FR, en_RR, en_FL, {(x+.15)/.28:.4f}, {(.40-y)/.37:.4f}, {z-.40:.4f}, 0, 0, 0, {PFX}spin_{q}.mesh'); t.line('props', f'add_animation {360*l[0][4]/r:.1f}, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation')
 for e, (q, snd, fa, fm) in ENG.items():
     line = f"{q['shift']}, {q['red']}, {q['Nm']:.1f}"; tail = f"{q['oil']}, {q['water']}, {q['die']}, {750 if not q['diesel'] else 820}, 0.12, 0.06, {q['drag']}, {q['diesel']}, 1450"
-    for t, gears, final, opt in (('!trans.k_m5', A4, fa, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans.k_m5', M5, fm, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")): s = section(IS('engine', e)+f'&{t}'); s.line('engine', f'{line}, {final}, {gears}'); s.line('engoption', opt)
+    for t, gears, final, opt in (('!trans.k_m5&!trans.k_m6', A4, fa, f"{q['J']}, a, {q['stall']}, {q['ratio']}, {tail}"), ('trans.k_m5', M5, fm, f"{q['J']+.02:.2f}, m, 0, 0, {tail}"), ('trans.k_m6', M6, fm, f"{q['J']+.02:.2f}, m, 0, 0, {tail}")): s = section(IS('engine', e)+f'&{t}'); s.line('engine', f'{line}, {final}, {gears}'); s.line('engoption', opt)
     s = section(IS('engine', e)); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]; s.line('soundsources', f'en_T, rigit/starter_{snd}'); s.line('soundsources', f'en_T, rigit/{snd}_turn'); s.line('soundsources', f"en_T, rigit/{snd.rstrip('t')}_{'clatter' if q['diesel'] else 'mech'}")
-    if q['turbo']: t = section(IS('engine', e)+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', 'en_T, rigit/k214t_whistle')
-    if not q['diesel']: section(IS('engine', e)+f'&intake.intake_{e[7:]}c').line('soundsources', 'en_T, rigit/blower')
+    if q['turbo']: t = section(IS('engine', e)+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', 'en_T, rigit/k214t_whistle' if q['diesel'] else 'en_T, rigit/kt_whistle'); t.line('soundsources', 'en_T, rigit/blowoff') if not q['diesel'] else None
+    if not q['diesel']: section(IS('engine', e)+f'&intake.intake_{e[7:11]}c').line('soundsources', 'en_T, rigit/blower')
     section(IS('engine', e)+f"&intake.intake_{e[7:11]}_s").line('soundsources', f'en_T, rigit/{snd}_in2')
+    for v, w in (('_s', 'sport'), ('_d', 'dual'), ('_x', 'side'), ('_x', 'sport')): section(IS('engine', e)+f'&exhaust.k_exhaust{v}&manifold').line('soundsources', f'ex_T, rigit/{snd}_{w}')      # on top of the plain one
     for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')): section(IS('engine', e)+c).line('soundsources', f'{at}, rigit/{snd}_{w}')
 section('!engine').line('engine', f'1500, 6000, 50.0, 3.94, {A4}')
 

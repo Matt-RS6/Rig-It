@@ -214,6 +214,9 @@ enum DashData
 
     DD_ODOMETER_0, //!< Rig It: number drums, 0 to 10, the first is the hundred thousands
     DD_ODOMETER_1, DD_ODOMETER_2, DD_ODOMETER_3, DD_ODOMETER_4, DD_ODOMETER_5, DD_ODOMETER_6,
+    DD_ODOMETER_LCD_0, //!< Rig It: the same miles as whole digits, for a display: they jump, the drums roll
+    DD_ODOMETER_LCD_1, DD_ODOMETER_LCD_2, DD_ODOMETER_LCD_3, DD_ODOMETER_LCD_4, DD_ODOMETER_LCD_5,
+    DD_ENGINE_TACHO8, DD_ENGINE_SPEED140, //!< Rig It: like DD_ENGINE_TACHO and DD_ENGINE_SPEED, for dials that end at 8000 rpm and 140 mph
 
     DD_MAX // This is the starting point for custom inputs
 };

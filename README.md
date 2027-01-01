@@ -20,4 +20,4 @@ Built on the soft-body engine from [Rigs of Rods](https://www.rigsofrods.org). L
 
 [CHANGELOG.md](CHANGELOG.md) has every version. The release page is made from it: write the new version at the top before pushing, `## 0.4 - its slogan` for a major release, `## Next` for a hotfix.
 
-**Credits:** ground, bark and leaf scans from [ambientCG](https://ambientcg.com) (CC0). Starter, chime and lift recordings by freesound_community on [Pixabay](https://pixabay.com), cut and mixed for the game.
+**Credits:** ground, bark and leaf scans from [ambientCG](https://ambientcg.com) (CC0). Starter, chime and lift recordings by freesound_community on [Pixabay](https://pixabay.com), cut and mixed for the game. The navigation voice is made with the speech synthesizer [eSpeak NG](https://github.com/espeak-ng/espeak-ng), the numbers on the Kumo's gauges are set in [Inter](https://rsms.me/inter) (SIL Open Font License).

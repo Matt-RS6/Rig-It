@@ -195,6 +195,8 @@ private:
     std::vector<BeamGfx>        m_gfx_beams;
     std::vector<AirbrakeGfx>    m_gfx_airbrakes;
     std::vector<Prop>           m_props;
+    std::vector<Ogre::MaterialPtr> m_dash_mats;          //!< Rig It: numbers, needles and displays on the dash; they glow while the key is turned
+    int                         m_dash_lit = -1;
     std::vector<FlexBody*>      m_flexbodies;
     std::vector<WheelGfx>       m_wheels;
     std::vector<VideoCamera>    m_videocameras;
