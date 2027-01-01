@@ -22,7 +22,7 @@ const array<string> PL_TABLE = {
     "jobType job i -1", "jobSrc job i 0", "jobHome job s none", "jobDst job i 0", "jobCount job i 0", "jobCargo job s none", "jobPay job f 0", "jobLimit job f 0", "jobLeft job f 0", "jobFirst job b false", "jobStage job i 0", "jobCrates job s -", "duty job b false", "tipPath job i -1", "rep* job i",
     "dgBest best f 0", "trial* best f", "shown best i -1", "way map v -1 0 -1", "mapShow map s v", "tent camp i -1", "fire camp i -1",
     "own_car garage i 0", "own_sales garage s -", "dome habits i 2", "radioVol habits f 1", "portVol habits f 0.8" };
-const array<string> PL_HIS = {"paths", "fish", "wild", "tavern", "hoops", "bench", "junk", "phone", "metal", "horseshoe", "trouble", "cabin", "outfit"}, PL_ALL = {"furn", "shops", "trade", "work"};
+const array<string> PL_HIS = {"paths", "fish", "wild", "tavern", "hoops", "bench", "junk", "phone", "metal", "horseshoe", "trouble", "cabin", "outfit"}, PL_ALL = {"furn", "shops", "trade", "work", "trailers"};
 const array<string> PL_CAR = {"frame", "odo", "engineKm", "trim", "panels", "adj", "slot_", "truck", "fuel", "oil", "water", "transFluid", "clutch", "heat", "psi", "prop", "deco", "about", "paint", "dirt", "wheels", "padsOn", "parts", "tyre", "pads", "part"};
 const array<string> PL_WORLD = {"version", "world", "goodTires", "soundTires", "drainPan", "home", "keys", "step", "item", "hour", "day", "shopLight", "yardLight", "radio", "portOn", "portAt", "stored", "store", "flat", "placed", "origin", "players_", "cp", "coop_"};
 
