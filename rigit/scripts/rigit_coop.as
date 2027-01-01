@@ -253,7 +253,7 @@ class CoOp : Feature
         tClaim -= dt; if (tClaim > 0.f) return; bool e = inputs.isKeyDown(KC_E) || inputs.isKeyDown(KC_G) || liftGoing != 0, lifts = false;
         for (uint i = 0; i < cars.length(); i++)
         {
-            if (@carOnHaul(cars[i].key) != null) continue;                     // it goes with the trailer it stands on
+            if (haulTied(cars[i].key)) continue;                               // it goes with the trailer it is tied down on
             int key = cars[i].key; BeamClass@ t = carOf(key); if (@t == null) continue; vector3 at = t.getVehiclePosition(); bool lifted = liftId >= 0 && flat(at, gLift) < 4.f; if (game.coopIsMine(key)) { lifts = lifts || lifted; continue; }
             if (game.coopDriver(key) >= 0 || game.coopRidesIn() == key) continue; float near = pos.distance(at), his = coopNearest(at); if ((@me == null && near < 5.f && (his > 9.f || (e && !lifted))) || (lifted && liftGoing != 0) || (his > 200.f && near < 200.f)) { tClaim = 0.8f; game.coopClaim(key); lifts = lifts || lifted; }
         }

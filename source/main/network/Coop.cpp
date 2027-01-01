@@ -421,8 +421,8 @@ void Coop::HangOn(Shared& s, Actor& a, float dt)
     ActorPtr t = this->CarOf(s.tow); if (!t || s.ball < 0 || s.nose < 0 || s.ball >= t->ar_num_nodes || s.nose >= a.ar_num_nodes) return;
     const Vector3 d = (t->ar_origin - a.ar_origin) + (t->ar_nodes[s.ball].RelPosition - a.ar_nodes[s.nose].RelPosition); const float l = d.length(); if (l > 6.f) { s.hung = 0.f; return; }
     s.hung = std::min(s.hung + dt * 2.f, 1.f); if (l < .03f) return; const Vector3 by = d * (s.hung * (1.f - .03f / l));
-    auto move = [&by](Actor& b) { for (int i = 0; i < b.ar_num_nodes; i++) { node_t& k = b.ar_nodes[i]; k.RelPosition += by; k.AbsPosition = b.ar_origin + k.RelPosition; } b.UpdateBoundingBoxes(); b.calculateAveragePosition(); b.m_avg_node_position_prev = b.m_avg_node_position; };
-    move(a); ActorPtr on = s.load > 0 && !this->IsMine(s.load) ? this->CarOf(s.load) : ActorPtr(); if (on && on->ar_state == ActorState::NETWORKED_OK) move(*on.GetRef());
+    auto move = [&by](Shared& m, Actor& b) { m.track.Shift(by); for (int i = 0; i < b.ar_num_nodes; i++) { node_t& k = b.ar_nodes[i]; k.RelPosition += by; k.AbsPosition = b.ar_origin + k.RelPosition; } b.UpdateBoundingBoxes(); b.calculateAveragePosition(); b.m_avg_node_position_prev = b.m_avg_node_position; };
+    move(s, a); ActorPtr on = s.load > 0 && !this->IsMine(s.load) ? this->CarOf(s.load) : ActorPtr(); if (on && on->ar_state == ActorState::NETWORKED_OK) move(m_fleet->shared[s.load], *on.GetRef());
 }
 
 /// From the driver's hips to the other places on the bench: by the door, and in the middle
@@ -457,7 +457,7 @@ void Coop::UpdateScene(float dt)
     const int pulls = together && mine ? this->KeyOf(mine->ar_instance_id) : 0;
     if (together) for (auto& e : m_fleet->shared)                                                       // once all of them are where they belong by themselves
     {
-        Shared& s = e.second; if (s.tow <= 0 || s.actor < 0) continue; if (s.tow == pulls) { if (!this->IsMine(e.first)) this->Claim(e.first); continue; }        // whoever takes the truck has the trailer at the same moment
+        Shared& s = e.second; if (s.tow <= 0 || s.actor < 0) continue; if (s.tow == pulls) { if (!this->IsMine(e.first)) this->Claim(e.first); if (s.load > 0 && !this->IsMine(s.load) && this->Driver(s.load) < 0) this->Claim(s.load); continue; }        // whoever takes the truck has the trailer at the same moment
         ActorPtr a = this->IsMine(e.first) ? ActorPtr() : am->GetActorById(s.actor); if (a && a->ar_state == ActorState::NETWORKED_OK && !s.looks.empty()) this->HangOn(s, *a.GetRef(), dt);
     }
     if (together && !App::mp_pseudo_collisions->getBool()) App::mp_pseudo_collisions->setVal(true);      // their trucks are as solid as yours

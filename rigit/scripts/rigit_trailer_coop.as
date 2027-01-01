@@ -9,6 +9,8 @@
 class CoHaul { int key = 0, behind = 0; bool open = false, seen = false, was = false; array<string> told; float next = 0.f, claimed = -9.f; vector3 hostAt; }      // told: the facts the others know
 HaulNet theHauls;
 
+/// A vehicle that is tied down on a trailer: it belongs to whoever has the trailer
+bool haulTied(int key) { for (uint i = 0; i < hauls.length(); i++) if (tiedOn(hauls[i]) == key) return true; return false; }
 /// Another one's truck has it, and he is the one who moves that
 bool haulTaken(Haul@ h) { return coopOn && h.behind != 0 && !game.coopIsMine(h.behind); }
 /// How far away it is, for coming into the world and going. Behind a friend it comes and goes with his truck, and it comes at the ball of that
@@ -33,7 +35,7 @@ class HaulNet
         for (uint i = 0; i < hauls.length(); i++)
         {
             Haul@ h = hauls[i]; CoHaul@ c = of(h.key); if (@c == null) { @c = CoHaul(); c.key = h.key; if (tell) game.coopClaim(h.key); c.told = facts(h, null, true); c.behind = h.behind; c.open = h.open; all.insertLast(c); if (tell) game.coopSend(whole(h, c)); }
-            c.seen = true; game.coopShare(h.key, h.id); BeamClass@ t = h.it(), by = h.behind == 0 ? null : carOf(h.behind); bool on = @t != null && @by != null; game.coopTow(h.key, on ? h.behind : 0, on ? by.getNodeByName("fr_HT") : -1, on ? t.getNodeByName("tl_C") : -1, haulCarrying(h));      // here it is shown on the ball, whatever the line does
+            c.seen = true; game.coopShare(h.key, h.id); BeamClass@ t = h.it(), by = h.behind == 0 ? null : carOf(h.behind); bool on = @t != null && @by != null; game.coopTow(h.key, on ? h.behind : 0, on ? by.getNodeByName("fr_HT") : -1, on ? t.getNodeByName("tl_C") : -1, tiedOn(h));      // here it is shown on the ball, whatever the line does
         }
         for (int i = int(all.length()) - 1; i >= 0; i--) if (!all[i].seen) { game.coopShare(all[i].key, -1); if (tell) game.coopSend("o" + TB + all[i].key); all.removeAt(i); }
         if (!tell) return; for (uint i = 0; i < hauls.length(); i++) { Haul@ h = hauls[i]; CoHaul@ c = of(h.key); owner(h, c); news(h, c); }
@@ -42,7 +44,7 @@ class HaulNet
     void owner(Haul@ h, CoHaul@ c)
     {
         bool mine = game.coopIsMine(h.key), was = c.was; if (c.was && !mine) c.claimed = max(c.claimed, now + 0.5f); c.was = mine;       // somebody has just taken it: what he wants with it is on its way
-        if (mine) { if (!was) h.want = 0.f; int k = haulCarrying(h); if (k != 0 && !game.coopIsMine(k) && game.coopDriver(k) < 0) game.coopClaim(k); return; }
+        if (mine) { if (!was) h.want = 0.f; int k = tiedOn(h); if (k != 0 && !game.coopIsMine(k) && game.coopDriver(k) < 0) game.coopClaim(k); return; }
         if (now - c.claimed < 0.7f) return; bool take = false; BeamClass@ t = h.it();
         if (h.behind != 0) take = game.coopIsMine(h.behind) && (@t != null || @carOf(h.behind) == null);
         else if (@t != null) { vector3 at = t.getVehiclePosition(); float d = pos.distance(at), his = coopNearest(at); take = (@me == null && d < 6.f && (his > 12.f || inputs.isKeyDown(KC_E))) || (d < 200.f && his > 200.f); }
