@@ -4,6 +4,7 @@
 // stays what it was, rigit_tow.as. The kinds and their sizes: rigit_trailer_data.as, made by tools/trailer/export.py. Beside this file:
 //   rigit_trailer_load.as   cargo on them: straps, what lies on the deck        rigit_trailer_car.as    a vehicle on the car hauler
 //   rigit_trailer_shop.as   buying, selling, tires                              rigit_trailer_coop.as   the others see them too
+//   rigit_trailer_doors.as  doors of the closed one, paint on all
 const int BALL = -8, CAR_TIES = -9;                            // hook groups in the trailer files
 const int TJ_UP = 1, TJ_DOWN = 2, BACK_UP = 3, BACK_DOWN = 4;      // commands in the trailer files. BACK: ramps or doors
 const float BALL_REACH = 0.62f;
@@ -88,7 +89,7 @@ class Trailers : Feature
     Trailers() { id = "trailers"; }
     int keptFor() override { return 2; }
     float tAround = 0.f;
-    void begin() override { if (haulParts.length() == 0) { haulParts.insertLast(HaulLoad()); haulParts.insertLast(HaulCar()); haulParts.insertLast(HaulShop()); haulParts.insertLast(HaulCoop()); } }
+    void begin() override { if (haulParts.length() == 0) { haulParts.insertLast(HaulLoad()); haulParts.insertLast(HaulCar()); haulParts.insertLast(HaulShop()); haulParts.insertLast(HaulCoop()); haulParts.insertLast(HaulDoors()); } }
     void leave() override { for (uint i = 0; i < haulParts.length(); i++) haulParts[i].leave(); hauls.resize(0); }
     void frame(float dt) override
     {

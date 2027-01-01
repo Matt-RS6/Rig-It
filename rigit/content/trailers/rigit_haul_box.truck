@@ -1,0 +1,629 @@
+Solide 7 x 14 ft Box Trailer
+
+fileformatversion 450
+
+globals
+0, 0, trailer_hidden
+
+minimass
+1
+
+guid 6b1f0c52-7d1e-4a7e-9c31-52f0a7d4e102
+fileinfo RITRL2, 151, 1
+author chassis -1 Rig_It
+
+brakes
+1700
+
+AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE
+
+cameras
+tl_r0R, tl_r1R, tl_r0L
+
+managedmaterials
+set_managedmaterials_options 1
+pickup_palette flexmesh_standard pickup_palette.png - -
+trailer_tire mesh_standard trailer_tire.png -
+
+nodes2
+tl_r0R, 1.500, 0.480, -0.450, lc, 24.0
+tl_e0R, 1.500, 0.600, -1.020, l, 20.0
+tl_r0L, 1.500, 0.480, 0.450, lc, 24.0
+tl_e0L, 1.500, 0.600, 1.020, l, 20.0
+tl_r1R, 2.354, 0.480, -0.450, lc, 24.0
+tl_e1R, 2.354, 0.600, -1.020, l, 20.0
+tl_r1L, 2.354, 0.480, 0.450, lc, 24.0
+tl_e1L, 2.354, 0.600, 1.020, l, 20.0
+tl_r2R, 3.208, 0.480, -0.450, lc, 24.0
+tl_e2R, 3.208, 0.600, -1.020, l, 20.0
+tl_r2L, 3.208, 0.480, 0.450, lc, 24.0
+tl_e2L, 3.208, 0.600, 1.020, l, 20.0
+tl_r3R, 4.062, 0.480, -0.450, lc, 24.0
+tl_e3R, 4.062, 0.600, -1.020, l, 20.0
+tl_r3L, 4.062, 0.480, 0.450, lc, 24.0
+tl_e3L, 4.062, 0.600, 1.020, l, 20.0
+tl_r4R, 4.916, 0.480, -0.450, lc, 24.0
+tl_e4R, 4.916, 0.600, -1.020, l, 20.0
+tl_r4L, 4.916, 0.480, 0.450, lc, 24.0
+tl_e4L, 4.916, 0.600, 1.020, l, 20.0
+tl_r5R, 5.770, 0.480, -0.450, lc, 24.0
+tl_e5R, 5.770, 0.600, -1.020, l, 20.0
+tl_r5L, 5.770, 0.480, 0.450, lc, 24.0
+tl_e5L, 5.770, 0.600, 1.020, l, 20.0
+tl_C, 0.000, 0.500, 0.000, lhc, 30.0
+tl_q, 1.500, 0.600, 0.000, l, 14.0
+tl_aR, 0.550, 0.480, -0.170, lc, 20.0
+tl_aL, 0.550, 0.480, 0.170, lc, 20.0
+tl_s0R, 3.600, 0.880, -0.960, l, 22.0
+tl_s0L, 3.600, 0.880, 0.960, l, 22.0
+tl_s1R, 4.420, 0.880, -0.960, l, 22.0
+tl_s1L, 4.420, 0.880, 0.960, l, 22.0
+tx_0RI, 3.600, 0.360, -1.070, l, 16.0
+tx_0RO, 3.600, 0.360, -1.300, l, 16.0
+tx_0RP, 3.220, 0.440, -0.620, lc, 11.0
+tx_0LI, 3.600, 0.360, 1.070, l, 16.0
+tx_0LO, 3.600, 0.360, 1.300, l, 16.0
+tx_0LP, 3.220, 0.440, 0.620, lc, 11.0
+tx_0T, 3.600, 0.560, 0.000, lc, 11.0
+tx_1RI, 4.420, 0.360, -1.070, l, 16.0
+tx_1RO, 4.420, 0.360, -1.300, l, 16.0
+tx_1RP, 4.040, 0.440, -0.620, lc, 11.0
+tx_1LI, 4.420, 0.360, 1.070, l, 16.0
+tx_1LO, 4.420, 0.360, 1.300, l, 16.0
+tx_1LP, 4.040, 0.440, 0.620, lc, 11.0
+tx_1T, 4.420, 0.560, 0.000, lc, 11.0
+tl_jF, 0.550, 0.020, 0.000, l, 16.0
+bx_t0R, 1.500, 2.620, -1.020, l, 13.0
+bx_t0L, 1.500, 2.620, 1.020, l, 13.0
+bx_t1R, 2.354, 2.620, -1.020, l, 13.0
+bx_t1L, 2.354, 2.620, 1.020, l, 13.0
+bx_t2R, 3.208, 2.620, -1.020, l, 13.0
+bx_t2L, 3.208, 2.620, 1.020, l, 13.0
+bx_t3R, 4.062, 2.620, -1.020, l, 13.0
+bx_t3L, 4.062, 2.620, 1.020, l, 13.0
+bx_t4R, 4.916, 2.620, -1.020, l, 13.0
+bx_t4L, 4.916, 2.620, 1.020, l, 13.0
+bx_t5R, 5.770, 2.620, -1.020, l, 13.0
+bx_t5L, 5.770, 2.620, 1.020, l, 13.0
+bx_n0R, 0.980, 0.600, -0.320, l, 12.0
+bx_n1R, 0.980, 2.620, -0.320, l, 12.0
+bx_b0R, 5.790, 0.340, -0.500, l, 6.0
+bx_b1R, 6.110, 0.340, -0.500, l, 6.0
+bx_n0L, 0.980, 0.600, 0.320, l, 12.0
+bx_n1L, 0.980, 2.620, 0.320, l, 12.0
+bx_b0L, 5.790, 0.340, 0.500, l, 6.0
+bx_b1L, 6.110, 0.340, 0.500, l, 6.0
+beams
+set_beam_defaults 10000000, 3000, 220000, 2500000, 0.02
+tl_r0R, tl_r1R, i
+tl_r0R, tl_r2R, i
+tl_r0L, tl_r1L, i
+tl_r0L, tl_r2L, i
+tl_r1R, tl_r2R, i
+tl_r1R, tl_r3R, i
+tl_r1L, tl_r2L, i
+tl_r1L, tl_r3L, i
+tl_r2R, tl_r3R, i
+tl_r2R, tl_r4R, i
+tl_r2L, tl_r3L, i
+tl_r2L, tl_r4L, i
+tl_r3R, tl_r4R, i
+tl_r3R, tl_r5R, i
+tl_r3L, tl_r4L, i
+tl_r3L, tl_r5L, i
+tl_r4R, tl_r5R, i
+tl_r4L, tl_r5L, i
+set_beam_defaults 3600000, 2500, 160000, 1800000, 0.02
+tl_r0R, tl_e0R, i
+tl_r0R, tl_r0L, i
+tl_r0R, tl_e0L, i
+tl_r0R, tl_e1R, i
+tl_r0R, tl_r1L, i
+tl_r0R, tl_r2L, i
+tl_r0R, tl_C, i
+tl_r0R, tl_q, i
+tl_r0R, tl_aR, i
+tl_r0R, tl_aL, i
+tl_e0R, tl_r0L, i
+tl_e0R, tl_e0L, i
+tl_e0R, tl_r1R, i
+tl_e0R, tl_e1R, i
+tl_e0R, tl_e2R, i
+tl_e0R, tl_C, i
+tl_e0R, tl_q, i
+tl_e0R, tl_aR, i
+tl_e0R, tl_aL, i
+tl_r0L, tl_e0L, i
+tl_r0L, tl_r1R, i
+tl_r0L, tl_e1L, i
+tl_r0L, tl_r2R, i
+tl_r0L, tl_C, i
+tl_r0L, tl_q, i
+tl_r0L, tl_aR, i
+tl_r0L, tl_aL, i
+tl_e0L, tl_r1L, i
+tl_e0L, tl_e1L, i
+tl_e0L, tl_e2L, i
+tl_e0L, tl_C, i
+tl_e0L, tl_q, i
+tl_e0L, tl_aR, i
+tl_e0L, tl_aL, i
+tl_r1R, tl_e1R, i
+tl_r1R, tl_r1L, i
+tl_r1R, tl_e1L, i
+tl_r1R, tl_e2R, i
+tl_r1R, tl_r2L, i
+tl_r1R, tl_r3L, i
+tl_r1R, tl_q, i
+tl_r1R, tl_aR, i
+tl_r1R, tl_aL, i
+tl_e1R, tl_r1L, i
+tl_e1R, tl_e1L, i
+tl_e1R, tl_r2R, i
+tl_e1R, tl_e2R, i
+tl_e1R, tl_e3R, i
+tl_e1R, tl_q, i
+tl_r1L, tl_e1L, i
+tl_r1L, tl_r2R, i
+tl_r1L, tl_e2L, i
+tl_r1L, tl_r3R, i
+tl_r1L, tl_q, i
+tl_r1L, tl_aR, i
+tl_r1L, tl_aL, i
+tl_e1L, tl_r2L, i
+tl_e1L, tl_e2L, i
+tl_e1L, tl_e3L, i
+tl_e1L, tl_q, i
+tl_r2R, tl_e2R, i
+tl_r2R, tl_r2L, i
+tl_r2R, tl_e2L, i
+tl_r2R, tl_e3R, i
+tl_r2R, tl_r3L, i
+tl_r2R, tl_r4L, i
+tl_e2R, tl_r2L, i
+tl_e2R, tl_e2L, i
+tl_e2R, tl_r3R, i
+tl_e2R, tl_e3R, i
+tl_e2R, tl_e4R, i
+tl_r2L, tl_e2L, i
+tl_r2L, tl_r3R, i
+tl_r2L, tl_e3L, i
+tl_r2L, tl_r4R, i
+tl_e2L, tl_r3L, i
+tl_e2L, tl_e3L, i
+tl_e2L, tl_e4L, i
+tl_r3R, tl_e3R, i
+tl_r3R, tl_r3L, i
+tl_r3R, tl_e3L, i
+tl_r3R, tl_e4R, i
+tl_r3R, tl_r4L, i
+tl_r3R, tl_r5L, i
+tl_e3R, tl_r3L, i
+tl_e3R, tl_e3L, i
+tl_e3R, tl_r4R, i
+tl_e3R, tl_e4R, i
+tl_e3R, tl_e5R, i
+tl_r3L, tl_e3L, i
+tl_r3L, tl_r4R, i
+tl_r3L, tl_e4L, i
+tl_r3L, tl_r5R, i
+tl_e3L, tl_r4L, i
+tl_e3L, tl_e4L, i
+tl_e3L, tl_e5L, i
+tl_r4R, tl_e4R, i
+tl_r4R, tl_r4L, i
+tl_r4R, tl_e4L, i
+tl_r4R, tl_e5R, i
+tl_r4R, tl_r5L, i
+tl_e4R, tl_r4L, i
+tl_e4R, tl_e4L, i
+tl_e4R, tl_r5R, i
+tl_e4R, tl_e5R, i
+tl_r4L, tl_e4L, i
+tl_r4L, tl_r5R, i
+tl_r4L, tl_e5L, i
+tl_e4L, tl_r5L, i
+tl_e4L, tl_e5L, i
+tl_r5R, tl_e5R, i
+tl_r5R, tl_r5L, i
+tl_r5R, tl_e5L, i
+tl_e5R, tl_r5L, i
+tl_e5R, tl_e5L, i
+tl_r5L, tl_e5L, i
+tl_C, tl_q, i
+tl_C, tl_aR, i
+tl_C, tl_aL, i
+tl_q, tl_aR, i
+tl_q, tl_aL, i
+tl_aR, tl_aL, i
+tl_e0R, tl_e1L, i
+tl_e0L, tl_e1R, i
+tl_e1R, tl_e2L, i
+tl_e1L, tl_e2R, i
+tl_e2R, tl_e3L, i
+tl_e2L, tl_e3R, i
+tl_e3R, tl_e4L, i
+tl_e3L, tl_e4R, i
+tl_e4R, tl_e5L, i
+tl_e4L, tl_e5R, i
+set_beam_defaults 1100000, 450, 120000, 1500000, 0.02
+tl_r1R, tl_s0R, i
+tl_e1R, tl_s0R, i
+tl_r1L, tl_s0L, i
+tl_e1L, tl_s0L, i
+tl_r2R, tl_s0R, i
+tl_r2R, tl_s0L, i
+tl_r2R, tl_s1R, i
+tl_e2R, tl_s0R, i
+tl_e2R, tl_s1R, i
+tl_r2L, tl_s0R, i
+tl_r2L, tl_s0L, i
+tl_r2L, tl_s1L, i
+tl_e2L, tl_s0L, i
+tl_e2L, tl_s1L, i
+tl_r3R, tl_s0R, i
+tl_r3R, tl_s0L, i
+tl_r3R, tl_s1R, i
+tl_r3R, tl_s1L, i
+tl_e3R, tl_s0R, i
+tl_e3R, tl_s1R, i
+tl_r3L, tl_s0R, i
+tl_r3L, tl_s0L, i
+tl_r3L, tl_s1R, i
+tl_r3L, tl_s1L, i
+tl_e3L, tl_s0L, i
+tl_e3L, tl_s1L, i
+tl_r4R, tl_s0R, i
+tl_r4R, tl_s1R, i
+tl_r4R, tl_s1L, i
+tl_e4R, tl_s0R, i
+tl_e4R, tl_s1R, i
+tl_r4L, tl_s0L, i
+tl_r4L, tl_s1R, i
+tl_r4L, tl_s1L, i
+tl_e4L, tl_s0L, i
+tl_e4L, tl_s1L, i
+tl_r5R, tl_s1R, i
+tl_e5R, tl_s1R, i
+tl_r5L, tl_s1L, i
+tl_e5L, tl_s1L, i
+tl_s0R, tl_s1R, i
+tl_s0L, tl_s1L, i
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+tx_0RI, tx_0RO, i
+tx_0RI, tx_0RP, i
+tx_0RI, tx_0LI, i
+tx_0RI, tx_0LO, i
+tx_0RI, tx_0LP, i
+tx_0RI, tx_0T, i
+tx_0RO, tx_0RP, i
+tx_0RO, tx_0LI, i
+tx_0RO, tx_0LO, i
+tx_0RO, tx_0LP, i
+tx_0RO, tx_0T, i
+tx_0RP, tx_0LI, i
+tx_0RP, tx_0LO, i
+tx_0RP, tx_0LP, i
+tx_0RP, tx_0T, i
+tx_0LI, tx_0LO, i
+tx_0LI, tx_0LP, i
+tx_0LI, tx_0T, i
+tx_0LO, tx_0LP, i
+tx_0LO, tx_0T, i
+tx_0LP, tx_0T, i
+tx_0RP, tl_r2R, i
+tx_0RP, tl_e2R, i
+tx_0RP, tl_r2L, i
+tx_0RP, tl_r1R, i
+tx_0RP, tl_r3R, i
+tx_0LP, tl_r2L, i
+tx_0LP, tl_e2L, i
+tx_0LP, tl_r2R, i
+tx_0LP, tl_r1L, i
+tx_0LP, tl_r3L, i
+tx_1RI, tx_1RO, i
+tx_1RI, tx_1RP, i
+tx_1RI, tx_1LI, i
+tx_1RI, tx_1LO, i
+tx_1RI, tx_1LP, i
+tx_1RI, tx_1T, i
+tx_1RO, tx_1RP, i
+tx_1RO, tx_1LI, i
+tx_1RO, tx_1LO, i
+tx_1RO, tx_1LP, i
+tx_1RO, tx_1T, i
+tx_1RP, tx_1LI, i
+tx_1RP, tx_1LO, i
+tx_1RP, tx_1LP, i
+tx_1RP, tx_1T, i
+tx_1LI, tx_1LO, i
+tx_1LI, tx_1LP, i
+tx_1LI, tx_1T, i
+tx_1LO, tx_1LP, i
+tx_1LO, tx_1T, i
+tx_1LP, tx_1T, i
+tx_1RP, tl_r3R, i
+tx_1RP, tl_e3R, i
+tx_1RP, tl_r3L, i
+tx_1RP, tl_r2R, i
+tx_1RP, tl_r4R, i
+tx_1LP, tl_r3L, i
+tx_1LP, tl_e3L, i
+tx_1LP, tl_r3R, i
+tx_1LP, tl_r2L, i
+tx_1LP, tl_r4L, i
+tl_jF, tl_aR, i
+tl_jF, tl_aL, i
+set_beam_defaults 800000, 250, 60000, 800000, 0.02
+bx_b0R, bx_b0L, i
+bx_b0R, bx_b1R, i
+bx_b0R, bx_b1L, i
+bx_b0R, tl_r5R, i
+bx_b0R, tl_r5L, i
+bx_b0R, tl_r4R, i
+bx_b0R, tl_e5R, i
+bx_b1R, bx_b0L, i
+bx_b1R, bx_b1L, i
+bx_b1R, tl_r5R, i
+bx_b1R, tl_r5L, i
+bx_b1R, tl_r4R, i
+bx_b1R, tl_e5R, i
+bx_b0L, bx_b1L, i
+bx_b0L, tl_r5L, i
+bx_b0L, tl_r5R, i
+bx_b0L, tl_r4L, i
+bx_b0L, tl_e5L, i
+bx_b1L, tl_r5L, i
+bx_b1L, tl_r5R, i
+bx_b1L, tl_r4L, i
+bx_b1L, tl_e5L, i
+set_beam_defaults 1500000, 1500, 90000, 1200000, 0.02
+bx_t0R, bx_t0L, i
+bx_t0R, tl_e0R, i
+bx_t0R, tl_e0L, i
+bx_t0R, tl_r0R, i
+bx_t0R, bx_t1R, i
+bx_t0R, bx_t1L, i
+bx_t0R, tl_e1R, i
+bx_t0L, tl_e0L, i
+bx_t0L, tl_e0R, i
+bx_t0L, tl_r0L, i
+bx_t0L, bx_t1L, i
+bx_t0L, bx_t1R, i
+bx_t0L, tl_e1L, i
+bx_t1R, bx_t1L, i
+bx_t1R, tl_e1R, i
+bx_t1R, tl_e1L, i
+bx_t1R, tl_r1R, i
+bx_t1R, tl_e0R, i
+bx_t1R, bx_t2R, i
+bx_t1R, bx_t2L, i
+bx_t1R, tl_e2R, i
+bx_t1L, tl_e1L, i
+bx_t1L, tl_e1R, i
+bx_t1L, tl_r1L, i
+bx_t1L, tl_e0L, i
+bx_t1L, bx_t2L, i
+bx_t1L, bx_t2R, i
+bx_t1L, tl_e2L, i
+bx_t2R, bx_t2L, i
+bx_t2R, tl_e2R, i
+bx_t2R, tl_e2L, i
+bx_t2R, tl_r2R, i
+bx_t2R, tl_e1R, i
+bx_t2R, bx_t3R, i
+bx_t2R, bx_t3L, i
+bx_t2R, tl_e3R, i
+bx_t2L, tl_e2L, i
+bx_t2L, tl_e2R, i
+bx_t2L, tl_r2L, i
+bx_t2L, tl_e1L, i
+bx_t2L, bx_t3L, i
+bx_t2L, bx_t3R, i
+bx_t2L, tl_e3L, i
+bx_t3R, bx_t3L, i
+bx_t3R, tl_e3R, i
+bx_t3R, tl_e3L, i
+bx_t3R, tl_r3R, i
+bx_t3R, tl_e2R, i
+bx_t3R, bx_t4R, i
+bx_t3R, bx_t4L, i
+bx_t3R, tl_e4R, i
+bx_t3L, tl_e3L, i
+bx_t3L, tl_e3R, i
+bx_t3L, tl_r3L, i
+bx_t3L, tl_e2L, i
+bx_t3L, bx_t4L, i
+bx_t3L, bx_t4R, i
+bx_t3L, tl_e4L, i
+bx_t4R, bx_t4L, i
+bx_t4R, tl_e4R, i
+bx_t4R, tl_e4L, i
+bx_t4R, tl_r4R, i
+bx_t4R, tl_e3R, i
+bx_t4R, bx_t5R, i
+bx_t4R, bx_t5L, i
+bx_t4R, tl_e5R, i
+bx_t4L, tl_e4L, i
+bx_t4L, tl_e4R, i
+bx_t4L, tl_r4L, i
+bx_t4L, tl_e3L, i
+bx_t4L, bx_t5L, i
+bx_t4L, bx_t5R, i
+bx_t4L, tl_e5L, i
+bx_t5R, bx_t5L, i
+bx_t5R, tl_e5R, i
+bx_t5R, tl_e5L, i
+bx_t5R, tl_r5R, i
+bx_t5R, tl_e4R, i
+bx_t5L, tl_e5L, i
+bx_t5L, tl_e5R, i
+bx_t5L, tl_r5L, i
+bx_t5L, tl_e4L, i
+bx_n0R, bx_n0L, i
+bx_n0R, bx_n1R, i
+bx_n0R, bx_n1L, i
+bx_n0R, tl_e0R, i
+bx_n0R, tl_e0L, i
+bx_n0R, bx_t0R, i
+bx_n0R, tl_r0R, i
+bx_n0R, tl_r0L, i
+bx_n0R, tl_aR, i
+bx_n1R, bx_n1L, i
+bx_n1R, bx_t0R, i
+bx_n1R, bx_t0L, i
+bx_n1R, tl_e0R, i
+bx_n1R, bx_t1R, i
+bx_n0L, bx_n1L, i
+bx_n0L, bx_n1R, i
+bx_n0L, tl_e0L, i
+bx_n0L, tl_e0R, i
+bx_n0L, bx_t0L, i
+bx_n0L, tl_r0L, i
+bx_n0L, tl_r0R, i
+bx_n0L, tl_aL, i
+bx_n1L, bx_t0L, i
+bx_n1L, bx_t0R, i
+bx_n1L, tl_e0L, i
+bx_n1L, bx_t1L, i
+set_beam_defaults 5000000, 1000, 1500000, 6000000, 0.02
+shocks
+tx_0RI, tl_s0R, 80000, 7000, 0.24, 0.16, 1.03, i
+tx_0LI, tl_s0L, 80000, 7000, 0.24, 0.16, 1.03, i
+tx_1RI, tl_s1R, 80000, 7000, 0.24, 0.16, 1.03, i
+tx_1LI, tl_s1L, 80000, 7000, 0.24, 0.16, 1.03, i
+set_beam_defaults 700000, 100, 1500000, 4000000
+set_node_defaults -1, 1.5, -1, -1
+meshwheels2
+0.360, 0.215, 0.205, 16, tx_0RO, tx_0RI, 9999, 1, 0, tl_r2R, 24, 250000, 150, r, trailer_rim.mesh, trailer_tire
+0.360, 0.215, 0.205, 16, tx_0LI, tx_0LO, 9999, 1, 0, tl_r2L, 24, 250000, 150, l, trailer_rim.mesh, trailer_tire
+0.360, 0.215, 0.205, 16, tx_1RO, tx_1RI, 9999, 1, 0, tl_r3R, 24, 250000, 150, r, trailer_rim.mesh, trailer_tire
+0.360, 0.215, 0.205, 16, tx_1LI, tx_1LO, 9999, 1, 0, tl_r3L, 24, 250000, 150, l, trailer_rim.mesh, trailer_tire
+set_node_defaults -1, -1, -1, -1
+set_beam_defaults 1600000, 4000, 4000000, 6000000, 0.02
+commands2
+tl_q, tl_jF, 0.24, 0.24, 0.52, 1.04, 1, 2, n, Jack
+hooks
+tl_C, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -8, lockgroup 8, shortlimit 0.004, norope
+flares
+tl_e5R, bx_t5R, tl_e5L, -0.0406, 0.0525, b
+tl_e5R, bx_t5R, tl_e5L, -0.0406, 0.0525, t
+tl_e5R, bx_t5R, tl_e5L, -0.0406, 0.0525, r
+tl_e5R, bx_t5R, tl_e5L, -0.0406, 0.0525, R
+tl_e5L, tl_e5R, bx_t5L, 0.0525, -0.0406, b
+tl_e5L, tl_e5R, bx_t5L, 0.0525, -0.0406, t
+tl_e5L, tl_e5R, bx_t5L, 0.0525, -0.0406, l
+tl_e5L, tl_e5R, bx_t5L, 0.0525, -0.0406, R
+tl_e5R, bx_t5R, tl_e5L, 0.9728, 0.0600, t
+tl_e5L, tl_e5R, bx_t5L, 0.0600, 0.9728, t
+contacters
+tl_jF
+flexbodies
+tl_r0R, tl_r1R, tl_r0L, -1.756440, 0.500000, -0.480000, 0, 0, 0, trailer_box_jack.mesh
+forset names tl_jF tl_aR tl_aL
+flexbodies
+tl_r0R, tl_r1R, tl_r0L, -1.756440, 0.500000, -0.480000, 0, 0, 0, trailer_box.mesh
+forset names tl_r0R tl_e0R tl_r0L tl_e0L tl_r1R tl_e1R tl_r1L tl_e1L tl_r2R tl_e2R tl_r2L tl_e2L tl_r3R tl_e3R tl_r3L tl_e3L tl_r4R tl_e4R tl_r4L tl_e4L tl_r5R tl_e5R tl_r5L tl_e5L tl_C tl_q tl_aR tl_aL bx_t0R bx_t0L bx_t1R bx_t1L bx_t2R bx_t2L bx_t3R bx_t3L bx_t4R bx_t4L bx_t5R bx_t5L bx_n0R bx_n1R bx_n0L bx_n1L
+flexbodies
+tl_r0R, tl_r1R, tl_r0L, -1.756440, 0.500000, -0.480000, 0, 0, 0, trailer_box_door_R.mesh
+forset names tl_e5R tl_e5L bx_t5R bx_t5L
+flexbodies
+tl_r0R, tl_r1R, tl_r0L, -1.756440, 0.500000, -0.480000, 0, 0, 0, trailer_box_door_L.mesh
+forset names tl_e5R tl_e5L bx_t5R bx_t5L
+flexbodies
+tl_r0R, tl_r1R, tl_r0L, -1.756440, 0.500000, -0.480000, 0, 0, 0, trailer_box_axle_0.mesh
+forset names tx_0RI tx_0RO tx_0RP tx_0LI tx_0LO tx_0LP tx_0T
+flexbodies
+tl_r0R, tl_r1R, tl_r0L, -1.756440, 0.500000, -0.480000, 0, 0, 0, trailer_box_axle_1.mesh
+forset names tx_1RI tx_1RO tx_1RP tx_1LI tx_1LO tx_1LP tx_1T
+submesh
+texcoords
+bx_b0L, 0, 0
+bx_b0R, 0, 0
+bx_b1L, 0, 0
+bx_b1R, 0, 0
+bx_n0L, 0, 0
+bx_n0R, 0, 0
+bx_n1L, 0, 0
+bx_n1R, 0, 0
+bx_t0L, 0, 0
+bx_t0R, 0, 0
+bx_t1L, 0, 0
+bx_t1R, 0, 0
+bx_t2L, 0, 0
+bx_t2R, 0, 0
+bx_t3L, 0, 0
+bx_t3R, 0, 0
+bx_t4L, 0, 0
+bx_t4R, 0, 0
+bx_t5L, 0, 0
+bx_t5R, 0, 0
+tl_e0L, 0, 0
+tl_e0R, 0, 0
+tl_e1L, 0, 0
+tl_e1R, 0, 0
+tl_e2L, 0, 0
+tl_e2R, 0, 0
+tl_e3L, 0, 0
+tl_e3R, 0, 0
+tl_e4L, 0, 0
+tl_e4R, 0, 0
+tl_e5L, 0, 0
+tl_e5R, 0, 0
+cab
+tl_e0R, tl_e0L, tl_e1L, c
+tl_e0R, tl_e1L, tl_e1R, c
+tl_e1R, tl_e1L, tl_e2L, c
+tl_e1R, tl_e2L, tl_e2R, c
+tl_e2R, tl_e2L, tl_e3L, c
+tl_e2R, tl_e3L, tl_e3R, c
+tl_e3R, tl_e3L, tl_e4L, c
+tl_e3R, tl_e4L, tl_e4R, c
+tl_e4R, tl_e4L, tl_e5L, c
+tl_e4R, tl_e5L, tl_e5R, c
+tl_e0R, tl_e1R, bx_t1R, c
+tl_e0R, bx_t1R, bx_t0R, c
+tl_e0L, tl_e1L, bx_t1L, c
+tl_e0L, bx_t1L, bx_t0L, c
+bx_t0R, bx_t0L, bx_t1L, c
+bx_t0R, bx_t1L, bx_t1R, c
+tl_e1R, tl_e2R, bx_t2R, c
+tl_e1R, bx_t2R, bx_t1R, c
+tl_e1L, tl_e2L, bx_t2L, c
+tl_e1L, bx_t2L, bx_t1L, c
+bx_t1R, bx_t1L, bx_t2L, c
+bx_t1R, bx_t2L, bx_t2R, c
+tl_e2R, tl_e3R, bx_t3R, c
+tl_e2R, bx_t3R, bx_t2R, c
+tl_e2L, tl_e3L, bx_t3L, c
+tl_e2L, bx_t3L, bx_t2L, c
+bx_t2R, bx_t2L, bx_t3L, c
+bx_t2R, bx_t3L, bx_t3R, c
+tl_e3R, tl_e4R, bx_t4R, c
+tl_e3R, bx_t4R, bx_t3R, c
+tl_e3L, tl_e4L, bx_t4L, c
+tl_e3L, bx_t4L, bx_t3L, c
+bx_t3R, bx_t3L, bx_t4L, c
+bx_t3R, bx_t4L, bx_t4R, c
+tl_e4R, tl_e5R, bx_t5R, c
+tl_e4R, bx_t5R, bx_t4R, c
+tl_e4L, tl_e5L, bx_t5L, c
+tl_e4L, bx_t5L, bx_t4L, c
+bx_t4R, bx_t4L, bx_t5L, c
+bx_t4R, bx_t5L, bx_t5R, c
+bx_n0R, tl_e0R, bx_t0R, c
+bx_n0R, bx_t0R, bx_n1R, c
+bx_n0L, tl_e0L, bx_t0L, c
+bx_n0L, bx_t0L, bx_n1L, c
+bx_n0R, bx_n0L, bx_n1L, c
+bx_n0R, bx_n1L, bx_n1R, c
+bx_n0R, bx_n0L, tl_e0L, c
+bx_n0R, tl_e0L, tl_e0R, c
+bx_n1R, bx_n1L, bx_t0L, c
+bx_n1R, bx_t0L, bx_t0R, c
+tl_e5R, tl_e5L, bx_t5L, c
+tl_e5R, bx_t5L, bx_t5R, c
+bx_b0R, bx_b0L, bx_b1L, c
+bx_b0R, bx_b1L, bx_b1R, c
+
+end

@@ -3,6 +3,10 @@ import math
 from common import R0, TIRE
 import model as M
 BK, ST, FR, CH, PA, PB, RD, LM, AM, RB, AL = 'black_trim', 'steel', 'frame_black', 'chrome', 'paint_main', 'paint_lower', 'lamp_red', 'lamp_clear', 'lamp_amber', 'rubber', 'cast_metal'
+class Soup(M.Soup):
+    """Shapes that touch at a corner would be sewn together there, and then nobody knows which side is out: each one sits a hair to the side of the last"""
+    def add(s, v, f, m=PA): k = s.k = getattr(s, 'k', 0)+1; o = M.V(((k % 8)*4e-5, (k//8 % 8)*4e-5, (k//64 % 8)*4e-5)); return super().add([M.V(p)+o for p in v], f, m)
+M.Soup = Soup
 def tape(s, a, b, at, z, sd=0, h=.05):
     """Red and white reflective tape from a to b. sd = -1, 1: along the side wall at y = at; 0: across the back at x = at"""
     x, red = a, True
@@ -22,15 +26,20 @@ def chain(s, pts, r=.010, link=.046):
     for a, b in zip(P, P[1:]):
         k = max(1, round((b-a).length/link))
         for i in range(k): p, q = a.lerp(b, i/k), a.lerp(b, (i+1)/k); d = (q-p)*.12; s.beam(p-d, q+d, r*3 if n % 2 else r, r if n % 2 else r*3, m=ST); n += 1
+def sweep(s, rows, m):
+    """A closed skin over cross-sections with the same number of points each. Open sheets are drawn from one side only"""
+    n = len(rows[0]); k = len(rows); s.add([p for r in rows for p in r], [(i*n+j, i*n+(j+1)%n, (i+1)*n+(j+1)%n, (i+1)*n+j) for i in range(k-1) for j in range(n)]+[tuple(range(n))[::-1], tuple(range((k-1)*n, k*n))], m)
+def ring(s, prof, n, m):
+    """A profile (y, r) turned about the y axis, closed"""
+    k = len(prof); s.add([(r*math.cos(2*math.pi*i/n), y, r*math.sin(2*math.pi*i/n)) for i in range(n) for y, r in prof], [(i*k+j, i*k+(j+1)%k, (i+1)%n*k+(j+1)%k, (i+1)%n*k+j) for i in range(n) for j in range(k)], m)
 def fender(s, axles, half, top=None):
     """One over both wheels, rounded, with a lip that stands down outside"""
     a, b = axles[0]-TIRE-.09, axles[-1]+TIRE+.09; z = top or TIRE*2+.11; y0, y1 = half, half+.30
     arc = [(a, z-.36), (a+.03, z-.20), (a+.10, z-.08), (a+.22, z-.015), (a+.36, z)]; pts = arc+[(a+b-x, h) for x, h in arc[::-1]]
     for sd in (-1, 1):
-        U = [(x, sd*y0, h) for x, h in pts]; O = [(x, sd*y1, h) for x, h in pts]; U2 = [(x, sd*y0, h-.008) for x, h in pts]; O2 = [(x, sd*(y1-.008), h-.008) for x, h in pts]; n = len(pts)
-        s.add(U+O+U2+O2, [(i, i+1, n+i+1, n+i) for i in range(n-1)]+[(2*n+i, 3*n+i, 3*n+i+1, 2*n+i+1) for i in range(n-1)], PA)
-        mid = (a+b)/2; L = [(x+(.035 if x < mid-.3 else -.035 if x > mid+.3 else 0), h-.040) for x, h in pts]
-        s.add(O+[(x, sd*y1, h) for x, h in L]+O2+[(x, sd*(y1-.008), h) for x, h in L], [(i, i+1, n+i+1, n+i) for i in range(n-1)]+[(2*n+i, 3*n+i, 3*n+i+1, 2*n+i+1) for i in range(n-1)]+[(n+i, n+i+1, 3*n+i+1, 3*n+i) for i in range(n-1)], PA)
+        mid = (a+b)/2; rows = []
+        for x, h in pts: k = .035 if x < mid-.3 else -.035 if x > mid+.3 else 0; rows.append([(x, sd*y0, h), (x, sd*y1, h), (x+k, sd*y1, h-.040), (x+k, sd*(y1-.008), h-.040), (x, sd*(y1-.008), h-.008), (x, sd*y0, h-.008)])
+        sweep(s, rows, PA)
         lamp(s, a+.02, sd*(y1-.03), z-.26, AM, 2, .035, .06); lamp(s, b-.02, sd*(y1-.03), z-.26, RD, 0, .035, .06)
         for x in (a+.05, b-.05): s.box((x-.02, sd*(half-.06), z-.30), (x+.02, sd*(half+.02), z-.25), FR)
 def coupler(s, z=.50):
