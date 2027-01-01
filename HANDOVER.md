@@ -52,6 +52,14 @@ From the roadmap for 0.6. Real parts that go on and come off by hand like the re
 ### 5. Trailers
 Flatbed, box and car hauler. They hitch to the truck, brake, have lights, wear tires, and carry cargo that can be strapped down. A vehicle drives onto the hauler and stays on it. In co-op the trailer moves with whoever pulls it, for everybody.
 
+**Built, Jan 1, on `claude/ecstatic-planck-dmcr6g`, waits for the merge.** What you need to know to go on with it:
+- The models and `.truck` files come out of `rigit/tools/trailer/export.py` (`common.py`, `flat.py`, `box.py`, `car.py`), which also writes `rigit_trailer_data.as`. Don't edit those by hand. They are in `rigit/content/trailers`, because `rigit/tools/truck/export.py` empties `content/pickup`
+- Every vehicle has the ball already: node `fr_HT`, lock group 8. The coupler `tl_C` is on the trailer. A new vehicle needs that node, or it can't pull
+- The car hauler ties a vehicle down with hook group -9 to its frame nodes, lock group 7. A new vehicle needs that group on its frame, or it can't be tied
+- Trailers have the keys 700 to 899 in each player's own thousand, so they never meet a vehicle's key
+- `rigit_trailers.as` keeps and hitches them, `_load` is cargo and straps, `_car` the hauler, `_doors` the box, `_shop` the phone and the salesman, `_coop` the lines `h i o e E`
+- What is weak: see "Known" in the team log of Jan 1
+
 ### 6. The front-wheel-drive car
 The biggest one. **Write a short plan first and let Matt see it before you build:** what it looks like, its parts, and what has to change in the truck's part system to carry a second kind of vehicle. Decided so far:
 - A car of our own design, no real make or model. Same style as the truck: low poly, clean lines, no gaps
