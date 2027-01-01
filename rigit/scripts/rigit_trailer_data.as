@@ -2,4 +2,5 @@
 const array<string> TRL_ID = {"flat"}, TRL_FILE = {"rigit_haul_flat.truck"}, TRL_TITLE = {"16 ft flatbed trailer"};
 const array<float> TRL_COST = {1850.0f}, TRL_KG = {1022.0f}, TRL_MOST = {3200.0f}, TRL_HALF = {1.000f}, TRL_LONG = {6.400f};
 const array<vector3> TRL_LO = {vector3(1.550f, 0.660f, -1.000f)}, TRL_HI = {vector3(6.370f, 2.860f, 1.000f)};
+const array<color> TRL_PAINT = {color(0.070f, 0.080f, 0.090f, 1.f)};
 const array<bool> TRL_SHUT = {false};
