@@ -205,22 +205,23 @@ def starter(kind):
 
 def gear_starter(kind):
     """The Kumo's: a small motor behind a gear, pulling a heavy engine over. Mostly a growl around 330 and the chug of the compressions, hardly any whine: the first
-    try had a clear note at 1750 and came round every second, and sounded like a robot (0.6.7). No two compressions are alike, and it takes almost four seconds to repeat"""
-    base, V = voice(kind); six = base[1] == '6'; rate = 10.6 if six else 7.6; r = seed('gst3'+kind); n = 40 if six else 29; N = int(n/rate*SR); t = np.arange(N)/SR; each = 1+r.normal(0, .17, n)
+    try had a clear note at 1750 and came round every second, and sounded like a robot (0.6.7). No two compressions are alike, and it takes almost five seconds to repeat.
+    The V6s have a taller gear: two furry notes near 1320 and 2090 that sink and climb with every compression, over a dull thud (measured on two recordings Matt sent)"""
+    base, V = voice(kind); six = base[1] == '6'; rate = 8.8 if six else 7.6; r = seed('gst3'+kind); n = 40 if six else 29; N = int(n/rate*SR); t = np.arange(N)/SR; each = 1+r.normal(0, .17, n)
     if six: each *= 1+.10*np.cos(2*np.pi*np.arange(n)/6+r.uniform(0, 6))+.06*np.cos(2*np.pi*np.arange(n)/3)                # one cylinder always seals better than the others
     smooth = lambda f, k: (lambda x: x/np.std(x))(filt(r.normal(0, 1, N), lp(f, k)))
     drift = .018*smooth(.9, 2)+.006*smooth(6, 1); ph = np.cumsum(rate*(1+drift)); ph *= n/ph[-1]; lift = np.interp(ph, np.arange(n+1)-.5, [*each, each[0]]); w = 2*np.pi*ph
-    slow = (1+drift)*(1-.115*np.cos(w)*lift+.02*np.cos(2*w+.7)); pull = .46+.54*(.5-.5*np.cos(w+.6))*lift
+    slow = (1+drift)*(1-(.075 if six else .115)*np.cos(w)*lift+.02*np.cos(2*w+.7)); pull = (.24+.76*(.62*(.5-.5*np.cos(w+.6))+.38*(.5-.5*np.cos(2*w+2.2)))*lift if six else .46+.54*(.5-.5*np.cos(w+.6))*lift)
     def tone(f, wide, clear):                              # a note with fur on it: noise of a certain width riding along with the motor
         p = np.cumsum(slow); p *= round(f*N/SR)/p[-1]*2*np.pi; a, b = smooth(f*wide, 2), smooth(f*wide, 2); return (clear+(1-clear)*a*.8)*np.cos(p)+(1-clear)*b*.8*np.sin(p)
-    f = 332*V['note']**.35; hum = tone(f, .020, .45)+.34*tone(f*1.51, .05, .1)+.42*tone(f*2.2, .035, .22)+.17*tone(f*3.7, .06, .08)+.10*tone(f*5.1, .07, .05)
+    f = 332*V['note']**.35; whine = (1320 if kind == 'k306' else 1370)*.98; hum = .55*tone(whine*1.585, .030, .30)+.50*tone(whine, .032, .25)+.20*tone(whine*.49, .05, .12)+.20*tone(whine*3.14, .045, .08)+.16*tone(whine*1.25, .07, .0) if six else tone(f, .020, .45)+.34*tone(f*1.51, .05, .1)+.42*tone(f*2.2, .035, .22)+.17*tone(f*3.7, .06, .08)+.10*tone(f*5.1, .07, .05)
     grit = filt(r.normal(0, 1, N), bp(500, 2600, 1)); grit = grit/np.std(grit)*(1+.35*smooth(40, 1)*.5); chuff = filt(r.normal(0, 1, N), bp(110, 420, 1)); chuff = chuff/np.std(chuff)*np.maximum(0, np.cos(w-2.4))**3*lift
     q = np.arange(int(.13*SR))/SR; thump = np.zeros(N); at_ = np.searchsorted(ph, np.arange(n)+.80*1.-.0)
     for k in range(n): thump[(min(at_[k], N-1)+np.arange(len(q))) % N] += each[k]*np.minimum(1, q/.004)*np.exp(-q/.034)*np.sin(2*np.pi*((66 if six else 60)*V['body'][0]**.12/1.75+22*np.exp(-q/.02))*q)
-    s = hum*.62*pull+grit*.30*pull+chuff*.42+1.25*thump; s = balance(s, (-6,-8,-5,-9,-12,-13,-17,-24,-36), .8); save(f'rigit_starter_{kind}', s, rms=.125)
-    M = int(.24*SR); q = np.arange(M)/SR; run = np.minimum(1, q/.09); g = f*(.45+.75*run); a = np.sin(2*np.pi*np.cumsum(g)/SR)*.30*run*np.exp(-np.maximum(0, q-.10)/.06); x = filt(r.normal(0, 1, M), bp(260, 1700, 3)); a += .42*x/np.std(x)*np.exp(-((q-.06)/.05)**2)           # the pinion jumps in and the motor picks up
+    s = hum*.62*pull+grit*.30*pull+chuff*.42+1.25*thump; s = balance(s, (-7,-7,-12,-13,-8,-7.5,-11,-23,-34) if six else (-6,-8,-5,-9,-12,-13,-17,-24,-36), .8); save(f'rigit_starter_{kind}', s, rms=.088 if six else .125)
+    M = int(.24*SR); q = np.arange(M)/SR; run = np.minimum(1, q/.09); g = (whine if six else f)*(.45+.60*run); a = np.sin(2*np.pi*np.cumsum(g)/SR)*(.13 if six else .30)*run*np.exp(-np.maximum(0, q-.10)/.06); x = filt(r.normal(0, 1, M), bp(260, 1700, 3)); a += .42*x/np.std(x)*np.exp(-((q-.06)/.05)**2)           # the pinion jumps in and the motor picks up
     c = click(r, 1., .14, ((180,.022,1),(410,.016,.7),(930,.008,.35)), .16, (400, 2400)); a[:len(c)] += c[:M]; save(f'rigit_starter_{kind}_in', a*np.minimum(1, (M/SR-q)/.05), .34)
-    k = np.arange(int(.40*SR))/SR; g = np.sin(2*np.pi*np.cumsum(f*1.2*np.exp(-k/.22))/SR)*np.exp(-k/.11)*.30; x = filt(r.normal(0, 1, len(k)), bp(250, 1500, 3)); save(f'rigit_starter_{kind}_out', g+.22*x/np.std(x)*np.exp(-k/.07), .16)
+    k = np.arange(int(.40*SR))/SR; g = np.sin(2*np.pi*np.cumsum((whine if six else f)*1.15*np.exp(-k/.22))/SR)*np.exp(-k/.11)*(.16 if six else .30); x = filt(r.normal(0, 1, len(k)), bp(250, 1500, 3)); save(f'rigit_starter_{kind}_out', g+.22*x/np.std(x)*np.exp(-k/.07), .16)
 
 # ---------------------------------------------------------------- things being hit, dropped, turned
 def click(r, amp, sec, modes, noise, nb=(800, 7000), nt=.004):
