@@ -67,6 +67,7 @@ def save(name, title, s, guid, brakes, ref=None):
     BT.PFX = PFX; BT.FLEXREF = ref or ('tl_r0R, tl_r1R, tl_r0L', R0[0], s.nodes['tl_r1R'][0]-R0[0], R0[1])
     L = [title,'','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','',f'guid {guid}','fileinfo RITRL2, 151, 1','author chassis -1 Rig_It','','brakes',f'{brakes}','',
          'cameras','tl_r0R, tl_r1R, tl_r0L','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+    L += getattr(s, 'first', [])                               # defaults for the nodes with hooks in them, car.py
     open(os.path.join(OUT, name+'.truck'), 'w').write('\n'.join(L+BT.write(s)+['','end','']))
     k = collections.Counter(); d = collections.Counter()
     for (a, b), g in s.beams.items():
