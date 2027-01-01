@@ -23,18 +23,19 @@ def put(parts, prefix=''):
     for p, obs in parts.items(): n += X.write(os.path.join(C.OUT, f'{C.PFX}{prefix}{p}.mesh'), X.gather(obs, (lambda q: (-q[2], q[1], q[0])) if p[:3] == 'rim' else None))
     return n
 if __name__ == '__main__':
-    os.makedirs(C.OUT, exist_ok=True); X.PFX = C.PFX; want = [a for a in sys.argv[1:] if a in KINDS] or KINDS
-    X.palette(os.path.join(C.OUT, 'trailer_palette.png')); PK = os.path.join(HERE, '..', '..', 'content', 'pickup'); shutil.copy(os.path.join(PK, 'pickup_tire.png'), os.path.join(C.OUT, 'trailer_tire.png')); open(os.path.join(C.OUT, 'trailer.material'), 'w').write(MATERIAL)
+    os.makedirs(C.OUT, exist_ok=True); X.PFX = 'pickup_'; want = [a for a in sys.argv[1:] if a in KINDS] or KINDS
+    PK = os.path.join(HERE, '..', '..', 'content', 'pickup'); shutil.copy(os.path.join(PK, 'pickup_tire.png'), os.path.join(C.OUT, 'trailer_tire.png')); open(os.path.join(C.OUT, 'trailer.material'), 'w').write(MATERIAL)
     M.parts.clear(); rim = M.Soup(); W, R = .10, C.RIM
-    # a plain white spoke wheel, outer face towards Blender +Y like the truck's
-    rim.tube([(0, -W, 0), (0, -W+.02, 0), (0, W-.02, 0), (0, W, 0)], [R, R*.93, R*.93, R], 20, 'wheel_paint', cap=False); rim.tube([(0, .0, 0), (0, .03, 0)], R*.94, 20, 'wheel_paint'); rim.tube([(0, .03, 0), (0, .075, 0)], .055, 10, 'steel')
+    # a plain white spoke wheel, outer face towards Blender +Y like the truck's. Everything takes the truck's palette, so Actor::setPartPaint works on trailers as it is
+    rim.tube([(0, -W, 0), (0, -W+.02, 0), (0, W-.02, 0), (0, W, 0)], [R, R*.93, R*.93, R], 20, 'wheel_paint', cap=False); rim.tube([(0, .0, 0), (0, .03, 0)], R*.94, 20, 'wheel_paint'); rim.tube([(0, .03, 0), (0, .085, 0), (0, .10, 0)], [.040, .038, .022], 12, 'chrome')
     import math
+    for i in range(5): a = math.pi*2*i/5; rim.tube([(math.cos(a)*.072, .03, math.sin(a)*.072), (math.cos(a)*.072, .055, math.sin(a)*.072)], .012, 6, 'chrome')
     for i in range(8): a = math.pi*2*(i+.5)/8; rim.tube([(math.cos(a)*.145, .028, math.sin(a)*.145), (math.cos(a)*.145, .034, math.sin(a)*.145)], .033, 8, 'black_trim')
     rim.to('rim'); put(M.parts); rows = []
     for k in KINDS:
         m = importlib.import_module(k); s = m.build()
         for f in s.flex[:]: i = s.flex.index(f); s.flex[i] = (f'{k}_{f[0]}' if f[0] != k else k, *f[1:])
-        kg = C.save(m.NAME, m.TITLE, s, GUID[k], getattr(m, 'BRAKES', 3600)); d = m.DATA; rows.append((d, m.NAME, kg, m.HALF, m.LEN, m.AXLES))
+        kg = C.save(m.NAME, m.TITLE, s, GUID[k], getattr(m, 'BRAKES', 1700)); d = m.DATA; rows.append((d, m.NAME, kg, m.HALF, m.LEN, m.AXLES))
         if k not in want: continue
         M.parts.clear(); V.common(m.AXLES, m.HALF); put(M.parts, k+'_'); M.parts.clear(); m.model(M, V); n = put({(p if p == k else f'{k}_{p}'): o for p, o in M.parts.items()}); print(k, n, 'triangles')
     v3 = lambda p: 'vector3(%.3ff, %.3ff, %.3ff)' % tuple(p); q = lambda L: '{'+', '.join(L)+'}'
@@ -42,5 +43,6 @@ if __name__ == '__main__':
 const array<string> TRL_ID = {q(['"%s"' % r[0]['id'] for r in rows])}, TRL_FILE = {q(['"%s.truck"' % r[1] for r in rows])}, TRL_TITLE = {q(['"%s"' % r[0]['title'] for r in rows])};
 const array<float> TRL_COST = {q(['%.1ff' % r[0]['cost'] for r in rows])}, TRL_KG = {q(['%.1ff' % r[2] for r in rows])}, TRL_MOST = {q(['%.1ff' % r[0]['most'] for r in rows])}, TRL_HALF = {q(['%.3ff' % r[3] for r in rows])}, TRL_LONG = {q(['%.3ff' % (1.5+r[4]) for r in rows])};
 const array<vector3> TRL_LO = {q([v3(r[0]['lo']) for r in rows])}, TRL_HI = {q([v3(r[0]['hi']) for r in rows])};
+const array<color> TRL_PAINT = {q(['color(%.3ff, %.3ff, %.3ff, 1.f)' % tuple(r[0].get('paint', (.07, .08, .09))) for r in rows])};
 const array<bool> TRL_SHUT = {q([str(r[0]['closed']).lower() for r in rows])};
 """)

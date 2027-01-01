@@ -16,8 +16,10 @@ from build_truck import Section, lamp, G, SIDE, RAYS, WHEEL_K, WHEEL_D
 OUT = os.path.join(HERE, '..', '..', 'content', 'trailers'); PFX = 'trailer_'
 R0 = (1.50, .48, .45)                                      # tl_r0, see above
 TIRE, RIM = .36, .215
+# A frame this flat twists like a board: beams that are damped more than the truck's, a cross in the deck (see chassis), and tires that don't bounce on
+G['chord'] = (1.0e7, 3000, 2.2e5, 2.5e6); G['frame'] = (3.6e6, 2500, 1.6e5, 1.8e6); G['wheel'] = (7.0e5, 100, 1.5e6, 4.0e6); WHEEL_D = 150
 
-def chassis(length, half, deck, axles, rail=.45, kg=(24, 20), coupler=.50, springs=95000, damp=5200):
+def chassis(length, half, deck, axles, rail=.45, kg=(24, 20), coupler=.50, springs=80000, damp=7000):
     """length of the deck, half its width, height of its top, x of the axles. Wheels stand outside of the deck. Returns the section and the places of its nodes"""
     s = Section(''); P = {}; X = [R0[0]+length*i/5 for i in range(6)]
     for i, x in enumerate(X):
@@ -32,13 +34,14 @@ def chassis(length, half, deck, axles, rail=.45, kg=(24, 20), coupler=.50, sprin
         for b in N[i+1:]:
             d = math.dist(P[a], P[b]); tongue = set('Ca') & {a[3], b[3]}
             if (d <= 1.55 and not (tongue and 's' in (a[3], b[3]))) or (tongue and d <= 1.95) or (a[3] == b[3] and a[3] in 're' and d <= 2*half+.02) : s.beam(a, b, 'mount' if 's' in (a[3], b[3]) else 'chord' if a[3] == b[3] == 'r' and a[5] == b[5] else 'frame')
+    for i in range(5): s.beam(f'tl_e{i}R', f'tl_e{i+1}L', 'frame'); s.beam(f'tl_e{i}L', f'tl_e{i+1}R', 'frame')
     wheels(s, P, axles, half, springs, damp, deck)
     # the jack swings up behind itself, like the legs of the gooseneck
     s.node('tl_jF', .55, .02, 0, 16); s.contact.append('tl_jF'); s.beam('tl_jF', 'tl_aR', 'susp'); s.beam('tl_jF', 'tl_aL', 'susp')
-    s.line('commands2', 'tl_q, tl_jF, 0.24, 0.24, 0.60, 1.04, 1, 2, n, Jack')
-    s.line('hooks', 'tl_C, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -8, lockgroup 8, shortlimit 0.03, norope')
+    s.line('commands2', 'tl_q, tl_jF, 0.24, 0.24, 0.52, 1.04, 1, 2, n, Jack')
+    s.line('hooks', 'tl_C, hookrange 0.7, speedcoef 0.4, maxforce 900000, hookgroup -8, lockgroup 8, shortlimit 0.004, norope')
     for i in range(5): s.quad(f'tl_e{i}R', f'tl_e{i}L', f'tl_e{i+1}L', f'tl_e{i+1}R')
-    s.body('jack', ['tl_jF', 'tl_aR', 'tl_aL', 'tl_q'])
+    s.body('jack', ['tl_jF', 'tl_aR', 'tl_aL'])
     return s, P
 
 def wheels(s, P, axles, half, springs, damp, deck):
@@ -52,6 +55,8 @@ def wheels(s, P, axles, half, springs, damp, deck):
         for sd in 'RL':
             for w in ('r', 'e'): s.beam(f'tx_{a}{sd}P', f'tl_{w}{near}{sd}', 'susp')
             s.beam(f'tx_{a}{sd}P', f'tl_r{near}{"L" if sd == "R" else "R"}', 'susp')
+            for n in (near-1, near+1):                     # fore and aft: without these the axle steers by itself when the arm hangs right under a cross-section
+                if 0 <= n < 6: s.beam(f'tx_{a}{sd}P', f'tl_r{n}{sd}', 'susp')
             s.line('shocks', f'tx_{a}{sd}I, tl_s{a}{sd}, {springs}, {damp}, 0.24, 0.16, 1.03, i')
             o = (f'tx_{a}{sd}O, tx_{a}{sd}I', 'r') if sd == 'R' else (f'tx_{a}{sd}I, tx_{a}{sd}O', 'l')
             s.line('wheels', f'{TIRE:.3f}, {RIM:.3f}, 0.205, {RAYS}, {o[0]}, 9999, 1, 0, tl_r{near}{sd}, 24, {WHEEL_K}, {WHEEL_D}, {o[1]}, {PFX}rim.mesh, {PFX}tire')
@@ -65,8 +70,8 @@ def lights(s, a, b, up, fx, fy):
 
 def save(name, title, s, guid, brakes, ref=None):
     BT.PFX = PFX; BT.FLEXREF = ref or ('tl_r0R, tl_r1R, tl_r0L', R0[0], s.nodes['tl_r1R'][0]-R0[0], R0[1])
-    L = [title,'','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','',f'guid {guid}','fileinfo RITRL2, 151, 1','author chassis -1 Rig_It','','brakes',f'{brakes}','',
-         'cameras','tl_r0R, tl_r1R, tl_r0L','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+    L = [title,'','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','',f'guid {guid}','fileinfo RITRL2, 151, 1','author chassis -1 Rig_It','','brakes',f'{brakes}','','AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE','',
+         'cameras','tl_r0R, tl_r1R, tl_r0L','','managedmaterials','set_managedmaterials_options 1','pickup_palette flexmesh_standard pickup_palette.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
     open(os.path.join(OUT, name+'.truck'), 'w').write('\n'.join(L+BT.write(s)+['','end','']))
     k = collections.Counter(); d = collections.Counter()
     for (a, b), g in s.beams.items():
