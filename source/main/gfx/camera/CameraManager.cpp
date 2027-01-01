@@ -56,6 +56,25 @@ static const int           DEFAULT_INTERNAL_CAM_PITCH = -15;
 static const float         TRANS_SPEED = 50.f;
 static const float         ROTATE_SPEED = 100.f;
 
+/// Rig It: how much of the way is free of the walls of a closed trailer, for somebody who stands in it: a roof over his head, a floor under him. See CharacterBump.cpp
+float roomClear(Vector3 const& from, Vector3 const& to)
+{
+    float clear = 1.f;
+    for (ActorPtr const& a : App::GetGameContext()->GetActorManager()->GetActors())
+    {
+        if (a->ar_state == ActorState::DISPOSED || a->ar_state == ActorState::NETWORKED_HIDDEN || a->ar_num_nodes == 0 || a->ar_filename.find("rigit_haul_box") == std::string::npos || a->ar_nodes[0].AbsPosition.squaredDistance(from) > 100.f) continue;
+        bool over = false, under = false; float way = 1.f; const Ray up(from, Vector3::UNIT_Y), down(from, Vector3::NEGATIVE_UNIT_Y), ray(from, to - from);
+        for (int i = 0; i < a->ar_num_collcabs; i++)
+        {
+            if (a->rigitMuted(i)) continue; const int* c = &a->ar_cabs[a->ar_collcabs[i] * 3]; const Vector3 p = a->ar_nodes[c[0]].AbsPosition, q = a->ar_nodes[c[1]].AbsPosition, r = a->ar_nodes[c[2]].AbsPosition;
+            over = over || Math::intersects(up, p, q, r, true, true).first; under = under || Math::intersects(down, p, q, r, true, true).first;
+            const auto hit = Math::intersects(ray, p, q, r, true, true); if (hit.first) way = std::min(way, (float)hit.second);
+        }
+        if (over && under) clear = std::min(clear, way);
+    }
+    return clear;
+}
+
 bool intersectsTerrain(Vector3 a, Vector3 b) // internal helper
 {
     b.y = std::max(b.y, App::GetGameContext()->GetTerrain()->getGroundHeightAt(b) + 1.0f);
@@ -233,6 +252,7 @@ void CameraManager::UpdateCurrentBehavior()
             const Ogre::Vector3 right(-std::sin(turn), 0.f, std::cos(turn)); float room = 1.f; // less of it with a wall at your side
             if (App::GetGameContext()->GetTerrain() && App::GetGameContext()->GetTerrain()->GetCollisions())
                 room = App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, m_cam_look_at + right * (CHARACTERCAM_SHOULDER + 0.25f));
+            room = std::min(room, roomClear(m_cam_look_at, m_cam_look_at + right * (CHARACTERCAM_SHOULDER + 0.25f)));
             const float ease = 1.f - std::exp(-m_cct_dt * 7.f);
             m_closeup += (m_closeup_want - m_closeup) * ease;
             m_cam_look_at.y += 0.13f * m_closeup;
@@ -1079,6 +1099,7 @@ void CameraManager::CameraBehaviorOrbitUpdate()
                 const Vector3 aside = arm.crossProduct(Vector3::UNIT_Y).normalisedCopy() * 0.22f;
                 for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + aside * (float)i));
                 const Vector3 above = aside.crossProduct(arm).normalisedCopy() * 0.22f; for (int i = -1; i < 2; i += 2) clear = std::min(clear, App::GetGameContext()->GetTerrain()->GetCollisions()->nearestTri(m_cam_look_at, end + above * (float)i)); // ceilings and table tops
+                clear = std::min(clear, roomClear(m_cam_look_at, end));
             }
             if (m_current_behavior == CAMERA_BEHAVIOR_VEHICLE)
             {
