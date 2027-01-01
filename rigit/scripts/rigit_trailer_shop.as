@@ -9,7 +9,7 @@ string pounds_(float kg) { int v = int(kg * 2.20462f / 10.f + 0.5f) * 10; return
 string haulName(Haul@ h) { return TRL_TITLE[h.kind]; }
 float haulWorth(Haul@ h) { float t = 0.f; for (int i = 0; i < 4; i++) t += h.tire[i] * 0.25f; return floor(TRL_COST[h.kind] * 0.74f * (0.3f + 0.7f * h.cond) * (0.78f + 0.22f * t) * (0.6f + 0.4f * exp2(-h.odo / 80000.0)) / 10.f) * 10.f; }
 /// Pounds are for reading, this is in kg: all that lies and stands on it
-float haulMass(Haul@ h, BeamClass@ t) { float m = 0.f; for (uint i = 0; i < things.length(); i++) if (flat(things[i].getPosition(), t.getVehiclePosition()) < 9.f && onHaul(h, t, things[i].getPosition())) m += things[i].getMass(); BeamClass@ c = carOnHaul(h); return @c == null ? m : m + c.getTotalMass(true); }
+float haulMass(Haul@ h, BeamClass@ t) { float m = 0.f; for (uint i = 0; i < things.length(); i++) if (flat(things[i].getPosition(), t.getVehiclePosition()) < 9.f && onHaul(h, t, things[i].getPosition())) m += things[i].getMass(); BeamClass@ c = carOnHaul(h); return @c == null ? m : m + c.getTotalMass(false); }
 /// Color and dirt
 void haulDress(Haul@ h, BeamClass@ t) { if (@t != null) t.setPartPaint("", h.paint, h.paint, h.dirt); }
 void haulWheel(Haul@ h, BeamClass@ t, int i) { if (@t == null || i >= t.getWheelCount()) return; float p = psiOf(h.psi[i]) / HAUL_PSI; t.setWheelPressure(i, p); t.setWheelCondition(i, (0.55f + 0.45f * h.tire[i]) * airGrip(p * PSI_GOOD), 1.f); }
