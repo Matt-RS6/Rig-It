@@ -9,7 +9,7 @@ string pounds_(float kg) { int v = int(kg * 2.20462f / 10.f + 0.5f) * 10; return
 string haulName(Haul@ h) { return TRL_TITLE[h.kind]; }
 float haulWorth(Haul@ h) { float t = 0.f; for (int i = 0; i < 4; i++) t += h.tire[i] * 0.25f; return floor(TRL_COST[h.kind] * 0.74f * (0.3f + 0.7f * h.cond) * (0.78f + 0.22f * t) * (0.6f + 0.4f * exp2(-h.odo / 80000.0)) / 10.f) * 10.f; }
 /// Pounds are for reading, this is in kg: all that lies and stands on it
-float haulLoad(Haul@ h, BeamClass@ t) { float m = 0.f; for (uint i = 0; i < things.length(); i++) if (flat(things[i].getPosition(), t.getVehiclePosition()) < 9.f && onHaul(h, t, things[i].getPosition())) m += things[i].getMass(); int k = haulCarrying(h); BeamClass@ c = k == 0 ? null : carOf(k); return @c == null ? m : m + c.getTotalMass(true); }
+float haulMass(Haul@ h, BeamClass@ t) { float m = 0.f; for (uint i = 0; i < things.length(); i++) if (flat(things[i].getPosition(), t.getVehiclePosition()) < 9.f && onHaul(h, t, things[i].getPosition())) m += things[i].getMass(); BeamClass@ c = carOnHaul(h); return @c == null ? m : m + c.getTotalMass(true); }
 /// Color and dirt
 void haulDress(Haul@ h, BeamClass@ t) { if (@t != null) t.setPartPaint("", h.paint, h.paint, h.dirt); }
 void haulWheel(Haul@ h, BeamClass@ t, int i) { if (@t == null || i >= t.getWheelCount()) return; float p = psiOf(h.psi[i]) / HAUL_PSI; t.setWheelPressure(i, p); t.setWheelCondition(i, (0.55f + 0.45f * h.tire[i]) * airGrip(p * PSI_GOOD), 1.f); }
@@ -44,7 +44,7 @@ class HaulShop : HaulPart
     }
     bool owned(Haul@ h) { return h.friend == mySelf() && (!coopGuest || h.paid); }
     /// Why it can't be sold right now, or ""
-    string keeps(Haul@ h) { BeamClass@ t = h.it(); if (@t == null) return "It isn't here"; if (h.behind != 0 || t.getHookedActor(BALL) >= 0) return "Unhook it first"; if (haulCarrying(h) != 0) return "There's a vehicle on it"; if (haulLoad(h, t) > 1.f) return "Unload it first"; return ""; }
+    string keeps(Haul@ h) { BeamClass@ t = h.it(); if (@t == null) return "It isn't here"; if (h.behind != 0 || t.getHookedActor(BALL) >= 0) return "Unhook it first"; if (@carOnHaul(h) != null) return "There's a vehicle on it"; if (haulMass(h, t) > 1.f) return "Unload it first"; return ""; }
     bool menu(int n) override
     {
         if (page == 0 || menuTitle != title_) return false; int p = page; page = 0; int w = n >= 0 && n < int(what.length()) ? what[n] : -1; closeMenu(); if (w < 0) return true;
@@ -67,7 +67,7 @@ class HaulShop : HaulPart
     void each(Haul@ h, BeamClass@ t, float dt) override
     {
         if (!mineToMove(h.key)) return; float v = abs(t.getSpeed()); string id = "" + h.key; array<float>@ w; if (!weight.get(id, @w)) { array<float> o(4); @w = o; weight.set(id, @w); }      // what is on it, how long ago that was worked out, yards since the last look, time since the last look
-        w[1] -= dt; if (v > 0.5f && w[1] <= 0.f) { w[1] = 4.f; w[0] = haulLoad(h, t); } if (v > 0.5f) w[2] += v * dt; w[3] += dt; if (w[3] < 0.5f) return; float gone = w[3], km = w[2] * 0.001f; w[2] = w[3] = 0.f; bool change = false; if (km > 0.5f) km = 0.f; h.odo += km; asks += km; bool ask = asks > 0.8f; if (ask) asks = 0.f;
+        w[1] -= dt; if (v > 0.5f && w[1] <= 0.f) { w[1] = 4.f; w[0] = haulMass(h, t); } if (v > 0.5f) w[2] += v * dt; w[3] += dt; if (w[3] < 0.5f) return; float gone = w[3], km = w[2] * 0.001f; w[2] = w[3] = 0.f; bool change = false; if (km > 0.5f) km = 0.f; h.odo += km; asks += km; bool ask = asks > 0.8f; if (ask) asks = 0.f;
         float over = max(0.f, w[0] / TRL_MOST[h.kind] - 1.f); h.cond = max(0.05f, h.cond - km * 0.000008f * (1.f + over * 12.f));
         for (int i = 0; i < 4; i++)
         {
@@ -81,7 +81,7 @@ class HaulShop : HaulPart
     void seated(BeamClass@ t, float dt) override
     {
         sayT -= dt; if (sayT > 0.f) return; sayT = 2.f; BeamClass@ b = haulBehind(t); Haul@ h = haulOf(b); if (@h == null) return; for (int i = 0; i < 4; i++) if (psiOf(h.psi[i]) < 8.f && t.getSpeed() > 3.f) { say("The trailer's " + haulCorner(i) + " tire is flat", 2.f); return; }
-        float m = haulLoad(h, b); if (m > TRL_MOST[h.kind] * 1.03f && t.getSpeed() < 3.f && t.getSpeed() > 0.6f) say("The trailer carries " + pounds_(m) + ", it's made for " + pounds_(TRL_MOST[h.kind]), 2.5f);
+        float m = haulMass(h, b); if (m > TRL_MOST[h.kind] * 1.03f && t.getSpeed() < 3.f && t.getSpeed() > 0.6f) say("The trailer carries " + pounds_(m) + ", it's made for " + pounds_(TRL_MOST[h.kind]), 2.5f);
     }
 
     // ---- on foot: the dot on a wheel

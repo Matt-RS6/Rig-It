@@ -120,7 +120,8 @@ vector3 nodeAt(BeamClass@ t, string n) { int i = t.getNodeByName(n); return i >=
 vector3 frameVel(BeamClass@ t) { int i = t.getNodeByName("fr_A4Rd"); return t.getNodeVelocity(i < 0 ? 0 : i); }
 void frameOf(BeamClass@ t, vector3 &out o, vector3 &out x, vector3 &out y, vector3 &out z)
 {
-    o = nodeAt(t, "fr_A3Rd");
+    int a = t.getNodeByName("fr_A3Rd"); if (a < 0 && isHaul(t)) { haulFrame(t, o, x, y, z); return; }         // a trailer has rails of its own
+    o = a >= 0 ? t.getNodePosition(a) : t.getVehiclePosition();
     x = (nodeAt(t, "fr_A5Rd") - o).normalisedCopy(); z = (nodeAt(t, "fr_A3Ld") - o).normalisedCopy();
     y = cross(z, x).normalisedCopy(); z = cross(x, y).normalisedCopy();
     o = o - x * 0.90f - y * 0.305f + z * 0.44f;

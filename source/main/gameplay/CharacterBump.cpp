@@ -163,7 +163,8 @@ void Character::meetVehicles(Vector3& position, Vector3 from, float dt)
         for (ActorPtr& a : actors)
         {
             if (!IsSolid(a) || !IsClose(a, position)) continue; const Stand s(a); Met* m = nullptr; for (Met& q : m_met) if (q.actor == a->ar_instance_id) m = &q;
-            Vector3 b = s.In(position), was = dt > 0.f ? (m ? m->at : b) : s.In(from); const Vector3 vel = !m || m_on == a->ar_instance_id ? Vector3::ZERO : m->vel.squaredLength() > s.vel.squaredLength() ? m->vel : s.vel;
+            Vector3 b = s.In(position), was = dt > 0.f ? (m ? m->at : b) : s.In(from); Vector3 vel = !m || m_on == a->ar_instance_id ? Vector3::ZERO : m->vel.squaredLength() > s.vel.squaredLength() ? m->vel : s.vel;
+            if (a->ar_state == ActorState::NETWORKED_OK) { const float v = vel.length(), most = s.vel.length() * 1.15f + 0.3f; if (v > most) vel *= most / v; }      // a friend's: the picture may jump ahead when the game stutters, the speed his game sent doesn't
             const float reach = 0.6f + was.distance(b); const Vector3 lo = a->ar_bounding_box.getMinimum(), hi = a->ar_bounding_box.getMaximum(); if (position.x < lo.x - reach || position.x > hi.x + reach || position.z < lo.z - reach || position.z > hi.z + reach) continue;
             Measure(a, s, b.y, vel.length() > HARM ? 0.12f : STEP, plans);
             for (Plan const& p : plans)

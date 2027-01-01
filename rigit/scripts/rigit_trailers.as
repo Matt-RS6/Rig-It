@@ -62,7 +62,7 @@ bool wakeHaul(Haul@ h)
 }
 void dozeHaul(Haul@ h) { BeamClass@ t = h.it(); if (@t != null) { keepHaul(h, t); for (uint i = 0; i < haulParts.length(); i++) haulParts[i].dozes(h, t); removeActor(h.id); } h.id = -1; }
 /// A new one of yours. at: where its coupler goes
-Haul@ newHaul(int kind, vector3 at, float yaw) { Haul h; h.kind = kind; h.at = at; h.yaw = yaw; h.key = newHaulKey(); h.friend = coopGuest ? mySelf() : ""; hauls.insertLast(h); wakeHaul(h); return h; }
+Haul@ newHaul(int kind, vector3 at, float yaw) { Haul h; h.kind = kind; h.paint = TRL_PAINT[kind]; h.at = at; h.yaw = yaw; h.key = newHaulKey(); h.friend = coopGuest ? mySelf() : ""; hauls.insertLast(h); wakeHaul(h); return h; }
 /// Numbers from 700 up in everybody's own thousand; vehicles count up from 3 (newKey), those being tried out are 900 and more
 int newHaulKey() { int k = 700 + game.coopMe() % 60 * 1000; while (@haulOfKey(k) != null) k++; return k; }
 void loseHaul(Haul@ h) { BeamClass@ t = h.it(); if (@t != null) removeActor(h.id); for (uint i = 0; i < hauls.length(); i++) if (hauls[i] is h) { hauls.removeAt(i); return; } }

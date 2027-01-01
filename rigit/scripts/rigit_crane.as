@@ -56,7 +56,7 @@ class YardHoist : Feature
     void carry(ItemClass@ a)
     {
         ItemClass@ c = it(); if (@c == null) { hung = -1; return; } move(c); if (hung < 0) return; took += frameTime; vector3 h = a.getHalfSize(), k = hangAt(c, a); float floor_ = base(c).y, clear = 0.30f;
-        for (uint i = 0; i < actors.length(); i++) { BeamClass@ t = actors[i]; if (hasFrame(t) && flat(t.getVehiclePosition(), k) < 9.f && offBody(rigOf(t), t, k) < deep(a) + 0.35f) clear = max(clear, railTop(t) - floor_ + 0.10f); else if (isTrailer(t) && onTrailer(t, k)) clear = max(clear, nodeAt(t, "tl_e2R").y - floor_ + 0.22f); }
+        for (uint i = 0; i < actors.length(); i++) { BeamClass@ t = actors[i]; if (hasFrame(t) && flat(t.getVehiclePosition(), k) < 9.f && offBody(rigOf(t), t, k) < deep(a) + 0.35f) clear = max(clear, railTop(t) - floor_ + 0.10f); else if ((isTrailer(t) || isHaul(t)) && onTrailer(t, k)) clear = max(clear, nodeAt(t, "tl_e2R").y - floor_ + 0.22f); }
         float s = clamp((clear + 2.f * h.y + topOver(info(a).eng) + 0.24f - CR_PIN.y) / CR_BOOM, -0.55f, 0.90f); lift(asin(s)); k = hangAt(c, a); vector3 at(k.x, hookAt(c).y - 0.24f - topOver(info(a).eng) - h.y, k.z); if (at.y - h.y < floor_ + 0.04f) at.y = floor_ + 0.04f + h.y;
         float f = clamp(took / 1.6f, 0.f, 1.f); f = f * f * (3.f - 2.f * f); if (f < 1.f) at = vector3(from_.x + (at.x - from_.x) * f * f, from_.y + (at.y - from_.y) * min(1.f, f * 1.8f), from_.z + (at.z - from_.z) * f * f); a.carryTo(at, turnBetween(turnFrom, hang(a), f)); hoistAt = at; hoistYaw = yaw_; show(c, max(0.05f, hookAt(c).y - 0.12f - (at.y + h.y + topOver(info(a).eng))));
     }
@@ -66,7 +66,7 @@ class YardHoist : Feature
     bool onTrailer(BeamClass@ t, vector3 w) { return flat(w, nodeAt(t, "tl_e2R")) < 4.4f && flat(w, nodeAt(t, "tl_e2L")) < 4.4f; }
     /// A truck of yours with its bed under the hook
     BeamClass@ bedUnder(vector3 k) { for (uint i = 0; i < actors.length(); i++) { BeamClass@ t = actors[i]; if (!hasFrame(t) || yardRig(rigOf(t)) || tradeLocks(rigOf(t))) continue; vector3 l = toTruck(t, k), b = rigOf(t).bedSize(); if (b.x > 0.f && !closedBody(rigOf(t).kind[S_CAB]) && l.x > rigOf(t).tail() - b.x - 0.1f && l.x < rigOf(t).tail() + 0.35f && abs(l.z) < b.z + 0.15f) return t; } return null; }
-    BeamClass@ trailerUnder(vector3 k) { for (uint i = 0; i < actors.length(); i++) if (isTrailer(actors[i]) && onTrailer(actors[i], k)) return actors[i]; return null; }
+    BeamClass@ trailerUnder(vector3 k) { for (uint i = 0; i < actors.length(); i++) if ((isTrailer(actors[i]) || isHaul(actors[i])) && onTrailer(actors[i], k)) return actors[i]; return null; }
     string word(ItemClass@ a)
     {
         ItemClass@ c = it(); string n = itemTitle(info(a).kind); if (@c == null) return "Put down the " + n; vector3 k = hangAt(c, a), w; quaternion q; BeamClass@ t = bedUnder(k);
