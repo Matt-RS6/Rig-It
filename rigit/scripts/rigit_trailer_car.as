@@ -6,6 +6,12 @@
 const float TONGUE = 0.115f;                                   // how much of its weight a vehicle should leave on the hitch
 bool hasRamps(Haul@ h) { return TRL_ID[h.kind] == "car"; }
 int tiedOn(Haul@ h) { return parseInt(haulGet(h, "car")); }
+/// The tow truck takes this vehicle, or it goes elsewhere: it doesn't drag the trailer along
+void untieCar(BeamClass@ c)
+{
+    int k = keyOf(rigOf(c)); if (k == 0) return;
+    for (uint i = 0; i < hauls.length(); i++) { Haul@ h = hauls[i]; if (tiedOn(h) != k) continue; if (coopOn) game.coopClaim(h.key); BeamClass@ t = h.it(); if (@t != null) t.setHookGroupLocked(CAR_TIES, false); haulSet(h, "car", ""); haulSet(h, "at", ""); }
+}
 /// A vehicle with all its wheels on the deck. some: one wheel on it or on the ramps is enough
 BeamClass@ standsOn(Haul@ h, BeamClass@ t, bool some = false)
 {
@@ -22,18 +28,24 @@ BeamClass@ carOnHaul(Haul@ h) { BeamClass@ t = h.it(); if (@t == null || !hasRam
 /// The trailer this vehicle is on, null if it stands on its own wheels
 Haul@ haulCarrying(BeamClass@ car) { if (@car == null) return null; for (uint i = 0; i < hauls.length(); i++) if (hasRamps(hauls[i])) { BeamClass@ c = carOnHaul(hauls[i]); if (@c != null && c.getInstanceId() == car.getInstanceId()) return hauls[i]; } return null; }
 
-class CarMemo { int key = 0, car = -1; bool open = false; float press = 0.f, wait = 0.f; }      // of the moment: which ramps are moving, which actor was put where it belongs
+class CarMemo { int key = 0, car = -1; bool open = false, through = false; float press = 0.f, wait = 0.f; }      // of the moment: which ramps are moving, which actor was put where it belongs
 class HaulCar : HaulPart
 {
     array<CarMemo@> memos; Haul@ at_ = null; int cgId = -1; vector3 cg;
     CarMemo@ memo(Haul@ h) { for (uint i = 0; i < memos.length(); i++) if (memos[i].key == h.key) return memos[i]; CarMemo m; m.key = h.key; memos.insertLast(m); return m; }
     void leave() override { memos.resize(0); @at_ = null; cgId = -1; }
-    void woke(Haul@ h, BeamClass@ t) override { if (!hasRamps(h)) return; CarMemo@ m = memo(h); m.open = false; m.press = 0.f; m.car = -1; hold(h, t, m, 0.f); }
+    void woke(Haul@ h, BeamClass@ t) override { if (!hasRamps(h)) return; CarMemo@ m = memo(h); m.open = false; m.through = false; m.press = 0.f; m.car = -1; hold(h, t, m, 0.f); pass(h, t, m); }
     void each(Haul@ h, BeamClass@ t, float dt) override
     {
         if (!hasRamps(h)) return; CarMemo@ m = memo(h); if (m.open != h.open) { m.open = h.open; m.press = 20.f; t.wakeUp(); }
         if (m.press > 0.f) { m.press -= dt; t.setCommandScriptInput(BACK_UP, !h.open && m.press > 0.f ? 1.f : 0.f); t.setCommandScriptInput(BACK_DOWN, h.open && m.press > 0.f ? 1.f : 0.f); }
-        hold(h, t, m, dt);
+        hold(h, t, m, dt); pass(h, t, m);
+    }
+    /// A long truck reaches past the deck. Ramps that stand up would lift its tail, so they let it through, until they are down again
+    void pass(Haul@ h, BeamClass@ t, CarMemo@ m)
+    {
+        bool on = m.through; if (!h.open && tiedOn(h) != 0) on = true; else if (h.open && nodeAt(t, "tl_mR").y < nodeAt(t, "tl_hR").y) on = false;
+        if (on != m.through) { m.through = on; t.muteCabs("tl_hR tl_hL tl_mR tl_mL", on); }
     }
     string nameOf(BeamClass@ c) { string s = carName(rigOf(c)); int i = s.findFirst(", "); return i < 0 ? s : s.substr(0, i) + s.substr(i + 1); }
     /// What is tied down stays tied down: after one of the two was put into the world anew, and if the hooks let go

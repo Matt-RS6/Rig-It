@@ -9,6 +9,8 @@
 */
 
 #include "Actor.h"
+#include "ActorManager.h"
+#include "GameContext.h"
 
 #include "FlexBody.h"
 #include "GfxActor.h"
@@ -87,6 +89,6 @@ void Actor::muteCabs(std::string const& nodes, bool mute)
 {
     std::vector<int> list; for (String const& n : StringUtil::split(nodes, " ")) { const int i = this->getNodeByName(n); if (i >= 0) list.push_back(i); }
     auto has = [&](int n) { return std::find(list.begin(), list.end(), n) != list.end(); };
-    m_rigit_muted.resize(ar_num_collcabs, 0);
+    if ((int)m_rigit_muted.size() != ar_num_collcabs) { App::GetGameContext()->GetActorManager()->SyncWithSimThread(); m_rigit_muted.resize(ar_num_collcabs, 0); }      // the physics read it, too
     for (int c = 0; c < ar_num_collcabs; c++) { const int t = ar_collcabs[c] * 3; if (has(ar_cabs[t]) && has(ar_cabs[t + 1]) && has(ar_cabs[t + 2])) m_rigit_muted[c] = mute; }
 }

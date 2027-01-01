@@ -351,6 +351,7 @@ public:
     void              setTrim(Ogre::ColourValue c) { m_rigit_trim = c; }                      //!< Rig It: interior colour for the next setPartPaint()
     RigItSpot         rigitSpot(Ogre::Vector3 const& local);
     bool              rigitMuted(int collcab) const { return collcab < (int)m_rigit_muted.size() && m_rigit_muted[collcab]; }
+    const char*       rigitMutedForAll() const { return ar_filename.compare(0, 11, "rigit_haul_") == 0 && (int)m_rigit_muted.size() >= ar_num_collcabs && ar_num_collcabs > 0 ? m_rigit_muted.data() : nullptr; }      //!< Rig It: on trailers the same triangles let vehicles through too (open doors, ramps behind a long truck)
     std::vector<RigItWall> const& rigitWalls() const { return m_rigit_walls; }
     void              rigitApplyWheels();
     void              setOdometer(double miles);          //!< turns the number drums in the dashboard

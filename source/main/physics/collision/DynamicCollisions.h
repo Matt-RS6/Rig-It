@@ -36,7 +36,7 @@ void ResolveInterActorCollisions(const float dt, PointColDetector &interPointCD,
         const int free_collcab, int collcabs[], int cabs[],
         collcab_rate_t inter_collcabrate[], node_t nodes[],
         const float collrange,
-        ground_model_t &submesh_ground_model, const bool cab_remote = false);
+        ground_model_t &submesh_ground_model, const bool cab_remote = false, const char* muted = nullptr);      // Rig It: muted, by collcab: these let other vehicles through
 
 void ResolveIntraActorCollisions(const float dt, PointColDetector &intraPointCD,
         const int free_collcab, int collcabs[], int cabs[],
