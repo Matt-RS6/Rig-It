@@ -24,10 +24,10 @@ def put(parts, prefix=''):
     return n
 if __name__ == '__main__':
     os.makedirs(C.OUT, exist_ok=True); X.PFX = 'pickup_'; want = [a for a in sys.argv[1:] if a in KINDS] or KINDS
-    PK = os.path.join(HERE, '..', '..', 'content', 'pickup'); shutil.copy(os.path.join(PK, 'pickup_tire.png'), os.path.join(C.OUT, 'trailer_tire.png')); open(os.path.join(C.OUT, 'trailer.material'), 'w').write(MATERIAL)
+    PK = os.path.join(HERE, '..', '..', 'content', 'pickup'); shutil.copy(os.path.join(PK, 'pickup_tire.png'), os.path.join(C.OUT, 'trailer_tire.png')); shutil.copy(os.path.join(PK, 'pickup_palette.png'), C.OUT); open(os.path.join(C.OUT, 'trailer.material'), 'w').write(MATERIAL)
     M.parts.clear(); rim = M.Soup(); W, R = .10, C.RIM
     # a plain white spoke wheel, outer face towards Blender +Y like the truck's. Everything takes the truck's palette, so Actor::setPartPaint works on trailers as it is
-    rim.tube([(0, -W, 0), (0, -W+.02, 0), (0, W-.02, 0), (0, W, 0)], [R, R*.93, R*.93, R], 20, 'wheel_paint', cap=False); rim.tube([(0, .0, 0), (0, .03, 0)], R*.94, 20, 'wheel_paint'); rim.tube([(0, .03, 0), (0, .085, 0), (0, .10, 0)], [.040, .038, .022], 12, 'chrome')
+    V.ring(rim, [(-W, R), (-W+.02, R*.93), (W-.02, R*.93), (W, R), (W, R*.95), (W-.025, R*.89), (-W+.025, R*.89), (-W, R*.95)], 20, 'wheel_paint'); rim.tube([(0, .0, 0), (0, .03, 0)], R*.94, 20, 'wheel_paint'); rim.tube([(0, .03, 0), (0, .085, 0), (0, .10, 0)], [.040, .038, .022], 12, 'chrome')
     import math
     for i in range(5): a = math.pi*2*i/5; rim.tube([(math.cos(a)*.072, .03, math.sin(a)*.072), (math.cos(a)*.072, .055, math.sin(a)*.072)], .012, 6, 'chrome')
     for i in range(8): a = math.pi*2*(i+.5)/8; rim.tube([(math.cos(a)*.145, .028, math.sin(a)*.145), (math.cos(a)*.145, .034, math.sin(a)*.145)], .033, 8, 'black_trim')

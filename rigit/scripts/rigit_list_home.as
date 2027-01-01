@@ -24,6 +24,7 @@
 #include "rigit_trailer_car.as"
 #include "rigit_trailer_shop.as"
 #include "rigit_trailer_coop.as"
+#include "rigit_trailer_doors.as"
 
 void listHome()
 {

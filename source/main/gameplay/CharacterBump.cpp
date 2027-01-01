@@ -54,6 +54,17 @@ struct Plan { float x0, x1, z0, z1; };
 bool IsSolid(ActorPtr const& a) { return a->ar_state != ActorState::DISPOSED && a->ar_state != ActorState::NETWORKED_HIDDEN && a->ar_num_collcabs > 0 && a->ar_num_nodes > 0 && a->ar_filename.find("rigit_lift") == std::string::npos; }
 bool IsClose(ActorPtr const& a, Vector3 const& p) { return a->ar_nodes[a->ar_main_camera_node_pos].AbsPosition.squaredDistance(p) < 14.f * 14.f; }
 
+/// A body one walks into through its doors (rigit/tools/trailer/box.py)
+bool IsRoom(ActorPtr const& a) { return a->ar_filename.find("rigit_haul_box") != std::string::npos; }
+/// One of its walls, as a thin stretch of its own. A slanted one comes in pieces
+void AddWall(Vector3 const* p, std::vector<Plan>& out)
+{
+    const bool across = std::max({ p[0].x, p[1].x, p[2].x }) - std::min({ p[0].x, p[1].x, p[2].x }) < std::max({ p[0].z, p[1].z, p[2].z }) - std::min({ p[0].z, p[1].z, p[2].z });
+    Vector3 a = p[0], b = p[0]; for (int i = 1; i < 3; i++) { if (across ? p[i].z < a.z : p[i].x < a.x) a = p[i]; if (across ? p[i].z > b.z : p[i].x > b.x) b = p[i]; }
+    const int n = std::abs(a.x - b.x) > 0.15f && std::abs(a.z - b.z) > 0.15f ? 5 : 1;
+    for (int i = 0; i < n; i++) { const Vector3 c = a + (b - a) * ((float)i / n), d = a + (b - a) * ((i + 1.f) / n); out.push_back({ std::min(c.x, d.x), std::max(c.x, d.x), std::min(c.z, d.z), std::max(c.z, d.z) }); }
+}
+
 /// What of it blocks somebody whose feet are at this height, from the panels it has right now: not the bed he stands on, but the cab in front of it
 void Measure(ActorPtr const& a, Stand const& s, float feet, float step, std::vector<Plan>& out)
 {
@@ -63,6 +74,18 @@ void Measure(ActorPtr const& a, Stand const& s, float feet, float step, std::vec
     {
         if (a->rigitMuted(i)) continue; const int t = a->ar_collcabs[i] * 3;
         for (int k = 0; k < 3; k++) { tri.push_back(s.In(a->ar_nodes[a->ar_cabs[t + k]].AbsPosition)); lo = std::min(lo, tri.back().x); hi = std::max(hi, tri.back().x); }
+    }
+    if (IsRoom(a)) // walls stand for themselves, the roof is over his head, the floor and the step are left: each just as big as it is
+    {
+        for (size_t t = 0; t < tri.size(); t += 3)
+        {
+            const Vector3* p = &tri[t]; const Vector3 n = (p[1] - p[0]).crossProduct(p[2] - p[0]); const float y0 = std::min({ p[0].y, p[1].y, p[2].y }), y1 = std::max({ p[0].y, p[1].y, p[2].y });
+            if (y1 <= feet + step || y0 >= feet + BEND) continue; if (std::abs(n.y) < 0.5f * n.length()) { AddWall(p, out); continue; }
+            const Plan f = { std::min({ p[0].x, p[1].x, p[2].x }), std::max({ p[0].x, p[1].x, p[2].x }), std::min({ p[0].z, p[1].z, p[2].z }), std::max({ p[0].z, p[1].z, p[2].z }) };
+            if ((f.x1 - f.x0) * (f.z1 - f.z0) < std::abs(n.y) * 1.1f) out.push_back(f); // not where the nose narrows, its walls do there
+        }
+        for (int w = 0; w < a->ar_num_wheels; w++) { wheel_t const& wh = a->ar_wheels[w]; const Vector3 p = s.In(wh.wh_axis_node_0->AbsPosition), q = s.In(wh.wh_axis_node_1->AbsPosition); if (std::max(p.y, q.y) + wh.wh_radius > feet + step) out.push_back({ p.x - wh.wh_radius * 0.8f, p.x + wh.wh_radius * 0.8f, std::min(p.z, q.z), std::max(p.z, q.z) }); }
+        return;
     }
     if (tri.empty()) return; const int n = std::min(200, (int)((hi - lo) / CUT) + 1); cut.assign(n, Slice());
     auto slice = [&](float x) { return Math::Clamp((int)((x - lo) / CUT), 0, n - 1); };
