@@ -50,6 +50,7 @@ Rig@ airRig = null; BeamClass@ airTruck = null; int airCorner = -1; ItemClass@ a
 /// The wheel in front of you: on a truck, or lying somewhere
 bool findTire(float reach)
 {
+    @airHaul = null; airGood = PSI_GOOD;
     @airRig = null; @airTruck = null; @airItem = null; airCorner = -1; vector3 hand = pos + fwd * 0.65f + vector3(0, 0.45f, 0); float best = 99.f;
     for (uint n = 0; n < actors.length(); n++)
     {
@@ -57,12 +58,12 @@ bool findTire(float reach)
         for (int i = 0; i < 4; i++) { if (!r.has(S_WHEEL[i])) continue; vector3 c = cornerPos(r, t, i); if (flat(c, hand) > reach || abs(c.y - hand.y) > 1.5f) continue; float s = aimOff(c) + 0.3f * flat(c, hand); if (s < best && aimOff(c) < 1.4f) { best = s; @airRig = r; @airTruck = t; airCorner = i; @airItem = null; } }
     }
     for (uint i = 0; i < things.length(); i++) { if (things[i].getId() == carryId || !isWheel(info(things[i]).kind)) continue; vector3 c = things[i].getPosition(); if (flat(c, hand) > reach || abs(c.y - hand.y) > 1.5f) continue; float s = aimOff(c) + 0.3f * flat(c, hand); if (s < best && aimOff(c) < 1.4f) { best = s; @airItem = things[i]; @airRig = null; @airTruck = null; } }
-    return best < 90.f;
+    return haulTire(reach, hand, best) < 90.f;
 }
-float airNow() { return @airItem != null ? info(airItem).fuel : airRig.psi[airCorner]; }
-void setAir(float v) { if (@airItem != null) info(airItem).fuel = v; else { airRig.psi[airCorner] = v; applyWheel(airRig, airTruck, airCorner); } }
-vector3 airAt() { return @airItem != null ? airItem.getPosition() : cornerPos(airRig, airTruck, airCorner); }
-string airName() { return @airItem != null ? upper1(itemTitle(info(airItem).kind)) : upper1(W_NAME[airCorner]) + " tire"; }
+float airNow() { if (@airHaul != null) return airHaul.psi[airCorner]; return @airItem != null ? info(airItem).fuel : airRig.psi[airCorner]; }
+void setAir(float v) { if (@airHaul != null) { airHaul.psi[airCorner] = v; haulWheel(airHaul, airTruck, airCorner); return; } if (@airItem != null) info(airItem).fuel = v; else { airRig.psi[airCorner] = v; applyWheel(airRig, airTruck, airCorner); } }
+vector3 airAt() { if (@airHaul != null) return airTruck.getWheelCentre(airCorner); return @airItem != null ? airItem.getPosition() : cornerPos(airRig, airTruck, airCorner); }
+string airName() { if (@airHaul != null) return upper1(haulCorner(airCorner)) + " tire, trailer"; return @airItem != null ? upper1(itemTitle(info(airItem).kind)) : upper1(W_NAME[airCorner]) + " tire"; }
 
 // ---------------------------------------------------------------- the air hose
 
@@ -134,7 +135,7 @@ bool runAir(float dt)
     if (add)
     {
         float rate = hoseItem < 0 ? 3.2f : 1.1f; p += dt * rate; pumpRun = 2.2f; playLoop("air", airAt(), 0.6f);
-        if (p > PSI_POP) { play("tire_pop", airAt(), 1.f); if (@airItem != null) info(airItem).cond = 0.f; else airRig.cond[S_WHEEL[airCorner]] = 0.f; setAir(HOLE); bad("Bang. That was more than it could take"); eSpent = true; saveSoon(); return true; }
+        if (p > PSI_POP + (airGood - PSI_GOOD)) { play("tire_pop", airAt(), 1.f); if (@airHaul != null) airHaul.tire[airCorner] = 0.f; else if (@airItem != null) info(airItem).cond = 0.f; else airRig.cond[S_WHEEL[airCorner]] = 0.f; setAir(HOLE); bad("Bang. That was more than it could take"); eSpent = true; saveSoon(); return true; }
         setAir(withPsi(v, p)); saveSoon();
     }
     else if (let && p > 0.f) { setAir(withPsi(v, p - dt * 5.f)); playLoop("air", airAt(), 0.35f); saveSoon(); }
@@ -156,11 +157,11 @@ void drawGauge(bool on, float p, bool hole)
 {
     if (screen != SCR_NONE || menuId != "") return; DS = game.getDisplaySize(); U = DS.y / 1080.f; float k = DS.y < 900.f ? 1.2f : 1.f, R = 92.f * U * k; vector2 c(DS.x * 0.5f + 270.f * U * k, DS.y * 0.5f + 10.f * U); bool open = true;
     ImGui::SetNextWindowPos(vector2(0, 0)); ImGui::SetNextWindowSize(DS); ImGui::Begin("rigit_gauge", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList();
-    dl.AddCircleFilled(c, R, rgb(0x11161a, 0.92f), 48); dl.AddCircle(c, R, rgb(0xc9d1d6, 0.9f), 48, 5.f * U); arc(c, R * 0.80f, -135.f + 270.f * 32.f / 60.f, -135.f + 270.f * 38.f / 60.f, rgb(0x7fdc86), 7.f * U);
+    dl.AddCircleFilled(c, R, rgb(0x11161a, 0.92f), 48); dl.AddCircle(c, R, rgb(0xc9d1d6, 0.9f), 48, 5.f * U); arc(c, R * 0.80f, -135.f + 270.f * (airGood - 3.f) / 60.f, -135.f + 270.f * (airGood + 3.f) / 60.f, rgb(0x7fdc86), 7.f * U);
     for (int i = 0; i <= 12; i++) { float a = -135.f + 270.f * i / 12.f; vector2 d = dir(a); bool big = i % 2 == 0; dl.AddLine(c + d * R * (big ? 0.66f : 0.72f), c + d * R * 0.80f, rgb(0xffffff, 0.85f), (big ? 2.6f : 1.6f) * U); if (big) txtMid(F_BOLD, 15.f * k, c + d * R * 0.52f, rgb(0xffffff, 0.85f), "" + i * 5); }
     float a = -135.f + 270.f * clamp(on ? p : 0.f, 0.f, 62.f) / 60.f; dl.AddLine(c - dir(a) * R * 0.16f, c + dir(a) * R * 0.74f, rgb(0xff5a45), 4.f * U); dl.AddCircleFilled(c, 7.f * U, rgb(0xc9d1d6), 16);
     txtMid(F_HEAD, 26.f * k, c + vector2(0, R * 0.52f), rgb(0xffffff), on ? "" + int(p + 0.5f) : "--"); txtMid(F_TEXT, 14.f * k, c + vector2(0, R * 0.76f), rgb(0xb8bdc7), "psi");
-    string t = on ? airName() : tool == T_AIR ? "Go up to a tire" : "Hold it to a tire", n = !on ? "" : hole ? "It has a hole in it" : p < 32.f ? "Should be " + int(PSI_GOOD) : p > 40.f ? "Too much, let some out" : "Just right", h = !on ? "" : tool == T_AIR ? "E add air    Q let out" : "Q let some out";
+    string t = on ? airName() : tool == T_AIR ? "Go up to a tire" : "Hold it to a tire", n = !on ? "" : hole ? "It has a hole in it" : p < airGood - 3.f ? "Should be " + int(airGood) : p > airGood + 5.f ? "Too much, let some out" : "Just right", h = !on ? "" : tool == T_AIR ? "E add air    Q let out" : "Q let some out";
     float w = 236.f * U * k, h_ = (n == "" ? 34.f : 86.f) * U * k; vector2 b(c.x - w * 0.5f, c.y + R + 10.f * U); dl.AddRectFilled(b, b + vector2(w, h_), rgb(0x11161a, 0.90f), 9.f * U);
     txtMid(F_BOLD, 20.f * k, vector2(c.x, b.y + 17.f * U * k), rgb(0xffffff), t); if (n != "") { txtMid(F_TEXT, 18.f * k, vector2(c.x, b.y + 42.f * U * k), hole || p < 25.f ? rgb(0xffc043) : rgb(0xc9d1d6), n); txtMid(F_TEXT, 17.f * k, vector2(c.x, b.y + 66.f * U * k), rgb(0xffd152), h); }
     ImGui::End();

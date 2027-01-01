@@ -26,6 +26,7 @@ string itemTitle(string kind)
     if (isWheel(kind)) return lower(kindTitle(kind));
     if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) return "rim, " + sizeName(kind); if (kind == "compressor") return "air compressor"; if (kind == "drain_pan") return "drain pan";
     if (kind == "gascan") return "gas can";
+    if (kind == HAUL_WHEEL) return "trailer wheel";
     if (kind == "oil") return "jug of oil";
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
@@ -300,6 +301,7 @@ void offerItems()
         if (isWheel(it.kind) || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
         if (isWheel(it.kind) || isTire(it.kind)) { string l = isWheel(it.kind) ? lower(airLook(it.fuel)) : ""; extra = " (" + pct(it.cond) + " tread" + (l == "" ? "" : ", " + l) + (holed(it.fuel) ? ", has a hole" : "") + ")"; }
         if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + qt(it.cond * JUG) + ")";
+        if (it.kind == HAUL_WHEEL) extra = " (" + pct(it.cond) + " tread)";
         if (it.kind == "gascan") extra = " (" + gal(it.cond * 20.f) + ")";
         if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";
         offer("pick:" + best.getId(), (isRolled(it.kind) ? "Take the " : heavyKind(it.kind) ? (story && !hoistAbove(best.getPosition()) ? heavyOffer(best) : "Hoist up the ") : "Pick up the ") + itemTitle(it.kind) + extra, bd);

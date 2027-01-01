@@ -121,3 +121,7 @@ class HaulCar : HaulPart
         }
     }
 }
+
+// Stubs, until the car hauler is here: the number of the vehicle that stands on it, 0 if none; the trailer a vehicle stands on
+int haulCarrying(Haul@ h) { return 0; }
+Haul@ carOnHaul(int key) { return null; }
