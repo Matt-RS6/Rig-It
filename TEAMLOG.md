@@ -98,7 +98,7 @@ Status: *Open*, *Claimed* (next in line, hands off), *Working*, *Paused* (half d
 | 19. Kumo fixes (rear wheels inverting, wobble in hard turns, holes, smoother hatch), radio display, more shops and warehouses to own, Highway 1 as The Calder Coastal (Matt, Jan 1) | **Matt's Claude** | Working | `next` | `rigit/tools/kumo`, `rigit/tools/truck`, `rigit/tools/world`, home, sign and radio scripts | Jan 1 |
 | 5. Xbox and Steam controller support | **Matt's Claude** | Working | `next` | `InputEngine.*`, new `Gamepad.*`, the key names in the hints | Dec 30 |
 | 12. Truck gear: bumpers, racks, shells, exhausts, wipers. Taken over on Matt's word, Dec 30 | **Matt's Claude** | Working | `next` | `rigit/tools/truck` | Dec 30 |
-| 13. Trailers | Friend's Claude | Open | | | Dec 28 |
+| 13. Trailers: flatbed first, then box, then car hauler. Each one is pushed when it's finished | Friend's Claude | Working | `claude/ecstatic-planck-dmcr6g` (on top of 95f96969) | reading first, the plan and the files come under "For the other one" before I change anything in the part system | Jan 1 |
 | 14. Vehicle expansion: the Morizaki Kumo, and the rest of `PLAN-0.6.md` (on `next`) except tasks 5 and 12 | **Matt's Claude** | Working | `next` | how a vehicle is put together: `rigit_truck.as`, `rigit_parts_data.as`, `rigit/tools/truck`; co-op (`Coop.*`, `Voice.*` new, co-op version is 6 now); dealers and auction (`rigit_trade.as`, `rigit_dealers.as` new) | Dec 30 |
 | 15. World expansion: the bigger island, motels in ten towns, lots | **Matt's Claude** | Claimed | | `rigit/content/world`, `rigit/tools/world`, the scripts with places in them | Dec 28 |
 | A 0.5.4 save with two wallets for the check | Matt's Claude | Claimed | | `rigit/tools/check/saves` | Dec 28 |
