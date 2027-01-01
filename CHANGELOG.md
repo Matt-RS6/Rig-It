@@ -1,3 +1,8 @@
+## 0.6.8 (hotfix)
+
+### Changed
+- **The Kumo's starter is a lot quieter and sounds like a motor, not like a robot.** It growls and chugs with every compression, and the whine is gone. All gasoline engines, the V6s most of all
+
 ## 0.6.7 (hotfix)
 
 ### Added
