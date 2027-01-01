@@ -375,6 +375,7 @@ bool wrenchAction(BeamClass@ t, string id)
 void takeOff(Rig@ r, BeamClass@ t, ItemClass@ stand, int s)
 {
     if (s == S_SUBF && @t != null) { dropIt(r, t); return; }
+    if (r.kind[s] == "k_roofbox" && r.boxed.length() > 0) { bad("There are things in the box. Empty it first"); return; } if (@t != null && S_WHEEL.find(s) >= 0) popCap(r, t, s);      // rigit_hubcap.as
     string k = r.kind[s], name = partName(r, s); bool heavy = heavyKind(k); vector3 at = heavy && @aim != null ? aim.h.world((aim.lo + aim.hi) * 0.5f) : pickPos;
     ItemClass@ a = spawnItem(k, heavy ? at : pos + fwd * 0.72f + vector3(0, 1.12f, 0), @t != null ? truckYaw(t) - (isKumo(r) && (s == S_ENGINE || rides(s)) ? 90.f : 0.f) : 0.f, r.cond[s]); if (@a == null) return;
     Item@ it = info(a); paintItem(a, r.c1[s], r.c2[s], r.dirt[s]); lvDressItem(a, r.deco[s]); r.deco[s] = ""; if (s == S_TANK && @t != null) { it.fuel = fuelIn(t); setFuel(t, 0.f); } if (S_WHEEL.find(s) >= 0) it.fuel = r.psi[S_WHEEL.find(s)];

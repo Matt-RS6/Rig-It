@@ -71,9 +71,9 @@ class Col:
     """One upright line on the skin: at x on the side, or at y on the nose or the tail"""
     def __init__(s, x=None, y=None, front=True):
         s.X, s.Y, s.nx, s.ny = spot(x, None if y is None else abs(y), front); s.sd = -1 if y is not None and y < 0 else 1; s.h = shoulder(s.X, s.Y, s.nx, s.ny)
-        s.inn = IN = lies(s.X, s.nx); s.k = lerp(IN, lerp(.056, IN, smooth(2.55, 3.05, s.X)), smooth(.10, .56, s.X)); s.end = y is not None
+        s.inn = IN = lies(s.X, s.nx); s.k = lerp(IN, lerp(.056, IN, smooth(2.55, 3.05, s.X)), smooth(.10, .56, s.X)); s.end = y is not None; s.lean = max(0, -s.nx) if BODY == 'wagon' and s.X > 3 else 0.          # the wagon's back leans into its glass
     def at(s, z, more=0.):
-        lo = LOW(min(z, .72)); lo = lo if z < .60 else 0.; t = max(0, min(1, (z-(s.h-.20))/.20)); i = lo+s.k*t**2.3+more; return (s.X+s.nx*i, s.sd*(s.Y+s.ny*i), z)
+        H, e = (lerp(.20, .16, s.lean), lerp(2.3, 2., s.lean)); lo = LOW(min(z, .72)); lo = lo if z < .60 else 0.; t = max(0, min(1, (z-(s.h-H))/H)); i = lo+s.k*t**e+more; return (s.X+s.nx*i, s.sd*(s.Y+s.ny*i), z)
 def skin(x, z, sd=1): c = Col(x=x); c.sd = sd; return c.at(z)
 def arch(cx, r=AR):
     def f(x): d = abs(x-cx); return SILL if d >= r else max(SILL, R+math.sqrt(r*r-d*d))
@@ -101,3 +101,7 @@ def side_y(x, z):
     t = (z-belt(x))/(1.30-belt(x)); return lerp(plan(x)-.058, .628, t)+.022*math.sin(math.pi*max(0, min(1, t)))
 LAMP0 = BUMP_F+.008                          # lamps and grille: one band, the same line along the bottom and along the top
 def lamp_top(x): return BUMP_F+.114-.012*smooth(-.75, -.50, x)
+YD = .690 if BODY == 'wagon' else .645       # half the trunk lid
+if BODY == 'wagon':                          # its glass stands right on the upper edge of the panel below: one line from the bumper to the roof
+    _P = sorted((c.Y+c.ny*c.inn, c.X+c.nx*c.inn) for c in (Col(y=YD*i/24, front=False) for i in range(25))); YD_ = _P[-1][0]; back_x = curve(_P)
+    _b = back_x; back_x = lambda y: _b(abs(y))

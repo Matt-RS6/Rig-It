@@ -70,11 +70,12 @@ def wheels():
         a = 2*math.pi*(k+.5)/10; c, d = V((math.cos(a), 0, math.sin(a))), V((-math.sin(a), 0, math.cos(a))); q = []
         for r, w, y in ((.040,.014,.072), (.110,.011,.084), (.196,.015,.088)): q += [c*r-d*w+V((0,y-.030,0)), c*r-d*w*.55+V((0,y,0)), c*r+d*w*.55+V((0,y,0)), c*r+d*w+V((0,y-.030,0))]
         s.add(q, [(i*4+j, i*4+j+1, i*4+j+5, i*4+j+4) for i in range(2) for j in range(3)], WH)
+    s.v = [V((v.x*16.9/15.9, v.y, v.z*16.9/15.9)) for v in s.v]                                   # for 16-inch tires
     s.tube([(0,.060,0),(0,.084,0)], [.050,.042], 16, WH); s.tube([(0,.084,0),(0,.088,0)], [.026,.022], 12, BK); s.to('rim_ten', smooth=True)
-    s = Soup(); tyre_and_barrel(s); n = 28                 # bare steel with a chrome cap
-    prof = [(.048,.190), (.052,.150), (.080,.120), (.074,.070), (.062,.050)]; v = [(r*math.cos(t), y, r*math.sin(t)) for y, r in prof for t in (2*math.pi*i/n for i in range(n))]; s.add(v, [(k*n+i, k*n+(i+1)%n, (k+1)*n+(i+1)%n, (k+1)*n+i) for k in range(4) for i in range(n)], FR)
-    for k in range(8): a = 2*math.pi*k/8; c = V((math.cos(a), 0, math.sin(a))); s.tube([c*.152+V((0,.050,0)), c*.150+V((0,.0605,0))], .015, 10, BK)
-    s.tube([(0,.055,0),(0,.085,0),(0,.096,0)], [.058,.056,.030], 18, CH); s.to('rim_steel', smooth=True)
+    import wheels as WHL; M_ = dict(WH=WH, CH=CH, AL=AL, BK=BK, FR=FR, ST=ST, SH=AL)          # the others, and the covers by themselves
+    for r in WHL.RIMS:
+        if WHL.RIMS[r][0] == 'k' and r not in WHL.MESH: s = Soup(); WHL.draw(r, s, V, M_); s.to(r, smooth=True)
+    for n, f in (('hubcap_14', WHL.cover14), ('hubcap_15', WHL.cover15)): s = Soup(); f(s, V, M_); s.to(n, smooth=True)
 def build():
     skirts(); wings(); on_roof(); shell(); chrome()
     if BODY == 'sedan': wheels()

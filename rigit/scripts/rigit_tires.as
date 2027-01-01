@@ -1,12 +1,29 @@
 // Rig It: tires. They hold air, wear, pick up nails and come off their rims. Included by rigit_game.as.
-// A wheel, a rim and a tire are three things to carry: wheel_33 = rim_33 + tire_33. The air in one is in Item.fuel, on a truck in Rig.psi:
+#include "rigit_wheel_data.as"      // written by tools/export_items.py: sizes, prices
+// A wheel, a rim and a tire are three things to carry: wheel_kc = rim_kc + tire_k14w, wheel_kc-k14 = rim_kc + tire_k14. A tire goes on rims of its own
+// diameter that are neither too narrow nor too wide for it. The air in one is in Item.fuel, on a truck in Rig.psi:
 // pounds per square inch, plus 100 if it has a hole in it.
 
 const float PSI_GOOD = 35.f, PSI_POP = 62.f, HOLE = 100.f;
 bool isRim(string k) { return k == "rim" || k.findFirst("rim_") == 0; }
 bool isTire(string k) { return k == "tire" || k.findFirst("tire_") == 0; }
-string sizeOf(string k) { int i = k.findFirst("_"); return i < 0 ? "" : k.substr(i); }                  // "" "_wide" "_33" "_35"
-string sizeName(string k) { string z = sizeOf(k); return z == "_wide" ? "31x12.5" : z == "_33" ? "33x10" : z == "_35" ? "35x12.5" : z == "_k" || z == "_ka" ? (z == "_ka" ? "205/65R15 on alloy" : "205/65R15") : "31x9"; }
+int rimNo(string k) { return RM_ID.find(k); }
+int tireNo(string k) { return TR_ID.find(k); }
+string rimOf(string wheel) { int i = WH_ID.find(wheel); return i < 0 ? "" : WH_RIM[i]; }
+string tireOf(string wheel) { int i = WH_ID.find(wheel); return i < 0 ? "" : WH_TIRE[i]; }
+/// The wheel these two make, "" if they don't go together
+string wheelFrom(string rim, string tire) { for (uint i = 0; i < WH_ID.length(); i++) if (WH_RIM[i] == rim && WH_TIRE[i] == tire) return WH_ID[i]; return ""; }
+/// Comes from the shop like this: a rim with the tire it is meant for. The rest is made with a wrench
+bool mixedWheel(string k) { int i = WH_ID.find(k); return i >= 0 && RM_TIRE[rimNo(WH_RIM[i])] != WH_TIRE[i]; }
+/// Whose picture shows it
+string pictured(string k) { int i = WH_ID.find(k); return i >= 0 ? "wheel" + WH_RIM[i].substr(3) : isRim(k) ? "wheel" + k.substr(3) : k; }
+string newTireName(string k) { int i = TR_OLD.find(k); return i < 0 ? k : TR_NEW[i]; }
+string whyNot(string rim, string tire)
+{
+    int r = rimNo(rim), t = tireNo(tire); if (r < 0 || t < 0) return "Those two don't go together"; if (RM_DIA[r] != TR_DIA[t]) return "A " + TR_SIZE[t] + " needs a " + TR_DIA[t] + "-inch rim. This one is " + RM_SIZE[r];
+    return RM_KUMO[r] != TR_KUMO[t] ? "Wrong kind of rim for that tire" : "A " + TR_SIZE[t] + " needs a rim " + f1(TR_MIN[t]) + " to " + f1(TR_MAX[t]) + " inches wide. This one is " + RM_SIZE[r];
+}
+string sizeName(string k) { int i = tireNo(k); if (i >= 0) return TR_SIZE[i]; i = rimNo(k); if (i >= 0) return RM_SIZE[i]; i = WH_ID.find(k); return i < 0 ? "" : sizeName(WH_RIM[i]) + ", " + sizeName(WH_TIRE[i]); }
 float psiOf(float v) { return v >= HOLE ? v - HOLE : v; }
 bool holed(float v) { return v >= HOLE; }
 float withPsi(float v, float p) { return (holed(v) ? HOLE : 0.f) + clamp(p, 0.f, 99.f); }
@@ -94,9 +111,9 @@ void offerTires()
         return;
     }
     // a tire in your hands and its rim on the floor, or the other way round
-    string k = info(c).kind; if (!isRim(k) && !isTire(k)) return; vector3 hand = pos + fwd * 0.7f; ItemClass@ mate = null; float bd = 1.5f; bool wrong = false;
-    for (uint i = 0; i < things.length(); i++) { string m = info(things[i]).kind; if (things[i].getId() == carryId || !(isRim(k) ? isTire(m) : isRim(m))) continue; if (hitItem(things[i]) < 0.f) continue; float d = flat(things[i].getPosition(), hand); if (d > bd || abs(things[i].getPosition().y - pos.y) > 1.3f) continue; if (sizeOf(m) != sizeOf(k)) { wrong = true; continue; } bd = d; @mate = things[i]; }
-    if (@mate != null) offer("tireon:" + mate.getId(), isRim(k) ? "Put the rim in the tire" : "Put the tire on the rim", 0.3f, 2.8f); else if (wrong) sideHint = "That one is not a " + sizeName(k);
+    string k = info(c).kind; if (!isRim(k) && !isTire(k)) return; vector3 hand = pos + fwd * 0.7f; ItemClass@ mate = null; float bd = 1.5f; string why = "";
+    for (uint i = 0; i < things.length(); i++) { string m = info(things[i]).kind; if (things[i].getId() == carryId || !(isRim(k) ? isTire(m) : isRim(m))) continue; if (hitItem(things[i]) < 0.f) continue; float d = flat(things[i].getPosition(), hand); if (d > bd || abs(things[i].getPosition().y - pos.y) > 1.3f) continue; if (wheelFrom(isRim(k) ? k : m, isRim(k) ? m : k) == "") { why = whyNot(isRim(k) ? k : m, isRim(k) ? m : k); continue; } bd = d; @mate = things[i]; }
+    if (@mate != null) offer("tireon:" + mate.getId(), isRim(k) ? "Put the rim in the tire" : "Put the tire on the rim", 0.3f, 2.8f); else if (why != "") sideHint = why;
 }
 bool tireAction(string id)
 {
@@ -107,15 +124,15 @@ bool tireAction(string id)
     else if (f[0] == "tirefix") { int b = barFind("patch"); if (b < 0) return true; int left = parseInt(barPart(bar_[b], 1)) - 1; bar_[b] = left > 0 ? "patch|" + left : ""; it.fuel = psiOf(it.fuel); play("part_on", p, 0.5f); good("Patched. " + (left > 0 ? left + " patches left" : "That was the last patch")); }
     else if (f[0] == "tireoff")
     {
-        string z = sizeOf(it.kind); float cond = it.cond, v = it.fuel, dirt = it.dirt; color c1 = it.c1, c2 = it.c2; string deco = it.deco; dropItem(a.getId()); vector3 side(-fwd.z, 0, fwd.x); p.y = game.getSurfaceHeight(vector3(p.x, p.y + 0.4f, p.z)) + 0.05f;
-        ItemClass@ r = spawnItem("rim" + z, p - side * 0.42f, 0.f), t = spawnItem("tire" + z, p + side * 0.42f, 0.f, cond); quaternion lie = quaternion(radian(1.5708f), vector3(0, 0, 1));
+        string rk = rimOf(it.kind), tk = tireOf(it.kind); if (rk == "" || tk == "") return true; float cond = it.cond, v = it.fuel, dirt = it.dirt; color c1 = it.c1, c2 = it.c2; string deco = it.deco; dropItem(a.getId()); vector3 side(-fwd.z, 0, fwd.x); p.y = game.getSurfaceHeight(vector3(p.x, p.y + 0.4f, p.z)) + 0.05f;
+        ItemClass@ r = spawnItem(rk, p - side * 0.42f, 0.f), t = spawnItem(tk, p + side * 0.42f, 0.f, cond); quaternion lie = quaternion(radian(1.5708f), vector3(0, 0, 1));
         if (@r != null) { paintItem(r, c1, c2, dirt); lvDressItem(r, deco); r.carryTo(p - side * 0.42f + vector3(0, 0.14f, 0), lie); } if (@t != null) { info(t).fuel = holed(v) ? HOLE : 0.f; t.carryTo(p + side * 0.42f + vector3(0, 0.14f, 0), lie); }
         play("part_off", p, 0.8f); say(holed(v) ? "The tire is off. There is a hole in it: patch it, or put on another" : "The tire is off the rim");
     }
     else if (f[0] == "tireon")
     {
-        ItemClass@ c = carried(); if (@c == null) return true; Item@ o = info(c), rim = isRim(o.kind) ? o : it, tire = isRim(o.kind) ? it : o; string z = sizeOf(o.kind); float cond = tire.cond, v = tire.fuel; color c1 = rim.c1, c2 = rim.c2; float dirt = rim.dirt; string deco = rim.deco;
-        destroyCarried(); dropItem(a.getId()); p.y = game.getSurfaceHeight(vector3(p.x, p.y + 0.4f, p.z)) + 0.05f; ItemClass@ w = spawnItem("wheel" + z, p, 0.f, cond); if (@w == null) return true;
+        ItemClass@ c = carried(); if (@c == null) return true; Item@ o = info(c), rim = isRim(o.kind) ? o : it, tire = isRim(o.kind) ? it : o; string wk = wheelFrom(rim.kind, tire.kind); if (wk == "") { bad(whyNot(rim.kind, tire.kind)); return true; } float cond = tire.cond, v = tire.fuel; color c1 = rim.c1, c2 = rim.c2; float dirt = rim.dirt; string deco = rim.deco;
+        destroyCarried(); dropItem(a.getId()); p.y = game.getSurfaceHeight(vector3(p.x, p.y + 0.4f, p.z)) + 0.05f; ItemClass@ w = spawnItem(wk, p, 0.f, cond); if (@w == null) return true;
         paintItem(w, c1, c2, dirt); lvDressItem(w, deco); info(w).fuel = holed(v) ? HOLE : 0.f; w.carryTo(p + vector3(0, 0.14f, 0), quaternion(radian(1.5708f), vector3(0, 0, 1))); play("part_on", p); good("On the rim. Now it needs " + int(PSI_GOOD) + " psi");
     }
     saveSoon(); return true;

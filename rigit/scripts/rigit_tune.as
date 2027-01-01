@@ -91,8 +91,8 @@ void camberSet(Rig@ r, BeamClass@ t, string side)
     float f = isCamber(r.kind[slotOf("hub_" + side)]) ? r.adj[4] : 0.f, m = 1.f + f * (isKumo(r) ? 0.0147f : 0.0106f); t.setBeamLength("h" + side + "_BU", "fr_UF" + side, m); t.setBeamLength("h" + side + "_BU", "fr_UR" + side, m);
     if (isKumo(r)) t.setBeamLength("ax_" + side + "U", "fr_RV" + side, 1.f + (isCamber(r.kind[slotOf("rhub_" + side)]) ? r.adj[5] : 0.f) * 0.0123f);
 }
-string adjText(const Rig@ r) { string s = ""; for (int i = 0; i < 7; i++) s += (i > 0 ? "," : "") + num(r.adj[i]); return s; }
-void adjFrom(Rig@ r, string s) { array<string>@ a = s.split(","); for (uint i = 0; i < 7; i++) r.adj[i] = i < a.length() ? float(parseFloat(a[i])) : 0.f; }
+string adjText(const Rig@ r) { string s = ""; for (int i = 0; i < 7; i++) s += (i > 0 ? "," : "") + num(r.adj[i]); return s + boxText(r); }
+void adjFrom(Rig@ r, string s) { array<string>@ a = s.split(","); for (uint i = 0; i < 7; i++) r.adj[i] = i < a.length() ? float(parseFloat(a[i])) : 0.f; boxFrom(r, a.length() > 7 ? a[7] : ""); }
 
 // ---------------------------------------------------------------- setting them
 

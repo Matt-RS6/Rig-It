@@ -61,7 +61,7 @@ void unstrapLoad(BeamClass@ t)
 // ---- the spare: flat under the back, between the rails
 
 ItemClass@ spareOf(Rig@ r) { for (uint i = 0; i < things.length(); i++) if (isWheel(things[i].getKind()) && info(things[i]).how == "spare" && info(things[i]).tied is r) return things[i]; return null; }
-vector3 sparePlace(Rig@ r, string k) { return vector3(r.tail() - 0.47f, k == "wheel" || k == "wheel_wide" ? 0.40f : 0.33f, 0.f); }
+vector3 sparePlace(Rig@ r, string k) { return vector3(r.tail() - 0.47f, wheelR(k) < 0.41f ? 0.40f : 0.33f, 0.f); }
 void hangSpare(ItemClass@ a, Rig@ r, BeamClass@ t)
 {
     vector3 o, x, y, z; frameOf(t, o, x, y, z); a.carryTo(fromTruck(t, sparePlace(r, a.getKind())), quaternion(y, z, cross(y, z))); tie(a, r, t, "spare");

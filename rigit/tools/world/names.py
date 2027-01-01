@@ -78,7 +78,7 @@ for i, c in enumerate(S):
     for k in c.ks: NAME[k] = c.name; ONE[k] = i
 for k, r in enumerate(R):
     n = r['name']
-    if n == 'SR-1': NAME[k] = 'Ocean Drive' if r['town'] == 'Ashburn' else 'Highway 1'
+    if n == 'SR-1': NAME[k] = 'Ocean Drive' if r['town'] == 'Ashburn' else 'The Calder Coastal'
     elif n == 'CR-15': NAME[k] = 'Sixteenth Mile Road' if False else 'State Route 16'
     elif n == 'Capitol Circle': NAME[k] = n
     elif r['cls'] == 'state': NAME[k] = {'S': 'State Route ', 'C': 'County Road ', 'F': 'Forest Road '}[n[0]]+str(number(n)) if n[:3] in ('SR-', 'CR-', 'FR-') else n

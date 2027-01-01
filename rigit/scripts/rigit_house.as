@@ -88,8 +88,8 @@ string storeNote(string s) { string h = barHead(s); if (h == "food") return till
 string storeLine(Item@ it) { return it.kind + "|" + num(it.cond) + "|" + look(it.c1, it.c2, it.dirt, it.fuel) + (it.deco == "" ? "" : "|" + it.deco); }
 bool putAway()
 {
-    ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); if (!storable(it)) { bad("That doesn't fit in the cabinet"); return false; }
-    if (stored.length() >= STORE_N) { bad("The cabinet is full"); return false; }
+    ItemClass@ c = carried(); if (@c == null) return false; Item@ it = info(c); bool roof_ = inRoofBox(); if (roof_ ? !boxable(it) : !storable(it)) { bad(roof_ ? "That doesn't fit in the roof box" : "That doesn't fit in the cabinet"); return false; }
+    if (int(stored.length()) >= storeRoom()) { bad(roof_ ? "The roof box is full" : "The cabinet is full"); return false; }
     stored.insertLast(storeLine(it)); say(upper1(itemTitle(it.kind)) + " put away", 1.5f); destroyCarried(); saveSoon(); return true;
 }
 void takeOut(int i)
@@ -105,15 +105,15 @@ void runStorage(float dt)
 {
     if (!beginScreen(dt)) { endScreen(); return; }
     color ink = rgb(0xf1ece0), dim = rgb(0x9fa8a6), key = rgb(0x2c3438); vector2 sz(1180 * U, 800 * U), a = (DS - sz) * 0.5f; fillBox(vector2(0, 0), DS, color(0, 0, 0, 0.45f)); fillBox(a, sz, rgb(0x15191b, 0.96f), 12.f);
-    txt(F_HEAD, 44.f, a + vector2(32 * U, 22 * U), ink, "Storage cabinet"); txtRight(F_TEXT, 21.f, a + vector2(sz.x - 32 * U, 40 * U), dim, stored.length() + " of " + STORE_N);
+    txt(F_HEAD, 44.f, a + vector2(32 * U, 22 * U), ink, inRoofBox() ? "Roof box" : "Storage cabinet"); txtRight(F_TEXT, 21.f, a + vector2(sz.x - 32 * U, 40 * U), dim, stored.length() + " of " + storeRoom());
     float cw = 360 * U; vector2 l = a + vector2(32 * U, 104 * U); txt(F_BOLD, 22.f, l, dim, "IN YOUR POCKETS"); int row = 0;
     for (int i = 2; i < BAR_N; i++)
     {
         if (bar_[i] == "") continue; vector2 p = l + vector2(0, 38 * U + row * 74 * U), s(cw, 64 * U); row++; fillBox(p, s, over(p, s) ? rgb(0x2c3438) : rgb(0x20272a), 8.f); txt(F_BOLD, 22.f, p + vector2(16 * U, 9 * U), ink, storeTitle(bar_[i])); txt(F_TEXT, 18.f, p + vector2(16 * U, 36 * U), dim, "pocket " + (i + 1) + "   " + storeNote(bar_[i])); txtRight(F_BOLD, 19.f, p + vector2(s.x - 16 * U, 22 * U), rgb(0xf0b93c), "Store");
-        if (hit(p, s)) { if (stored.length() >= STORE_N) tell("The cabinet is full", true); else { if (sprayAt == i) { tool = T_NONE; updateBar(); } if (bar_[i] != "") { stored.insertLast(bar_[i]); bar_[i] = ""; play("pick", pos); saveSoon(); } } }
+        if (hit(p, s)) { if (int(stored.length()) >= storeRoom()) tell(inRoofBox() ? "The roof box is full" : "The cabinet is full", true); else { if (sprayAt == i) { tool = T_NONE; updateBar(); } if (bar_[i] != "") { stored.insertLast(bar_[i]); bar_[i] = ""; play("pick", pos); saveSoon(); } } }
     }
     if (row == 0) txt(F_TEXT, 21.f, l + vector2(0, 42 * U), dim, "Nothing but your wrench and flashlight.\nThings too big for a pocket: carry them\nhere and press E.");
-    vector2 r = a + vector2(32 * U + cw + 40 * U, 104 * U); txt(F_BOLD, 22.f, r, dim, "PUT AWAY"); if (stored.length() == 0) txt(F_TEXT, 21.f, r + vector2(0, 42 * U), dim, "Empty shelves. Spare parts, gas cans, paint:\nanything up to 90 lb can go in here.");
+    vector2 r = a + vector2(32 * U + cw + 40 * U, 104 * U); txt(F_BOLD, 22.f, r, dim, inRoofBox() ? "IN THE BOX" : "PUT AWAY"); if (stored.length() == 0) txt(F_TEXT, 21.f, r + vector2(0, 42 * U), dim, inRoofBox() ? "Nothing in it. Parts, fluids, paint and tools\nup to 50 lb ride along up here." : "Empty shelves. Spare parts, gas cans, paint:\nanything up to 90 lb can go in here.");
     float w2 = (sz.x - cw - 40 * U - 64 * U - 24 * U) / 3.f; int take = -1;
     for (uint i = 0; i < stored.length(); i++) { vector2 p = r + vector2((i % 3) * (w2 + 12 * U), 38 * U + (i / 3) * 58 * U), s(w2, 50 * U); fillBox(p, s, over(p, s) ? rgb(0x2c3438) : rgb(0x20272a), 8.f); txt(F_BOLD, 18.f, p + vector2(12 * U, 6 * U), ink, storeTitle(stored[i])); txt(F_TEXT, 16.f, p + vector2(12 * U, 28 * U), dim, storeNote(stored[i])); if (hit(p, s)) take = i; }
     if (take >= 0) takeOut(take);

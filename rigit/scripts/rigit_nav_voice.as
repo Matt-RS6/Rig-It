@@ -1,3 +1,0 @@
-// Written by tools/nav_voice.py: what the navigation unit can say, and for how long (seconds)
-const array<string> NV_ID = {"in_2mi", "in_1mi", "in_half", "in_quarter", "in_800", "in_400", "then", "left", "right", "bear_left", "bear_right", "exit_left", "exit_right", "ramp_left", "ramp_right", "merge", "uturn", "straight", "arrive", "here", "here_left", "here_right", "recalc", "go", "wrong"};
-const array<float> NV_LEN = {1.00f, 0.94f, 1.07f, 1.17f, 1.32f, 1.38f, 0.53f, 0.78f, 0.73f, 0.75f, 0.70f, 1.63f, 1.57f, 1.45f, 1.43f, 1.26f, 1.02f, 1.16f, 1.68f, 0.96f, 1.74f, 1.68f, 1.08f, 1.55f, 2.41f};

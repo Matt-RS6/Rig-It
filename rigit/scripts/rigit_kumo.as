@@ -113,7 +113,7 @@ void kumoRoll(Rig@ r)
 // ---------------------------------------------------------------- the shops
 
 /// What a kind is made for: 0 anything, 1 the U1500, 2 the Kumo
-int makeOf(string k) { int i = kindOf(k); if (i >= 0) return KD_FOR[i]; if (!isTire(k) && !isRim(k)) return 0; string z = sizeOf(k); return z == "_k" || z == "_ka" ? 2 : 1; }
+int makeOf(string k) { int i = kindOf(k); if (i >= 0) return KD_FOR[i]; if (HC_ITEM.find(k) >= 0) return 2; if (!isTire(k) && !isRim(k)) return 0; int t = tireNo(k), m = rimNo(k); return (t >= 0 && TR_KUMO[t]) || (m >= 0 && RM_KUMO[m]) ? 2 : 1; }
 /// Shops show parts for what you have: nobody scrolls past 70 parts for a car he doesn't own
 bool ownsMake(int m) { if (m == 0 || !story || (m == 2) == isKumo(rig)) return true; for (uint i = 0; i < fleet.length(); i++) if ((m == 2) == isKumo(fleet[i].r)) return true; return false; }
 void kumoPieces()

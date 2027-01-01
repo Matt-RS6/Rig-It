@@ -256,7 +256,13 @@ def front_seat_area(part):
     """Cowl and dash, the same in every cab. The steering wheel that turns is a prop of its own (tools/person/build_cockpit.py)"""
     h = Soup(); strip(h, row(XH,hood_z(XH)), row(XD,BELT), BK); h.to(part, solid=.012, face_dir=(0,0,1))
     s = Soup(); s.prism([(.72,.88),(.96,.88),(.93,1.10),(.735,1.160),(.72,1.155)], -.89, .89, IN); s.add([(.952,-.62,.94),(.952,-.20,.94),(.934,-.20,1.07),(.934,-.62,1.07)], [(0,1,2,3)], BK)
-    s.to(part)
+    s.to(part); j = Soup(); zs = [.385,.47,.73,.95,1.10,BELT-.006]           # the door jamb: from the firewall out to the fender, with a step for the seal. And the firewall up to the cowl
+    for sd in (-1, 1):
+        for a, b in zip(zs, zs[1:]):
+            m = PB if b <= .73 else PA; P = lambda z: [(XD-.004, sd*(hw(1,z)-.010), z), (XD-.004, sd*(hw(1,z)-.034), z), (XD+.016, sd*(hw(1,z)-.040), z), (XD+.016, sd*.885, z)]; A, B = P(a), P(b); j.add(A+B, [(i,i+1,5+i,4+i) for i in range(3)], m)
+            if a > .46: j.add([(.676, sd*.885, a), (.676, sd*(hw(.68,a)-.012), a), (.676, sd*(hw(.68,b)-.012), b), (.676, sd*.885, b)], [(0,1,2,3)], BK)
+    for i in range(5): a, b = F[i], F[i+1]; j.add([(.690, a*.90, 1.10), (.690, b*.90, 1.10), (.690, b*(hw(.69,BELT)-.012), BELT+RISE[i+1]-.008), (.690, a*(hw(.69,BELT)-.012), BELT+RISE[i]-.008)], [(0,1,2,3)], BK)
+    j.to(part)
 
 def wagon_tail(part, x, name):
     s = Soup()

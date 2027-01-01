@@ -59,6 +59,7 @@ class Rig
     // deco: the livery each part was given, see rigit_livery.as
     array<float> psi = {PSI_GOOD, PSI_GOOD, PSI_GOOD, PSI_GOOD};                                                                                 // air in the tires, by corner; see rigit_tires.as
     array<float> adj(7, 0.f);                                                                                                               // what is set on it, see rigit_tune.as
+    array<string> boxed;                                                                                                                     // what lies in the roof box, see rigit_roofbox.as
     array<string> kind, deco; array<float> cond, dirt; array<color> c1, c2; color trim = TRIM_STOCK;                                                    // trim: seats, door panels, carpet
     array<float> gap(PN_N, 0.f), gapTo(PN_N, 0.f);                                                                                              // how far hood, hatch and so on are open, 0..1; see rigit_panels.as
     Rig() { kind.resize(NS); cond.resize(NS); dirt.resize(NS); c1.resize(NS); c2.resize(NS); deco.resize(NS); wipe(); }
@@ -70,7 +71,7 @@ class Rig
     {
         if (frame == KUMO) { string k = "f4+kumo+" + (turboOn(this) ? "turbo+" : "") + (allDriven(this) ? "awd+" : ""); for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) k += SL_ID[i] + "+" + SL_ID[i] + "." + kind[i] + "+"; return k; }
         string s = "f" + frame + (turboOn(this) ? "+turbo+" : "+") + (allDriven(this) ? "4wd+" : "");
-        for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; if (isWheel(kind[i]) && kind[i] != "wheel") s += SL_ID[i] + "." + kind[i] + "+"; }      // which corner has which wheel
+        for (uint i = 0; i < NS; i++) if (kind[i] != "" && SL_ID[i].findFirst("pads") != 0) { s += SL_ID[i] + "+"; if (kind[i] != SL_ID[i]) s += kind[i] + "+"; if (isWheel(kind[i])) s += SL_ID[i] + "." + kind[i] + "+" + SL_ID[i] + "." + tireOf(kind[i]) + "+"; }      // which corner has which wheel, and which tire is on that
         return s;
     }
     void preset(int p)
@@ -90,7 +91,7 @@ class Rig
             if (SL_ID[s].findFirst("pads") == 0) { if (a.find("brake_" + SL_ID[s].substr(5)) >= 0) set(s, "pads"); continue; }
             if (a.find(SL_ID[s]) < 0) continue;
             if (frame == KUMO) { for (uint k = 0; k < a.length(); k++) if (a[k].findFirst(SL_ID[s] + ".") == 0) set(s, a[k].substr(SL_ID[s].length() + 1)); continue; }
-            if (S_WHEEL.find(s) >= 0) { set(s, "wheel"); for (uint k = 0; k < a.length(); k++) if (a[k].findFirst(SL_ID[s] + ".") == 0) set(s, a[k].substr(SL_ID[s].length() + 1)); continue; }
+            if (S_WHEEL.find(s) >= 0) { set(s, "wheel"); for (uint k = 0; k < a.length(); k++) if (a[k].findFirst(SL_ID[s] + ".wheel") == 0) set(s, a[k].substr(SL_ID[s].length() + 1)); continue; }
             for (uint k = 0; k < KD_ID.length(); k++) if (KD_FIT[k].find(s) >= 0 && a.find(KD_ID[k]) >= 0 && (!behindSeat(s) || roomFor(kind[S_CAB], s).find(KD_ID[k]) >= 0)) set(s, KD_ID[k]);
         }
         dyeRig(this, trim);

@@ -1,4 +1,4 @@
 // Written by tools/world/shops.py: garages with a two-post lift that can be bought, where the lift stands. The first one is the old one in Redfield
-const array<vector3> SHOP_AT = {G_LIFT, vector3(26009.79, 91.16, 15591.94), vector3(7940.71, 177.75, 22244.00), vector3(16890.39, 55.05, 3953.85), vector3(9449.35, 632.78, 19377.67), vector3(12342.01, 139.57, 28741.12)};
-const array<float> SHOP_YAW = {GARAGE_YAW, 178.32f, 90.83f, -103.11f, 95.52f, -108.16f};
-const array<string> SHOP_TOWN = {"Redfield", "Ashburn", "Westfield", "Millbrook", "Elk Ridge", "Seabright"};
+const array<vector3> SHOP_AT = {G_LIFT, vector3(26009.79, 91.16, 15591.94), vector3(7940.71, 177.75, 22244.00), vector3(16890.39, 55.05, 3953.85), vector3(9449.35, 632.78, 19377.67), vector3(12342.01, 139.57, 28741.12), vector3(27069.55, 54.49, 8975.85), vector3(16392.25, 254.61, 26837.84), vector3(23743.83, 80.57, 24394.37), vector3(15699.89, 157.77, 29175.00), vector3(18028.86, 136.29, 29690.90), vector3(5843.04, 343.80, 20065.28), vector3(20168.45, 385.35, 16593.63), vector3(21513.33, 104.35, 27579.45)};
+const array<float> SHOP_YAW = {GARAGE_YAW, 178.32f, 90.83f, -103.11f, 95.52f, -108.16f, -153.76f, -95.71f, 130.12f, -88.98f, -94.74f, -149.49f, 16.30f, 151.49f};
+const array<string> SHOP_TOWN = {"Redfield", "Ashburn", "Westfield", "Millbrook", "Elk Ridge", "Seabright", "Northshore", "Fairhaven", "Southport", "Gull Bay", "Sandhaven", "Cape Ironwood", "Calder Falls", "Pelican Point"};

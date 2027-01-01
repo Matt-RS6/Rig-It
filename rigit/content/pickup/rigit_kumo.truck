@@ -649,7 +649,7 @@ section -1 wheel_FR.wheel_k
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 0.74, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 22.0, 150000, 55, r, pickup_k_rim.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 22, 150000, 150, r, pickup_k_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -657,15 +657,15 @@ section -1 wheel_FR.wheel_ka
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 0.74, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20.0, 150000, 55, r, pickup_k_rim_alloy.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 21, 150000, 150, r, pickup_k_rim_alloy.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_FR.wheel_kt
 set_beam_defaults 400000, 26, 1200000, 3500000
-set_node_defaults -1, 0.74, -1, -1
+set_node_defaults -1, 0.814, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20.0, 150000, 55, r, pickup_k_rim_ten.mesh, pickup_tire
+0.309, 0.2027, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20, 150000, 150, r, pickup_k_rim_ten.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -673,7 +673,119 @@ section -1 wheel_FR.wheel_ks
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 0.74, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20.0, 150000, 55, r, pickup_k_rim_steel.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 22, 150000, 150, r, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kb
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.688, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 19, 150000, 150, r, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kbc
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.688, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 19, 150000, 150, r, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kc
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.718, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 19, 150000, 150, r, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20, 150000, 150, r, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_ke
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 21, 150000, 150, r, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_k-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 21, 150000, 150, r, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_ka-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20, 150000, 150, r, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kt-k16t
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.319, 0.2027, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 21, 150000, 150, r, pickup_k_rim_ten.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_ks-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 21, 150000, 150, r, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kb-k14w
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.718, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20, 150000, 150, r, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kbc-k14w
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.718, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20, 150000, 150, r, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kc-k14
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.688, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 18, 150000, 150, r, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_kd-k
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 21, 150000, 150, r, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FR.wheel_ke-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hR_AO, hR_AI, 9999, 1, 1, fr_A3Rd, 20, 150000, 150, r, pickup_k_rim_ke.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -739,7 +851,7 @@ section -1 wheel_RR.wheel_k&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 22.0, 150000, 55, r, pickup_k_rim.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 22, 150000, 150, r, pickup_k_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -747,7 +859,7 @@ section -1 wheel_RR.wheel_k&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 22.0, 150000, 55, r, pickup_k_rim.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 22, 150000, 150, r, pickup_k_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -755,7 +867,7 @@ section -1 wheel_RR.wheel_ka&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_alloy.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 21, 150000, 150, r, pickup_k_rim_alloy.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -763,23 +875,23 @@ section -1 wheel_RR.wheel_ka&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_alloy.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 21, 150000, 150, r, pickup_k_rim_alloy.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RR.wheel_kt&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
-set_node_defaults -1, 1.08, -1, -1
+set_node_defaults -1, 1.188, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_ten.mesh, pickup_tire
+0.309, 0.2027, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20, 150000, 150, r, pickup_k_rim_ten.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RR.wheel_kt&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
-set_node_defaults -1, 1.08, -1, -1
+set_node_defaults -1, 1.188, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_ten.mesh, pickup_tire
+0.309, 0.2027, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20, 150000, 150, r, pickup_k_rim_ten.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -787,7 +899,7 @@ section -1 wheel_RR.wheel_ks&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_steel.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 22, 150000, 150, r, pickup_k_rim_ks.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -795,7 +907,231 @@ section -1 wheel_RR.wheel_ks&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20.0, 150000, 55, r, pickup_k_rim_steel.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 22, 150000, 150, r, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kb&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 19, 150000, 150, r, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kb&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 19, 150000, 150, r, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kbc&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 19, 150000, 150, r, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kbc&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 19, 150000, 150, r, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kc&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 19, 150000, 150, r, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kc&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 19, 150000, 150, r, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kd&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20, 150000, 150, r, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kd&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20, 150000, 150, r, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ke&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 21, 150000, 150, r, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ke&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 21, 150000, 150, r, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_k-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 21, 150000, 150, r, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_k-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 21, 150000, 150, r, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ka-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20, 150000, 150, r, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ka-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20, 150000, 150, r, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kt-k16t&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.319, 0.2027, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 21, 150000, 150, r, pickup_k_rim_ten.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kt-k16t&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.319, 0.2027, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 21, 150000, 150, r, pickup_k_rim_ten.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ks-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 21, 150000, 150, r, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ks-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 21, 150000, 150, r, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kb-k14w&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20, 150000, 150, r, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kb-k14w&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20, 150000, 150, r, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kbc-k14w&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20, 150000, 150, r, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kbc-k14w&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20, 150000, 150, r, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kc-k14&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 18, 150000, 150, r, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kc-k14&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 18, 150000, 150, r, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kd-k&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 21, 150000, 150, r, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_kd-k&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 21, 150000, 150, r, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ke-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 0, fr_TPR, 20, 150000, 150, r, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RR.wheel_ke-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_RO, ax_RI, 9999, 1, 1, fr_TPR, 20, 150000, 150, r, pickup_k_rim_ke.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -891,7 +1227,7 @@ section -1 wheel_FL.wheel_k
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 0.74, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 22.0, 150000, 55, l, pickup_k_rim.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 22, 150000, 150, l, pickup_k_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -899,15 +1235,15 @@ section -1 wheel_FL.wheel_ka
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 0.74, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20.0, 150000, 55, l, pickup_k_rim_alloy.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 21, 150000, 150, l, pickup_k_rim_alloy.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_FL.wheel_kt
 set_beam_defaults 400000, 26, 1200000, 3500000
-set_node_defaults -1, 0.74, -1, -1
+set_node_defaults -1, 0.814, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20.0, 150000, 55, l, pickup_k_rim_ten.mesh, pickup_tire
+0.309, 0.2027, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20, 150000, 150, l, pickup_k_rim_ten.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -915,7 +1251,119 @@ section -1 wheel_FL.wheel_ks
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 0.74, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20.0, 150000, 55, l, pickup_k_rim_steel.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 22, 150000, 150, l, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kb
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.688, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 19, 150000, 150, l, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kbc
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.688, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 19, 150000, 150, l, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kc
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.718, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 19, 150000, 150, l, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20, 150000, 150, l, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_ke
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 21, 150000, 150, l, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_k-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 21, 150000, 150, l, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_ka-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20, 150000, 150, l, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kt-k16t
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.319, 0.2027, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 21, 150000, 150, l, pickup_k_rim_ten.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_ks-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 21, 150000, 150, l, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kb-k14w
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.718, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20, 150000, 150, l, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kbc-k14w
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.718, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20, 150000, 150, l, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kc-k14
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.688, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 18, 150000, 150, l, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_kd-k
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.74, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 21, 150000, 150, l, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_FL.wheel_ke-k60
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 0.777, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, hL_AI, hL_AO, 9999, 1, 1, fr_A3Ld, 20, 150000, 150, l, pickup_k_rim_ke.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -981,7 +1429,7 @@ section -1 wheel_RL.wheel_k&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 22.0, 150000, 55, l, pickup_k_rim.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 22, 150000, 150, l, pickup_k_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -989,7 +1437,7 @@ section -1 wheel_RL.wheel_k&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 22.0, 150000, 55, l, pickup_k_rim.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 22, 150000, 150, l, pickup_k_rim.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -997,7 +1445,7 @@ section -1 wheel_RL.wheel_ka&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_alloy.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 21, 150000, 150, l, pickup_k_rim_alloy.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -1005,23 +1453,23 @@ section -1 wheel_RL.wheel_ka&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_alloy.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 21, 150000, 150, l, pickup_k_rim_alloy.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RL.wheel_kt&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
-set_node_defaults -1, 1.08, -1, -1
+set_node_defaults -1, 1.188, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_ten.mesh, pickup_tire
+0.309, 0.2027, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20, 150000, 150, l, pickup_k_rim_ten.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
 section -1 wheel_RL.wheel_kt&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
-set_node_defaults -1, 1.08, -1, -1
+set_node_defaults -1, 1.188, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_ten.mesh, pickup_tire
+0.309, 0.2027, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20, 150000, 150, l, pickup_k_rim_ten.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -1029,7 +1477,7 @@ section -1 wheel_RL.wheel_ks&!awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_steel.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 22, 150000, 150, l, pickup_k_rim_ks.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -1037,7 +1485,231 @@ section -1 wheel_RL.wheel_ks&awd
 set_beam_defaults 400000, 26, 1200000, 3500000
 set_node_defaults -1, 1.08, -1, -1
 meshwheels2
-0.317, 0.190, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20.0, 150000, 55, l, pickup_k_rim_steel.mesh, pickup_tire
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 22, 150000, 150, l, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kb&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 19, 150000, 150, l, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kb&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 19, 150000, 150, l, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kbc&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 19, 150000, 150, l, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kbc&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 19, 150000, 150, l, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kc&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 19, 150000, 150, l, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kc&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 19, 150000, 150, l, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kd&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20, 150000, 150, l, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kd&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20, 150000, 150, l, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ke&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 21, 150000, 150, l, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ke&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 21, 150000, 150, l, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_k-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 21, 150000, 150, l, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_k-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 21, 150000, 150, l, pickup_k_rim.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ka-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20, 150000, 150, l, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ka-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20, 150000, 150, l, pickup_k_rim_alloy.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kt-k16t&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.319, 0.2027, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 21, 150000, 150, l, pickup_k_rim_ten.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kt-k16t&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.319, 0.2027, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 21, 150000, 150, l, pickup_k_rim_ten.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ks-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 21, 150000, 150, l, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ks-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 21, 150000, 150, l, pickup_k_rim_ks.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kb-k14w&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20, 150000, 150, l, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kb-k14w&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20, 150000, 150, l, pickup_k_rim_kb.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kbc-k14w&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20, 150000, 150, l, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kbc-k14w&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.048, -1, -1
+meshwheels2
+0.308, 0.1773, 0.195, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20, 150000, 150, l, pickup_k_rim_kbc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kc-k14&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 18, 150000, 150, l, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kc-k14&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.004, -1, -1
+meshwheels2
+0.301, 0.1773, 0.185, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 18, 150000, 150, l, pickup_k_rim_kc.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kd-k&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 21, 150000, 150, l, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_kd-k&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.08, -1, -1
+meshwheels2
+0.317, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 21, 150000, 150, l, pickup_k_rim_kd.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ke-k60&!awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 0, fr_TPL, 20, 150000, 150, l, pickup_k_rim_ke.mesh, pickup_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 wheel_RL.wheel_ke-k60&awd
+set_beam_defaults 400000, 26, 1200000, 3500000
+set_node_defaults -1, 1.134, -1, -1
+meshwheels2
+0.307, 0.1900, 0.205, 16, ax_LI, ax_LO, 9999, 1, 1, fr_TPL, 20, 150000, 150, l, pickup_k_rim_ke.mesh, pickup_tire
 set_node_defaults -1, -1, -1, -1
 end_section
 

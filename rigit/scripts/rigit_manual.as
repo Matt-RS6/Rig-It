@@ -35,7 +35,7 @@ class Manual : Feature
         if (s == S_SUBF) { for (int i = 0; i < DROP_N; i++) { bool done = undone(r, i); p.words(n + ".  " + DROP_OFF[i] + (done ? "  (done)" : ""), done ? rgb(0x6f7a82) : color(0.86f, 0.88f, 0.90f, 1)); n++; } p.words(n + ".  Roll the cradle under it and let the car down onto it"); n++; }
         p.words(n + ".  Unbolt the " + lower(slTitle(r, s)) + (s == S_SUBF ? ". Raise the car: engine, gearbox, rack, axles, arms and knuckles stay on the cradle" : ""));
         p.head("Putting it back"); string w = "The same way back to front."; if (on_.length() > 0) { w += " It bolts to: "; for (uint i = 0; i < on_.length(); i++) w += (i > 0 ? ", " : "") + lower(slTitle(r, on_[i])); w += "."; } if (b.find(F_OIL) >= 0) w += " Then 5 quarts of oil."; if (b.find(F_WATER) >= 0) w += " Then fill up the coolant."; if (b.find(F_TRANS) >= 0) w += " Then fresh transmission fluid."; p.words(w);
-        array<int> fits; for (uint i = 0; i < KD_ID.length(); i++) if (KD_FIT[i].find(s) >= 0 && ofMake(r, i) && KD_ID[i] != r.kind[s] && !kumoBody(KD_ID[i])) fits.insertLast(i);
+        array<int> fits; for (uint i = 0; i < KD_ID.length(); i++) if (KD_FIT[i].find(s) >= 0 && ofMake(r, i) && KD_ID[i] != r.kind[s] && !kumoBody(KD_ID[i]) && !mixedWheel(KD_ID[i])) fits.insertLast(i);
         if (fits.length() > 0) { p.head("Also fits"); for (uint i = 0; i < fits.length() && i < 14; i++) p.row(KD_TITLE[fits[i]], KD_ABOUT[fits[i]].length() > 66 ? KD_ABOUT[fits[i]].substr(0, 64) + "..." : KD_ABOUT[fits[i]], cash(KD_PRICE[fits[i]]), false); }
     }
 }

@@ -8,6 +8,33 @@
   - **The car hauler:** let the ramps down, drive a vehicle up, a line tells you when it's balanced, and tie it down. Then tow it home
 - The crane loads trailers, too
 
+## 0.6.7 (hotfix)
+
+### Added
+- **Highway 1 is The Calder Coastal now:** 30 miles of historic road, with a stone gateway in Millbrook and one in Dunmore, 13 boards along the way that tell its story, and its own signs
+- **Eight more garages with a lift for sale** (Northshore, Fairhaven, Southport, Gull Bay, Sandhaven, Cape Ironwood, Calder Falls, Pelican Point) **and 14 more warehouses** all over the map
+- **Real wheel and tire sizes.** Every rim has its size, like 15x6.5, and every tire too, like 205/60R15. A tire only goes on a rim it fits, and the game tells you why when it doesn't
+  - New for the Kumo: 14 and 15-inch steel wheels with hub caps, and alloys in 14 and 15 inches. Pull the hub caps off and press them on by hand
+  - New for the U1500: more wheels, and tires from highway to mud
+- **The roof box holds things:** up to 16, as long as each weighs 50 pounds or less. Look at it and press E. Empty it before you take it off
+- **The radio's display works,** in the Kumo and the U1500: station, song, volume and the time. Your right hand leaves the wheel when you look over at it
+- **The engine shakes when you crank it,** and jumps when it catches. All engines, all vehicles
+
+### Changed
+- **The Kumo has a new four-spoke steering wheel,** with wood on the leather interior
+- The Kumo's starter sounds like a real one of its time, the four-cylinder different from the V6s. The V6 straight pipes on the Kumo and the U1500 are louder and raspier
+- The navigation unit doesn't talk any more. It still shows every turn
+- Garages and warehouses have a concrete floor instead of a white one
+- Both players need this version to play together
+
+### Fixed
+- **The Kumo's rear wheels no longer flip around and throw the car about,** and wheels don't wobble in hard turns any more. The suspension joints have rubber in them now, on the U1500 as well
+- **No more see-through gaps:** door jambs, trunk, and the cowl under the windshield on the Kumo, the cowl and doors on the U1500
+- The Kumo wagon's hatch runs smoothly into its window, without the ledge
+- Universal steering wheels sit the right way round
+- The navigation unit shows your destination on the last stretch. It got stuck on "Working out the way" there
+- The shop computer's side view shows wheels from the outside
+
 ## 0.6.6 (hotfix)
 
 ### Added

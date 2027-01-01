@@ -124,6 +124,7 @@ public:
 
     // SimBuffers
 
+    void                 RigItMotorShake();     //!< Rig It: the engine rocks on its mounts while the starter turns it
     void                 UpdateSimDataBuffer(); //!< Copies sim. data from `Actor` to `GfxActor` for later update
     ActorSB&             GetSimDataBuffer() { return m_simbuf; }
     NodeSB*              GetSimNodeBuffer() { return m_simbuf.simbuf_nodes.data(); }
@@ -198,6 +199,7 @@ private:
     std::vector<Ogre::MaterialPtr> m_dash_mats;          //!< Rig It: numbers, needles and displays on the dash; they glow while the key is turned
     int                         m_dash_lit = -1;
     std::vector<FlexBody*>      m_flexbodies;
+    std::vector<int>            m_shake_nodes; int m_shake_state = 0; bool m_shake_across = false, m_shake_ran = false; float m_shake_rate = 11.f, m_shake_last = 0.f, m_shake_amp = 0.f, m_shake_phase = 0.f, m_shake_kick = 0.f, m_shake_kick_t = 9.f;   //!< see RigItMotorShake()
     std::vector<WheelGfx>       m_wheels;
     std::vector<VideoCamera>    m_videocameras;
     std::vector<FlareMaterial>  m_flare_materials;

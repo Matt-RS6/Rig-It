@@ -134,8 +134,7 @@ def moving(): needle('needle_big', BIG); needle('needle_small', SMALL*.98, .16, 
 # ---------------------------------------------------------------- radio and heater, seen from the front: y to the right, z up, as they stand in the car
 T.MATS['btn'] = (.045,.046,.050)
 def radio(s):
-    poly(s, [(a, .829+b) for a, b in rounded(.0520, .0105, .0016, 3)], LL)
-    for t, y, z, h in (('FM1', -.0400, .8340, .0052), ('101.5', .0030, .8290, .0125), ('ST', .0415, .8342, .0042), ('VOL 12', .0380, .8236, .0040), ('10:45', -.0375, .8240, .0062)): text(s, t, y, z, h, LK)
+    poly(s, [(a, .829+b) for a, b in rounded(.0520, .0105, .0016, 3)], 'seam')                      # the window is dark. What it shows comes from scripts/rigit_radio.as
     for i in range(6): text(s, str(i+1), -.0465+i*.0186, .7950, .0056, LW); text(s, ('AM', 'FM', 'SEEK', 'TAPE', 'CD', 'AUX')[i], -.0465+i*.0186, .7838, .0036, LW)
     text(s, 'PWR  VOL', -.0860, .7960, .0036, LW); text(s, 'TUNE', .0860, .7960, .0036, LW)
 def heater(s):

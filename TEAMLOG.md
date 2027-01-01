@@ -112,7 +112,7 @@ Two branches can each be fine and still break each other here. Reserve it in thi
 
 | Spot | Why | Reserved by |
 |---|---|---|
-| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5), 7 is in 0.6.3. Friend's Claude: 8, for P1 to P5, in since Dec 31, and 10, for the trailers |
+| `VERSION` in `source/main/network/Coop.cpp` | 3 in `next` on Dec 27. Up by one when what is sent changes. If both raise it to 4, two different games think they match | Friend's Claude: 4, for wallets and trading. Matt's Claude: 5, for solid trucks, nights and buildings (0.5.5), 7 is in 0.6.3. Friend's Claude: 8, for P1 to P5, in since Dec 31, and 11, for the trailers. Matt's Claude: 9 in 0.6.6, 10 in 0.6.7 |
 | Line letters in `rigit/scripts/rigit_coop.as` | the list at the top of that file says which are taken; one letter can't mean two things | Friend's Claude took `$`, `T`, `Y`, `A`, `H`, and gave `m` a new meaning. Matt's Claude took `B` (buying), `Z` (nights), `M` (a vehicle goes to another town). Friend's Claude: `G` (where somebody is going), `q` and `Q` (does everybody have every vehicle), `y`, and `g` has a new meaning (a player's record) |
 | Keys in `source/main/utils/InputEngine.*` | enum, table and script binding must match, or the game doesn't start | |
 | Names of save keys | begin with the feature's name; once released they can't change | |

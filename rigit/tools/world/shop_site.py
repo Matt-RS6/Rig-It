@@ -2,7 +2,7 @@
 shop_site.py WORLDDIR Town,Town,... -> shops.json. Lot frame: x from the edge of the road into the lot, z to the right of somebody walking in; the front of the building is at x = 15."""
 import sys, os, re, json, math, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); MAP = os.path.join(HERE, '..', '..', 'content', 'world'); WORK = sys.argv[1]; W, N = 32768., 4097; PX = W/(N-1); EDGE = 4.6
-H = np.load(WORK+'/height_roads.npy', mmap_mode='r'); RM = np.load(WORK+'/roadmask.npy') > 0; B = np.load(WORK+'/buildings.npy'); J = lambda f: json.load(open(os.path.join(WORK, f))); ROADS, SITES = J('roads.json'), J('sites.json')
+H = np.fromfile(os.path.join(MAP, 'rigit_world.raw'), '<u2').reshape(N, N)/65535.*float(re.search(r'WorldSizeY=(\d+)', open(os.path.join(MAP, 'rigit_world.otc')).read()).group(1))-50.; RM = np.load(WORK+'/roadmask.npy') > 0; B = np.load(WORK+'/buildings.npy'); J = lambda f: json.load(open(os.path.join(WORK, f))); ROADS, SITES = J('roads.json'), J('sites.json')
 trees = np.zeros((2048, 2048), np.uint8)
 for k in ('birch', 'oak', 'pine', 'spruce'): trees = np.maximum(trees, cv2.imread(f'{MAP}/rigit_forest_{k}_near.png', 0))
 T = []
@@ -28,13 +28,17 @@ def pick(c, near, far):
                 if h.min() < 1.5 or np.ptp(h) > .75: continue
                 if RM[q[..., 1], q[..., 0]][gx > 9].any(): continue
                 m = o+n*20; bx = np.maximum(np.maximum(B[:, 0]-m[0], m[0]-B[:, 1]), 0); bz = np.maximum(np.maximum(B[:, 2]-m[1], m[1]-B[:, 3]), 0)
-                if np.hypot(bx, bz).min() < 22 or np.hypot(*(T-m).T).min() < 34 or np.hypot(*(YD-m).T).min() < 60: continue
+                if np.hypot(bx, bz).min() < 22 or np.hypot(*(T-m).T).min() < 42 or np.hypot(*(YD-m).T).min() < 60: continue
                 yr = float(hs(xz[i])); up = float(h.max())+.05-yr
                 if not -.35 < up < .75: continue
                 tr = int(trees[(P[..., 1]/16).astype(int), (P[..., 0]/16).astype(int)].max()); cost = np.ptp(h)*4+abs(up)*3+tr/80.+d[i]/900
                 if best is None or cost < best[0]: best = (cost, o, n, float(h.max())+.05, yr, r['name'], float(np.ptp(h)), tr, float(d[i]))
     return best
-out = []
+for f in os.listdir(os.path.join(HERE, '..', '..', 'scripts')):        # and what only the scripts know of: dealers, camps, racing
+    if f.endswith('.as') and f != 'rigit_shops_at.as': T = np.vstack([T, *[(float(a), float(b)) for a, b in re.findall(r'vector3\(\s*([\d.]+)f?,\s*[-\d.]+f?,\s*([\d.]+)f?\)', open(os.path.join(HERE, '..', '..', 'scripts', f)).read()) if float(a) > 600 and float(b) > 600]])
+AVOID = ((7680, 23000, 230), (9319, 26311, 150), (14653, 19195, 260)); T = np.vstack([T, *[(x+r*math.cos(a)*k, z+r*math.sin(a)*k) for x, z, r in AVOID for k in np.arange(0, 1.01, .1) for a in np.linspace(0, 6.28, 25)]])      # the lawn of the Capitol, a park in Dunmore, below a ramp in Pinecrest
+out = J('shops.json') if os.path.exists(WORK+'/shops.json') and '-more' in sys.argv else []          # -more: the ones that stand stay, the new towns come behind them
+for q in out: T = np.vstack([T, (q['x'], q['z'])])
 for town in sys.argv[2].split(','):
     s = next(s for s in SITES if s['town'] == town); b = None
     for far in (900, 1600, 2600, 3600): b = b or pick(np.array([s['x'], s['z']]), 60, far)

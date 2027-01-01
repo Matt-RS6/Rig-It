@@ -1,6 +1,5 @@
 // Rig It: the navigation unit. It knows every street, number, town and place (type one in: rigit_nav_ui.as), breaks the way there (routeP, rigit_map.as) into
-// turns, shows the next one and says it. This file: streets and house numbers, turns, guidance, the voice, and what the unit on the dash shows. Included by rigit_list_home.as.
-#include "rigit_nav_voice.as"      // written by tools/nav_voice.py
+// turns, shows the next one. This file: streets and house numbers, turns, and what the unit on the dash shows. Included by rigit_list_home.as.
 
 // ---------------------------------------------------------------- streets, and the numbers of the houses on them
 const float NUM_M = 1.25f;                                   // a number every four feet, even ones on the right as the numbers go up
@@ -79,8 +78,7 @@ string addressOf(vector2 p)
 
 // ---------------------------------------------------------------- the way, taken apart into turns
 const int TN_GO = 0, TN_LEFT = 1, TN_RIGHT = 2, TN_BLEFT = 3, TN_BRIGHT = 4, TN_XLEFT = 5, TN_XRIGHT = 6, TN_RLEFT = 7, TN_RRIGHT = 8, TN_MERGE = 9, TN_BACK = 10, TN_ON = 11, TN_END = 12;
-const array<string> TN_SAY = {"", "left", "right", "bear_left", "bear_right", "exit_left", "exit_right", "ramp_left", "ramp_right", "merge", "uturn", "", "arrive"};
-class Turn { int what = 0; float s = 0.f; string road, sign; vector2 at; int said = 0; bool now_ = false; float last = 1e9f; }      // s: metres from where the way began; said: how many of the calls ahead of it are done
+class Turn { int what = 0; float s = 0.f; string road, sign; vector2 at; }      // s: metres from where the way began
 array<Turn@> turns; array<string> tsName; array<int> tsClass; int tsLine = -1, tsAt = 0; bool tsDone = true; float tsLong = 0.f; vector2 tsFor(-1, -1), tsFrom(-1, -1); const float TS_STEP = 16.f;
 /// The point s metres into the way
 vector2 wayAt(float s) { int n = routeP.length() < 2 ? 0 : min(int(routeL.length()), int(routeP.length())); if (n < 2) return v2(pos); float left = clamp(routeL[0] - s, 0.f, routeL[0]); int a = 0, b = n - 1; while (b - a > 1) { int m = (a + b) >> 1; if (routeL[m] >= left) a = m; else b = m; } float d = routeL[a] - routeL[b]; return d < 0.01f ? routeP[a] : routeP[a] + (routeP[b] - routeP[a]) * ((routeL[a] - left) / d); }
@@ -123,8 +121,8 @@ void makeTurns()
         float b = bendAt(s, 0.f, 15.f); if (abs(b) < 1.0f) continue; bool near_ = false; for (uint i = 0; i < turns.length(); i++) if (abs(turns[i].s - s) < 75.f && turns[i].what != TN_GO) near_ = true; if (near_ || roadsAt(wayAt(s)) < 3) continue;
         uint i = 0; while (i < turns.length() && turns[i].s < s) i++; Turn t; t.s = s; t.at = wayAt(s); t.what = b > 0.f ? TN_RIGHT : TN_LEFT; t.road = turns[i-1].road; turns.insertAt(i, @t); s += 60.f;
     }
-    Turn e; e.what = TN_END; e.s = tsLong; e.at = routeP[routeP.length()-1]; int m = routeP.length(); float last = routeL[m-2]; vector2 u = wayAt(tsLong - last - 1.f) - wayAt(tsLong - last - 12.f), w = e.at - routeP[m-2]; if (last < 4.f) w = vector2(0, 0);       // the last piece leaves the road float side = u.length() < 0.1f || w.length() < 0.1f ? 0.f : (u.x * w.y - u.y * w.x) / (u.length() * w.length()); e.sign = side > 0.25f ? "right" : side < -0.25f ? "left" : ""; turns.insertLast(@e);
-    float done = tsLong - routeKm * 1000.f; for (uint i = 0; i < turns.length(); i++) if (turns[i].s < done - 5.f) turns[i].now_ = true;
+    Turn e; e.what = TN_END; e.s = tsLong; e.at = routeP[routeP.length()-1]; int m = routeP.length(); float last = routeL[m-2]; vector2 u = wayAt(tsLong - last - 1.f) - wayAt(tsLong - last - 12.f), w = e.at - routeP[m-2]; if (last < 4.f) w = vector2(0, 0);       // the last piece leaves the road
+    float side = u.length() < 0.1f || w.length() < 0.1f ? 0.f : (u.x * w.y - u.y * w.x) / (u.length() * w.length()); e.sign = side > 0.25f ? "right" : side < -0.25f ? "left" : ""; turns.insertLast(@e);
 }
 int roadsAt(vector2 p) { int n = 0; array<int>@ L = nlCell[clampI(int(p.y / 256.f), 0, 127) * 128 + clampI(int(p.x / 256.f), 0, 127)]; if (@L == null) return 0; for (uint i = 0; i < L.length(); i++) { int l = L[i]; if (mlC[l] == C_RAMP || mlC[l] == C_INTER || p.x < mlB[l*4] - 11.f || p.y < mlB[l*4+1] - 11.f || p.x > mlB[l*4+2] + 11.f || p.y > mlB[l*4+3] + 11.f) continue; for (int k = mlA[l]; k < mlA[l] + mlK[l]; k++) if (mlP[k].distance(p) < 11.f) { n++; if (k != mlA[l] && k != mlA[l] + mlK[l] - 1) n++; break; } } return n; }
 /// The next thing to do, -1 = nothing. plain: also where you only go straight on
@@ -135,17 +133,6 @@ string turnText(Turn@ t)
     if (t.what == TN_GO) return "Head " + t.sign + " on " + t.road; if (t.what == TN_END) return t.sign == "" ? "You arrive" : "You arrive, on the " + t.sign; if (t.what == TN_ON) return "Continue on " + to;
     if (t.what == TN_XLEFT || t.what == TN_XRIGHT) return "Take " + (t.sign == "" ? "the exit" : lower(t.sign.substr(0, 1)) + t.sign.substr(1)) + (to == "" ? "" : " to " + to); if (t.what == TN_RLEFT || t.what == TN_RRIGHT) return "Take the ramp on the " + (t.what == TN_RLEFT ? "left" : "right") + (to == "" ? "" : " to " + to);
     if (t.what == TN_MERGE) return "Merge onto " + to; if (t.what == TN_BACK) return "Make a U-turn"; bool l = t.what == TN_LEFT || t.what == TN_BLEFT; return (t.what < TN_BLEFT ? "Turn " : "Bear ") + (l ? "left" : "right") + (to == "" ? "" : " onto " + to);
-}
-
-// ---------------------------------------------------------------- the voice
-array<string> nvLine; float nvFree = 0.f; string nvNow = ""; bool nvOn = true;
-void navSay(string a, string b = "", string c = "", string d = "") { if (!nvOn) return; nvLine.resize(0); nvLine.insertLast(a); if (b != "") nvLine.insertLast(b); if (c != "") nvLine.insertLast(c); if (d != "") nvLine.insertLast(d); }
-bool navTalks() { return nvLine.length() > 0 || now < nvFree; }
-void voiceFrame()
-{
-    if (nvFree > now + 5.f) nvFree = 0.f;
-    if (nvNow != "") { SoundScriptInstanceClass@ i = snd("nav_" + nvNow).s.getHandle(); if (@i != null) i.setPosition(ear()); if (now > nvFree + 0.3f) nvNow = ""; }      // it rides along with you
-    if (nvLine.length() == 0 || now < nvFree) return; string s = nvLine[0]; nvLine.removeAt(0); int k = NV_ID.find(s); if (k < 0) return; play("nav_" + s, ear(), 0.85f); nvNow = s; nvFree = now + NV_LEN[k] - 0.05f;
 }
 
 // ---------------------------------------------------------------- the unit
@@ -215,17 +202,17 @@ float nuScale = 0.5f;
 
 class Navigation : Feature
 {
-    string page = "", query = "", heard = ""; vector2 toldFor(-1, -1), lastTo(-1, -1); float quiet = 0.f, lastRecalc = -99.f, streetWait = 0.f, wrongT = 0.f; bool had = false, ended = false, taught = false, eWas = false; int reroutes = 0; vector2 lastFrom(-1, -1);
+    string page = "", query = "", heard = ""; float streetWait = 0.f; bool taught = false, eWas = false;
     Navigation() { id = "nav"; @theNav = this; }
-    void begin() override { nlReady = false; streets.resize(0); turns.resize(0); tsFor = vector2(-1, -1); tsDone = true; nvLine.resize(0); nvNow = ""; had = false; toldFor = vector2(-1, -1); }
-    void leave() override { nvLine.resize(0); nvNow = ""; turns.resize(0); }
-    void save(LocalStorageClass@ d) override { d.setBool("nav_voice", nvOn); d.setBool("nav_taught", taught); d.set("nav_recent", navPack()); }
-    void load(LocalStorageClass@ d) override { nvOn = !d.exists("nav_voice") || d.getBool("nav_voice"); taught = d.exists("nav_taught") && d.getBool("nav_taught"); navUnpack(d.exists("nav_recent") ? d.get("nav_recent") : ""); }
+    void begin() override { nlReady = false; streets.resize(0); turns.resize(0); tsFor = vector2(-1, -1); tsDone = true; }
+    void leave() override { turns.resize(0); }
+    void save(LocalStorageClass@ d) override { d.setBool("nav_taught", taught); d.set("nav_recent", navPack()); }
+    void load(LocalStorageClass@ d) override { taught = d.exists("nav_taught") && d.getBool("nav_taught"); navUnpack(d.exists("nav_recent") ? d.get("nav_recent") : ""); }
     int keptFor() override { return 1; }
     void frame(float dt) override
     {
-        voiceFrame(); if (!mapReady) return; BeamClass@ t = seatedIn(); bool here = navIn(t); if (!here && screen != number) { if (turns.length() > 0 && @t == null) { turns.resize(0); tsFor = vector2(-1, -1); } had = false; return; }
-        turnsFrame(); vector2 a, b; if (screen == SCR_NONE && menuId == "" && navScreen(a, b)) { if (streetWait <= 0.f) { streetWait = 0.5f; pickVisible(visMini, 260.f); streetFrame2(visMini); } navUnit(a, b); } streetWait -= dt; if (here) guide(t, dt);
+        if (!mapReady) return; BeamClass@ t = seatedIn(); bool here = navIn(t); if (!here && screen != number) { if (turns.length() > 0 && @t == null) { turns.resize(0); tsFor = vector2(-1, -1); } return; }
+        turnsFrame(); vector2 a, b; if (screen == SCR_NONE && menuId == "" && navScreen(a, b)) { if (streetWait <= 0.f) { streetWait = 0.5f; pickVisible(visMini, 260.f); streetFrame2(visMini); } navUnit(a, b); } streetWait -= dt;
         if (here && !taught && @me != null && screen == SCR_NONE && abs(t.getSpeed()) < 1.f) { taught = true; say("Your navigation unit is on. Look at it, or just press E while you're stopped, and type in where you want to go", 9.f); saveSoon(); }
         bool e = inputs.isKeyDown(KC_E); if (here && e && !eWas && (ownEyes(t) ? cabAim == "" : offId == "" && !eSpent)) navOpen(); eWas = e;
     }
@@ -234,19 +221,6 @@ class Navigation : Feature
     {
         vector2 to; if (!navIn(seatedIn()) || !gpsTarget(to) || routeP.length() < 2) return; DS = game.getDisplaySize(); U = DS.y / 1080.f; float w = 250.f * 1.18f * U; vector2 a(26 * U, DS.y - 26 * U - 250.f * U - 46 * U - 84 * U); ImGui::SetNextWindowPos(a - vector2(4, 4)); ImGui::SetNextWindowSize(vector2(w + 8, 90 * U)); bool open = true;
         ImGui::Begin("rigit_nav_hud", open, 1|2|4|8|16|32|128|256|512); @dl = ImGui::GetWindowDrawList(); dl.PushClipRect(a, a + vector2(w, 80 * U), false); float h = navBoard(a, w, true); dl.PopClipRect(); dl.AddRect(a, a + vector2(w, h), rgb(0x14191d, 0.95f), 3 * U, 15, 3 * U); ImGui::End();
-    }
-    /// Says what comes next, at the right distance for how fast you are
-    void guide(BeamClass@ t, float dt)
-    {
-        vector2 to; quiet -= dt; bool on = gpsTarget(to); if (!on) { if (had && lastTo.distance(v2(pos)) < 60.f) { if (!ended) navSay("here"); } had = ended = false; toldFor = vector2(-1, -1); return; }
-        if (lastTo.distance(to) > 25.f) lastFrom = vector2(-1, -1);
-        if (had && lastFrom.x >= 0.f && routeP.length() > 1 && lastFrom.distance(routeP[0]) > 1.f && now - lastRecalc > 8.f) { lastRecalc = now; navSay("recalc"); quiet = 1.5f; } if (routeP.length() > 1) lastFrom = routeP[0]; lastTo = to; had = true;
-        if (routeP.length() < 2 || !tsDone || turns.length() < 2) return; if (toldFor.distance(to) > 25.f) { toldFor = to; ended = false; if (turns[turns.length()-1].s > 120.f) { navSay("go"); quiet = 3.f; } }
-        float done = tsLong - routeKm * 1000.f, v = abs(t.getSpeed()); int i = nextTurn(done); if (i < 0) return; Turn@ n = turns[i]; float d = n.s - done; string what = TN_SAY[n.what]; if (what == "") return;
-        float at = max(n.what == TN_END ? 55.f : 30.f, v * (v > 22.f ? 4.4f : 3.4f));
-        if (d < at) { if (!n.now_) { n.now_ = true; n.said = 6; n.last = d; quiet = 2.f; if (n.what == TN_END) { ended = true; navSay(n.sign == "left" ? "here_left" : n.sign == "right" ? "here_right" : "here"); } else { int k = -1; for (uint j = i + 1; j < turns.length(); j++) if (turns[j].what != TN_ON && turns[j].what != TN_END) { k = j; break; } if (k >= 0 && turns[k].s - n.s < max(95.f, v * 6.f) && TN_SAY[turns[k].what] != "") navSay(what, "then", TN_SAY[turns[k].what]); else navSay(what); } } return; }
-        if (quiet > 0.f || navTalks()) return; const array<float> FAR = {3218.f, 1609.f, 805.f, 402.f, 244.f, 122.f}; const array<string> SAY = {"in_2mi", "in_1mi", "in_half", "in_quarter", "in_800", "in_400"};
-        int from = v > 22.f ? 0 : v > 12.f ? 2 : 3, last = v > 22.f ? 3 : v > 12.f ? 4 : 5; for (int k = last; k >= from; k--) { if (d > FAR[k] || d < FAR[k] * 0.80f || n.said > k || d > n.last * 0.42f) continue; if (v > 22.f && k == 2) continue; n.said = k + 1; n.last = d; navSay(SAY[k], what); quiet = 5.f; break; }
     }
     void screen_(float dt) override { navScreen_(dt); }
 }

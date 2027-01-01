@@ -131,15 +131,18 @@ BUMP, DROOP = (.145, .0966), (.157, .0966)                        # rear, front:
 def travel(a, b, k, L): d = math.dist(a, b); return f'{BUMP[k]/d:.3f}, {(DROOP[k]+L*.25)/d:.3f}'
 def tyre(s, slot, side, inner, outer, arm, driven, hang, place, grip):
     """The wheels that fit one hub. s: section condition around it; place(y out) = where a node that far out sits; hang: nodes that hold it"""
-    for k, (r, w) in WHEELS.items():
-        tok = f'{slot}.{k}'
-        for c, L, _ in (LIFT if w > .24 else [(None, 0., '')]):
-            t = section('&'.join([slot+''.join(f'&!{slot}.{q}' for q in WHEELS if q != 'wheel') if k == 'wheel' else tok]+s+([c] if c else []))); o = outer
-            if w > .24:                                    # a wide one gets its own outer end
-                o = outer[:-1]+'W'; t.node(o, *place(Y_HUB+w, L), 14)
-                for h in hang: t.beam(o, h, 'susp')
-            a, b, lr = (o, inner, 'r') if side == 'R' else (inner, o, 'l')
-            t.line('wheels', f"{r:.3f}, 0.228, {w}, {RAYS}, {a}, {b}, 9999, 1, {driven}, {arm}, {round(WHEEL_KG*(r/.39)**2*(.7+.3*w/.24), 1):g}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}rim{k[5:]}.mesh, {PFX}tire"); t.grip = round(grip*{'wheel_wide': 1.08, 'wheel_35': .96}.get(k, 1), 2)
+    for tr, T in WHL.TIRES.items():
+        r, w = T[3:5]
+        if T[0] != 'u': continue
+        if w > .24:                                        # a wide one gets its own outer end, for every lift height
+            for c, L, _ in LIFT:
+                t = section('&'.join([f'{slot}.{tr}']+s+[c])); t.node(outer[:-1]+'W', *place(Y_HUB+w, L), 14)
+                for h in hang: t.beam(outer[:-1]+'W', h, 'susp')
+        o = outer[:-1]+'W' if w > .24 else outer; a, b, lr = (o, inner, 'r') if side == 'R' else (inner, o, 'l')
+        for k, (rim, q) in WHL.WHEELS.items():
+            if q != tr: continue
+            t = section('&'.join([f'{slot}.{k}']+s)); t.grip = round(grip*T[8], 2)
+            t.line('wheels', f"{r:.3f}, {WHL.inner(rim):.4f}, {w}, {RAYS}, {a}, {b}, 9999, 1, {driven}, {arm}, {round(WHEEL_KG*(r/.39)**2*(.7+.3*w/.24), 1):g}, {WHEEL_K}, {WHEEL_D}, {lr}, {PFX}{WHL.mesh(rim)}.mesh, {PFX}tire")
 for n in range(4):
     F = FR[n]; x = AX(n)
     for c, L, q in LIFT:

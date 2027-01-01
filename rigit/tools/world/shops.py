@@ -1,10 +1,10 @@
 """The shops in other towns on the finished map, on the lots shop_site.py found.  shops.py WORLDDIR
 Each is the neat version of the big garage (build_places.py) with its lift, and a way from its apron to the road that follows both heights.
 Writes rigit_shop_way_<k>.mesh/.odef, the lines in rigit_world.tobj and scripts/rigit_shops_at.as, and takes trees and gardens off the lots. Can be run again."""
-import sys, os, json, struct, numpy as np, cv2
+import sys, os, re, json, struct, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); RIG = os.path.join(HERE, '..', '..'); MAP = os.path.join(RIG, 'content', 'world')+'/'; WORK = sys.argv[1]; W, N, OFF = 32768., 4097, 50.; PX = W/(N-1)
 sys.path.insert(0, os.path.join(RIG, 'tools')); from build_places import Mesh
-H = np.load(WORK+'/height_roads.npy', mmap_mode='r'); S = json.load(open(WORK+'/shops.json'))
+H = np.fromfile(os.path.join(MAP, 'rigit_world.raw'), '<u2').reshape(N, N)/65535.*float(re.search(r'WorldSizeY=(\d+)', open(os.path.join(MAP, 'rigit_world.otc')).read()).group(1))-50.; S = json.load(open(WORK+'/shops.json'))
 def hs(x, z): x, z = x/PX, z/PX; i, j = int(x), int(z); u, v = x-i, z-j; return float(H[j, i]*(1-u)*(1-v)+H[j, i+1]*u*(1-v)+H[j+1, i]*(1-u)*v+H[j+1, i+1]*u*v)
 tobj = [l for l in open(MAP+'rigit_world.tobj').read().rstrip('\n').split('\n') if 'rigit_shop_' not in l]; g = open(MAP+'rigit_gardens.bin', 'rb').read(); G = np.frombuffer(g[8:], dtype=[('x', '<f4'), ('z', '<f4'), ('s', '<f4'), ('k', '<u4')]).copy(); gone = np.zeros(len(G), bool)
 for k, y in enumerate(S):

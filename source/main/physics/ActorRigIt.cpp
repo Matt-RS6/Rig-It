@@ -382,6 +382,27 @@ void Actor::rigitBars()
     }
 }
 
+/// Every joint of a real suspension sits in rubber, and that rubber swallows vibrations. Beams don't: a wheel that slides sideways at 50 mph began to
+/// whirl, toe and camber in turns, ten times a second and up to twenty degrees, and the car jumped about (Kumo, 0.6.6). So each axle resists being
+/// twisted against the body. How fast it turns is all that counts here, where it points is up to the links.
+void Actor::rigitBushings()
+{
+    const float K = 400.f;      // Nm for one radian a second
+    if (ar_num_wheels == 0 || K <= 0.f || ar_main_camera_node_dir == ar_main_camera_node_roll) return;
+    node_t const& o = ar_nodes[ar_main_camera_node_pos]; node_t const& d = ar_nodes[ar_main_camera_node_dir]; node_t const& r = ar_nodes[ar_main_camera_node_roll];
+    Vector3 e[3] = { o.RelPosition - d.RelPosition, o.RelPosition - r.RelPosition, Vector3::ZERO }, v[3] = { o.Velocity - d.Velocity, o.Velocity - r.Velocity, Vector3::ZERO };
+    const float a = e[0].length(), b = e[1].length(); if (a < 0.05f || b < 0.05f) return; e[0] /= a; v[0] /= a; e[1] /= b; v[1] /= b; e[2] = e[0].crossProduct(e[1]); v[2] = v[0].crossProduct(e[1]) + e[0].crossProduct(v[1]);
+    const Vector3 body = (e[0].crossProduct(v[0]) + e[1].crossProduct(v[1]) + e[2].crossProduct(v[2])) * 0.5f;      // how fast the body turns
+    for (int i = 0; i < ar_num_wheels; i++)
+    {
+        wheel_t& w = ar_wheels[i]; if (w.wh_is_detached || !w.wh_axis_node_0 || !w.wh_axis_node_1) continue;
+        Vector3 axle = w.wh_axis_node_1->RelPosition - w.wh_axis_node_0->RelPosition; const float len = axle.length(); if (len < 0.08f) continue; axle /= len;
+        Vector3 rate = axle.crossProduct((w.wh_axis_node_1->Velocity - w.wh_axis_node_0->Velocity) / len) - (body - axle * axle.dotProduct(body));      // toe and camber, not the rolling
+        const float most = 40.f, s = rate.length(); if (s > most) rate *= most / s;
+        const Vector3 f = (rate * -K).crossProduct(axle) / len; w.wh_axis_node_1->Forces += f; w.wh_axis_node_0->Forces -= f;
+    }
+}
+
 void Actor::rigitSwayForces()
 {
     // the real bars: the wheel that is pushed up further takes the other one along. Between hub and tower on each side, so it pushes nothing around by itself

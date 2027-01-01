@@ -23,8 +23,8 @@ Item@ info(ItemClass@ a)
 string itemTitle(string kind)
 {
     if (kind == "wheel") return "wheel";
-    if (isWheel(kind)) return lower(kindTitle(kind));
-    if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) return "rim, " + sizeName(kind); if (kind == "compressor") return "air compressor"; if (kind == "drain_pan") return "drain pan";
+    if (isWheel(kind)) { string t = kindTitle(kind); return kumoWheel(kind) ? t : lower(t.substr(0, 1)) + t.substr(1); } if (HC_ITEM.find(kind) >= 0) return "hub cap, " + HC_NAME[HC_ITEM.find(kind)].substr(9);
+    if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) { int i = rimNo(kind); return i < 0 ? "rim" : lower(RM_NAME[i]) + ", " + RM_SIZE[i]; } if (kind == "compressor") return "air compressor"; if (kind == "drain_pan") return "drain pan";
     if (kind == "gascan") return "gas can";
     if (kind == HAUL_WHEEL) return "trailer wheel";
     if (kind == "oil") return "jug of oil";
@@ -54,7 +54,7 @@ string lower(string s)
 /// at = the spot on the floor under its middle
 ItemClass@ spawnItem(string kind, vector3 at, float yawDeg, float cond = 1.f)
 {
-    ItemClass@ a = game.spawnItem(kind, at, yawDeg);
+    kind = newTireName(kind); ItemClass@ a = game.spawnItem(kind, at, yawDeg);
     if (@a == null) { game.log("[RigIt] could not spawn " + kind); return null; }
     Item it; it.kind = kind; it.cond = cond; itemInfo.set("" + a.getId(), @it); if (isWheel(kind)) it.fuel = PSI_GOOD; if (isEngine(kind)) { @it.eng = bareEngine(kind, cond); }
     @things = game.getAllItems();

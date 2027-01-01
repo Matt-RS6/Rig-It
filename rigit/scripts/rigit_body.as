@@ -5,11 +5,11 @@ int S_LIFT = -1; array<int> S_FLARE;                    // by corner, CORNER ord
 const float TYRE_R = 0.39f;
 bool isVan(string k) { return k.findFirst("cab_van") == 0; }
 bool closedBody(string k) { return isSuv(k) || isVan(k) || (kumoBody(k) && !isUte(k)); }
-const float KUMO_R = 0.317f; bool kumoWheel(string k) { return k == "wheel_k" || k == "wheel_ka"; }
+const float KUMO_R = 0.317f; bool kumoWheel(string k) { int i = rimNo(rimOf(k)); return i >= 0 && RM_KUMO[i]; }
 string bodyWord(string k) { return kumoBody(k) ? "car" : isVan(k) ? "van body" : "SUV body"; }
 bool isWheel(string k) { return k == "wheel" || k.findFirst("wheel_") == 0; }
-float wheelR(string k) { return k == "wheel_33" ? 0.419f : k == "wheel_35" ? 0.4445f : kumoWheel(k) ? KUMO_R : TYRE_R; }
-bool wideWheel(string k) { return k == "wheel_wide" || k == "wheel_35"; }
+float wheelR(string k) { int i = tireNo(tireOf(k)); return i < 0 ? TYRE_R : TR_R[i]; }
+bool wideWheel(string k) { int i = tireNo(tireOf(k)); return i >= 0 && TR_W[i] > 0.30f; }
 bool stepBed(string k) { return k.findFirst("bed_step") == 0; }
 /// Metres a lift kit puts between frame and axles
 float liftOf(string k) { return isLiftKit(k) ? units(k) * 0.0254f : 0.f; }
@@ -43,18 +43,19 @@ bool coversWide(Rig@ r, int c)
     string b = r.kind[S_BED]; return !closedBody(r.kind[S_CAB]) && (b == "" || stepBed(b) || b == "bed_flat" || b == "bed_fifth");
 }
 /// Any wheel goes on any truck. This is what comes with it: "" if nothing
-float liftFor(string k) { return k == "wheel_33" ? 0.05f : k == "wheel_35" ? 0.10f : 0.f; }
+float liftFor(string k) { float r = wheelR(k); return r > 0.43f ? 0.10f : r > 0.41f ? 0.05f : 0.f; }
+string liftWord(string k) { return liftFor(k) < 0.08f ? "2" : "4"; }
 bool rubs(Rig@ r, string k) { return !isKumo(r) && liftOf(r.kind[S_LIFT]) < liftFor(k); }
 string wheelCatch(Rig@ r, int c, string k)
 {
-    bool bare = wideWheel(k) && !coversWide(r, c); if (rubs(r, k)) return "It rubs on hard bumps without a " + (k == "wheel_33" ? "2" : "4") + "-inch lift" + (bare ? ", and it sticks out" : "");
+    bool bare = wideWheel(k) && !coversWide(r, c); if (rubs(r, k)) return "It rubs on hard bumps without a " + liftWord(k) + "-inch lift" + (bare ? ", and it sticks out" : "");
     return bare ? "It sticks out of the fender and throws dirt. A wide flare would cover it" : "";
 }
 /// Same thing for the shop: it fits, but
 string wheelNote(Rig@ r, string k)
 {
     bool bare = false; if (wideWheel(k)) for (int c = 0; c < 4; c++) if (!coversWide(r, c)) bare = true;
-    string s = rubs(r, k) ? "rubs without a " + (k == "wheel_33" ? "2" : "4") + "-inch lift" : ""; return s != "" ? "Fits, " + s + (bare ? ", sticks out" : "") : bare ? "Fits, sticks out without wide flares" : "";
+    string s = rubs(r, k) ? "rubs without a " + liftWord(k) + "-inch lift" : ""; return s != "" ? "Fits, " + s + (bare ? ", sticks out" : "") : bare ? "Fits, sticks out without wide flares" : "";
 }
 float rubTime = 0.f, rubSaid = -1000.f;
 /// Driving on tires that are too big for the space: over a hard bump they hit the fender and lose rubber. Bare wide ones throw dirt at the truck
