@@ -1,3 +1,13 @@
+## Next version
+
+### Added
+- **Trailers you can own.** A 16 ft flatbed and an 18 ft car hauler. The salesman at Solide sells them, in a color you pick, and buys yours back. They go on the hitch ball every vehicle already has
+  - **Hitching:** back the ball up to the trailer, a line tells you how far and which way. Press E and the jack comes up. Hold E while you stand still to drop it, and it stands on its jack until you come back for it
+  - They brake and light up along with the vehicle in front. Their four tires wear and can go flat, and you change them with the wrench
+  - **Cargo:** put things on the deck and stack them. Loose cargo slides when you brake hard. Look at it with ratchet straps in your hands to strap it down. It's still there after saving, and cargo for a job counts on the trailer too. The dock crew uses it when the bed is full
+  - **The car hauler:** let the ramps down, drive a vehicle up, a line tells you when it's balanced, and tie it down. Then tow it home
+- The crane loads trailers, too
+
 ## 0.6.6 (hotfix)
 
 ### Added
