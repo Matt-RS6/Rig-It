@@ -70,7 +70,7 @@ for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png', 'pickup_k
 # every truck part, from the same list the truck itself is built from
 sys.path.insert(0, os.path.join(HERE, 'truck'))
 from catalogue import SLOTS, KINDS, KIND, PRESETS, ABOUT, ROOM, HOLD, SEAT_END, PLACE, stock
-from dims import FRAMES, WHEELS, LIFTS
+from dims import FRAMES, WHEELS, LIFTS, WHL
 from model_tail import TAIL
 sys.path.append(os.path.join(HERE, 'kumo')); import catalogue_kumo as KU
 def merged(names):
@@ -96,31 +96,27 @@ for k in KINDS:
 for k in KINDS:
     if 'steering_wheel' in k['slots']: BOUNDS[k['id']] = ((1.17, .98, .21), (1.38, 1.32, .59))      # as a prop it has its own axes
 for k in LIFTS: BOUNDS[k] = bounds(load_mesh(f'pickup_{k}_f.mesh'))      # on the truck it is not the kit from the box
-# wheels: rim + tyre lying on an octagonal prism so it can roll and lie flat
-for w, (R, W) in WHEELS.items():
-    sub = load_mesh(f'pickup_rim{w[5:]}.mesh'); HW = W/2
-    cyl(sub, 'pickup_tire', R, [(0.236, .015-HW), (0.30, -HW), (R-.02, .012-HW), (R, .04-HW), (R, HW-.04), (R-.02, HW-.012), (0.30, HW), (0.236, HW-.015)], 28, 'x')
-    write_mesh(os.path.join(IT, f'rigit_item_{w}.mesh'), own(sub)); item(w, f'rigit_item_{w}.mesh', (2*HW, 2*R, 2*R), KIND[w]['kg'], WHEEL)
-# and the two apart: a bare rim, and a tire with nothing in it (scripts/rigit_tires.as takes them off each other)
-for w, (R, W) in WHEELS.items():
-    HW = W/2; write_mesh(os.path.join(IT, f'rigit_item_rim{w[5:]}.mesh'), own(load_mesh(f'pickup_rim{w[5:]}.mesh'))); item('rim'+w[5:], f'rigit_item_rim{w[5:]}.mesh', (2*HW, .48, .48), round(KIND[w]['kg']*.44), WHEEL); sub = {}
-    cyl(sub, 'pickup_tire', R, [(0.236, .015-HW), (0.30, -HW), (R-.02, .012-HW), (R, .04-HW), (R, HW-.04), (R-.02, HW-.012), (0.30, HW), (0.236, HW-.015)], 28, 'x'); cyl(sub, 'pickup_tire', R, [(0.236, HW-.015), (0.30, HW-.025), (R-.03, HW-.04), (R-.03, .04-HW), (0.30, .025-HW), (0.236, .015-HW)], 28, 'x')
-    write_mesh(os.path.join(IT, f'rigit_item_tire{w[5:]}.mesh'), own(sub)); item('tire'+w[5:], f'rigit_item_tire{w[5:]}.mesh', (2*HW, 2*R, 2*R), round(KIND[w]['kg']*.56), WHEEL)
+# wheels: rim + tyre lying on an octagonal prism so it can roll and lie flat. And the two apart: a bare rim, and a tire with nothing in it (scripts/rigit_tires.as takes them off each other)
+def tread(sub, tr, hollow=False):
+    T = WHL.TIRES[tr]; R, HW = T[3], T[4]/2; i = T[2]*.0127+(.0328 if T[0] == 'u' else -.0005); m = i+(R-i)*.40; e = .04 if T[0] == 'u' else .035
+    cyl(sub, 'pickup_tire', R, [(i, .015-HW), (m, -HW), (R-.02, .012-HW), (R, e-HW), (R, HW-e), (R-.02, HW-.012), (m, HW), (i, HW-.015)], 28, 'x')
+    if hollow: cyl(sub, 'pickup_tire', R, [(i, HW-.015), (m, HW-.025), (R-.03, HW-e), (R-.03, e-HW), (m, .025-HW), (i, .015-HW)], 28, 'x')
+    return sub
+for w, (rim, tr) in WHL.WHEELS.items(): R, W = WHL.radius(w), WHL.width(w); write_mesh(os.path.join(IT, f'rigit_item_{w}.mesh'), own(tread(load_mesh(f'pickup_{WHL.mesh(rim)}.mesh'), tr))); item(w, f'rigit_item_{w}.mesh', (W, 2*R, 2*R), WHL.kg(w), WHEEL)
+for r, q in WHL.RIMS.items(): D = 2*WHL.bead(r)+.045; write_mesh(os.path.join(IT, f'rigit_item_{r}.mesh'), own(load_mesh(f'pickup_{WHL.mesh(r)}.mesh'))); item(r, f'rigit_item_{r}.mesh', (WHL.TIRES[q[4]][4]-.01, D, D), q[5], WHEEL)
+for tr, T in WHL.TIRES.items(): write_mesh(os.path.join(IT, f'rigit_item_{tr}.mesh'), own(tread({}, tr, True))); item(tr, f'rigit_item_{tr}.mesh', (T[4], 2*T[3], 2*T[3]), T[6], WHEEL)
+for c, q in (('hubcap_15', .40), ('hubcap_14', .37)):      # covers: drawn from their middle, like wheels
+    sub = load_mesh(f'pickup_k_{c}.mesh'); lo, hi = bounds(sub); m = (lo[0]+hi[0])/2; write_mesh(os.path.join(IT, f'rigit_item_{c}.mesh'), own(shift(sub, (m, 0, 0)))); item(c, f'rigit_item_{c}.mesh', (hi[0]-lo[0], q, q), 1, WHEEL)
 # everything made for the Kumo. An engine lies across that car: loose, and on a stand, it is turned the way the truck's lie, so stand and hoist need to know nothing about it (LOOSE: its corner and size then)
 def kumo(names): return merged(['k_'+n for n in names])
 LOOSE = {}; BELL_Z = bounds(kumo(['engine_224p']))[1][2]
 def lengthwise(sub): return {m: ([((p[2]+.36-BELL_Z, p[1]+.24, -p[0]), (n[2], n[1], -n[0]), t) for p, n, t in vs], fs) for m, (vs, fs) in sub.items()}
 for k in KU.KINDS:
-    if k['id'] in KU.WHEELS: continue
+    if k['id'] in WHL.WHEELS: continue
     sub = kumo(k['mesh']); lo, hi = BOUNDS[k['id']] = bounds(sub)
     if k['id'].startswith('cab_'): continue                                                    # the body is the car: it never lies about
     if k['slots'][0] in ('engine', 'head', 'intake', 'manifold', 'inj_pump'): sub = lengthwise(sub); lo, hi = LOOSE[k['id']] = bounds(sub)
     write_mesh(os.path.join(IT, f"rigit_item_{k['id']}.mesh"), own(shift(sub, lo))); item(k['id'], f"rigit_item_{k['id']}.mesh", [max(.08, b-a) for a, b in zip(lo, hi)], k['kg'])
-for w, (R, W, rim) in KU.WHEELS.items():
-    HW = W/2; prof = [(0.190, .015-HW), (0.235, -HW), (R-.02, .012-HW), (R, .035-HW), (R, HW-.035), (R-.02, HW-.012), (0.235, HW), (0.190, HW-.015)]; back = [(0.190, HW-.015), (0.235, HW-.025), (R-.03, HW-.035), (R-.03, .035-HW), (0.235, .025-HW), (0.190, .015-HW)]
-    sub = kumo([rim]); cyl(sub, 'pickup_tire', R, prof, 28, 'x'); write_mesh(os.path.join(IT, f'rigit_item_{w}.mesh'), own(sub)); item(w, f'rigit_item_{w}.mesh', (2*HW, 2*R, 2*R), KU.KIND[w]['kg'], WHEEL)
-    write_mesh(os.path.join(IT, f'rigit_item_rim{w[5:]}.mesh'), own(kumo([rim]))); item('rim'+w[5:], f'rigit_item_rim{w[5:]}.mesh', (2*HW, .42, .42), round(KU.KIND[w]['kg']*.44), WHEEL); sub = {}
-    cyl(sub, 'pickup_tire', R, prof, 28, 'x'); cyl(sub, 'pickup_tire', R, back, 28, 'x'); write_mesh(os.path.join(IT, f'rigit_item_tire{w[5:]}.mesh'), own(sub)); item('tire'+w[5:], f'rigit_item_tire{w[5:]}.mesh', (2*HW, 2*R, 2*R), round(KU.KIND[w]['kg']*.56), WHEEL)
 # brake pads: a pair of pads on backing plates
 sub = {}; box(sub, 'pickup_palette', (0, .16, 0, .07, 0, .012), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .012, .026), (.375, .375))
 box(sub, 'pickup_palette', (0, .16, 0, .07, .05, .062), (.125, .375)); box(sub, 'pickup_palette', (.02, .14, .008, .062, .036, .05), (.375, .375))
@@ -365,6 +361,13 @@ q = lambda L: '{' + ', '.join(json.dumps(x) for x in L) + '}'
 MINE = [dict(s, off=[], on=[], ride='', reach='', use='', opt=True) for s in KU.NEW]; TK = KINDS                     # places only the Kumo has come behind the truck's, so that what was saved by number stays right
 GROUPS = ['Cab','Beds','Body','Engine bay','Drivetrain','Suspension','Brakes','Wheels','Engines']; REACH = {'': 0, 'up': 1, 'air': 2}; O = [of(s) for s in SLOTS]+[('', (0., 0., 0.), False)]*len(MINE)
 SLOTS = SLOTS+MINE; ABOUT = {**ABOUT, **{k['id']: k['about'] for k in KU.KINDS}}; KINDS = KINDS+KU.KINDS
+XW = [dict(id=w, title=WHL.title(w), slots='wheel_FR wheel_FL wheel_RR wheel_RL'.split(), kg=WHL.kg(w), price=WHL.price(w), mesh='', units=0, needs=[]) for w in WHL.WHEELS if w not in {k['id'] for k in KINDS}]; TK = TK+XW; KINDS = KINDS+XW; ABOUT.update({w: WHL.about(w) for w in WHL.WHEELS})      # the truck's newer wheels, last
+qs = lambda L: '{'+', '.join('"%s"' % x for x in L)+'}'; fl = lambda L: '{'+', '.join('%gf' % x if '.' in '%g' % x else '%g.f' % x for x in L)+'}'
+open(os.path.join(HERE, '..', 'scripts', 'rigit_wheel_data.as'), 'w').write('\n'.join(['// Generated by rigit/tools/export_items.py from tools/wheels.py: every rim, every tire, and the wheels they make. Used by rigit_tires.as',
+    'array<string> RM_ID = '+qs(WHL.RIMS)+', RM_NAME = '+qs(r[1] for r in WHL.RIMS.values())+', RM_SIZE = '+qs(WHL.size(r) for r in WHL.RIMS)+', RM_TIRE = '+qs(r[4] for r in WHL.RIMS.values())+', RM_ABOUT = '+qs(r[7] for r in WHL.RIMS.values())+';', 'array<int> RM_DIA = {'+', '.join(str(r[2]) for r in WHL.RIMS.values())+'}, RM_COST = {'+', '.join(str(r[6]) for r in WHL.RIMS.values())+'};', 'array<bool> RM_KUMO = {'+', '.join('true' if r[0] == 'k' else 'false' for r in WHL.RIMS.values())+'};',
+    'array<string> TR_ID = '+qs(WHL.TIRES)+', TR_SIZE = '+qs(r[1] for r in WHL.TIRES.values())+', TR_ABOUT = '+qs(r[9] for r in WHL.TIRES.values())+';', 'array<int> TR_DIA = {'+', '.join(str(r[2]) for r in WHL.TIRES.values())+'}, TR_COST = {'+', '.join(str(r[7]) for r in WHL.TIRES.values())+'};', 'array<float> TR_R = '+fl(r[3] for r in WHL.TIRES.values())+', TR_W = '+fl(r[4] for r in WHL.TIRES.values())+', TR_MIN = '+fl(r[5][0] for r in WHL.TIRES.values())+', TR_MAX = '+fl(r[5][1] for r in WHL.TIRES.values())+';', 'array<bool> TR_KUMO = {'+', '.join('true' if r[0] == 'k' else 'false' for r in WHL.TIRES.values())+'};',
+    'array<string> WH_ID = '+qs(WHL.WHEELS)+', WH_RIM = '+qs(r for r, _ in WHL.WHEELS.values())+', WH_TIRE = '+qs(q_ for _, q_ in WHL.WHEELS.values())+';', 'array<string> HC_ON = '+qs(WHL.CAPS)+', HC_OFF = '+qs(c[0] for c in WHL.CAPS.values())+', HC_ITEM = '+qs(c[1] for c in WHL.CAPS.values())+', HC_NAME = '+qs(c[2] for c in WHL.CAPS.values())+'; array<int> HC_COST = {'+', '.join(str(c[3]) for c in WHL.CAPS.values())+'};      // a rim with its cover on, the one without, the cover',
+    'array<string> TR_OLD = '+qs(WHL.OLD)+', TR_NEW = '+qs(WHL.OLD.values())+';      // what the tires were called before 0.6.7', '']))
 B0 = lambda k: (BOUNDS[k['id']][0], tuple(b-a for a, b in zip(*BOUNDS[k['id']]))) if k['id'] in BOUNDS else ((0, 0, 0), (.1, .1, .1))
 ROOM.update({'cab_kumo_'+b: dict(seat_rear='k_rear_cloth k_rear_leather k_rear_bench') for b in ('sedan', 'coupe', 'wagon')})
 HOLD.update(cab_kumo_sedan=([(2.55, 3.66, .38, .48, .93)], 0), cab_kumo_coupe=([(2.55, 3.47, .38, .48, .92)], 0), cab_kumo_wagon=([(2.12, 3.66, .42, .48, 1.30)], 0)); SEAT_END.update({('cab_kumo_wagon', 'seat_rear'): 2.70, ('cab_kumo_sedan', 'seat_rear'): 2.55, ('cab_kumo_coupe', 'seat_rear'): 2.55})

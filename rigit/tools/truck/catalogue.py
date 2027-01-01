@@ -173,8 +173,7 @@ kind('lift_2', '2-inch lift kit', 'lift', 24, 420, units=2); kind('lift_4', '4-i
 kind('brake_front', 'Disc brake', 'brake_FR brake_FL', 12, 85, 'brake_FL'); kind('brake_rear', 'Drum brake', 'brake_RR brake_RL', 12, 75, 'brake_RL')
 kind('pads', 'Brake pads, one wheel', 'pads_FR pads_FL pads_RR pads_RL', 3, 45)
 WHEEL_SLOTS = 'wheel_FR wheel_FL wheel_RR wheel_RL'
-kind('wheel', 'Wheel with new tire', WHEEL_SLOTS, 26, 140)
-kind('wheel_wide', 'Wide wheel, 31x12.5', WHEEL_SLOTS, 32, 230); kind('wheel_33', 'All-terrain wheel, 33x10', WHEEL_SLOTS, 34, 240); kind('wheel_35', 'Mud wheel, 35x12.5', WHEEL_SLOTS, 42, 320)
+for w_ in WHEELS: kind(w_, WHL.title(w_), WHEEL_SLOTS, WHL.kg(w_), WHL.price(w_))
 kind('dash_u', 'U1500 dashboard', 'dash', 21, 230); kind('column_u', 'U1500 steering column', 'steering_column', 8, 95); kind('swheel_u', 'U1500 steering wheel', 'steering_wheel', 3, 60)
 for sd in 'LR': kind('mirror_u'+sd, 'U1500 mirror, '+dict(L='left', R='right')[sd], 'mirror_'+sd, 2, 45, 'mirror_'+sd, needs=ANY_CAB+' '+ANY_SUV)
 kind('panel_u', 'U1500 door panel, front', 'panel_FL panel_FR', 4, 50, 'panel_FL', needs=ANY_CAB+' '+ANY_SUV); kind('panel_ur', 'U1500 door panel, rear', 'panel_RL panel_RR', 4, 50, 'panel_RL', needs=' '.join(FOUR_DOORS)); kind('rack_u', 'U1500 steering rack', 'rack', 11, 210)
@@ -275,7 +274,7 @@ def stock(**over):
     return out
 def turbo_on(fitted): return bool(__import__('re').fullmatch(r'manifold_..t(_s)?', fitted.get('manifold') or ''))
 FWD = ('transfer', 'shaft_front', 'diff_front', 'cv_L', 'cv_R')
-def config(n, fitted): return '+'.join(['f%d' % n]+(['turbo'] if turbo_on(fitted) else [])+['4wd']*all(fitted.get(s) for s in FWD)+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{k}' for s, k in fitted.items() if s[:6] == 'wheel_' and k != 'wheel'}))      # which corner has which wheel
+def config(n, fitted): return '+'.join(['f%d' % n]+(['turbo'] if turbo_on(fitted) else [])+['4wd']*all(fitted.get(s) for s in FWD)+sorted(set(fitted) | set(fitted.values()) | {f'{s}.{q}' for s, k in fitted.items() if s[:6] == 'wheel_' for q in (k, WHL.WHEELS[k][1])}))      # which corner has which wheel, and which tire is on that
 WIDE = dict(flare_FL='flare_front', flare_FR='flare_front', flare_RL='flare_rear', flare_RR='flare_rear')
 # ready-made trucks for the vehicle list and for traffic: name, frame, changes from stock
 PRESETS = [('Standard', 1, {}), ('Short_bed', 0, dict(bed='bed_short')), ('Extended_cab', 2, dict(cab='cab_ext', engine='engine_v6')), ('Crew_cab_short_bed', 2, dict(cab='cab_crew', bed='bed_short', engine='engine_v8')),

@@ -16,7 +16,10 @@ PICKUP = ('short', 'long', 'xlong'); STEPSIDE = ('step_short', 'step_long', 'ste
 LIFTS = {'lift_2': .0508, 'lift_4': .1016, 'lift_6': .1524}      # the axles hang this much lower; frame and body keep their coordinates, the road is further down
 LIFT = [('!lift', 0., '')]+[(k, v, '_l'+k[-1]) for k, v in LIFTS.items()]      # condition in the truck file, drop, ending of the mesh names
 Y_HUB = .725                                 # inner face of every wheel; wider ones grow outwards
-WHEELS = {'wheel': (.39, .24), 'wheel_wide': (.39, .318), 'wheel_33': (.419, .25), 'wheel_35': (.4445, .318)}      # tyre radius, width
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import wheels as WHL                         # all rims and tires, for both vehicles
+WHEELS = {w: (WHL.radius(w), WHL.width(w)) for w in ('wheel', 'wheel_wide', 'wheel_33', 'wheel_35')}      # tyre radius, width: the first four, modelled in model_body.py
 XD = .71                                     # firewall
 def XR(n): return 3.94 + STEP*n              # tail of the bed
 def AX(n): return XR(n) - 1.08               # rear axle

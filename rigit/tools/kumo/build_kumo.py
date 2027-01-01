@@ -8,8 +8,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path
 import build_truck as bt
 from build_truck import Section, G, SIDE, lamp
 from catalogue_kumo import stock, config, PRESETS; import catalogue_kumo as KU; T_ = bt.T_
+import wheels as WHL
 bt.SEC.clear(); SEC = bt.SEC; section = bt.section; OUT = bt.OUT; PFX = 'pickup_k_'; T_ = bt.T_
-G.update(chord=(4.0e6, 700, 1.4e5, 2.0e6), frame=(1.7e6, 450, 9.0e4, 1.4e6), mount=(7.0e5, 280, 7.0e4, 1.0e6), body=(8.0e5, 280, 5.0e4, 8.0e5), panel=(3.0e5, 90, 1.8e4, 4.0e5), susp=(3.2e6, 600, 1.0e6, 4.0e6), hub=(4.6e6, 700, 1.2e6, 5.0e6), light=(5.0e5, 150, 3.5e4, 6.0e5), wheel=(T_("KRIM", 4.0e5), 26, 1.2e6, 3.5e6))
+G.update(chord=(4.0e6, 700, 1.4e5, 2.0e6), frame=(1.7e6, 450, 9.0e4, 1.4e6), mount=(7.0e5, 280, 7.0e4, 1.0e6), body=(8.0e5, 280, 5.0e4, 8.0e5), panel=(3.0e5, 90, 1.8e4, 4.0e5), susp=(T_('KSK', 3.2e6), T_('KSD', 600), 1.0e6, 4.0e6), hub=(T_('KHK', 4.6e6), T_('KHD', 700), 1.2e6, 5.0e6), light=(5.0e5, 150, 3.5e4, 6.0e5), wheel=(T_("KRIM", 4.0e5), 26, 1.2e6, 3.5e6))
 WB, R, TRACK, TW = 2.67, .317, .755, .205                  # wheelbase, tyre radius, half the track, tyre width
 IN_, OUT_ = TRACK-TW/2, TRACK+TW/2
 BODY = dict(sedan=dict(kg=330, tail=3.79, roof=(1.02,2.36), four=1), coupe=dict(kg=310, tail=3.60, roof=(1.02,2.12), four=0), wagon=dict(kg=365, tail=3.79, roof=(1.02,3.40), four=1), ute=dict(kg=300, tail=3.79, roof=(1.02,1.86), four=0))
@@ -62,8 +63,10 @@ section('subframe').body('subframe', UNDER); s.body('subframe_rear', BACK+['ax_D
 def travel(a, b, up, down): d = math.dist(a, b); return f'{up/d:.3f}, {down/d:.3f}'
 def tyre(slot, side, inner, outer, arm, driven, grip):
     t = section(slot); a, b, lr = (outer, inner, 'r') if side == 'R' else (inner, outer, 'l')
-    for k, mesh in (('wheel_k','rim'),('wheel_ka','rim_alloy'),('wheel_kt','rim_ten'),('wheel_ks','rim_steel')):
-        for cond, on in (((f'{slot}.{k}', driven),) if driven is not None else ((f'{slot}.{k}&!awd', 0), (f'{slot}.{k}&awd', 1))): q = section(cond); q.grip = grip; q.line('wheels', f'{R}, 0.190, {TW}, {bt.RAYS}, {a}, {b}, 9999, 1, {on}, {arm}, {T_("KWM", 22.) if k == "wheel_k" else T_("KWM", 22.)-2}, {T_("KWK", 150000)}, {T_("KWD", 55)}, {lr}, {PFX}{mesh}.mesh, pickup_tire')
+    for k, (rim, tr) in WHL.WHEELS.items():
+        if WHL.RIMS[rim][0] != 'k': continue
+        T = WHL.TIRES[tr]
+        for cond, on in (((f'{slot}.{k}', driven),) if driven is not None else ((f'{slot}.{k}&!awd', 0), (f'{slot}.{k}&awd', 1))): q = section(cond); q.grip = round(grip*T[8], 3); q.line('wheels', f'{T[3]}, {WHL.inner(rim):.4f}, {T[4]}, {bt.RAYS}, {a}, {b}, 9999, 1, {on}, {arm}, {T_("KWM", 22.)+min(0, WHL.kg(k)-18):g}, {T_("KWK", 150000)}, {T_("KWD", 150)}, {lr}, pickup_{WHL.mesh(rim)}.mesh, pickup_tire')
 LOCK, BIN = T_('KLOCK', .23), {}
 for sd, g in SIDE:
     s = section(f'hub_{sd}'); H = {}

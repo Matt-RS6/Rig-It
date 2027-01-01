@@ -5,7 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); src = open(os.path.join(HERE,
 src = src.replace("            else: m = mat(mn, itmat", "            elif 'kface' in mn or '_lit_' in mn: m = mat('clay', (.47,.47,.47), .8) if clay else mat('dark_face', (.008,.008,.010), .35) if 'kface' in mn else mat('lit_face', (.75,.75,.72), .6)\n            elif mn.endswith('kpal'): cc_ = kpal[int(v*8)*32+16, int(u*8)*32+16]; m = mat('clay', (.47,.47,.47), .8) if clay else mat('k%d_%d' % (int(u*8), int(v*8)), lin(cc_), .7)\n            elif mn.endswith('klens'): m = mat('clay2', (.16,.16,.16), .8) if clay else mat('glass', (.05,.08,.10), .1, 0, .55)\n            else: m = mat(mn, itmat")
 exec(compile(src, 'shop_art.py', 'exec')); kpal = cv2.imread(os.path.join(PK, 'pickup_kpal.png'))[..., ::-1]
 sys.path.insert(0, os.path.join(HERE, '..', 'kumo')); import catalogue_kumo as KU
-CW, CH, COLS = 290, 193, 7; ids = [k['id'] for k in KU.KINDS if not k['id'].startswith('cab_')]+['tire_k', 'tire_ka']; rows = math.ceil(len(ids)/COLS); SHEET = math.ceil(rows*CH/128)*128
+CW, CH, COLS = 290, 193, 7; import wheels as WHL; ids = [k['id'] for k in KU.KINDS if not k['id'].startswith('cab_') and (k['id'] not in WHL.WHEELS or WHL.native(k['id']))]+[w for w in WHL.WHEELS if WHL.native(w) and w in ('wheel_w', 'wheel_a', 'wheel_b', 'wheel_s')]+[t for t in WHL.TIRES if t not in ('tire', 'tire_wide', 'tire_33', 'tire_35')]+['hubcap_15', 'hubcap_14']; rows = math.ceil(len(ids)/COLS); SHEET = math.ceil(rows*CH/128)*128
 if 'layers' not in sys.argv:
     ground = bpy.data.meshes.new('g'); ground.from_pydata([(-50,-50,0),(50,-50,0),(50,50,0),(-50,50,0)], [], [(0,1,2,3)]); g = bpy.data.objects.new('g', ground); g.is_shadow_catcher = True; S.collection.objects.link(g); A = np.zeros((SHEET, 2048, 4), np.uint8)
     for i, k in enumerate(ids):
@@ -15,7 +15,7 @@ if 'layers' not in sys.argv:
         if k.startswith('k_swheel'): d = (.3, -.5, 1.4)
         if k.startswith('k_panel'): d = (-.5, 1.4, .5)
         if k.startswith(('k_door_FR', 'k_door_RR', 'k_fender_R', 'k_mirror_R')): d = (-.8, 1.35, .7)
-        if k.startswith('wheel'): d = (1.1, -1.0, .75)
+        if k.startswith(('wheel', 'hubcap')): d = (1.1, -1.0, .75)
         if k.startswith('k_exhaust'): d = (-.55, -1.25, .9) if k == 'k_exhaust' else (.95, -1.15, .75)                  # from the end with the tips
         if k.startswith('k_sway'): d = (-1.35, .55, 1.0)
         im, _, _ = shoot([o], d, (CW, CH), .07); A[(i//COLS)*CH:(i//COLS)*CH+CH, (i%COLS)*CW:(i%COLS)*CW+CW] = lift(im); clear([o]); print(k, flush=True)
@@ -23,7 +23,7 @@ if 'layers' not in sys.argv:
 PPM = 150; key.rotation_euler = [math.radians(v) for v in (52, 0, -24)]
 names = {f'{b}_{p}': [f'{b}_{p}'] for b in KU.BODIES for p in ('shell', 'door_FL', 'trunk')}; names.update({f'{b}_door_RL': [f'{b}_door_RL'] for b in ('sedan', 'wagon')})
 names.update({n: [n] for n in ('hood', 'nose', 'fender_L', 'bumper_front', 'bumper_rear', 'bumper_rear_sport', 'mirror_L', 'radiator', 'battery', 'starter', 'exhaust', 'sway_f', 'sway_r', 'fuel_tank', 'trans_a4', 'trans_m5', 'trans_m6', 'rack', 'cv_L', 'brake_FL', 'brake_RL', *[f'{p}_{e}' for p in ('engine', 'head', 'intake', 'manifold') for e in KU.ENGINES])})
-names.update(hub=['arm_L', 'knuckle_L'], coil=['strut_L'], rhub=['links_L', 'rhub_L'], rstrut=['rstrut_L'], seat=['seat_FL_cloth'], seat_rear=['seat_rear_cloth'], dash=['dash_cloth'], console=['console_cloth'], steering_column=['column_cloth'], subframe=['subframe', 'subframe_rear'], wheel_k=None, wheel_ka=None)
+names.update(hub=['arm_L', 'knuckle_L'], coil=['strut_L'], rhub=['links_L', 'rhub_L'], rstrut=['rstrut_L'], seat=['seat_FL_cloth'], seat_rear=['seat_rear_cloth'], dash=['dash_cloth'], console=['console_cloth'], steering_column=['column_cloth'], subframe=['subframe', 'subframe_rear'], **{w: None for w in WHL.WHEELS if WHL.native(w) and w[:7] == 'wheel_k'})
 tiles = []
 for n, ms in names.items():
     if ms is None: os_ = [load(os.path.join(IT, f'rigit_item_{n}.mesh'), True)]; os_[0].rotation_euler[2] = math.pi/2; bpy.context.view_layer.update()

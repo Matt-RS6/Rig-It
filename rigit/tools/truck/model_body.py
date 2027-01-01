@@ -59,6 +59,11 @@ def wheels():
         for part in ('rim'+kind[5:], kind): s = Soup(); s.v = [V(p) for p in v]; s.f = list(f); s.m = list(m); s.to(part, smooth=True)
         e = w/2; v, f = lathe([(-h,.22),(-e,.28),(-e+.008,r-.035),(-e+.035,r),(e-.035,r),(e-.008,r-.035),(e,.28),(h,.22)], 1); s = Soup(); s.add(v, f, RB); s.to(kind, smooth=True)
 
+def rims():
+    """The other ones, see ../wheels.py"""
+    for r in WHL.RIMS:
+        if WHL.RIMS[r][0] == 'u' and 'wheel'+r[3:] not in WHEELS: s = Soup(); WHL.draw(r, s, V, dict(WH=WH, CH=CH, AL=AL, BK=BK, FR=FR, ST=ST, SH=AL)); s.to(r, smooth=True)
+
 # ---------------------------------------------------------------- wide fenders: a flare around each arch, covers the widest wheel
 WIDE = 1.085
 def ring(r):
@@ -204,7 +209,7 @@ def van_doors():
         s.box((-.004,sd*.0,z[0]), (.003,sd*.005,z[3]), BK); s.to(p)
 
 def build():
-    lifts(); wheels(); flares()
+    lifts(); wheels(); rims(); flares()
     for n in STEPSIDE: stepbed('bed_'+n, BL(BEDS[n]))
     steptailgate()
     for v, n in VANS.items(): van(v, n)

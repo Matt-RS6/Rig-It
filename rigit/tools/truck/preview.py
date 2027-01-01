@@ -124,3 +124,7 @@ if what in ('gear', 'gearb'):                          # what gear.py makes, on 
     truck(1,'single','long',C,no); [put(p,C,1) for p in ('bumper_front_bar','bumper_rear_tube','camper_long','exhaust_x_1')]; truck(2,'crew','short',(0,10.8,0),no); [put(p,(0,10.8,0),2) for p in ('bumper_front','bumper_rear_step','rack_ladder_short','steps_tube_crew','exhaust_d_2')]
     if what == 'gear': shot(out, (-8.5,-6.8,4.4), (2.2,5.0,.6), 42, size=(1500,900))
     else: shot(out, (13.8,-6.2,3.6), (2.6,5.0,.6), 42, size=(1500,900))
+if what == 'holes':                                    # holes <cab> <view,view..>: hood and doors open, what you can see through glows pink
+    n, c = dict(single=(1,'single'), ext=(2,'ext'), crew=(3,'crew'), suv2=(0,'suv2'), suv4=(2,'suv4'), suvx=(3,'suvx'))[sys.argv[3]]; truck(n, c, 'long' if c in ('single','ext','crew') else None, skip=('hood','door_FL','door_FR','door_RL','door_RR','seat')); put('hood', turn=52, axis='Y', about=(.55,0,1.15)); S.objects['g'].hide_render = True
+    bg.inputs[0].default_value = (1,0,.7,1); bg.inputs[1].default_value = 1.; S.cycles.samples = 6; S.cycles.max_bounces = 1; E_ = dict(cowl=((-.75,-.6,1.75),(.55,0,1.05),34), cowl2=((-.3,1.3,1.6),(.6,.5,1.0),34), jambl=((1.5,-3.0,1.35),(1.0,-.6,.85),36), jambf=((1.6,-1.7,1.2),(.7,-.7,.85),30), jambr=((1.5,3.0,1.35),(1.0,.6,.85),36), in_=((1.7,0,1.35),(.6,0,.9),18), back=((5.4,-2.6,1.9),(2.6,0,.9),40), rear=((2.6,-3.2,1.4),(2.2,-.6,.85),36))
+    for v in sys.argv[4].split(','): p, t, f = E_[v]; shot(out.replace('.png', f'_{v}.png'), p, t, f, size=(900,560))

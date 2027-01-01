@@ -119,7 +119,7 @@ void lookOver(BeamClass@ t)
     {
         int w = S_WHEEL[i]; string c = WHICH[i];
         if (!r.has(w)) { string k = "wheel"; for (int j = 0; j < 4; j++) if (r.has(S_WHEEL[j])) k = r.kind[S_WHEEL[j]]; addFix("New wheel, " + c, 2, i, bookHours("wheel"), kindCost(k)); continue; }
-        if (isWheel(r.kind[w]) && r.cond[w] < 0.35f) addFix("New tire, " + c, 1, w, 0.5f, kindCost("tire" + sizeOf(r.kind[w])));
+        if (isWheel(r.kind[w]) && r.cond[w] < 0.35f) addFix("New tire, " + c, 1, w, 0.5f, kindCost(tireOf(r.kind[w])));
         else if (isWheel(r.kind[w]) && (holed(r.psi[i]) || psiOf(r.psi[i]) < 27.f)) addFix((holed(r.psi[i]) ? "Patch and air, " : "Air, ") + c, 3, i, holed(r.psi[i]) ? 0.3f : 0.1f, holed(r.psi[i]) ? 4.f : 0.f);
     }
     for (uint i = 0; i < NS; i++)

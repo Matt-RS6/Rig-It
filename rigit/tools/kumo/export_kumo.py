@@ -57,7 +57,7 @@ def main(body_name):
     if body_name == 'sedan':
         for p, (q, m) in looks.REMAP.items(): out(p, P[q], remap=m)
     P.clear(); looks.build()
-    for p, obs in P.items(): out(p, obs, rim if p.startswith('rim') else None)
+    for p, obs in P.items(): out(p, obs, rim if p.startswith(('rim', 'hubcap')) else None)
     P.clear(); extras.build()
     for p, obs in P.items(): out(p, obs)
     P.clear()

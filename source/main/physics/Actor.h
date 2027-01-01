@@ -337,6 +337,7 @@ public:
     /// Rig It: the bars that tie left and right together, front and back. N per metre one side is further down than the other, 0 = none. For whatever has the Kumo's struts
     void              setSway(float front, float rear) { m_bars[0].k = front; m_bars[1].k = rear; }
     struct RigItBar { float k = 0.f; int hub[2] = {-1, -1}, body[2] = {-1, -1}; bool on = false; } m_bars[2];
+    void              rigitBushings();                    //!< every step: what the rubber in the joints swallows
     void              rigitBars();                        //!< once a frame: where they are bolted on
     static const int  RIGIT_PROPS = 8; RigItProp m_props[8];
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
