@@ -1,7 +1,10 @@
 ## 0.6.8 (hotfix)
 
+### Fixed
+- **The Kumo goes straight above 50 mph.** It used to waver left and right, and every correction made the next swing bigger. At speed the steering wheel goes over more gently now, and the driver catches a swing by himself. Holding the key still takes corners as hard as before. Better on the U1500, too
+
 ### Changed
-- **The Kumo's starter is a lot quieter and sounds like a motor, not like a robot.** It growls and chugs with every compression, and the whine is gone. All gasoline engines, the V6s most of all
+- **The Kumo's starters are a lot quieter and sound like a motor, not like a robot.** The V6s whirr and sink with every compression, the four-cylinder growls. Cranking is about as loud as the engine idling now
 
 ## 0.6.7 (hotfix)
 
