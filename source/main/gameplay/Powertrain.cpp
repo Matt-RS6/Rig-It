@@ -108,7 +108,7 @@ void Powertrain::Step(const PowertrainInput& in, float dt)
     const float chill = ramp(t_block, 50.f, 0.f);
     if (spec.diesel) glow = in.contact && !running && chill > 0.f ? std::min(1.f, glow + dt / (1.5f + 5.f * chill)) : std::max(0.f, glow - dt / 15.f);
     m_glowing = spec.diesel && in.contact && !running && chill > 0.f && glow < 0.98f;
-    const float crank = spec.diesel ? 0.65f + chill * (0.7f + 4.5f * (1.f - glow)) + 1.0f * (1.f - engine_health) : 0.55f + 0.6f * cold + 0.8f * (1.f - engine_health);
+    const float crank = spec.diesel ? 0.65f + chill * (0.7f + 4.5f * (1.f - glow)) + 1.0f * (1.f - engine_health) : (spec.variator ? 0.5f : 1.f) * (0.55f + 0.6f * cold) + 0.8f * (1.f - engine_health); // a small single is there at once
     if (running && ((now < spec.stall_rpm && m_grace < 0.f) || now < 60.f || !in.contact || !in.may_run))
     {
         running = false;

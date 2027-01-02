@@ -58,7 +58,7 @@ bool hidden = false;          // player closed the window; comes back at the nex
 float scanTimer = 0.f;
 
 // Rig It: parts, crates and lifts are "trucks" to the engine too; only real vehicles can be towed
-bool canTow(BeamClass@ t) { return t.getTruckFileName().findFirst(".load") < 0 && t.getTruckFileName().findFirst("rigit_lift") < 0 && t.getTruckFileName().findFirst("rigit_haul_") < 0; }
+bool canTow(BeamClass@ t) { return t.getTruckFileName().findFirst(".load") < 0 && t.getTruckFileName().findFirst("rigit_lift") < 0 && t.getTruckFileName().findFirst("rigit_haul_") < 0 && t.getTruckFileName().findFirst("rigit_bike_") < 0; }
 bool story = false, gDown = false;
 
 void main()
@@ -94,7 +94,7 @@ void frameStep(float dt)
 bool isTruckNear()
 {
     BeamClass@ me = game.getCurrentTruck();
-    if (@me == null || me.getHookedActor(-6) >= 0 || me.getHookedActor(-7) >= 0) return false;      // tow bar or fifth wheel already has something
+    if (@me == null || me.isBike() || me.getHookedActor(-6) >= 0 || me.getHookedActor(-7) >= 0) return false;      // tow bar or fifth wheel already has something
     array<BeamClass@>@ all = game.getAllTrucks();
     for (uint i = 0; i < all.length(); i++)
     {
