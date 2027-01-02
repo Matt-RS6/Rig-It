@@ -1,11 +1,12 @@
-## 0.7: Vehicle Expansion Pt. 2
+## 0.7 - Vehicle Expansion Pt. 2
 
 ### Added
 - **The Morizaki Skeeter, a 50cc scooter.** The Kumo showrooms sell it, next to the cars. About 35 mph as it leaves the store
   - **Everything comes off and goes back on:** fairings, seat, wheels, variator, belt, cylinder, piston, carburetor, exhaust, handlebars and more, with the wrench and a card that tells you what's in the way. A work stand holds it up
   - **Upgrades:** 70cc top end, race head, bigger carburetor, sport pipe, lighter rollers, street tires, other handlebars
   - It burns two-stroke oil, kicks over with the lever when the battery is no help, and it leans. Hit something and you come off
-- **Wheel chocks, a loading ramp and tie-downs.** Push the scooter up the ramp onto a trailer or a truck bed, set it in a chock and strap it. Without straps it goes over when you brake hard
+  - **In co-op** everybody sees it, and friends can ride it, work on it, haul it and buy their own
+- **Wheel chocks, a loading ramp and tie-downs.** Push the scooter up the ramp onto the flatbed or into the box trailer, set it in a chock and strap it. Without straps it goes over when you brake hard
 - **Serpentine belts.** You see them run with the hood open. They age, squeal when they're old and snap one day: then there's no water pump, no alternator and heavy steering. One belt fits every engine, a heavy duty one lasts three times as long
 - **"Calmer steering at speed"** in Settings, Mouse and keys: how gently the keys steer when you're fast
 - **Trailers you can own:** a 16 ft flatbed, a closed 7 x 14 ft box trailer and an 18 ft car hauler. The salesman in every Solide showroom sells them, in the color you pick, and buys yours back. They go on the hitch ball every vehicle already has

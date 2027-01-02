@@ -10,7 +10,7 @@ material bike_hidden
 			alpha_rejection greater 254
 			texture_unit
 			{
-				texture pickup_clear.png
+				texture bike_clear.png
 			}
 		}
 	}
