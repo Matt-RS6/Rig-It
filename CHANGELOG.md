@@ -24,6 +24,7 @@
 - **The V6 turbo kits are twin turbo:** one turbo for each bank, and the boost comes earlier
 - A Kumo with its stock exhaust is a good deal quieter
 - **The Kumo turns harder above 50 mph.** Holding the key takes real corners, a tap still only changes the lane
+- **The driving view from outside follows the mouse,** like the one from the seat. No button to hold anymore, and the wheel goes closer and away
 - Dropping the Kumo's subframe: what isn't there doesn't have to be undone. Struts out means no strut bolts, the same goes for rack, radiator and engine
 
 ### Fixed

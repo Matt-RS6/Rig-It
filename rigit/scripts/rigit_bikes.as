@@ -60,7 +60,7 @@ void bikeApply(Bike@ b, BeamClass@ t)
     for (int w = 0; w < t.getWheelCount(); w++) { string s = flat(t.getWheelCentre(w), nodeAt(t, "fw_L")) < flat(t.getWheelCentre(w), nodeAt(t, "rw_L")) ? "wheel_F" : "wheel_R"; t.setWheelCondition(w, 0.55f + 0.45f * b.condOf(s), 1.f); }
     float firm = bikeNum(b.on("shock"), "firm", 1.f) * (b.on("shock") == "" ? 0.35f : 0.7f + 0.3f * b.condOf("shock")), damp = b.on("shock") == "" ? 0.1f : bikeNum(b.on("shock"), "firm", 1.f) * (0.25f + 0.75f * b.condOf("shock")); t.setSpringCondition("rw_L", "sh_L", firm, damp); t.setSpringCondition("rw_R", "sh_R", firm, damp);
     t.setBikeTires(0.52f * min(bikeNum(b.on("wheel_F"), "grip", 1.f), bikeNum(b.on("wheel_R"), "grip", 1.f)));
-    EngineClass@ e = t.getEngine(); if (@e == null) return; string no = bikeProblem(b); t.setStartBlocked(no != "" || !bikeElectric(b)); if (no != "" && e.isRunning()) e.switchOff();
+    EngineClass@ e = t.getEngine(); if (@e == null) return; if (abs(e.getFuelCapacity() - BIKE_TANK[b.kind]) > 0.01f) { float had = min(e.getFuel(), BIKE_TANK[b.kind]); e.setFuelCapacity(BIKE_TANK[b.kind]); e.setFuel(had); } string no = bikeProblem(b); t.setStartBlocked(no != ""); e.setStarterOff(!bikeElectric(b)); if (no != "" && e.isRunning()) e.switchOff();
     // the top end, the lungs and the pipe together. Whatever lets the least through holds all of it back
     float want = b.num_("gain", 1.f), low = b.num_("low", 1.f), rpm = b.num_("rpm", 0.f, true), pipe = b.on("exhaust") == "" ? 0.72f : 1.f, top = min(want, b.flow()), rings = 0.55f + 0.45f * min(1.f, b.condOf("piston") * 1.35f);
     if (b.on("carb") == "sk_carb21" && want < 1.5f) low *= 0.9f; if (b.on("exhaust") == "") rpm -= 900.f; e.setTune(low * rings * pipe, top * rings * pipe, rpm, 1.f);

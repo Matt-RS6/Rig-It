@@ -108,6 +108,7 @@ public:
     void           setStartBlocked(bool v) { m_start_blocked = v; if (v && m_engine_is_running) this->stopEngine(); } //!< Rig It: no key, dead battery...
     void           switchOff();                            //!< Rig It: engine off and silent, key still in; the pedal starts it again
     void           takeOver(Engine& old);                  //!< Rig It: same engine, rebuilt vehicle
+    void           setStarterOff(bool v) { m_no_starter = v; }    //!< Rig It: no electric starter that works, but a kick lever does it
     bool           isStartBlocked() const { return m_start_blocked; }
     bool           m_script_starter = false;
     void           setFuel(float litres);
@@ -286,7 +287,7 @@ private:
     bool           m_engine_has_turbo;      //!< Engine attribute
     int            m_engine_turbo_mode;     //!< Engine attribute
     bool           m_engine_is_running;     //!< Engine state
-    bool           m_start_blocked = false; //!< Rig It
+    bool           m_start_blocked = false, m_no_starter = false; //!< Rig It
     bool           m_key_pressed = false;   //!< Rig It
     bool           m_blow_ready = false;     //!< Rig It: boost in the pipes, waiting for the foot to come off
     float          m_fuel_capacity = 60.f;  //!< Rig It: tank size, litres

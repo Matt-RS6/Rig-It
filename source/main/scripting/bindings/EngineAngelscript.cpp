@@ -132,6 +132,7 @@ void RoR::RegisterEngine(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("EngineClass", "float getFuelRate()", asMETHOD(Engine, getFuelRate), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "void setFuel(float)", asMETHOD(Engine, setFuel), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addFuel(float)", asMETHOD(Engine, addFuel), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "void setStarterOff(bool)", asMETHOD(Engine, setStarterOff), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "void setFuelCapacity(float)", asMETHOD(Engine, setFuelCapacity), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "bool hasContact()", asMETHOD(Engine, hasContact), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getCurEngineTorque()", asMETHOD(Engine, getCurEngineTorque), asCALL_THISCALL); ROR_ASSERT(r >= 0);
