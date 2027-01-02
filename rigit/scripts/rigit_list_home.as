@@ -21,6 +21,13 @@
 #include "rigit_radio.as"     // the window of the car radio
 #include "rigit_hubcap.as"    // covers on steel rims
 #include "rigit_roofbox.as"   // things in the box on the roof
+#include "rigit_trailer_data.as"
+#include "rigit_trailers.as"  // trailers behind the hitch ball
+#include "rigit_trailer_load.as"
+#include "rigit_trailer_car.as"
+#include "rigit_trailer_shop.as"
+#include "rigit_trailer_coop.as"
+#include "rigit_trailer_doors.as"
 
 #include "rigit_bike_data.as"
 #include "rigit_bikes.as"     // two wheels
@@ -40,4 +47,5 @@ void listHome()
     plug(Shops());
     plug(YardHoist());
     plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver()); plug(RadioWindow()); plug(HubCaps()); plug(RoofBox()); plug(Bikes());
+    plug(Trailers());
 }

@@ -26,6 +26,7 @@ string itemTitle(string kind)
     if (isWheel(kind)) { string t = kindTitle(kind); return kumoWheel(kind) ? t : lower(t.substr(0, 1)) + t.substr(1); } if (HC_ITEM.find(kind) >= 0) return "hub cap, " + HC_NAME[HC_ITEM.find(kind)].substr(9);
     if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) { int i = rimNo(kind); return i < 0 ? "rim" : lower(RM_NAME[i]) + ", " + RM_SIZE[i]; } if (kind == "compressor") return "air compressor"; if (kind == "drain_pan") return "drain pan";
     if (bikeThing(kind)) { string t = bikeThingName(kind); return lower(t.substr(0, 1)) + t.substr(1); } if (kind == "gascan") return "gas can";
+    if (kind == HAUL_WHEEL) return "trailer wheel";
     if (kind == "oil") return "jug of oil";
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
@@ -291,6 +292,7 @@ void offerItems()
         if (dist > REACH) continue; float hit = hitItem(things[i]); if (hit < 0.f) continue; dist = ord(hit);                 // only what the dot is on, and of those the nearest
         if (dist < bd) { bd = dist; @best = things[i]; }
     }
+    if (@best != null && haulTied(best)) @best = null;                                                                       // strapped on a trailer: rigit_trailer_load.as
     if (@best != null && isTied(best)) { offer("unstrap", "Take the straps off the load", bd, 0.7f); @best = null; }
     offerTies(t);
     if (@best != null)
@@ -299,6 +301,7 @@ void offerItems()
         if (isWheel(it.kind) || it.kind == "pads" || kindOf(it.kind) >= 0) extra = " (" + pct(it.cond) + ")";
         if (isWheel(it.kind) || isTire(it.kind)) { string l = isWheel(it.kind) ? lower(airLook(it.fuel)) : ""; extra = " (" + pct(it.cond) + " tread" + (l == "" ? "" : ", " + l) + (holed(it.fuel) ? ", has a hole" : "") + ")"; }
         if (it.kind == "oil" || it.kind == "coolant" || it.kind == "atf") extra = " (" + qt(it.cond * JUG) + ")";
+        if (it.kind == HAUL_WHEEL) extra = " (" + pct(it.cond) + " tread)";
         if (it.kind == "gascan") extra = " (" + gal(it.cond * 20.f) + ")";
         if (tool == T_WRENCH && isEngine(it.kind)) sideHint = "Put it on an engine stand to work on it";
         offer("pick:" + best.getId(), (isRolled(it.kind) ? "Take the " : heavyKind(it.kind) ? (story && !hoistAbove(best.getPosition()) ? heavyOffer(best) : "Hoist up the ") : "Pick up the ") + itemTitle(it.kind) + extra, bd);

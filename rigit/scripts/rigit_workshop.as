@@ -52,7 +52,7 @@ vector3 onTheFloor(BeamClass@ t, vector3 axle) { PostLift@ l = postLiftAt(t.getV
 const array<string> THIRDS = {"front", "middle", "back"};
 class Lead { array<Ogre::SceneNode@> n; vector3 a, b; int lamp = -1, item = -1, from = -1; }
 /// Called at the end of defineItems(): they have to be known before the save is read
-void workItems() { bikeItems(); for (uint i = 0; i < WORK_ID.length(); i++) game.defineItem(WORK_ID[i], WORK_MESH[i], WORK_SIZE[i], 0, WORK_KG[i]); }
+void workItems() { bikeItems(); haulItems(); for (uint i = 0; i < WORK_ID.length(); i++) game.defineItem(WORK_ID[i], WORK_MESH[i], WORK_SIZE[i], 0, WORK_KG[i]); }
 class Workshop : Feature
 {
     array<Lead@> leads; Lead@ mine = null; array<int> lamps; int endOf = -1; float tick = 0.f, tShare = 0.f; string told = "", given = ";"; dictionary glow; bool wasE = false;

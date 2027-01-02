@@ -696,6 +696,7 @@ void GameScript::coopSend(std::string const& t) { Coop& c = *App::GetCoop(); c.S
 std::string GameScript::coopNext() { Coop& c = *App::GetCoop(); std::string t; c.TakeText(t); return t; }
 std::string GameScript::coopWantsSave() { Coop& c = *App::GetCoop(); return c.WantsSave(); }
 void GameScript::coopSendSave(std::string const& s) { Coop& c = *App::GetCoop(); c.SendSave(s); }
+void GameScript::coopTow(int k, int truck, int ball, int nose, int load) { App::GetCoop()->Tow(k, truck, ball, nose, load); }
 void GameScript::coopShare(int k, int a) { Coop& c = *App::GetCoop(); c.Share(k, a); }
 bool GameScript::coopIsMine(int k) { Coop& c = *App::GetCoop(); return c.IsMine(k); }
 void GameScript::coopClaim(int k) { Coop& c = *App::GetCoop(); c.Claim(k); }

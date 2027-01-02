@@ -75,6 +75,7 @@ public:
     void        SetLook(int id, std::string const& look) { m_bodies[id].look = look; }
     void        SetTool(int id, std::string const& mesh) { m_bodies[id].tool = mesh; }        //!< What he has in his hand
     void        Share(int key, int actor);                              //!< a vehicle all of you have
+    void Tow(int key, int truck, int ball, int nose, int load);              //!< a trailer hangs on that truck (0: on none), node on node. load: the vehicle that stands on it
     bool        IsMine(int key) const;                                  //!< this side works out how that vehicle moves
     void        Claim(int key);                                         //!< from now on this side does
     int         KeyOf(int actor) const;                                 //!< 0: not a shared one
@@ -107,6 +108,7 @@ private:
     void        TakePicture(int key, Shared& s, Actor& a);
     void        HangUp(int key, Shared& s);
     void        ShowTruck(int key, Shared& s, Actor& a);
+    void HangOn(Shared& s, Actor& a, float dt);
     GfxActor*   Bench(int key) const;
     Ogre::Vector3 RiderEye(Actor& a, bool now, Ogre::Vector3& seat, Ogre::Quaternion& turn) const;
     void        OpenRouter();

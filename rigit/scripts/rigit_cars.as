@@ -9,7 +9,7 @@ dictionary friendCar;                         // a player's number -> the key of
 
 Ride@ rideOf(int key) { for (uint i = 0; i < fleet.length(); i++) if (fleet[i].key == key) return fleet[i]; return null; }
 Rig@ rigOfKey(int key) { if (key == rigKey) return rig; Ride@ q = rideOf(key); return @q == null ? null : q.r; }
-BeamClass@ carOf(int key) { Rig@ r = rigOfKey(key); return @r == null || r.id < 0 ? null : actorById(r.id); }
+BeamClass@ carOf(int key) { Rig@ r = rigOfKey(key); if (@r == null) { Haul@ h = haulOfKey(key); return @h == null ? null : h.it(); } return r.id < 0 ? null : actorById(r.id); }      // or a trailer, by its number
 int keyOf(Rig@ r) { if (r is rig) return rigKey; for (uint i = 0; i < fleet.length(); i++) if (fleet[i].r is r) return fleet[i].key; return 0; }
 int newKey() { int k = 3 + game.coopMe() % 60 * 1000; while (k == rigKey || @rideOf(k) != null) k++; return k; }
 string propsOf(int key) { if (key == rigKey) return propsText(rig); Ride@ q = rideOf(key); return @q == null ? "-" : q.id >= 0 ? propsText(q.r) : q.props == "" ? "-" : q.props; }
@@ -28,13 +28,14 @@ string ownerOf(string whose) { if (whose == "") return coopGuest ? game.coopName
 /// A place on a vehicle, also when it isn't in the world here
 bool carPlace(int key, vector3 l, vector3 &out p, quaternion &out q)
 {
-    BeamClass@ t = carOf(key); if (@t != null) { p = fromTruck(t, l); q = truckTurn(t); return true; } Ride@ d = rideOf(key); if (@d == null) return false;
+    BeamClass@ t = carOf(key); if (@t != null) { p = fromTruck(t, l); q = truckTurn(t); return true; } Ride@ d = rideOf(key); Haul@ h = @d == null ? haulOfKey(key) : null; if (@h != null) { p = h.at + yawV(h.yaw, l.x, l.z) + vector3(0, l.y, 0); q = yawQ(h.yaw); return true; } if (@d == null) return false;
     float a = d.yaw * 0.0174533f; vector3 x(cos(a), 0, -sin(a)), y(0, 1, 0), z = cross(x, y); p = d.at + y * (d.r.rideUp() + l.y) + x * l.x + z * l.z; q = quaternion(x, y, z); return true;
 }
 /// Which of them something lies in, and where. 0: in none
 int carAround(vector3 p, vector3 &out l)
 {
-    for (int i = -1; i < int(fleet.length()); i++) { Rig@ r = i < 0 ? rig : fleet[i].r; if (r.id < 0) continue; BeamClass@ t = actorById(r.id); if (@t == null || p.distance(t.getVehiclePosition()) > 6.f) continue; l = toTruck(t, p); if (abs(l.z) < 1.15f && l.y > 0.05f && l.y < 2.6f && l.x > -2.2f && l.x < 5.5f) return i < 0 ? rigKey : fleet[i].key; } return 0;
+    for (int i = -1; i < int(fleet.length()); i++) { Rig@ r = i < 0 ? rig : fleet[i].r; if (r.id < 0) continue; BeamClass@ t = actorById(r.id); if (@t == null || p.distance(t.getVehiclePosition()) > 6.f) continue; l = toTruck(t, p); if (abs(l.z) < 1.15f && l.y > 0.05f && l.y < 2.6f && l.x > -2.2f && l.x < 5.5f) return i < 0 ? rigKey : fleet[i].key; }
+    Haul@ h = haulUnder(p); if (@h != null) { l = toHaul(h.it(), p); return h.key; } return 0;
 }
 /// Where whoever drives it is. That is the truth about its place, also while it isn't in the world here
 bool driverAt(int key, vector3 &out p)

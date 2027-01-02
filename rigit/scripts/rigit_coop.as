@@ -27,6 +27,8 @@
 //   Z  ...               the night that you all sleep through together, see rigit_night.as
 //   M  key at yaw       his vehicle goes there with him: he begins in another town
 //   G  x z  w|m  name    where he is going, for whoever rides with him, see rigit_rider.as. -: nowhere
+//   h  key kind what=value ...   a trailer, everything about it: a new one, or the host's answer. i  key last what=value ...  what is different on one, last: from whoever moves it.
+//                           o  key  it is gone. e  key sum yaw place ...  the host's list of them, as q. E  key  a friend has it differently. See rigit_trailer_coop.as
 //   N  r w                  how often the host has spoken about r and w, for whoever just came in
 
 dictionary saveNo;                      // instance id -> its number in the save, filled by save() and load()
@@ -77,7 +79,7 @@ class CoOp : Feature
     /// The first time in somebody's game: next to him, or in a town of your own
     void menu(int n) override { closeMenu(); if (n < 1 || n > int(towns.length())) return; int k = towns[n - 1]; goDark(DEPOT_TOWN[k], "town " + k, 0.f); }
     void leave() override { under.resize(0); forget(); coopGuest = coopOn = false; }
-    void forget() { its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); noCreeper(-1); underLast = "-"; swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
+    void forget() { theHauls.forget(); its.resize(0); byUid.deleteAll(); byId.deleteAll(); started = friendIn = false; made = 0; cars.resize(0); friendCar.deleteAll(); noCreeper(-1); underLast = "-"; swings.resize(0); keyLast = 0; doorWaits.resize(0); modeWas.resize(0); carWas.resize(0); coopStations.resize(0); radioLast = listLast = ""; worldLast = selfLast = lookLast = jobLast = worldWaits = ""; worldNo_ = 0; worldThere = false; coopTitle = coopText = coopMark = ""; out_ = -1.f; hourWas = -1.f; }
 
     void frame(float dt) override
     {
@@ -141,6 +143,7 @@ class CoOp : Feature
             c.seen = true; game.coopShare(key, i < 0 ? truckId : q.id);
         }
         for (int i = int(cars.length()) - 1; i >= 0; i--) if (!cars[i].seen) { game.coopShare(cars[i].key, -1); if (tell) game.coopSend("v" + TB + cars[i].key); cars.removeAt(i); }
+        theHauls.frame(tell);
         if (tell && friendIn && keyLast != rigKey) { keyLast = rigKey; game.coopSend("k" + TB + rigKey); }
     }
     // ---- does everybody have the same ones?
@@ -164,7 +167,7 @@ class CoOp : Feature
             CoCar@ c = cars[i]; Rig@ r = rigOfKey(c.key); BeamClass@ t = carOf(c.key); if (@r != null && @t != null && stays("built" + c.key, t.getSectionConfig() != r.config())) { game.log("[RigIt|Coop] number " + c.key + " is built anew, it had other parts on than in its list"); refit(r); Ride@ q = rideOf(c.key); if (@q != null) q.id = r.id; game.coopShare(c.key, r.id); }
             if (coopGuest) continue; vector3 p; float yaw; s += TB + c.key + " " + sumOf(c); if (game.coopDriver(c.key) < 0 && !(@me != null && c.key == rigKey) && standsAt(c.key, p, yaw)) s += " " + num(yaw) + " " + spot(p);
         }
-        if (!coopGuest) game.coopSend(s);
+        if (!coopGuest) { game.coopSend(s); theHauls.list(); }
     }
     void listHear(array<string>@ f)
     {
@@ -250,6 +253,7 @@ class CoOp : Feature
         tClaim -= dt; if (tClaim > 0.f) return; bool e = inputs.isKeyDown(KC_E) || inputs.isKeyDown(KC_G) || liftGoing != 0, lifts = false;
         for (uint i = 0; i < cars.length(); i++)
         {
+            if (haulTied(cars[i].key)) continue;                               // it goes with the trailer it is tied down on
             int key = cars[i].key; BeamClass@ t = carOf(key); if (@t == null) continue; vector3 at = t.getVehiclePosition(); bool lifted = liftId >= 0 && flat(at, gLift) < 4.f; if (game.coopIsMine(key)) { lifts = lifts || lifted; continue; }
             if (game.coopDriver(key) >= 0 || game.coopRidesIn() == key) continue; float near = pos.distance(at), his = coopNearest(at); if ((@me == null && near < 5.f && (his > 9.f || (e && !lifted))) || (lifted && liftGoing != 0) || (his > 200.f && near < 200.f)) { tClaim = 0.8f; game.coopClaim(key); lifts = lifts || lifted; }
         }
@@ -432,6 +436,7 @@ class CoOp : Feature
         if (k == "hi") { friendIn = true; lookLast = jobLast = handLast = ""; keyLast = 0; for (uint i = 0; i < cars.length(); i++) cars[i].state = ""; if (!coopGuest) radioLast = listLast = ""; tClock = 0.f; good(who + " is here"); if (!coopGuest) { marketHello(); string n = "N" + TB + worldNo_; for (uint i = 0; i < cars.length(); i++) n += TB + cars[i].key + " " + cars[i].no; game.coopSendTo(from, n); for (uint i = 0; i < its.length(); i++) { ItemClass@ a = itemById(its[i].id); if (@a != null && a.getKind() == CRANE) game.coopSendTo(from, "n" + TB + its[i].uid + TB + where(its[i]) + TB + its[i].txt); } game.coopPassOn(from, s); } return; } if (f.length() < 2) return;
         if (k == "N") { worldNo_ = parseInt(f[1]); for (uint i = 2; i < f.length(); i++) { array<string>@ a = f[i].split(" "); CoCar@ q = car(parseInt(a[0])); if (@q != null && a.length() > 1) q.no = parseInt(a[1]); } return; }
         if (k == "t") { CoItem@ c; if (byUid.get(f[1], @c) && carryId == c.id) { carryId = -1; hideChain(); c.ours = false; say("Somebody else has that already", 2.f); } return; }
+        if (k == "h" || k == "i" || k == "o" || k == "e" || k == "E") { if (!coopGuest && k != "e" && k != "E") game.coopPassOn(from, s); theHauls.hear(f, from); return; }
         CoItem@ c = null; if (k == "p" || k == "d" || k == "x" || k == "n") byUid.get(f[1], @c);
         if (!coopGuest)
         {

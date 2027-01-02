@@ -90,6 +90,7 @@ class Track
 public:
     void Fresh() { m_poses.clear(); }                                                        //!< somebody else drives it now. It goes on from where it is
     void Begin(Pose const& p) { m_shown = p; m_has = true; m_play = -1.; }
+    void Shift(Vector3 const& by) { m_shown.at = m_shown.at.Plus(by); }                      //!< it was put elsewhere than worked out here, and goes on from there
     bool Has() const { return m_has; }
     bool Knows() const { return !m_poses.empty(); }
     Pose const& Last() const { return m_poses.back(); }

@@ -71,10 +71,10 @@ void moveTruck(BeamClass@ t, vector3 at, float yaw, float drop = 0.f)
     at.y = max(0.f, game.getGroundHeight(at)); t.carryTo(at + vector3(0, 1.05f + drop, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0))); t.setParkingBrake(true); lastPosOk = false;
     for (uint i = 0; i < load.length(); i++) load[i].carryTo(fromTruck(t, lie[i]) + vector3(0, 0.04f, 0), quaternion(radian(yaw * 0.0174533f), vector3(0, 1, 0)));
 }
-void unhitch(BeamClass@ t) { t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); }
+void unhitch(BeamClass@ t) { dropHaul(t); t.setHookGroupLocked(BAR, false); t.setHookGroupLocked(PLATE, false); }
 void towToRoad(float cost)
 {
-    BeamClass@ t = actorById(truckId); if (@t == null) return; vector3 road, along; if (game.nearestLane(t.getVehiclePosition(), road, along) < 0.f) return; float paid = min(money, cost); money -= paid; bool seated = @me != null; unhitch(t);
+    BeamClass@ t = actorById(truckId); if (@t == null) return; vector3 road, along; if (game.nearestLane(t.getVehiclePosition(), road, along) < 0.f) return; float paid = min(money, cost); money -= paid; bool seated = @me != null; unhitch(t); untieCar(t);
     moveTruck(t, road, atan2(along.z, -along.x) * 57.29578f); if (!seated) { vector3 stand = road + vector3(-along.z, 0, along.x) * 3.2f; stand.y = max(0.f, game.getGroundHeight(stand)) + 0.15f; standThere(stand); vector3 look = road + along * 4.f - stand; game.setPersonRotation(radian(atan2(look.z, look.x))); }
     game.sendCar("tow", road + along * 11.f); later(0.4f); play("cash"); saveSoon(); if (paid < cost) say("He took the " + cash(paid) + " you had and called it even", 5.f); else good("Back on the road for " + cash(cost) + ". He's already on his way to the next one");
 }
@@ -83,7 +83,7 @@ void callTow(int station, float cost)
 {
     BeamClass@ t = actorById(truckId); if (@t == null) return; float paid = min(money, cost); money -= paid; vector3 from = t.getVehiclePosition();
     if (job.type != J_NONE) { bool f = job.first; failJob(f ? "Towed. The customer will wait" : "Towed, and the job is lost"); }
-    unhitch(t); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
+    unhitch(t); untieCar(t); if (@me != null) game.pushMessage(MSG_SIM_SEAT_PLAYER_REQUESTED, {{"instance_id", -1}});
     vector3 park_, stand_; float yaw_; string name_; if (station < 0 && !nearBase(from, park_, yaw_, stand_, name_)) return; float yaw = station < 0 ? yaw_ : GAS_YAW[station] + 90.f; vector3 at = station < 0 ? park_ : GAS_STATIONS[station] + yawV(GAS_YAW[station], BAY.x, BAY.z);
     moveTruck(t, at, yaw);
     if (station < 0 && fuelIn(t) < 3.f) setFuel(t, 3.f);

@@ -431,6 +431,7 @@ public:
     std::string coopWantsSave();
     void coopSendSave(std::string const& s);
     void coopShare(int k, int a);
+    void coopTow(int k, int truck, int ball, int nose, int load);
     bool coopIsMine(int k);
     void coopClaim(int k);
     bool coopRiding();

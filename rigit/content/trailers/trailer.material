@@ -1,0 +1,11 @@
+material trailer_hidden
+{
+	technique
+	{
+		pass
+		{
+			colour_write off
+			depth_write off
+		}
+	}
+}

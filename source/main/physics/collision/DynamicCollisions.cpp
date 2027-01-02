@@ -124,10 +124,11 @@ void RoR::ResolveInterActorCollisions(const float dt, PointColDetector &interPoi
         const int free_collcab, int collcabs[], int cabs[],
         collcab_rate_t inter_collcabrate[], node_t nodes[],
         const float collrange,
-        ground_model_t &submesh_ground_model, const bool cab_remote)
+        ground_model_t &submesh_ground_model, const bool cab_remote, const char* muted)
 {
     for (int i=0; i<free_collcab; i++)
     {
+        if (muted && muted[i]) continue; // Rig It
         if (inter_collcabrate[i].rate > 0)
         {
             inter_collcabrate[i].distance++;

@@ -1,3 +1,23 @@
+## Next version
+
+### Added
+- **Trailers you can own:** a 16 ft flatbed, a closed 7 x 14 ft box trailer and an 18 ft car hauler. The salesman in every Solide showroom sells them, in the color you pick, and buys yours back. They go on the hitch ball every vehicle already has
+  - **Hitching:** back the ball up to the trailer, a line tells you how far and which way. Press E and the jack comes up. Hold E while you stand still to drop it, and it stands on its jack until you come back for it
+  - They brake and light up along with the vehicle in front
+  - **Cargo:** put things on and stack them. Loose cargo slides when you brake hard. Look at it with ratchet straps in your hands to strap it down. It's still there after saving, and cargo for a job counts on the trailer, too. The dock crew uses it when the bed is full
+  - **The box trailer** has two doors at the back and a body you can walk into
+  - **The car hauler:** let the ramps down and drive a vehicle up. A line tells you when it's balanced, and the parking brake goes on by itself. Tie it down, put the ramps up, and tow it home
+  - **Tires** wear and lose air, faster when there's too much on the trailer. The air hose and the gauge work on them, and Solide sells new wheels
+  - Yours are on the phone under Garage, with the way to them
+- **Trailers in co-op:** everybody sees them, standing and on the road. Friends can hitch, pull, load, buy and sell them. Whoever drives the truck also moves the trailer and what's tied down on it
+- The crane loads trailers, too
+
+### Changed
+- All players need this version to play together
+
+### Fixed
+- Co-op: when the game stutters, a friend's slow truck no longer hurts you as if it had been fast
+
 ## 0.6.8 (hotfix)
 
 ### Fixed

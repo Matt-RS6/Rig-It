@@ -1321,7 +1321,7 @@ void ActorManager::UpdatePhysicsSimulation()
                                     actor->ar_inter_collcabrate,
                                     actor->ar_nodes,
                                     actor->ar_collision_range,
-                                   *actor->ar_submesh_ground_model, actor->ar_state == ActorState::NETWORKED_OK);
+                                   *actor->ar_submesh_ground_model, actor->ar_state == ActorState::NETWORKED_OK, actor->rigitMutedForAll());
                             }
                         });
                     tasks.push_back(func);
