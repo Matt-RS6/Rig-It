@@ -146,6 +146,7 @@ public:
     bool                 IsActorInitialized() const  { return m_initialized; } //!< Temporary TODO: Remove once the spawn routine is fixed
     void                 InitializeActor() { m_initialized = true; } //!< Temporary TODO: Remove once the spawn routine is fixed
     void                 CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot);
+    float                DriverFloor(Ogre::Vector3 const& hips, Ogre::Quaternion const& rot); //!< Rig It: how far the floor of the cab is below the hips of somebody who sits there
     void                 CalculateDriverSeat(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot, bool now); //!< Rig It: the same as `Local`, exact. now: where the vehicle has got to, not what is on the screen
     int                  GetActorId() const;
     int                  GetActorState() const;

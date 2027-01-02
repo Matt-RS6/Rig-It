@@ -768,6 +768,7 @@ extern CVar* io_look_speed;
 extern CVar* rigit_traffic;
 extern CVar* rigit_light;
 extern CVar* rigit_people;
+extern CVar* rigit_steer_ease;
 extern CVar* io_look_smooth;
 extern CVar* io_head_sway;
 extern CVar* io_look_invert;

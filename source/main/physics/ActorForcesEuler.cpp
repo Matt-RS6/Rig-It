@@ -678,7 +678,8 @@ void Actor::CalcShocks(bool doUpdate, int num_steps)
 void Actor::CalcHydros()
 {
     //direction
-    const float STEER_EASE = .70f, STEER_G = 8.5f, STEER_LEAD = .22f, STEER_K = .30f; // Rig It: seconds until the wheel is over at speed, how hard a held key turns (m/s2), how far it looks ahead (s), how firmly it holds the turn
+    // Rig It: how gently the keys steer at speed is the player's to set (Settings, Controls): 0 = at once and with all there is, 1 = slowly and less far
+    const float calm = Math::Clamp(App::rigit_steer_ease->getFloat(), 0.f, 1.f), STEER_EASE = .16f + .62f * calm, STEER_G = 11.f - 3.4f * calm, STEER_LEAD = .22f, STEER_K = .30f; // seconds until the wheel is over at speed, how hard a held key turns (m/s2), how far it looks ahead (s), how firmly it holds the turn
     if (m_bike.state > 0) { const float d = ar_hydro_dir_command - ar_hydro_dir_state; ar_hydro_dir_state += Math::Clamp(d * 8.f, -3.2f, 3.2f) * PHYSICS_DT; } // Rig It: see rigitBike()
     else if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling && !(ar_vehicle_ai && ar_vehicle_ai->isActive()))
     {
@@ -694,15 +695,18 @@ void Actor::CalcHydros()
             {
                 const float front = Math::ATan2(vf.dotProduct(right), vf.dotProduct(ahead)).valueDegrees(), rear = Math::ATan2(vr.dotProduct(right), vr.dotProduct(ahead)).valueDegrees();
                 m_steer_front += (front - m_steer_front) * 0.01f; m_steer_rear += (rear - m_steer_rear) * 0.01f; // 50 ms: a bump must not turn the wheel
-                const float side = want < 0.f ? -1.f : 1.f, out = -side * m_steer_rear, bite = PULL + 1.7f * Math::Clamp((22.f - v) / 8.f, 0.f, 1.f) + 34.f * Math::Clamp((8.5f - v) / 5.f, 0.f, 1.f);
+                const float easy_ = Math::Clamp((v - 11.f) / 9.f, 0.f, 1.f); // the faster, the more a soft tire has to be turned before it bites
+                const float side = want < 0.f ? -1.f : 1.f, out = -side * m_steer_rear, bite = PULL + 1.3f * easy_ + 1.7f * Math::Clamp((22.f - v) / 8.f, 0.f, 1.f) + 34.f * Math::Clamp((8.5f - v) / 5.f, 0.f, 1.f);
                 // From 25 mph on, and all of it at 34: the key says how hard to turn, not how far to turn the wheel. It goes over gently, it stops when the car turns as fast as it
                 // should, and it catches a tail that swings back, the way hands on the wheel do. Before, every tap went straight to what the tires hold, and two corrections in a row
                 // made the car swing wider and wider (0.6.7)
                 const float yaw = Radian((vf - vr).dotProduct(right) / std::max(1.f, x0 - x1)).valueDegrees(); const float was = m_steer_yaw; m_steer_yaw += (yaw - m_steer_yaw) * 0.025f; m_steer_acc += ((m_steer_yaw - was) / PHYSICS_DT - m_steer_acc) * 0.012f; const float soon = m_steer_yaw + m_steer_acc * STEER_LEAD; // where the turn will be by the time the wheel is there
-                const float fast = Math::Clamp((v - 11.f) / 4.2f, 0.f, 1.f), easy = Math::Clamp((v - 11.f) / 9.f, 0.f, 1.f), up = 1.f / (0.14f + STEER_EASE * easy);
+                const float fast = Math::Clamp((v - 11.f) / 4.2f, 0.f, 1.f), easy = easy_, up = 1.f / (0.14f + STEER_EASE * easy);
                 const float d = want - m_steer_hand; m_steer_hand += Math::Clamp(d, -(want * m_steer_hand > 0.f && std::abs(want) > std::abs(m_steer_hand) ? up : 6.f) * PHYSICS_DT, (want * m_steer_hand > 0.f && std::abs(want) > std::abs(m_steer_hand) ? up : 6.f) * PHYSICS_DT); if (m_steer_hand == 0.f && want != 0.f) m_steer_hand = want > 0.f ? 1e-3f : -1e-3f;
-                const float turn = m_steer_hand * std::min(40.f, Radian(STEER_G / v).valueDegrees()), pull = Math::Clamp(m_steer_hand * bite * 0.92f + STEER_K * (turn - soon), -bite, bite);
-                const float held = Math::Clamp(m_steer_front + pull * Math::Clamp(1.f - (out - TAIL) / 4.f, 0.f, 1.f), -24.f, 24.f) / LOCK;
+                // a tap is for staying in the lane, a held key for the corner: what it asks for grows with the square of the time it is held
+                const float hand = m_steer_hand * (1.f - easy * (1.f - std::abs(m_steer_hand)));
+                const float turn = hand * std::min(40.f, Radian(STEER_G / v).valueDegrees()), pull = Math::Clamp(hand * bite * 0.92f + STEER_K * (turn - soon), -bite, bite);
+                const float held = Math::Clamp(m_steer_front + pull * Math::Clamp(1.f - (out - TAIL - 1.5f * easy) / 5.f, 0.f, 1.f), -24.f, 24.f) / LOCK; // a tail that works for its corner isn't a slide yet
                 if (want != 0.f) { most = Math::Clamp(side * m_steer_front + bite * Math::Clamp(1.f - (out - TAIL) / 4.f, 0.f, 1.f), -20.f, LOCK); most += (LOCK - most) * Math::Clamp((14.5f - v) / 3.3f, 0.f, 1.f); /* up to 25 mph the wheel goes all the way, whatever the tires say */ want = std::min(std::abs(want), most / LOCK) * side; }
                 else if (std::abs(m_steer_rear) > TAIL) want = m_steer_front / LOCK * Math::Clamp((std::abs(m_steer_rear) - TAIL) / 5.f, 0.f, 0.7f); // nobody holds it: the front wheels trail along
                 want += (held - want) * fast;

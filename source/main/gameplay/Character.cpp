@@ -712,14 +712,18 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
     xc_person->SetLook(xc_character->getLook());
     ActorPtr actor = xc_simbuf.simbuf_actor_coupling;
     if (xc_character->m_lying) { now.pos = xc_character->m_lie_pos; now.rot = xc_character->m_lie_rot; now.lying = true; }
-    else if (actor == nullptr && App::GetCoop()->RideSeat(now.pos, now.rot)) now.seated = true;
+    else if (actor == nullptr && App::GetCoop()->RideSeat(now.pos, now.rot))
+    {
+        now.seated = true; float best = 3.f; // a passenger's feet stand on the same floor
+        for (ActorPtr& a : App::GetGameContext()->GetActorManager()->GetActors()) { if (!a || !a->GetGfxActor() || a->ar_state == ActorState::DISPOSED) continue; const float d = a->getPosition().distance(now.pos); if (d < best && a->getNodeByName("fr_A3Rd") >= 0) { best = d; now.floor = a->GetGfxActor()->DriverFloor(now.pos, now.rot); } }
+    }
     else if (xc_character->m_sit && actor == nullptr) { now.seated = true; now.pos = xc_character->m_sit_pos + Ogre::Vector3(0.f, 0.09f, 0.f); now.rot = Ogre::Quaternion(-Ogre::Radian(xc_character->m_sit_facing), Ogre::Vector3::UNIT_Y); now.inside_view = App::GetCameraManager()->GetCameraNode()->getPosition().distance(now.pos + Ogre::Vector3(0.f, 0.69f, 0.f)) < 0.42f; }
     else if (actor != nullptr)
     {
         GfxActor* gfx = actor->GetGfxActor(); show = gfx->HasDriverSeatProp() && gfx->GetSimDataBuffer().simbuf_actor_state != ActorState::NETWORKED_HIDDEN;
         if (show)
         {
-            now.seated = true; gfx->CalculateDriverPos(now.pos, now.rot);
+            now.seated = true; gfx->CalculateDriverPos(now.pos, now.rot); now.floor = gfx->DriverFloor(now.pos, now.rot);
             Ogre::Vector3 pos, face, up; float turn = 0.f; now.wheel = gfx->GetSteeringWheel(pos, face, up, turn);
             if (now.wheel) { const Ogre::Quaternion inv = now.rot.Inverse(); now.wheel_pos = inv * (pos - (now.pos - now.rot * Ogre::Vector3(0.f, 0.965f, 0.f))); now.wheel_face = inv * face; now.wheel_up = inv * up; now.wheel_turn = turn; now.wheel_radius = 0.19f; }
             { Ogre::Vector3 hip, grip[2], out[2], foot[2]; Ogre::Quaternion r; float steer = 0.f; if (gfx->GetBikeRider(hip, r, grip, out, foot, steer)) { now.pos = hip; now.rot = r; now.bars = true; now.wheel = false; now.wheel_turn = steer; now.tuck = actor->m_bike_sit.tuck; const Ogre::Quaternion inv = r.Inverse(); const Ogre::Vector3 o = hip - r * Ogre::Vector3(0.f, 0.965f, 0.f); for (int i = 0; i < 2; i++) { now.bar_at[i] = inv * (grip[i] - o); now.bar_out[i] = inv * out[i]; now.foot_at[i] = inv * (foot[i] - o); } } }

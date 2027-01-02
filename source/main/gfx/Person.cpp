@@ -264,7 +264,7 @@ void Person::Update(Moment const& now, float dt)
         const float g = s == R ? 1.f : -1.f; const int t = this->B(LEG[s][0]), k = this->B(LEG[s][1]), f = this->B(LEG[s][2]), o = this->B(LEG[s][3]); const V3 a = from(t, iR); V3 foot = m_bind[f], knee(1.f, 0.f, 0.12f * g); float toe = 0.f, bend = 0.f, out = 0.10f * g;
         if (now.seated)
         {
-            const float press = s == R ? std::max(now.gas, now.brake) : 0.f; foot = hip + V3(0.665f + 0.02f * press + (s == L ? -0.05f : 0.f), -0.302f, s == R ? (now.brake > now.gas ? -0.01f : 0.09f) : -0.17f); toe = 0.62f - 0.22f * press; if (s == L) toe = 0.42f; knee = V3(0.75f, 0.9f, 0.16f * g); out = 0.05f * g;
+            const float press = s == R ? std::max(now.gas, now.brake) : 0.f; const float down = std::min(0.302f, std::max(0.06f, now.floor - 0.095f)); /* a low car: the feet stand on its floor, not under it */ foot = hip + V3(0.665f + 0.02f * press + (s == L ? -0.05f : 0.f) + (0.302f - down) * 0.18f, -down, s == R ? (now.brake > now.gas ? -0.01f : 0.09f) : -0.17f); toe = 0.62f - 0.22f * press; if (s == L) toe = 0.42f; knee = V3(0.75f, 0.9f, 0.16f * g); out = 0.05f * g;
             if (now.bars) { foot = now.foot_at[s]; toe = 0.04f; knee = V3(0.95f, 0.75f, 0.22f * g); out = 0.10f * g; }
             if (now.chair > 0.f) { foot = hip + V3(0.37f + (s == L ? 0.05f : -0.04f), m_bind[f].y - std::min(now.chair, 0.60f), 0.105f * g); toe = 0.f; knee = V3(0.9f, 0.9f, 0.14f * g); out = 0.12f * g; }
         }

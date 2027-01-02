@@ -160,6 +160,7 @@ void Console::cVarSetupBuiltins()
     App::io_invert_orbitcam      = this->cVarCreate("io_invert_orbitcam",      "Invert orbit camera",        CVAR_ARCHIVE | CVAR_TYPE_BOOL,    "false");
     App::rigit_light = this->cVarCreate("rigit_light", "Rig It light model", CVAR_ARCHIVE | CVAR_TYPE_BOOL, "true");
     App::rigit_traffic = this->cVarCreate("rigit_traffic", "Rig It traffic", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
+    App::rigit_steer_ease = this->cVarCreate("rigit_steer_ease", "Rig It: how much the keyboard steering eases off at speed", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "0.3");
     App::rigit_people = this->cVarCreate("rigit_people", "Rig It people", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_speed = this->cVarCreate("io_look_speed", "Rig It mouse speed", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");
     App::io_look_smooth = this->cVarCreate("io_look_smooth", "Rig It camera smoothing", CVAR_ARCHIVE | CVAR_TYPE_FLOAT, "1");

@@ -160,6 +160,7 @@ void RigItSettings::DrawControls()
     this->Row("Mouse speed");                                                this->Slider("##ms", App::io_look_speed, 0.2f, 3.f, 100.f, "%.0f %%");
     this->Row("Camera smoothing", "100 % is a hair of it. 0 is raw");        this->Slider("##sm", App::io_look_smooth, 0.f, 4.f, 100.f, "%.0f %%");
     this->Row("Head movement", "In the driver's seat. 0 is none");           this->Slider("##hs", App::io_head_sway, 0.f, 2.f, 100.f, "%.0f %%");
+    this->Row("Calmer steering at speed", "With the keyboard, from 25 mph on. 0: the wheel goes over at once and as far as the tires hold. 100: it goes over slowly and turns less"); this->Slider("##se", App::rigit_steer_ease, 0.f, 1.f, 100.f, "%.0f %%");
     this->Row("Up is down");                                                 this->Toggle("##inv", App::io_look_invert);
     ImGui::Spacing(); ImGui::Spacing();
     this->Row("Keys"); ImGui::PopItemWidth();

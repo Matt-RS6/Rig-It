@@ -2126,6 +2126,12 @@ void RoR::GfxActor::CalculateDriverPos(Ogre::Vector3& out_pos, Ogre::Quaternion&
     this->CalculateDriverSeat(out_pos, out_rot, false); out_pos = this->ToWorld(out_pos);
 }
 
+float RoR::GfxActor::DriverFloor(Ogre::Vector3 const& hips, Ogre::Quaternion const& rot)
+{
+    const int n = m_actor->getNodeByName("fr_A3Rd"); if (n < 0 || m_actor->isBike()) return .41f; // this node is 0.305 above the zero line that both floors are measured from
+    return (hips - this->ToWorld(this->GetSimNodeBuffer()[n].Local)).dotProduct(rot * Ogre::Vector3::UNIT_Y) + .305f - (m_actor->ar_filename.compare(0, 10, "rigit_kumo") == 0 ? .268f : .455f);
+}
+
 void RoR::GfxActor::CalculateDriverSeat(Ogre::Vector3& out_pos, Ogre::Quaternion& out_rot, bool now)
 {
     ROR_ASSERT(m_driverseat_prop_index != -1);

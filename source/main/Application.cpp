@@ -221,6 +221,7 @@ CVar* io_look_speed;
 CVar* rigit_traffic;
 CVar* rigit_light;
 CVar* rigit_people;
+CVar* rigit_steer_ease;
 CVar* io_look_smooth;
 CVar* io_head_sway;
 CVar* io_look_invert;

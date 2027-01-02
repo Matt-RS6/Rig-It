@@ -29,6 +29,7 @@ public:
     /// What there is to know about the moment
     struct Moment
     {
+        float floor = .41f;                         // seated: how far the floor is below the hips
         Ogre::Vector3 pos = Ogre::Vector3::ZERO; Ogre::Quaternion rot = Ogre::Quaternion::IDENTITY; //!< The feet; or, when seated, the hips
         bool  seated = false, inside_view = false, lying = false;
         float crouch = 0.f;

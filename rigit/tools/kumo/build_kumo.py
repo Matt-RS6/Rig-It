@@ -86,7 +86,7 @@ for sd, g in SIDE:
     section(f'coil_{sd}&hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'h{sd}_BL', f'h{sd}_BU', f'h{sd}_AI', f'h{sd}_SA']); section(f'coil_{sd}&!hub_{sd}').body('strut_'+sd, [f'fr_ST{sd}', f'fr_A1{sd}u', f'fr_A2{sd}u', f'fr_A2{sd}d'])      # the subframe is out: the strut hangs in its tower
     section(f'coil_{sd}&hub_{sd}').body('strut_bolts_'+sd, UP); section(f'brake_F{sd}').body('brake_F'+sd, UP)
     section(f'cv_{sd}&trans').body('cv_'+sd, UP+['tr_L','tr_R','tr_T','tr_K'])
-    if T_("NOFW", 0) == 0: tyre('wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_A3{sd}d', T_('KDRV', 1), T_('KGF', .74))
+    if T_("NOFW", 0) == 0: tyre('wheel_F'+sd, sd, f'h{sd}_AI', f'h{sd}_AO', f'fr_A3{sd}d', T_('KDRV', 1), T_('KGF', .88))
     # behind: every side on its own
     s = section(f'rhub_{sd}'); A = {}
     for k, x, y, z in (('I',WB,R,IN_),('O',WB,R,OUT_),('U',WB,.520,.615),('P',WB-.13,.255,.610),('Q',WB+.10,.255,.610)): A[f'ax_{sd}{k}'] = (x, y, z*g)
@@ -95,7 +95,7 @@ for sd, g in SIDE:
     for a, b in (('RS','P'),('RQ','Q'),('RV','U'),('TP','P'),('TU','U')): s.beam(f'fr_{a}{sd}', f'ax_{sd}{b}', 'susp')
     s.line('stops', f'ax_{sd}I, fr_RT{sd}, 100, 20, {travel(A[f"ax_{sd}I"], P[f"fr_RT{sd}"], .090, .080)}, 1.0, i'); s.contact.append(f'ax_{sd}O')
     s.body('links_'+sd, [f'fr_RS{sd}', f'fr_RQ{sd}', f'fr_TP{sd}', f'ax_{sd}P', f'ax_{sd}Q']); s.body('rhub_'+sd, list(A)); section(f'rcv_{sd}&diff').body('rcv_'+sd, list(A)+['ax_DB','ax_DT']); section(f'rstrut_{sd}').body('rstrut_'+sd, [f'fr_RT{sd}']+list(A)); section(f'brake_R{sd}').body('brake_R'+sd, list(A))
-    tyre('wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f'fr_TP{sd}', None, T_('KGR', 1.08))
+    tyre('wheel_R'+sd, sd, f'ax_{sd}I', f'ax_{sd}O', f'fr_TP{sd}', None, T_('KGR', 1.22))
 section('rack').body('rack', UNDER)
 
 # ---------------------------------------------------------------- engine bay: the engine lies across, gearbox on the left
