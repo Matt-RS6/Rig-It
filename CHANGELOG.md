@@ -1,3 +1,8 @@
+## 0.6.9 (hotfix)
+
+### Fixed
+- **Used trucks no longer come with two engines mixed up.** Some had a V8 block under the head, manifolds and turbo of a diesel, and that can't run. Got one of those? It sorts itself out when you load your save: same block, the right parts on it, and a turbo stays a turbo
+
 ## 0.6.8 (hotfix)
 
 ### Fixed

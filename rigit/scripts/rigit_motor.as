@@ -47,6 +47,18 @@ void dressMotor(Rig@ r)
     for (uint i = 0; i < S.length(); i++) { int s = S[i]; if (s < 0 || r.has(s)) continue; r.set(s, motorPart(r.kind[S_ENGINE], s), r.cond[S_ENGINE]); r.c1[s] = r.c1[S_ENGINE]; r.c2[s] = r.c2[S_ENGINE]; r.dirt[s] = r.dirt[S_ENGINE]; }
     fillSmall(r);
 }
+/// Every part on the engine belongs to this engine. Used trucks came with a V8 block under a diesel's head, manifolds and turbo (0.6.8 and before): those get what the block
+/// needs, a turbo for a turbo, as good as what they had. True if something was wrong
+bool matchMotor(Rig@ r)
+{
+    if (!r.has(S_ENGINE)) return false; string e = r.kind[S_ENGINE], f = motorOf(e); if (f == "v6s") f = "v6"; bool was = false; array<int> S = {S_HEAD, S_INTAKE, S_MANIFOLD, S_CAMS, S_INJ};
+    for (uint i = 0; i < S.length(); i++)
+    {
+        int s = S[i]; if (s < 0 || !r.has(s)) continue; if (s == S_INJ && !isDiesel(e)) { r.kind[s] = ""; was = true; continue; }
+        string k = r.kind[s]; if (k.substr(SL_ID[s].length() + 1, f.length()) == f) continue; string n = motorPart(e, s), t = n + (s == S_MANIFOLD && isTurbo(k) ? "t" : ""); if (kindOf(t) < 0) t = n; if (plainPart(k) != k && kindOf(t + "_s") >= 0) t += "_s"; if (kindOf(t) < 0) continue; r.kind[s] = t; was = true;
+    }
+    if (was) fillSmall(r); return was;
+}
 /// What keeps the engine itself from starting, "" if nothing. Without its exhaust manifold it runs, and everybody knows it
 string motorProblem(Rig@ r)
 {
