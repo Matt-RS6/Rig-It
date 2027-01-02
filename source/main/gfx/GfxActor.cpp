@@ -2212,6 +2212,13 @@ bool RoR::GfxActor::GetBikeRider(Ogre::Vector3& hip, Ogre::Quaternion& rot, Ogre
     steer = b.steer; return true;
 }
 
+bool RoR::GfxActor::SeatBikeRider(Person::Moment& now)
+{
+    Ogre::Vector3 hip, grip[2], out[2], foot[2]; Ogre::Quaternion r; float steer = 0.f; if (!this->GetBikeRider(hip, r, grip, out, foot, steer)) return false;
+    now.pos = hip; now.rot = r; now.bars = true; now.wheel = false; now.wheel_turn = steer; now.tuck = m_actor->m_bike_sit.tuck; const Ogre::Quaternion inv = r.Inverse(); const Ogre::Vector3 o = hip - r * Ogre::Vector3(0.f, 0.965f, 0.f);
+    for (int i = 0; i < 2; i++) { now.bar_at[i] = inv * (grip[i] - o); now.bar_out[i] = inv * out[i]; now.foot_at[i] = inv * (foot[i] - o); } return true;
+}
+
 bool RoR::GfxActor::GetSteeringWheel(Ogre::Vector3& pos, Ogre::Vector3& face, Ogre::Vector3& up, float& turn)
 {
     for (Prop& prop : m_props)

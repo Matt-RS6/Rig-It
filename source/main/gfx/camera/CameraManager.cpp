@@ -711,7 +711,11 @@ bool CameraManager::handleMouseMoved()
         }
     }
     case CAMERA_BEHAVIOR_STATIC:          return CameraBehaviorStaticMouseMoved();
-    case CAMERA_BEHAVIOR_VEHICLE:         return CameraBehaviorOrbitMouseMoved();
+    case CAMERA_BEHAVIOR_VEHICLE: // Rig It: like in the seat, the mouse turns the view around the vehicle and no button is needed. The wheel goes closer and away
+        m_cam_rot_x += Degree(turn_x); if (m_cam_rot_x.valueRadians() > Math::PI) m_cam_rot_x -= Radian(Math::TWO_PI); else if (m_cam_rot_x.valueRadians() < -Math::PI) m_cam_rot_x += Radian(Math::TWO_PI);
+        m_cam_rot_y = Radian(Math::Clamp((m_cam_rot_y + Degree(turn_y)).valueRadians(), Degree(-12.f).valueRadians(), Degree(84.f).valueRadians())); m_cam_dist -= ms.Z.rel * 0.02f;
+        App::GetGuiManager()->SetMouseCursorVisibility(GUIManager::MouseCursorVisibility::HIDDEN);
+        return true;
     case CAMERA_BEHAVIOR_VEHICLE_SPLINE:  return this->CameraBehaviorVehicleSplineMouseMoved();
     case CAMERA_BEHAVIOR_VEHICLE_CINECAM: // Rig It: in the seat the mouse is where you look, no button needed
         m_cam_rot_x = Radian(Math::Clamp((m_cam_rot_x + Degree(turn_x)).valueRadians(), Degree(-155.f).valueRadians(), Degree(155.f).valueRadians()));

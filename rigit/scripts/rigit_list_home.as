@@ -34,6 +34,7 @@
 #include "rigit_bike_work.as"
 #include "rigit_bike_shop.as"
 #include "rigit_bike_haul.as"   // on a trailer: wheel chocks, ramp, straps
+#include "rigit_bike_coop.as"
 
 void listHome()
 {

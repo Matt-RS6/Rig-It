@@ -27,17 +27,13 @@
 - Dropping the Kumo's subframe: what isn't there doesn't have to be undone. Struts out means no strut bolts, the same goes for rack, radiator and engine
 
 ### Fixed
+- **Used trucks no longer come with two engines mixed up.** Some had a V8 block under the head, manifolds and turbo of a diesel, and that can't run. Got one of those? It sorts itself out when you load your save: same block, the right parts on it, and a turbo stays a turbo
 - Any exhaust other than stock played its own sound on top of the stock one
 - The Kumo's dual exhaust smokes on both sides
 - The navigation unit only opens when you look at it. It used to grab E at the pump, so you couldn't fill up
 - The screens of navigation and radio don't shake at speed anymore
 - Legs no longer stick out through the floor of the Kumo
 - Co-op: when the game stutters, a friend's slow truck no longer hurts you as if it had been fast
-
-## 0.6.9 (hotfix)
-
-### Fixed
-- **Used trucks no longer come with two engines mixed up.** Some had a V8 block under the head, manifolds and turbo of a diesel, and that can't run. Got one of those? It sorts itself out when you load your save: same block, the right parts on it, and a turbo stays a turbo
 
 ## 0.6.8 (hotfix)
 

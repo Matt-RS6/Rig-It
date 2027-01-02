@@ -30,6 +30,7 @@
 #include "Differentials.h"
 #include "ForwardDeclarations.h"
 #include "GfxData.h"
+#include "Person.h"
 #include "RigDef_Prerequisites.h"
 #include "SimBuffers.h"
 #include "SurveyMapEntity.h"
@@ -129,6 +130,7 @@ public:
     ActorSB&             GetSimDataBuffer() { return m_simbuf; }
     NodeSB*              GetSimNodeBuffer() { return m_simbuf.simbuf_nodes.data(); }
     /// Rig It: from `NodeSB::Local` to the world. Do it once per object, as late as possible
+    bool                 SeatBikeRider(Person::Moment& now);      //!< Rig It: all of that for the figure, false if it isn't a bike
     bool                 GetBikeRider(Ogre::Vector3& hip, Ogre::Quaternion& rot, Ogre::Vector3 grip[2], Ogre::Vector3 out[2], Ogre::Vector3 foot[2], float& steer); //!< Rig It: how somebody sits on two wheels; left, right
     Ogre::Vector3        ToWorld(Ogre::Vector3 const& local) const { return m_simbuf.simbuf_origin + local; }
     /// The nearest place to `local` which the world can express exactly. A mesh put there, with vertices around it, comes out exact

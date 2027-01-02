@@ -2,7 +2,7 @@
 // The Kumo showrooms have them: both are Morizaki's. A new one is rolled out front. Parts come to the nearest garage like everything you order by phone.
 const string BIKE_LINE = "See the two-wheelers"; const float TWOSTROKE_COST = 9.f;
 const array<string> BX_ID = {"twostroke", CHOCK, BRAMP}, BX_NAME = {"Two-stroke oil, one quart", "Wheel chock for a trailer", "Loading ramp, 7 feet"}, BX_ABOUT = {"Good for 16 gallons of gas", "Bolts to the deck of a flatbed or a box trailer and holds the front wheel", "Aluminum. Hooks onto the back of a trailer"}; const array<float> BX_COST = {TWOSTROKE_COST, CHOCK_COST, BRAMP_COST};      // what isn't a part
-bool sellsBikes() { return dealer >= 0 && DEAL_KIND[dealer] == DK_KUMO && !coopGuest; }
+bool sellsBikes() { return dealer >= 0 && DEAL_KIND[dealer] == DK_KUMO; }
 string bikeTitle(Bike@ b) { return BIKE_TITLE[b.kind]; }
 float bikeWorth(Bike@ b) { float parts = 0.f, whole = 0.f; for (uint k = 0; k < BK_ID.length(); k++) { int s = BK_SLOT[k]; if (b.mine(s) && b.part[s] == BK_ID[k]) parts += BK_COST[k] * (0.25f + 0.75f * b.cond[s]); } Bike n(b.kind); n.stock(color(1, 1, 1, 1)); for (uint i = 0; i < n.part.length(); i++) if (n.part[i] != "") whole += BK_COST[bikeKind(n.part[i])]; return floor(BIKE_COST[b.kind] * 0.72f * min(1.25f, parts / max(1.f, whole)) * (0.62f + 0.38f * exp2(-b.odo / 9000.0)) / 5.f) * 5.f; }
 bool bikeThing(string k) { return bikeKind(k) >= 0 || BX_ID.find(k) >= 0; }
@@ -20,7 +20,7 @@ class BikeShop
     void open()
     {
         page_(1, "MORIZAKI TWO-WHEELERS"); menuNote = "\"Same people, half the wheels. They stand out front once you've paid. Parts for them? Your phone, under Two wheels.\""; for (uint k = 0; k < BIKE_ID.length(); k++) line(k, BIKE_TITLE[k], cash(BIKE_COST[k])); for (uint i = 0; i < BX_ID.length(); i++) line(50 + i, BX_NAME[i], cash(BX_COST[i])); mine_.resize(0);
-        for (uint i = 0; i < bikes.length(); i++) if (flat(bikes[i].at, pos) < 90.f) { line(100 + mine_.length(), "Sell your " + bikeTitle(bikes[i]), cash(bikeWorth(bikes[i]))); mine_.insertLast(bikes[i]); } line(-1, "Never mind");
+        for (uint i = 0; i < bikes.length(); i++) if (bikes[i].friend == mySelf() && flat(bikes[i].at, pos) < 90.f) { line(100 + mine_.length(), "Sell your " + bikeTitle(bikes[i]), cash(bikeWorth(bikes[i]))); mine_.insertLast(bikes[i]); } line(-1, "Never mind");
     }
     void menu(int n)
     {
@@ -44,8 +44,8 @@ class BikeShop
     {
         if (slot_ < 0)
         {
-            p.title("Two wheels"); if (bikes.length() == 0) p.words("You have none yet. The Kumo showrooms sell them, ask the salesman."); else p.head("Yours");
-            for (uint i = 0; i < bikes.length(); i++) { Bike@ b = bikes[i]; string s = formatFloat(b.odo / 1.609344, "", 0, 0) + " miles, oil " + int(b.oil * 100.f + 0.5f) + "%, belt " + int(b.condOf("belt") * 100.f + 0.5f) + "%, rings " + int(b.condOf("piston") * 100.f + 0.5f) + "%. " + formatFloat(flat(b.at, pos) / 1609.f, "", 0, 1) + " miles away"; if (p.row(bikeTitle(b), s, "find")) { way = vector2(b.at.x, b.at.z); hasWay = true; closeScreen(); good("Waypoint set to it"); return; } }
+            p.title("Two wheels"); if (bikes.length() == 0) p.words("You have none yet. The Kumo showrooms sell them, ask the salesman."); else p.head(coopOn ? "Here" : "Yours");
+            for (uint i = 0; i < bikes.length(); i++) { Bike@ b = bikes[i]; string s = formatFloat(b.odo / 1.609344, "", 0, 0) + " miles, oil " + int(b.oil * 100.f + 0.5f) + "%, belt " + int(b.condOf("belt") * 100.f + 0.5f) + "%, rings " + int(b.condOf("piston") * 100.f + 0.5f) + "%. " + formatFloat(flat(b.at, pos) / 1609.f, "", 0, 1) + " miles away"; if (p.row((b.friend == mySelf() ? "" : ownerOf(b.friend) + ": ") + bikeTitle(b), s, "find")) { way = vector2(b.at.x, b.at.z); hasWay = true; closeScreen(); good("Waypoint set to it"); return; } }
             p.head("Order parts"); for (uint i = 0; i < BX_ID.length(); i++) if (p.row(BX_NAME[i], BX_ABOUT[i], cash(BX_COST[i]), money >= BX_COST[i] + phoneFee(""))) { order(BX_ID[i], BX_COST[i]); return; }
             for (uint s = 0; s < BS_ID.length(); s++) { int n = 0; for (uint k = 0; k < BK_ID.length(); k++) if (BK_SLOT[k] == int(s)) n++; if (p.row(BS_TITLE[s], BS_USE[s], n == 1 ? "" : n + " kinds")) { slot_ = s; p.scrollTo_ = p.scroll = 0.f; return; } } return;
         }

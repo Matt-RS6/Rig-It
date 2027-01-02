@@ -11,7 +11,7 @@ import os, sys, math, collections, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'truck')]
 import build_truck as BT
 from build_truck import Section, SIDE, lamp
-OUT = os.path.join(HERE, '..', '..', 'content', 'bikes'); PFX = 'bike_'; RAYS = int(os.environ.get('RAYS', 16)); TK, TD = float(os.environ.get('TK', 80000)), float(os.environ.get('TD', 60))
+OUT = os.path.join(HERE, '..', '..', 'content', 'bikes'); PFX = 'bike_'; RAYS = int(os.environ.get('RAYS', 16)); TK, TD = float(os.environ.get('TK', 50000)), float(os.environ.get('TD', 60))
 A3, A5 = (.40, .25, .10), (.80, .27, .10)
 STIFF = dict(frame=(3.2e5, 55, 6.0e4, 9.0e5), fork=(3.0e5, 50, 6.0e4, 9.0e5), swing=(3.4e5, 60, 6.0e4, 9.0e5), light=(1.2e5, 30, 2.0e4, 4.0e5), susp=(3.0e5, 50, 6.0e4, 9.0e5), wheel=(4.0e4, 14, 2.5e5, 8.0e5))
 BIKES = {}
@@ -19,7 +19,7 @@ def bike(name, **k): BIKES[name] = k
 # base: wheelbase. tire: radius, width. rake in degrees, trail. bars: x, y, half the width. seat: x front, x back, height. kg: what it weighs without wheels and fluids.
 # sag: how far the springs go down under bike and rider, damp: share of critical. gear: engine turns per wheel turn, short end; spread: how much longer it gets
 bike('skeeter', title='Morizaki Skeeter 50', guid='b1c0a001-50cc-4b1e-9a01-5ee7e2b1a001', base=1.19, front=(.230, .115), rear=(.235, .125), rake=25., trail=.080, bars=(.37, .965, .31), seat=(.70, 1.04, .72), eye=(.74, 1.46), kg=74, engine_kg=17,
-     sag=(.028, .030), travel=(.055, .060), damp=(.36, .34), grip=(1.02, 1.02), wheel_kg=(5.0, 6.0), brakes=230, motor=dict(shift=5200, red=8300, Nm=5.4, drag=1.5, J=.0032, idle=1800, die=900, bite=2900, low=33.0, spread=2.75, oil=.12, curve=(.30,.36,.42,.48,.55,.62,.69,.76,.82,.88,.93,.97,1.,.99,.93,.80,.58,.30)), tank=5., price=1290, about='Fifty cubic centimeters, two strokes, no gears. Thirty miles an hour, and every part of it can be changed.', voice='z50', lamp_at=(0.103, 1.465),
+     sag=(.028, .030), travel=(.055, .060), damp=(.36, .34), grip=(1.02, 1.02), wheel_kg=(5.0, 6.0), brakes=230, motor=dict(shift=5200, red=8300, Nm=5.4, drag=1.5, J=.0032, idle=1800, die=900, bite=2900, low=33.0, spread=2.75, oil=.12, curve=(.30,.36,.42,.48,.55,.62,.69,.76,.82,.88,.93,.97,1.,.99,.93,.80,.58,.30)), tank=5., price=1290, about='Fifty cubic centimeters, two strokes, no gears. Thirty-five miles an hour, and every part of it can be changed.', voice='z50', lamp_at=(0.103, 1.465),
      # per part: where its lamps are: across, up, which
      lamps=dict(sk_shield=(.24, .56, ((0, .663, 'f'), (-.13, .757, 'r'), (.13, .757, 'l')), dict(f=.45, r=.16, l=.16)), sk_tail=(1.2, .60, ((0, .722, 't'), (0, .722, 'b'), (-.10, .676, 'r'), (.10, .676, 'l')), dict(t=.16, b=.30, r=.14, l=.14))),
      sounds=(('sk_starter', 'en_T', 'starter'), ('sk_podfilter', 'en_T', 'pod'), ('sk_pipe', 'ex_D', 'on'), ('sk_pipe', 'ex_D', 'off'), ('sk_pipe_sport', 'ex_D', 'sport'), ('sk_pipe_sport', 'ex_D', 'off'), ('sk_pipe_race', 'ex_D', 'race'), ('sk_pipe_race', 'ex_D', 'off'), ('!exhaust', 'ex_T', 'bare')))

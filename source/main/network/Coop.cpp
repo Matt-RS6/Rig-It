@@ -49,7 +49,7 @@
 using namespace Ogre;
 using namespace RoR;
 
-static const unsigned VERSION = 11;                                      // goes up whenever two games of different age would not understand each other
+static const unsigned VERSION = 12;                                      // goes up whenever two games of different age would not understand each other
 static const int PORT = 27516;
 static const size_t MOST = 64u << 20, CROWDED = 200u << 10;
 static CoopTest::Line s_line;                                          // a bad one, for trying out
@@ -411,7 +411,7 @@ void Coop::ShowTruck(int key, Shared& s, Actor& a)
 
     a.ar_hydro_dir_wheel_display = mix(p.steer, q.steer); a.ar_brake = mix(p.brake, q.brake); a.ar_wheel_speed = mix(p.speed, q.speed) * hold; a.ar_parking_brake = (m.flags & 4) != 0; a.ar_wipers = m.flags >> 4 & 3; if ((uint32_t)a.getLightStateMask() != m.lights) a.setLightStateMask((BitMask_t)m.lights);
     if (Engine* e = a.ar_engine.GetRef()) { e->hearKey((m.flags & 1) != 0, (m.flags & 8) != 0); e->pushNetworkState(mix(p.rpm, q.rpm), mix(p.gas, q.gas), mix(p.clutch, q.clutch), CoopMotion::Within(m.gear, -1, e->getNumGears()), (m.flags & 2) != 0, (m.flags & 1) != 0, (char)m.mode); }
-    a.UpdateBoundingBoxes(); a.calculateAveragePosition(); a.m_avg_node_position_prev = a.m_avg_node_position; a.m_avg_node_velocity = now.speed;
+    a.seeBike(); a.UpdateBoundingBoxes(); a.calculateAveragePosition(); a.m_avg_node_position_prev = a.m_avg_node_position; a.m_avg_node_velocity = now.speed;
     if (s_record.On()) { const Vector3 at = a.ar_nodes[0].RelPosition, c = a.ar_origin, d = -a.GetCameraDir(); s_record.Moves(m_me, 's', key, play, (double)c.x + at.x, (double)c.y + at.y, (double)c.z + at.z, d.x, d.y, d.z, now.speed.length()); }
 }
 
@@ -431,7 +431,7 @@ GfxActor* Coop::Bench(int key) const { ActorPtr a = this->CarOf(key); return a &
 bool Coop::Ride(bool on, int actor)
 {
     Character* me = App::GetGameContext()->GetPlayerCharacter(); if (!me || on == this->IsRiding()) return false; const int car = on ? this->KeyOf(actor) : m_ride_car; ActorPtr a = this->CarOf(car); GfxActor* g = this->Bench(car);
-    if (on) { if (!g) return false; bool door = true, middle = true; for (auto const& b : m_bodies) if (b.second.known && b.second.now.car == car) { if (b.second.now.mode == 2) door = false; if (b.second.now.mode == 4) middle = false; } if (!door && !middle) return false; m_ride = door ? 2 : 4; m_ride_car = car; return true; }
+    if (on) { if (!g || a->isBike()) return false; bool door = true, middle = true; for (auto const& b : m_bodies) if (b.second.known && b.second.now.car == car) { if (b.second.now.mode == 2) door = false; if (b.second.now.mode == 4) middle = false; } if (!door && !middle) return false; m_ride = door ? 2 : 4; m_ride_car = car; return true; }
     if (a && g && a->ar_nodes[0].Velocity.length() > 2.5f) return false; me->setSitting(false, me->getPosition(), 0.f); if (g) { Vector3 p; Quaternion q; g->CalculateDriverPos(p, q); me->setPosition(p + q * Vector3(m_ride == 4 ? -.9f : 0.f, -.75f, 1.87f)); } m_ride = 0; return true;
 }
 
@@ -502,7 +502,7 @@ void Coop::DrawFriend(float dt)
         if ((mode == 1 || mode == 2 || mode == 4) && g)
         {
             w.seated = true; w.pos = seat; w.rot = turn; if (mode != 1) w.pos = seat + turn * Beside(mode);
-            else { Vector3 pos, face, up; float turned = 0.f; w.wheel = g->GetSteeringWheel(pos, face, up, turned); if (w.wheel) { const Quaternion inv = w.rot.Inverse(); w.wheel_pos = inv * (pos - (w.pos - w.rot * Vector3(0.f, 0.965f, 0.f))); w.wheel_face = inv * face; w.wheel_up = inv * up; w.wheel_turn = turned; w.wheel_radius = .19f; } if (shared->ar_engine) w.gas = shared->ar_engine->getAcc(); w.brake = shared->ar_brake; }
+            else { Vector3 pos, face, up; float turned = 0.f; w.wheel = g->GetSteeringWheel(pos, face, up, turned); if (w.wheel) { const Quaternion inv = w.rot.Inverse(); w.wheel_pos = inv * (pos - (w.pos - w.rot * Vector3(0.f, 0.965f, 0.f))); w.wheel_face = inv * face; w.wheel_up = inv * up; w.wheel_turn = turned; w.wheel_radius = .19f; } if (shared->ar_engine) w.gas = shared->ar_engine->getAcc(); w.brake = shared->ar_brake; g->SeatBikeRider(w); }
             b.there = w.pos;
         }
         else

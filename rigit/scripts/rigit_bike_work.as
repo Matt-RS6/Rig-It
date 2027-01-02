@@ -31,7 +31,7 @@ class BikeWork
     string bikeText_(string k, string n) { array<string>@ a = BK_NUM[bikeKind(k)].split(" "); for (uint i = 0; i < a.length(); i++) if (a[i].findFirst(n + "=") == 0) return a[i].substr(n.length() + 1); return ""; }
     void frame(float dt)
     {
-        ItemClass@ c = carried(); held = @c == null ? "" : info(c).kind; if (bikeKind(held) < 0) held = ""; showing = @me == null && (tool == T_WRENCH || held != "") && screen == SCR_NONE && menuId == "" && !coopGuest; @of = showing ? theBikes.nearBike() : null; if (@of == null || @of.it() == null || @aim != null && holdTime > 0.f && holdId.findFirst("bikes:") == 0) { if (@of == null) { spots.resize(0); @aim = null; } if (holdId == "bikes:off" || holdId == "bikes:fit") playLoop("ratchet", pos + fwd * 0.7f, 0.7f); return; }
+        ItemClass@ c = carried(); held = @c == null ? "" : info(c).kind; if (bikeKind(held) < 0) held = ""; showing = @me == null && (tool == T_WRENCH || held != "") && screen == SCR_NONE && menuId == ""; @of = showing ? theBikes.nearBike() : null; if (@of == null || @of.it() == null || @aim != null && holdTime > 0.f && holdId.findFirst("bikes:") == 0) { if (@of == null) { spots.resize(0); @aim = null; } if (holdId == "bikes:off" || holdId == "bikes:fit") playLoop("ratchet", pos + fwd * 0.7f, 0.7f); return; }
         BeamClass@ t = of.it(); spots.resize(0); @aim = null; if (of.lying) return; int want = held == "" ? -1 : BK_SLOT[bikeKind(held)]; vector3 cam = game.getCameraPosition(), v = game.getCameraDirection(); float side = (cam - fromBike(t, vector3(0.6f, 0.5f, 0))).dotProduct(fromBike(t, vector3(0, 0, 1)) - fromBike(t, vector3(0, 0, 0))); DS = game.getDisplaySize(); U = DS.y / 1080.f; vector2 mid = DS * 0.5f;
         for (uint i = 0; i < BS_ID.length(); i++)
         {
@@ -70,7 +70,7 @@ class BikeWork
     bool quick(int s) { string n = BS_ID[s]; return n == "mirrors" || n == "seat" || n == "box" || n == "basket" || n == "battery" || n == "rollers" || n == "belt"; }
     void action(string what)
     {
-        Bike@ b = @of != null ? of : theBikes.nearBike(2.6f); if (@b == null) return; BeamClass@ t = b.it(); if (@t == null) return; ItemClass@ c = carried(); EngineClass@ e = t.getEngine();
+        Bike@ b = @of != null ? of : theBikes.nearBike(2.6f); if (@b == null) return; bikeTake(b); BeamClass@ t = b.it(); if (@t == null) return; ItemClass@ c = carried(); EngineClass@ e = t.getEngine();
         if (what == "off" && @aim != null)
         {
             int s = aim.s; string k = b.part[s]; if (k == "" || first(b, s) != "" || carryId >= 0) return; if (@e != null && e.isRunning()) e.switchOff(); ItemClass@ a = spawnItem(k, pos + fwd * 0.7f + vector3(0, 1.1f, 0), 0.f, b.cond[s]); if (@a == null) return; paintItem(a, b.paint[s], color(0.60f, 0.61f, 0.60f, 1), b.dirt);

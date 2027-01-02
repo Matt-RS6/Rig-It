@@ -364,7 +364,7 @@ section -1 bike&sk_wheelF
 set_beam_defaults 40000, 14, 250000, 800000
 set_node_defaults -1, 1.02, -1, -1
 meshwheels2
-0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 80000, 60, r, bike_skeeter_rim_f.mesh, bike_hidden
+0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 50000, 60, r, bike_skeeter_rim_f.mesh, bike_hidden
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -372,7 +372,7 @@ section -1 bike&sk_wheelF_street
 set_beam_defaults 40000, 14, 250000, 800000
 set_node_defaults -1, 1.163, -1, -1
 meshwheels2
-0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 80000, 60, r, bike_skeeter_rim_fs.mesh, bike_hidden
+0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 50000, 60, r, bike_skeeter_rim_fs.mesh, bike_hidden
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -380,7 +380,7 @@ section -1 bike&sk_wheelR
 set_beam_defaults 40000, 14, 250000, 800000
 set_node_defaults -1, 1.02, -1, -1
 meshwheels2
-0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 80000, 60, r, bike_skeeter_rim_r.mesh, bike_hidden
+0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 50000, 60, r, bike_skeeter_rim_r.mesh, bike_hidden
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -388,7 +388,7 @@ section -1 bike&sk_wheelR_street
 set_beam_defaults 40000, 14, 250000, 800000
 set_node_defaults -1, 1.163, -1, -1
 meshwheels2
-0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 80000, 60, r, bike_skeeter_rim_rs.mesh, bike_hidden
+0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 50000, 60, r, bike_skeeter_rim_rs.mesh, bike_hidden
 set_node_defaults -1, -1, -1, -1
 end_section
 

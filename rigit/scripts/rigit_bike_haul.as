@@ -23,12 +23,17 @@ class BikeHaul : HaulPart
     /// A chock with nothing in it and a free way to it, the ones in front first
     bool freeChock(Haul@ h, vector2 &out p) { array<vector2>@ a = places(h); for (uint i = 0; i < a.length(); i++) if (@chockAt(h, a[i]) != null && @bikeIn(h, a[i]) == null && (i > 1 || @bikeIn(h, a[i + 2]) == null)) { p = a[i]; return true; } return false; }
     Haul@ near_(float r = 9.f) { Haul@ b = null; for (uint i = 0; i < hauls.length(); i++) { BeamClass@ t = hauls[i].it(); if (@t == null || !takesBikes(hauls[i])) continue; float d = flat(t.getVehiclePosition(), pos); if (d < r) { r = d; @b = hauls[i]; } } return b; }
+    /// Somebody else hooked a ramp on: here it is only a thing that lies in the right place
+    void findRamp(Haul@ h, BeamClass@ t)
+    {
+        if (rampOn != 0 || !coopOn) return; for (uint i = 0; i < things.length(); i++) { ItemClass@ a = things[i]; if (a.getId() == carryId || a.getKind() != BRAMP) continue; vector3 l = toHaul(t, a.getPosition()); float z = places(h)[1].y; if (l.x < back(h) + 0.3f || l.x > back(h) + 1.9f || abs(abs(l.z) - z) > 0.2f || l.y < deck(h) * 0.3f || l.y > deck(h) * 0.8f) continue; rampId = a.getId(); rampOn = h.key; rampZ = l.z > 0.f ? z : -z; holdRamp(h, t, a); return; }
+    }
     bool dotOn(ItemClass@ a) { return @a != null && flat(a.getPosition(), pos) < 2.9f && hitItem(a) >= 0.f; }
 
     // ---- by hand
     void offers(BeamClass@ own) override
     {
-        if (coopGuest || @moving != null) return; Haul@ h = near_(); if (@h == null) return; BeamClass@ t = h.it(); if (abs(t.getSpeed()) > 0.4f) return; ItemClass@ c = carried(); string k = @c == null ? "" : info(c).kind; vector3 foot = toHaul(t, pos); @at_ = h;
+        if (@moving != null) return; Haul@ h = near_(); if (@h == null) return; BeamClass@ t = h.it(); if (abs(t.getSpeed()) > 0.4f) return; ItemClass@ c = carried(); string k = @c == null ? "" : info(c).kind; vector3 foot = toHaul(t, pos); @at_ = h; findRamp(h, t);
         if (k == CHOCK)
         {
             vector3 e = toHaul(t, game.getCameraPosition()), d = toHaul(t, game.getCameraPosition() + game.getCameraDirection()) - e; if (d.y > -0.03f) return; vector3 l = e + d * ((deck(h) - e.y) / d.y); if (l.x < TRL_LO[h.kind].x - 0.3f || l.x > TRL_HI[h.kind].x + 0.3f || abs(l.z) > TRL_HI[h.kind].z + 0.3f || flat(fromHaul(t, l), pos) > 3.4f) return;
@@ -48,7 +53,7 @@ class BikeHaul : HaulPart
     Bike@ dotBike(Haul@ h) { Bike@ b = null; float bd = 3.6f; for (uint i = 0; i < bikes.length(); i++) { BeamClass@ m = bikes[i].it(); if (bikes[i].onTrailer != h.key || @m == null || flat(m.getVehiclePosition(), pos) > 3.2f) continue; float d = theBikes.work.hits(m, vector3(-0.25f, 0.05f, -0.40f), vector3(1.55f, 1.1f, 0.40f)); if (d >= 0.f && d < bd) { bd = d; @b = bikes[i]; } } return b; }
     bool action(string what, BeamClass@ own) override
     {
-        Haul@ h = at_; if (@h == null) return false; BeamClass@ t = h.it(); if (@t == null) return false; ItemClass@ c = carried();
+        Haul@ h = at_; if (@h == null) return false; BeamClass@ t = h.it(); if (@t == null) return false; ItemClass@ c = carried(); if (what == "bikeup") bikeTake(theBikes.nearBike(2.4f)); else if (what.findFirst("bike") == 0) bikeTake(dotBike(h));
         if (what == "chock" && @c != null) { carryId = -1; hideChain(); OnHaul o; o.item = c.getId(); o.key = h.key; o.kind = CHOCK; o.l = mid(vector2(cx, cz)) + vector3(0, deck(h) + CHOCK_SIZE.y * 0.5f, 0); o.q = quaternion(1, 0, 0, 0); o.tied = true; for (int i = int(haulLoad.length()) - 1; i >= 0; i--) if (haulLoad[i].item == o.item) haulLoad.removeAt(i); haulLoad.insertLast(o); playFor("ratchet", 0.9f, pos + fwd * 0.6f, 0.7f); saveSoon(); return true; }
         if (what == "chockoff") { OnHaul@ o = chockAt(h, vector2(cx, cz)); if (@o == null) return true; ItemClass@ a = itemById(o.item); int i = haulLoad.findByRef(o); if (i >= 0) haulLoad.removeAt(i); if (@a != null) { a.unstrap(); info(a).how = ""; dressItem(a); pickUp(a); } playFor("ratchet", 0.7f, pos + fwd * 0.6f, 0.6f); saveSoon(); return true; }
         if (what == "bramp" && @c != null) { carryId = -1; hideChain(); rampId = c.getId(); rampOn = h.key; rampZ = cz; holdRamp(h, t, c); play("bed_down", c.getPosition(), 0.6f); return true; }
@@ -91,7 +96,7 @@ class BikeHaul : HaulPart
         vector3 a = (v - vector3(m[0], m[1], m[2])) * (1.f / dt); a.y = 0.f; m[0] = v.x; m[1] = v.y; m[2] = v.z; m[3] += (min(a.length(), 30.f) - m[3]) * min(1.f, dt * 5.f); m[4] = m[3] > 3.6f && v.length() > 3.f ? m[4] + dt : 0.f;
         for (uint i = 0; i < bikes.length(); i++)
         {
-            Bike@ b = bikes[i]; BeamClass@ k = b.it(); if (b.onTrailer != h.key || @k == null || b is moving) continue; if (k.getRide() != h.id) { stand(b, h, t, b.sx, b.sz, 0.f); continue; } if (b.tied) continue; 
+            Bike@ b = bikes[i]; BeamClass@ k = b.it(); if (b.onTrailer != h.key || @k == null || b is moving) continue; if (k.getRide() != h.id) { stand(b, h, t, b.sx, b.sz, 0.f); continue; } if (b.tied || !bikeOurs(b)) continue;
             if (m[4] > 0.25f) { b.onTrailer = 0; k.endRide(true); b.lying = true; k.setDoorsLocked(true); b.wear("side_L", 0.25f); b.wear("side_R", 0.25f); b.wear("mirrors", 0.5f); b.wear("shield", 0.2f); play("drop_heavy", k.getVehiclePosition(), 1.f); bad("The " + bikeTitle(b) + " went over. It wasn't strapped down"); m[4] = 0.f; }
         }
     }
