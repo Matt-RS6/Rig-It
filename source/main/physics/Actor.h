@@ -345,6 +345,12 @@ public:
     struct RigItSit { Ogre::Vector3 hip = Ogre::Vector3(.86f, .825f, 0.f), foot = Ogre::Vector3(.47f, .385f, .115f); float tuck = .12f, sweep = .10f; Ogre::Vector3 hand = Ogre::Vector3::ZERO; } m_bike_sit; //!< hips, ankles, how far he bends forward, how far back the grips point
     void              setBikeSit(Ogre::Vector3 hip, Ogre::Vector3 foot, float tuck, float sweep) { m_bike_sit.hip = hip; m_bike_sit.foot = foot; m_bike_sit.tuck = tuck; m_bike_sit.sweep = sweep; }
     void              setBikeHands(Ogre::Vector3 more) { m_bike_sit.hand = more; } //!< other bars: how much further back, up and out the grips are than on the stock ones
+    /// It stands on a trailer or in a bed and goes wherever that goes: `at` = the ground under its front axle, x back, y up, z left, in the coordinates of that one's file; degrees
+    struct RigItRide { int on = -1; Ogre::Vector3 at = Ogre::Vector3::ZERO; float yaw = 0.f, pitch = 0.f; std::vector<Ogre::Vector3> local; } m_ride;
+    void              setRide(int actor, Ogre::Vector3 at, float yaw, float pitch);
+    void              endRide(bool fallen);               //!< from here on it stands or falls by itself, and keeps the speed it had
+    int               getRide() const { return m_ride.on; }
+    void              rideAlong(Actor& carrier);          //!< once a frame, see ActorManager::RideAlong()
     void              setBikeHeld(bool on);               //!< on a work stand: upright, both wheels off the ground, nothing moves it
     bool              isBikeHeld() const { return m_bike.held; }
     void              rigitBike();                        //!< every step

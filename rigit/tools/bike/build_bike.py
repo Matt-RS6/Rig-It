@@ -79,6 +79,7 @@ def build(name):
                 if m_[:4] != 'rim_': t.body(f'{name}_{m_}', ON[m_]); left.discard(m_)
     for k, (x0, y0, kinds, size) in B['lamps'].items():
         for fx, fy, ty in kinds: n = 'lh' if x0 < .6 else 'lt'; w_, h_ = (.20, .18) if n == 'lh' else (.18, .16); lamp(lamps[k], 'flares', n+'_R', n+'_L', n+'_U', n == 'lh', (fx+w_/2)/w_, (fy-.60)/h_, [f'{ty}, -1, -1, {size[ty]}, default'])
+    t = Section('bike&tied'); BT.SEC.append(t); t.body(f'{name}_ties', ON['ties']); left.discard('ties')      # only while it is strapped down on a trailer
     [s.body(f'{name}_{q}', ON[q]) for q in ON if q in left]; s.line('soundsources', 'fr_A3Rd, rigit/key')
     for q in ('tyres','wind','skid','crash','horn_small','kick'): s.line('soundsources', f'fr_A3Rd, rigit/{q}')
     v = B['voice']; s.line('soundsources', f'en_T, rigit/{v}_near'); s.line('soundsources', f'en_T, rigit/{v}_turn')

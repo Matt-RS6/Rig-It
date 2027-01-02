@@ -96,7 +96,7 @@ class HaulLoad : HaulPart
     }
     Haul@ deckHere() { Haul@ best = null; float bd = 9.f; for (uint i = 0; i < hauls.length(); i++) { BeamClass@ t = hauls[i].it(); if (@t == null || abs(t.getSpeed()) > 0.4f) continue; float d = flat(t.getVehiclePosition(), pos); if (d < bd) { bd = d; @best = hauls[i]; } } return best; }
     /// The dot on something that lies on a trailer
-    OnHaul@ dotOnCargo(bool tied_) { OnHaul@ best = null; float bd = 1e9f; for (uint i = 0; i < haulLoad.length(); i++) { OnHaul@ o = haulLoad[i]; ItemClass@ a = itemById(o.item); if (@a == null || o.tied != tied_ || flat(a.getPosition(), pos) > 3.2f) continue; float d = hitItem(a); if (d >= 0.f && d < bd) { bd = d; @best = o; } } return best; }
+    OnHaul@ dotOnCargo(bool tied_) { OnHaul@ best = null; float bd = 1e9f; for (uint i = 0; i < haulLoad.length(); i++) { OnHaul@ o = haulLoad[i]; ItemClass@ a = itemById(o.item); if (@a == null || o.tied != tied_ || (tied_ && o.kind == CHOCK) || flat(a.getPosition(), pos) > 3.2f) continue; float d = hitItem(a); if (d >= 0.f && d < bd) { bd = d; @best = o; } } return best; }
     vector3 deckAt;
     void offers(BeamClass@ mine) override
     {
@@ -117,7 +117,7 @@ class HaulLoad : HaulPart
         }
         if (what == "unstrap")
         {
-            OnHaul@ o = dotOnCargo(true); Haul@ h = @o == null ? null : haulOfKey(o.key); if (@h == null) return true; if (coopOn) game.coopClaim(h.key); for (uint i = 0; i < haulLoad.length(); i++) if (haulLoad[i].key == h.key && haulLoad[i].tied) { haulLoad[i].tied = false; ItemClass@ a = itemById(haulLoad[i].item); if (@a != null) loose(a); }
+            OnHaul@ o = dotOnCargo(true); Haul@ h = @o == null ? null : haulOfKey(o.key); if (@h == null) return true; if (coopOn) game.coopClaim(h.key); for (uint i = 0; i < haulLoad.length(); i++) if (haulLoad[i].key == h.key && haulLoad[i].tied && haulLoad[i].kind != CHOCK) { haulLoad[i].tied = false; ItemClass@ a = itemById(haulLoad[i].item); if (@a != null) loose(a); }
             ItemClass@ s = spawnItem("straps", pos + fwd * 0.5f, 0.f); playFor("ratchet", 0.6f, pos + fwd * 0.6f, 0.6f); if (@s != null && carryId < 0) pickUp(s); say("Straps off"); write(h); saveSoon(); return true;
         }
         return false;

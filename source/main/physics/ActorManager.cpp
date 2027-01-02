@@ -1128,6 +1128,12 @@ const ActorPtr& ActorManager::FetchRescueVehicle()
     return ACTORPTR_NULL;
 }
 
+void ActorManager::RideAlong()
+{
+    bool any = false; for (ActorPtr& a : m_actors) any = any || a->m_ride.on >= 0; if (!any) return; this->SyncWithSimThread();
+    for (ActorPtr& a : m_actors) if (a->m_ride.on >= 0) { const ActorPtr& c = this->GetActorById(a->m_ride.on); if (c && c->ar_state != ActorState::DISPOSED && c->ar_num_nodes > 0) a->rideAlong(*c.GetRef()); else a->endRide(false); }
+}
+
 void ActorManager::UpdateActors(ActorPtr player_actor)
 {
     float dt = m_simulation_time;

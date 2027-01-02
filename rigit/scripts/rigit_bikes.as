@@ -11,6 +11,7 @@ class Bike
     int kind = 0, key = 0, id = -1; vector3 at; float yaw = 0.f; string friend = ""; bool paid = false;         // at: the ground under the front axle
     array<string> part; array<float> cond; array<color> paint;                                                  // by place, "" = nothing there
     float dirt = 0.f, fuel = 3.f, oil = 1.f; double odo = 0.0; bool stand = false, lying = false; array<string> boxed;
+    int onTrailer = 0; float sx = 0.f, sz = 0.f; bool tied = false;                                             // the number of the trailer it stands on, where, strapped down: rigit_bike_haul.as
     float again = 0.f, was = -1.f, temp = 0.f, slow = 0.f, told = 0.f; bool fWas = false, bars = true;           // of the moment, never saved
     Bike(int k = 0) { kind = k; part.resize(BS_ID.length()); cond.resize(BS_ID.length()); paint.resize(BS_ID.length()); for (uint i = 0; i < part.length(); i++) cond[i] = 1.f; }
     BeamClass@ it() const { return id < 0 ? null : actorById(id); }
@@ -19,7 +20,7 @@ class Bike
     float condOf(string s) const { int i = bikeSlot(kind, s); return i < 0 || part[i] == "" ? 0.f : cond[i]; }
     void wear(string s, float by) { int i = bikeSlot(kind, s); if (i >= 0 && part[i] != "") cond[i] = clamp(cond[i] - by, 0.f, 1.f); }
     void stock(color c) { array<bool> had(BS_ID.length(), false); for (uint k = 0; k < BK_ID.length(); k++) { int s = BK_SLOT[k]; paint[s] = c; if (had[s] || !mine(s) || BS_ID[s] == "box" || BS_ID[s] == "basket") continue; had[s] = true; part[s] = BK_ID[k]; cond[s] = 1.f; } }
-    string config() const { string c = "bike"; for (uint i = 0; i < part.length(); i++) if (part[i] != "") c += "+" + BS_ID[i] + "+" + part[i]; return c; }
+    string config() const { string c = "bike"; for (uint i = 0; i < part.length(); i++) if (part[i] != "") c += "+" + BS_ID[i] + "+" + part[i]; return c + (tied ? "+tied" : ""); }
     /// A number of the parts that are on it, multiplied or added up
     float num_(string n, float none, bool add = false) const { float v = none; for (uint i = 0; i < part.length(); i++) if (part[i] != "") { float q = bikeNum(part[i], n, add ? 0.f : 1.f); v = add ? v + q : v * q; } return v; }
     /// The smallest: what lets the least through
@@ -50,7 +51,7 @@ string bikeProblem(const Bike@ b)
 bool bikeElectric(const Bike@ b) { return b.on("battery") != "" && b.condOf("battery") > 0.05f && b.on("starter") != ""; }
 bool bikeKick(const Bike@ b) { return b.on("belt_cover") != ""; }
 /// Why you can't ride off on it, "" if you can
-string bikeStays(const Bike@ b) { return b.lying ? "It lies on its side" : b.stand ? "It's up on the stand" : b.on("bars") == "" ? "No handlebars on it" : b.on("seat") == "" ? "No seat on it" : b.on("wheel_F") == "" || b.on("wheel_R") == "" ? "A wheel is missing" : ""; }
+string bikeStays(const Bike@ b) { return b.onTrailer != 0 ? "It stands on the trailer" : b.lying ? "It lies on its side" : b.stand ? "It's up on the stand" : b.on("bars") == "" ? "No handlebars on it" : b.on("seat") == "" ? "No seat on it" : b.on("wheel_F") == "" || b.on("wheel_R") == "" ? "A wheel is missing" : ""; }
 /// Everything that depends on the parts
 void bikeApply(Bike@ b, BeamClass@ t)
 {
@@ -77,11 +78,11 @@ void bikeRefit(Bike@ b, string fresh = "")
 }
 
 // ---- in the world while you are near
-void bikeKeep(Bike@ b, BeamClass@ t) { b.at = fromBike(t, vector3(0, 0, 0)); b.at.y = floorFor(b.at); b.yaw = bikeYaw(t); EngineClass@ e = t.getEngine(); if (@e != null) b.fuel = e.getFuel(); b.lying = t.isBikeDown(); b.stand = t.isBikeHeld(); }
+void bikeKeep(Bike@ b, BeamClass@ t) { b.at = fromBike(t, vector3(0, 0, 0)); b.at.y = floorFor(b.at); b.yaw = bikeYaw(t); EngineClass@ e = t.getEngine(); if (@e != null) b.fuel = e.getFuel(); if (b.onTrailer == 0) { b.lying = t.isBikeDown(); b.stand = t.isBikeHeld(); } }
 bool bikeWake(Bike@ b)
 {
-    if (b.id >= 0) return true; vector3 p = b.at; p.y = floorFor(p) + 0.01f; BeamClass@ t = game.spawnRig("rigit_bike_" + BIKE_ID[b.kind] + ".truck", p, b.yaw, b.config()); if (@t == null) { b.again = now + 6.f; game.log("[RigIt] bike " + b.key + " can't be put at " + spot(p)); return false; }
-    b.id = t.getInstanceId(); @actors = game.getAllTrucks(); EngineClass@ e = t.getEngine(); if (@e != null) { if (e.isRunning()) e.switchOff(); e.setFuelCapacity(BIKE_TANK[b.kind]); e.setFuel(b.fuel); } bikeApply(b, t); if (b.stand) t.setBikeHeld(true); else if (b.lying) t.dropBike(); b.was = -1.f; return true;
+    if (b.id >= 0) return true; if (b.onTrailer != 0) { Haul@ h = haulOfKey(b.onTrailer); if (@h == null) { b.onTrailer = 0; b.tied = false; } else if (@h.it() == null) { b.again = now + 0.5f; return false; } else b.at = fromHaul(h.it(), vector3(b.sx, TRL_LO[h.kind].y + 1.5f, b.sz)); } vector3 p = b.at; p.y = floorFor(p) + 0.01f; BeamClass@ t = game.spawnRig("rigit_bike_" + BIKE_ID[b.kind] + ".truck", p, b.yaw, b.config()); if (@t == null) { b.again = now + 6.f; game.log("[RigIt] bike " + b.key + " can't be put at " + spot(p)); return false; }
+    b.id = t.getInstanceId(); @actors = game.getAllTrucks(); EngineClass@ e = t.getEngine(); if (@e != null) { if (e.isRunning()) e.switchOff(); e.setFuelCapacity(BIKE_TANK[b.kind]); e.setFuel(b.fuel); } bikeApply(b, t); if (b.onTrailer != 0) { Haul@ h = haulOfKey(b.onTrailer); t.setRide(h.id, vector3(b.sx, TRL_LO[h.kind].y, b.sz), 0.f, 0.f); } else if (b.stand) t.setBikeHeld(true); else if (b.lying) t.dropBike(); b.was = -1.f; return true;
 }
 void bikeDoze(Bike@ b) { BeamClass@ t = b.it(); if (@t != null) { bikeKeep(b, t); removeActor(b.id); } b.id = -1; }
 int bikeKey() { int k = 500 + game.coopMe() % 60 * 1000; while (true) { bool used = false; for (uint i = 0; i < bikes.length(); i++) if (bikes[i].key == k) used = true; if (!used) return k; k++; } return k; }
@@ -89,13 +90,13 @@ Bike@ newBike(int kind, color c, vector3 at, float yaw) { Bike b(kind); b.stock(
 void loseBike(Bike@ b) { if (@b.it() != null) removeActor(b.id); int i = bikes.findByRef(b); if (i >= 0) bikes.removeAt(i); }
 string bikeText(Bike@ b)
 {
-    string s = BIKE_ID[b.kind] + ";" + b.key + ";" + spot(b.at) + ";" + num(b.yaw) + ";" + (b.friend == "" ? "-" : b.friend) + ";" + (b.paid ? 1 : 0) + ";" + num(b.fuel) + " " + num(b.oil) + " " + num(b.dirt) + " " + formatFloat(b.odo, "", 0, 2) + " " + (b.stand ? 1 : 0) + " " + (b.lying ? 1 : 0) + ";";
+    string s = BIKE_ID[b.kind] + ";" + b.key + ";" + spot(b.at) + ";" + num(b.yaw) + ";" + (b.friend == "" ? "-" : b.friend) + ";" + (b.paid ? 1 : 0) + ";" + num(b.fuel) + " " + num(b.oil) + " " + num(b.dirt) + " " + formatFloat(b.odo, "", 0, 2) + " " + (b.stand ? 1 : 0) + " " + (b.lying ? 1 : 0) + " " + b.onTrailer + " " + num(b.sx) + " " + num(b.sz) + " " + (b.tied ? 1 : 0) + ";";
     for (uint i = 0; i < BS_ID.length(); i++) if (b.mine(i)) s += BS_ID[i] + "=" + (b.part[i] == "" ? "-" : b.part[i]) + "=" + num(b.cond[i]) + "=" + num(b.paint[i].r) + "," + num(b.paint[i].g) + "," + num(b.paint[i].b) + "/"; s += ";"; for (uint i = 0; i < b.boxed.length(); i++) s += (i > 0 ? "/" : "") + boxCode(b.boxed[i]); return s;
 }
 Bike@ bikeFrom(string s)
 {
     array<string>@ f = s.split(";"); if (f.length() < 9) return null; int k = BIKE_ID.find(f[0]); if (k < 0) return null; Bike b(k); b.key = parseInt(f[1]); b.at = unSpot(f[2]); b.yaw = float(parseFloat(f[3])); b.friend = f[4] == "-" ? "" : f[4]; b.paid = f[5] == "1";
-    array<string>@ q = f[6].split(" "); if (q.length() > 5) { b.fuel = float(parseFloat(q[0])); b.oil = float(parseFloat(q[1])); b.dirt = float(parseFloat(q[2])); b.odo = parseFloat(q[3]); b.stand = q[4] == "1"; b.lying = q[5] == "1"; }
+    array<string>@ q = f[6].split(" "); if (q.length() > 5) { b.fuel = float(parseFloat(q[0])); b.oil = float(parseFloat(q[1])); b.dirt = float(parseFloat(q[2])); b.odo = parseFloat(q[3]); b.stand = q[4] == "1"; b.lying = q[5] == "1"; } if (q.length() > 9) { b.onTrailer = parseInt(q[6]); b.sx = float(parseFloat(q[7])); b.sz = float(parseFloat(q[8])); b.tied = q[9] == "1"; }
     array<string>@ p = f[7].split("/"); for (uint i = 0; i < p.length(); i++) { array<string>@ g = p[i].split("="); if (g.length() < 4) continue; int n = bikeSlot(k, g[0]); if (n < 0) continue; b.part[n] = bikeKind(g[1]) >= 0 && BK_SLOT[bikeKind(g[1])] == n ? g[1] : ""; b.cond[n] = float(parseFloat(g[2])); b.paint[n] = unColor(g[3]); }
     array<string>@ x = f[8].split("/"); for (uint i = 0; i < x.length(); i++) if (x[i] != "") b.boxed.insertLast(boxPlain(x[i])); return b;
 }
@@ -135,7 +136,7 @@ class Bikes : Feature
         }
         else b.temp = max(0.f, b.temp - dt * 0.004f);
         if (b.slow > 20.f) { b.slow = 0.f; bikeApply(b, t); } if (v > 1.f) { b.wear("wheel_F", v * dt * 0.00000012f); b.wear("wheel_R", v * dt * 0.0000002f); b.wear("clutch", v * dt * 0.00000003f); }
-        if (t.isBikeDown() != b.lying)
+        if (b.onTrailer == 0 && t.isBikeDown() != b.lying)
         {
             b.lying = t.isBikeDown(); t.setDoorsLocked(bikeStays(b) != "");
             if (b.lying) { b.wear("mirrors", 0.15f); b.wear("side_L", 0.06f); b.wear("side_R", 0.06f); b.wear("shield", 0.05f); b.wear("bars", 0.02f); play("drop_heavy", t.getVehiclePosition(), 0.6f); if (b is onBike) fall(b, t, v); }

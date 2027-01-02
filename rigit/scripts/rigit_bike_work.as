@@ -53,17 +53,18 @@ class BikeWork
 
     bool offers()
     {
+        if (@theBikeHaul != null && @theBikeHaul.moving != null) return true;
         ItemClass@ c = carried(); string k = @c == null ? "" : info(c).kind; Bike@ b = theBikes.nearBike(2.6f); if (@b == null || b.lying) return false; BeamClass@ t = b.it();
         if (@aim != null && @of is b)
         {
             int s = aim.s; if (held != "") { string no = unfit(b, s, held); if (b.part[s] != "") no = "There's one on it"; if (no == "") offer("bikes:fit", "Fit the " + lower(BK_TITLE[bikeKind(held)]), 0.1f, quick(s) ? 0.6f : 1.1f); else sideHint = no; return true; }
-            if (b.part[s] == "") { sideHint = "Empty. It needs: " + lower(BS_TITLE[s]); return true; } string no = first(b, s); if (no != "") no = "First take off: " + no; else if (BS_ID[s].findFirst("wheel_") == 0 && !b.stand) no = "Put it up on the stand first"; else if (carryId >= 0) no = "Put that down first"; else if (BK_ID[bikeKind(b.part[s])] == "sk_topbox" && b.boxed.length() > 0 || BK_ID[bikeKind(b.part[s])] == "sk_crate" && b.boxed.length() > 0) no = "Empty it first";
+            if (b.part[s] == "") { sideHint = "Empty. It needs: " + lower(BS_TITLE[s]); return true; } string no = first(b, s); if (no != "") no = "First take off: " + no; else if (BS_ID[s].findFirst("wheel_") == 0 && !b.stand) no = b.onTrailer != 0 ? "Not up here. Take it off the trailer first" : "Put it up on the stand first"; else if (carryId >= 0) no = "Put that down first"; else if (BK_ID[bikeKind(b.part[s])] == "sk_topbox" && b.boxed.length() > 0 || BK_ID[bikeKind(b.part[s])] == "sk_crate" && b.boxed.length() > 0) no = "Empty it first";
             if (no == "") offer("bikes:off", "Take the " + lower(BK_TITLE[bikeKind(b.part[s])]) + " off", 0.1f, quick(s) ? 0.5f : 1.0f); else sideHint = no; return true;
         }
         if (k == "twostroke" && b.on("oil_tank") != "") { int o = bikeKind(b.on("oil_tank")); if (hits(t, BK_LO[o] - vector3(0.12f, 0.06f, 0.12f), BK_LO[o] + BK_SIZE[o] + vector3(0.12f, 0.14f, 0.12f)) >= 0.f) { if (b.oil > 0.97f) sideHint = "The oil tank is full"; else offer("bikes:oil", "Pour two-stroke oil into the tank", 0.1f, 1.2f); return true; } }
         if (k == "gascan" && hits(t, vector3(0.62f, 0.52f, -0.16f), vector3(1.3f, 0.86f, 0.16f)) >= 0.f) { EngineClass@ e = t.getEngine(); if (@e != null) { float in_ = info(c).cond * 20.f; if (in_ < 0.05f) sideHint = "The can is empty"; else if (e.getFuel() > e.getFuelCapacity() - 0.05f) sideHint = "The tank is full"; else offer("bikes:can", "Pour gas into it, " + gal(e.getFuel()) + " in there", 0.1f, 1.0f); return true; } }
         int x = b.on("box") == "" ? -1 : bikeKind(b.on("box")), y = b.on("basket") == "" ? -1 : bikeKind(b.on("basket")); for (int i = 0; i < 2; i++) { int q = i == 0 ? x : y; if (q < 0 || tool != T_NONE || hits(t, BK_LO[q], BK_LO[q] + BK_SIZE[q]) < 0.f) continue; if (@c == null) { offer("bikes:open", "Look into the " + lower(BK_TITLE[q]) + (b.boxed.length() == 0 ? "" : ", " + b.boxed.length() + " in it"), 0.1f); return true; } if (boxable(info(c))) { offer("bikes:in", "Put it in the " + lower(BK_TITLE[q]), 0.1f); return true; } }
-        if (carryId < 0 && abs(t.getSpeed()) < 0.4f && hits(t, vector3(0.52f, 0.02f, -0.20f), vector3(0.98f, 0.27f, 0.20f)) >= 0.f) { if (!b.stand) { offer("bikes:stand", "Put it up on the stand", 0.25f, 0.5f); return true; } if (b.on("wheel_F") == "" || b.on("wheel_R") == "") sideHint = "It can't come down without its wheels"; else offer("bikes:down", "Take it off the stand", 0.25f, 0.5f); return true; }
+        if (carryId < 0 && b.onTrailer == 0 && abs(t.getSpeed()) < 0.4f && hits(t, vector3(0.52f, 0.02f, -0.20f), vector3(0.98f, 0.27f, 0.20f)) >= 0.f) { if (!b.stand) { offer("bikes:stand", "Put it up on the stand", 0.25f, 0.5f); return true; } if (b.on("wheel_F") == "" || b.on("wheel_R") == "") sideHint = "It can't come down without its wheels"; else offer("bikes:down", "Take it off the stand", 0.25f, 0.5f); return true; }
         return false;
     }
     bool quick(int s) { string n = BS_ID[s]; return n == "mirrors" || n == "seat" || n == "box" || n == "basket" || n == "battery" || n == "rollers" || n == "belt"; }
@@ -111,4 +112,4 @@ class BikeWork
     }
 }
 int bikeRoom = 0;      // how much goes into what is open
-void bikeItems() { game.defineItem("twostroke", "rigit_bike_twostroke.mesh", vector3(0.091f, 0.226f, 0.062f), 0, 1); for (uint i = 0; i < BK_ID.length(); i++) game.defineItem(BK_ID[i], "rigit_bike_" + BK_ID[i] + ".mesh", BK_SIZE[i], BK_ID[i].findFirst("_wheel") >= 0 ? 2 : 0, max(0.5f, BK_KG[i])); }
+void bikeItems() { game.defineItem("twostroke", "rigit_bike_twostroke.mesh", vector3(0.091f, 0.226f, 0.062f), 0, 1); for (uint i = 0; i < BK_ID.length(); i++) game.defineItem(BK_ID[i], "rigit_bike_" + BK_ID[i] + ".mesh", BK_SIZE[i], BK_ID[i].findFirst("_wheel") >= 0 ? 2 : 0, max(0.5f, BK_KG[i])); game.defineItem(CHOCK, "rigit_bike_chock.mesh", CHOCK_SIZE, 0, 9); game.defineItem(BRAMP, "rigit_bike_ramp.mesh", BRAMP_SIZE, 0, 11); }

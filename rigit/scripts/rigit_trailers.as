@@ -89,7 +89,7 @@ class Trailers : Feature
     Trailers() { id = "trailers"; }
     int keptFor() override { return 2; }
     float tAround = 0.f;
-    void begin() override { if (haulParts.length() == 0) { haulParts.insertLast(HaulLoad()); haulParts.insertLast(HaulCar()); haulParts.insertLast(HaulShop()); haulParts.insertLast(HaulCoop()); haulParts.insertLast(HaulDoors()); } }
+    void begin() override { if (haulParts.length() == 0) { haulParts.insertLast(HaulLoad()); haulParts.insertLast(HaulCar()); haulParts.insertLast(HaulShop()); haulParts.insertLast(HaulCoop()); haulParts.insertLast(HaulDoors()); haulParts.insertLast(BikeHaul()); } }
     void leave() override { for (uint i = 0; i < haulParts.length(); i++) haulParts[i].leave(); hauls.resize(0); }
     void frame(float dt) override
     {

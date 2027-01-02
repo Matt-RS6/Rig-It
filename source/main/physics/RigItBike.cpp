@@ -23,6 +23,45 @@ static float Turn01(float v, float a, float b) { return Math::Clamp((v - a) / (b
 
 bool Actor::isBike() { if (m_bike.state == 0) this->rigitBike(); return m_bike.state > 0; }
 
+// ------------------------------------------------------------------ on a trailer
+
+/// The zero point of a vehicle's file and its axes: x back, y up, z left
+static bool FileFrame(Actor& c, Vector3& o, Vector3& x, Vector3& y, Vector3& z)
+{
+    const bool haul = c.getNodeByName("tl_r0R") >= 0; const int r = c.getNodeByName(haul ? "tl_r0R" : "fr_A3Rd"), b = c.getNodeByName(haul ? "tl_r4R" : "fr_A5Rd"), l = c.getNodeByName(haul ? "tl_r0L" : "fr_A3Ld"); if (r < 0 || b < 0 || l < 0) return false;
+    const Vector3 p = c.ar_origin + c.ar_nodes[r].RelPosition; x = (c.ar_nodes[b].RelPosition - c.ar_nodes[r].RelPosition).normalisedCopy(); z = (c.ar_nodes[l].RelPosition - c.ar_nodes[r].RelPosition).normalisedCopy(); y = z.crossProduct(x).normalisedCopy(); z = x.crossProduct(y);
+    o = haul ? p - x * 1.50f - y * 0.48f + z * 0.45f : p - x * 0.90f - y * 0.305f + z * 0.44f; return true;
+}
+
+void Actor::setRide(int actor, Vector3 at, float yaw, float pitch)
+{
+    if (!this->isBike() || actor == ar_instance_id) return; if (m_ride.on < 0) m_ride.local.clear();
+    m_ride.on = actor; m_ride.at = at; m_ride.yaw = yaw; m_ride.pitch = pitch; m_bike.down = false; m_bike.held = false;
+    for (int i = 0; i < ar_num_nodes; i++) ar_nodes[i].nd_immovable = false;
+}
+
+void Actor::endRide(bool fallen)
+{
+    if (m_ride.on < 0) return; m_ride.on = -1; m_ride.local.clear(); m_bike.fresh = true; m_bike.rate = m_bike.bend = m_bike.slide = m_bike.tip = 0.f; m_bike.down = fallen; for (int i = 0; i < ar_num_nodes; i++) ar_nodes[i].Forces = Vector3::ZERO; this->rigitStir();
+}
+
+void Actor::rideAlong(Actor& c)
+{
+    RigItRide& q = m_ride; RigItBike& b = m_bike; node_t* N = ar_nodes; const int* m = b.mid; if (b.state <= 0) { q.on = -1; return; }
+    if ((int)q.local.size() != ar_num_nodes)                                            // how it looks when it stands straight: it may lean on its stand or lack a wheel right now
+    {
+        Vector3 ahead = (N[m[0]].RelPosition + N[m[1]].RelPosition - N[m[2]].RelPosition - N[m[3]].RelPosition).normalisedCopy(), right = N[m[0]].RelPosition + N[m[2]].RelPosition - N[m[1]].RelPosition - N[m[3]].RelPosition; right = (right - ahead * right.dotProduct(ahead)).normalisedCopy();
+        // the line between these nodes rises 2 in 40 to the back in the file (build_bike.py)
+        const Vector3 up0 = right.crossProduct(ahead), nose = (ahead + up0 * 0.05f).normalisedCopy(), up = right.crossProduct(nose), o = (N[m[0]].RelPosition + N[m[1]].RelPosition) * 0.5f + nose * 0.40f - up * 0.25f;
+        q.local.resize(ar_num_nodes); for (int i = 0; i < ar_num_nodes; i++) { const Vector3 d = N[i].RelPosition - o; q.local[i] = Vector3(-d.dotProduct(nose), d.dotProduct(up), -d.dotProduct(right)); }
+    }
+    Vector3 o, x, y, z; if (!FileFrame(c, o, x, y, z)) { this->endRide(false); return; }
+    const Quaternion t = Quaternion(Degree(q.yaw), Vector3::UNIT_Y) * Quaternion(Degree(-q.pitch), Vector3::UNIT_Z); ar_origin = c.ar_origin;
+    const Vector3 speed = c.ar_nodes[0].Velocity;
+    for (int i = 0; i < ar_num_nodes; i++) { const Vector3 p = q.at + t * q.local[i]; N[i].AbsPosition = o + x * p.x + y * p.y + z * p.z; N[i].RelPosition = N[i].AbsPosition - ar_origin; N[i].Velocity = speed; N[i].Forces = Vector3::ZERO; }
+    ar_sleep_counter = 0.f; if (ar_state == ActorState::LOCAL_SLEEPING) ar_state = ActorState::LOCAL_SIMULATED; this->UpdateBoundingBoxes(); this->calculateAveragePosition(); m_avg_node_position_prev = m_avg_node_position; m_avg_node_velocity = speed;
+}
+
 void Actor::setBikeHeld(bool on)
 {
     if (!this->isBike() || m_bike.held == on) return; RigItBike& b = m_bike; node_t* N = ar_nodes; const int* m = b.mid;

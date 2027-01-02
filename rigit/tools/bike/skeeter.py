@@ -215,6 +215,12 @@ def extras():
     a, b = V((1.190, -.084, .330)), V((1.090, -.084, .612)); d = (b-a).normalized(); s = Soup(); s.tube([a+d*.110, b], .0068, 8, CH); s.tube([b-d*.052, b-d*.042, b-d*.020], [.031,.031,.014], 16, AL); s.tube([b-d*.012, b+d*.012], .013, 10, FR); g = b-d*.03+V((.045, 0, .012)); s.tube([g-V((.0,0,.040)), g-V((0,0,.037)), g+V((0,0,.037)), g+V((0,0,.040))], [.013,.017,.017,.013], 14, YE); rod(s, g+V((-.012,0,0)), b-d*.02, .006, ST, 6); s.to('shock_gas', smooth=True)
     s = Soup(); coil(s, a+d*.040, b-d*.052, .0265, .0048, 7, YE); s.to('spring_gas', smooth=True)
     for n, W in (('f', WF), ('r', WR)): street(n, W)
+def ties():
+    s = Soup()
+    for a, b in (((.365, .245, .958), (.02, .46, .02)), ((1.16, .100, .640), (1.42, .46, .02))):
+        for sd in (-1, 1):
+            p, q = V((a[0], sd*a[1], a[2])), V((b[0], sd*b[1], b[2])); d = (q-p).normalized(); s.beam(p, q, .026, .003, (1, 0, 0), YE); m = p.lerp(q, .55); s.beam(m-d*.055, m+d*.055, .040, .030, (1, 0, 0), ST); s.beam(m-d*.02, m+d*.09, .012, .046, (1, 0, 0), BK); s.beam(q-d*.05, q+d*.01, .014, .020, (1, 0, 0), ST)
+    s.to('ties')
 def street(n, W):
     s = Soup(); k = .052 if W < .12 else .057; R = (RF if n == 'f' else RR_)-.002
     s.tube([(0, -k, 0), (0, -k+.006, 0), (0, -k*.5, 0), (0, k*.5, 0), (0, k-.006, 0), (0, k, 0)], [RIM+.004, RIM-.004, RIM-.016, RIM-.016, RIM-.004, RIM+.004], 30, FR, cap=False); s.tube([(0, k*.5, 0), (0, k*.5+.0005, 0)], RIM-.016, 30, FR, cap=False); s.tube([(0, -.045, 0), (0, -.040, 0), (0, .040, 0), (0, .045, 0)], [.022,.030,.030,.022], 16, FR)
@@ -225,8 +231,8 @@ def street(n, W):
         for i in range(5): a = 2*math.pi*i/5; s.beam((.018*math.cos(a), y-.004, .018*math.sin(a)), (.054*math.cos(a), y+.001, .054*math.sin(a)), .014, .005, (0,1,0), BK)
     else: s.tube([(0, .020, 0), (0, .050, 0), (0, .056, 0)], [.060,.060,.052], 24, AL)
     s.to(f'rim_{n}s', smooth=True)
-ON.update({k: SWING for k in ('variator','variator_sport','rollers','belt','clutch','gears','piston','cylinder_al','head_race','carb_big','podfilter','pipe_sport','pipe_race')}); ON.update({k: BAR for k in ('bars_mx','bars_drag')}); ON.update({k: FRAME for k in ('seat_flat','rack','crate','topbox','shock_gas')}); ON['basket'] = BAR; ON['spring_gas'] = ON['spring']
+ON.update({k: SWING for k in ('variator','variator_sport','rollers','belt','clutch','gears','piston','cylinder_al','head_race','carb_big','podfilter','pipe_sport','pipe_race')}); ON.update({k: BAR for k in ('bars_mx','bars_drag')}); ON.update({k: FRAME for k in ('seat_flat','rack','crate','topbox','shock_gas')}); ON['basket'] = BAR; ON['ties'] = FRAME; ON['spring_gas'] = ON['spring']
 RIMS.update(fs=RIMS['f'], rs=RIMS['r']); COLORS.pop('wheel_paint'); COLORS.pop('yellow')
 _base = build
-def build(): _base(); inside(); extras(); return parts
+def build(): _base(); inside(); extras(); ties(); return parts
 EXTRA = ['variator_sport','cylinder_al','head_race','carb_big','podfilter','pipe_sport','pipe_race','bars_mx','bars_drag','seat_flat','rack','crate','topbox','basket','shock_gas','spring_gas','rim_fs','rim_rs']

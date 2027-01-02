@@ -770,6 +770,12 @@ end_section
 section -1 bike&sk_wheelR_street
 end_section
 
+section -1 bike&tied
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_ties.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+end_section
+
 section -1 bike&sk_starter
 soundsources
 en_T, rigit/z50_starter

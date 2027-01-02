@@ -80,6 +80,7 @@ public:
     FreeForceVec_t& GetFreeForces() { return m_free_forces; }
     /// @}
 
+    void           RideAlong();                    //!< Rig It: bikes on trailers, before the picture is taken
     void           UpdateActors(ActorPtr player_actor);
     void           SyncWithSimThread();
     void           UpdatePhysicsSimulation();

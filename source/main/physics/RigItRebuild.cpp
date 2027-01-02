@@ -166,7 +166,7 @@ void Actor::rigitTakeOver(Actor& old, std::string const& fresh)
         node.Forces = Vector3::ZERO;
         if (twin[i] >= 0 && old.m_bike.held) node.nd_immovable = old.ar_nodes[twin[i]].nd_immovable;
     }
-    if (old.m_bike.state > 0 && m_bike.state > 0) { const RigItBike& a = old.m_bike; RigItBike& b = m_bike; b.held = a.held; b.down = a.down; b.up = a.up; b.want = a.want; b.lean = b.was = a.lean; b.fresh = a.fresh; b.most = a.most; m_bike_sit = old.m_bike_sit; }
+    if (old.m_bike.state > 0 && m_bike.state > 0) { const RigItBike& a = old.m_bike; RigItBike& b = m_bike; b.held = a.held; b.down = a.down; b.up = a.up; b.want = a.want; b.lean = b.was = a.lean; b.fresh = a.fresh; b.most = a.most; m_bike_sit = old.m_bike_sit; m_ride = old.m_ride; m_ride.local.clear(); }
     // bent and broken metal stays that way
     std::map<std::pair<int, int>, int> beams;
     for (int i = 0; i < old.ar_num_beams; i++)

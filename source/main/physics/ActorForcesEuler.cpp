@@ -1269,6 +1269,7 @@ void Actor::CalcReplay()
 
 bool Actor::CalcForcesEulerPrepare(bool doUpdate)
 {
+    if (m_ride.on >= 0) return false; // Rig It: it is carried, see rideAlong()
     if (m_ongoing_reset)
         return false;
     if (ar_physics_paused)
