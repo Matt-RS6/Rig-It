@@ -1,6 +1,13 @@
-## Next version
+## 0.7: Vehicle Expansion Pt. 2
 
 ### Added
+- **The Morizaki Skeeter, a 50cc scooter.** The Kumo showrooms sell it, next to the cars. About 35 mph as it leaves the store
+  - **Everything comes off and goes back on:** fairings, seat, wheels, variator, belt, cylinder, piston, carburetor, exhaust, handlebars and more, with the wrench and a card that tells you what's in the way. A work stand holds it up
+  - **Upgrades:** 70cc top end, race head, bigger carburetor, sport pipe, lighter rollers, street tires, other handlebars
+  - It burns two-stroke oil, kicks over with the lever when the battery is no help, and it leans. Hit something and you come off
+- **Wheel chocks, a loading ramp and tie-downs.** Push the scooter up the ramp onto a trailer or a truck bed, set it in a chock and strap it. Without straps it goes over when you brake hard
+- **Serpentine belts.** You see them run with the hood open. They age, squeal when they're old and snap one day: then there's no water pump, no alternator and heavy steering. One belt fits every engine, a heavy duty one lasts three times as long
+- **"Calmer steering at speed"** in Settings, Mouse and keys: how gently the keys steer when you're fast
 - **Trailers you can own:** a 16 ft flatbed, a closed 7 x 14 ft box trailer and an 18 ft car hauler. The salesman in every Solide showroom sells them, in the color you pick, and buys yours back. They go on the hitch ball every vehicle already has
   - **Hitching:** back the ball up to the trailer, a line tells you how far and which way. Press E and the jack comes up. Hold E while you stand still to drop it, and it stands on its jack until you come back for it
   - They brake and light up along with the vehicle in front
@@ -14,9 +21,23 @@
 
 ### Changed
 - All players need this version to play together
+- **The V6 turbo kits are twin turbo:** one turbo for each bank, and the boost comes earlier
+- A Kumo with its stock exhaust is a good deal quieter
+- **The Kumo turns harder above 50 mph.** Holding the key takes real corners, a tap still only changes the lane
+- Dropping the Kumo's subframe: what isn't there doesn't have to be undone. Struts out means no strut bolts, the same goes for rack, radiator and engine
 
 ### Fixed
+- Any exhaust other than stock played its own sound on top of the stock one
+- The Kumo's dual exhaust smokes on both sides
+- The navigation unit only opens when you look at it. It used to grab E at the pump, so you couldn't fill up
+- The screens of navigation and radio don't shake at speed anymore
+- Legs no longer stick out through the floor of the Kumo
 - Co-op: when the game stutters, a friend's slow truck no longer hurts you as if it had been fast
+
+## 0.6.9 (hotfix)
+
+### Fixed
+- **Used trucks no longer come with two engines mixed up.** Some had a V8 block under the head, manifolds and turbo of a diesel, and that can't run. Got one of those? It sorts itself out when you load your save: same block, the right parts on it, and a turbo stays a turbo
 
 ## 0.6.8 (hotfix)
 
