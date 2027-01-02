@@ -1821,6 +1821,136 @@ rigit/blower
 	sound 4800.0 rigit_blower_4800.wav
 }
 
+rigit/z50_on
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.08 0.52
+	near 2.4
+	sound 1800.0 rigit_z50_on_1800.wav
+	sound 3000.0 rigit_z50_on_3000.wav
+	sound 4500.0 rigit_z50_on_4500.wav
+	sound 6200.0 rigit_z50_on_6200.wav
+	sound 8200.0 rigit_z50_on_8200.wav
+}
+
+rigit/z50_off
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.40 -0.30
+	near 2.4
+	sound 1800.0 rigit_z50_off_1800.wav
+	sound 3000.0 rigit_z50_off_3000.wav
+	sound 4500.0 rigit_z50_off_4500.wav
+	sound 6200.0 rigit_z50_off_6200.wav
+	sound 8200.0 rigit_z50_off_8200.wav
+}
+
+rigit/z50_near
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.16 0.20
+	near 1.0
+	sound 1800.0 rigit_z50_near_1800.wav
+	sound 3000.0 rigit_z50_near_3000.wav
+	sound 4500.0 rigit_z50_near_4500.wav
+	sound 6200.0 rigit_z50_near_6200.wav
+	sound 8200.0 rigit_z50_near_8200.wav
+}
+
+rigit/z50_pod
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.10 0.42
+	near 1.5
+	sound 1800.0 rigit_z50_near_1800.wav
+	sound 3000.0 rigit_z50_near_3000.wav
+	sound 4500.0 rigit_z50_near_4500.wav
+	sound 6200.0 rigit_z50_near_6200.wav
+	sound 8200.0 rigit_z50_near_8200.wav
+}
+
+rigit/z50_sport
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.22 0.44
+	near 3
+	sound 1800.0 rigit_z50_sport_1800.wav
+	sound 3000.0 rigit_z50_sport_3000.wav
+	sound 4500.0 rigit_z50_sport_4500.wav
+	sound 6200.0 rigit_z50_sport_6200.wav
+	sound 8200.0 rigit_z50_sport_8200.wav
+}
+
+rigit/z50_race
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.34 0.62
+	near 3.6
+	sound 1944.0 rigit_z50_sport_1800.wav
+	sound 3240.0 rigit_z50_sport_3000.wav
+	sound 4860.0 rigit_z50_sport_4500.wav
+	sound 6696.0 rigit_z50_sport_6200.wav
+	sound 8856.0 rigit_z50_sport_8200.wav
+}
+
+rigit/z50_bare
+{
+	trigger_source engine
+	pitch_source engine_rpm
+	gain_source injector_ratio
+	gain_factors 0.40 0.55
+	near 4
+	sound 1800.0 rigit_z50_bare_1800.wav
+	sound 3000.0 rigit_z50_bare_3000.wav
+	sound 4500.0 rigit_z50_bare_4500.wav
+	sound 6200.0 rigit_z50_bare_6200.wav
+	sound 8200.0 rigit_z50_bare_8200.wav
+}
+
+rigit/z50_starter
+{
+	trigger_source starter
+	near 1.4
+	start_sound unpitched rigit_z50_starter_in.wav
+	sound unpitched rigit_z50_starter.wav
+	stop_sound unpitched rigit_z50_starter_out.wav
+}
+
+rigit/z50_turn
+{
+	trigger_source engine
+	gain_source none
+	near 1.8
+	start_sound unpitched rigit_z50_catch.wav
+	stop_sound unpitched rigit_z50_stop.wav
+}
+
+rigit/kick
+{
+	trigger_source repair
+	near 2
+	start_sound unpitched rigit_kick.wav
+}
+
+rigit/horn_small
+{
+	trigger_source horn
+	near 3
+	sound unpitched rigit_horn_small.wav
+}
+
 rigit/key
 {
 	trigger_source ignition

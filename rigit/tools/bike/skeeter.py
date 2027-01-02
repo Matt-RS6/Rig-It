@@ -57,7 +57,7 @@ def frame():
         s.prism([(1.065,.585), (1.115,.590), (1.105,.640), (1.075,.640)], sd*.070, sd*.078, FR)
     for x, z in ((.345,.262),(.60,.262),(.90,.560),(1.14,.604),(1.34,.637)): rod(s, (x, -.085, z), (x, .085, z), .010, FR)
     s.prism([(AX(.80)-.005,.80), (AX(.62)-.005,.62), (.265,.52), (.292,.60)], -.004, .004, FR); s.to('frame', smooth=True)
-    s = Soup(); s.box((.655, -.060, .350), (.735, .070, .440), BK); s.box((.655, -.060, .440), (.735, .070, .447), FR); rod(s, (.675, -.035, .447), (.675, -.035, .458), .006, ST); rod(s, (.675, .045, .447), (.675, .045, .458), .006, RD); s.to('battery')
+    s = Soup(); s.box((.655, -.060, .350), (.735, .070, .440), BK); s.box((.655, -.060, .440), (.735, .070, .447), FR); rod(s, (.675, -.035, .447), (.675, -.035, .458), .006, ST); rod(s, (.675, .045, .447), (.675, .045, .458), .006, RD); s.to('battery'); s = Soup(); s.box((.645, -.070, .340), (.745, .080, .349), FR); s.box((.645, -.070, .340), (.651, .080, .385), FR); rod(s, (.742, -.062, .345), (.795, -.085, .400), .006, FR); rod(s, (.742, .072, .345), (.795, .085, .400), .006, FR); s.to('tray')
     s = Soup(); O = [(1.02,.560),(1.30,.612),(1.33,.655),(1.04,.640)]; s.prism(O, -.092, .050, BK); s.tube([(1.22, -.03, .645), (1.22, -.03, .674)], .024, 14, BK); s.to('fuel_tank')
     s = Soup(); s.prism([(.905,.575),(1.005,.600),(1.005,.642),(.905,.630)], -.100, -.020, LM); s.tube([(.955, -.060, .632), (.955, -.060, .656)], .019, 12, BK); s.to('oil_tank')        # two-stroke oil has a tank of its own: see-through, so you can tell how much is in it
     s = Soup(); pipe(s, [(.80, -.055, .225), (.795, -.090, .200), (.90, -.125, .135)], .008, ST, .03); pipe(s, [(.76, .10, .24), (.76, -.10, .24)], .009, ST, .02); s.to('stand')
@@ -139,9 +139,94 @@ def shock():
     s = Soup(); coil(s, a+d*.040, b-d*.052, .0265, .0042, 8, RD); s.to('spring', smooth=True)
 # What each mesh hangs on: names of nodes in build_bike.py
 FRAME = ['fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld','fr_B1Rd','fr_B1Ld','ls_L','ls_R','hd_B','hd_T','st_0','st_1','st_2','st_3']; BAR = ['bk_GL','bk_GR','su_L','su_R','sp_L','sp_R','hd_B','hd_T']; AXLE = ['fw_L','fw_R','fw_T']; SWING = ['rw_L','rw_R','en_T','en_F']
-ON = {**{k: FRAME for k in ('shield','knee_panel','mask','lamp_front','blinkers_front','side_L','side_R','tail','lamp_rear','plate','floor','seat','grab_rail','frame','battery','fuel_tank','oil_tank','stand','shock_top')}, **{k: BAR for k in ('fork_top','bars','mirrors','speedo','cables')}, 'fork_low': AXLE+['sp_L','sp_R'], 'fender_front': AXLE+['sp_L','sp_R'],
+ON = {**{k: FRAME for k in ('shield','knee_panel','mask','lamp_front','blinkers_front','side_L','side_R','tail','lamp_rear','plate','floor','seat','grab_rail','frame','battery','tray','fuel_tank','oil_tank','stand','shock_top')}, **{k: BAR for k in ('fork_top','bars','mirrors','speedo','cables')}, 'fork_low': AXLE+['sp_L','sp_R'], 'fender_front': AXLE+['sp_L','sp_R'],
       **{k: SWING for k in ('engine_case','cylinder','head','fan_cover','belt_cover','kick_lever','carb','airbox','exhaust_pipe','muffler','starter','shock_low')}, 'spring': ['rw_L','en_T','sh_L','st_2']}
 RIMS = dict(f=(0, RF), r=(L, RR_))
 COLORS = dict(paint_main=(.020,.145,.36), paint_lower=(.60,.61,.60), interior=(.022,.022,.025), wheel_paint=(.62,.62,.61), yellow=(.72,.40,.02))
 def build():
     parts.clear(); T.MATS.update(COLORS); plastics(); seat(); frame(); steer(); front_wheel(); rim('f', WF, True); rim('r', WR, False); engine(); shock(); return parts
+# ---------------------------------------------------------------- what the belt cover hides, and the parts you can buy
+def inside():
+    X = lambda p, y: (p[0], y, p[1])
+    s = Soup(); cone = lambda c, y0, y1, r0, r1, m, n=22: s.tube([X(c, y0), X(c, y1)], [r0, r1], n, m)
+    cone(CR, -.100, -.106, .052, .052, AL); cone(CR, -.106, -.116, .050, .024, AL); s.tube([X(CR, -.098), X(CR, -.146)], .009, 10, ST)
+    cone(CR, -.140, -.134, .051, .051, AL); cone(CR, -.134, -.124, .049, .024, AL); s.tube([X(CR, -.140), X(CR, -.149)], .014, 6, ST)
+    for i in range(12): a = 2*math.pi*i/12; s.beam((CR[0]+.022*math.cos(a), -.1405, CR[1]+.022*math.sin(a)), (CR[0]+.049*math.cos(a), -.1405, CR[1]+.049*math.sin(a)), .005, .003, (0,1,0), AL)
+    s.to('variator', smooth=True); s = Soup(); cone = lambda c, y0, y1, r0, r1, m, n=22: s.tube([X(c, y0), X(c, y1)], [r0, r1], n, m)
+    cone(CR, -.099, -.106, .054, .054, YE); cone(CR, -.106, -.116, .052, .024, AL); s.tube([X(CR, -.098), X(CR, -.146)], .009, 10, ST); cone(CR, -.140, -.134, .054, .054, AL); cone(CR, -.134, -.124, .052, .024, AL); s.tube([X(CR, -.140), X(CR, -.149)], .015, 6, YE); s.to('variator_sport', smooth=True)
+    s = Soup()
+    for i in range(6): a = 2*math.pi*(i+.5)/6; p = V((CR[0]+.034*math.cos(a), -.0985, CR[1]+.034*math.sin(a))); t = V((-math.sin(a), 0, math.cos(a)))*.0075; s.tube([p-t, p+t], .0072, 10, WD)
+    s.to('rollers', smooth=True)
+    s = Soup(); O = stadium(CR[0], CR[1], .030, DR[0], DR[1], .046, 12); I = stadium(CR[0], CR[1], .0225, DR[0], DR[1], .0385, 12); P = [[(x, y, z) for x, z in L] for L, y in ((O, -.1115), (O, -.1290), (I, -.1265), (I, -.1140), (O, -.1115))]; grid(s, [r+[r[0]] for r in P], RB); s.to('belt', smooth=True)
+    s = Soup(); cone = lambda c, y0, y1, r0, r1, m, n=24: s.tube([X(c, y0), X(c, y1)], [r0, r1], n, m)
+    cone(DR, -.101, -.105, .056, .056, AL); cone(DR, -.105, -.114, .054, .036, AL); cone(DR, -.126, -.133, .036, .054, AL); s.tube([X(DR, -.1335), X(DR, -.1340), X(DR, -.1480), X(DR, -.1495)], [.058,.062,.062,.056], 26, ST); s.tube([X(DR, -.1495), X(DR, -.1535)], .012, 6, ST)
+    for i in range(8): a = 2*math.pi*i/8; s.tube([(DR[0]+.040*math.cos(a), -.1494, DR[1]+.040*math.sin(a)), (DR[0]+.040*math.cos(a), -.1500, DR[1]+.040*math.sin(a))], .007, 8, FR)
+    s.to('clutch', smooth=True)
+    s = Soup(); s.tube([X(DR, -.0985), X(DR, -.1005)], .050, 18, AL); s.tube([X(DR, -.098), X(DR, -.132)], .0085, 10, ST)
+    for a in range(5): b = 2*math.pi*a/5; bolt(s, (DR[0]+.042*math.cos(b), -.1005, DR[1]+.042*math.sin(b)), (0,-1,0), .005, .004)
+    s.to('gears', smooth=True)
+    c = V((CR[0]-.010, 0, CR[1]+.052)); u = V((-.36, 0, 1)).normalized(); e = V((u.z, 0, -u.x)); s = Soup(); s.tube([c-u*.030, c+u*.018], .0075, 8, ST); s.tube([c+u*.010, c+u*.012, c+u*.046, c+u*.0475, c+u*.049], [.018,.020,.020,.018,.006], 18, AL)
+    for d in (.037, .042): s.tube([c+u*d, c+u*(d+.0014)], .0206, 18, FR)
+    s.to('piston', smooth=True)
+def extras():
+    """things to buy"""
+    c = V((CR[0]-.010, 0, CR[1]+.052)); u = V((-.36, 0, 1)).normalized(); e = V((u.z, 0, -u.x)); sq = lambda d, a, b, r=.012: [tuple(c+u*d+e*x+V((0, y, 0))) for x, y in [(a-r,-b),(a,-b+r),(a,b-r),(a-r,b),(-a+r,b),(-a,b-r),(-a,-b+r),(-a+r,-b)]]
+    def fin(s, d, h, a, b, m): P = sq(d, a, b)+sq(d+h, a, b); s.add(P, [tuple(range(8))[::-1], tuple(range(8, 16))]+[(i, (i+1)%8, 8+(i+1)%8, 8+i) for i in range(8)], m)
+    s = Soup(); s.tube([c, c+u*.072], .030, 14, AL); [fin(s, .005+i*.0115, .0042, .049, .050, AL) for i in range(6)]; s.to('cylinder_al', smooth=True)
+    s = Soup(); s.tube([c+u*.072, c+u*.112], .031, 12, ER); fin(s, .072, .008, .049, .050, ER); [fin(s, .0845+i*.0085, .0036, .048, .049-.0015*i, ER) for i in range(5)]; p = c+u*.122; s.tube([p, p+u*.012, p+u*.0125, p+u*.030], [.009,.009,.006,.006], 6, WH); s.tube([p+u*.026, p+u*.046, p+u*.050+e*.018, p+u*.050+e*.040], .0095, 8, RD); s.to('head_race', smooth=True)
+    a = c+u*.030+e*.046; f = V((1, 0, .10)).normalized(); s = Soup(); s.tube([a, a+f*.028], .019, 10, FR); b = a+f*.028; s.tube([b, b+f*.050], .024, 14, AL); s.tube([b+f*.025-V((0,0,.046)), b+f*.025-V((0,0,.012))], [.018,.022], 12, AL); s.tube([b+f*.025, b+f*.025+V((0,0,.056)), b+f*.025+V((0,0,.060))], [.019,.019,.013], 14, AL); s.tube([b+f*.025+V((0,0,.060)), b+f*.025+V((0,0,.072))], .006, 6, YE); pipe(s, [b+f*.025+V((0,0,.066)), b+f*.025+V((-.01,-.005,.105)), (.86,-.045,.540)], .0042, BK, .03, 6); s.to('carb_big', smooth=True)
+    s = Soup(); q = b+f*.048; d = V((1, -.25, .16)).normalized(); s.tube([q, q+d*.014, q+d*.018, q+d*.085, q+d*.090], [.022,.024,.036,.027,.020], 16, RD); s.tube([q+d*.088, q+d*.096], .024, 14, CH); [s.tube([q+d*(.024+i*.010), q+d*(.027+i*.010)], .0362-.0013*i, 16, BK) for i in range(6)]; s.to('podfilter', smooth=True)
+    a = c+u*.020-e*.046
+    for n, P0, R0, can, m in (('pipe_sport', [a, a+V((-.040,.004,-.030)), (.755,.050,.205), (.86,.112,.172), (.97,.134,.196), (1.07,.140,.262), (1.17,.144,.345)], ((0,.0125),(.22,.014),(.42,.022),(.60,.042),(.74,.044),(.90,.026),(1,.012)), .20, ST), ('pipe_race', [a, a+V((-.042,.004,-.034)), (.752,.052,.195), (.87,.116,.158), (.99,.140,.185), (1.09,.146,.262), (1.16,.148,.360)], ((0,.0135),(.16,.016),(.36,.030),(.54,.052),(.68,.055),(.88,.030),(1,.011)), .15, FR)):
+        s = Soup(); s.box(tuple(a-V((.006,.024,.018))), tuple(a+V((.006,.024,.018))), ST); P = bend(P0, .06, 6); N = len(P); s.tube(P, [pw(i/(N-1), *R0) for i in range(N)], 16, m); d = (P[-1]-P[-3]).normalized(); d = V((d.x*1.6, d.y, d.z*.7)).normalized(); p = P[-1]; s.tube([p, p+d*.020, p+d*.024, p+d*(.024+can), p+d*(.040+can)], [.014,.016,.031,.031,.016], 16, AL if n == 'pipe_race' else BK); s.tube([p+d*(.036+can), p+d*(.062+can)], .011, 10, ST)
+        for k in (.030, .012+can): s.tube([p+d*k, p+d*(k+.010)], .0325, 16, ST)
+        w = P[N*3//5]; s.beam(w+V((0,-.040,.040)), w+V((0,-.060,.090)), .005, .026, (0,1,0), FR); s.to(n, smooth=True)
+    # bars
+    cx = AX(.938); cc = V((cx, 0, .938)); uu = V((RAKE, 0, 1)).normalized()
+    def bar(n, H, pad, tip):
+        s = Soup(); s.tube([(AX(.862), 0, .862), (AX(.935), 0, .935)], .016, 12, FR); s.tube([cc-uu*.018, cc-uu*.016, cc+uu*.016, cc+uu*.018], [.022,.026,.026,.022], 12, AL); pipe(s, [(x, -y, z) for x, y, z in H[:0:-1]]+H, .0112, ST if pad else BK, .05, 10, 4)
+        if pad: z = H[2][2]-.014; x = H[2][0]; rod(s, (x, -H[2][1]-.004, z), (x, H[2][1]+.004, z), .0065, ST, 8); s.tube([(x, -.085, z), (x, .085, z)], .024, 14, YE)
+        for sd in (-1, 1):
+            a_, b_ = V(H[-2]), V(H[-1]); a_ = b_+(a_-b_).normalized()*.108; b_ = b_+(b_-a_).normalized()*.012; a_.y *= sd; b_.y *= sd; s.tube([a_, a_+(b_-a_)*.06, b_-(b_-a_)*.05, b_], [.021,.0165,.0165,.019], 12, RB); q = a_+(a_-b_).normalized()*.020; s.tube([q-(b_-a_).normalized()*.012, q+(b_-a_).normalized()*.012], .020, 10, BK); pipe(s, [q+V((-.028,0,-.004)), q+V((-.052,sd*.045,-.010)), q+V((-.030,sd*.125,-.024))], .0055, AL, .03, 6)
+        q = V(H[-2]); s.box((q.x-.030, .150, q.z+.010), (q.x+.006, .188, q.z+.036), BK); s.to(n, smooth=True)
+    bar('bars_mx', [(cx, 0, .944), (cx, .070, .944), (cx+.010, .150, 1.062), (cx+.030, .215, 1.078), (cx+.070, .350, 1.052)], True, 0); bar('bars_drag', [(cx, 0, .944), (cx, .060, .944), (cx-.022, .110, .936), (cx-.020, .200, .922), (cx+.012, .300, .900)], False, 0)
+    # seats, racks and boxes
+    s = Soup(); X = [.645,.665,.70,.80,.90,1.0,1.10,1.20,1.29,1.315,1.325]; w = lambda x: pw(x, (.645,.075), (.70,.112), (.90,.128), (1.15,.122), (1.29,.098), (1.325,.075)); top = lambda x: pw(x, (.645,.676), (.70,.700), (.90,.704), (1.20,.716), (1.29,.732), (1.325,.722)); bot = lambda x: pw(x, (.645,.657), (.80,.662), (1.2,.680), (1.325,.702))
+    R = [[(x, -w(x)*.92, bot(x)), (x, -w(x), lerp(bot(x), top(x), .5)), (x, -w(x)*.93, top(x)-.003), (x, -w(x)*.5, top(x)), (x, 0, top(x)), (x, w(x)*.5, top(x)), (x, w(x)*.93, top(x)-.003), (x, w(x), lerp(bot(x), top(x), .5)), (x, w(x)*.92, bot(x))] for x in X]; grid(s, R, IN); n = len(s.v); s.v += [V(p) for p in R[0]+R[-1]]; s.f += [tuple(range(n, n+9)), tuple(range(n+9, n+18))[::-1]]; s.m += [IN, IN]; s.to('seat_flat', smooth=True)
+    s = Soup(); z = .792; pipe(s, [(1.14, -.112, .690), (1.22, -.125, z), (1.56, -.125, z), (1.56, .125, z), (1.22, .125, z), (1.14, .112, .690)], .0085, BK, .03); [rod(s, (1.25, y, z), (1.56, y, z), .006, BK, 8) for y in (-.062, 0, .062)]
+    for x in (1.27, 1.42): rod(s, (x, -.125, z), (x, .125, z), .007, BK, 8)
+    for sd in (-1, 1): rod(s, (1.34, sd*.066, .655), (1.46, sd*.120, z), .0075, BK, 8)
+    s.to('rack', smooth=True)
+    s = Soup(); a, b, z0, z1, W = 1.255, 1.565, .802, 1.050, .155; m = YE; s.box((a, -W, z0), (b, W, z0+.010), m)
+    for z in (z0, z0+.085, z0+.165, z1-.022):
+        for p, q in (((a, -W, z), (a+.010, W, z+.022)), ((b-.010, -W, z), (b, W, z+.022)), ((a, -W, z), (b, -W+.010, z+.022)), ((a, W-.010, z), (b, W, z+.022))): s.box(p, q, m)
+    for x in frange(a, b-.012, 5): s.box((x, -W, z0), (x+.012, -W+.009, z1), m); s.box((x, W-.009, z0), (x+.012, W, z1), m)
+    for y in frange(-W, W-.012, 5): s.box((a, y, z0), (a+.009, y+.012, z1), m); s.box((b-.009, y, z0), (b, y+.012, z1), m)
+    s.to('crate')
+    s = Soup(); a, b, z0, z1, W = 1.235, 1.595, .800, 1.075, .185; rr = lambda z, g: [(x*1., y, z) for x, y in [(a+.05-g,-W-g),(b-.05+g,-W-g),(b+g,-W+.05-g),(b+g,W-.05+g),(b-.05+g,W+g),(a+.05-g,W+g),(a-g,W-.05+g),(a-g,-W+.05-g)]]; L = [rr(z0, -.02), rr(z0+.02, 0), rr(z0+.150, .004), rr(z0+.152, .010), rr(z0+.172, .010), rr(z0+.174, .004), rr(z1-.03, -.004), rr(z1, -.035)]; grid(s, [r+[r[0]] for r in L], lambda i, j: FR if i in (2, 3, 4) else PA if i > 4 else BK); n = len(s.v); s.v += [V(p) for p in L[-1]+L[0]]; s.f += [tuple(range(n, n+8)), tuple(range(n+8, n+16))[::-1]]; s.m += [PA, BK]; s.box((a-.016, -.030, z0+.125), (a-.004, .030, z0+.190), CH) if 0 else None; s.box((b+.004, -.085, z0+.060), (b+.010, .085, z0+.100), RD); s.to('topbox', smooth=True)
+    s = Soup(); x0, x1, z0, z1 = -.115, .125, .800, .985; W = .165; ring = lambda z, k: [((x0+x1)/2+(x-(x0+x1)/2)*k, y*k, z) for x, y in [(x0,-W+.04),(x0+.04,-W),(x1,-W),(x1,W),(x0+.04,W),(x0,W-.04)]]
+    for z, k, r in ((z1, 1., .0055), (z1-.06, .96, .003), (z1-.12, .92, .003), (z0, .88, .004)): q = ring(z, k); s.tube(q+[q[0]], r, 6, ST)
+    q, p = ring(z1, 1.), ring(z0, .88)
+    for i in range(6):
+        for t in frange(0, 1, 5)[:-1]: rod(s, V(q[i]).lerp(V(q[(i+1) % 6]), t), V(p[i]).lerp(V(p[(i+1) % 6]), t), .0022, ST, 4)
+    for y in frange(-.10, .10, 5): rod(s, (p[0][0], y, z0), (p[2][0], y, z0), .0022, ST, 4)
+    for sd in (-1, 1): rod(s, (x1-.01, sd*.060, z0+.02), (AX(.84)+.004, sd*.020, .845), .0055, BK, 8)
+    s.to('basket', smooth=True)
+    a, b = V((1.190, -.084, .330)), V((1.090, -.084, .612)); d = (b-a).normalized(); s = Soup(); s.tube([a+d*.110, b], .0068, 8, CH); s.tube([b-d*.052, b-d*.042, b-d*.020], [.031,.031,.014], 16, AL); s.tube([b-d*.012, b+d*.012], .013, 10, FR); g = b-d*.03+V((.045, 0, .012)); s.tube([g-V((.0,0,.040)), g-V((0,0,.037)), g+V((0,0,.037)), g+V((0,0,.040))], [.013,.017,.017,.013], 14, YE); rod(s, g+V((-.012,0,0)), b-d*.02, .006, ST, 6); s.to('shock_gas', smooth=True)
+    s = Soup(); coil(s, a+d*.040, b-d*.052, .0265, .0048, 7, YE); s.to('spring_gas', smooth=True)
+    for n, W in (('f', WF), ('r', WR)): street(n, W)
+def street(n, W):
+    s = Soup(); k = .052 if W < .12 else .057; R = (RF if n == 'f' else RR_)-.002
+    s.tube([(0, -k, 0), (0, -k+.006, 0), (0, -k*.5, 0), (0, k*.5, 0), (0, k-.006, 0), (0, k, 0)], [RIM+.004, RIM-.004, RIM-.016, RIM-.016, RIM-.004, RIM+.004], 30, FR, cap=False); s.tube([(0, k*.5, 0), (0, k*.5+.0005, 0)], RIM-.016, 30, FR, cap=False); s.tube([(0, -.045, 0), (0, -.040, 0), (0, .040, 0), (0, .045, 0)], [.022,.030,.030,.022], 16, FR)
+    for i in range(6): a = 2*math.pi*i/6+math.pi/2; d = V((math.cos(a), 0, math.sin(a))); s.beam(d*.022, d*(RIM-.014), .020, .016, (0,1,0), FR)
+    h = R-RIM; prof = [(-.40,RIM-.002), (-.47,RIM+h*.20), (-.50,RIM+h*.50), (-.46,RIM+h*.76), (-.34,R-h*.10), (-.18,R-h*.024), (0,R), (.18,R-h*.024), (.34,R-h*.10), (.46,RIM+h*.76), (.50,RIM+h*.50), (.47,RIM+h*.20), (.40,RIM-.002)]; grid(s, [[(r*math.cos(a), y*W, r*math.sin(a)) for y, r in prof] for a in frange(0, 2*math.pi, 36)], RB)
+    if n == 'f':
+        r0, r1, y = .050, .088, .058; ring = lambda r, yy: [(r*math.cos(a), yy, r*math.sin(a)) for a in frange(0, 2*math.pi, 30)]; grid(s, [ring(r0, y), ring(r1, y), ring(r1, y+.004), ring(r0, y+.004), ring(r0, y)], ST)
+        for i in range(5): a = 2*math.pi*i/5; s.beam((.018*math.cos(a), y-.004, .018*math.sin(a)), (.054*math.cos(a), y+.001, .054*math.sin(a)), .014, .005, (0,1,0), BK)
+    else: s.tube([(0, .020, 0), (0, .050, 0), (0, .056, 0)], [.060,.060,.052], 24, AL)
+    s.to(f'rim_{n}s', smooth=True)
+ON.update({k: SWING for k in ('variator','variator_sport','rollers','belt','clutch','gears','piston','cylinder_al','head_race','carb_big','podfilter','pipe_sport','pipe_race')}); ON.update({k: BAR for k in ('bars_mx','bars_drag')}); ON.update({k: FRAME for k in ('seat_flat','rack','crate','topbox','shock_gas')}); ON['basket'] = BAR; ON['spring_gas'] = ON['spring']
+RIMS.update(fs=RIMS['f'], rs=RIMS['r']); COLORS.pop('wheel_paint'); COLORS.pop('yellow')
+_base = build
+def build(): _base(); inside(); extras(); return parts
+EXTRA = ['variator_sport','cylinder_al','head_race','carb_big','podfilter','pipe_sport','pipe_race','bars_mx','bars_drag','seat_flat','rack','crate','topbox','basket','shock_gas','spring_gas','rim_fs','rim_rs']

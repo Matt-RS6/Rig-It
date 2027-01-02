@@ -389,7 +389,7 @@ void frameStep(float dt)
         if (!runHitch(me, dt)) fuelInTruck(me, dt); if (hasFrame(me)) { wearTruck(me, dt); tiresFrame(me, dt); } lvOffer();
         updateTutorial(dt); funFrame(actorById(truckId), dt); updateJob(dt); offerNap(me); jackFrame(dt);
         string act = takeAction(dt); if (act != "" && !funAction(act, me) && !napAction(act, me) && !lvAction(act) && !lawAction(act)) hitchAction(act, me);
-        bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
+        bareView = tutStep < 0 && ownEyes(me); if (screen == SCR_NONE) { if (@onBike != null) { theBikes.ride(me, dt); theBikes.dash(me); } else if (!bareView) { drawDash(me); drawCluster(me); } cabFrame(me, dt); }
         helpFrame(dt);
     }
     if (darkT >= 0.f) darkFrame(dt); else if (screen == SCR_MAP) runMap(dt); else if (screen == SCR_DEV) runDev(dt); else if (@me != null && screen == SCR_SHOP) runShop(dt); else if (@me != null && featuresScreen(dt)) {} else if (@me != null && bareView) { sideHint = ""; drawPrompt(); }      // through your own eyes there are gauges and a windshield. Only what you point at and what just happened

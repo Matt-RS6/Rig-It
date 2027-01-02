@@ -116,7 +116,7 @@ Rig@ rigOf(BeamClass@ t)
 }
 
 // ---- the truck's own frame: x to the back from the front axle, y up from the ground, z to its left (as in the truck file) ----
-bool hasFrame(BeamClass@ t) { return t.getNodeByName("fr_A3Rd") >= 0; }
+bool hasFrame(BeamClass@ t) { return t.getNodeByName("fr_A3Rd") >= 0 && !t.isBike(); }      // a truck or a car: bikes have rules of their own, rigit_bikes.as
 vector3 nodeAt(BeamClass@ t, string n) { int i = t.getNodeByName(n); return i >= 0 ? t.getNodePosition(i) : t.getVehiclePosition(); }
 vector3 frameVel(BeamClass@ t) { int i = t.getNodeByName("fr_A4Rd"); return t.getNodeVelocity(i < 0 ? 0 : i); }
 void frameOf(BeamClass@ t, vector3 &out o, vector3 &out x, vector3 &out y, vector3 &out z)

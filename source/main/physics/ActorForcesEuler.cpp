@@ -1712,7 +1712,7 @@ void Actor::CalcNodes()
     // Rig It: hanging on the pads of a lift it would rock on its own springs for seconds after every part that comes off. Arms and pads take that out of it
     float calm = 0.f; if (ar_calm_left > 0.f) { calm = std::min(0.5f, ar_calm * PHYSICS_DT); ar_calm_left -= PHYSICS_DT; }
     Vector3 calm_velocity = Vector3::ZERO; if (calm > 0.f) { float m = 0.f; for (NodeNum_t i = 0; i < ar_num_nodes; i++) { calm_velocity += ar_nodes[i].Velocity * ar_nodes[i].mass; m += ar_nodes[i].mass; } calm_velocity /= std::max(1.f, m); }   // by weight, or it would push
-    const Vector3 ground_drag = -body_velocity * (0.80f * body_velocity.length() / std::max(1.f, ar_total_mass));
+    const Vector3 ground_drag = -body_velocity * ((m_bike.state > 0 ? 0.37f : 0.80f) * body_velocity.length() / std::max(1.f, ar_total_mass));
     for (NodeNum_t i = 0; i < ar_num_nodes; i++)
     {
         // COLLISION

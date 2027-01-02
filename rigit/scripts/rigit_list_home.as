@@ -22,6 +22,11 @@
 #include "rigit_hubcap.as"    // covers on steel rims
 #include "rigit_roofbox.as"   // things in the box on the roof
 
+#include "rigit_bike_data.as"
+#include "rigit_bikes.as"     // two wheels
+#include "rigit_bike_work.as"
+#include "rigit_bike_shop.as"
+
 void listHome()
 {
     plug(Night()); plug(TownName());
@@ -34,5 +39,5 @@ void listHome()
     plug(Trade()); plug(Dealers());
     plug(Shops());
     plug(YardHoist());
-    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver()); plug(RadioWindow()); plug(HubCaps()); plug(RoofBox());
+    plug(BareView()); plug(Tuning()); plug(Cabin()); plug(Navigation()); plug(RunOver()); plug(RadioWindow()); plug(HubCaps()); plug(RoofBox()); plug(Bikes());
 }

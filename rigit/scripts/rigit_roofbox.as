@@ -4,7 +4,7 @@
 const int BOX_N = 16; const float BOX_KG = 23.f;          // things, and how heavy one may be (50 lb): it is over your head
 Rig@ roofBox = null;                                      // the one that is open
 bool inRoofBox() { return @roofBox != null && stored is roofBox.boxed; }
-int storeRoom() { return inRoofBox() ? BOX_N : STORE_N; }
+int storeRoom() { if (bikeRoom > 0) for (uint i = 0; i < bikes.length(); i++) if (stored is bikes[i].boxed) return bikeRoom; return inRoofBox() ? BOX_N : STORE_N; }
 bool boxable(Item@ it) { int k = kindOf(it.kind); return storable(it) && !isWheel(it.kind) && !isTire(it.kind) && it.kind != "floor_jack" && it.kind != "compressor" && (k < 0 || (KD_KG[k] <= BOX_KG && KD_ID[k].findFirst("k_door") < 0 && KD_ID[k].findFirst("door_") < 0)); }
 
 // letters, numbers and . _ - stay what they are, the rest is written as %41: so the text fits between any commas, bars and spaces

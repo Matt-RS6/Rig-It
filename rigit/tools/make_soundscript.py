@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes rigit/sounds/rigit.soundscript: which wav plays when. The wavs come from sounds.py"""
 import os
-from sounds import I4, V8, V6, D4, D6, CLATTER, OUT, VOICE, voice
+from sounds import I4, V8, V6, D4, D6, CLATTER, OUT, VOICE, voice, Z50
 o = ['// Written by rigit/tools/make_soundscript.py']
 def t(name, *lines): o.extend(['', name, '{']+['\t'+l for l in lines]+['}'])
 for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6', D6), ('d6t', D6), *((k, v['pts']) for k, v in VOICE.items()), ('k214t', VOICE['k214']['pts'])):
@@ -27,6 +27,12 @@ for k in ('d4t', 'd6t', 'k214t'): t(f'rigit/{k}_whistle', 'trigger_source engine
 t('rigit/kt_whistle', 'trigger_source engine', 'pitch_source turbo_rpm', 'gain_source turbo_rpm', 'gain_factors 0 0 0.000052', 'near 1.8', *(f'sound {v}.0 rigit_kt_whistle_{v}.wav' for v in (45, 90)))
 t('rigit/blowoff', 'trigger_source turbo_BOV', 'gain_source none', 'near 2.6', 'start_sound unpitched rigit_blowoff.wav')       # foot off with boost in the pipes
 t('rigit/blower', 'trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio', 'gain_factors 0.05 0.46', 'near 1.8', *(f'sound {r}.0 rigit_blower_{r}.wav' for r in (1200, 2600, 4800)))      # supercharger
+# two-strokes, in rigit/content/bikes
+z = ('trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio'); zs = lambda q, k=1.: [f'sound {round(r*k)}.0 rigit_z50_{q}_{r}.wav' for r in Z50]
+t('rigit/z50_on', *z, 'gain_factors 0.08 0.52', 'near 2.4', *zs('on')); t('rigit/z50_off', *z, 'gain_factors 0.40 -0.30', 'near 2.4', *zs('off')); t('rigit/z50_near', *z, 'gain_factors 0.16 0.20', 'near 1.0', *zs('near')); t('rigit/z50_pod', *z, 'gain_factors 0.10 0.42', 'near 1.5', *zs('near'))
+t('rigit/z50_sport', *z, 'gain_factors 0.22 0.44', 'near 3', *zs('sport')); t('rigit/z50_race', *z, 'gain_factors 0.34 0.62', 'near 3.6', *zs('sport', 1.08)); t('rigit/z50_bare', *z, 'gain_factors 0.40 0.55', 'near 4', *zs('bare'))
+t('rigit/z50_starter', 'trigger_source starter', 'near 1.4', 'start_sound unpitched rigit_z50_starter_in.wav', 'sound unpitched rigit_z50_starter.wav', 'stop_sound unpitched rigit_z50_starter_out.wav'); t('rigit/z50_turn', 'trigger_source engine', 'gain_source none', 'near 1.8', 'start_sound unpitched rigit_z50_catch.wav', 'stop_sound unpitched rigit_z50_stop.wav')
+t('rigit/kick', 'trigger_source repair', 'near 2', 'start_sound unpitched rigit_kick.wav'); t('rigit/horn_small', 'trigger_source horn', 'near 3', 'sound unpitched rigit_horn_small.wav')
 t('rigit/key', 'trigger_source ignition', 'start_sound unpitched rigit_key_on.wav', 'stop_sound unpitched rigit_key_off.wav')
 t('rigit/tyres', 'trigger_source always_on', 'pitch_source wheel_speed_kmph', 'pitch_factors 34 0.42', 'gain_source wheel_speed_kmph', 'gain_factors 0 0.0036', 'sound 60 rigit_tyres.wav')
 t('rigit/wind', 'trigger_source always_on', 'pitch_source air_speed_knots', 'pitch_factors 36 0.45', 'gain_source air_speed_knots', 'gain_factors 0 0 0.000016', 'sound 60 rigit_wind.wav')

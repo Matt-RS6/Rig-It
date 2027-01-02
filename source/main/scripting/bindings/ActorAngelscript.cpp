@@ -335,6 +335,10 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void dropBike()", asMETHOD(Actor,dropBike), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void raiseBike()", asMETHOD(Actor,raiseBike), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setBikeTires(float)", asMETHOD(Actor,setBikeTires), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setBikeHeld(bool)", asMETHOD(Actor,setBikeHeld), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isBikeHeld()", asMETHOD(Actor,isBikeHeld), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setBikeHands(vector3)", asMETHOD(Actor,setBikeHands), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setBikeSit(vector3, vector3, float, float)", asMETHOD(Actor,setBikeSit), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setSway(float, float)", asMETHOD(Actor,setSway), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setCalm(float, float)", asMETHOD(Actor,setCalm), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isPropGone(int)", asMETHOD(Actor,isPropGone), asCALL_THISCALL); ROR_ASSERT(result>=0);

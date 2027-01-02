@@ -223,6 +223,49 @@ def gear_starter(kind):
     c = click(r, 1., .14, ((180,.022,1),(410,.016,.7),(930,.008,.35)), .16, (400, 2400)); a[:len(c)] += c[:M]; save(f'rigit_starter_{kind}_in', a*np.minimum(1, (M/SR-q)/.05), .34)
     k = np.arange(int(.40*SR))/SR; g = np.sin(2*np.pi*np.cumsum((whine if six else f)*1.15*np.exp(-k/.22))/SR)*np.exp(-k/.11)*(.16 if six else .30); x = filt(r.normal(0, 1, len(k)), bp(250, 1500, 3)); save(f'rigit_starter_{kind}_out', g+.22*x/np.std(x)*np.exp(-k/.07), .16)
 
+# ---------------------------------------------------------------- two-strokes
+Z50 = (1800, 3000, 4500, 6200, 8200)
+def two_stroke(name, rpm, load, how, rms, sec=1.9):
+    """One small cylinder that fires every turn: a sharp puff when the port opens, and the pipe answers it. Off the throttle it only fires properly every second or third time: that is the
+    ring-ding-ding. how: stock (a can full of pipes: dull), sport (an expansion chamber: brassy, a hum round 500), bare (no pipe at all: a crackle)"""
+    r = seed(name); cyc = 60/rpm; n = round(sec/cyc); N = int(round(n*cyc*SR)); T = N/SR/n; a = np.zeros(N); gas = np.zeros(N); lazy = not load or rpm < 2400; last = 1.
+    for c in range(n):
+        g = r.normal(1, .07 if load and rpm > 2400 else .13)
+        if lazy: g *= (1.15 if last < .6 else .42) if rpm < 2400 else (1.1 if last < .7 else r.choice((.35, .55, .8)))   # a charge full of old smoke burns badly, the next one all the better
+        last = g; t0 = (c+r.normal(0, .010 if load else .022))*T; tau = .00042+.040*T; k = np.arange(int(tau*12*SR)); x = k/SR/tau; i = (int(t0*SR)+k) % N; a[i] += g*(x*np.exp(1-x)-.45*np.exp(-((x-3.6)/1.5)**2)); gas[i] += g*np.exp(-x*.7)
+    pipe = lambda L, loss: (lambda f: 1/abs(1+loss*np.exp(-(f/2600)**1.1)*np.exp(-2j*np.pi*f*2*L/510)))
+    ex = filt(a, pipe(.80 if how != 'bare' else .12, .62 if how == 'sport' else .45)); ex /= np.std(ex); h = filt(r.normal(0, 1, N), bp(500, 5200, 1))*filt(gas, lp(900, 1)); h /= np.std(h)
+    if how == 'stock': ex = filt(ex, peak(240, 2., 1.2)); ex = filt(ex, peak(520, 2.4, .9)); ex = filt(ex, lp(1000 if load else 720, 1)); s = ex/np.std(ex)+.20*h
+    elif how == 'sport': ex = np.tanh(ex*1.5+.2); ex = filt(ex, peak(470, 2.6, 1.9)); ex = filt(ex, peak(1050, 3., 1.3)); ex = filt(ex, lp(2600, 1)); s = ex/np.std(ex)+.30*h
+    else: ex = np.tanh(ex*2.2); ex = filt(ex, lp(4200, 1)); s = ex/np.std(ex)+.7*h
+    save(name, filt(s, hp(55, 2)), rms=rms)
+def two_stroke_near(name, rpm, rms, sec=1.7):
+    """next to it: the gulp of the carburetor, the fan, and a piston that rattles in its bore"""
+    r = seed(name); cyc = 60/rpm; n = round(sec/cyc); N = int(round(n*cyc*SR)); T = N/SR/n; t = np.arange(N)/SR; suck = np.zeros(N); tick = np.zeros(N)
+    for c in range(n):
+        k = np.arange(int(T*.42*SR)); x = k/len(k); suck[(int((c+.35)*T*SR)+k) % N] -= np.sin(np.pi*x)**2*r.normal(1, .07)
+        for q, g in ((0, 1.), (.52, .6)): k = np.arange(170); tick[(int((c+q+r.normal(0, .004))*T*SR)+k) % N] += g*r.normal(1, .22)*np.exp(-k/26)*(np.sin(k*.33)+.6*np.sin(k*.61+1))
+    s = filt(suck, peak(360, 2.5, 2.)); s = filt(s, bp(110, 1500, 1)); fan = filt(r.normal(0, 1, N), bp(600, 3400, 1))*(1+.4*np.sin(2*np.pi*round(rpm/60*9*N/SR)*t/(N/SR))); save(name, s/np.std(s)+.45*tick/np.std(tick)+.30*(rpm/4000)*fan/np.std(fan), rms=rms)
+def moped():
+    for rpm in Z50:
+        two_stroke(f'rigit_z50_on_{rpm}', rpm, 1, 'stock', .26); two_stroke(f'rigit_z50_off_{rpm}', rpm, 0, 'stock', .20); two_stroke(f'rigit_z50_sport_{rpm}', rpm, 1, 'sport', .30); two_stroke(f'rigit_z50_bare_{rpm}', rpm, 1, 'bare', .32); two_stroke_near(f'rigit_z50_near_{rpm}', rpm, .16)
+    # the starter: a motor no bigger than a fist, two gears and a tiny engine that turns over nine times a second
+    r = seed('z50start'); n = 19; rate = 9.4; N = int(n/rate*SR); t = np.arange(N)/SR; each = 1+r.normal(0, .12, n+1); each[-1] = each[0]; ph = t*rate; w = 2*np.pi*ph; lift = np.interp(ph, np.arange(n+1), each); slow = 1-.06*np.cos(w)*lift; p = np.cumsum(slow); p /= p[-1]
+    fur = lambda f: (lambda x: x/np.std(x))(filt(r.normal(0, 1, N), lp(f, 2))); s = sum(g*(c+(1-c)*fur(f*.03))*np.sin(2*np.pi*round(f*N/SR)*p+q) for f, g, c, q in ((610, .8, .5, 0), (1220, .6, .35, 1), (1830, .35, .2, 2), (2560, .22, .1, .4)))*(.55+.45*(.5-.5*np.cos(w+.6))*lift)
+    x = filt(r.normal(0, 1, N), bp(700, 4200, 1)); puff = filt(r.normal(0, 1, N), bp(140, 700, 1)); save('rigit_z50_starter', s/np.std(s)*.6+x/np.std(x)*.32+puff/np.std(puff)*np.maximum(0, np.cos(w-2.2))**3*.9, rms=.11)
+    a = click(r, 1., .10, ((520, .012, 1), (1400, .006, .6)), .35); save('rigit_z50_starter_in', a, .34); k = np.arange(int(.28*SR))/SR; save('rigit_z50_starter_out', np.sin(2*np.pi*(900*k-1100*k*k))*np.exp(-k/.07)+.3*r.normal(0, 1, len(k))*np.exp(-k/.03), .22)
+    # it catches, it dies, and the kick lever
+    q = np.arange(int(.09*SR))/SR; puff = lambda b, at_, g: at(b, g*(np.exp(-q/.007)*np.sin(2*np.pi*(210+160*np.exp(-q/.004))*q)+.35*np.exp(-q/.010)*r.normal(0, 1, len(q))), at_)
+    N = int(.75*SR); b = np.zeros(N); x = .03; f = 9.
+    while x < .6: puff(b, x, r.uniform(.5, 1.)*math.exp(-max(0, x-.38)/.14)); x += 1/f; f = min(f*1.22, 46)
+    save('rigit_z50_catch', filt(b, lp(1500, 1)), .55); N = int(.6*SR); b = np.zeros(N); x = .01; f = 28.; g = 1.
+    while x < .48 and f > 5: puff(b, x, g*r.uniform(.6, 1.)); x += 1/f; f *= .80; g *= .84
+    save('rigit_z50_stop', filt(b, lp(1300, 1)), .40)
+    N = int(.72*SR); b = np.zeros(N)
+    for i in range(15): at(b, click(r, .5*r.uniform(.5, 1.), .03, ((1900, .004, .8), (3300, .003, .5)), .5, (1200, 7000), .002), .03+.30*(i/15)**.72)
+    [puff(b, .12+.085*i, .5*.8**i) for i in range(4)]; at(b, click(r, .8, .09, ((330, .012, 1), (980, .007, .6)), .4), .46); save('rigit_kick', b, .6)
+    N = int(1.6*SR); t = np.arange(N)/SR; sq = np.tanh(3*np.sin(2*np.pi*round(415*1.6)/1.6*t))*.6+np.tanh(3*np.sin(2*np.pi*round(498*1.6)/1.6*t))*.4; s = filt(sq, bp(380, 2600, 1)); s = filt(s, peak(1300, 4, 2.)); save('rigit_horn_small', s, rms=.16)
+
 # ---------------------------------------------------------------- things being hit, dropped, turned
 def click(r, amp, sec, modes, noise, nb=(800, 7000), nt=.004):
     t = np.arange(int(sec*SR))/SR; a = np.zeros(len(t))
@@ -460,4 +503,4 @@ def horns():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'kumo_engines', 'wipers', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes', 'horns'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'kumo_engines', 'wipers', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes', 'horns', 'moped'): g[f]()

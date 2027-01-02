@@ -26,7 +26,7 @@ void ordersFrame(float dt)
         if (pocketThing(o.kind)) { if (!toPocket(o.kind)) { o.left = 60.f; phoneText("Delivery", "The driver has your " + lower(name) + ", but your pockets are full. He'll try again in a while."); continue; } orders.removeAt(i); phoneText("Delivery", name + ": handed over. It's in your pocket."); continue; }
         vector3 at; float yaw; string where_; vector3 half(0.4f, 0.3f, 0.4f); if (heavyKind(o.kind)) half = vector3(0.8f, 0.6f, 1.0f); bool room = nearestFloor(o.at, half, at, yaw, where_), here = room && shopMine() && flat(at, gLift) < 12.f;
         if (here || !room) { phoneDrop = true; bool ok = deliver(o.kind); phoneDrop = false; if (!ok || (!room && !shopMine())) { o.left = 60.f; phoneText("Delivery", "No room for your " + lower(name) + " in any of your garages. The driver will try again."); continue; } where_ = shopName(shopAt); }
-        else { ItemClass@ a = spawnItem(o.kind, at, yaw); if (@a != null) { if (insideKind(o.kind)) paintItem(a, coverOf(o.kind, rig.trim), secondOf(o.kind, rig.trim), 0.f); else if (kindOf(o.kind) >= 0) paintItem(a, isWheel(o.kind) ? STOCK1 : PRIMER, isWheel(o.kind) ? STOCK2 : PRIMER, 0.f); } }
+        else { ItemClass@ a = spawnItem(o.kind, at, yaw); if (@a != null) { if (bikeThing(o.kind)) bikeDressNew(a, o.kind); else if (insideKind(o.kind)) paintItem(a, coverOf(o.kind, rig.trim), secondOf(o.kind, rig.trim), 0.f); else if (kindOf(o.kind) >= 0) paintItem(a, isWheel(o.kind) ? STOCK1 : PRIMER, isWheel(o.kind) ? STOCK2 : PRIMER, 0.f); } }
         orders.removeAt(i); phoneText("Delivery", name + ": dropped off at your " + where_ + "."); saveSoon();
     }
 }
@@ -149,7 +149,7 @@ class Phone : Feature
     }
     void body(float dt)
     {
-        if (page == "calls") calls(); else if (page == "notes") messages(); else if (page == "parts") parts(); else if (page == "fish") theFishing.page(this); else if (page == "wild") theWild.page(this); else if (page == "metal") theMetal.page(this); else if (page == "manual") theManual.page(this); else if (!tradePage(this, page, dt)) { title("Rig It"); words("Nothing here yet."); }
+        if (page == "calls") calls(); else if (page == "notes") messages(); else if (page == "parts") parts(); else if (page == "bikes") theBikes.shop.phone(this); else if (page == "fish") theFishing.page(this); else if (page == "wild") theWild.page(this); else if (page == "metal") theMetal.page(this); else if (page == "manual") theManual.page(this); else if (!tradePage(this, page, dt)) { title("Rig It"); words("Nothing here yet."); }
     }
     // ---- calls
     void calls()
@@ -214,6 +214,6 @@ class Phone : Feature
     void load(LocalStorageClass@ d) override
     {
         notes.resize(0); orders.resize(0); if (!d.exists("phone_n")) return; int n = min(25, d.getInt("phone_n")); for (int i = 0; i < n; i++) { array<string>@ f = d.getString("phone_" + i).split("|"); if (f.length() < 6) continue; PhoneNote q; q.day = parseInt(f[0]); q.hour = parseFloat(f[1]); q.read = f[2] == "1"; q.act = f[3]; q.from = f[4]; q.text = f[5]; notes.insertLast(@q); }
-        n = d.getInt("phone_o"); for (int i = 0; i < n && i < 60; i++) { array<string>@ f = d.getString("phone_o" + i).split("|"); if (f.length() < 3 || (!pocketThing(f[0]) && kindOf(f[0]) < 0 && ITEM_KINDS.find(f[0]) < 0)) continue; PhoneOrder o; o.kind = f[0]; o.left = parseFloat(f[1]); o.at = unSpot(f[2]); orders.insertLast(@o); } said = d.getString("phone_said"); if (said == "-") said = ""; emFalse = d.getInt("phone_false");
+        n = d.getInt("phone_o"); for (int i = 0; i < n && i < 60; i++) { array<string>@ f = d.getString("phone_o" + i).split("|"); if (f.length() < 3 || (!pocketThing(f[0]) && !bikeThing(f[0]) && kindOf(f[0]) < 0 && ITEM_KINDS.find(f[0]) < 0)) continue; PhoneOrder o; o.kind = f[0]; o.left = parseFloat(f[1]); o.at = unSpot(f[2]); orders.insertLast(@o); } said = d.getString("phone_said"); if (said == "-") said = ""; emFalse = d.getInt("phone_false");
     }
 }

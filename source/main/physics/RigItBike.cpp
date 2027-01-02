@@ -23,6 +23,28 @@ static float Turn01(float v, float a, float b) { return Math::Clamp((v - a) / (b
 
 bool Actor::isBike() { if (m_bike.state == 0) this->rigitBike(); return m_bike.state > 0; }
 
+void Actor::setBikeHeld(bool on)
+{
+    if (!this->isBike() || m_bike.held == on) return; RigItBike& b = m_bike; node_t* N = ar_nodes; const int* m = b.mid;
+    auto frame = [&](int i) { const std::string& n = ar_nodes_name[i]; return n.compare(0, 3, "fr_") == 0 || n.compare(0, 3, "st_") == 0 || n.compare(0, 3, "sh_") == 0 || n.compare(0, 3, "ls_") == 0 || n.compare(0, 3, "hd_") == 0; };
+    if (on)
+    {
+        Vector3 ahead = N[m[0]].RelPosition + N[m[1]].RelPosition - N[m[2]].RelPosition - N[m[3]].RelPosition; if (ahead.normalise() < 1e-4f) return;
+        Vector3 right = N[m[0]].RelPosition + N[m[2]].RelPosition - N[m[1]].RelPosition - N[m[3]].RelPosition; right -= ahead * right.dotProduct(ahead); if (right.normalise() < 1e-4f) return;
+        Vector3 nose(ahead.x, 0.f, ahead.z); if (nose.normalise() < 0.1f) return; const Vector3 up = right.crossProduct(ahead), side = nose.crossProduct(Vector3::UNIT_Y);
+        float wheel = 0.f; for (int i = 0; i < ar_num_wheels; i++) wheel = std::max(wheel, ar_wheels[i].wh_radius); if (wheel <= 0.f) wheel = 0.23f;
+        const Vector3 foot = (N[b.axle[0]].RelPosition + N[b.axle[1]].RelPosition) * 0.5f - up * wheel;
+        for (int i = 0; i < ar_num_nodes; i++)
+        {
+            const Vector3 d = N[i].RelPosition - foot; N[i].RelPosition = foot + nose * d.dotProduct(ahead) + Vector3::UNIT_Y * (d.dotProduct(up) + 0.07f) + side * d.dotProduct(right);
+            N[i].AbsPosition = N[i].RelPosition + ar_origin; N[i].Velocity = Vector3::ZERO; N[i].Forces = Vector3::ZERO;
+        }
+        b.down = false; b.up = 0.f; b.tip = 0.f; b.want = b.lean = b.was = b.rate = b.bend = 0.f; this->UpdateBoundingBoxes(); this->calculateAveragePosition();
+    }
+    for (int i = 0; i < ar_num_nodes; i++) if (frame(i)) N[i].nd_immovable = on;
+    b.held = on; this->rigitStir();
+}
+
 void Actor::rigitBike()
 {
     RigItBike& b = m_bike; if (b.state < 0) return;
@@ -58,16 +80,19 @@ void Actor::rigitBike()
     const float stand = -0.13f;                                                         // on its stand it leans to the left
     float want = ridden ? std::atan(v2 * b.bend / GRAV) : stand;
     if (ridden && std::abs(v) < 1.2f) want += s * 0.03f;
-    const float quick = b.up > 0.f ? 0.9f : ridden ? 1.9f : 0.8f; b.want += Math::Clamp(want - b.want, -quick * PHYSICS_DT, quick * PHYSICS_DT); if (b.up > 0.f) b.up -= PHYSICS_DT;
+    const float quick = b.up > 0.f ? 0.9f : ridden ? 1.9f : 0.8f; b.want += Math::Clamp(want - b.want, -quick * PHYSICS_DT, quick * PHYSICS_DT); if (ridden && b.up <= 0.f) b.want = Math::Clamp(b.want, b.lean - 0.55f, b.lean + 0.55f); if (b.up > 0.f) b.up -= PHYSICS_DT;
 
-    if (!b.down)
+    if (b.held) { b.want = b.lean; b.bend = 0.f; b.tip = 0.f; }
+    else if (!b.down)
     {
         const float off = b.want - b.lean, tip = b.up > 0.f ? 50.f : ridden ? 45.f : 7.f;   // a stand holds only so much
         const float a = Math::Clamp(85.f * off - 15.f * b.rate, -tip, tip);
         // it turns about the line its tires stand on. Turned about its middle the tires would hold it back, and nine tenths of the push would go into the road
         float wheel = 0.f; for (int i = 0; i < ar_num_wheels; i++) wheel = std::max(wheel, ar_wheels[i].wh_radius); const Vector3 foot = (N[b.axle[0]].RelPosition + N[b.axle[1]].RelPosition) * 0.5f - up * wheel;
-        b.push = a; for (int i : b.body) N[i].Forces += ahead.crossProduct(N[i].RelPosition - foot) * (a * N[i].mass);
-        b.tip = std::abs(off) > (ridden ? 0.75f : 0.45f) && b.up <= 0.f ? b.tip + PHYSICS_DT : 0.f; if (b.tip > 0.15f || (!flat && b.up <= 0.f)) b.down = true;
+        b.push = a; const float lift = ahead.crossProduct(com - foot).y * a;      // leaned over, the push would also lift the whole bike off the road: that part is taken out
+        for (int i : b.body) N[i].Forces += (ahead.crossProduct(N[i].RelPosition - foot) * a - Vector3(0.f, lift, 0.f)) * N[i].mass;
+        // thrown from one side to the other it lags behind, that is no fall. Further down than any tire holds is one
+        b.tip = (ridden ? std::abs(b.lean) > b.most + 0.34f : std::abs(off) > 0.45f) && b.up <= 0.f ? b.tip + PHYSICS_DT : 0.f; if (b.tip > 0.15f || (!flat && b.up <= 0.f)) b.down = true;
     }
     else { b.want = b.lean; b.bend = 0.f; }
 
@@ -76,9 +101,9 @@ void Actor::rigitBike()
     const float now = -std::atan2(rest.crossProduct(bar).dotProduct(axis), rest.dotProduct(bar)); const float turn = (now - b.steer) / PHYSICS_DT; b.steer = now; b.slide += (turn - b.slide) * 0.05f;
     // does it come round as it should at this lean? If not, more bar: tires only push sideways when they are turned a little across the way they go
     const Vector3 vf = N[b.axle[0]].Velocity, vr = N[b.axle[1]].Velocity; b.yaw += ((vf - vr).dotProduct(level) / b.base - b.yaw) * 0.02f;
-    const float should = GRAV * std::tan(Math::Clamp(b.lean, -0.9f, 0.9f)) / std::max(std::abs(v), 3.f); if (ridden && !b.down && v > 3.f) b.more = Math::Clamp(b.more + (should - b.yaw) * 0.9f * PHYSICS_DT, -0.16f, 0.16f); else b.more *= 0.998f;
+    const float should = GRAV * std::tan(Math::Clamp(b.lean, -0.9f, 0.9f)) / std::max(std::abs(v), 3.f); if (ridden && !b.down && v > 3.f) { const float calm = std::min(1.f, 6.f / std::abs(v)), lim = 0.16f * std::max(0.2f, calm); b.more = Math::Clamp(b.more + (should - b.yaw) * 0.9f * calm * calm * PHYSICS_DT, -lim, lim); }   // the faster, the less bar it takes else b.more *= 0.998f;
     const float fast = Turn01(std::abs(v), 2.5f, 6.5f), lean_bend = GRAV * std::tan(Math::Clamp(b.lean, -1.f, 1.f)) / std::max(v2, 4.f);
-    float to = b.down ? now : ridden ? std::atan(((1.f - fast) * s * tight * (1.f - 0.5f * Turn01(std::abs(v), 1.f, 4.f)) + fast * lean_bend) * b.base) + fast * (b.more + 0.05f * std::tan(Math::Clamp(b.lean, -0.9f, 0.9f)) + 0.10f * (should - b.yaw)) : 0.45f; to = Math::Clamp(to, -0.75f, 0.75f);
+    float to = b.down ? now : ridden ? std::atan(((1.f - fast) * s * tight * (1.f - 0.5f * Turn01(std::abs(v), 1.f, 4.f)) + fast * lean_bend) * b.base) + fast * (b.more + std::min(1.f, 6.f / std::max(std::abs(v), 1.f)) * (0.05f * std::tan(Math::Clamp(b.lean, -0.9f, 0.9f)) + 0.06f * (should - b.yaw))) : 0.45f; to = Math::Clamp(to, -0.75f, 0.75f);
     const Vector3 torque = axis * -(Math::Clamp(420.f * (to - now), -160.f, 160.f) - 9.f * b.slide);
     const Vector3 f = torque.crossProduct(bar) / std::max(bar.squaredLength(), 0.05f); N[b.grip[1]].Forces += f; N[b.grip[0]].Forces -= f;
     const Vector3 arm = (N[m[0]].RelPosition + N[m[1]].RelPosition - N[m[2]].RelPosition - N[m[3]].RelPosition) * 0.5f, g = (-torque).crossProduct(arm) / std::max(arm.squaredLength(), 0.05f);

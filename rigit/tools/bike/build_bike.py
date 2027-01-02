@@ -11,7 +11,7 @@ import os, sys, math, collections, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'truck')]
 import build_truck as BT
 from build_truck import Section, SIDE, lamp
-OUT = os.path.join(HERE, '..', '..', 'content', 'bikes'); PFX = 'bike_'; RAYS = 16
+OUT = os.path.join(HERE, '..', '..', 'content', 'bikes'); PFX = 'bike_'; RAYS = int(os.environ.get('RAYS', 16)); TK, TD = float(os.environ.get('TK', 80000)), float(os.environ.get('TD', 60))
 A3, A5 = (.40, .25, .10), (.80, .27, .10)
 STIFF = dict(frame=(3.2e5, 55, 6.0e4, 9.0e5), fork=(3.0e5, 50, 6.0e4, 9.0e5), swing=(3.4e5, 60, 6.0e4, 9.0e5), light=(1.2e5, 30, 2.0e4, 4.0e5), susp=(3.0e5, 50, 6.0e4, 9.0e5), wheel=(4.0e4, 14, 2.5e5, 8.0e5))
 BIKES = {}
@@ -19,7 +19,10 @@ def bike(name, **k): BIKES[name] = k
 # base: wheelbase. tire: radius, width. rake in degrees, trail. bars: x, y, half the width. seat: x front, x back, height. kg: what it weighs without wheels and fluids.
 # sag: how far the springs go down under bike and rider, damp: share of critical. gear: engine turns per wheel turn, short end; spread: how much longer it gets
 bike('skeeter', title='Morizaki Skeeter 50', guid='b1c0a001-50cc-4b1e-9a01-5ee7e2b1a001', base=1.19, front=(.230, .115), rear=(.235, .125), rake=25., trail=.080, bars=(.37, .965, .31), seat=(.70, 1.04, .72), eye=(.74, 1.46), kg=74, engine_kg=17,
-     sag=(.028, .030), travel=(.055, .060), damp=(.36, .34), grip=(1.02, 1.02), wheel_kg=(5.0, 6.0), brakes=230, motor=dict(shift=5200, red=8300, Nm=5.4, drag=1.5, J=.0032, idle=1800, die=900, bite=2900, low=33.0, spread=2.75, oil=.12, curve=(.30,.36,.42,.48,.55,.62,.69,.76,.82,.88,.93,.97,1.,.99,.93,.80,.58,.30)), tank=5.)
+     sag=(.028, .030), travel=(.055, .060), damp=(.36, .34), grip=(1.02, 1.02), wheel_kg=(5.0, 6.0), brakes=230, motor=dict(shift=5200, red=8300, Nm=5.4, drag=1.5, J=.0032, idle=1800, die=900, bite=2900, low=33.0, spread=2.75, oil=.12, curve=(.30,.36,.42,.48,.55,.62,.69,.76,.82,.88,.93,.97,1.,.99,.93,.80,.58,.30)), tank=5., price=1290, about='Fifty cubic centimeters, two strokes, no gears. Thirty miles an hour, and every part of it can be changed.', voice='z50', lamp_at=(0.103, 1.465),
+     # per part: where its lamps are: across, up, which
+     lamps=dict(sk_shield=(.24, .56, ((0, .663, 'f'), (-.13, .757, 'r'), (.13, .757, 'l')), dict(f=.45, r=.16, l=.16)), sk_tail=(1.2, .60, ((0, .676, 't'), (0, .676, 'b'), (-.10, .676, 'r'), (.10, .676, 'l')), dict(t=.16, b=.30, r=.14, l=.14))),
+     sounds=(('sk_starter', 'en_T', 'starter'), ('sk_podfilter', 'en_T', 'pod'), ('sk_pipe', 'ex_D', 'on'), ('sk_pipe', 'ex_D', 'off'), ('sk_pipe_sport', 'ex_D', 'sport'), ('sk_pipe_sport', 'ex_D', 'off'), ('sk_pipe_race', 'ex_D', 'race'), ('sk_pipe_race', 'ex_D', 'off'), ('!exhaust', 'ex_T', 'bare')))
 
 def springs(load, lever, k_sag, damp, mass): k = load/k_sag/lever**2; return k, 2*damp*math.sqrt(k*mass/lever**2)
 def build(name):
@@ -55,13 +58,31 @@ def build(name):
         nd('sh_'+sd, L-.10, .62, .085*g, 1.0*f); [s.beam('sh_'+sd, q, 'frame') for q in ('st_0','st_1','st_2','st_3','fr_B1Rd','fr_B1Ld','fr_A5Rd','fr_A5Ld')]
         rear_ = spring(back, 'rw_'+sd, 'sh_'+sd, P['fr_A5'+sd+'d'], 'rw_'+sd, 1)
     for ax_, (R, Wd), arm, grip, m, drive, rim in (('fw', B['front'], 'sp_R', B['grip'][0], B['wheel_kg'][0], 0, 'f'), ('rw', B['rear'], 'fr_A5Rd', B['grip'][1], B['wheel_kg'][1], 1, 'r')):
-        q = Section('bike'); BT.SEC.append(q); q.grip = grip
-        q.line('wheels', f'{R:.3f}, .135, {Wd*.55:.3f}, {RAYS}, {ax_}_R, {ax_}_L, 9999, 1, {drive}, {arm}, {m}, 42000, 16, r, {PFX}{name}_rim_{rim}.mesh, {PFX}hidden')      # the tire you see belongs to the wheel's mesh
+        import catalogue_bike as CB
+        for k in next(z for z in CB.SLOTS[name] if z['id'] == 'wheel_'+rim.upper())['kinds']:
+            q = Section(f"bike&{k['id']}"); BT.SEC.append(q); q.grip = round(grip*k['n']['grip'], 3)
+            q.line('wheels', f"{R:.3f}, .135, {Wd*.55:.3f}, {RAYS}, {ax_}_R, {ax_}_L, 9999, 1, {drive}, {arm}, {m}, {TK:.0f}, {TD:.0f}, r, {PFX}{name}_{k['meshes'][0]}.mesh, {PFX}hidden")      # the tire you see belongs to the wheel's mesh
     s.contact += ['bk_GL','bk_GR','ls_L','ls_R','fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld','fr_B1Rd','fr_B1Ld','st_0','st_1','st_2','st_3','en_F']; s.lock[7] = ['fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld']
     ex, ey = B['eye']; s.line('cinecam', f'{ex}, {ey}, 0, st_0, st_1, st_2, st_3, hd_T, hd_B, ls_L, ls_R, 3000, 90, 1.0')
     s.line('props', at(s0+.14, sy-.02, 0)+', 0, 0, 0, seat2_bike.mesh')
     nd('ex_T', L+.20, .36, -.15, 1.0*f); nd('ex_D', L+.02, .34, -.15, 1.0*f); s.beam('ex_T','ex_D','swing'); [s.beam(a, b, 'light') for a in ('ex_T','ex_D') for b in W]; s.line('exhausts', 'ex_T, ex_D, 1, default')
-    ON = importlib.import_module(name).ON; [s.body(f'{name}_{q}', k) for q, k in ON.items()]
+    # every part in a section of its own, so it can come off. What nobody sees as long as the cover is on isn't drawn
+    ON = importlib.import_module(name).ON; import catalogue_bike as CB; left = set(ON); HID = dict(variator='belt_cover', rollers='variator', belt='belt_cover', clutch='belt_cover', gears='clutch', piston='cylinder'); lamps = {}
+    lh, lt = B['lamp_at']
+    for k, (x, y, z) in dict(lh_R=(lh, .60, -.10), lh_L=(lh, .60, .10), lh_U=(lh, .78, -.10), lt_R=(lt, .60, -.09), lt_L=(lt, .60, .09), lt_U=(lt, .76, -.09)).items():
+        nd(k, x, y, z, .8*f); [s.beam(k, q, 'light') for q in (('ls_R','ls_L','hd_B','hd_T') if k[1] == 'h' else ('fr_B1Rd','fr_B1Ld','st_2','st_3','sh_R','sh_L'))]
+    for n in 'ht': s.beam(f'l{n}_R', f'l{n}_L', 'light'); s.beam(f'l{n}_R', f'l{n}_U', 'light'); s.beam(f'l{n}_L', f'l{n}_U', 'light')
+    for q in CB.SLOTS[name]:
+        for k in q['kinds']:
+            c = f"bike&{k['id']}"+(f"&!{HID[q['id']]}" if q['id'] in HID else ''); t = Section(c); BT.SEC.append(t); lamps[k['id']] = t
+            for m_ in k['meshes']:
+                if m_[:4] != 'rim_': t.body(f'{name}_{m_}', ON[m_]); left.discard(m_)
+    for k, (x0, y0, kinds, size) in B['lamps'].items():
+        for fx, fy, ty in kinds: n = 'lh' if x0 < .6 else 'lt'; w_, h_ = (.20, .18) if n == 'lh' else (.18, .16); lamp(lamps[k], 'flares', n+'_R', n+'_L', n+'_U', n == 'lh', (fx+w_/2)/w_, (fy-.60)/h_, [f'{ty}, -1, -1, {size[ty]}, default'])
+    [s.body(f'{name}_{q}', ON[q]) for q in ON if q in left]; s.line('soundsources', 'fr_A3Rd, rigit/key')
+    for q in ('tyres','wind','skid','crash','horn_small','kick'): s.line('soundsources', f'fr_A3Rd, rigit/{q}')
+    v = B['voice']; s.line('soundsources', f'en_T, rigit/{v}_near'); s.line('soundsources', f'en_T, rigit/{v}_turn')
+    for c, n_, w_ in B['sounds']: t = Section('bike&'+c); BT.SEC.append(t); t.line('soundsources', f'{n_}, rigit/{v}_{w_}')
     m = B['motor']; s.line('engine', f"{m['shift']}, {m['red']}, {m['Nm']}, 1.0, {m['low']}, 0.0, {m['low']}, {m['low']/m['spread']:.2f}, -1.0")
     s.line('engoption', f"{m['J']}, v, {m['bite']}, {m['spread']}, {m['oil']}, 1.0, {m['die']}, {m['idle']}, 0.12, 0.06, {m['drag']}, 0, {m['idle']+400}")
     for i, v in enumerate(m['curve']): s.line('torquecurve', f'{i*500}, {v:.2f}')
@@ -72,7 +93,7 @@ def write(name):
     s, P, info = build(name); B = BIKES[name]; BT.PFX = PFX; BT.FLEXREF = ('fr_A3Rd, fr_A5Rd, fr_A3Ld', A3[0], A5[0]-A3[0], A3[1])
     L = [B['title'], '', 'fileformatversion 450', '', 'globals', '0, 0, bike_hidden', '', 'minimass', '0.12', '', f"guid {B['guid']}", 'fileinfo RH20UID, 146, 1', 'author chassis -1 Rig_It', '', 'brakes', f"{B['brakes']}, 900", '', 'AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE', 'disabledefaultsounds', '',
          'cameras', 'fr_A3Rd, fr_A5Rd, fr_A3Ld', '', 'managedmaterials', 'set_managedmaterials_options 1', 'bike_palette flexmesh_standard bike_palette.png - -', '']
-    L += ['section -1 Standard=bike', 'end_section']
+    import catalogue_bike as CB; L += ['section -1 Standard='+'+'.join(['bike']+[f'{a}+{b}' for a, b in CB.stock(name).items()]), 'end_section']
     for q in BT.SEC: L += ['', f'section -1 {q.cond}']+BT.write(q)+['end_section']
     open(os.path.join(OUT, f'rigit_bike_{name}.truck'), 'w').write('\n'.join(L+['end', '']))
     N, kg, cx = BT.weigh('bike'); k = collections.Counter(); d = collections.Counter()

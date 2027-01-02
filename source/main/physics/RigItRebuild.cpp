@@ -120,7 +120,8 @@ void Actor::setBeamLength(std::string const& a, std::string const& b, float time
 void Actor::rigitTakeOver(Actor& old, std::string const& fresh)
 {
     // where the old one stands: three frame nodes both share
-    static const char* REF[3] = { "fr_A2Rd", "fr_A3Rd", "fr_A2Ld" };
+    const char* REF[3] = { "fr_A2Rd", "fr_A3Rd", "fr_A2Ld" };
+    if (old.isBike() && this->isBike()) { REF[0] = "fr_A3Rd"; REF[1] = "fr_A5Rd"; REF[2] = "fr_A3Ld"; }
     int o[3], n[3];
     { const auto were = old.m_rigit_len; for (auto& l : were) old.setBeamLength(l.first.first, l.first.second, 1.f); } // the script sets them again, from scratch
     for (int i = 0; i < 3; i++) { o[i] = old.getNodeByName(REF[i]); n[i] = this->getNodeByName(REF[i]); if (o[i] < 0 || n[i] < 0) return; }
@@ -163,7 +164,9 @@ void Actor::rigitTakeOver(Actor& old, std::string const& fresh)
         else { node.RelPosition = at + turn * (ar_nodes_spawn_offsets[i] - from); node.Velocity = drift; }
         node.AbsPosition = node.RelPosition + ar_origin;
         node.Forces = Vector3::ZERO;
+        if (twin[i] >= 0 && old.m_bike.held) node.nd_immovable = old.ar_nodes[twin[i]].nd_immovable;
     }
+    if (old.m_bike.state > 0 && m_bike.state > 0) { const RigItBike& a = old.m_bike; RigItBike& b = m_bike; b.held = a.held; b.down = a.down; b.up = a.up; b.want = a.want; b.lean = b.was = a.lean; b.fresh = a.fresh; b.most = a.most; m_bike_sit = old.m_bike_sit; }
     // bent and broken metal stays that way
     std::map<std::pair<int, int>, int> beams;
     for (int i = 0; i < old.ar_num_beams; i++)
@@ -263,7 +266,7 @@ MaterialPtr RoR::RigItPaintMaterial(MaterialPtr const& base, std::string const& 
         {
             Pass* pass = mat->getTechnique(t)->getPass(p);
             for (unsigned short u = 0; u < pass->getNumTextureUnitStates(); u++)
-                if (pass->getTextureUnitState(u)->getTextureName() == "pickup_palette.png") pass->getTextureUnitState(u)->setTextureName(tex);
+                if (pass->getTextureUnitState(u)->getTextureName() == "pickup_palette.png" || pass->getTextureUnitState(u)->getTextureName() == "bike_palette.png") pass->getTextureUnitState(u)->setTextureName(tex);
         }
     return mat;
 }
@@ -282,13 +285,13 @@ void RoR::RigItPaintEntity(Entity* ent, MaterialPtr const& base, std::string con
 void Actor::setPartPaint(std::string const& mesh, ColourValue main, ColourValue lower, float dirt)
 {
     if (!m_gfx_actor) return;
-    MaterialPtr base = this->getManagedMaterialInstance("pickup_palette");
+    const bool two = this->isBike(); MaterialPtr base = this->getManagedMaterialInstance(two ? "bike_palette" : "pickup_palette");
     try
     {
         for (FlexBody* fb : m_gfx_actor->GetFlexbodies())
             if (fb->getEntity() && (mesh.empty() || fb->getOrigMeshName() == mesh))
             {
-                RigItPaintEntity(fb->getEntity(), base, "v", main, lower, dirt, m_rigit_trim);
+                RigItPaintEntity(fb->getEntity(), base, two ? "b" : "v", main, lower, dirt, m_rigit_trim);
                 fb->setDecalDirt(dirt);
             }
     }

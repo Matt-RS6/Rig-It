@@ -341,9 +341,12 @@ public:
     void              rigitBars();                        //!< once a frame: where they are bolted on
     /// Rig It: two wheels. Keeps it upright, leans it into turns and turns the bars. See RigItBike.cpp
     struct RigItBike { int state = 0, axle[2] = {-1, -1}, head[2] = {-1, -1}, grip[2] = {-1, -1}, mid[4] = {-1, -1, -1, -1}, seat[4] = {-1, -1, -1, -1}; std::vector<int> body; float base = 1.2f, most = .66f, rider = 0.f;
-        float lean = 0.f, rate = 0.f, want = 0.f, bend = 0.f, steer = 0.f, speed = 0.f, tip = 0.f, up = 0.f, slide = 0.f, yaw = 0.f, more = 0.f, push = 0.f, was = 0.f; bool fresh = true; bool down = false, ridden = false; } m_bike;
-    struct RigItSit { Ogre::Vector3 hip = Ogre::Vector3(.86f, .825f, 0.f), foot = Ogre::Vector3(.47f, .385f, .115f); float tuck = .12f, sweep = .10f; } m_bike_sit; //!< hips, ankles, how far he bends forward, how far back the grips point
+        float lean = 0.f, rate = 0.f, want = 0.f, bend = 0.f, steer = 0.f, speed = 0.f, tip = 0.f, up = 0.f, slide = 0.f, yaw = 0.f, more = 0.f, push = 0.f, was = 0.f; bool fresh = true; bool down = false, ridden = false, held = false; } m_bike;
+    struct RigItSit { Ogre::Vector3 hip = Ogre::Vector3(.86f, .825f, 0.f), foot = Ogre::Vector3(.47f, .385f, .115f); float tuck = .12f, sweep = .10f; Ogre::Vector3 hand = Ogre::Vector3::ZERO; } m_bike_sit; //!< hips, ankles, how far he bends forward, how far back the grips point
     void              setBikeSit(Ogre::Vector3 hip, Ogre::Vector3 foot, float tuck, float sweep) { m_bike_sit.hip = hip; m_bike_sit.foot = foot; m_bike_sit.tuck = tuck; m_bike_sit.sweep = sweep; }
+    void              setBikeHands(Ogre::Vector3 more) { m_bike_sit.hand = more; } //!< other bars: how much further back, up and out the grips are than on the stock ones
+    void              setBikeHeld(bool on);               //!< on a work stand: upright, both wheels off the ground, nothing moves it
+    bool              isBikeHeld() const { return m_bike.held; }
     void              rigitBike();                        //!< every step
     bool              m_rigit_ridden = false;             //!< somebody sits on it who is not the player here: a friend, a test
     bool              isBike(); float getBikeLean() const { return m_bike.lean; } float getBikeSteer() const { return m_bike.steer; }

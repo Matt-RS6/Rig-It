@@ -25,7 +25,7 @@ string itemTitle(string kind)
     if (kind == "wheel") return "wheel";
     if (isWheel(kind)) { string t = kindTitle(kind); return kumoWheel(kind) ? t : lower(t.substr(0, 1)) + t.substr(1); } if (HC_ITEM.find(kind) >= 0) return "hub cap, " + HC_NAME[HC_ITEM.find(kind)].substr(9);
     if (kind == "pads") return "brake pads"; if (isTire(kind)) return sizeName(kind) + " tire"; if (isRim(kind)) { int i = rimNo(kind); return i < 0 ? "rim" : lower(RM_NAME[i]) + ", " + RM_SIZE[i]; } if (kind == "compressor") return "air compressor"; if (kind == "drain_pan") return "drain pan";
-    if (kind == "gascan") return "gas can";
+    if (bikeThing(kind)) { string t = bikeThingName(kind); return lower(t.substr(0, 1)) + t.substr(1); } if (kind == "gascan") return "gas can";
     if (kind == "oil") return "jug of oil";
     if (kind == "coolant") return "jug of coolant";
     if (kind == "clutch_kit") return "clutch kit";
