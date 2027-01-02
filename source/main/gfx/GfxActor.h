@@ -129,6 +129,7 @@ public:
     ActorSB&             GetSimDataBuffer() { return m_simbuf; }
     NodeSB*              GetSimNodeBuffer() { return m_simbuf.simbuf_nodes.data(); }
     /// Rig It: from `NodeSB::Local` to the world. Do it once per object, as late as possible
+    bool                 GetBikeRider(Ogre::Vector3& hip, Ogre::Quaternion& rot, Ogre::Vector3 grip[2], Ogre::Vector3 out[2], Ogre::Vector3 foot[2], float& steer); //!< Rig It: how somebody sits on two wheels; left, right
     Ogre::Vector3        ToWorld(Ogre::Vector3 const& local) const { return m_simbuf.simbuf_origin + local; }
     /// The nearest place to `local` which the world can express exactly. A mesh put there, with vertices around it, comes out exact
     Ogre::Vector3        OnGrid(Ogre::Vector3 const& local) const { return this->ToWorld(local) - m_simbuf.simbuf_origin; }
@@ -199,6 +200,7 @@ private:
     std::vector<Ogre::MaterialPtr> m_dash_mats;          //!< Rig It: numbers, needles and displays on the dash; they glow while the key is turned
     int                         m_dash_lit = -1;
     std::vector<FlexBody*>      m_flexbodies;
+    float                       m_bike_foot = -1.f, m_bike_stop = 1.f; //!< see GetBikeRider()
     std::vector<int>            m_shake_nodes; int m_shake_state = 0; bool m_shake_across = false, m_shake_ran = false; float m_shake_rate = 11.f, m_shake_last = 0.f, m_shake_amp = 0.f, m_shake_phase = 0.f, m_shake_kick = 0.f, m_shake_kick_t = 9.f;   //!< see RigItMotorShake()
     std::vector<WheelGfx>       m_wheels;
     std::vector<VideoCamera>    m_videocameras;

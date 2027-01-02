@@ -36,6 +36,7 @@ public:
         bool  eyes = false; Ogre::Vector3 eyes_at = Ogre::Vector3::ZERO; //!< Looks at something (world), as far as the neck goes
         float against = 0.f, chair = 0.f;                   //!< 0..1 leans back against a wall; how high the hips of somebody seated are above the floor, 0 = the seat of a truck
         bool  wheel = false; Ogre::Vector3 wheel_pos, wheel_face, wheel_up; float wheel_radius = 0.2f, wheel_turn = 0.f, gas = 0.f, brake = 0.f;
+        bool  bars = false; Ogre::Vector3 bar_at[2], bar_out[2], foot_at[2]; float tuck = 0.f;   //!< on a bike: the grips and which way they point outward, where the ankles are, and how far he bends forward
         float aside = 0.f;                                  //!< 1 = the right hand leaves the wheel and lies on the leg: you look at the middle of the dash, and the arm would be in front of it
     };
 

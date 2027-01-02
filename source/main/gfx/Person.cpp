@@ -240,6 +240,7 @@ void Person::Update(Moment const& now, float dt)
     {
         pelvis = Pitch(-0.24f); spine = Pitch(-0.22f + breath * 0.006f); chest = Pitch(-0.13f + breath * 0.012f) * Roll(now.wheel ? Clip(now.wheel_turn, -3.f, 3.f) * 0.02f : 0.f); neck = Pitch(0.02f);
         head = Yaw(Clip(-now.wheel_turn * 0.4f, -1.f, 1.f) * 0.35f + 0.10f * drift * (1.f - std::min(1.f, std::abs(now.wheel_turn) * 2.f))) * Pitch(0.03f);
+        if (now.bars) { const float k = now.tuck; pelvis = Pitch(-0.10f + 0.25f * k); spine = Pitch(0.06f + 0.30f * k + breath * 0.006f); chest = Pitch(0.10f + 0.28f * k + breath * 0.012f); neck = Pitch(0.06f - 0.05f * k - m_look_up * 0.2f); head = Yaw(Clip(now.wheel_turn, -1.f, 1.f) * -0.5f) * Pitch(0.02f - 0.10f * k); }
         if (now.chair > 0.f) { pelvis = Pitch(-0.05f); spine = Pitch(0.04f + breath * 0.006f); chest = Pitch(0.07f + breath * 0.012f) * Yaw(0.03f * drift); neck = Pitch(0.02f - m_look_up * 0.35f); head = Yaw(0.16f * drift * (1.f - m_eyes)) * Pitch(-0.04f - m_look_up * 0.7f); }
     }
     else
@@ -264,6 +265,7 @@ void Person::Update(Moment const& now, float dt)
         if (now.seated)
         {
             const float press = s == R ? std::max(now.gas, now.brake) : 0.f; foot = hip + V3(0.665f + 0.02f * press + (s == L ? -0.05f : 0.f), -0.302f, s == R ? (now.brake > now.gas ? -0.01f : 0.09f) : -0.17f); toe = 0.62f - 0.22f * press; if (s == L) toe = 0.42f; knee = V3(0.75f, 0.9f, 0.16f * g); out = 0.05f * g;
+            if (now.bars) { foot = now.foot_at[s]; toe = 0.04f; knee = V3(0.95f, 0.75f, 0.22f * g); out = 0.10f * g; }
             if (now.chair > 0.f) { foot = hip + V3(0.37f + (s == L ? 0.05f : -0.04f), m_bind[f].y - std::min(now.chair, 0.60f), 0.105f * g); toe = 0.f; knee = V3(0.9f, 0.9f, 0.14f * g); out = 0.12f * g; }
         }
         else
@@ -314,6 +316,12 @@ void Person::Update(Moment const& now, float dt)
                 m_aside += (now.aside - m_aside) * (1.f - std::exp(-dt / 0.09f)); const float k = m_aside < 0.01f ? 0.f : Soft(0.f, 1.f, m_aside);
                 if (k > 0.f) { const V3 lap(0.30f, 1.075f, 0.155f); want.at = Mix(want.at, lap, k) + V3(-0.04f, 0.05f, 0.f) * (4.f * k * (1.f - k)); want.dir = Mix(want.dir, V3(0.93f, -0.20f, -0.10f), k).normalisedCopy(); want.thumb = Mix(want.thumb, V3(0.25f, 0.20f, -0.95f), k).normalisedCopy(); want.curl = Mix(1.30f, 0.35f, k); }
             }
+        }
+        else if (now.seated && now.bars && gw[s] < 0.01f)
+        {
+            // round the grip: fingers over it and down, thumb towards the middle, elbows a little out
+            const V3 in = -now.bar_out[s]; V3 fwd = s == R ? V3::UNIT_Y.crossProduct(in) : in.crossProduct(V3::UNIT_Y); fwd.normalise(); const V3 palm = (V3(0.f, -0.90f, 0.f) - fwd * 0.42f).normalisedCopy();
+            want.at = now.bar_at[s] - palm * 0.016f; want.dir = (fwd - palm * fwd.dotProduct(palm)).normalisedCopy(); want.thumb = s == R ? want.dir.crossProduct(palm) : palm.crossProduct(want.dir); want.curl = 1.35f; set = true; w = 1.f; pole = V3(-0.45f, -0.75f, 0.75f * g);
         }
         else if (gw[s] > 0.01f)
         {

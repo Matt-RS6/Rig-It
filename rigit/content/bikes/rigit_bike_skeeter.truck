@@ -24,7 +24,6 @@ fr_A3Rd, fr_A5Rd, fr_A3Ld
 managedmaterials
 set_managedmaterials_options 1
 bike_palette flexmesh_standard bike_palette.png - -
-bike_tire mesh_standard bike_tire.png -
 
 section -1 Standard=bike
 end_section
@@ -242,7 +241,7 @@ rw_L, sh_L, 14496, 545, 0.143, 0.128, 1.0713, i
 cinecam
 0.74, 1.46, 0, st_0, st_1, st_2, st_3, hd_T, hd_B, ls_L, ls_R, 3000, 90, 1.0
 props
-fr_A3Rd, fr_A5Rd, fr_A3Ld, 1.10000, 0.50000, 0.4280, 0, 0, 0, seat2_rigit.mesh
+fr_A3Rd, fr_A5Rd, fr_A3Ld, 1.10000, 0.50000, 0.4280, 0, 0, 0, seat2_bike.mesh
 exhausts
 ex_T, ex_D, 1, default
 engine
@@ -286,13 +285,130 @@ st_3
 en_F
 lockgroups
 7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_shield.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_knee_panel.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_mask.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_lamp_front.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_blinkers_front.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_side_L.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_side_R.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_tail.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_lamp_rear.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_plate.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_floor.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_seat.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_grab_rail.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_frame.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_battery.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_fuel_tank.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_oil_tank.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_stand.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_shock_top.mesh
+forset names fr_A3Rd fr_A3Ld fr_A5Rd fr_A5Ld fr_B1Rd fr_B1Ld ls_L ls_R hd_B hd_T st_0 st_1 st_2 st_3
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_fork_top.mesh
+forset names bk_GL bk_GR su_L su_R sp_L sp_R hd_B hd_T
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_bars.mesh
+forset names bk_GL bk_GR su_L su_R sp_L sp_R hd_B hd_T
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_mirrors.mesh
+forset names bk_GL bk_GR su_L su_R sp_L sp_R hd_B hd_T
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_speedo.mesh
+forset names bk_GL bk_GR su_L su_R sp_L sp_R hd_B hd_T
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_cables.mesh
+forset names bk_GL bk_GR su_L su_R sp_L sp_R hd_B hd_T
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_fork_low.mesh
+forset names fw_L fw_R fw_T sp_L sp_R
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_fender_front.mesh
+forset names fw_L fw_R fw_T sp_L sp_R
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_engine_case.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_cylinder.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_head.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_fan_cover.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_belt_cover.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_kick_lever.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_carb.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_airbox.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_exhaust_pipe.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_muffler.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_starter.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_shock_low.mesh
+forset names rw_L rw_R en_T en_F
+flexbodies
+fr_A3Rd, fr_A5Rd, fr_A3Ld, -1.000000, 0.500000, -0.250000, 0, 0, 0, bike_skeeter_spring.mesh
+forset names rw_L en_T sh_L st_2
 end_section
 
 section -1 bike
 set_beam_defaults 40000, 14, 250000, 800000
 set_node_defaults -1, 1.02, -1, -1
 meshwheels2
-0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 42000, 16, r, bike_skeeter_rim_f.mesh, bike_tire
+0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 42000, 16, r, bike_skeeter_rim_f.mesh, bike_hidden
 set_node_defaults -1, -1, -1, -1
 end_section
 
@@ -300,7 +416,7 @@ section -1 bike
 set_beam_defaults 40000, 14, 250000, 800000
 set_node_defaults -1, 1.02, -1, -1
 meshwheels2
-0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 42000, 16, r, bike_skeeter_rim_r.mesh, bike_tire
+0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 42000, 16, r, bike_skeeter_rim_r.mesh, bike_hidden
 set_node_defaults -1, -1, -1, -1
 end_section
 end

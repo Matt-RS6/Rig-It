@@ -2190,6 +2190,22 @@ bool RoR::GfxActor::SwingPanel(std::string const& mesh, float angle)
     return found;
 }
 
+bool RoR::GfxActor::GetBikeRider(Ogre::Vector3& hip, Ogre::Quaternion& rot, Ogre::Vector3 grip[2], Ogre::Vector3 out[2], Ogre::Vector3 foot[2], float& steer)
+{
+    if (!m_actor->isBike()) return false; using Ogre::Vector3; NodeSB* N = this->GetSimNodeBuffer(); const auto& b = m_actor->m_bike; auto at = [&](int n) { return this->ToWorld(N[n].Local); };
+    const Vector3 r3 = at(b.mid[0]), l3 = at(b.mid[1]), r5 = at(b.mid[2]), l5 = at(b.mid[3]), o = (r3 + l3) * 0.5f; Vector3 x = (o - (r5 + l5) * 0.5f).normalisedCopy(), z = (r3 - l3).normalisedCopy(); z = (z - x * z.dotProduct(x)).normalisedCopy(); const Vector3 y = z.crossProduct(x);
+    rot = Ogre::Quaternion(x, y, z); const auto& s = m_actor->m_bike_sit; auto from = [&](Vector3 const& p) { return o + x * (0.40f - p.x) + y * (p.y - 0.25f) - z * p.z; };      // places in the axes of the file: x to the back, z to the left
+    hip = from(s.hip); const Vector3 gl = at(b.grip[0]), gr = at(b.grip[1]); const Vector3 across = (gr - gl).normalisedCopy(), back = across.crossProduct(y).normalisedCopy(); grip[0] = gl + across * 0.045f; grip[1] = gr - across * 0.045f; out[0] = (-across - back * s.sweep).normalisedCopy(); out[1] = (across - back * s.sweep).normalisedCopy();
+    // standing still a foot comes down, on the side it leans to
+    const float v = std::abs(m_actor->m_bike.speed), stop = Ogre::Math::Clamp((1.3f - v) / 0.9f, 0.f, 1.f); m_bike_foot += ((m_actor->m_bike.lean > 0.05f ? 1.f : -1.f) - m_bike_foot) * 0.06f; m_bike_stop += (stop - m_bike_stop) * 0.10f;
+    for (int i = 0; i < 2; i++)
+    {
+        const float side = i == 0 ? 1.f : -1.f; const Vector3 rest = from(Vector3(s.foot.x, s.foot.y, side * s.foot.z)); Vector3 ground = from(Vector3(s.hip.x - 0.16f, 0.085f, side * 0.27f)); const float h = Ogre::Math::Clamp(-Vector3(ground - from(Vector3(s.hip.x - 0.16f, 0.085f, 0.f))).y, -0.2f, 0.2f); ground.y += h;
+        const float k = m_bike_stop * (i == 0 ? 1.f : Ogre::Math::Clamp(0.25f + 0.75f * m_bike_foot, 0.f, 1.f)) * (s.hip.y > 1.05f && i == 1 ? 0.f : 1.f); foot[i] = rest + (ground - rest) * k; foot[i].y += 0.05f * std::sin(k * Ogre::Math::PI);
+    }
+    steer = b.steer; return true;
+}
+
 bool RoR::GfxActor::GetSteeringWheel(Ogre::Vector3& pos, Ogre::Vector3& face, Ogre::Vector3& up, float& turn)
 {
     for (Prop& prop : m_props)

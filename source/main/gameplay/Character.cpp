@@ -722,6 +722,7 @@ void RoR::GfxCharacter::UpdateCharacterInScene(float dt)
             now.seated = true; gfx->CalculateDriverPos(now.pos, now.rot);
             Ogre::Vector3 pos, face, up; float turn = 0.f; now.wheel = gfx->GetSteeringWheel(pos, face, up, turn);
             if (now.wheel) { const Ogre::Quaternion inv = now.rot.Inverse(); now.wheel_pos = inv * (pos - (now.pos - now.rot * Ogre::Vector3(0.f, 0.965f, 0.f))); now.wheel_face = inv * face; now.wheel_up = inv * up; now.wheel_turn = turn; now.wheel_radius = 0.19f; }
+            { Ogre::Vector3 hip, grip[2], out[2], foot[2]; Ogre::Quaternion r; float steer = 0.f; if (gfx->GetBikeRider(hip, r, grip, out, foot, steer)) { now.pos = hip; now.rot = r; now.bars = true; now.wheel = false; now.wheel_turn = steer; now.tuck = actor->m_bike_sit.tuck; const Ogre::Quaternion inv = r.Inverse(); const Ogre::Vector3 o = hip - r * Ogre::Vector3(0.f, 0.965f, 0.f); for (int i = 0; i < 2; i++) { now.bar_at[i] = inv * (grip[i] - o); now.bar_out[i] = inv * out[i]; now.foot_at[i] = inv * (foot[i] - o); } } }
             if (actor->ar_engine) now.gas = actor->ar_engine->getAcc();
             now.brake = actor->ar_brake;
             now.inside_view = !xc_simbuf.simbuf_is_remote && App::GetCameraManager()->GetCurrentBehavior() == CameraManager::CAMERA_BEHAVIOR_VEHICLE_CINECAM;

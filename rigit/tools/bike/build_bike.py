@@ -7,7 +7,7 @@ File coordinates, like the cars': x to the back (front axle at 0), y up from the
   fw_L/R, rw_L/R          ends of the axles
   st_0 .. st_3            under the seat; the rider's weight goes in here
 """
-import os, sys, math, collections
+import os, sys, math, collections, importlib
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', 'truck')]
 import build_truck as BT
 from build_truck import Section, SIDE, lamp
@@ -56,11 +56,12 @@ def build(name):
         rear_ = spring(back, 'rw_'+sd, 'sh_'+sd, P['fr_A5'+sd+'d'], 'rw_'+sd, 1)
     for ax_, (R, Wd), arm, grip, m, drive, rim in (('fw', B['front'], 'sp_R', B['grip'][0], B['wheel_kg'][0], 0, 'f'), ('rw', B['rear'], 'fr_A5Rd', B['grip'][1], B['wheel_kg'][1], 1, 'r')):
         q = Section('bike'); BT.SEC.append(q); q.grip = grip
-        q.line('wheels', f'{R:.3f}, .135, {Wd*.55:.3f}, {RAYS}, {ax_}_R, {ax_}_L, 9999, 1, {drive}, {arm}, {m}, 42000, 16, r, {PFX}{name}_rim_{rim}.mesh, {PFX}tire')
+        q.line('wheels', f'{R:.3f}, .135, {Wd*.55:.3f}, {RAYS}, {ax_}_R, {ax_}_L, 9999, 1, {drive}, {arm}, {m}, 42000, 16, r, {PFX}{name}_rim_{rim}.mesh, {PFX}hidden')      # the tire you see belongs to the wheel's mesh
     s.contact += ['bk_GL','bk_GR','ls_L','ls_R','fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld','fr_B1Rd','fr_B1Ld','st_0','st_1','st_2','st_3','en_F']; s.lock[7] = ['fr_A3Rd','fr_A3Ld','fr_A5Rd','fr_A5Ld']
     ex, ey = B['eye']; s.line('cinecam', f'{ex}, {ey}, 0, st_0, st_1, st_2, st_3, hd_T, hd_B, ls_L, ls_R, 3000, 90, 1.0')
-    s.line('props', at(s0+.14, sy-.02, 0)+', 0, 0, 0, seat2_rigit.mesh')
+    s.line('props', at(s0+.14, sy-.02, 0)+', 0, 0, 0, seat2_bike.mesh')
     nd('ex_T', L+.20, .36, -.15, 1.0*f); nd('ex_D', L+.02, .34, -.15, 1.0*f); s.beam('ex_T','ex_D','swing'); [s.beam(a, b, 'light') for a in ('ex_T','ex_D') for b in W]; s.line('exhausts', 'ex_T, ex_D, 1, default')
+    ON = importlib.import_module(name).ON; [s.body(f'{name}_{q}', k) for q, k in ON.items()]
     m = B['motor']; s.line('engine', f"{m['shift']}, {m['red']}, {m['Nm']}, 1.0, {m['low']}, 0.0, {m['low']}, {m['low']/m['spread']:.2f}, -1.0")
     s.line('engoption', f"{m['J']}, v, {m['bite']}, {m['spread']}, {m['oil']}, 1.0, {m['die']}, {m['idle']}, 0.12, 0.06, {m['drag']}, 0, {m['idle']+400}")
     for i, v in enumerate(m['curve']): s.line('torquecurve', f'{i*500}, {v:.2f}')
@@ -70,7 +71,7 @@ def at(x, y, z): return f'fr_A3Rd, fr_A5Rd, fr_A3Ld, {(x-A3[0])/(A5[0]-A3[0]):.5
 def write(name):
     s, P, info = build(name); B = BIKES[name]; BT.PFX = PFX; BT.FLEXREF = ('fr_A3Rd, fr_A5Rd, fr_A3Ld', A3[0], A5[0]-A3[0], A3[1])
     L = [B['title'], '', 'fileformatversion 450', '', 'globals', '0, 0, bike_hidden', '', 'minimass', '0.12', '', f"guid {B['guid']}", 'fileinfo RH20UID, 146, 1', 'author chassis -1 Rig_It', '', 'brakes', f"{B['brakes']}, 900", '', 'AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE', 'disabledefaultsounds', '',
-         'cameras', 'fr_A3Rd, fr_A5Rd, fr_A3Ld', '', 'managedmaterials', 'set_managedmaterials_options 1', 'bike_palette flexmesh_standard bike_palette.png - -', 'bike_tire mesh_standard bike_tire.png -', '']
+         'cameras', 'fr_A3Rd, fr_A5Rd, fr_A3Ld', '', 'managedmaterials', 'set_managedmaterials_options 1', 'bike_palette flexmesh_standard bike_palette.png - -', '']
     L += ['section -1 Standard=bike', 'end_section']
     for q in BT.SEC: L += ['', f'section -1 {q.cond}']+BT.write(q)+['end_section']
     open(os.path.join(OUT, f'rigit_bike_{name}.truck'), 'w').write('\n'.join(L+['end', '']))
