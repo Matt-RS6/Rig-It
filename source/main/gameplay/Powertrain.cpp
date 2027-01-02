@@ -42,7 +42,7 @@ float Powertrain::turboSpeed() const { return spec.boost_share > 0.f ? 0.22f * c
 float Powertrain::IdleTarget() const
 {
     const float high = (spec.cold_idle_rpm - spec.idle_rpm) * (1.f - ramp(t_block, 55.f, 80.f));
-    const bool in_gear = spec.manual ? m_want_gear != 0 : selector != PARK && selector != NEUTRAL;
+    const bool in_gear = spec.variator ? false : spec.manual ? m_want_gear != 0 : selector != PARK && selector != NEUTRAL;
     return spec.idle_rpm + (in_gear ? 0.28f : 1.f) * high;
 }
 
@@ -50,7 +50,7 @@ float Powertrain::IdleTarget() const
 
 void Powertrain::Step(const PowertrainInput& in, float dt)
 {
-    if (spec.manual) this->StepManual(in, dt); else this->StepAutomatic(in, dt);
+    if (spec.variator) this->StepVariator(in, dt); else if (spec.manual) this->StepManual(in, dt); else this->StepAutomatic(in, dt);
 
     const float now = this->rpm();
     const float cold = ramp(t_oil, 70.f, 0.f);           // 1 = freezing cold
@@ -410,6 +410,35 @@ void Powertrain::StepManual(const PowertrainInput& in, float dt)
 
     m_clutch_kj += std::fabs(tc * slip) * dt * 0.001f;
     m_slip_kj += ((0.04f + 0.10f * dry) * std::fabs(out * in.wheel_w) + 0.03f * w_input * w_input * 0.3f) * dt * 0.001f;
+}
+
+// ---------------------------------------------------------------- belt and pulleys
+
+void Powertrain::StepVariator(const PowertrainInput& in, float dt)
+{
+    // Rollers in the front pulley are flung out by the revs and squeeze it shut, a spring in the back one holds against them. So the engine stays
+    // where it pulls best and the belt moves instead. Foot off: the rollers win at fewer revs and the ratio gets long.
+    m_pedal += (in.throttle - m_pedal) * clampf(dt / (in.throttle > m_pedal ? 0.10f : 0.35f), 0.f, 1.f);
+    const float worn = 1.f - ramp(belt_health, 0.f, 0.5f);       // a narrow belt sits deeper in the front pulley: slow away, and it never gets to the top
+    const float low = spec.var_low * (1.f - 0.10f * worn), high = spec.var_high * (1.f + 0.25f * worn);
+    if (ratio_now <= 0.f) ratio_now = low;
+    const float hold = lerpf(spec.var_light, spec.var_full, std::pow(m_pedal, 0.8f)) / RPM, v = std::max(0.5f, std::fabs(in.wheel_w));
+    const float want = clampf(hold / v, high, low);
+    ratio_now += clampf(want - ratio_now, -low * 0.9f * dt, low * 1.3f * dt);
+
+    // the clutch at the back: shoes on springs in a drum. It sits behind the pulleys, where things turn slower, but the numbers are for the engine
+    const float now = w_engine * RPM, x = ramp(now, spec.var_bite, spec.var_home), fade = 1.f - 0.5f * ramp(t_clutch, 230.f, 420.f);
+    const float cap = selector == PARK || belt_health <= 0.f ? 0.f : spec.peak_torque * 2.2f * x * fade * (0.35f + 0.65f * ramp(clutch_health, 0.f, 0.4f));
+    w_input = in.wheel_w * ratio_now;
+    const float slip = w_engine - w_input;
+    const float tc = cap > 0.f ? m_clutch.Step(slip, cap, cap, 60.f, 0.25f, dt) : (m_clutch.Reset(), 0.f);
+    load_torque = tc;
+    const float out = tc * ratio_now;
+    m_wheel_torque = out - clampf(in.wheel_w * 2.f, -1.f, 1.f) * 0.9f * (0.3f + 0.7f * clampf(std::fabs(in.wheel_w) / 40.f, 0.f, 1.f)); // final gears in their oil
+    if (out > 0.f) m_wheel_torque -= 0.16f * out;                // a belt eats more than gears do
+    m_gear = selector == PARK ? 0 : 1; m_want_gear = m_gear; m_engagement = x;
+    m_clutch_kj += std::fabs(tc * slip) * dt * 0.001f;
+    wear_belt += dt * (std::fabs(tc) / spec.peak_torque) * (std::fabs(in.wheel_w) / 60.f) * 2.4e-6f;
 }
 
 // ---------------------------------------------------------------- heat, oil and what they do to the metal

@@ -227,10 +227,10 @@ void Engine::SetEngineOptions(float einertia, char etype, float eclutch, float c
 
     m_engine_stall_rpm = Math::Clamp(m_engine_stall_rpm, 0.0f, 0.9f * m_engine_idle_rpm);
 
-    if (etype == 'a' || etype == 'm') // Rig It: torque converter or friction clutch, heat, oil. Attributes 3-6 mean something else here.
+    if (etype == 'a' || etype == 'm' || etype == 'v') // Rig It: torque converter or friction clutch, heat, oil. Attributes 3-6 mean something else here.
     {
         m_shift_time = 0.5f; m_post_shift_time = 0.2f; m_clutch_time = 0.2f; m_clutch_force = 5000.f;
-        this->SetupPowertrain(etype == 'm', eclutch, ctime, stime, pstime, diesel, coldidle);
+        this->SetupPowertrain(etype == 'm', eclutch, ctime, stime, pstime, diesel, coldidle); if (etype == 'v') this->SetupVariator(eclutch, ctime);
     }
     else if (etype == 'c')
     {

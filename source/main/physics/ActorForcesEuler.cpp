@@ -53,7 +53,7 @@ void Actor::CalcForcesEulerCompute(bool doUpdate, int num_steps)
         for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) body++;
         if (body > 0) for (int i = 0; i < ar_num_nodes; i++) if (!ar_nodes[i].nd_tyre_node && !ar_nodes[i].nd_rim_node) ar_nodes[i].Forces += m_push / (float)body;
     }
-    this->rigitPropForces(); this->rigitSwayForces(); this->rigitBushings(); // Rig It
+    this->rigitPropForces(); this->rigitSwayForces(); this->rigitBushings(); this->rigitBike(); // Rig It
     this->GuardSuspension(); // Rig It
     this->UpdateBoundingBoxes();
     this->CalcEventBoxes();
@@ -679,7 +679,8 @@ void Actor::CalcHydros()
 {
     //direction
     const float STEER_EASE = .70f, STEER_G = 8.5f, STEER_LEAD = .22f, STEER_K = .30f; // Rig It: seconds until the wheel is over at speed, how hard a held key turns (m/s2), how far it looks ahead (s), how firmly it holds the turn
-    if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling && !(ar_vehicle_ai && ar_vehicle_ai->isActive()))
+    if (m_bike.state > 0) { const float d = ar_hydro_dir_command - ar_hydro_dir_state; ar_hydro_dir_state += Math::Clamp(d * 8.f, -3.2f, 3.2f) * PHYSICS_DT; } // Rig It: see rigitBike()
+    else if (ar_engine && ar_engine->hasPowertrain() && ar_hydro_speed_coupling && !(ar_vehicle_ai && ar_vehicle_ai->isActive()))
     {
         // Rig It: a key is all or nothing, a driver isn't. Full lock at walking pace; faster than that the front wheels point only as far away from
         // where the front axle is going as a tire still bites, and less than that once the tail steps out, down to steering into the slide.

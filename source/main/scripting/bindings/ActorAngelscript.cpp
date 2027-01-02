@@ -328,6 +328,13 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "void setProp(int, const string &in, const string &in, float, float, float)", asMETHOD(Actor,setProp), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void clearProp(int)", asMETHOD(Actor,clearProp), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "float getPropLoad(int)", asMETHOD(Actor,getPropLoad), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isBike()", asMETHOD(Actor,isBike), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getBikeLean()", asMETHOD(Actor,getBikeLean), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "float getBikeSteer()", asMETHOD(Actor,getBikeSteer), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "bool isBikeDown()", asMETHOD(Actor,isBikeDown), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void dropBike()", asMETHOD(Actor,dropBike), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void raiseBike()", asMETHOD(Actor,raiseBike), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setBikeTires(float)", asMETHOD(Actor,setBikeTires), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setSway(float, float)", asMETHOD(Actor,setSway), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setCalm(float, float)", asMETHOD(Actor,setCalm), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isPropGone(int)", asMETHOD(Actor,isPropGone), asCALL_THISCALL); ROR_ASSERT(result>=0);

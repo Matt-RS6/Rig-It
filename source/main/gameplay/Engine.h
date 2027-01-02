@@ -235,11 +235,18 @@ public:
     void           stopToLeave() { m_leaving = true; } //!< Brake to a stop and put it in park; the gas pedal cancels it
     bool           isLeaving() const { return m_leaving; }
     void           getSettled() { m_leaving = false; } //!< Somebody got in: the lever is theirs
+    bool           hasVariator() const { return m_power && m_power->spec.variator; }
+    void           setVariator(float light, float full, float low, float high, float bite, float home); //!< rollers, pulleys and clutch springs: rpm, rpm, engine turns per wheel turn twice, rpm, rpm
+    float          getVariator() const { return m_power ? m_power->ratio_now : 0.f; }
+    void           setBeltHealth(float h) { if (m_power) m_power->belt_health = h; }
+    float          takeWearBelt() { if (!m_power) return 0.f; const float w = m_power->wear_belt; m_power->wear_belt = 0.f; return w; }
+    bool           isWalkingBack() const { return m_walk; }  //!< sitting on a scooter, pushing it backward with the feet
     /// @}
 
 private:
 
     void           SetupPowertrain(bool manual, float a3, float a4, float oil, float coolant, bool diesel, float coldidle);
+    void           SetupVariator(float bite, float spread);
     void           PowertrainReady();
     void           StepPowertrain(float dt, int doUpdate);
     void           SelectPowertrain(int mode);
@@ -249,6 +256,7 @@ private:
     bool           ShiftPowertrain(int gear);
     SimGearboxMode PowertrainMode(SimGearboxMode wanted) const;
 
+    bool           m_walk = false;
     std::unique_ptr<Powertrain> m_power;
     float          m_tune_red = 0.f, m_tune_lag = 0.f; //!< as built
     bool           m_power_ready = false, m_gas_key = false, m_clutch_key = false, m_s_was_down = false, m_hold = false, m_leaving = false;

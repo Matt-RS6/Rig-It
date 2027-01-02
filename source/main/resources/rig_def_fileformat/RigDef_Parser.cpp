@@ -3550,6 +3550,7 @@ EngineType Parser::GetArgEngineType(int index)
         case (char)EngineType::c_CAR:
         case (char)EngineType::a_AUTOMATIC:
         case (char)EngineType::m_MANUAL:
+        case (char)EngineType::v_VARIATOR:
         case (char)EngineType::e_ECAR:
             return EngineType(c);
 

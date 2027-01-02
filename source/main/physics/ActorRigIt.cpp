@@ -447,6 +447,9 @@ std::string Actor::getDriveDebug()
     std::string s = "brake " + TOSTRING(ar_brake) + " pbrake " + TOSTRING((int)ar_parking_brake) + " pitch " + TOSTRING(Degree(Math::ASin(getDirection().y)).valueDegrees()) + " wheels";
     for (int i = 0; i < ar_num_wheels; i++)
         s += " " + TOSTRING(ar_wheels[i].wh_speed) + "/" + TOSTRING(ar_wheels[i].wh_torque) + (ar_wheels[i].wh_is_detached ? "x" : "") + "tc" + TOSTRING(ar_wheels[i].wh_tc_coef);
+    { auto f = [](float v) { char c[24]; snprintf(c, 24, "%.2f", v); return std::string(c); }; s += " steer " + f(ar_hydro_dir_command) + "/" + f(ar_hydro_dir_state) + " front " + f(m_steer_front) + " rear " + f(m_steer_rear); const Vector3 ahead = this->getDirection(), right = ahead.crossProduct(Vector3::UNIT_Y).normalisedCopy(), up = right.crossProduct(ahead);
+      for (int i = 0; i < ar_num_wheels; i++) { Vector3 a = ar_wheels[i].wh_axis_node_1->RelPosition - ar_wheels[i].wh_axis_node_0->RelPosition; a.normalise(); if (a.dotProduct(right) < 0.f) a = -a; s += " toe" + f(-Degree(Math::ASin(a.dotProduct(ahead))).valueDegrees()) + " cam" + f(Degree(Math::ASin(a.dotProduct(up))).valueDegrees()) + " h" + f(ar_wheels[i].wh_axis_node_0->AbsPosition.y); } }
+    if (m_bike.state > 0) { char c[160]; snprintf(c, 160, " BIKE want %.1f push %.1f rate %.2f yaw %.2f more %.3f brake %.2f", m_bike.want * 57.3f, m_bike.push, m_bike.rate, m_bike.yaw, m_bike.more, ar_brake); s += c; }
     return s;
 }
 

@@ -175,6 +175,7 @@ set(SOURCE_FILES
         physics/ActorExport.cpp
         physics/ActorRigIt.cpp
         physics/RigItRebuild.cpp
+        physics/RigItBike.cpp
         physics/RigItPanels.cpp
         physics/LooseItem.{h,cpp}
         physics/ActorForcesEuler.cpp

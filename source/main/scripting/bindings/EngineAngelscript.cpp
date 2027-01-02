@@ -107,6 +107,11 @@ void RoR::RegisterEngine(asIScriptEngine* engine)
     r = engine->RegisterObjectMethod("EngineClass", "float getLockup()", asMETHOD(Engine, getLockup), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getTurbineRPM()", asMETHOD(Engine, getTurbineRPM), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "void setLaunch(float)", asMETHOD(Engine, setLaunch), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "bool hasVariator() const", asMETHOD(Engine,hasVariator), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "void setVariator(float, float, float, float, float, float)", asMETHOD(Engine,setVariator), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float getVariator() const", asMETHOD(Engine,getVariator), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "void setBeltHealth(float)", asMETHOD(Engine,setBeltHealth), asCALL_THISCALL); ROR_ASSERT(r >= 0);
+    r = engine->RegisterObjectMethod("EngineClass", "float takeWearBelt()", asMETHOD(Engine,takeWearBelt), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "void setTune(float, float, float, float)", asMETHOD(Engine, setTune), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float getTorqueAt(float)", asMETHOD(Engine, getTorqueAt), asCALL_THISCALL); ROR_ASSERT(r >= 0);
     r = engine->RegisterObjectMethod("EngineClass", "float addOil(float)", asMETHOD(Engine, addOil), asCALL_THISCALL); ROR_ASSERT(r >= 0);

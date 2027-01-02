@@ -45,6 +45,20 @@ void Engine::SetupPowertrain(bool manual, float a3, float a4, float oil, float c
     this->setAutoMode(m_auto_mode);
 }
 
+/// Type 'v'. bite = where the clutch begins to rub, rpm; spread = how much longer the ratio gets. First gear is the short end
+void Engine::SetupVariator(float bite, float spread)
+{
+    m_engine_type = 'v'; PowertrainSpec& s = m_power->spec; s.variator = true; s.converter_stall_rpm = 2000.f; s.converter_ratio = 2.f;
+    s.var_low = m_gear_ratios.size() > 2 ? m_gear_ratios[2] : 30.f; s.var_high = s.var_low / std::max(1.2f, spread);
+    s.var_bite = bite; s.var_home = bite + 1100.f; s.var_light = s.light_rpm; s.var_full = s.max_rpm * 0.82f; s.fluid_capacity = 0.12f;
+}
+
+void Engine::setVariator(float light, float full, float low, float high, float bite, float home)
+{
+    if (!this->hasVariator()) return;
+    PowertrainSpec& s = m_power->spec; s.var_light = light; s.var_full = full; s.var_low = low; s.var_high = high; s.var_bite = bite; s.var_home = home;
+}
+
 void Engine::PowertrainReady()
 {
     if (m_power_ready) return;
@@ -195,7 +209,14 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     // W for go and S for stop also pick the direction, unless the player turned that off in the settings
     const bool simple = App::io_arcade_controls->getBool();
     const float speed = m_actor->ar_avg_wheel_speed;
-    if (simple)
+    if (p.spec.variator) // no lever at all: gas goes, S stops, and S again once it stands walks it back
+    {
+        const bool s_down = brake > 0.3f; if (!s_down) m_walk = false; else if (!m_s_was_down && std::fabs(speed) < 0.4f && accl < 0.05f) m_walk = true;
+        m_s_was_down = s_down; m_hold = false; if (m_walk) brake = 0.f;
+        if (m_leaving) { if (accl > 0.05f) m_leaving = false; else { brake = 1.f; if (std::fabs(speed) < 0.35f) this->SelectPowertrain(PARK); } }
+        else if (p.selector == Powertrain::PARK && accl > 0.02f && p.running) this->SelectPowertrain(DRIVE);
+    }
+    else if (simple)
     {
         const bool backwards = p.spec.manual && p.wantedGear() < 0;
         if (backwards) std::swap(accl, brake);
@@ -219,7 +240,7 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
         m_s_was_down = s_down;
     }
     else m_hold = false;
-    if (m_leaving) // on the way out: foot on the brake, lever in park
+    if (m_leaving && !p.spec.variator) // on the way out: foot on the brake, lever in park
     {
         if (accl > 0.05f) m_leaving = false;
         else
@@ -238,11 +259,11 @@ void Engine::PowertrainInputs(float dt, float& accl, float& brake)
     brake = m_hold ? std::max(m_foot_brake, 0.45f) : m_foot_brake;
 
     // the lever: P R N D 2 1. Left Shift or X goes along that row, left Ctrl or Z goes back
-    const bool own = !p.spec.manual;
+    const bool own = !p.spec.manual && !p.spec.variator;
     bool up = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_UP), down = input->getEventBoolValueBounce(EV_TRUCK_AUTOSHIFT_DOWN);
     if (own && (input->isKeyDownValueBounce(OIS::KC_LCONTROL) || input->getEventBoolValueBounce(EV_TRUCK_SHIFT_DOWN))) up = true;
     if (own && (input->isKeyDownValueBounce(OIS::KC_LSHIFT) || input->getEventBoolValueBounce(EV_TRUCK_SHIFT_UP))) down = true;
-    if (!p.spec.manual)
+    if (own)
     {
         if (up && p.selector > Powertrain::PARK) this->SelectPowertrain((int)p.selector - 1);
         if (down && p.selector < Powertrain::FIRST) this->SelectPowertrain((int)p.selector + 1);

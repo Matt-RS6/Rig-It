@@ -40,6 +40,10 @@ struct PowertrainSpec
     float converter_ratio = 2.0f;       //!< how much it multiplies torque from a standstill
     float oil_capacity = 4.7f, coolant_capacity = 10.f;
     float fluid_capacity = 4.6f; //!< transmission
+    bool  variator = false;      //!< a scooter: belt and two pulleys that change the ratio all the time, and a clutch that flings itself out. No levers
+    float var_low = 30.f, var_high = 11.f;  //!< engine turns per wheel turn, standing and flat out
+    float var_light = 4200.f, var_full = 6400.f; //!< where the rollers hold the engine, hardly any gas and full throttle, rpm. Lighter rollers: higher
+    float var_bite = 3000.f, var_home = 4100.f;  //!< the clutch: begins to rub, holds everything
     std::function<float(float)> curve;  //!< full-throttle torque at an rpm
 };
 
@@ -94,6 +98,7 @@ public:
     float glow = 0.f;           //!< diesel: glow plugs, 0 = cold, 1 = hot
     float idle_now = 700.f;     //!< what the idle governor is holding, rpm
     float lockup = 0.f;         //!< torque converter clutch, 0..1
+    float ratio_now = 0.f, belt_health = 1.f, wear_belt = 0.f; //!< variator: where the belt runs, and what is left of it
 
     // --- fluids, heat and health; the game keeps these between sessions
     float oil = 4.7f, coolant = 10.f;          //!< litres
@@ -109,6 +114,7 @@ public:
 private:
     void  StepAutomatic(const PowertrainInput& in, float dt);
     void  StepManual(const PowertrainInput& in, float dt);
+    void  StepVariator(const PowertrainInput& in, float dt);
     void  ThinkAutomatic(const PowertrainInput& in, float dt); //!< the valve body: which gear, lock up or not
     void  StepHeat(const PowertrainInput& in, float dt);
     float IdleTarget() const;    //!< high while cold, a good deal lower in gear so it doesn't pull away by itself

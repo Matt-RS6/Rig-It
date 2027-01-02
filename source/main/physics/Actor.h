@@ -339,6 +339,17 @@ public:
     struct RigItBar { float k = 0.f; int hub[2] = {-1, -1}, body[2] = {-1, -1}; bool on = false; } m_bars[2];
     void              rigitBushings();                    //!< every step: what the rubber in the joints swallows
     void              rigitBars();                        //!< once a frame: where they are bolted on
+    /// Rig It: two wheels. Keeps it upright, leans it into turns and turns the bars. See RigItBike.cpp
+    struct RigItBike { int state = 0, axle[2] = {-1, -1}, head[2] = {-1, -1}, grip[2] = {-1, -1}, mid[4] = {-1, -1, -1, -1}, seat[4] = {-1, -1, -1, -1}; std::vector<int> body; float base = 1.2f, most = .66f, rider = 0.f;
+        float lean = 0.f, rate = 0.f, want = 0.f, bend = 0.f, steer = 0.f, speed = 0.f, tip = 0.f, up = 0.f, slide = 0.f, yaw = 0.f, more = 0.f, push = 0.f, was = 0.f; bool fresh = true; bool down = false, ridden = false; } m_bike;
+    void              rigitBike();                        //!< every step
+    bool              m_rigit_ridden = false;             //!< somebody sits on it who is not the player here: a friend, a test
+    bool              isBike(); float getBikeLean() const { return m_bike.lean; } float getBikeSteer() const { return m_bike.steer; }
+    bool              isBikeDown() const { return m_bike.down; }      //!< it lies on its side, nobody holds it
+    void              dropBike() { if (m_bike.state > 0) { m_bike.down = true; m_bike.up = 0.f; this->rigitStir(); } }
+    void              raiseBike() { if (m_bike.state > 0 && m_bike.down) { m_bike.down = false; m_bike.up = 1.4f; this->rigitStir(); } }   //!< somebody picks it up, that takes a moment
+    void              setBikeTires(float most) { m_bike.most = most; } //!< how far it leans at most, radians: what the tires hold
+
     static const int  RIGIT_PROPS = 8; RigItProp m_props[8];
     std::string       getDriveDebug();                    //!< Rig It: one line for test logs
     void              rigitStir();                         //!< Rig It: awake, so what moves on it is seen

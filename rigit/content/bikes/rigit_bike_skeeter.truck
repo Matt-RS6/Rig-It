@@ -1,0 +1,306 @@
+Morizaki Skeeter 50
+
+fileformatversion 450
+
+globals
+0, 0, bike_hidden
+
+minimass
+0.12
+
+guid b1c0a001-50cc-4b1e-9a01-5ee7e2b1a001
+fileinfo RH20UID, 146, 1
+author chassis -1 Rig_It
+
+brakes
+230, 900
+
+AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE
+disabledefaultsounds
+
+cameras
+fr_A3Rd, fr_A5Rd, fr_A3Ld
+
+managedmaterials
+set_managedmaterials_options 1
+bike_palette flexmesh_standard bike_palette.png - -
+bike_tire mesh_standard bike_tire.png -
+
+section -1 Standard=bike
+end_section
+
+section -1 bike
+nodes2
+fr_A3Rd, 0.400, 0.250, -0.100, lc, 3.4
+fr_A3Ld, 0.400, 0.250, 0.100, lc, 3.4
+fr_A5Rd, 0.800, 0.270, -0.100, lc, 4.0
+fr_A5Ld, 0.800, 0.270, 0.100, lc, 4.0
+fr_B1Rd, 1.230, 0.600, -0.090, lc, 2.8
+fr_B1Ld, 1.230, 0.600, 0.090, lc, 2.8
+ls_R, 0.240, 0.560, -0.170, lc, 2.4
+ls_L, 0.240, 0.560, 0.170, lc, 2.4
+hd_B, 0.153, 0.500, 0.000, l, 2.6
+hd_T, 0.321, 0.860, 0.000, l, 2.6
+st_0, 0.700, 0.660, -0.100, lc, 1.8
+st_1, 0.700, 0.660, 0.100, lc, 1.8
+st_2, 1.040, 0.660, -0.100, lc, 1.8
+st_3, 1.040, 0.660, 0.100, lc, 1.8
+sp_R, 0.310, 0.290, -0.070, l, 1.1
+su_R, 0.179, 0.620, -0.075, l, 1.1
+bk_GR, 0.370, 0.965, -0.310, lc, 1.5
+sp_L, 0.310, 0.290, 0.070, l, 1.1
+su_L, 0.179, 0.620, 0.075, l, 1.1
+bk_GL, 0.370, 0.965, 0.310, lc, 1.5
+fw_L, 0.000, 0.230, 0.087, l, 2.0
+fw_R, 0.000, 0.230, -0.087, l, 2.0
+fw_T, 0.030, 0.480, 0.000, l, 1.0
+rw_L, 1.190, 0.235, 0.092, l, 4.8
+rw_R, 1.190, 0.235, -0.092, l, 3.1
+en_T, 0.970, 0.420, 0.000, lc, 4.8
+en_F, 0.860, 0.280, 0.000, lc, 4.4
+sh_R, 1.090, 0.620, -0.085, l, 1.0
+sh_L, 1.090, 0.620, 0.085, l, 1.0
+ex_T, 1.390, 0.360, -0.150, l, 1.0
+ex_D, 1.210, 0.340, -0.150, l, 1.0
+beams
+set_beam_defaults 320000, 55, 60000, 900000, 0.02
+fr_A3Rd, fr_A3Ld, i
+fr_A3Rd, fr_A5Rd, i
+fr_A3Rd, fr_A5Ld, i
+fr_A3Rd, fr_B1Rd, i
+fr_A3Rd, fr_B1Ld, i
+fr_A3Rd, ls_R, i
+fr_A3Rd, ls_L, i
+fr_A3Rd, hd_B, i
+fr_A3Rd, hd_T, i
+fr_A3Rd, st_0, i
+fr_A3Rd, st_1, i
+fr_A3Rd, st_2, i
+fr_A3Rd, st_3, i
+fr_A3Ld, fr_A5Rd, i
+fr_A3Ld, fr_A5Ld, i
+fr_A3Ld, fr_B1Rd, i
+fr_A3Ld, fr_B1Ld, i
+fr_A3Ld, ls_R, i
+fr_A3Ld, ls_L, i
+fr_A3Ld, hd_B, i
+fr_A3Ld, hd_T, i
+fr_A3Ld, st_0, i
+fr_A3Ld, st_1, i
+fr_A3Ld, st_2, i
+fr_A3Ld, st_3, i
+fr_A5Rd, fr_A5Ld, i
+fr_A5Rd, fr_B1Rd, i
+fr_A5Rd, fr_B1Ld, i
+fr_A5Rd, ls_R, i
+fr_A5Rd, ls_L, i
+fr_A5Rd, hd_B, i
+fr_A5Rd, hd_T, i
+fr_A5Rd, st_0, i
+fr_A5Rd, st_1, i
+fr_A5Rd, st_2, i
+fr_A5Rd, st_3, i
+fr_A5Ld, fr_B1Rd, i
+fr_A5Ld, fr_B1Ld, i
+fr_A5Ld, ls_R, i
+fr_A5Ld, ls_L, i
+fr_A5Ld, hd_B, i
+fr_A5Ld, hd_T, i
+fr_A5Ld, st_0, i
+fr_A5Ld, st_1, i
+fr_A5Ld, st_2, i
+fr_A5Ld, st_3, i
+fr_B1Rd, fr_B1Ld, i
+fr_B1Rd, ls_R, i
+fr_B1Rd, ls_L, i
+fr_B1Rd, hd_B, i
+fr_B1Rd, hd_T, i
+fr_B1Rd, st_0, i
+fr_B1Rd, st_1, i
+fr_B1Rd, st_2, i
+fr_B1Rd, st_3, i
+fr_B1Ld, ls_R, i
+fr_B1Ld, ls_L, i
+fr_B1Ld, hd_B, i
+fr_B1Ld, hd_T, i
+fr_B1Ld, st_0, i
+fr_B1Ld, st_1, i
+fr_B1Ld, st_2, i
+fr_B1Ld, st_3, i
+ls_R, ls_L, i
+ls_R, hd_B, i
+ls_R, hd_T, i
+ls_R, st_0, i
+ls_R, st_1, i
+ls_R, st_2, i
+ls_R, st_3, i
+ls_L, hd_B, i
+ls_L, hd_T, i
+ls_L, st_0, i
+ls_L, st_1, i
+ls_L, st_2, i
+ls_L, st_3, i
+hd_B, hd_T, i
+hd_B, st_0, i
+hd_B, st_1, i
+hd_B, st_2, i
+hd_B, st_3, i
+hd_T, st_0, i
+hd_T, st_1, i
+hd_T, st_2, i
+hd_T, st_3, i
+st_0, st_1, i
+st_0, st_2, i
+st_0, st_3, i
+st_1, st_2, i
+st_1, st_3, i
+st_2, st_3, i
+sh_R, st_0, i
+sh_R, st_1, i
+sh_R, st_2, i
+sh_R, st_3, i
+sh_R, fr_B1Rd, i
+sh_R, fr_B1Ld, i
+sh_R, fr_A5Rd, i
+sh_R, fr_A5Ld, i
+sh_L, st_0, i
+sh_L, st_1, i
+sh_L, st_2, i
+sh_L, st_3, i
+sh_L, fr_B1Rd, i
+sh_L, fr_B1Ld, i
+sh_L, fr_A5Rd, i
+sh_L, fr_A5Ld, i
+set_beam_defaults 300000, 50, 60000, 900000, 0.02
+sp_R, su_R, i
+sp_R, bk_GR, i
+sp_R, sp_L, i
+sp_R, su_L, i
+sp_R, bk_GL, i
+sp_R, hd_B, i
+sp_R, hd_T, i
+su_R, bk_GR, i
+su_R, sp_L, i
+su_R, su_L, i
+su_R, bk_GL, i
+su_R, hd_B, i
+su_R, hd_T, i
+bk_GR, sp_L, i
+bk_GR, su_L, i
+bk_GR, bk_GL, i
+bk_GR, hd_B, i
+bk_GR, hd_T, i
+sp_L, su_L, i
+sp_L, bk_GL, i
+sp_L, hd_B, i
+sp_L, hd_T, i
+su_L, bk_GL, i
+su_L, hd_B, i
+su_L, hd_T, i
+bk_GL, hd_B, i
+bk_GL, hd_T, i
+fw_L, fw_R, i
+fw_L, fw_T, i
+fw_L, sp_L, i
+fw_L, sp_R, i
+fw_R, fw_T, i
+fw_R, sp_L, i
+fw_R, sp_R, i
+fw_T, sp_L, i
+fw_T, sp_R, i
+set_beam_defaults 340000, 60, 60000, 900000, 0.02
+rw_L, rw_R, i
+rw_L, en_T, i
+rw_L, en_F, i
+rw_L, fr_A5Ld, i
+rw_L, fr_A5Rd, i
+rw_R, en_T, i
+rw_R, en_F, i
+rw_R, fr_A5Ld, i
+rw_R, fr_A5Rd, i
+en_T, en_F, i
+en_T, fr_A5Ld, i
+en_T, fr_A5Rd, i
+en_F, fr_A5Ld, i
+en_F, fr_A5Rd, i
+ex_T, ex_D, i
+set_beam_defaults 120000, 30, 20000, 400000, 0.02
+ex_T, rw_L, i
+ex_T, rw_R, i
+ex_T, en_T, i
+ex_T, en_F, i
+ex_D, rw_L, i
+ex_D, rw_R, i
+ex_D, en_T, i
+ex_D, en_F, i
+set_beam_defaults 300000, 50, 60000, 900000, 0.02
+shocks
+fw_R, su_R, 11776, 453, 0.106, 0.095, 1.0540, i
+rw_R, sh_R, 14496, 545, 0.143, 0.128, 1.0713, i
+fw_L, su_L, 11776, 453, 0.106, 0.095, 1.0540, i
+rw_L, sh_L, 14496, 545, 0.143, 0.128, 1.0713, i
+cinecam
+0.74, 1.46, 0, st_0, st_1, st_2, st_3, hd_T, hd_B, ls_L, ls_R, 3000, 90, 1.0
+props
+fr_A3Rd, fr_A5Rd, fr_A3Ld, 1.10000, 0.50000, 0.4280, 0, 0, 0, seat2_rigit.mesh
+exhausts
+ex_T, ex_D, 1, default
+engine
+5200, 8300, 5.4, 1.0, 33.0, 0.0, 33.0, 12.00, -1.0
+engoption
+0.0032, v, 2900, 2.75, 0.12, 1.0, 900, 1800, 0.12, 0.06, 1.5, 0, 2200
+torquecurve
+0, 0.30
+500, 0.36
+1000, 0.42
+1500, 0.48
+2000, 0.55
+2500, 0.62
+3000, 0.69
+3500, 0.76
+4000, 0.82
+4500, 0.88
+5000, 0.93
+5500, 0.97
+6000, 1.00
+6500, 0.99
+7000, 0.93
+7500, 0.80
+8000, 0.58
+8500, 0.30
+contacters
+bk_GL
+bk_GR
+ls_L
+ls_R
+fr_A3Rd
+fr_A3Ld
+fr_A5Rd
+fr_A5Ld
+fr_B1Rd
+fr_B1Ld
+st_0
+st_1
+st_2
+st_3
+en_F
+lockgroups
+7, fr_A3Rd, fr_A3Ld, fr_A5Rd, fr_A5Ld
+end_section
+
+section -1 bike
+set_beam_defaults 40000, 14, 250000, 800000
+set_node_defaults -1, 1.02, -1, -1
+meshwheels2
+0.230, .135, 0.063, 16, fw_R, fw_L, 9999, 1, 0, sp_R, 5.0, 42000, 16, r, bike_skeeter_rim_f.mesh, bike_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+
+section -1 bike
+set_beam_defaults 40000, 14, 250000, 800000
+set_node_defaults -1, 1.02, -1, -1
+meshwheels2
+0.235, .135, 0.069, 16, rw_R, rw_L, 9999, 1, 1, fr_A5Rd, 6.0, 42000, 16, r, bike_skeeter_rim_r.mesh, bike_tire
+set_node_defaults -1, -1, -1, -1
+end_section
+end
