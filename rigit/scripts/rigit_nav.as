@@ -143,7 +143,7 @@ vector3 navPlace(const Rig@ r) { return isKumo(r) ? vector3(0.8705f, 1.032f, 0.f
 bool navScreen(vector2 &out a, vector2 &out b)
 {
     BeamClass@ t = seatedIn(); if (!navIn(t) || !ownEyes(t)) return false; vector3 c = navPlace(rigOf(t)); float x0, y0, x1, y1; array<vector2> p; vector2 D = game.getDisplaySize();
-    for (int i = 0; i < 4; i++) { vector2 q; if (!game.getScreenPosFromWorldPos(fromTruck(t, c + vector3(0, i < 2 ? 0.060f : -0.060f, i % 2 == 0 ? 0.0936f : -0.0936f)), q)) return false; p.insertLast(q); }
+    for (int i = 0; i < 4; i++) { vector2 q; if (!game.getScreenPosFromWorldPos(seenTruck(t, c + vector3(0, i < 2 ? 0.060f : -0.060f, i % 2 == 0 ? 0.0936f : -0.0936f)), q)) return false; p.insertLast(q); }
     // the biggest upright rectangle inside the four corners
     x0 = max(min(p[0].x, p[1].x), min(p[2].x, p[3].x)); x1 = min(max(p[0].x, p[1].x), max(p[2].x, p[3].x)); y0 = max(p[0].y, p[1].y); y1 = min(p[2].y, p[3].y); if (x1 - x0 < 30.f || y1 - y0 < 20.f || x1 < 0.f || y1 < 0.f || x0 > D.x || y0 > D.y) return false;
     a = vector2(x0, y0); b = vector2(x1, y1); return true;
@@ -213,8 +213,7 @@ class Navigation : Feature
     {
         if (!mapReady) return; BeamClass@ t = seatedIn(); bool here = navIn(t); if (!here && screen != number) { if (turns.length() > 0 && @t == null) { turns.resize(0); tsFor = vector2(-1, -1); } return; }
         turnsFrame(); vector2 a, b; if (screen == SCR_NONE && menuId == "" && navScreen(a, b)) { if (streetWait <= 0.f) { streetWait = 0.5f; pickVisible(visMini, 260.f); streetFrame2(visMini); } navUnit(a, b); } streetWait -= dt;
-        if (here && !taught && @me != null && screen == SCR_NONE && abs(t.getSpeed()) < 1.f) { taught = true; say("Your navigation unit is on. Look at it, or just press E while you're stopped, and type in where you want to go", 9.f); saveSoon(); }
-        bool e = inputs.isKeyDown(KC_E); if (here && e && !eWas && (ownEyes(t) ? cabAim == "" : offId == "" && !eSpent)) navOpen(); eWas = e;
+        if (here && !taught && @me != null && screen == SCR_NONE && abs(t.getSpeed()) < 1.f) { taught = true; say("Your navigation unit is on. Stop, look at it from the driver's seat, press E and type in where you want to go", 9.f); saveSoon(); }
     }
     /// The board with the next turn over the small map, when you look at the truck from outside
     void draw(float dt) override

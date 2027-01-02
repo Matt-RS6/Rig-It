@@ -4711,6 +4711,12 @@ std::vector<std::string> Actor::getManagedMaterialNames()
     return names;
 }
 
+Vector3 Actor::getDrawnPosition(int n)
+{
+    if (n < 0 || n >= ar_num_nodes) return Vector3::ZERO; if (!m_gfx_actor || !m_gfx_actor->IsActorInitialized()) return this->getNodePosition(n);
+    return m_gfx_actor->ToWorld(m_gfx_actor->GetSimNodeBuffer()[n].Local);
+}
+
 Vector3 Actor::getNodePosition(int nodeNumber)
 {
     if (nodeNumber >= 0 && nodeNumber < ar_num_nodes)

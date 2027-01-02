@@ -128,6 +128,12 @@ void frameOf(BeamClass@ t, vector3 &out o, vector3 &out x, vector3 &out y, vecto
     o = o - x * 0.90f - y * 0.305f + z * 0.44f;
 }
 vector3 toTruck(BeamClass@ t, vector3 p) { vector3 o, x, y, z; frameOf(t, o, x, y, z); vector3 d = p - o; return vector3(d.dotProduct(x), d.dotProduct(y), d.dotProduct(z)); }
+/// The same place in the picture the camera is in: for what is drawn onto the truck, like its screens
+vector3 seenTruck(BeamClass@ t, vector3 l)
+{
+    int a = t.getNodeByName("fr_A3Rd"), b = t.getNodeByName("fr_A5Rd"), c = t.getNodeByName("fr_A3Ld"); if (a < 0 || b < 0 || c < 0) return fromTruck(t, l); vector3 o = t.getDrawnPosition(a), x = (t.getDrawnPosition(b) - o).normalisedCopy(), z = (t.getDrawnPosition(c) - o).normalisedCopy(), y = cross(z, x).normalisedCopy(); z = cross(x, y).normalisedCopy();
+    return o + x * (l.x - 0.90f) + y * (l.y - 0.305f) + z * (l.z + 0.44f);
+}
 vector3 fromTruck(BeamClass@ t, vector3 l) { vector3 o, x, y, z; frameOf(t, o, x, y, z); return o + x * l.x + y * l.y + z * l.z; }
 quaternion truckTurn(BeamClass@ t) { vector3 o, x, y, z; frameOf(t, o, x, y, z); return quaternion(x, y, z); }
 float truckYaw(BeamClass@ t) { vector3 d = nodeAt(t, "fr_A5Rd") - nodeAt(t, "fr_A3Rd"); return atan2(-d.z, d.x) * 57.29578f; }
@@ -435,7 +441,7 @@ void drawDash(BeamClass@ t)
     EngineClass@ e = t.getEngine(); if (@e == null) return;
     if (panel("rigit_dash", 0.5f, 0.98f, 0.5f, 1.f, 1.1f))
     {
-        ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   N: lights   M: map   " + (navIn(t) ? "E: navigation   " : "") + "U: hide all this");
+        ImGui::TextColored(C_DIM, "ENTER: get out   V: ignition   F: starter   N: lights   M: map   " + "U: hide all this");
         if (hasFrame(t))
         {
             Rig@ r = rigOf(t); string w = isDark() && e.isRunning() && !t.getHeadlightsVisible() ? "It's dark. N turns on the lights" : "", p = startProblem(r);

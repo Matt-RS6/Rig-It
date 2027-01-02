@@ -100,6 +100,7 @@ public:
     float             getInitialLoadedMass() { return ar_original_load_mass; }
     int               getNodeCount() { return ar_num_nodes; }
     Ogre::Vector3     getNodePosition(int nodeNumber);     //!< Returns world position of node
+    Ogre::Vector3     getDrawnPosition(int nodeNumber);    //!< Rig It: where it was in the picture that the camera stands in right now. What a script draws onto a part of the vehicle has to go by this, or it trembles
     float             getNodeInitialMass(int nodeNumber);
     float             getNodeMass(int nodeNumber);
     Ogre::Vector3     getNodeVelocity(int nodeNumber);
