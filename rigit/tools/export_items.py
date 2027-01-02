@@ -63,9 +63,9 @@ def cyl(sub, mat, r, prof, seg=20, axis='y', uv=(.5, .5), c=(0, 0, 0)):
 DEFS = []
 BOX, DRUM, WHEEL = 0, 1, 2
 def item(key, mesh, size, kg, shape=BOX): DEFS.append((key, mesh, tuple(size), shape, kg))
-REMAP = {'pickup_kpal': 'rigit_item_kpal', 'pickup_klens': 'rigit_item_glass', 'pickup_palette': 'rigit_item_palette', 'pickup_glass': 'rigit_item_glass', 'pickup_tire': 'rigit_item_tire', 'rigit_gascan_paint': 'rigit_item_gascan', 'pickup_kface': 'rigit_item_kface', **{f'pickup_lit_{k}': f'rigit_it_lit_{k}' for k in 'wolkgbf'}}
+REMAP = {'pickup_belt': 'rigit_item_belt', 'pickup_kpal': 'rigit_item_kpal', 'pickup_klens': 'rigit_item_glass', 'pickup_palette': 'rigit_item_palette', 'pickup_glass': 'rigit_item_glass', 'pickup_tire': 'rigit_item_tire', 'rigit_gascan_paint': 'rigit_item_gascan', 'pickup_kface': 'rigit_item_kface', **{f'pickup_lit_{k}': f'rigit_it_lit_{k}' for k in 'wolkgbf'}}
 def own(sub): return {REMAP.get(m, m): v for m, v in sub.items()}
-for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png', 'pickup_kpal.png', 'pickup_kface.png'): shutil.copy(os.path.join(PK, f), IT)
+for f in ('pickup_palette.png', 'pickup_glass.png', 'pickup_tire.png', 'pickup_kpal.png', 'pickup_kface.png', 'pickup_belt.png'): shutil.copy(os.path.join(PK, f), IT)
 
 # every truck part, from the same list the truck itself is built from
 sys.path.insert(0, os.path.join(HERE, 'truck'))
@@ -144,7 +144,7 @@ open(os.path.join(IT, 'rigit_items.material'), 'w').write(mats(dict(wood=(.62,.4
     }}
   }}
 }}
-''' for n, t, sp in (('palette', 'pickup_palette.png', .25), ('kpal', 'pickup_kpal.png', .10), ('kface', 'pickup_kface.png', .05), ('tire', 'pickup_tire.png', .05), ('gascan', 'rigit_gascan.png', .2)))
+''' for n, t, sp in (('palette', 'pickup_palette.png', .25), ('kpal', 'pickup_kpal.png', .10), ('belt', 'pickup_belt.png', .05), ('kface', 'pickup_kface.png', .05), ('tire', 'pickup_tire.png', .05), ('gascan', 'rigit_gascan.png', .2)))
   + '''material rigit_item_glass
 {
   technique
@@ -325,7 +325,7 @@ open(os.path.join(HERE, '..', 'scripts', 'rigit_item_defs.as'), 'w').write('\n'.
 # ---- where everything goes on the truck ----
 def middle(names):
     lo, hi = bounds(merged(names)); return tuple((a+b)/2 for a, b in zip(lo, hi))
-ENGINE_AT = dict(engine=(.06,.64,0.), head=(.06,.85,0.), intake=(.05,.94,.10), manifold=(.14,.74,-.24), starter=(.25,.52,.19), cams=(.06,.96,0.), oil_filter=(-.08,.58,-.18), air_filter=(.03,1.01,0.), inj_pump=(-.03,.66,.17))      # any engine: about there
+ENGINE_AT = dict(engine=(.06,.64,0.), head=(.06,.85,0.), intake=(.05,.94,.10), manifold=(.14,.74,-.24), starter=(.25,.52,.19), cams=(.06,.96,0.), oil_filter=(-.08,.58,-.18), air_filter=(.03,1.01,0.), serp_belt=(-.21,.70,-.05), inj_pump=(-.03,.66,.17))      # any engine: about there
 def of(slot):
     """(meshes on the truck, where to reach it, measured from the tail?)   '@' = the fitted kind, '#' = frame length, '~' = ending for the lift height"""
     i = slot['id']; ks = [k for k in KINDS if i in k['slots']]; side = i[-1]
@@ -337,7 +337,7 @@ def of(slot):
     if i == 'skirts': return ' '.join(f'pickup_steps_{m}_{c}' for m in ('tube', 'board') for c in ('single', 'ext', 'crew', 'suv2', 'suv4', 'suvx')), (1.30, .37, -.92), False
     if i == 'wipers': return '', (.80, 1.20, 0.), False
     if i.startswith('wheel') or i.startswith('pads'): b = of(next(s for s in SLOTS if s['id'] == 'brake_'+i[-2:])); return '', b[1], b[2]
-    if i in ('cams', 'oil_filter', 'air_filter', 'inj_pump'): return '', ENGINE_AT[i], False
+    if i in ('cams', 'serp_belt', 'oil_filter', 'air_filter', 'inj_pump'): return '', ENGINE_AT[i], False
     if i.startswith('hub'): m = [f'{a}_{side}' for a in ('arm_low','arm_up','knuckle','tierod')]
     elif i in ('driveshaft','exhaust'): m = [i+'_#'+('~' if i == 'driveshaft' else '')]+([f'exhaust_{q}_#' for q in 'sdx'] if i == 'exhaust' else [])
     elif i[:-1] in ('coil_','leaf_','shock_'): m = [i+'~']
@@ -360,7 +360,8 @@ import json
 q = lambda L: '{' + ', '.join(json.dumps(x) for x in L) + '}'
 MINE = [dict(s, off=[], on=[], ride='', reach='', use='', opt=True) for s in KU.NEW]; TK = KINDS                     # places only the Kumo has come behind the truck's, so that what was saved by number stays right
 GROUPS = ['Cab','Beds','Body','Engine bay','Drivetrain','Suspension','Brakes','Wheels','Engines']; REACH = {'': 0, 'up': 1, 'air': 2}; O = [of(s) for s in SLOTS]+[('', (0., 0., 0.), False)]*len(MINE)
-SLOTS = SLOTS+MINE; ABOUT = {**ABOUT, **{k['id']: k['about'] for k in KU.KINDS}}; KINDS = KINDS+KU.KINDS
+LATE = ('serp_belt',); n_ = [j for j, s in enumerate(SLOTS) if s['id'] not in LATE]; l_ = [j for j, s in enumerate(SLOTS) if s['id'] in LATE]; O = [O[j] for j in n_]+O[len(SLOTS):]+[O[j] for j in l_]      # places that came later stand behind all the others, for the same reason
+SLOTS = [SLOTS[j] for j in n_]+MINE+[SLOTS[j] for j in l_]; ABOUT = {**ABOUT, **{k['id']: k['about'] for k in KU.KINDS}}; KINDS = KINDS+KU.KINDS
 XW = [dict(id=w, title=WHL.title(w), slots='wheel_FR wheel_FL wheel_RR wheel_RL'.split(), kg=WHL.kg(w), price=WHL.price(w), mesh='', units=0, needs=[]) for w in WHL.WHEELS if w not in {k['id'] for k in KINDS}]; TK = TK+XW; KINDS = KINDS+XW; ABOUT.update({w: WHL.about(w) for w in WHL.WHEELS})      # the truck's newer wheels, last
 qs = lambda L: '{'+', '.join('"%s"' % x for x in L)+'}'; fl = lambda L: '{'+', '.join('%gf' % x if '.' in '%g' % x else '%g.f' % x for x in L)+'}'
 open(os.path.join(HERE, '..', 'scripts', 'rigit_wheel_data.as'), 'w').write('\n'.join(['// Generated by rigit/tools/export_items.py from tools/wheels.py: every rim, every tire, and the wheels they make. Used by rigit_tires.as',
@@ -398,6 +399,7 @@ def kumo_tables():
         if i == 'topper': return ['topper_ute'] if b == 'ute' else []
         if i == 'chrome': return [f'chrome_FL_{b}']
         if i == 'oil_filter': return ['oilfilter_4']
+        if i == 'serp_belt': return ['belt_224p', 'belt_306p']
         if i[:5] == 'sway_': return ['sway_'+i[5].lower()]
         if i in ('air_filter', 'wipers'): return []
         return [i]

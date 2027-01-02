@@ -1,7 +1,9 @@
 """The Kumo's engines and gearboxes: they lie across the car, belts on its right side, gearbox on its left. Our own shapes.
 build() adds to body.parts: engine_<k>, head_<k>, intake_<k>, manifold_<k>, starter, trans_a4, trans_m5, cv_L, cv_R, radiator, battery, subframe, rack, tierod_*, arm_*, knuckle_*, strut_*, and what is at the back"""
 import math, sys
-import body as B, model as T
+import os, body as B, model as T
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); import belt, bpy
+def serp(part, y, *C): belt.loop(bpy, T, part, C, y, lambda a, b, c: (a, c, b), .026)      # the belt around these pulleys (x, z, radius), its middle at y
 from body import Soup, V, frange, lerp, SIDES
 from shape import WB, R
 ST, FR, RB, BK, AL, CH, RD, WH, ER = 'steel', 'frame_black', 'rubber', 'black_trim', 'cast_metal', 'chrome', 'lamp_red', 'wheel_paint', 'engine_red'
@@ -9,7 +11,7 @@ FAMILY = {'224p': 'i4', '256p': 'v6', '306p': 'v6', '214d': 'd4'}
 SPIN = {}                                                                # engine -> pulleys that turn with the crank, see ../truck/engines.py
 def bolts(s, P, n, r=.009, h=.010, m=ST):
     for p in P: s.tube([V(p), V(p)+V(n)*h], r, 6, m)
-def pulley(s, c, r, w=.022, m=ST, grooves=True):
+def pulley(s, c, r, w=.030, m=ST, grooves=True):
     c = V(c); s.tube([c, c+V((0,w,0))], r, 22, m); s.tube([c+V((0,w,0)), c+V((0,w+.004,0))], [r*.55, r*.5], 14, BK); s.tube([c+V((0,w*.35,0)), c+V((0,w*.65,0))], r*1.012, 22, BK) if grooves else None
 def four(k, diesel):
     """In line: y from .02 to .46, leaning back a little"""
@@ -20,10 +22,8 @@ def four(k, diesel):
     for i in range(5): y = lerp(y0+.02, y1-.02, i/4); s.box((at(-.125,.5)[0], y-.006, .43), (at(-.105,.5)[0], y+.006, .59), FR if diesel else AL)
     s.to('engine_'+k, smooth=False)
     if not diesel: canister('oilfilter_4', (-.145,.35,.36), (-.215,.35,.35), .040)                                     # screwed on
-    s = Soup(); C = [((-.005,.335),.070), ((.125,.45),.050), ((-.150,.52),.034), ((-.135,.36),.055)]; [pulley(s, (x,y1+.012,z), r) for (x,z), r in C]; SPIN[k] = [('p%03d' % round(r*1000), x, y1+.034, z, r) for (x,z), r in C]; s.to('engine_'+k)       # crank, power steering, alternator, A/C
+    s = Soup(); C = [((-.005,.335),.070), ((.125,.45),.050), ((-.150,.52),.034), ((-.135,.36),.055)]; [pulley(s, (x,y1+.012,z), r) for (x,z), r in C]; SPIN[k] = [('p%03d' % round(r*1000), x, y1+.042, z, r) for (x,z), r in C]; serp('belt_'+k, y1+.027, *[(x, z, r) for (x,z), r in C]); s.to('engine_'+k)       # crank, power steering, alternator, A/C
     s = Soup(); s.tube([(-.155,y1-.14,.52), (-.155,y1+.012,.52)], .062, 16, AL); s.tube([(-.135,y1-.16,.36), (-.135,y1+.012,.36)], .055, 16, AL); s.tube([(.130,y1-.10,.45), (.130,y1+.012,.45)], .045, 12, ST); s.to('engine_'+k)
-    # belt, round the four of them
-    s = Soup(); L = [(.0,.262), (-.135,.302), (-.192,.36), (-.186,.52), (-.150,.556), (.125,.503), (.177,.45), (.065,.33)]; L = [V((x, y1+.023, z)) for x, z in L]; [s.beam(a, b, .020, .005, up=(0,1,0), m=RB) for a, b in zip(L, L[1:]+L[:1])]; s.to('engine_'+k)
     s = Soup(); slab(.600, .705, -.120, .115, -.125, .120, AL); s.prism([at(-.125,.60), at(.12,.60), at(.12,.76), at(-.125,.76)], y1, y1+.045, BK); s.to('head_'+k)
     s = Soup()                                                             # two camshafts, one cover each
     for xc in (-.066, .060): x = at(xc, .73)[0]; s.prism([(x-.052,.705), (x+.052,.705), (x+.048,.752), (x+.030,.770), (x-.030,.770), (x-.048,.752)], y0+.004, y1-.004, BK if not diesel else AL)
@@ -45,8 +45,7 @@ def six(k):
     P = lambda b, a, h: (b*(math.sin(math.radians(30))*h+math.cos(math.radians(30))*a), .345+math.cos(math.radians(30))*h-math.sin(math.radians(30))*a)       # a across the bank, h along it
     for b in (-1, 1): s.prism([P(b,-.075,.10), P(b,.080,.10), P(b,.080,.245), P(b,-.075,.245)], y0+(.02 if b > 0 else 0), y1-(.0 if b > 0 else .02), AL)
     s.to('engine_'+k); canister('oilfilter_6', (-.150,.33,.32), (-.215,.33,.31), .038) if big else None
-    s = Soup(); C = [((0,.335),.072), ((.135,.40),.048), ((-.185,.52),.034), ((-.165,.35),.055), ((0,.575),.040)]; [pulley(s, (x,y1+.030,z), r) for (x,z), r in C]; SPIN[k] = [('p%03d' % round(r*1000), x, y1+.052, z, r) for (x,z), r in C]
-    L = [(.0,.263), (-.165,.295), (-.220,.35), (-.219,.52), (-.185,.554), (0,.615), (.183,.41), (.06,.29)]; L = [V((x, y1+.041, z)) for x, z in L]; [s.beam(a, b, .020, .005, up=(0,1,0), m=RB) for a, b in zip(L, L[1:]+L[:1])]
+    s = Soup(); C = [((0,.335),.072), ((.135,.40),.048), ((-.185,.52),.034), ((-.165,.35),.055), ((0,.575),.040)]; [pulley(s, (x,y1+.030,z), r) for (x,z), r in C]; SPIN[k] = [('p%03d' % round(r*1000), x, y1+.060, z, r) for (x,z), r in C]; serp('belt_'+k, y1+.045, *[(x, z, r) for (x,z), r in C])
     s.tube([(-.185,y1-.13,.52), (-.185,y1+.03,.52)], .060, 16, AL); s.tube([(-.165,y1-.15,.35), (-.165,y1+.03,.35)], .055, 16, AL); s.tube([(.140,y1-.09,.40), (.140,y1+.03,.40)], .045, 12, ST); s.to('engine_'+k)
     s = Soup()
     for b in (-1, 1):
@@ -98,13 +97,12 @@ def upgrades():
     # superchargers
     s = Soup(); [s.tube([(xh, y, .655), (xh+.070, y, .690)], .024, 10, AL) for y in Y]; s.box((xh+.055,.05,.680), (xh+.185,.41,.735), AL); s.prism([(xh+.050,.735), (xh+.190,.735), (xh+.200,.775), (xh+.180,.825), (xh+.060,.825), (xh+.040,.775)], .06, .40, AL)
     for i in range(8): y = lerp(.08, .38, i/7); s.prism([(xh+.044,.735), (xh+.196,.735), (xh+.207,.775), (xh+.184,.832), (xh+.056,.832), (xh+.033,.775)], y-.004, y+.004, AL)
-    s.tube([(xh+.120,.07,.830), (xh+.120,.07,.845), (xh+.120,-.03,.845)], .034, 12, ST); s.tube([(xh+.03,.06,.700), (xh+.03,.41,.700)], .011, 8, RD); s.tube([(xh+.120,.40,.775), (xh+.120,y1+.012,.775)], .020, 10, ST); pulley(s, (xh+.120,y1+.012,.775), .042)
-    s.beam((xh+.162,y1+.023,.770), (.177,y1+.023,.455), .020, .005, up=(0,1,0), m=RB); s.beam((xh+.085,y1+.023,.750), (.105,y1+.023,.500), .020, .005, up=(0,1,0), m=RB); s.to('intake_224pc', smooth=True)
+    s.tube([(xh+.120,.07,.830), (xh+.120,.07,.845), (xh+.120,-.03,.845)], .034, 12, ST); s.tube([(xh+.03,.06,.700), (xh+.03,.41,.700)], .011, 8, RD); s.tube([(xh+.120,.40,.775), (xh+.120,y1+.046,.775)], .020, 10, ST); pulley(s, (xh+.120,y1+.046,.775), .042); pulley(s, (.125,y1+.046,.45), .048); serp('intake_224pc', y1+.061, (xh+.120,.775,.042), (.125,.45,.048)); s.to('intake_224pc', smooth=True)
     for k in ('256p', '306p'):
         s = Soup(); s.box((-.075,.05,.655), (.075,.385,.690), AL); s.prism([(-.085,.690), (.085,.690), (.108,.735), (.090,.790), (.036,.808), (-.036,.808), (-.090,.790), (-.108,.735)], .07, .37, AL)
         for i in range(8): y = lerp(.09, .35, i/7); s.prism([(-.092,.692), (.092,.692), (.116,.735), (.097,.796), (.038,.815), (-.038,.815), (-.097,.796), (-.116,.735)], y-.004, y+.004, AL)
         for b in (-1, 1): [s.tube([(b*.06,lerp(.10,.33,i/2)+.01*b,.665), (P(b,-.075,.29)[0],lerp(.10,.33,i/2)+.01*b,P(b,-.075,.29)[1])], .021, 8, AL) for i in range(3)]; s.tube([(b*.085,.07,.675), (b*.085,.36,.675)], .009, 8, CH)
-        s.tube([(0,.07,.745), (0,-.05,.735)], .040, 14, ST); s.tube([(0,.37,.745), (0,.450,.745)], .020, 10, ST); pulley(s, (0,.450,.745), .046); s.beam((-.046,.461,.745), (-.040,.461,.590), .020, .005, up=(0,1,0), m=RB); s.beam((.046,.461,.745), (.040,.461,.590), .020, .005, up=(0,1,0), m=RB); s.to(f'intake_{k}c', smooth=True)
+        s.tube([(0,.07,.745), (0,-.05,.735)], .040, 14, ST); s.tube([(0,.37,.745), (0,.484,.745)], .020, 10, ST); pulley(s, (0,.484,.745), .046); pulley(s, (0,.484,.575), .040); serp(f'intake_{k}c', .499, (0,.745,.046), (0,.575,.040)); s.to(f'intake_{k}c', smooth=True)
     # headers, and a turbo for the diesel
     for k in ('224p', '214d'):
         s = Soup(); s.box((xe-.008,.055,.622), (xe+.004,.415,.680), ST)
@@ -116,9 +114,12 @@ def upgrades():
             for y in Y: s.tube([(xe, y, .650), (xe-.055, y, .645)], .023, 10, ST)
             s.tube([(xe-.060,.06,.645), (xe-.060,.41,.645)], .030, 12, ST); c = V(TURBO['i4'][0]); s.box((xe-.105,.225,.660), (xe-.055,.275,.700), ST); snail(s, c, (0,-1,0), TURBO['i4'][1], r_)
             s.tube([c+V((0,.070,0)), c+V((-.02,.110,-.02)), (xe-.085,.30,.50), (xe-.065,.235,.320), (xe-.02,.20,.205), (.10,.15,.185), (.30,.12,.185)], .028, 12, m); s.to(f'manifold_{k}{q}', smooth=True)
-        s = Soup(); c = V(TURBO['v6'][0])                                # V6: the back bank's pipe comes around under the pan
+        s = Soup(); c = V(TURBO['v6'][0])                                # V6: one turbo for each bank, the second one hangs between the back bank and the firewall
         for b in (-1, 1): p = lambda y, d=0.: V((P(b,.085+d,.29)[0], y, P(b,.085+d,.29)[1])); [s.tube([p(y), p(y,.045)], .022, 10, ST) for y in (.09,.21,.33)]; s.tube([p(.07,.05), p(.36,.05)], .026, 10, ST)
-        s.tube(smooth([(.262,.21,.529), (.277,.215,.42), (.235,.22,.28), (.120,.235,.205), (-.080,.240,.202), (-.215,.265,.240), (-.268,.285,.36), (-.275,.285,.50)]), .023, 10, ST); s.box((c.x-.02,.250,.515), (c.x+.075,.300,.555), ST); snail(s, c, (0,-1,0), TURBO['v6'][1], r_)
+        r2 = r_*.95; c2 = V((.318,.205,.405)); s.box((.245,.190,.470), (.300,.250,.535), ST); s.tube([(.272,.220,.50), (.296,.238,.455), c2+V((0,.050,0))], .025, 10, ST); snail(s, c2, (0,-1,0), (-.25,0,1), r2)
+        s.tube(smooth([c2+V((0,-.085,0)), c2+V((.0,-.125,.02)), (.315,.020,.56), (.275,-.085,.66), (.120,-.120,.700), (-.060,-.135,.715)]), .024, 12, BK)      # breathes through the air box, too
+        o2 = V((-.25,0,1)).normalized(); e2 = c2+V((0,-.040,0))+o2*(r2*.55+.045); s.tube(smooth([e2, e2+o2*.05, (.240,.100,.640), (.120,-.070,.655), (-.120,-.085,.660), (-.300,-.020,.640), (-.420,.110,.585), (-.455,.215,.566)]), .021, 12, m)      # its air joins that of the first one in front of the intercooler
+        s.tube(smooth([c2+V((0,.070,0)), c2+V((-.01,.100,-.05)), (.285,.240,.265), (.262,.150,.200), (.290,.122,.186)]), .025, 12, m); s.box((c.x-.02,.250,.515), (c.x+.075,.300,.555), ST); snail(s, c, (0,-1,0), TURBO['v6'][1], r_)
         s.tube(smooth([c+V((0,.070,0)), c+V((-.015,.105,-.03)), (-.345,.320,.42), (-.300,.270,.285), (-.215,.175,.215), (-.100,.140,.190), (.10,.140,.185), (.30,.12,.185)]), .028, 12, m); s.to('manifold_v6'+q, smooth=True)
     # camshafts: they lie about in the shop, on the engine nobody sees them
     for k, n, kk, pair in (('224p', 8, .050, 2), ('214d', 8, .050, 2), ('256p', 6, .056, 4), ('306p', 6, .056, 4)):

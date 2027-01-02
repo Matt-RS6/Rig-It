@@ -278,7 +278,7 @@ void load()
             if (!db.exists("slot_" + SL_ID[i])) continue; array<string>@ f = db.getString("slot_" + SL_ID[i]).split("|"); if (f.length() < 5) continue;
             f[0] = newName(f[0]); rig.kind[i] = f[0] == "none" || kindOf(f[0]) < 0 ? "" : f[0]; rig.c1[i] = unColor(f[1]); rig.c2[i] = unColor(f[2]); rig.dirt[i] = parseFloat(f[3]); rig.cond[i] = parseFloat(f[4]);
         }
-        if (!db.exists("slot_head")) dressMotor(rig); else if (!db.exists("slot_cams")) fillSmall(rig); if (!db.exists("slot_dash")) fillCabin(rig); else if (!db.exists("slot_wipers")) fillWipers(rig); if (!db.exists("slot_sway_F")) fillSway(rig); if (db.exists("adj")) adjFrom(rig, db.getString("adj"));         // from when an engine was one piece
+        if (!db.exists("slot_head")) dressMotor(rig); else if (!db.exists("slot_cams")) fillSmall(rig); matchMotor(rig); if (!db.exists("slot_dash")) fillCabin(rig); else if (!db.exists("slot_wipers")) fillWipers(rig); if (!db.exists("slot_sway_F")) fillSway(rig); if (!db.exists("slot_serp_belt")) fillBelt(rig); if (db.exists("adj")) adjFrom(rig, db.getString("adj"));         // from when an engine was one piece
     }
     else loadOld();
     lvLoad(db);

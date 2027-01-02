@@ -78,7 +78,7 @@ Rig@ unpackEngine(string p)
 {
     Rig e; array<string>@ a = p.split(";");
     for (uint i = 0; i < a.length(); i++) { array<string>@ f = a[i].split("="); if (f.length() < 2) continue; if (f[0] == "km") { e.eKm = parseFloat(f[1]); continue; } array<string>@ g = f[1].split(":"); int s = slotOf(f[0]); g[0] = newName(g[0]); if (s < 0 || g.length() < 3 || !fitsSlot(g[0], s)) continue; e.set(s, g[0], parseFloat(g[1])); e.dirt[s] = parseFloat(g[2]); }
-    e.loose = true; if (e.has(S_SUBF)) e.frame = KUMO; else if (!e.has(S_ENGINE)) return null; else if (kumoPart(e.kind[S_ENGINE])) e.frame = KUMO; if (p.findFirst("cams=") < 0) fillSmall(e); return @e;
+    e.loose = true; if (e.has(S_SUBF)) e.frame = KUMO; else if (!e.has(S_ENGINE)) return null; else if (kumoPart(e.kind[S_ENGINE])) e.frame = KUMO; if (p.findFirst("cams=") < 0) fillSmall(e); if (p.findFirst("serp_belt=") < 0) fillBelt(e); return @e;
 }
 /// What an engine and everything on it is worth
 float engineCost(Rig@ e) { float v = 0.f; for (uint s = 0; s < NS; s++) if (e.has(s)) v += kindCost(e.kind[s]) * e.cond[s]; return v; }

@@ -21,10 +21,11 @@ def gather(objects, xf=None):
     for o in objects:
         e = o.evaluated_get(dg); me = e.to_mesh(); me.calc_loop_triangles(); cn = me.corner_normals
         for t in me.loop_triangles:
-            m = me.materials[t.material_index].name; glass = m == 'glass'; V_, F = sub['glass' if glass else 'palette']; uv = (.5,.5) if glass else uvof(m); idx = []
+            m = me.materials[t.material_index].name; glass = m == 'glass'; own = me.uv_layers.get('belt') if m == 'belt' else None; V_, F = sub['glass' if glass else 'belt' if own else 'palette']; uv = (.5,.5) if glass or own else uvof(m); idx = []
             for vi, li in zip(t.vertices, t.loops):
                 p, n = me.vertices[vi].co, cn[li].vector.normalized(); p = (p.x, p.z, -p.y); n = (n.x, n.z, -n.y)
                 if xf: p, n = xf(p), xf(n)
+                if own: uv = (own.data[li].uv[0], 1-own.data[li].uv[1])
                 if glass: uv = (.5,.125) if n[1] > .4 and n[0] < 0 else (.5,.5)        # windshields look at a part of the picture of their own, so tint leaves them clearer
                 k = tuple(round(a, 5)+0. for a in (*p, *n, *uv)); idx.append(V_.setdefault(k, len(V_)))
             if len(set(idx)) == 3: F.append(idx)
@@ -45,7 +46,7 @@ if __name__ == '__main__':
     for f in os.listdir(OUT):
         if f not in KEEP and not f.startswith(('pickup_k', 'dashboard_k', 'rigit_kumo')): os.remove(os.path.join(OUT, f))
     parts = model.build(); tris = {}
-    palette(os.path.join(OUT, PFX+'palette.png'))
+    palette(os.path.join(OUT, PFX+'palette.png')); import belt; belt.picture(os.path.join(OUT, PFX+'belt.png'))
     # rim: the axle along local X with the outer face at +X; modelled as a right-hand wheel facing Blender +Y
     for p, obs in parts.items():
         if p in WHEELS or p == 'pads': continue

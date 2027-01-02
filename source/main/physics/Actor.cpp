@@ -4009,7 +4009,7 @@ void Actor::updateDashBoards(float dt)
         ar_dashboard->setBool(DD_ENGINE_IGNITION, ign);
 
         // battery
-        bool batt = (ar_engine->hasContact() && !ar_engine->isRunning());
+        bool batt = (ar_engine->hasContact() && (!ar_engine->isRunning() || !m_belt));
         ar_dashboard->setBool(DD_ENGINE_BATTERY, batt);
 
         // Rig It: needles. The gauges are electric, so they drop when the ignition goes off; the two big dials are cable driven.
@@ -4019,7 +4019,9 @@ void Actor::updateDashBoards(float dt)
             const auto needle = [this, dt](int id, float to) { float v = ar_dashboard->_getFloat(id); v += (to - v) * std::min(1.f, dt * 4.f); ar_dashboard->setFloat(id, v); };
             needle(DD_ENGINE_WATER, on ? Math::Clamp((ar_engine->getCoolantTemp() * 1.8f + 32.f - 100.f) / 160.f, 0.f, 1.f) : 0.f);
             needle(DD_ENGINE_OIL_PRESSURE, on ? Math::Clamp(ar_engine->getOilPressure() * 0.145038f / 80.f, 0.f, 1.f) : 0.f);
-            ar_dashboard->setFloat(DD_ENGINE_CRANK, std::fmod(ar_dashboard->_getFloat(DD_ENGINE_CRANK) + ar_engine->getRPM() * dt / 60.f, 720.f));
+            // at its real speed a pulley goes round so often between two pictures that it seems to stand still: this much of it still looks like more when it is more
+            const float seen = 6.2f * (1.f - std::exp(-std::max(0.f, ar_engine->getRPM()) / 1900.f)) * dt;
+            ar_dashboard->setFloat(DD_ENGINE_CRANK, std::fmod(ar_dashboard->_getFloat(DD_ENGINE_CRANK) + seen, 720.f)); if (m_belt) ar_dashboard->setFloat(DD_ENGINE_BELT, std::fmod(ar_dashboard->_getFloat(DD_ENGINE_BELT) + seen, 720.f));
             {   // wipers: 1 now and then, 2 slow, 3 fast. Whatever happens, they go back to where they rest first
                 const float turn = Math::TWO_PI, was = ar_wiper_phase; ar_wiper_wait -= dt;
                 if (on && (ar_wipers > 1 || (ar_wipers == 1 && ar_wiper_wait <= 0.f) || ar_wiper_phase > 0.f)) ar_wiper_phase += turn * dt / (ar_wipers == 3 ? 0.85f : 1.45f);

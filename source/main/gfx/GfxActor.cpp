@@ -2396,6 +2396,14 @@ void RoR::GfxActor::UpdateProps(float dt, bool is_player_actor)
     bool hood = false; float up = 0.f; for (FlexBody* fb : m_flexbodies) if (fb->getPlaceholderType() == FlexBody::PlaceholderType::NOT_A_PLACEHOLDER && fb->getOrigMeshName().find("_hood") != std::string::npos) { hood = true; up = std::max(fb->fb_swing, std::abs(fb->fb_hinge)); }
     const bool bay_open = (!hood || up > 0.05f || App::GetCameraManager()->GetCameraNode()->getPosition().y < this->ToWorld(nodes[0].Local).y);
 
+    // Rig It: the serpentine belt runs: the picture on it moves along with the pulleys. 0.24 m of belt once the picture, see rigit/tools/belt.py
+    if (bay_open && m_actor->ar_dashboard && m_actor->ar_engine)
+    {
+        if (!m_belt_mat && !m_belt_none) { m_belt_mat = m_actor->getManagedMaterialInstance("pickup_belt"); m_belt_none = !m_belt_mat; m_belt_per_turn = m_actor->getNodeByName("fr_TPL") >= 0 ? 1.885f : 2.2f; }
+        const float at = m_actor->ar_dashboard->_getFloat(DD_ENGINE_BELT) * m_belt_per_turn, s = at - std::floor(at);
+        if (m_belt_mat && s != m_belt_at) { m_belt_at = s; for (Ogre::Technique* t : m_belt_mat->getTechniques()) if (t->getNumPasses() > 0 && t->getPass(0)->getNumTextureUnitStates() > 0) t->getPass(0)->getTextureUnitState(0)->setTextureVScroll(s); }
+    }
+
     // Rig It: the key is turned and there is power: the instruments light up
     if (!m_dash_mats.empty())
     {

@@ -107,7 +107,8 @@ enum DashData
     DD_ENGINE_WATER,        // Rig It: needles, 0 = left end, 1 = right end
     DD_ENGINE_OIL_PRESSURE,
     DD_ENGINE_BOOST,
-    DD_ENGINE_CRANK,        // turns of the crank, for what the belts drive
+    DD_ENGINE_CRANK,        // turns of the crank, slowed down for the eye
+    DD_ENGINE_BELT,         // the same for what the belt drives: stands still without one
     DD_WIPERS,              // degrees the wipers have turned away from where they rest
     DD_ENGINE_FUEL,
     DD_ENGINE_TACHO,

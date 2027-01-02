@@ -198,13 +198,13 @@ for k in ENGINES:                                         # the block carries th
     for _ in part(k, E, KIND[k]['kg']+sum(KIND[q]['kg'] for q in FAMILY(k).values()), 'mount', opt='c', only=('A1','A2'), meshes=(k,)): pass
 for k, l in __import__('json').load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'spin.json'))).items():      # what turns with the crank, faster the smaller it is
     for q, x, y, z, r in l:
-        t = section('engine_'+k); t.line('props', f'en_FR, en_RR, en_FL, {(x+.15)/.45:.4f}, {(.22-y)/.44:.4f}, {z-.56:.4f}, 0, 0, 0, pickup_spin_{q}.mesh'); t.line('props', f'add_animation {360*l[2 if len(l) > 2 else 0][4]/r:.1f}, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation')
+        t = section('engine_'+k); t.line('props', f'en_FR, en_RR, en_FL, {(x+.15)/.45:.4f}, {(.22-y)/.44:.4f}, {z-.56:.4f}, 0, 0, 0, pickup_spin_{q}.mesh'); t.line('props', f'add_animation {360*l[2 if len(l) > 2 else 0][4]/r:.1f}, 0, 0, source: dashboard, link: engine_{"crank" if (x, y, z) == tuple(l[2][1:4]) else "belt"}, mode: x-rotation')
 for k in KINDS:
     if k['slots'][0] in ('head','intake','manifold','starter'): section(k['id']+'&engine').body(k['id'], list(E))
 for f in ('d4','d6'):
     for q in ('', '_s'): section(f'intake_{f}{q}&engine&!manifold_{f}t&!manifold_{f}t_s').body('airfilter_'+f, list(E))      # a turbo breathes through its own
 for k in ENGINES:
-    section(f'oil_filter&{k}').body('oilfilter_'+k[7:], list(E))
+    section(f'oil_filter&{k}').body('oilfilter_'+k[7:], list(E)); section(f'serp_belt&{k}').body('belt_'+k[7:], list(E))
     if k[7] == 'd': section(f'inj_pump&{k}').body('inj_'+k[7:], list(E))
     elif k != 'engine_v6s': f_ = FAM(k[7:]); section(f'intake_{f_}c&engine').line('soundsources', 'en_T, rigit/blower')
 section('ecu').body('ecu', ['fr_A2Rd','fr_A2Ld','fr_A2Ru','fr_A2Lu','fr_A3Rd','fr_A3Ld','fr_A3Ru','fr_A3Lu']); section('fuel_pump').body('fuel_pump', ['fr_A4Rd','fr_A4Ld','fr_A5Rd','fr_A5Ld','fr_A4Ru','fr_A4Lu','fr_A5Ru','fr_A5Lu'])
@@ -463,8 +463,8 @@ ENG = dict(
     engine_d6t = eng(1070, 3700, 648, 76,  .46, 1650, 1.9, 9.2, 18.5, 360, (.42,.62,.85,1.,1.,.95,.87,.75,.52,.22,.0,.0), 1, (1.3, .46, 1450)),
     # the gas engines with a kit on them: nothing much below 2000, a shove in the middle, and out of breath in the same place
     engine_i4t = eng(1260, 4900, 392, 53,  .19, 2150, 2.1, 4.7, 10.0, 350, (.44,.56,.70,.86,.97,1.,1.,.97,.90,.79,.64,.44), 0, (.85, .33, 2150)),
-    engine_v6st = eng(1270, 5300, 420, 59, .22, 2150, 2.0, 4.9, 11.5, 340, (.43,.56,.70,.86,.97,1.,1.,.98,.93,.84,.70,.52), 0, (.90, .33, 2200)),
-    engine_v6t = eng(1190, 4900, 522, 67,  .25, 2000, 2.0, 5.2, 12.5, 330, (.46,.60,.76,.91,.99,1.,.98,.93,.85,.73,.58,.40), 0, (.95, .32, 2050)),
+    engine_v6st = eng(1270, 5300, 420, 59, .22, 2150, 2.0, 4.9, 11.5, 340, (.43,.56,.70,.86,.97,1.,1.,.98,.93,.84,.70,.52), 0, (.62, .33, 1800)),
+    engine_v6t = eng(1190, 4900, 522, 67,  .25, 2000, 2.0, 5.2, 12.5, 330, (.46,.60,.76,.91,.99,1.,.98,.93,.85,.73,.58,.40), 0, (.65, .32, 1700)),
     engine_v8t = eng(1100, 4600, 668, 92,  .31, 1850, 1.9, 5.7, 15.0, 320, (.50,.66,.83,.96,1.,.99,.95,.88,.77,.63,.48,.32), 0, (1.05, .31, 1900)))
 BASE = lambda e: e if e[7:] in CODE else e[:-1]          # engine_d4t is an engine_d4 with a turbo kit; the config says "turbo" then
 IDLE, COLD_IDLE = 700, 1500                               # warm, and until the coolant is at 55 C
@@ -476,9 +476,10 @@ for e, q in ENG.items():
         s = section(f'{SEC_}&!diff&{t}'); s.line('engine', f'{line}, 3.42, {g}'); section(f'{SEC_}&{t}').line('engoption', opt)
     s = section(SEC_); [s.line('torquecurve', f'{i*500}, {v:.2f}') for i, v in enumerate(q['curve'])]
     s.line('soundsources', f'en_T, rigit/starter_{k}'); s.line('soundsources', f'en_T, rigit/{k}_turn')
-    for c, at, w in (('&exhaust&manifold', 'ex_T', 'on'), ('&exhaust&manifold', 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
+    PLAIN = '&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold'      # the others have a voice of their own. Played on top of this one they sounded like two engines
+    for c, at, w in ((PLAIN, 'ex_T', 'on'), (PLAIN, 'ex_T', 'off'), ('&intake', 'en_T', 'in'), ('&!exhaust', 'en_T', 'open'), ('&!exhaust', 'en_T', 'off'), ('&exhaust&!manifold', 'en_T', 'open'), ('&exhaust&!manifold', 'en_T', 'off')):      # with the exhaust off it's a different animal
         section(SEC_+c).line('soundsources', f'{at}, rigit/{k}_{w}')
-    section(SEC_+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); [section(SEC_+f'&exhaust_{q}&manifold').line('soundsources', f'{at}, rigit/{k}_{w}') for q, at, w in (('d','ex_U','dual'),('d','ex_T','dual'),('x','ex_T','side'),('k','ex_T','stack'),('k','ex_U','stack'))]; section(f"{SEC_}&intake_{f_}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
+    section(SEC_+'&exhaust_s&manifold').line('soundsources', f'ex_T, rigit/{k}_sport'); [section(SEC_+f'&exhaust_{q}&manifold').line('soundsources', f'{at}, rigit/{k}_{w}') for q, at, w in (('d','ex_T','dual'),('x','ex_T','side'),('k','ex_T','stack'))]; section(f"{SEC_}&intake_{f_}_s").line('soundsources', f'en_T, rigit/{k}_in2')      # upgrades you can hear
     if not q['diesel']: s.line('soundsources', f'en_T, rigit/{k}_mech')
     if q['diesel']: s.line('soundsources', f'en_T, rigit/{k.rstrip("t")}_clatter')
     if q['turbo']: t = section(SEC_+'&manifold'); t.line('engturbo', f"3, {q['turbo'][0]}, 1, {q['turbo'][1]}, {q['turbo'][2]}"); t.line('soundsources', f"en_T, rigit/{'d6t' if f_ in ('v8', 'd6') else 'd4t'}_whistle")
@@ -511,7 +512,7 @@ def write(s):
     return o
 def main():
     L = ['Solide U1500','','fileformatversion 450','','globals',f'0, 0, {PFX}hidden','','minimass','1','', 'guid 5d0b3c1e-7a55-4c51-9a3e-2f6f0c9a7712','fileinfo RH01UID, 146, 2','author chassis -1 Rig_It','author texture -1 Rig_It','',
-         'brakes','3200, 6000','','AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Rd','rigit/grind'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
+         'brakes','3200, 6000','','AntiLockBrakes 3, 9, 25, mode: ON & NODASH & NOTOGGLE','disabledefaultsounds','','soundsources']+[f'fr_{q}, {w}' for q, w in (('A3Ru','rigit/key'),('A3Rd','rigit/tyres'),('A3Ru','rigit/wind'),('A3Rd','rigit/skid'),('A1Rd','rigit/crash'),('A1Ru','rigit/horn'),('A3Rd','rigit/shift'),('A3Rd','rigit/grind'),('A3Ru','tracks/default_creak'),('A3Ru','tracks/default_turn_signal'))]+['','cameras','fr_A3Rd, fr_A4Rd, fr_A3Ld','','managedmaterials','set_managedmaterials_options 1',f'{PFX}palette flexmesh_standard {PFX}palette.png - -',f'{PFX}belt flexmesh_standard {PFX}belt.png - -',f'{PFX}glass flexmesh_transparent {PFX}glass.png - -',f'{PFX}tire mesh_standard {PFX}tire.png -','']
     for name, n, ch in PRESETS: L += [f'section -1 {name}={config(n, stock(**ch))}','end_section']
     for s in SEC: L += ['', f'section -1 {s.cond}']+write(s)+['end_section']
     open(os.path.join(OUT, 'rigit_pickup.truck'), 'w').write('\n'.join(L+['','end','']))

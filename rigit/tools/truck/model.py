@@ -10,7 +10,7 @@ from dims import *
 import interior
 
 XF, XH, XC, BELT, RT, AR = -.76, .55, 1.87, 1.15, 1.74, .46
-MATS = dict(paint_main=(.33,.025,.02), paint_lower=(.62,.55,.42), chrome=(.75,.76,.78), black_trim=(.018,.018,.02), steel=(.22,.22,.23), frame_black=(.03,.03,.032),
+MATS = dict(belt=(.03,.03,.033), paint_main=(.33,.025,.02), paint_lower=(.62,.55,.42), chrome=(.75,.76,.78), black_trim=(.018,.018,.02), steel=(.22,.22,.23), frame_black=(.03,.03,.032),
             rubber=(.014,.014,.015), lamp_clear=(.8,.82,.85), lamp_red=(.5,.01,.01), lamp_amber=(.8,.25,.01), interior=(.16,.085,.06), cast_metal=(.38,.38,.39),
             wheel_paint=(.62,.62,.6), wood=(.33,.19,.09), engine_red=(.42,.05,.03), yellow=(.78,.50,.03), glass=(.04,.06,.065))
 PA, PB, CH, BK, ST, FR, RB, LM, RD, AM, IN, AL, WH, WD, ER, YE = PALETTE

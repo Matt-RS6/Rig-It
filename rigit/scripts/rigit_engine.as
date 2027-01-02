@@ -22,7 +22,7 @@ void pourIn(Rig@ r, BeamClass@ t)
 }
 void healthOf(Rig@ r, EngineClass@ e)
 {
-    e.setHealth(r.cond[S_ENGINE] * (r.has(S_HEAD) ? 0.75f + 0.25f * r.cond[S_HEAD] : 1.f), r.cond[S_TRANS], r.clutch, r.has(S_RADIATOR) ? 0.60f + 0.40f * r.cond[S_RADIATOR] : 0.f);
+    e.setHealth(r.cond[S_ENGINE] * (r.has(S_HEAD) ? 0.75f + 0.25f * r.cond[S_HEAD] : 1.f), r.cond[S_TRANS], r.clutch, r.has(S_RADIATOR) ? (0.60f + 0.40f * r.cond[S_RADIATOR]) * (beltOn(r) ? 1.f : 0.12f) : 0.f);      // no belt, no water pump
 }
 bool seized(Rig@ r) { return r.has(S_ENGINE) && r.cond[S_ENGINE] < 0.045f; }
 
@@ -37,7 +37,7 @@ void engineFrame(Rig@ r, BeamClass@ t, float dt)
     if (g > 0.f && r.has(S_TRANS)) r.cond[S_TRANS] = clamp(r.cond[S_TRANS] - g, 0.05f, 1.f);
     if (c > 0.f) r.clutch = clamp(r.clutch - c, 0.02f, 1.f);
     if (e.isRunning() && r.has(S_RADIATOR) && r.cond[S_RADIATOR] < 0.20f && e.getCoolantTemp() > 85.f) e.addCoolant(-dt * 0.004f * (0.20f - r.cond[S_RADIATOR]) / 0.20f);      // an old radiator weeps
-    healthOf(r, e);
+    healthOf(r, e); beltFrame(r, t, e, dt);
     int ev = e.takeDriveEvents(); if ((ev & 1) != 0 && r.has(S_STARTER)) r.cond[S_STARTER] = clamp(r.cond[S_STARTER] - 0.0005f, 0.05f, 1.f);
     if (@me == null || me.getInstanceId() != t.getInstanceId()) return;
     if ((ev & 32) != 0) { bad("The engine has seized. It needs replacing"); t.setStartBlocked(true); }
@@ -227,6 +227,7 @@ string engineWarning(Rig@ r, EngineClass@ e)
     if (e.getCoolantTemp() > 111.f) return "Engine running hot, " + temp(e.getCoolantTemp());
     if (e.getTransmissionTemp() > 132.f && !e.isManual()) return "Transmission hot, " + temp(e.getTransmissionTemp()) + ". Ease off or use a lower gear";
     if (e.isManual() && e.getClutchTemp() > 260.f) return "The clutch is burning. Let it out or press it in";
+    if (!beltOn(r)) return r.has(S_BELT) ? "The serpentine belt has snapped. Put a new one on" : "There's no serpentine belt on the engine";
     string dry = dryWarning(r); if (dry != "") return dry;
     if (e.isManual() && r.clutch < 0.15f) return "The clutch is worn out";
     if (e.getCoolant() < e.getCoolantCapacity() * 0.55f) return "Coolant is low";

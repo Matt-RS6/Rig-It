@@ -36,7 +36,7 @@ bool RoR::LightUpMaterial(MaterialPtr const& mat)
     for (unsigned short i = 1; i < plain->getNumPasses(); i++) if (plain->getPass(i)->isProgrammable() || plain->getPass(i)->getNumTextureUnitStates() != 1) return false;
 
     const bool shadow = App::gfx_shadow_type->getEnum<GfxShadowType>() == GfxShadowType::PSSM, tex = p->getNumTextureUnitStates() == 1, vc = (p->getVertexColourTracking() & TVC_DIFFUSE) != 0;
-    const std::string kind = mat->getName() == "rigit_leaf" ? "_leaf" : mat->getName() == "rigit_grass" ? "_grass" : "";
+    const std::string kind = mat->getName() == "rigit_leaf" ? "_leaf" : mat->getName() == "rigit_grass" ? "_grass" : StringUtil::startsWith(mat->getName(), "pickup_belt", true) ? "_belt" : "";
     const std::string name = std::string("rigit_lit") + (shadow ? "_shadow" : "") + (tex ? "_tex" : "") + (vc ? "_vc" : "") + kind;
     HighLevelGpuProgramPtr vs = HighLevelGpuProgramManager::getSingleton().getByName(name + "_vs"), ps = HighLevelGpuProgramManager::getSingleton().getByName(name + "_ps"); if (!vs || !ps) return false;
 

@@ -12,7 +12,7 @@ def main(body_name):
     from mathutils import Vector as V
     from PIL import Image
     LIT = ('lit_', 'shee'); import cluster
-    KPAL = [m for m in T.MATS if m not in PALETTE and m not in ('glass', 'lens') and m[:4] not in LIT]; assert len(KPAL) <= 64, len(KPAL)
+    KPAL = [m for m in T.MATS if m not in PALETTE and m not in ('glass', 'lens', 'belt') and m[:4] not in LIT]; assert len(KPAL) <= 64, len(KPAL)
     if body_name == 'sedan':
         im = Image.new('RGB', (256, 256))
         for i, m in enumerate(KPAL): im.paste(tuple(X.srgb(c) for c in T.MATS[m]), ((i%8)*32, (i//8)*32, (i%8)*32+32, (i//8)*32+32))
@@ -31,7 +31,7 @@ def main(body_name):
                     if c.z > .925 and .56 < c.x < 3.6 and abs(c.y) < .80 and ((c.y*w.y < 0 and abs(w.y) > .22) or w.z < -.35 or (c.x < 1.35 and w.x > .45) or (c.x > 1.9 and w.x < -.45 and c.z > 1.0)): m = 'headliner'
                 m = remap.get(m, m)
                 if m in skip: continue
-                k = 'kface' if m[:4] == 'shee' else m if m[:4] in LIT else 'glass' if m == 'glass' else 'klens' if m == 'lens' else 'palette' if m in PALETTE else 'kpal'; V_, F = sub[k]; idx = []
+                k = 'kface' if m[:4] == 'shee' else 'belt' if m == 'belt' else m if m[:4] in LIT else 'glass' if m == 'glass' else 'klens' if m == 'lens' else 'palette' if m in PALETTE else 'kpal'; V_, F = sub[k]; idx = []
                 if k == 'palette': uv = X.uvof(m)
                 elif k == 'kpal': i = KPAL.index(m); uv = ((i%8)*.125+.0625, (i//8)*.125+.0625)
                 else: uv = (.5, .5)
@@ -39,6 +39,7 @@ def main(body_name):
                     p, n = me.vertices[vi].co, cn[li].vector.normalized(); p = (p.x, p.z, -p.y); n = (n.x, n.z, -n.y)
                     if xf: p, n = xf(p, 1), xf(n, 0)
                     if k == 'kface': uv = cluster.uv_of(m, me.vertices[vi].co, [me.vertices[a].co for a in t.vertices])
+                    if k == 'belt': uv = (me.uv_layers['belt'].data[li].uv[0], 1-me.uv_layers['belt'].data[li].uv[1])
                     if k == 'glass': uv = (.5, .125) if n[1] > .4 and n[0] < 0 else (.5, .5)
                     q = tuple(round(a, 5)+0. for a in (*p, *n, *uv)); idx.append(V_.setdefault(q, len(V_)))
                 if len(set(idx)) == 3: F.append(idx)

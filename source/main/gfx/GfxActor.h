@@ -198,6 +198,7 @@ private:
     std::vector<BeamGfx>        m_gfx_beams;
     std::vector<AirbrakeGfx>    m_gfx_airbrakes;
     std::vector<Prop>           m_props;
+    Ogre::MaterialPtr           m_belt_mat; bool m_belt_none = false; float m_belt_at = 0.f, m_belt_per_turn = 2.f;   //!< Rig It: the picture on the serpentine belt
     std::vector<Ogre::MaterialPtr> m_dash_mats;          //!< Rig It: numbers, needles and displays on the dash; they glow while the key is turned
     int                         m_dash_lit = -1;
     std::vector<FlexBody*>      m_flexbodies;

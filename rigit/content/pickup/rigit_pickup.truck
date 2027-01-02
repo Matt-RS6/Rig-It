@@ -37,48 +37,49 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld
 managedmaterials
 set_managedmaterials_options 1
 pickup_palette flexmesh_standard pickup_palette.png - -
+pickup_belt flexmesh_standard pickup_belt.png - -
 pickup_glass flexmesh_transparent pickup_glass.png - -
 pickup_tire mesh_standard pickup_tire.png -
 
-section -1 Standard=f1+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_i4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Standard=f1+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_i4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Short_bed=f0+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_i4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Short_bed=f0+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_i4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_i4+exhaust+fender_L+fender_R+fuel_tank+head+head_i4+hood+hub+hub_L+hub_R+intake+intake_i4+leaf+leaf_L+leaf_R+manifold+manifold_i4+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Extended_cab=f2+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+cams+cams_v6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+seat_jump+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Extended_cab=f2+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_ext+cams+cams_v6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+seat_jump+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Crew_cab_short_bed=f2+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Crew_cab_short_bed=f2+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Crew_cab_long_bed=f3+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Crew_cab_long_bed=f3+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Extra_long_bed=f2+air_filter+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_d6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d6+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Extra_long_bed=f2+air_filter+axle+battery+bed+bed_xlong+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_d6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d6+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Flatbed=f1+turbo+air_filter+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_d4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d4+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4t+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Flatbed=f1+turbo+air_filter+axle+battery+bed+bed_flat+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_d4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d4+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4t+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Tow_truck=f1+air_filter+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Tow_truck=f1+air_filter+axle+battery+bed+bed_tow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Fifth_wheel=f3+turbo+air_filter+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_d6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d6+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6t+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Fifth_wheel=f3+turbo+air_filter+axle+battery+bed+bed_fifth+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_d6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_d6+exhaust+fender_L+fender_R+fuel_tank+head+head_d6+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d6+intake+intake_d6+leaf+leaf_L+leaf_R+manifold+manifold_d6t+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 SUV_two_door=f0+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+cams+cams_v6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 SUV_two_door=f0+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv2+cams+cams_v6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 SUV_four_door=f2+air_filter+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 SUV_four_door=f2+air_filter+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suv4+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 SUV_long=f3+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 SUV_long=f3+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_suvx+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+hatch+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+seat_third+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
 section -1 Bare_frame=f1
 end_section
-section -1 Step_side=f0+air_filter+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6s+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Step_side=f0+air_filter+axle+battery+bed+bed_step_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v6+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v6s+exhaust+fender_L+fender_R+fuel_tank+head+head_v6+hood+hub+hub_L+hub_R+intake+intake_v6+leaf+leaf_L+leaf_R+manifold+manifold_v6+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Step_side_long=f1+air_filter+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Step_side_long=f1+air_filter+axle+battery+bed+bed_step_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+tailgate_step+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Panel_van=f2+air_filter+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_panel+cams+cams_d4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_vanp+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d4+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Panel_van=f2+air_filter+axle+battery+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_panel+cams+cams_d4+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_vanp+driveshaft+engine+engine_d4+exhaust+fender_L+fender_R+fuel_tank+head+head_d4+hood+hub+hub_L+hub_R+inj_pump+inj_pump_d4+intake+intake_d4+leaf+leaf_L+leaf_R+manifold+manifold_d4+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Passenger_van=f3+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_passx+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_van+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+rack+rack_u+radiator+rear_bench+seat+seat_rear+seat_third+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
+section -1 Passenger_van=f3+air_filter+axle+battery+bench_narrow+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_van_passx+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_342+door_BL+door_BL_van+door_BR+door_BR_van+door_FL+door_FL_van+door_FR+door_FR_van+door_RR+door_RR_van+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+manifold+manifold_v8+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+rack+rack_u+radiator+rear_bench+seat+seat_rear+seat_third+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+trans+wheel+wheel_FL+wheel_FL.tire+wheel_FL.wheel+wheel_FR+wheel_FR.tire+wheel_FR.wheel+wheel_RL+wheel_RL.tire+wheel_RL.wheel+wheel_RR+wheel_RR.tire+wheel_RR.wheel+wipers
 end_section
-section -1 Lifted=f1+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_4+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel_33+wheel_FL+wheel_FL.tire_33+wheel_FL.wheel_33+wheel_FR+wheel_FR.tire_33+wheel_FR.wheel_33+wheel_RL+wheel_RL.tire_33+wheel_RL.wheel_33+wheel_RR+wheel_RR.tire_33+wheel_RR.wheel_33+wipers
+section -1 Lifted=f1+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_4+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel_33+wheel_FL+wheel_FL.tire_33+wheel_FL.wheel_33+wheel_FR+wheel_FR.tire_33+wheel_FR.wheel_33+wheel_RL+wheel_RL.tire_33+wheel_RL.wheel_33+wheel_RR+wheel_RR.tire_33+wheel_RR.wheel_33+wipers
 end_section
-section -1 Wide_and_tall=f2+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+flare_FL+flare_FR+flare_RL+flare_RR+flare_front+flare_rear+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_6+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel_35+wheel_FL+wheel_FL.tire_35+wheel_FL.wheel_35+wheel_FR+wheel_FR.tire_35+wheel_FR.wheel_35+wheel_RL+wheel_RL.tire_35+wheel_RL.wheel_35+wheel_RR+wheel_RR.tire_35+wheel_RR.wheel_35+wipers
+section -1 Wide_and_tall=f2+air_filter+axle+battery+bed+bed_short+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_crew+cams+cams_v8+coil+coil_L+coil_R+column_u+dash+dash_u+diff+diff_410+door_FL+door_FR+door_RL+door_RR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+flare_FL+flare_FR+flare_RL+flare_RR+flare_front+flare_rear+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_6+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_RL+panel_RR+panel_u+panel_ur+rack+rack_u+radiator+rear_bench+seat+seat_rear+serp_belt+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+wheel_35+wheel_FL+wheel_FL.tire_35+wheel_FL.wheel_35+wheel_FR+wheel_FR.tire_35+wheel_FR.wheel_35+wheel_RL+wheel_RL.tire_35+wheel_RL.wheel_35+wheel_RR+wheel_RR.tire_35+wheel_RR.wheel_35+wipers
 end_section
-section -1 Four_wheel_drive=f1+4wd+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+cv+cv_L+cv_R+dash+dash_u+diff+diff_342+diff_front+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_2+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+shaft_front+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+transfer+wheel_33+wheel_FL+wheel_FL.tire_33+wheel_FL.wheel_33+wheel_FR+wheel_FR.tire_33+wheel_FR.wheel_33+wheel_RL+wheel_RL.tire_33+wheel_RL.wheel_33+wheel_RR+wheel_RR.tire_33+wheel_RR.wheel_33+wipers
+section -1 Four_wheel_drive=f1+4wd+air_filter+axle+battery+bed+bed_long+brake_FL+brake_FR+brake_RL+brake_RR+brake_front+brake_rear+bumper_front+bumper_rear+cab+cab_single+cams+cams_v8+coil+coil_L+coil_R+column_u+cv+cv_L+cv_R+dash+dash_u+diff+diff_342+diff_front+door_FL+door_FR+driveshaft+engine+engine_v8+exhaust+fender_L+fender_R+fuel_tank+head+head_v8+hood+hub+hub_L+hub_R+intake+intake_v8+leaf+leaf_L+leaf_R+lift+lift_2+manifold+manifold_v8+mirror_L+mirror_R+mirror_uL+mirror_uR+nose+oil_filter+pads+pads_FL+pads_FR+pads_RL+pads_RR+panel_FL+panel_FR+panel_u+rack+rack_u+radiator+seat+serp_belt+shaft_front+shock+shock_L+shock_R+starter+steering_column+steering_wheel+swheel_u+tailgate+trans+transfer+wheel_33+wheel_FL+wheel_FL.tire_33+wheel_FL.wheel_33+wheel_FR+wheel_FR.tire_33+wheel_FR.wheel_33+wheel_RL+wheel_RL.tire_33+wheel_RL.wheel_33+wheel_RR+wheel_RR.tire_33+wheel_RR.wheel_33+wipers
 end_section
 
 section -1 f0
@@ -14200,13 +14201,13 @@ end_section
 section -1 engine_i4
 props
 en_FR, en_RR, en_FL, -0.4222, 0.5000, 0.1950, 0, 0, 0, pickup_spin_fan5.mesh
-add_animation 465.5, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 465.5, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_i4
 props
 en_FR, en_RR, en_FL, -0.3000, 0.5000, 0.1950, 0, 0, 0, pickup_spin_p058.mesh
-add_animation 465.5, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 465.5, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_i4
@@ -14218,19 +14219,19 @@ end_section
 section -1 engine_i4
 props
 en_FR, en_RR, en_FL, -0.3000, 0.9205, 0.1400, 0, 0, 0, pickup_spin_p034.mesh
-add_animation 794.1, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 794.1, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_d4
 props
 en_FR, en_RR, en_FL, -0.4444, 0.5000, 0.2050, 0, 0, 0, pickup_spin_fan6.mesh
-add_animation 527.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 527.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_d4
 props
 en_FR, en_RR, en_FL, -0.3444, 0.5000, 0.2050, 0, 0, 0, pickup_spin_p058.mesh
-add_animation 527.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 527.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_d4
@@ -14242,19 +14243,19 @@ end_section
 section -1 engine_d4
 props
 en_FR, en_RR, en_FL, -0.3444, 0.0455, 0.1600, 0, 0, 0, pickup_spin_p034.mesh
-add_animation 900.0, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 900.0, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v6s
 props
 en_FR, en_RR, en_FL, -0.3333, 0.5000, 0.2100, 0, 0, 0, pickup_spin_fan6.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v6s
 props
 en_FR, en_RR, en_FL, -0.1778, 0.5000, 0.2100, 0, 0, 0, pickup_spin_p066.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v6s
@@ -14266,19 +14267,19 @@ end_section
 section -1 engine_v6s
 props
 en_FR, en_RR, en_FL, -0.1778, 0.0341, 0.2600, 0, 0, 0, pickup_spin_p034.mesh
-add_animation 900.0, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 900.0, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v6
 props
 en_FR, en_RR, en_FL, -0.3333, 0.5000, 0.2100, 0, 0, 0, pickup_spin_fan6.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v6
 props
 en_FR, en_RR, en_FL, -0.1778, 0.5000, 0.2100, 0, 0, 0, pickup_spin_p066.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v6
@@ -14290,19 +14291,19 @@ end_section
 section -1 engine_v6
 props
 en_FR, en_RR, en_FL, -0.1778, 0.0341, 0.2600, 0, 0, 0, pickup_spin_p034.mesh
-add_animation 900.0, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 900.0, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v8
 props
 en_FR, en_RR, en_FL, -0.5333, 0.5000, 0.2100, 0, 0, 0, pickup_spin_fan6.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v8
 props
 en_FR, en_RR, en_FL, -0.4444, 0.5000, 0.2100, 0, 0, 0, pickup_spin_p066.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_v8
@@ -14314,19 +14315,19 @@ end_section
 section -1 engine_v8
 props
 en_FR, en_RR, en_FL, -0.4444, 0.0341, 0.2600, 0, 0, 0, pickup_spin_p034.mesh
-add_animation 900.0, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 900.0, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_d6
 props
 en_FR, en_RR, en_FL, -0.3556, 0.5000, 0.2100, 0, 0, 0, pickup_spin_fan6.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_d6
 props
 en_FR, en_RR, en_FL, -0.2444, 0.5000, 0.2100, 0, 0, 0, pickup_spin_p066.mesh
-add_animation 463.6, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 463.6, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 engine_d6
@@ -14338,7 +14339,7 @@ end_section
 section -1 engine_d6
 props
 en_FR, en_RR, en_FL, -0.2444, 0.0341, 0.2600, 0, 0, 0, pickup_spin_p034.mesh
-add_animation 900.0, 0, 0, source: dashboard, link: engine_crank, mode: x-rotation
+add_animation 900.0, 0, 0, source: dashboard, link: engine_belt, mode: x-rotation
 end_section
 
 section -1 head_i4&engine
@@ -14635,6 +14636,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfi
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 serp_belt&engine_i4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_belt_i4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 intake_i4c&engine
 soundsources
 en_T, rigit/blower
@@ -14646,9 +14653,21 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfi
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 serp_belt&engine_v6s
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_belt_v6s.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 oil_filter&engine_v6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_v6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 serp_belt&engine_v6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_belt_v6.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
@@ -14663,6 +14682,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfi
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
+section -1 serp_belt&engine_v8
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_belt_v8.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 intake_v8c&engine
 soundsources
 en_T, rigit/blower
@@ -14671,6 +14696,12 @@ end_section
 section -1 oil_filter&engine_d4
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_d4.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 serp_belt&engine_d4
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_belt_d4.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
@@ -14683,6 +14714,12 @@ end_section
 section -1 oil_filter&engine_d6
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_oilfilter_d6.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
+section -1 serp_belt&engine_d6
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_belt_d6.mesh
 forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
@@ -54864,12 +54901,12 @@ en_T, rigit/i4_turn
 en_T, rigit/i4_mech
 end_section
 
-section -1 engine_i4&!turbo&exhaust&manifold
+section -1 engine_i4&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/i4_on
 end_section
 
-section -1 engine_i4&!turbo&exhaust&manifold
+section -1 engine_i4&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/i4_off
 end_section
@@ -54906,11 +54943,6 @@ end_section
 
 section -1 engine_i4&!turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/i4_dual
-end_section
-
-section -1 engine_i4&!turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/i4_dual
 end_section
 
@@ -54922,11 +54954,6 @@ end_section
 section -1 engine_i4&!turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/i4_stack
-end_section
-
-section -1 engine_i4&!turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/i4_stack
 end_section
 
 section -1 engine_i4&!turbo&intake_i4_s
@@ -55004,12 +55031,12 @@ en_T, rigit/v6_turn
 en_T, rigit/v6_mech
 end_section
 
-section -1 engine_v6s&!turbo&exhaust&manifold
+section -1 engine_v6s&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_on
 end_section
 
-section -1 engine_v6s&!turbo&exhaust&manifold
+section -1 engine_v6s&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_off
 end_section
@@ -55046,11 +55073,6 @@ end_section
 
 section -1 engine_v6s&!turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/v6_dual
-end_section
-
-section -1 engine_v6s&!turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/v6_dual
 end_section
 
@@ -55062,11 +55084,6 @@ end_section
 section -1 engine_v6s&!turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_stack
-end_section
-
-section -1 engine_v6s&!turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/v6_stack
 end_section
 
 section -1 engine_v6s&!turbo&intake_v6_s
@@ -55144,12 +55161,12 @@ en_T, rigit/v6_turn
 en_T, rigit/v6_mech
 end_section
 
-section -1 engine_v6&!turbo&exhaust&manifold
+section -1 engine_v6&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_on
 end_section
 
-section -1 engine_v6&!turbo&exhaust&manifold
+section -1 engine_v6&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_off
 end_section
@@ -55186,11 +55203,6 @@ end_section
 
 section -1 engine_v6&!turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/v6_dual
-end_section
-
-section -1 engine_v6&!turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/v6_dual
 end_section
 
@@ -55202,11 +55214,6 @@ end_section
 section -1 engine_v6&!turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_stack
-end_section
-
-section -1 engine_v6&!turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/v6_stack
 end_section
 
 section -1 engine_v6&!turbo&intake_v6_s
@@ -55284,12 +55291,12 @@ en_T, rigit/v8_turn
 en_T, rigit/v8_mech
 end_section
 
-section -1 engine_v8&!turbo&exhaust&manifold
+section -1 engine_v8&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v8_on
 end_section
 
-section -1 engine_v8&!turbo&exhaust&manifold
+section -1 engine_v8&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v8_off
 end_section
@@ -55326,11 +55333,6 @@ end_section
 
 section -1 engine_v8&!turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/v8_dual
-end_section
-
-section -1 engine_v8&!turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/v8_dual
 end_section
 
@@ -55342,11 +55344,6 @@ end_section
 section -1 engine_v8&!turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/v8_stack
-end_section
-
-section -1 engine_v8&!turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/v8_stack
 end_section
 
 section -1 engine_v8&!turbo&intake_v8_s
@@ -55424,12 +55421,12 @@ en_T, rigit/d4_turn
 en_T, rigit/d4_clatter
 end_section
 
-section -1 engine_d4&!turbo&exhaust&manifold
+section -1 engine_d4&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d4_on
 end_section
 
-section -1 engine_d4&!turbo&exhaust&manifold
+section -1 engine_d4&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d4_off
 end_section
@@ -55466,11 +55463,6 @@ end_section
 
 section -1 engine_d4&!turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/d4_dual
-end_section
-
-section -1 engine_d4&!turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/d4_dual
 end_section
 
@@ -55482,11 +55474,6 @@ end_section
 section -1 engine_d4&!turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/d4_stack
-end_section
-
-section -1 engine_d4&!turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/d4_stack
 end_section
 
 section -1 engine_d4&!turbo&intake_d4_s
@@ -55564,12 +55551,12 @@ en_T, rigit/d4t_turn
 en_T, rigit/d4_clatter
 end_section
 
-section -1 engine_d4&turbo&exhaust&manifold
+section -1 engine_d4&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d4t_on
 end_section
 
-section -1 engine_d4&turbo&exhaust&manifold
+section -1 engine_d4&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d4t_off
 end_section
@@ -55606,11 +55593,6 @@ end_section
 
 section -1 engine_d4&turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/d4t_dual
-end_section
-
-section -1 engine_d4&turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/d4t_dual
 end_section
 
@@ -55622,11 +55604,6 @@ end_section
 section -1 engine_d4&turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/d4t_stack
-end_section
-
-section -1 engine_d4&turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/d4t_stack
 end_section
 
 section -1 engine_d4&turbo&intake_d4_s
@@ -55711,12 +55688,12 @@ en_T, rigit/d6_turn
 en_T, rigit/d6_clatter
 end_section
 
-section -1 engine_d6&!turbo&exhaust&manifold
+section -1 engine_d6&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d6_on
 end_section
 
-section -1 engine_d6&!turbo&exhaust&manifold
+section -1 engine_d6&!turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d6_off
 end_section
@@ -55753,11 +55730,6 @@ end_section
 
 section -1 engine_d6&!turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/d6_dual
-end_section
-
-section -1 engine_d6&!turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/d6_dual
 end_section
 
@@ -55769,11 +55741,6 @@ end_section
 section -1 engine_d6&!turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/d6_stack
-end_section
-
-section -1 engine_d6&!turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/d6_stack
 end_section
 
 section -1 engine_d6&!turbo&intake_d6_s
@@ -55851,12 +55818,12 @@ en_T, rigit/d6t_turn
 en_T, rigit/d6_clatter
 end_section
 
-section -1 engine_d6&turbo&exhaust&manifold
+section -1 engine_d6&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d6t_on
 end_section
 
-section -1 engine_d6&turbo&exhaust&manifold
+section -1 engine_d6&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/d6t_off
 end_section
@@ -55893,11 +55860,6 @@ end_section
 
 section -1 engine_d6&turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/d6t_dual
-end_section
-
-section -1 engine_d6&turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/d6t_dual
 end_section
 
@@ -55909,11 +55871,6 @@ end_section
 section -1 engine_d6&turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/d6t_stack
-end_section
-
-section -1 engine_d6&turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/d6t_stack
 end_section
 
 section -1 engine_d6&turbo&intake_d6_s
@@ -55998,12 +55955,12 @@ en_T, rigit/i4_turn
 en_T, rigit/i4_mech
 end_section
 
-section -1 engine_i4&turbo&exhaust&manifold
+section -1 engine_i4&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/i4_on
 end_section
 
-section -1 engine_i4&turbo&exhaust&manifold
+section -1 engine_i4&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/i4_off
 end_section
@@ -56040,11 +55997,6 @@ end_section
 
 section -1 engine_i4&turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/i4_dual
-end_section
-
-section -1 engine_i4&turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/i4_dual
 end_section
 
@@ -56056,11 +56008,6 @@ end_section
 section -1 engine_i4&turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/i4_stack
-end_section
-
-section -1 engine_i4&turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/i4_stack
 end_section
 
 section -1 engine_i4&turbo&intake_i4_s
@@ -56145,12 +56092,12 @@ en_T, rigit/v6_turn
 en_T, rigit/v6_mech
 end_section
 
-section -1 engine_v6s&turbo&exhaust&manifold
+section -1 engine_v6s&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_on
 end_section
 
-section -1 engine_v6s&turbo&exhaust&manifold
+section -1 engine_v6s&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_off
 end_section
@@ -56187,11 +56134,6 @@ end_section
 
 section -1 engine_v6s&turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/v6_dual
-end_section
-
-section -1 engine_v6s&turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/v6_dual
 end_section
 
@@ -56205,11 +56147,6 @@ soundsources
 ex_T, rigit/v6_stack
 end_section
 
-section -1 engine_v6s&turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/v6_stack
-end_section
-
 section -1 engine_v6s&turbo&intake_v6_s
 soundsources
 en_T, rigit/v6_in2
@@ -56217,7 +56154,7 @@ end_section
 
 section -1 engine_v6s&turbo&manifold
 engturbo
-3, 0.9, 1, 0.33, 2200
+3, 0.62, 1, 0.33, 1800
 soundsources
 en_T, rigit/d4t_whistle
 end_section
@@ -56292,12 +56229,12 @@ en_T, rigit/v6_turn
 en_T, rigit/v6_mech
 end_section
 
-section -1 engine_v6&turbo&exhaust&manifold
+section -1 engine_v6&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_on
 end_section
 
-section -1 engine_v6&turbo&exhaust&manifold
+section -1 engine_v6&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v6_off
 end_section
@@ -56334,11 +56271,6 @@ end_section
 
 section -1 engine_v6&turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/v6_dual
-end_section
-
-section -1 engine_v6&turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/v6_dual
 end_section
 
@@ -56352,11 +56284,6 @@ soundsources
 ex_T, rigit/v6_stack
 end_section
 
-section -1 engine_v6&turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/v6_stack
-end_section
-
 section -1 engine_v6&turbo&intake_v6_s
 soundsources
 en_T, rigit/v6_in2
@@ -56364,7 +56291,7 @@ end_section
 
 section -1 engine_v6&turbo&manifold
 engturbo
-3, 0.95, 1, 0.32, 2050
+3, 0.65, 1, 0.32, 1700
 soundsources
 en_T, rigit/d4t_whistle
 end_section
@@ -56439,12 +56366,12 @@ en_T, rigit/v8_turn
 en_T, rigit/v8_mech
 end_section
 
-section -1 engine_v8&turbo&exhaust&manifold
+section -1 engine_v8&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v8_on
 end_section
 
-section -1 engine_v8&turbo&exhaust&manifold
+section -1 engine_v8&turbo&exhaust&!exhaust_s&!exhaust_d&!exhaust_x&!exhaust_k&manifold
 soundsources
 ex_T, rigit/v8_off
 end_section
@@ -56481,11 +56408,6 @@ end_section
 
 section -1 engine_v8&turbo&exhaust_d&manifold
 soundsources
-ex_U, rigit/v8_dual
-end_section
-
-section -1 engine_v8&turbo&exhaust_d&manifold
-soundsources
 ex_T, rigit/v8_dual
 end_section
 
@@ -56497,11 +56419,6 @@ end_section
 section -1 engine_v8&turbo&exhaust_k&manifold
 soundsources
 ex_T, rigit/v8_stack
-end_section
-
-section -1 engine_v8&turbo&exhaust_k&manifold
-soundsources
-ex_U, rigit/v8_stack
 end_section
 
 section -1 engine_v8&turbo&intake_v8_s

@@ -29,6 +29,9 @@ void rigit_vs(float4 p : POSITION, float3 n : NORMAL
 #ifdef GRASS
     , uniform float4 reach
 #endif
+#ifdef BELT
+    , uniform float4x4 texMat
+#endif
     , uniform float4x4 wvp, uniform float4x4 world, uniform float4 fog, uniform float3 eye
     , uniform float4 lp0, uniform float3 lc0, uniform float4 la0, uniform float4 ld0, uniform float4 ls0
     , uniform float4 lp1, uniform float3 lc1, uniform float4 la1, uniform float4 ld1, uniform float4 ls1
@@ -50,7 +53,11 @@ void rigit_vs(float4 p : POSITION, float3 n : NORMAL
 #endif
     oP = mul(wvp, p);
 #ifdef TEX
+#ifdef BELT
+    oUv.xy = mul(texMat, float4(uv, 0.0, 1.0)).xy;      // its picture moves, see GfxActor::UpdateProps
+#else
     oUv.xy = uv;
+#endif
 #else
     oUv.xy = float2(0, 0);
 #endif

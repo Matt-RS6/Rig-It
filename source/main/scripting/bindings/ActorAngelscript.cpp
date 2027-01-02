@@ -343,6 +343,7 @@ void RoR::RegisterActor(asIScriptEngine *engine)
     result = engine->RegisterObjectMethod("BeamClass", "bool isBikeHeld()", asMETHOD(Actor,isBikeHeld), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setBikeHands(vector3)", asMETHOD(Actor,setBikeHands), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setBikeSit(vector3, vector3, float, float)", asMETHOD(Actor,setBikeSit), asCALL_THISCALL); ROR_ASSERT(result>=0);
+    result = engine->RegisterObjectMethod("BeamClass", "void setBelt(bool)", asMETHOD(Actor,setBelt), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setSway(float, float)", asMETHOD(Actor,setSway), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "void setCalm(float, float)", asMETHOD(Actor,setCalm), asCALL_THISCALL); ROR_ASSERT(result>=0);
     result = engine->RegisterObjectMethod("BeamClass", "bool isPropGone(int)", asMETHOD(Actor,isPropGone), asCALL_THISCALL); ROR_ASSERT(result>=0);

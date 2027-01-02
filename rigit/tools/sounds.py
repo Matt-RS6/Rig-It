@@ -501,6 +501,15 @@ def horns():
         at_ += m
     save('rigit_horn_cucaracha', filt(np.tanh(a*.8), bp(260, 6500, 1)), rms=.17)
 
+def belts():
+    """An old serpentine belt slipping on its pulleys: a narrow shriek that catches and lets go. And the end of it"""
+    r = seed('belt'); N = int(1.5*SR); t = np.arange(N)/SR; lap = 8/1.5                       # whole laps in the loop, so it closes
+    f = 1380+60*np.sin(2*np.pi*lap*t)+25*np.sin(2*np.pi*2*lap*t+1); w = 2*np.pi*np.cumsum(f)/SR; w *= 2*np.pi*round(w[-1]/(2*np.pi))/w[-1]
+    g = .55+.45*np.sin(2*np.pi*lap*t-.6)**2; rough = filt(r.normal(0, 1, N), bp(900, 3600, 1)); rough /= np.std(rough)
+    s = (np.sin(w)+.42*np.sin(2*w+.4)+.22*np.sin(3*w+1))*(1+.25*filt(r.normal(0, 1, N), lp(60, 1))/.05*.02)*g+.13*rough*g; save('rigit_belt', s, rms=.10)
+    r = seed('snap'); a = np.zeros(int(.9*SR)); at(a, click(r, 1., .22, ((210, .02, 1), (640, .012, .8), (1500, .006, .6)), .9, (500, 7000), .012), 0)
+    for i, g in enumerate((.6, .45, .5, .3, .22, .12)): at(a, click(r, g, .12, ((160+30*i, .016, 1), (520, .01, .6)), .7, (300, 4200), .009), .07+.065*i+.01*i*i)
+    save('rigit_belt_snap', a, .8)
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); g = globals()
-    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'kumo_engines', 'wipers', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes', 'horns', 'moped'): g[f]()
+    for f in sys.argv[1:] or ('fun', 'city', 'engines', 'kumo_engines', 'wipers', 'steps', 'items', 'tools', 'lift', 'truck', 'panels', 'misc', 'gear', 'nature', 'hallway', 'phone', 'animals', 'pastimes', 'horns', 'moped', 'belts'): g[f]()

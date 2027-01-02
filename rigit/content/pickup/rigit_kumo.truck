@@ -38,23 +38,24 @@ managedmaterials
 set_managedmaterials_options 1
 pickup_palette flexmesh_standard pickup_palette.png - -
 pickup_kpal flexmesh_standard pickup_kpal.png - -
+pickup_belt flexmesh_standard pickup_belt.png - -
 pickup_glass flexmesh_transparent pickup_glass.png - -
 pickup_klens flexmesh_transparent pickup_klens.png - -
 pickup_tire mesh_standard pickup_tire.png -
 
-section -1 Kumo_sedan=f4+kumo+cab+cab.cab_kumo_sedan+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+seat_rear+seat_rear.k_rear_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+panel_RL+panel_RL.k_panel_cloth+panel_RR+panel_RR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_sedan+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_224p+head+head.head_224p+intake+intake.intake_224p+manifold+manifold.manifold_224p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_224p+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_sedan=f4+kumo+cab+cab.cab_kumo_sedan+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+seat_rear+seat_rear.k_rear_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+panel_RL+panel_RL.k_panel_cloth+panel_RR+panel_RR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_sedan+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_224p+head+head.head_224p+intake+intake.intake_224p+manifold+manifold.manifold_224p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_224p+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
-section -1 Kumo_sedan_V6=f4+kumo+cab+cab.cab_kumo_sedan+seat+seat.k_seat_leather+seat_pass+seat_pass.k_seat_leather+seat_rear+seat_rear.k_rear_leather+dash+dash.k_dash_leather+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_leather+console+console.k_console_leather+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_leather+panel_FR+panel_FR.k_panel_leather+panel_RL+panel_RL.k_panel_leather+panel_RR+panel_RR.k_panel_leather+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_sedan+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_256p+head+head.head_256p+intake+intake.intake_256p+manifold+manifold.manifold_256p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_ka+wheel_FL+wheel_FL.wheel_ka+wheel_RR+wheel_RR.wheel_ka+wheel_RL+wheel_RL.wheel_ka+cams+cams.cams_256p+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_sedan_V6=f4+kumo+cab+cab.cab_kumo_sedan+seat+seat.k_seat_leather+seat_pass+seat_pass.k_seat_leather+seat_rear+seat_rear.k_rear_leather+dash+dash.k_dash_leather+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_leather+console+console.k_console_leather+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_leather+panel_FR+panel_FR.k_panel_leather+panel_RL+panel_RL.k_panel_leather+panel_RR+panel_RR.k_panel_leather+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_sedan+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_256p+head+head.head_256p+intake+intake.intake_256p+manifold+manifold.manifold_256p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_ka+wheel_FL+wheel_FL.wheel_ka+wheel_RR+wheel_RR.wheel_ka+wheel_RL+wheel_RL.wheel_ka+cams+cams.cams_256p+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
-section -1 Kumo_coupe=f4+kumo+cab+cab.cab_kumo_coupe+seat+seat.k_seat_leather+seat_pass+seat_pass.k_seat_leather+seat_rear+seat_rear.k_rear_leather+dash+dash.k_dash_leather+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_leather+console+console.k_console_leather+door_FL+door_FL.k_door_FL_c+door_FR+door_FR.k_door_FR_c+panel_FL+panel_FL.k_panel_leather+panel_FR+panel_FR.k_panel_leather+panel_RL+panel_RL.k_panel_leather+panel_RR+panel_RR.k_panel_leather+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_coupe+bumper_front+bumper_front.k_bumper_front_s+bumper_rear+bumper_rear.k_bumper_rear_s+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_306p+head+head.head_306p+intake+intake.intake_306p+manifold+manifold.manifold_306p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_m5+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_ka+wheel_FL+wheel_FL.wheel_ka+wheel_RR+wheel_RR.wheel_ka+wheel_RL+wheel_RL.wheel_ka+cams+cams.cams_306p+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_coupe=f4+kumo+cab+cab.cab_kumo_coupe+seat+seat.k_seat_leather+seat_pass+seat_pass.k_seat_leather+seat_rear+seat_rear.k_rear_leather+dash+dash.k_dash_leather+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_leather+console+console.k_console_leather+door_FL+door_FL.k_door_FL_c+door_FR+door_FR.k_door_FR_c+panel_FL+panel_FL.k_panel_leather+panel_FR+panel_FR.k_panel_leather+panel_RL+panel_RL.k_panel_leather+panel_RR+panel_RR.k_panel_leather+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_coupe+bumper_front+bumper_front.k_bumper_front_s+bumper_rear+bumper_rear.k_bumper_rear_s+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_306p+head+head.head_306p+intake+intake.intake_306p+manifold+manifold.manifold_306p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_m5+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_ka+wheel_FL+wheel_FL.wheel_ka+wheel_RR+wheel_RR.wheel_ka+wheel_RL+wheel_RL.wheel_ka+cams+cams.cams_306p+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
-section -1 Kumo_wagon=f4+kumo+cab+cab.cab_kumo_wagon+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+seat_rear+seat_rear.k_rear_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+panel_RL+panel_RL.k_panel_cloth+panel_RR+panel_RR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_wagon+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_256p+head+head.head_256p+intake+intake.intake_256p+manifold+manifold.manifold_256p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_256p+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_wagon=f4+kumo+cab+cab.cab_kumo_wagon+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+seat_rear+seat_rear.k_rear_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+panel_RL+panel_RL.k_panel_cloth+panel_RR+panel_RR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_wagon+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_256p+head+head.head_256p+intake+intake.intake_256p+manifold+manifold.manifold_256p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_256p+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
-section -1 Kumo_ute=f4+kumo+cab+cab.cab_kumo_ute+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL_u+door_FR+door_FR.k_door_FR_u+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_ute+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_224p+head+head.head_224p+intake+intake.intake_224p+manifold+manifold.manifold_224p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_m5+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_224p+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_ute=f4+kumo+cab+cab.cab_kumo_ute+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL_u+door_FR+door_FR.k_door_FR_u+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_ute+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_224p+head+head.head_224p+intake+intake.intake_224p+manifold+manifold.manifold_224p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_m5+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_224p+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
-section -1 Kumo_sedan_with_bench=f4+kumo+cab+cab.cab_kumo_sedan+seat+seat.k_bench+seat_pass+seat_pass.k_bench+seat_rear+seat_rear.k_rear_bench+dash+dash.k_dash_bench+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_bench+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_bench+panel_FR+panel_FR.k_panel_bench+panel_RL+panel_RL.k_panel_bench+panel_RR+panel_RR.k_panel_bench+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_sedan+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_224p+head+head.head_224p+intake+intake.intake_224p+manifold+manifold.manifold_224p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_224p+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_sedan_with_bench=f4+kumo+cab+cab.cab_kumo_sedan+seat+seat.k_bench+seat_pass+seat_pass.k_bench+seat_rear+seat_rear.k_rear_bench+dash+dash.k_dash_bench+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_bench+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_bench+panel_FR+panel_FR.k_panel_bench+panel_RL+panel_RL.k_panel_bench+panel_RR+panel_RR.k_panel_bench+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_sedan+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_224p+head+head.head_224p+intake+intake.intake_224p+manifold+manifold.manifold_224p+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_a4+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_224p+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+ecu+ecu.ecu+fuel_pump+fuel_pump.fuel_pump+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
-section -1 Kumo_diesel_wagon=f4+kumo+cab+cab.cab_kumo_wagon+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+seat_rear+seat_rear.k_rear_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+panel_RL+panel_RL.k_panel_cloth+panel_RR+panel_RR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_wagon+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_214d+head+head.head_214d+intake+intake.intake_214d+manifold+manifold.manifold_214d+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_m5+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_214d+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+inj_pump+inj_pump.inj_pump_214d+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
+section -1 Kumo_diesel_wagon=f4+kumo+cab+cab.cab_kumo_wagon+seat+seat.k_seat_cloth+seat_pass+seat_pass.k_seat_cloth+seat_rear+seat_rear.k_rear_cloth+dash+dash.k_dash_cloth+steering_column+steering_column.k_column+steering_wheel+steering_wheel.k_swheel_cloth+console+console.k_console_cloth+door_FL+door_FL.k_door_FL+door_FR+door_FR.k_door_FR+door_RL+door_RL.k_door_RL+door_RR+door_RR.k_door_RR+panel_FL+panel_FL.k_panel_cloth+panel_FR+panel_FR.k_panel_cloth+panel_RL+panel_RL.k_panel_cloth+panel_RR+panel_RR.k_panel_cloth+mirror_L+mirror_L.k_mirror_L+mirror_R+mirror_R.k_mirror_R+hood+hood.k_hood+trunk+trunk.k_trunk_wagon+bumper_front+bumper_front.k_bumper_front+bumper_rear+bumper_rear.k_bumper_rear+nose+nose.k_nose+fender_L+fender_L.k_fender_L+fender_R+fender_R.k_fender_R+engine+engine.engine_214d+head+head.head_214d+intake+intake.intake_214d+manifold+manifold.manifold_214d+starter+starter.k_starter+radiator+radiator.k_radiator+battery+battery.battery+exhaust+exhaust.k_exhaust+fuel_tank+fuel_tank.k_tank+trans+trans.k_m5+rack+rack.k_rack+cv_L+cv_L.k_cv+hub_L+hub_L.k_hub+coil_L+coil_L.k_strut+rhub_L+rhub_L.k_rhub+rstrut_L+rstrut_L.k_rstrut+cv_R+cv_R.k_cv+hub_R+hub_R.k_hub+coil_R+coil_R.k_strut+rhub_R+rhub_R.k_rhub+rstrut_R+rstrut_R.k_rstrut+brake_FR+brake_FR.k_brake_front+brake_FL+brake_FL.k_brake_front+brake_RR+brake_RR.k_brake_rear+brake_RL+brake_RL.k_brake_rear+wheel_FR+wheel_FR.wheel_k+wheel_FL+wheel_FL.wheel_k+wheel_RR+wheel_RR.wheel_k+wheel_RL+wheel_RL.wheel_k+cams+cams.cams_214d+serp_belt+serp_belt.serp_belt+oil_filter+oil_filter.oil_filter+air_filter+air_filter.air_filter+inj_pump+inj_pump.inj_pump_214d+wipers+wipers.wipers+subframe+subframe.k_subframe+sway_F+sway_F.k_sway_f+sway_R+sway_R.k_sway_r
 end_section
 
 section -1 kumo
@@ -1831,6 +1832,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_man
 forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
 end_section
 
+section -1 serp_belt&engine.engine_224p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_belt_224p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 oil_filter&engine.engine_224p
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_oilfilter_4.mesh
@@ -1949,6 +1956,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_man
 forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
 end_section
 
+section -1 serp_belt&engine.engine_256p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_belt_256p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 engine.engine_306p
 nodes2
 en_FL, -0.150, 0.400, -0.030, lc, 31.6
@@ -2061,6 +2074,12 @@ fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_man
 forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
 end_section
 
+section -1 serp_belt&engine.engine_306p
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_belt_306p.mesh
+forset names en_FL en_FR en_RL en_RR en_T
+end_section
+
 section -1 oil_filter&engine&!engine.engine_224p&!engine.engine_214d
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_oilfilter_6.mesh
@@ -2171,6 +2190,12 @@ section -1 manifold.manifold_214dt_s&engine
 flexbodies
 fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_manifold_214dt_s.mesh
 forset names en_FL en_FR en_RL en_RR en_T fr_A0Ru fr_A0Rd fr_A0Lu fr_A0Ld fr_A1Ru fr_A1Rd fr_A1Lu fr_A1Ld fr_A2Ru fr_A2Rd fr_A2Lu fr_A2Ld fr_LFR fr_LFL fr_LRR fr_LRL fr_RKR fr_RKL
+end_section
+
+section -1 serp_belt&engine.engine_214d
+flexbodies
+fr_A3Rd, fr_A4Rd, fr_A3Ld, -1.636364, 0.500000, -0.305000, 0, 0, 0, pickup_k_belt_214d.mesh
+forset names en_FL en_FR en_RL en_RR en_T
 end_section
 
 section -1 oil_filter&engine.engine_214d
@@ -2758,6 +2783,30 @@ ex_D, fr_B2Rd, i
 ex_D, fr_B2Ld, i
 exhausts
 ex_T, ex_D, 1, default
+end_section
+
+section -1 exhaust.k_exhaust_d
+nodes2
+ex_U, 3.780, 0.262, 0.460, l, 3.0
+ex_V, 3.400, 0.300, 0.440, l, 3.0
+beams
+set_beam_defaults 700000, 280, 70000, 1000000, 0.02
+ex_U, ex_V, i
+set_beam_defaults 500000, 150, 35000, 600000, 0.02
+ex_U, fr_B3Lu, i
+ex_U, fr_B3Ld, i
+ex_U, fr_B3Rd, i
+ex_U, fr_B2Lu, i
+ex_U, fr_B2Ld, i
+ex_U, fr_B2Rd, i
+ex_V, fr_B3Lu, i
+ex_V, fr_B3Ld, i
+ex_V, fr_B3Rd, i
+ex_V, fr_B2Lu, i
+ex_V, fr_B2Ld, i
+ex_V, fr_B2Rd, i
+exhausts
+ex_U, ex_V, 1, default
 end_section
 
 section -1 exhaust.k_exhaust&!cab.cab_kumo_coupe
@@ -6193,110 +6242,110 @@ end_section
 
 section -1 engine.engine_224p
 props
-en_FR, en_RR, en_FL, 0.5179, -0.2541, -0.0650, 0, 0, 0, pickup_k_spin_p070.mesh
+en_FR, en_RR, en_FL, 0.5179, -0.2757, -0.0650, 0, 0, 0, pickup_k_spin_p070.mesh
 add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
 end_section
 
 section -1 engine.engine_224p
 props
-en_FR, en_RR, en_FL, 0.9821, -0.2541, 0.0500, 0, 0, 0, pickup_k_spin_p050.mesh
-add_animation 504.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.9821, -0.2757, 0.0500, 0, 0, 0, pickup_k_spin_p050.mesh
+add_animation 504.0, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_224p
 props
-en_FR, en_RR, en_FL, 0.0000, -0.2541, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
-add_animation 741.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.0000, -0.2757, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 741.2, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_224p
 props
-en_FR, en_RR, en_FL, 0.0536, -0.2541, -0.0400, 0, 0, 0, pickup_k_spin_p055.mesh
-add_animation 458.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.0536, -0.2757, -0.0400, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 458.2, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_214d
 props
-en_FR, en_RR, en_FL, 0.5179, -0.2541, -0.0650, 0, 0, 0, pickup_k_spin_p070.mesh
+en_FR, en_RR, en_FL, 0.5179, -0.2757, -0.0650, 0, 0, 0, pickup_k_spin_p070.mesh
 add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
 end_section
 
 section -1 engine.engine_214d
 props
-en_FR, en_RR, en_FL, 0.9821, -0.2541, 0.0500, 0, 0, 0, pickup_k_spin_p050.mesh
-add_animation 504.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.9821, -0.2757, 0.0500, 0, 0, 0, pickup_k_spin_p050.mesh
+add_animation 504.0, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_214d
 props
-en_FR, en_RR, en_FL, 0.0000, -0.2541, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
-add_animation 741.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.0000, -0.2757, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 741.2, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_214d
 props
-en_FR, en_RR, en_FL, 0.0536, -0.2541, -0.0400, 0, 0, 0, pickup_k_spin_p055.mesh
-add_animation 458.2, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.0536, -0.2757, -0.0400, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 458.2, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_256p
 props
-en_FR, en_RR, en_FL, 0.5357, -0.1946, -0.0650, 0, 0, 0, pickup_k_spin_p072.mesh
+en_FR, en_RR, en_FL, 0.5357, -0.2162, -0.0650, 0, 0, 0, pickup_k_spin_p072.mesh
 add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
 end_section
 
 section -1 engine.engine_256p
 props
-en_FR, en_RR, en_FL, 1.0179, -0.1946, 0.0000, 0, 0, 0, pickup_k_spin_p048.mesh
-add_animation 540.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 1.0179, -0.2162, 0.0000, 0, 0, 0, pickup_k_spin_p048.mesh
+add_animation 540.0, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_256p
 props
-en_FR, en_RR, en_FL, -0.1250, -0.1946, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
-add_animation 762.4, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, -0.1250, -0.2162, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 762.4, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_256p
 props
-en_FR, en_RR, en_FL, -0.0536, -0.1946, -0.0500, 0, 0, 0, pickup_k_spin_p055.mesh
-add_animation 471.3, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, -0.0536, -0.2162, -0.0500, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 471.3, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_256p
 props
-en_FR, en_RR, en_FL, 0.5357, -0.1946, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
-add_animation 648.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.5357, -0.2162, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
+add_animation 648.0, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_306p
 props
-en_FR, en_RR, en_FL, 0.5357, -0.1946, -0.0650, 0, 0, 0, pickup_k_spin_p072.mesh
+en_FR, en_RR, en_FL, 0.5357, -0.2162, -0.0650, 0, 0, 0, pickup_k_spin_p072.mesh
 add_animation 360.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
 end_section
 
 section -1 engine.engine_306p
 props
-en_FR, en_RR, en_FL, 1.0179, -0.1946, 0.0000, 0, 0, 0, pickup_k_spin_p048.mesh
-add_animation 540.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 1.0179, -0.2162, 0.0000, 0, 0, 0, pickup_k_spin_p048.mesh
+add_animation 540.0, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_306p
 props
-en_FR, en_RR, en_FL, -0.1250, -0.1946, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
-add_animation 762.4, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, -0.1250, -0.2162, 0.1200, 0, 0, 0, pickup_k_spin_p034.mesh
+add_animation 762.4, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_306p
 props
-en_FR, en_RR, en_FL, -0.0536, -0.1946, -0.0500, 0, 0, 0, pickup_k_spin_p055.mesh
-add_animation 471.3, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, -0.0536, -0.2162, -0.0500, 0, 0, 0, pickup_k_spin_p055.mesh
+add_animation 471.3, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_306p
 props
-en_FR, en_RR, en_FL, 0.5357, -0.1946, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
-add_animation 648.0, 0, 0, source: dashboard, link: engine_crank, mode: z-rotation
+en_FR, en_RR, en_FL, 0.5357, -0.2162, 0.1750, 0, 0, 0, pickup_k_spin_p040.mesh
+add_animation 648.0, 0, 0, source: dashboard, link: engine_belt, mode: z-rotation
 end_section
 
 section -1 engine.engine_214d&turbo&!trans.k_m5&!trans.k_m6
@@ -6363,20 +6412,15 @@ end_section
 
 section -1 engine.engine_214d&turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k214t_side
+ex_T, rigit/k214t_open
 end_section
 
-section -1 engine.engine_214d&turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k214t_sport
-end_section
-
-section -1 engine.engine_214d&turbo&exhaust&manifold
+section -1 engine.engine_214d&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k214t_on
 end_section
 
-section -1 engine.engine_214d&turbo&exhaust&manifold
+section -1 engine.engine_214d&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k214t_off
 end_section
@@ -6478,20 +6522,15 @@ end_section
 
 section -1 engine.engine_224p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k224_side
+ex_T, rigit/k224_open
 end_section
 
-section -1 engine.engine_224p&turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k224_sport
-end_section
-
-section -1 engine.engine_224p&turbo&exhaust&manifold
+section -1 engine.engine_224p&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k224_on
 end_section
 
-section -1 engine.engine_224p&turbo&exhaust&manifold
+section -1 engine.engine_224p&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k224_off
 end_section
@@ -6566,7 +6605,7 @@ end_section
 
 section -1 engine.engine_256p&turbo&manifold
 engturbo
-3, 0.85, 1, 0.34, 2450
+3, 0.58, 1, 0.34, 1950
 soundsources
 en_T, rigit/kt_whistle
 en_T, rigit/blowoff
@@ -6594,20 +6633,15 @@ end_section
 
 section -1 engine.engine_256p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k256_side
+ex_T, rigit/k256_open
 end_section
 
-section -1 engine.engine_256p&turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k256_sport
-end_section
-
-section -1 engine.engine_256p&turbo&exhaust&manifold
+section -1 engine.engine_256p&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k256_on
 end_section
 
-section -1 engine.engine_256p&turbo&exhaust&manifold
+section -1 engine.engine_256p&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k256_off
 end_section
@@ -6681,7 +6715,7 @@ end_section
 
 section -1 engine.engine_306p&turbo&manifold
 engturbo
-3, 0.9, 1, 0.33, 2350
+3, 0.62, 1, 0.33, 1850
 soundsources
 en_T, rigit/kt_whistle
 en_T, rigit/blowoff
@@ -6709,20 +6743,15 @@ end_section
 
 section -1 engine.engine_306p&turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k306_side
+ex_T, rigit/k306_open
 end_section
 
-section -1 engine.engine_306p&turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k306_sport
-end_section
-
-section -1 engine.engine_306p&turbo&exhaust&manifold
+section -1 engine.engine_306p&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k306_on
 end_section
 
-section -1 engine.engine_306p&turbo&exhaust&manifold
+section -1 engine.engine_306p&turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k306_off
 end_section
@@ -6809,20 +6838,15 @@ end_section
 
 section -1 engine.engine_214d&!turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k214_side
+ex_T, rigit/k214_open
 end_section
 
-section -1 engine.engine_214d&!turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k214_sport
-end_section
-
-section -1 engine.engine_214d&!turbo&exhaust&manifold
+section -1 engine.engine_214d&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k214_on
 end_section
 
-section -1 engine.engine_214d&!turbo&exhaust&manifold
+section -1 engine.engine_214d&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k214_off
 end_section
@@ -6916,20 +6940,15 @@ end_section
 
 section -1 engine.engine_224p&!turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k224_side
+ex_T, rigit/k224_open
 end_section
 
-section -1 engine.engine_224p&!turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k224_sport
-end_section
-
-section -1 engine.engine_224p&!turbo&exhaust&manifold
+section -1 engine.engine_224p&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k224_on
 end_section
 
-section -1 engine.engine_224p&!turbo&exhaust&manifold
+section -1 engine.engine_224p&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k224_off
 end_section
@@ -7024,20 +7043,15 @@ end_section
 
 section -1 engine.engine_256p&!turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k256_side
+ex_T, rigit/k256_open
 end_section
 
-section -1 engine.engine_256p&!turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k256_sport
-end_section
-
-section -1 engine.engine_256p&!turbo&exhaust&manifold
+section -1 engine.engine_256p&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k256_on
 end_section
 
-section -1 engine.engine_256p&!turbo&exhaust&manifold
+section -1 engine.engine_256p&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k256_off
 end_section
@@ -7131,20 +7145,15 @@ end_section
 
 section -1 engine.engine_306p&!turbo&exhaust.k_exhaust_x&manifold
 soundsources
-ex_T, rigit/k306_side
+ex_T, rigit/k306_open
 end_section
 
-section -1 engine.engine_306p&!turbo&exhaust.k_exhaust_x&manifold
-soundsources
-ex_T, rigit/k306_sport
-end_section
-
-section -1 engine.engine_306p&!turbo&exhaust&manifold
+section -1 engine.engine_306p&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k306_on
 end_section
 
-section -1 engine.engine_306p&!turbo&exhaust&manifold
+section -1 engine.engine_306p&!turbo&exhaust.k_exhaust&manifold
 soundsources
 ex_T, rigit/k306_off
 end_section

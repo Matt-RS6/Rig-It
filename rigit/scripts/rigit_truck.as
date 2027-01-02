@@ -193,7 +193,7 @@ void applyRig(Rig@ r, BeamClass@ t)
 {
     for (int i = 0; i < 4; i++) applyWheel(r, t, i);
     applySprings(r, t); paintRig(r, t); lvDress(r, t); pourIn(r, t); applyPanels(r, t);
-    dressDrop(r, t); lockDoors(r, t); blockStart(r, t); applyTune(r, t); t.setOdometer(r.odo / 1.609344);
+    dressDrop(r, t); dressBelt(r, t); lockDoors(r, t); blockStart(r, t); applyTune(r, t); t.setOdometer(r.odo / 1.609344);
 }
 void blockStart(Rig@ r, BeamClass@ t) { t.setStartBlocked((@r != @rig && r.id == wreckId && !repoReady()) || startProblem(r) != ""); }
 void applyWheel(Rig@ r, BeamClass@ t, int i)

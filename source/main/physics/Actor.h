@@ -336,8 +336,11 @@ public:
     void              rigitLookAtLean();                  //!< once a frame: what it stands on
     void              rigitSwayForces();                  //!< every step
     /// Rig It: the bars that tie left and right together, front and back. N per metre one side is further down than the other, 0 = none. For whatever has the Kumo's struts
+    void              setBelt(bool on) { m_belt = on; }    //!< Rig It: the serpentine belt is on. Without it no water pump, no alternator, no power steering (the water pump is the script's: see healthOf())
+    bool              hasBelt() const { return m_belt; }
     void              setSway(float front, float rear) { m_bars[0].k = front; m_bars[1].k = rear; }
     struct RigItBar { float k = 0.f; int hub[2] = {-1, -1}, body[2] = {-1, -1}; bool on = false; } m_bars[2];
+    bool              m_belt = true;                    //!< Rig It: see setBelt()
     void              rigitBushings();                    //!< every step: what the rubber in the joints swallows
     void              rigitBars();                        //!< once a frame: where they are bolted on
     /// Rig It: two wheels. Keeps it upright, leans it into turns and turns the bars. See RigItBike.cpp

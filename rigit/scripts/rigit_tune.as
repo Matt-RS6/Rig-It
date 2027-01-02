@@ -3,8 +3,8 @@
 //
 // Rig.adj holds the settings: 0 redline (rpm more), 1 two-step (rpm, 0 = off), 2 and 3 height front and back (inches), 4 and 5 camber front and back (degrees)
 
-int S_CAMS = -1, S_OILF = -1, S_AIRF = -1, S_INJ = -1, S_ECU = -1, S_PUMP = -1, S_TRANSFER = -1;
-void initSmall() { S_CAMS = slotOf("cams"); S_OILF = slotOf("oil_filter"); S_AIRF = slotOf("air_filter"); S_INJ = slotOf("inj_pump"); S_ECU = slotOf("ecu"); S_PUMP = slotOf("fuel_pump"); S_TRANSFER = slotOf("transfer"); }
+int S_CAMS = -1, S_OILF = -1, S_AIRF = -1, S_INJ = -1, S_ECU = -1, S_PUMP = -1, S_TRANSFER = -1, S_BELT = -1;
+void initSmall() { S_CAMS = slotOf("cams"); S_OILF = slotOf("oil_filter"); S_AIRF = slotOf("air_filter"); S_INJ = slotOf("inj_pump"); S_ECU = slotOf("ecu"); S_PUMP = slotOf("fuel_pump"); S_TRANSFER = slotOf("transfer"); S_BELT = slotOf("serp_belt"); }
 /// intake_v8f and intake_v8c: injection and supercharger kits, named after the plain part like the turbos
 bool kitLetter(string k, string l) { if (k.findFirst("intake_") != 0) return false; string f = motorOf(plainPart(k)); return f.length() > 2 && f.substr(f.length() - 1) == l; }
 bool isBlower(string k) { return kitLetter(k, "c"); }
@@ -21,9 +21,22 @@ void fillSmall(Rig@ r)
 {
     if (r.has(S_ENGINE))
     {
-        string e = r.kind[S_ENGINE]; float c = r.cond[S_ENGINE]; if (!r.has(S_CAMS) && r.has(S_HEAD)) r.set(S_CAMS, motorPart(e, S_CAMS), c); if (!r.has(S_OILF)) r.set(S_OILF, "oil_filter", 0.4f + 0.6f * r.oilLife); if (!r.has(S_AIRF) && r.has(S_INTAKE)) r.set(S_AIRF, "air_filter", 0.8f); if (isDiesel(e) && !r.has(S_INJ)) r.set(S_INJ, motorPart(e, S_INJ), c);
+        fillBelt(r); string e = r.kind[S_ENGINE]; float c = r.cond[S_ENGINE]; if (!r.has(S_CAMS) && r.has(S_HEAD)) r.set(S_CAMS, motorPart(e, S_CAMS), c); if (!r.has(S_OILF)) r.set(S_OILF, "oil_filter", 0.4f + 0.6f * r.oilLife); if (!r.has(S_AIRF) && r.has(S_INTAKE)) r.set(S_AIRF, "air_filter", 0.8f); if (isDiesel(e) && !r.has(S_INJ)) r.set(S_INJ, motorPart(e, S_INJ), c);
         if (isKumo(r) && !isDiesel(e)) { if (!r.has(S_ECU)) r.set(S_ECU, "ecu"); if (!r.has(S_PUMP)) r.set(S_PUMP, "fuel_pump"); }
     }
+}
+/// From before the belt was a part
+void fillBelt(Rig@ r) { if (r.has(S_ENGINE) && !r.has(S_BELT)) r.set(S_BELT, "serp_belt", 0.55f + 0.35f * r.cond[S_ENGINE]); }
+/// It is on and in one piece. A snapped one hangs in there as a part with nothing left of it until somebody takes it out
+bool beltOn(const Rig@ r) { return r.has(S_BELT) && r.cond[S_BELT] > 0.001f; }
+void dressBelt(Rig@ r, BeamClass@ t) { t.setBelt(beltOn(r)); if (r.has(S_ENGINE)) t.setPartHidden("pickup_" + (isKumo(r) ? "k_" : "") + "belt_" + r.kind[S_ENGINE].substr(7) + ".mesh", !beltOn(r)); }
+float squealT = 0.f; bool squealRan = false;
+/// Once a frame with the engine: an old belt squeals after the start, the older the longer, and one day it goes
+void beltFrame(Rig@ r, BeamClass@ t, EngineClass@ e, float dt)
+{
+    bool mine = @me != null && me.getInstanceId() == t.getInstanceId(), runs = e.isRunning(); if (mine) { if (runs && !squealRan) squealT = 1.2f + 5.f * (0.28f - r.cond[S_BELT]) / 0.28f; squealRan = runs; }
+    if (!r.has(S_BELT) || !runs) return; float c = r.cond[S_BELT]; if (mine && c > 0.001f && c < 0.28f && squealT > 0.f) { squealT -= dt; playLoop("belt", t.getVehiclePosition() + vector3(0, 0.6f, 0), 0.9f * min(1.f, squealT * 2.f)); }
+    if (c > 0.001f && c <= 0.012f) { r.cond[S_BELT] = 0.f; dressBelt(r, t); healthOf(r, e); play("belt_snap", t.getVehiclePosition()); if (mine) bad("The serpentine belt snapped: no water pump, no alternator, heavy steering. Stop before it overheats"); saveSoon(); }
 }
 /// From before wipers were a part
 void fillWipers(Rig@ r) { int wp = slotOf("wipers"); if (!r.loose && r.has(S_CAB) && !r.has(wp)) r.set(wp, "wipers", 0.7f); }
@@ -54,6 +67,7 @@ float launchOf(const Rig@ r) { return r.has(S_ECU) && r.kind[S_ECU] == "ecu_x" &
 void smallAge(Rig@ r, float km)
 {
     if (r.has(S_AIRF)) r.cond[S_AIRF] = clamp(r.cond[S_AIRF] - km * (0.0011f + 0.0025f * r.dirt[S_CAB]), 0.f, 1.f); else r.cond[S_ENGINE] = clamp(r.cond[S_ENGINE] - km * 0.004f, 0.03f, 1.f);
+    if (beltOn(r)) r.cond[S_BELT] = clamp(r.cond[S_BELT] - km * (r.kind[S_BELT] == "serp_belt_x" ? 0.0006f : 0.0018f), 0.011f, 1.f);
     if (r.has(S_OILF)) { r.cond[S_OILF] = clamp(r.cond[S_OILF] - km * 0.0032f, 0.f, 1.f); r.oilLife = clamp(r.oilLife - km * 0.0045f * clamp(1.f - r.cond[S_OILF] / 0.4f, 0.f, 1.f), 0.f, 1.f); }
 }
 

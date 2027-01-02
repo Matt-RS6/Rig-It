@@ -7,16 +7,17 @@ def t(name, *lines): o.extend(['', name, '{']+['\t'+l for l in lines]+['}'])
 for k, pts in (('i4', I4), ('v8', V8), ('v6', V6), ('d4', D4), ('d4t', D4), ('d6', D6), ('d6t', D6), *((k, v['pts']) for k, v in VOICE.items()), ('k214t', VOICE['k214']['pts'])):
     b = k.rstrip('t'); q = voice(k)[0]                                      # a turbo sounds the same with your foot off or the exhaust off
     eng = ('trigger_source engine', 'pitch_source engine_rpm', 'gain_source injector_ratio'); d = .58 if q[0] == 'd' else 1.   # diesels: all block, little bark
-    t(f'rigit/{k}_on', *eng, f'gain_factors {.12*d:.3f} {.88*d:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{k}_on_{r}.wav' for r in pts))             # at the end of the tailpipe
-    t(f'rigit/{k}_off', *eng, f'gain_factors {.55*d:.3f} {-.38*d:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{b}_off_{r}.wav' for r in pts))
+    ku = k[0] == 'k'; h = .58 if ku else 1.                 # a Kumo with the exhaust it came with is a quiet car
+    t(f'rigit/{k}_on', *eng, f'gain_factors {.12*d*h:.3f} {.88*d*h:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{k}_on_{r}.wav' for r in pts))             # at the end of the tailpipe
+    t(f'rigit/{k}_off', *eng, f'gain_factors {.55*d*h:.3f} {-.38*d*h:.3f}', 'near 3.2', *(f'sound {r}.0 rigit_{b}_off_{r}.wav' for r in pts))
     t(f'rigit/{k}_open', *eng, f'gain_factors {.75*d:.3f} {.60*d:.3f}', 'near 4', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))
     t(f'rigit/{k}_in', *eng, 'gain_factors '+('0.06 0.80' if q[0] != 'd' else '0.07 0.34'), 'near 1.4', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))   # at the intake
-    ku = k[0] == 'k'                                       # the Kumo's are made to be heard: 3 to 5 dB more than the plain one. More than 1 in all is cut off by the sound system, so the straight pipe plays two
-    t(f'rigit/{k}_sport', *eng, f'gain_factors {(.48 if ku else .30)*d:.3f} {(.52 if ku else .42)*d:.3f}', 'near 3.6', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))        # on top of the other one, with the sport exhaust
-    # the other exhausts, on top of the plain one: dual = deeper, side = sharp and close (on the Kumo: no muffler at all), stack = the open pipe, low
-    t(f'rigit/{k}_dual', *eng, f'gain_factors {(.45 if ku else .20)*d:.3f} {(.55 if ku else .26)*d:.3f}', 'near 3.6', *(f'sound {round(r*1.16)}.0 rigit_{b}_on_{r}.wav' for r in pts))
-    t(f'rigit/{k}_side', *eng, f'gain_factors {(.55 if ku else .34)*d:.3f} {(.45 if ku else .50)*d:.3f}', 'near 3.4', *(f'sound {round(r*.97)}.0 rigit_{b}_open_{r}.wav' for r in pts))
-    if not ku: t(f'rigit/{k}_stack', *eng, f'gain_factors {.34*d:.3f} {.46*d:.3f}', 'near 5', *(f'sound {round(r*1.10)}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    # each of these takes the place of the plain one. More than 1 in all is cut off by the sound system
+    t(f'rigit/{k}_sport', *eng, f'gain_factors {(.44 if ku else .42)*d:.3f} {(.52 if ku else .55)*d:.3f}', 'near 3.6', *(f'sound {r}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    # dual = deeper, side = sharp and close (on the Kumo: no muffler at all), stack = the open pipe, low
+    t(f'rigit/{k}_dual', *eng, f'gain_factors {(.34 if ku else .34)*d:.3f} {(.60 if ku else .62)*d:.3f}', 'near 3.6', *(f'sound {round(r*1.16)}.0 rigit_{b}_on_{r}.wav' for r in pts))
+    t(f'rigit/{k}_side', *eng, f'gain_factors {.48*d:.3f} {.52*d:.3f}', 'near 3.4', *(f'sound {round(r*.97)}.0 rigit_{b}_open_{r}.wav' for r in pts))
+    if not ku: t(f'rigit/{k}_stack', *eng, f'gain_factors {.46*d:.3f} {.54*d:.3f}', 'near 5', *(f'sound {round(r*1.10)}.0 rigit_{b}_open_{r}.wav' for r in pts))
     t(f'rigit/{k}_in2', *eng, 'gain_factors '+('0.05 0.62' if q[0] != 'd' else '0.05 0.30'), 'near 1.6', *(f'sound {r}.0 rigit_{k}_in_{r}.wav' for r in pts))
     if q[0] != 'd': t(f'rigit/{k}_mech', *eng, 'gain_factors 0.34 0.10', 'near 1.2', *(f'sound {r}.0 rigit_{k}_mech_{r}.wav' for r in pts))
     if k[0] == 'k' and q[0] != 'd': q = b                   # a gear starter, whines
@@ -43,9 +44,9 @@ for n in 'air rig ahooga cucaracha'.split(): t(f'rigit/horn_{n}', 'trigger_sourc
 for n in 'stock air rig ahooga cucaracha'.split(): t(f'rigit/tryhorn_{n}', 'trigger_source repair', 'near 8', f'start_sound unpitched rigit_horn{"" if n == "stock" else "_"+n}.wav')
 t('rigit/shift', 'trigger_source shift', 'gain_source none', 'start_sound unpitched rigit_shift.wav')
 t('rigit/grind', 'trigger_source gear_slide', 'gain_source none', 'start_sound unpitched rigit_grind.wav')
-one = [f'step_{g}_{v}' for g in ('hard','dirt','grass','metal') for v in range(4)]+'wiper wiper_worn pull_cord phone_buzz splash_small bear coyotes phone_shutter phone_ring jack fw_launch fw_crackle beep_low beep_high jump land pick drop_light drop_can drop_metal drop_heavy drop_tyre part_off part_on hiss tire_pop can_shake door_open door_shut hood_open hood_shut gate_open gate_shut hatch_open hatch_shut bed_down bed_up slide_open slide_shut cash click switch keys_up lift_on lift_off gun shotgun gun_click gun_pump gun_load cuffs swing thump clang lift_bell lift_door knock'.split()
+one = [f'step_{g}_{v}' for g in ('hard','dirt','grass','metal') for v in range(4)]+'belt_snap wiper wiper_worn pull_cord phone_buzz splash_small bear coyotes phone_shutter phone_ring jack fw_launch fw_crackle beep_low beep_high jump land pick drop_light drop_can drop_metal drop_heavy drop_tyre part_off part_on hiss tire_pop can_shake door_open door_shut hood_open hood_shut gate_open gate_shut hatch_open hatch_shut bed_down bed_up slide_open slide_shut cash click switch keys_up lift_on lift_off gun shotgun gun_click gun_pump gun_load cuffs swing thump clang lift_bell lift_door knock'.split()
 for n in one: t(f'rigit/{n}', 'trigger_source repair', f'start_sound unpitched rigit_{n}.wav')      # started by the scripts
-for n in 'ratchet spray scrub lift_up lift_down fuel glug stream garage_door air compressor generator campfire'.split(): t(f'rigit/{n}', 'trigger_source repair', f'sound unpitched rigit_{n}.wav')
+for n in 'belt ratchet spray scrub lift_up lift_down fuel glug stream garage_door air compressor generator campfire'.split(): t(f'rigit/{n}', 'trigger_source repair', f'sound unpitched rigit_{n}.wav')
 for n in 'thrush_1 thrush_2 chirp_1 chirp_2 song_1 song_2 garden_1 garden_3 mixed_1 crow_1 crow_2 crow_3 rooster'.split(): t(f'rigit/bird_{n}', 'trigger_source repair', 'near 7', f'start_sound unpitched rigit_bird_{n}.wav')
 t('rigit/nature_crickets', 'trigger_source repair', 'near 8', 'sound unpitched rigit_nature_crickets.wav')
 t('rigit/traffic', 'trigger_source repair', 'near 3.2', 'sound 60 rigit_car_by.wav')

@@ -701,7 +701,7 @@ void Actor::CalcHydros()
                 // should, and it catches a tail that swings back, the way hands on the wheel do. Before, every tap went straight to what the tires hold, and two corrections in a row
                 // made the car swing wider and wider (0.6.7)
                 const float yaw = Radian((vf - vr).dotProduct(right) / std::max(1.f, x0 - x1)).valueDegrees(); const float was = m_steer_yaw; m_steer_yaw += (yaw - m_steer_yaw) * 0.025f; m_steer_acc += ((m_steer_yaw - was) / PHYSICS_DT - m_steer_acc) * 0.012f; const float soon = m_steer_yaw + m_steer_acc * STEER_LEAD; // where the turn will be by the time the wheel is there
-                const float fast = Math::Clamp((v - 11.f) / 4.2f, 0.f, 1.f), easy = easy_, up = 1.f / (0.14f + STEER_EASE * easy);
+                const float fast = Math::Clamp((v - 11.f) / 4.2f, 0.f, 1.f), easy = easy_, heavy = m_belt ? 1.f : 0.28f + 0.72f * Math::Clamp((v - 4.f) / 10.f, 0.f, 1.f), up = heavy / (0.14f + STEER_EASE * easy); // no belt, no power steering
                 const float d = want - m_steer_hand; m_steer_hand += Math::Clamp(d, -(want * m_steer_hand > 0.f && std::abs(want) > std::abs(m_steer_hand) ? up : 6.f) * PHYSICS_DT, (want * m_steer_hand > 0.f && std::abs(want) > std::abs(m_steer_hand) ? up : 6.f) * PHYSICS_DT); if (m_steer_hand == 0.f && want != 0.f) m_steer_hand = want > 0.f ? 1e-3f : -1e-3f;
                 // a tap is for staying in the lane, a held key for the corner: what it asks for grows with the square of the time it is held
                 const float hand = m_steer_hand * (1.f - easy * (1.f - std::abs(m_steer_hand)));

@@ -19,13 +19,17 @@ float dropOff(const Rig@ r, BeamClass@ t, int i, vector3 &out at)
 {
     at = fromTruck(t, DROP_AT[i]); float b = aimOff(at); for (uint k = 0; k + 3 < DROP_MORE.length(); k += 4) { if (int(DROP_MORE[k]) != i) continue; vector3 p = fromTruck(t, vector3(DROP_MORE[k + 1], DROP_MORE[k + 2], DROP_MORE[k + 3])); float o = aimOff(p); if (o < b) { b = o; at = p; } } return b;
 }
+/// There is something to undo at all: no strut, no bolts. Same for the rack, the engine and the radiator (Matt, 0.7)
+bool joined(const Rig@ r, int i) { return i < 2 ? r.has(slotOf(i == 0 ? "coil_L" : "coil_R")) : i == 2 ? r.has(S_RACK) : r.has(S_ENGINE) && (i != 5 || r.has(S_RADIATOR)); }
+bool freed(const Rig@ r, int i) { return undone(r, i) || !joined(r, i); }
 bool undone(const Rig@ r, int i) { return (int(r.adj[6]) & (1 << i)) != 0; }
 void setUndone(Rig@ r, int i, bool on_) { int b = int(r.adj[6]); r.adj[6] = float(on_ ? b | (1 << i) : b & ~(1 << i)); }
 /// What you see of it: a piece is on the car as long as it isn't undone. Undone, its other end lies aside
 const array<string> DROP_MESH = {"strut_bolts_L", "strut_bolts_R", "steer_shaft", "fuel_line", "harness", "hoses", "top_mount"};
-void dressDrop(const Rig@ r, BeamClass@ t)
+void dressDrop(Rig@ r, BeamClass@ t)
 {
-    if (!isKumo(r)) return; bool e = r.has(S_ENGINE); for (int i = 0; i < DROP_N; i++) { bool off = undone(r, i); t.setPartHidden("pickup_k_" + DROP_MESH[i] + ".mesh", off); if (i >= 2 && i <= 4) t.setPartHidden("pickup_k_" + DROP_MESH[i] + "_off.mesh", !(off || (i == 2 ? !r.has(S_RACK) : !e))); }
+    if (!isKumo(r)) return; for (int i = 0; i < 2; i++) if (undone(r, i) && !joined(r, i)) setUndone(r, i, false);      // a strut that goes back in is bolted to its knuckle with that
+    bool e = r.has(S_ENGINE); for (int i = 0; i < DROP_N; i++) { bool off = undone(r, i); t.setPartHidden("pickup_k_" + DROP_MESH[i] + ".mesh", off); if (i >= 2 && i <= 4) t.setPartHidden("pickup_k_" + DROP_MESH[i] + "_off.mesh", !(off || (i == 2 ? !r.has(S_RACK) : !e))); }
 }
 bool isCradle(ItemClass@ a) { return a.getKind() == CRADLE; }
 void initDrop() { S_SUBF = slotOf("subframe"); }
@@ -43,7 +47,7 @@ bool cradleStops(vector3 at) { for (uint i = 0; i < actors.length(); i++) { Beam
 /// What the list on the card says beyond parts and fluids. True if all of it is done
 bool dropNeeds(Rig@ r, BeamClass@ t, array<Need@>@ list)
 {
-    bool ok = true; for (int i = 0; i < DROP_N; i++) { bool d = undone(r, i); if (!d) ok = false; if (@list != null) list.insertLast(Need(DROP_NEED[i], d)); else if (!ok) return false; }
+    bool ok = true; for (int i = 0; i < DROP_N; i++) { bool d = freed(r, i); if (!d) ok = false; if (@list != null) list.insertLast(Need(DROP_NEED[i], d)); else if (!ok) return false; }
     ItemClass@ c = cradleUnder(t); bool under = @c != null && @info(c).eng == null, down = under && cradleGap(t, c) < 0.05f; if (!down) ok = false; if (@list != null) { list.insertLast(Need("An empty cradle under it", under)); list.insertLast(Need("Car let down onto the cradle", down)); } return ok;
 }
 /// All of it unbolted in one go: it stays on the cradle, the car goes up without it
@@ -88,7 +92,7 @@ class SubframeDrop : Feature
             string left = ""; int m_ = 0; for (uint i = 0; i < n.length(); i++) if (!n[i].done) { m_++; if (m_ < 4) left += (left == "" ? "" : ", ") + lower(n[i].what); } if (sideHint == "") sideHint = "Before the subframe comes out: " + left + (m_ > 3 ? " and " + (m_ - 3) + " more" : "");
         }
         // everything else that has to come apart, or go together again. Nobody undoes these for fun: only once the battery is out
-        bool work = !r.has(S_BATTERY) || r.adj[6] != 0.f; if (!work) return; int best = -1; float b = 0.13f; for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (i == 2 && !r.has(S_RACK)) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; vector3 p; float o = dropOff(r, t, i, p); if (flat(p, pos) < 1.9f && o < b) { b = o; best = i; } }
+        bool work = !r.has(S_BATTERY) || r.adj[6] != 0.f; if (!work) return; int best = -1; float b = 0.13f; for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (!joined(r, i)) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; vector3 p; float o = dropOff(r, t, i, p); if (flat(p, pos) < 1.9f && o < b) { b = o; best = i; } }
         if (best < 0) return; bool u = undone(r, best); if (!u && best == 5 && !drained(r, F_WATER)) { sideHint = "Drain the coolant before you take off the hoses"; return; } if (!u && r.has(S_BATTERY) && best == 4) { sideHint = "Battery off first"; return; }
         offer("drop:" + (u ? "on:" : "off:") + best, u ? DROP_ON[best] : DROP_OFF[best], 0.02f, 1.1f);
     }
@@ -101,7 +105,7 @@ class SubframeDrop : Feature
     void draw(float dt) override
     {
         if (tool != T_WRENCH || @me != null || carryId >= 0 || menuId != "") return; BeamClass@ t = workTruck(); if (@t == null || !hasFrame(t) || !isKumo(rigOf(t))) return; Rig@ r = rigOf(t); if ((r.has(S_BATTERY) && r.adj[6] == 0.f) || !r.has(S_SUBF) || flat(t.getVehiclePosition(), pos) > 5.f) return; bool up = dropUp(r, t), hood = bayOpen(r, t); thePhone.layer("rigit_drop");
-        for (int i = 0; i < DROP_N; i++) { if (DROP_LOW[i] ? !up : !hood) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; vector3 w = fromTruck(t, DROP_AT[i]); vector2 p; if (flat(w, pos) > 2.4f || !game.getScreenPosFromWorldPos(w, p)) continue; bool u = undone(r, i); dl.AddCircleFilled(p, 6 * U, color(0, 0, 0, 0.5f), 14); dl.AddCircleFilled(p, 4 * U, u ? rgb(0x5fc27e) : rgb(0xf0b93c), 12); }
+        for (int i = 0; i < DROP_N; i++) { if ((DROP_LOW[i] ? !up : !hood) || !joined(r, i)) continue; if (i < 2 && r.has(S_BRAKE[1 - i])) continue; vector3 w = fromTruck(t, DROP_AT[i]); vector2 p; if (flat(w, pos) > 2.4f || !game.getScreenPosFromWorldPos(w, p)) continue; bool u = undone(r, i); dl.AddCircleFilled(p, 6 * U, color(0, 0, 0, 0.5f), 14); dl.AddCircleFilled(p, 4 * U, u ? rgb(0x5fc27e) : rgb(0xf0b93c), 12); }
         thePhone.endLayer();
     }
 }
